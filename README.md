@@ -19,8 +19,9 @@ claim lands on an append-only ledger with evidence, cost and an audit trail you 
 
 **Current status (honest):** working and judge-backed, **not feature-frozen**, and **not
 production-ready**. The real-machine acceptance target ("closing gate passes on a real run") **has
-been reached again** (2026-12-17: **7 pass + 1 `na`** — `literature_pending` — `can_close=true`,
-exit 0), and the current export lives under [`demo/`](demo/README.md) — see
+been reached again**: the 2026-12-17 run closed **7 pass + 1 `na`** (`literature_pending`), and the
+newer post-upgrade run of 2026-12-20 closed **6 pass + 2 `na`** (`load_bearing`, `literature_pending`) —
+both `can_close=true`, exit 0, with 0 blockers. Both runs live under [`demo/`](demo/README.md) — see
 [Project status and limitations](#project-status-and-limitations) for the readings and the caveats
 that go with them.
 
@@ -639,6 +640,7 @@ what it produces. The following are stated rather than hidden:
   | run | closing gate | spend / wall clock | paper | ledger |
   |---|---|---|---|---|
   | `demo/my-research-6` (workspace `my-research-7`) | 7 pass + 1 na · can_close · exit 0 | $7.62 of $20 · 15 h 39 min total (initial run + 收口 + 完美化) | `out/package/main.pdf` · 10 pages · `MAPPING.json` 10 rows | 403 statements · 120 experiments · 378 relations · 94 dependencies |
+| `demo/orientation-7` (workspace `projects/orientation-7`) — **post-upgrade demo (2026-12-20)** | 6 pass + 2 na · can_close · exit 0 | $3.22 of $30 · 2 h 27 min (one operator-guided run) | `out/package/main.pdf` · 15 pages · `MAPPING.json` 12 rows | 28 statements (27 active + 1 abandoned) · 24 experiments · 16 literature · 20 dependencies |
 
   The paper is *Short Directed Cycles in Orientations of Regular Graphs: the Threshold for
   p(G)=3*. The main theorem (`thm:main`, Theorem 3.5) is restored from the **corrected** statement
@@ -670,6 +672,24 @@ what it produces. The following are stated rather than hidden:
   `thm:2kgtn` row carries an evidence-sha mismatch (its evidence sha `1e704d9e…` belongs to
   `b-proof-000038`; the clean chain is `statements 000204 #p4 → d8082496…`). `000402` also has no
   refreshed `proof_chain` report, and the old `000061` self-loop dependency remains.
+- **Post-upgrade demo (2026-12-20) — `demo/orientation-7`, workspace `projects/orientation-7`.**
+  This is the demo produced after the inheritance / evidence-chain upgrade: orientation-7 was freshly
+  re-inherited from orientation-3 with the repaired inheritance code (28 statements, 24 current
+  V-signed proofs with `reviewed_by_proof` keys aligned to the current `proof_no`, no old paper,
+  drafts or H findings). The 15-page paper *Four Extremal Thresholds for Triangle Orientations of
+  Regular Graphs* was written from that ledger; `MAPPING.json` has **12 rows, state=pass, 0 problems**
+  (including the `3|n` strong threshold `stmt:000027#p2`); H accepted round 5 at current
+  `main.tex` sha `f7defc8e4b14…`; `documents.000000` is accepted with 0 open findings; closing passed
+  with **6 pass + 2 `na`** (`load_bearing`, `literature_pending`), `can_close=true`, exit 0, retire
+  clean. Spend $3.22 of $30, wall clock 2 h 27 min. **Caveats that do not go away:** the run executed
+  on prompt version **p400**; the later V-review `proof_no` retirement / p401 refreeze (commits
+  `c906ccd4` → `a437e41f`) is not retroactively applied to this exported workspace. The run was
+  operator-guided (interjections), not fully autonomous; `000004` was abandoned; 5 inherited old
+  sign+fault artifacts (already withdrawn, none a current proof) are explicitly quarantined with a
+  manifest while 84/84 active signs recompute and `sign_then_fault` blockers are 0; two residual
+  task rows (`t-000008` running, `t-000189` pending) and the content-acceptance
+  `triage_branch_recorded` input gap are disclosed. Full details and the re-derive command (needs
+  `AGENTFLOW_LEAN_ENABLED=1`) are in [`demo/README.md`](demo/README.md#post-upgrade-demo-orientation-7-2026-12-20).
 - **Lean is off by default.** Without a usable toolchain, formal experiments are refused in a
   controlled way (`lean_disabled` and `no_backend` are different fixes), and no row may claim
   `proof`; text proofs top out at `pre_theorem` (a V line-by-line signature). An exhaustion

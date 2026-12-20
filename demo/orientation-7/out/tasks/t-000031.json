@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-20T15:06:32+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2130,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"命题 000009 的优化副本 manuscripts/B/b-proof-000094.md 已按写成后的样子整体重读：判「成立」，findings 为空、defect_step=null。① 第一步的两向构造均闭合：完美匹配 ⇒ v 配 e₁、R 的 4 点配 e₂..e₅ 得 5 个两两不交三角形覆满 15 点；K_3-因子 ⇒ {v}∪R 是独立集故每三角形至多含其中 1 点，5 个三角形覆盖 5 个点故恰好各含 1 点，余 2 点在 N 内相邻，5 条边两两不交覆满 N 的 10 点。原稿里那句「一一对应」的过强表述已被改成「当且仅当…只是存在性等价：两个方向可以互相构造，同一个完美匹配经不同分配方式会生成多个不同的 K_3-因子，故两者并不一一对应」，与源稿 b-proof-000031.md 逐段比对，除此句外逐字相同，数学内容未变。② 第二步用分支下界 t ≥ 6−s 逐档验 Tutte 条件：s ≥ 5 时 o(N−S) ≤ 10−s ≤ s；s=0 时 10 < 6+6 故单支且偶阶，o=0=s；s=1 时 o ≤ 1；s=2 时 o ≤ 1 ≤ 2；s=3 时两个奇支（各 ≥3）会留下一支阶 1 < 3，矛盾，o ≤ 1；s=4 时 o ≤ 2 ≤ 4。全部成立。③ 被引面为空（verify.cited_surface: surface_n=0，依赖段空表为合法声明）；稿上 ## 命题 与 statements 000009 的 statement_full 逐字一致（grade=pre_theorem，kind=theorem，status=active）。落账：带 statement_id=000009 的送审被闸挡回 statement_manuscript_mismatch（该行 manuscript_id=000031 / proof_sha256=03b44e6d…，proof_routes 为空），故本次按未在册档落 verifications/pending/895e4bc3585f80278944501c1712815409b87af3193bb1bb9a765944564b3eb3.jsonl#u-000139（正文 sha 895e4bc3…，连续 3/3 成立），签块已由收方秘书 secretary:B 落进该稿；框架另开义务 t-000032 给 B：把这份稿收录进 statements 000009 那一行（否则五元位第 3 位那格不翻）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-150632-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 11, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "8d6d5783a17afbf1c2132d446dcc6c487de94d38ac2c07f15447533982e30896",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000031"
+}

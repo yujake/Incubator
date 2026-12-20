@@ -1,0 +1,52 @@
+{
+  "schema_version": 2,
+  "rows": [
+    {
+      "conjecture_id": "000000",
+      "statement": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,2),(12,3),(12,7),(12,8),(12,9),(12,10),(12,11),(15,12),(15,14)}；则 G 存在 K_3-因子 当且仅当 G 存在全局三角定向（每顶点恰在一个有向 3-圈中）。",
+      "negation_statement": "",
+      "form": "universal",
+      "testable": {},
+      "origin": "f-manuscript:manuscripts/F/f-proof-000017.md",
+      "status": "needs_evidence",
+      "experiment_ids": [],
+      "proof_experiment_id": "",
+      "counterexample_experiment_id": "",
+      "refusal_ref": "",
+      "promoted_to": {},
+      "known_lit_id": "",
+      "withdraw_reason": "",
+      "notes": "F 的稿命题（manuscripts/F/f-proof-000017.md）开稿时自动记账：这一条还没有可检验形式（缺 testable）—— 等 E 的实验或 B 的收录。",
+      "created_at": "2026-12-20T15:37:12+08:00",
+      "updated_at": "2026-12-20T16:55:32+08:00",
+      "created_by": "agent-F-F1",
+      "updated_by": "agent-F-F1",
+      "registered_stmt_id": "",
+      "duplicate": true,
+      "duplicate_of": "000000"
+    },
+    {
+      "conjecture_id": "000001",
+      "statement": "设 G=(V,E) 是有限简单图，n=|V| 为非负整数。对 X⊆V，G[X] 指 X 上的诱导子图；称 X⊆V 为 G 的三角形，若 |X|=3 且 G[X] 是完全图 K_3；对整数 m≥0，m·K_3 指 m 个 K_3 的顶点不交并（m=0 时为空图）。称 G 含 K_3-因子（亦称 triangle-factor），若存在整数 m≥0 与 G 中两两顶点不交的三角形族 {T_1,…,T_m}（每个 T_i⊆V、|T_i|=3、G[T_i] 是完全图 K_3），使 ∪_{i=1}^m T_i=V。以下三条陈述两两等价：(A) 存在整数 m≥0 与 V 的两两不交 3 元子集族 {V_1,…,V_m}，使 ∪_{i=1}^m V_i=V 且每个 G[V_i] 是完全图 K_3；(B) 存在 G 中两两顶点不交的三角形族 {T_1,…,T_m}，使 ∪_{i=1}^m T_i=V（即 G 含 K_3-因子）；(C) 存在整数 m≥0 与 G 的生成子图 F（V(F)=V、E(F)⊆E(G)），使 F 同构于 m·K_3。且任一条成立时，其任一见证中的整数 m 必等于 n/3（因此 3 | n），即因子中三角形的块数由 n 唯一决定、与见证的选取无关。",
+      "negation_statement": "",
+      "form": "universal",
+      "testable": {},
+      "origin": "statements",
+      "status": "needs_evidence",
+      "experiment_ids": [],
+      "proof_experiment_id": "",
+      "counterexample_experiment_id": "",
+      "refusal_ref": "",
+      "promoted_to": {},
+      "known_lit_id": "",
+      "withdraw_reason": "",
+      "notes": "B 收录时先于任何实验 / 稿命题记到这一条 ⇒ 没有可检验形式，如实落 needs_evidence",
+      "created_at": "2026-12-20T16:43:05+08:00",
+      "updated_at": "2026-12-20T16:43:05+08:00",
+      "created_by": "agent-B",
+      "updated_by": "agent-B",
+      "registered_stmt_id": "",
+      "duplicate": false
+    }
+  ]
+}

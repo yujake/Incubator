@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-20T15:34:10+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3149,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"V 复核结论：成立（findings 为空）。被审正文为 manuscripts/B/b-proof-000109.md（命题 000005 #p5，path_group=5，来源稿 b-proof-000030.md），被签正文 sha256 = 6e16a84a03441c3f64a48227e7a30acad66202fa290c7185d7a134a268e2bb19；台账记录 verifications/000005.jsonl#v-000023。\\n\\n【与源稿逐段比对】第 1–5 段与 b-proof-000030.md 逐字一致；只有末段措辞有改动：把「…与是否存在全局三角定向。逐一比对后可知，这两个判定在全部已枚举的类上结论一致，这就完成了所列各对 (n,k) 上的等价性论证。」改为「…与是否存在全局三角定向；逐一比对后可知，这两个判定在全部已枚举的类上结论一致。既然枚举穷尽了所列各对 (n,k) 的全部同构类，这就完成了这些 (n,k) 上的等价性论证。」这只是把「穷尽」这一蕴含前提写成了显式衔接词，数学内容没有改变，也没有引入新断言。\\n\\n【穷举型证据会审七项机械检查】① 程序 code/exp/exp-000001.py 存在可读，sha256 cf28b5ed9c5efebb83aa34342cb975c20a10566d0ae60e817e89f6de6c533c81 与稿头一致，它薄包装载入 driver code/exp/exp-000000.py；② out/experiments/000001/exhaustion.md 三块齐（程序设计思路 / 穷举论证 / 运行环境：Python 3.11.4，exit_code=0，runtime=120.781s），experiments 行 exp:000001 存在（result=supports，method=exhaustive_search）；③ driver 的 PAIRS 共 17 对，与命题列表逐对相同，SKIPPED=[(12,4),(12,5),(12,6),(15,10)] 与稿第 5 段说明一致，日志 out/exp-logs/exp-000001.log 显示 pairs_run=17、逐对 phase=done，以及 (12,7) 那一行 total_classes=1547（与稿中「1547 个同构类」相符）；④ 剪枝理由成立：补图是把 n 顶点 k-正则图与 (n−1−k)-正则图同构类一一对应，连通/无桥的过滤在取补回原度数后执行；k≤2 的闭式（1-正则=完美匹配、2-正则=长度≥3 圈分拆；15,14 的补图 0-正则=空图一类）够用；⑤ 边界覆盖：n≤15 的 17 对全部运行，未运行的三对不在命题列表内；⑥ 穷尽而非抽样：用 2-switch BFS 遍历该度序列全部实现，并用 canonical()（个体化细化搜遍着色分支）去重；⑦ 类别：证明栏为穷举论证、对应程序段落，与档位相符。\\n\\n【六条角度】前提轴（假设「连通无桥 k-正则」用于过滤后逐图判定，没有偷加假设）、计算轴（17 对计数、1547 读数逐项对上）、逻辑轴（穷尽→逐类一致→等价，蕴含方向正确）、强度轴（结论与命题字面一致，没有加强）、台账一致（与 statements 000005 的 statement_full 一字不差）、依赖面（被引面为空：verify.cited_surface 回 surface_n=0，与稿中「没有引用任何在册命题」相符）。六条角度均未找到需要修改的地方，因此成立。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-153410-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 18, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "aaa6cf8f50a877bfe5dc43c1b226cde22c514eb7bb6e06836b6613d4e4238891",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000075"
+}

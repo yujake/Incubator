@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-20T16:15:23+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2406,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"判「有毛病」（defect_step=9）。被审稿：manuscripts/B/b-proof-000141.md（b-proof 族，path_group=13，稿头正文 sha=99ff9813…；文件 sha=0a29dd99…），命题 000015（与 statements.000015.statement_full 逐字一致）；依赖面 verify.cited_surface checked=true、surface_n=0（稿内无 stmt: 引用，## 依赖 空表合法）。判词已落 verifications/pending/1d55a1b3b049ad637ae38bff70c4ee1d0c3aa3ef2ca200e3292c3e2b97dc8907.jsonl#u-000147，秘书已落 V 稿 verifications/reviews/v-review-000009.md 并投给 B（板项 t-000149），这一签不签发、不写手稿块。数学主体成立：第 3 步容斥 |N(u)∩N(v)|≥2k−n、第 4 步由 2k−n≥1 得 ≥1、第 5 步每点落在三角形中、第 6 步扩张引理（v 未被覆盖 ⇒ vx、vy 未被任何成员使用，按 xy 已有方向选 ρ）、第 7 步有限性取极大相容族覆盖全部顶点、第 8 步组装定向（F 用过的边取公共方向，未用边按线性序）逐条核过，未发现数学缺口；第 2 步九个 (n,k) 对的 2k−n=2,4,3,7,2,4,6,8,10 与命题列举逐项对得上，且「k>n/2 的全部可跑对」含 nk 偶条件后确为这九对。唯一要改处：第 9 步原句「命题的每条假设（G 为 n 顶点连通无桥 k-正则简单图，…）都在第 2 步核验的 k>n/2 之下成立」把假设清单与参数条件混写 —— 第 2 步只核验九个参数对满足 k>n/2，并不给出连通性、无桥性等题设假设；应按条件性措辞改写为「命题所列九对均满足 k>n/2；在题设全部假设成立时，第 1、3–8 步推出存在弱全三角定向」。另附一条非阻断观察：第 9 步备注仍逐条列出 v-000001 与 v-000002 的 findings 名称（穷举、canonical() 去重、补图降维、逐类结果、undecided 边界与 (12,5)/(12,6) 边界句），与本趟「只把所列旧判词编号的元话语改成一句话」的改写口径只做到一半（第 2 步改了、第 9 步备注没改）；它不影响数学，但若这一稿再送，建议一并统一。处置：按该 finding 改第 9 步后重新送审（同一份正文须换 sha 才是新的一轮）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-161523-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 9, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "afc6fb44ff04fec83684b84cc4a600e4f40c1654748682e634d924b56f027040",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000142"
+}

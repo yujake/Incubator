@@ -1,0 +1,11 @@
+# good-triangle-lemma-general
+# 脚本 code/exp/exp-000003.py  sha256=26cc0da13611d81d58c50d1b66ae4e977237ca0115fb219091bf16dfa9401eaa
+# exit_code=0  runtime=0.187s
+# claim: 设 k ≥ 2 为整数、n = 3k，G 为 n 顶点简单图且 δ(G) ≥ 2k；则 G 存在三角形 T 使 δ(G−T) ≥ 2k−2。
+----- stdout -----
+PROGRESS: {"stage": "construct", "sec": 0.0, "simple": true, "degrees": [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], "delta": 8, "maxdeg": 8, "edges": 48, "threshold_2k": 8}
+PROGRESS: {"stage": "triangles", "sec": 0.0, "triples_checked": 220, "triangles": 76, "delta_after_hist": {"5": 76}, "max_delta_after": 5, "threshold_after": 6, "some_T_reaches_threshold": false}
+PROGRESS: {"stage": "k3_factor", "sec": 0.002, "has_k3_factor": true, "k3_factor": [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]], "k3_factor_count": 361, "count_capped": false}
+REPRO_RESULT: {"result": "refutes", "bound": {"n": 12, "k": 4, "triples_checked": 220, "triangles": 76}, "strategy": "counterexample witness: complement(2K_{3,3}) + brute force over all C(12,3) triples + exact-cover backtracking for K_3-factor", "scaling": [{"stage": "n=12", "sec": 0.002}], "observations": {"n": 12, "k": 4, "edges": 48, "degrees": [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], "delta": 8, "maxdeg": 8, "simple": true, "threshold_delta_2k": 8, "triples_checked": 220, "triangles": 76, "delta_after_hist": {"5": 76}, "max_delta_after": 5, "threshold_after_delete": 6, "argmax_triangle_samples": [[0, 1, 2], [0, 1, 6], [0, 1, 7], [0, 1, 8], [0, 1, 9]], "has_k3_factor": true, "k3_factor": [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]], "k3_factor_count": 361, "k3_factor_count_capped": false}, "counterexample": {"n": 12, "k": 4, "graph": "complement of 2*K_{3,3} on 12 vertices (nonedges = PARTS[0]xPARTS[1] and PARTS[2]xPARTS[3])", "delta_G": 8, "required_delta_2k": 8, "triangles_total": 76, "max_delta_after_T": 5, "required_delta_after_T": 6, "k3_factor": [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]]}}
+TOTAL_SEC: 0.002
+----- stderr -----

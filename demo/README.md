@@ -1,8 +1,10 @@
 # demo — a real run, exported file by file
 
-One **real-machine run** produced by the `agentflow` system (product source: [`agentflow/`](../agentflow/README-PRODUCT.md)).
-The case directory is a complete export of the workspace `projects/my-research-7` (the folder name
-`my-research-6` is kept for continuity with earlier links and commands).
+Two **real-machine runs** produced by the `agentflow` system (product source: [`agentflow/`](../agentflow/README-PRODUCT.md)).
+Each case directory is a complete export of a real workspace:
+
+- `my-research-6` — export of `projects/my-research-7` (the folder name `my-research-6` is kept for continuity with earlier links and commands).
+- `orientation-7` — export of `projects/orientation-7`, the post-upgrade run of 2026-12-20.
 
 **Who reads it**: someone who wants to see what the system actually produces — and to open the same
 web UI the operators used — before installing anything.
@@ -10,6 +12,7 @@ web UI the operators used — before installing anything.
 | dir | problem | paper | closing gate | spend / wall clock |
 |---|---|---|---|---|
 | [`my-research-6`](my-research-6/) | Short directed cycles in orientations of regular graphs: the threshold for `p(G)=3`; exact `g(n)` (main theorem proved from the corrected, V-signed statement `stmt:000402`) | `my-research-6/out/package/main.pdf` · 10 pages · `MAPPING.json` **10 rows** | **7 pass + 1 na** (`literature_pending`) · `can_close=true` · **exit 0** | **$7.62** of $20 · **15 h 39 min** total (initial run + 收口 + 完美化) |
+| [`orientation-7`](orientation-7/) | Four extremal thresholds for triangle orientations of regular graphs: strong/weak thresholds and minimal feasible degrees; 12-row MAPPING incl. the `3|n` strong threshold `stmt:000027` | `orientation-7/out/package/main.pdf` · 15 pages · `MAPPING.json` **12 rows** | **6 pass + 2 na** (`load_bearing`, `literature_pending`) · `can_close=true` · **exit 0** | **$3.22** of $30 · **2 h 27 min** (one operator-guided run, 14:42–17:09) |
 
 The paper's main theorem is **Theorem 3.5 (`thm:main`)** backed by `stmt:000402` (a Theorem, not a
 conjecture), grade `pre_theorem`, proof written out in 15 steps in the paper. It has two V-signed
@@ -139,6 +142,95 @@ Expect `收工结论：pass（exit 0）`, `八格 7/8 pass`, `retire=干净`, `p
 `m_says_done` comes from `--goal-met`; without it the gate reads `unknown`. The exported directory
 carries `data/`, `sessions/`, `verifications/` and `out/`, so every number above is recomputable
 from the directory itself.
+
+## Post-upgrade demo: orientation-7 (2026-12-20)
+
+This is the **demo produced after the inheritance / evidence-chain upgrade**. `projects/orientation-7` is a
+fresh workspace re-inherited from `orientation-3` on 2026-12-20 14:41 with the repaired inheritance code:
+28 statements were inherited with `reviewed` true, all 24 current proofs were V-signed and their
+`reviewed_by_proof` / `reviewed_sha_by_proof` keys aligned to the current `proof_no`; no old paper, drafts,
+notes or old H findings were carried over. The paper was then rewritten from that ledger and closed the
+same afternoon.
+
+**Build provenance (stated precisely).** The run itself executed on prompt version **p400**. Later in the
+same session the V-review `proof_no` interface was completely retired (tools/spec/`AgentV.verify_proof`
+no longer accept or emit it; sign identity is `artifact_sha` + `statement_id` + manuscript path; `proof_no`
+is used only by the ledger) and the prompt surface was refrozen at **p401** — commits `c906ccd4`,
+`58714866`, `a437e41f`. Those later commits are **not retroactively applied** to this exported workspace;
+this is the real run as executed. The post-upgrade parts it does demonstrate are the fresh clean
+inheritance, the mapping/evidence-cell fixes, and the closing gate on a real run.
+
+### What is in the case
+
+| path | what it is |
+|---|---|
+| `out/package/main.tex` · `main.pdf` | *Four Extremal Thresholds for Triangle Orientations of Regular Graphs* — 15 pages, `main.tex` 57,977 B, sha `f7defc8e4b14e6ce…`; `COMPILE-RECEIPT.json` pages=15, receipt consistent |
+| `out/package/MAPPING.json` · `MAPPING.md` · `mapping-appendix.tex` | 12 rows, `state=pass`, 0 problems; `reviewed` all signed, `v_signature` non-empty; pointers include `stmt:000000#p18`, `stmt:000001#p54`, `stmt:000012#p11`, `stmt:000013#p6`, `stmt:000027#p2`; appendix File column all `main.tex` |
+| `out/package/ACCEPTANCE-TARGETS.json` · `ACCEPTANCE.md` | research-chain acceptance table (na rows carry reasons) |
+| `out/report/ASSET-BASIS.json` | entry asset basis used by the conductor |
+| `data/` | `statements` 28 (27 active + `000004` abandoned; 17 theorem, 4 lemma, 1 proposition, 2 conjecture, 4 concept), `experiments` 24, `literature` 16, `dependencies` 20, `relations` 0, `documents` 1, `review_findings` 5 (all fixed, **0 open**) |
+| `out/vsigns/` | 84 active signs, all recomputable (`credentials_reading` 84/84, unbacked 0) |
+| `out/evidence-disposition/withdrawn-inherited-vsigns/` | 5 inherited old sign+fault artifacts, already withdrawn, preserved byte-for-byte with `manifest.json` (not deleted) |
+| `verifications/` · `manuscripts/` | V review ledgers and proof manuscripts (F/B/E families) |
+| `sessions/` · `runs/` · `out/tasks/` | full event traces, per-run checkpoints, task outcomes |
+| `data/tasks.json` | 210 rows: 208 done; **2 residual rows** — `t-000008` (B, running row left by a closing-time sweep for non-inherited `000046`) and `t-000189` (F, pending handover notice for orphan `f-proof-000017`) |
+
+### Gate and review
+
+- `conductor.closing` (17:08): **pass, exit 0**, `can_close=true`, **6 pass + 2 na** (`load_bearing` — no
+  `grade=theorem` paper claim; `literature_pending`), blockers **0**, retire clean, programs stopped.
+- H reviewed `main.tex` to `accepted / 成立 / round 5`, `reviewed_sha256 = f7defc8e4b14e6ce…` = current
+  `main.tex`; `documents.000000` claims 12, open findings 0.
+- `M` final at 17:09:27 (`stop_reason=final`), run job exit 0. Spend **$3.2171 of $30**; wall clock
+  **2 h 27 min** (14:42:17–17:09:27). Operator interjections guided the run to convergence (the user is
+  part of the loop); this is not a claim of a fully autonomous uninterrupted run.
+
+### Evidence strength and disclosed residuals (read before quoting)
+
+- The gate is **6 pass + 2 na**, not 8/8. Warnings left in the readings: `needs_rejudge_tier` for
+  `000013/000020/000022/000027`, `tier_text_drift` for 9 optimized statements, `high_tier_without_ladder`
+  for `000024(T3)`, historical `v_sign_obligations_delivery_risk` entries, and 7 statements classified as
+  unsigned/abandoned-unclear — none is a closing blocker.
+- **Content acceptance**: `triage_branch_recorded` did not pass — the delivery wording says “按用户” while
+  this section has no recorded question/answer. Re-deriving without `--acceptance-sid` records that as an
+  input-gap warning and exits 0 (the run's closing); adding `--acceptance-sid orientation-7` surfaces it
+  as a **review_acceptance blocker (exit 1)**. Don't hide this when citing the demo.
+- **000004** (`K3-factor` concept) was explicitly abandoned; its `fix-defect` / `v-resubmit` obligations
+  (`t-000072`/`t-000071`) were voided at 16:48:54.
+- **000005**: the old `t-000002` obligation (from V `v-000020`, 11:50) was auto-completed at 15:33:13 when
+  V signed the canonical `p5` sha `6e16a84a` as 成立. A parallel F manuscript chain (`t-000076` → F
+  `t-000188` → V `t-000198`) kept iterating on the superseded `f-proof-000017` until the operator
+  interjected at 17:03; it was stopped/cancelled at 17:05 and did not affect the paper.
+- **Withdrawn inherited signs**: O7 inherited all 79 historical signs from O3; closing marked 5 historical
+  sign+fault pairs as `withdrawn` (all `statement_id=None`, none is a current proof sha). They are
+  preserved in `out/evidence-disposition/withdrawn-inherited-vsigns/` with a manifest and removed from the
+  live `out/vsigns/` scan, so `sign_then_fault` blockers are 0 and 84/84 active signs recompute. This is
+  an explicit, non-silent risk-list disposition.
+- **Residual task rows**: `t-000008` (B running; closing's `obligations.sweep` found inherited signed
+  `b-proof-000046.md`, a statement that was not inherited, and spawned `b-register@000046` at 17:08:45;
+  the run ended before it could be voided) and `t-000189` (F pending; handover notice for the obsolete
+  F manuscript). Neither blocks closing; both are left visible rather than hand-edited away.
+- **No data repairs were applied to O7's closing path** other than the explicit sign quarantine above.
+  Earlier mapping failures were resolved by regenerating `doc.write_mapping` + appendix after B's last
+  proof optimization (16:25) and recompiling; `md_drifted` was a probe-tier false alarm (the workspace
+  must be read with Lean ON, as the run used Lean ON).
+- The old 000005 fix chain, tier obligations and handover notices are disclosed here instead of being
+  silently erased; see the session trace and [root README](../README.md#project-status-and-limitations).
+
+### Re-derive the gate
+
+```bash
+# from the repository root; O7 ran with Lean ON (the mapping placeholders depend on the tier)
+AGENTFLOW_LEAN_ENABLED=1 python -m agentflow --root ./demo/orientation-7 closing \
+  --project-dir . --sid orientation-7 --cap-usd 30 \
+  --goal "从继承的在册 28 条 statements 重新成文四极值论文并交付论文包" --goal-met --no-index
+```
+
+On a throwaway copy this prints `收工结论：pass（exit 0）`, `八格 6/8 pass`, `na=['load_bearing',
+'literature_pending']`, `retire=干净`, blockers 0. Do **not** add `--acceptance-sid orientation-7` unless
+you want the content-acceptance `triage_branch_recorded` blocker described above. Prefer running the
+re-derivation on a copy: `closing` is mostly read-only, but its obligation reconcile can settle or open
+bookkeeping rows.
 
 [`PAPER-WALKTHROUGH.pptx`](PAPER-WALKTHROUGH.pptx) explains the paper in Chinese with pictures and
 small examples (prepared for the earlier round-10 export; the mathematics is the same).

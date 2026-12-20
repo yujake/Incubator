@@ -1,0 +1,5 @@
+agentflow workspace
+created_at=2026-12-20T14:42:16+08:00
+created_by=projects.ensure_initialized
+accepted_foreign_entries=5
+accepted_entries=ARTIFACTS.jsonl, TASK.txt, code, out, verifications

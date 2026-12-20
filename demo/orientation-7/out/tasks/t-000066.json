@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-20T15:29:18+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2584,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：有毛病（台账 verifications/000004.jsonl#v-000009；proof_no=23，proof_sha256=8c85681bdb9b71c179e25f4031dc1d93daa6c7c2283254549c6b8252d3580b37；不签发，streak 归零）。\\n\\n送审路径说明：先按证明号 1 送审，被指 statement_manuscript_mismatch（这一行第 1 条稿记的是 b-proof-000047.md，未写任何字节）；改按 path_group=23（manuscripts/B/b-proof-000108.md 在第 23 条逐路径记录上）重送，才落成 v-000009。\\n\\nfindings（1 条，已落台账）：\\n1) 位置：命题层（`## 命题` 一段；不是某个证明步，defect_step=null）。\\n 原文逐字：「A K3-factor, also referred to in the text as a triangle-factor.；三角形铺砌成为覆盖全图的因子；正文讨论其存在性的障碍。」\\n 类型：命题层定义不清且证明对象错位（kind=命题层定义不清且证明对象错位，level=error，defect_scope=statement）。\\n 为何不成立：`## 命题` 只有名称片段、概括说法与元说明（「正文讨论其存在性的障碍」），没有在命题正文里写全 G 为有限简单图、n=|V|、m≥0、三角形族两两顶点不交且并为 V 等条件，也没有陈述第 1、8 步实际证的 (A)(B)(C) 两两等价与任一见证满足 m=n/3；第 1 步虽写全了精确定义，但证明不能替代命题正文。\\n 需补什么：修改命题正文本身（在册命题正文只读 ⇒ 放弃旧的 + 登记新的），把图类、参数、量词、三角形族的精确条件与所证结论写进 `## 命题`。\\n\\n另附我的核对（说明缺陷只落在命题层）：正文第 1–8 步我逐条读过，良定义四件均覆盖 —— 存在（含 m=0、V=∅ 退化，第 5/6 步）、与选择无关（第 7 步 m=n/3 只由 n 决定）、范围与类型（第 1 步写明 G 有限简单图、n≥0、m≥0、见证定义）、无循环（第 3–6 步互为等价、第 2 步 lit:000002 只作记号来源）；六条角度（前提/计算/逻辑/强度/台账一致/依赖面）未发现数学缺陷，被引面为空（本条无 stmt: 引用）。\\n\\n提醒：按重送闸（statement_scope_fault_unamended），不改命题原文、只改证明的重送会被挡 —— 这一次的 fault 归类是 statement，要么先让 B 改命题，要么在重送时显式给 defect_scope=proof/style 撤回归类。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-152918-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 9, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "fe0adf5b0331efe6fc88ad4a967ce1ece1f1337071afe3b5481af259a712ba7a",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000066"
+}

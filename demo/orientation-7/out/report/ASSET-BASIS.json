@@ -1,0 +1,21 @@
+{
+  "sufficient": true,
+  "why": "在册 28 条 statements 全部 bits.reviewed=true：24 条非概念（kind=theorem/lemma，grade=pre_theorem，全部有证明稿与 V 签）+ 4 条 concept。四条极值结果全部在册：T_强(3|n)=stmt:000027（配 stmt:000023 的 3∤n 分支）、T_弱=stmt:000024（由 stmt:000016 与 stmt:000017 两半夹出）、K_min^强=stmt:000012 + stmt:000025、K_min^弱=stmt:000026。无未落定方向、无待签承重命题，资产够写成论文。",
+  "scope": "四条极值（T_强 / T_弱 / K_min^强 / K_min^弱）+ 支撑框架：全局三角定向⇔K_3-因子等价（stmt:000000）、限定 (n,k) 的等价定理（stmt:000005）、连通无桥 k-正则图的等价性（stmt:000011）、k_min(n) 取值定理（stmt:000012）、K_3-因子存在定理（stmt:000013，配 stmt:000014）、弱版本两半（stmt:000016、stmt:000017）、S(n) 向上闭（stmt:000025）、3∤n 分支（stmt:000023）、3|n 分支（stmt:000027）。本轮只重新成文，不重新证明、不重跑 E 的实验、不改 statements/verifications/vsigns。",
+  "writes": [
+    {"stmt_id": "000000", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000000.md"},
+    {"stmt_id": "000002", "kind": "lemma", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000002.md"},
+    {"stmt_id": "000005", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000005.md"},
+    {"stmt_id": "000011", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000011.md"},
+    {"stmt_id": "000012", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000003.md"},
+    {"stmt_id": "000013", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000005.md"},
+    {"stmt_id": "000014", "kind": "lemma", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000004.md"},
+    {"stmt_id": "000016", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000006.md"},
+    {"stmt_id": "000017", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000007.md"},
+    {"stmt_id": "000023", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000012.md"},
+    {"stmt_id": "000024", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000013.md"},
+    {"stmt_id": "000025", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000014.md"},
+    {"stmt_id": "000026", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000015.md"},
+    {"stmt_id": "000027", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000016.md"}
+  ]
+}

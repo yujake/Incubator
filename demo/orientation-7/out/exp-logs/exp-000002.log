@@ -1,0 +1,10 @@
+# good-triangle-lemma-n12-2K33-complement
+# 脚本 code/exp/exp-000002.py  sha256=39510a810975e0ee9bf0f5acc1c7322df34fc01f06401f7b010490efda864253
+# exit_code=0  runtime=0.187s
+# claim: 设 n=12，G 为两个不交 K_{3,3} 的并在 12 个顶点上的补图；则 δ(G)=8=2n/3，G 存在 K_3-因子，且对 G 的每个三角形 T 都有 δ(G−T) ≤ 5 < 6 = 2(n−3)/3（即不存在三角形 T 使 δ(G−T) ≥ 6）。
+----- stdout -----
+PROGRESS: {"stage": "construct", "sec": 0.0, "simple": true, "degrees": [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], "delta": 8, "maxdeg": 8, "edges": 48}
+PROGRESS: {"stage": "triangles", "sec": 0.0, "triples_checked": 220, "triangles": 76, "triangle_type_hist": {"within_part": 4, "two_in_one_part": 72}, "delta_after_hist": {"5": 76}, "max_delta_after": 5, "argmax_triangle": [0, 1, 2]}
+PROGRESS: {"stage": "k3_factor", "sec": 0.004, "has_k3_factor": true, "k3_factor": [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]], "k3_factor_count": 361, "count_capped": false}
+REPRO_RESULT: {"result": "supports", "bound": {"n": 12, "triples_checked": 220, "triangles": 76}, "strategy": "brute-force over all C(12,3) triples + exact-cover backtracking for K_3-factor", "scaling": [{"stage": "construct", "sec": 0.0}, {"stage": "triangles", "sec": 0.004}, {"stage": "k3_factor", "sec": 0.004}], "observations": {"n": 12, "edges": 48, "degrees": [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], "delta": 8, "maxdeg": 8, "simple": true, "triples_checked": 220, "triangles": 76, "triangle_type_hist": {"within_part": 4, "two_in_one_part": 72}, "delta_after_hist": {"5": 76}, "max_delta_after": 5, "argmax_triangle": [0, 1, 2], "argmax_triangle_count": 76, "has_k3_factor": true, "k3_factor": [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]], "k3_factor_count": 361, "k3_factor_count_capped": false, "threshold_2n3": 8, "threshold_after_delete": 6}}
+----- stderr -----

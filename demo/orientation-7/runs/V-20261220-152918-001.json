@@ -1,0 +1,1748 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审 manuscripts/B/b-proof-000108.md（命题 000004，kind=concept 的良定义稿，B 号优化副本，path_group=23，来源稿 b-proof-000047.md）：判它成立/有毛病，逐条给 findings。背景：二阶段逐个优化——只改了一处措辞（把第 8 步汇总段收尾句改成有衔接词的完整句「再把第 2 步的原文对照接进来……」），数学内容一字未改。概念行要的是良定义四件（存在 / 与选择无关 / 范围与类型 / 无循环），请照旧逐条核对。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000108.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A K3-factor, also referred to in the text as a triangle-fac…\n\n- 标签：K3-factor\n- 稿族：b-proof\n- 产出者：source-workspace:orientation-3\n- 正文sha：5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd\n- 命题指纹：eed793fed236acc3b251b9df81db65a50c9fb0a24c2c6e69104dd3039d3916fe\n- 登记时间：2026-12-20T09:24:18+08:00\n- 版本：2026-12-20T09:24:18+08:00@5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd\n\n## 命题\n\nA K3-factor, also referred to in the text as a triangle-factor.；三角形铺砌成为覆盖全图的因子；正文讨论其存在性的障碍。\n\n## 证明\n\n1. 记号与待证陈述。设 G=(V,E) 是有限简单图，n=|V| 为非负整数。对 X⊆V，G[X] 指 X 上的诱导子图（顶点集 X、边集 {uv∈E: u,v∈X}）。称 X⊆V 为 G 的三角形，若 |X|=3 且 G[X] 是完全图 K_3（X 中任意两点在 G 中相邻）。约定空族之并为 ∅；对整数 m≥0，m·K_3 指 m 个 K_3 的顶点不交并（m=0 时为 0 个顶点的空图）；称简单图 F 为 G 的生成子图，若 V(F)=V 且 E(F)⊆E(G)。本稿所论的三个陈述在此写全：(A) 存在整数 m≥0 与 V 的两两不交子集族 {V_1,…,V_m}，使 ∪_{i=1}^m V_i=V、每个 |V_i|=3 且 G[V_i] 是完全图 K_3；(B) 存在整数 m≥0 与 G 中两两顶点不交的三角形族 {T_1,…,T_m}，使 ∪_{i=1}^m T_i=V；(C) 存在整数 m≥0 与 G 的生成子图 F（V(F)=V、E(F)⊆E(G)），使 F 同构于 m·K_3。所称「(A) 的见证」指 (A) 中的族 {V_1,…,V_m}（其块数即 m），「(B) 的见证」指 (B) 中的族 {T_1,…,T_m}，「(C) 的见证」指 (C) 中的生成子图 F 与整数 m。本稿要证的两条结论是：结论 (1)：(A)、(B)、(C) 三条陈述两两等价；结论 (2)：若 (A)(B)(C) 之一成立，则其任一见证中的整数 m 必等于 n/3（因此 3 | n）。除第 2 步对 lit:000002 原文的逐字引用与据此的记号同义性说明外，第 3–8 步的数学推导只依赖本步的约定与初等集合论、整数算术。（前提）\n2. 源定义（逐字引用 lit:000002）与记号同义性。lit:000002 原文有「Given graphs H and G, a collection of vertex-disjoint copies of H in G is called an H-tiling.」与「A perfect H-tiling of G, or an H-factor for short, is an H-tiling which covers all the vertices of G.」。取 H=K_3 时 K_3 的拷贝就是三角形，故 H-factor 正是 (B) 所述对象（两两顶点不交的三角形族且并为 G 的顶点集）。同一原文在指称同一对象时交替写「it contains a K3-factor」与「does not contain a triangle-factor」，故 triangle-factor 与 K_3-factor 是同一记号。（依据：lit:000002）\n3. (A)⟹(B)。设 (A) 成立，取见证 {V_1,…,V_m}。由 (A)，各 V_i 两两不交且 ∪_{i=1}^m V_i=V，每个 |V_i|=3 且 G[V_i] 是完全图 K_3，故按第 1 步的约定每个 V_i 都是三角形。置 T_i:=V_i（1≤i≤m），则 {T_1,…,T_m} 是 G 中两两顶点不交的三角形族且 ∪_{i=1}^m T_i=V，即 (B) 成立（此即第 1 步所记的 K_3-factor / triangle-factor）。\n4. (B)⟹(A)。设 (B) 成立，取两两顶点不交的三角形族 {T_1,…,T_m} 使 ∪_{i=1}^m T_i=V。由两两不交且并为 V…（落档截断，原 3633 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000108.md",
+          "encoding": "utf-8",
+          "bytes_read": 6235,
+          "total_bytes": 6235,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 31,
+          "total_lines": 31,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 31 行",
+          "file_chars": 3633,
+          "shown_chars": 3633,
+          "line_range": [
+            1,
+            31
+          ],
+          "sha256": "1d9f8ef69479b08772882567d3eacf969c19780fc98ac956c09410ec406976af"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1324,
+        "tokens_in": 39084,
+        "tokens_out": 103,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000004"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000004",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "K3-factor",
+          "statement_text": "A K3-factor, also referred to in the text as a triangle-factor.；三角形铺砌成为覆盖全图的因子；正文讨论其存在性的障碍。",
+          "statement_full": "A K3-factor, also referred to in the text as a triangle-factor.；三角形铺砌成为覆盖全图的因子；正文讨论其存在性的障碍。",
+          "proof_text": "1. 记号与待证陈述。设 G=(V,E) 是有限简单图，n=|V| 为非负整数。对 X⊆V，G[X] 指 X 上的诱导子图（顶点集 X、边集 {uv∈E: u,v∈X}）。称 X⊆V 为 G 的三角形，若 |X|=3 且 G[X] 是完全图 K_3（X 中任意两点在 G 中相邻）。约定空族之并为 ∅；对整数 m≥0，m·K_3 指 m 个 K_3 的顶点不交并（m=0 时为 0 个顶点的空图）；称简单图 F 为 G 的生成子图，若 V(F)=V 且 E(F)⊆E(G)。本稿所论的三个陈述在此写全：(A) 存在整数 m≥0 与 V 的两两不交子集族 {V_1,…,V_m}，使 ∪_{i=1}^m V_i=V、每个 |V_i|=3 且 G[V_i] 是完全图 K_3；(B) 存在整数 m≥0 与 G 中两两顶点不交的三角形族 {T_1,…,T_m}，使 ∪_{i=1}^m T_i=V；(C) 存在整数 m≥0 与 G 的生成子图 F（V(F)=V、E(F)⊆E(G)），使 F 同构于 m·K_3。所称「(A) 的见证」指 (A) 中的族 {V_1,…,V_m}（其块数即 m），「(B) 的见证」指 (B) 中的族 {T_1,…,T_m}，「(C) 的见证」指 (C) 中的生成子图 F 与整数 m。本稿要证的两条结论是：结论 (1)：(A)、(B)、(C) 三条陈述两两等价；结论 (2)：若 (A)(B)(C) 之一成立，则其任一见证中的整数 m 必等于 n/3（因此 3 | n）。除第 2 步对 lit:000002 原文的逐字引用与据此的记号同义性说明外，第 3–8 步的数学推导只依赖本步的约定与初等集合论、整数算术。（前提）\n2. 源定义（逐字引用 lit:000002）与记号同义性。lit:000002 原文有「Given graphs H and G, a collection of vertex-disjoint copies of H in G is called an H-tiling.」与「A perfect H-tiling of G, or an H-factor for short, is an H-tiling which covers all the vertices of G.」。取 H=K_3 时 K_3 的拷贝就是三角形，故 H-factor 正是 (B) 所述对象（两两顶点不交的三角形族且并为 G 的顶点集）。同一原文在指称同一对象时交替写「it contains a K3-factor」与「does not contain a triangle-factor」，故 triangle-factor 与 K_3-factor 是同一记号。（依据：lit:000002）\n3. (A)⟹(B)。设 (A) 成立，取见证 {V_1,…,V_m}。由 (A)，各 V_i 两两不交且 ∪_{i=1}^m V_i=V，每个 |V_i|=3 且 G[V_i] 是完全图 K_3，故按第 1 步的约定每个 V_i 都是三角形。置 T_i:=V_i（1≤i≤m），则 {T_1,…,T_m} 是 G 中两两顶点不交的三角形族且 ∪_{i=1}^m T_i=V，即 (B) 成立（此即第 1 步所记的 K_3-factor / triangle-factor）。\n4. (B)⟹(A)。设 (B) 成立，取两两顶点不交的三角形族 {T_1,…,T_m} 使 ∪_{i=1}^m T_i=V。由两两不交且并为 V 知 {T_1,…,T_m} 是 V 的一个划分，又每个 |T_i|=3 且 G[T_i] 是完全图 K_3。取 V_i:=T_i 即得 (A)。\n5. (B)⟹(C)。设 (B) 成立，取族 {T_1,…,T_m}。置 F:=(V, ∪_{i=1}^m E(G[T_i]))。因 V(F)=V 且每个 E(G[T_i])⊆E(G)，故 E(F)⊆E(G)，即 F 是 G 的生成子图。由 T_i 两两不交，各边集 E(G[T_i]) 两两不交（G[T_i] 的每条边两端都在 T_i 中）；每个 G[T_i]≅K_3 在 3 个顶点上有 C(3,2)=3 条边。F 的每条边都落在某个 E(G[T_i]) 内，故 F 的连通分支恰为 F[T_1],…,F[T_m]，每个同构于 K_3；于是 F≅m·K_3，即 (C) 成立（取同一个 m）。当 m=0 时 ∪_{i=1}^0 V_i=∅ 给出 V=∅，F 为 0 个顶点的空图，仍有 F≅0·K_3。\n6. (C)⟹(B)。设 (C) 成立：F 是 G 的生成子图，且存在同构 φ: V(F)→V(m·K_3)。当 m=0 时 V(m·K_3)=∅，由 φ 为双射得 V=∅，取空族即满足 (B)。下设 m≥1，记 m·K_3 的 m 个连通分支的顶点集为 W_1,…,W_m（每个 |W_i|=3，两两不交且并为其顶点集）。置 T_i:=φ^{-1}(W_i)。因 φ 是双射而 W_1,…,W_m 是 V(m·K_3) 的划分，T_1,…,T_m 两两不交且 ∪_{i=1}^m T_i=V，且 |T_i|=|W_i|=3。再验证 G[T_i]≅K_3：任取 u,v∈T_i 且 u≠v，则 φ(u),φ(v)∈W_i 互异，而 W_i 上的分支是 K_3（三点两两相邻），故 φ(u)φ(v)∈E(m·K_3)；由 F≅m·K_3 得 uv∈E(F)；再由 F 是 G 的生成子图（E(F)⊆E(G)）得 uv∈E(G)。故 T_i 中任意两点在 G 中相邻，G[T_i] 是 3 个顶点的完全图 K_3。于是 {T_1,…,T_m} 是两两顶点不交的三角形族且并为 V，即 (B) 成立。\n7. 计数与唯一性（m=n/3）。若 (A) 成立，其见证 {V_1,…,V_m} 是 V 的两两不交的划分且每个 |V_i|=3，故 n=|V|=Σ_{i=1}^m |V_i|=3m，即 m=n/3；若 (B) 成立，其见证同样把 V 分成 m 个两两不交的 3 元集，得 n=3m；若 (C) 成立，则 n=|V(F)|=|V(m·K_3)|=3m。因此 (A)(B)(C) 中任一条成立时，相应见证中的整数 m 都等于同一个数 n/3，特别地 3|n：K_3-因子中三角形的个数 m 由 n 唯一决定，与所取见证（划分 / 三角形族 / 生成子图）无关。\n8. 汇总。第 3 步给出 (A)⟹(B)，第 4 步给出 (B)⟹(A)，故 (A)⟺(B)；第 5 步给出 (B)⟹(C)，第 6 步给出 (C)⟹(B)，故 (B)⟺(C)；于是三条陈述两两等价，这是结论 (1)。第 7 步给出结论 (2)：任一见证的 m=n/3、3|n，故因子中三角形个数良定。结合第 2 步：lit:000002 的 H-factor（H-tiling 覆盖全部顶点）在 H=K_3 时即 (B) 的对象，且该文也把同一对象称作 triangle-factor，故 K_3-factor 与 triangle-factor 指同一记号。（依据：lit:000002）",
+          "source_lit_id": "000002",
+          "page_range": {
+            "start": 1,
+            "end": 1,
+            "label": "p. 1"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000002",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 记号与待证陈述。设 G=(V,E) 是有限简单图，n=|V| 为非负整数。对 X⊆V，G[X] 指 X 上的诱导子图（顶点集 X、边集 {uv∈E: u,v∈X}）。称 X⊆V 为 G 的三角形，若 |X|=3 且 G[X] 是完全图 K_3（X 中任意两点在 G 中相邻）。约定空族之并为 ∅；对整数 m≥0，m·K_3 指 m 个 K_3 的顶点不交并（m=0 时为 0 个顶点的空图）；称简单图 F 为 G 的生成子图，若 V(F)=V 且 E(F)⊆E(G)。本稿所论的三个陈述在此写全：(A) 存在整数 m≥0 与 V 的两两不交子集族 {V_1,…,V_m}，使 ∪_{i=1}^m V_i=V、每个 |V_i|=3 且 G[V_i] 是完全图 K_3；(B) 存在整数 m≥0 与 G 中两两顶点不交的三角形族 {T_1,…,T_m}，使 ∪_{i=1}^m T_i=V；(C) 存在整数 m≥0 与 G 的生成子图 F（V(F)=V、E(F)⊆E(G)），使 F 同构于 m·K_3。所称「(A) 的见证」指 (A) 中的族 {V_1,…,V_m}（其块数即 m），「(B) 的见证」指 (B) 中的族 {T_1,…,T_m}，「(C) 的见证」指 (C) 中的生成子图 F 与整数 m。本稿要证的两条结论是：结论 (1)：(A)、(B)、(C) 三条陈述两两等价；结论 (2)：若 (A)(B)(C) 之一成立，则其任一见证中的整数 m 必等于 n/3（因此 3 | n）。除第 2 步对 lit:000002 原文的逐字引用与据此的记号同义性说明外，第 3–8 步的数学推导只依赖本步的约定与初等集合论、整数算术。（前提）\n2. 源定义（逐字引用 lit:000002）与记号同义性。lit:000002 原文有「Given graphs H and G, a collection of vertex-disjoint copies of H in G is called an H-tiling.」与「A perfect H-tiling of G, or an H-factor for short, is an H-tiling which covers all the vertices of G.」。取 H=K_3 时 K_3 的拷贝就是三角形，故 H-factor 正是 (B) 所述对象（两两顶点不交的三角形族且并为 G 的顶点集）。同一原文在指称同一对象时交替写「it contains a K3-factor」与「does not contain a triangle-factor」，故 triangle-factor 与 K_3-factor 是同一记号。（依据：lit:000002）\n3. (A)⟹(B)。设 (A) 成立，取见证 {V_1,…,V_m}。由 (A)，各 V_i 两两不交且 ∪_{i=1}^m V_i=V，每个 |V_i|=3 且 G[V_i] 是完全图 K_3，故按第 1 步的约定每个 V_i 都是三角形。置 T_i:=V_i（1≤i≤m），则 {T_1,…,T_m} 是 G 中两两顶点不交的三角形族且 ∪_{i=1}^m T_i=V，即 (B) 成立（此即第 1 步所记的 K_3-factor / triangle-factor）。\n4. (B)⟹(A)。设 (B) 成立，取两两顶点不交的三角形族 {T_1,…,T_m} 使 ∪_{i=1}^m T_i=V。由两两不交且并为 V 知 {T_1,…,T_m} 是 V 的一个划分，又每个 |T_i|=3 且 G[T_i] 是完全图 K_3。取 V_i:=T_i 即得 (A)。\n5. (B)⟹(C)。设 (B) 成立，取族 {T_1,…,T_m}。置 F:=(V, ∪_{i=1}^m E(G[T_i]))。因 V(F)=V 且每个 E(G[T_i])⊆E(G)，故 E(F)⊆E(G)，即 F 是 G 的生成子图。由 T_i 两两不交，各边集 E(G[T_i]) 两两不交（G[T_i] 的每条边两端都在 T_i 中）；每个 G[T_i]≅K_3 在 3 个顶点上有 C(3,2)=3 条边。F 的每条边都落在某个 E(G[T_i]) 内，故 F 的连通分支恰为 F[T_1],…,F[T_m]，每个同构于 K_3；于是 F≅m·K_3，即 (C) 成立（取同一个 m）。当 m=0 时 ∪_{i=1}^0 V_i=∅ 给出 V=∅，F 为 0 个顶点的空图，仍有 F≅0·K_3。\n6. (C)⟹(B)。设 (C) 成立：F 是 G 的生成子图，且存在同构 φ: V(F)→V(m·K_3)。当 m=0 时 V(m·K_3)=∅，由 φ 为双射得 V=∅，取空族即满足 (B)。下设 m≥1，记 m·K_3 的 m 个连通分支的顶点集为 W_1,…,W_m（每个 |W_i|=3，两两不交且并为其顶点集）。置 T_i:=φ^{-1}(W_i)。因 φ 是双射而 W_1,…,W_m 是 V(m·K_3) 的划分，T_1,…,T_m 两两不交且 ∪_{i=1}^m T_i=V，且 |T_i|=|W_i|=3。再验证 G[T_i]≅K_3：任取 u,v∈T_i 且 u≠v，则 φ(u),φ(v)∈W_i 互异，而 W_i 上的分支是 K_3（三点两两相邻），故 φ(u)φ(v)∈E(m·K_3)；由 F≅m·K_3 得 uv∈E(F)；再由 F 是 G 的生成子图（E(F)⊆E(G)）得 uv∈E(G)。故 T_i 中任意两点在 G 中相邻，G[T_i] 是 3 个顶点的完全图 K_3。于是 {T_1,…,T_m} 是两两顶点不交的三角形族且并为 V，即 (B) 成立。\n7. 计数与唯一性（m=n/3）。若 (A) 成立，其见证 {V_1,…,V_m} 是 V 的两两不交的划分且每个 |V_i|=3，故 n=|V|=Σ_{i=1}^m |V_i|=3m，即 m=n/3；若 (B) 成立，其见证同样把 V 分成 m 个两两不交的 3 元集，得 n=3m；若 (C) 成立，则 n=|V(F)|=|V(m·K_3)|=3m。因此 (A)(B)(C) 中任一条成立时，相应见证中的整数 m 都等于同一个数 n/3，特别地 3|n：K_3-因子中三角形的个数 m 由 n 唯一决定，与所取见证（划分 / 三角形族 / 生成子图）无关。\n8. 汇总。第 3 步给出 (A)⟹(B)，第 4 步给出 (B)⟹(A)，故 (A)⟺(B)；第 5 步给出 (B)⟹(C)，第 6 步给出 (C)⟹(B)，故 (B)⟺(C)；于是三条陈述两两等价，这是结论 (1)。第 7 步给出结论 (2)：任一见证的 m=n/3、3|n，故因子中三角形个数良定。结合第 2 步：lit:000002 的 H-factor（H-tiling 覆盖全部顶点）在 H=K_3 时即 (B) 的对象，且该文也把同一对象称作 triangle-factor，故 K_3-factor 与 triangle-factor 指同一记号。（依据：lit:000002）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000007",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000004.jsonl#v-000007",
+                "findings": [],
+                "proof_no": 3,
+                "proof_sha256": "5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd",
+                "manuscript": "manuscripts/B/b-proof-000047.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "reviewed_by_proof": {
+                "3": true
+              },
+              "reviewed_sha_by_proof": {
+                "3": "5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd"
+              },
+              "optimized_by_proof": {
+                "1": true,
+                "3": true
+              }
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "cyclic triangle factor",
+            "triangle factor",
+            "triangle-factor",
+            "triangle-factors",
+            "triangle-fador"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-19T00:35:07+08:00",
+          "created_by": "t-000025",
+          "manuscripts": {
+            "2": "manuscripts/B/b-proof-000038.md",
+            "3": "manuscripts/B/b-proof-000047.md",
+            "1": "manuscripts/B/b-proof-000047.md",
+            "4": "manuscripts/B/b-proof-000049.md",
+            "5": "manuscripts/B/b-proof-000050.md",
+            "6": "manuscripts/B/b-proof-000052.md",
+            "7": "manuscripts/B/b-proof-000053.md",
+            "8": "manuscripts/B/b-proof-000054.md",
+            "9": "manuscripts/B/b-proof-000055.md",
+            "10": "manuscripts/B/b-proof-000056.md",
+            "11": "manuscripts/B/b-proof-000057.md",
+            "12": "manuscripts/B/b-proof-000058.md",
+            "13": "manuscripts/B/b-proof-000060.md",
+            "14": "manuscripts/B/b-proof-000061.md",
+            "15": "manuscripts/B/b-proof-000063.md",
+            "16": "manuscripts/B/b-proof-000064.md",
+            "17": "manuscripts/B/b-proof-000065.md",
+            "18": "manuscripts/B/b-proof-000067.md",
+            "19": "manuscripts/B/b-proof-000068.md",
+            "20": "manuscripts/B/b-proof-000069.md",
+            "21": "manuscripts/B/b-proof-000070.md",
+            "22": "manuscripts/B/b-proof-000075.md",
+            "23": "manuscripts/B/b-proof-000108.md"
+          },
+          "manuscript_sha256": {
+            "2": "2bef284ac97df49b2b1087d7169b23c22da2c9feed8a41231a0936c494d2f819",
+            "3": "e5f6238d655d67bf2553a740458c1848d95d5301264d6aee4c783a9fa9a17df0",
+            "1": "e5f6238d655d67bf2553a740458c1848d95d5301264d6aee4c783a9fa9a17df0",
+            "4": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "5": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "6": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "7": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "8": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "9": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "10": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "11": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "12": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "13": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "14": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "15": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "16": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "17": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "18": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "19": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "20": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "21": "86ee8d05f247ffce1bb496c4b3eff6a8b60f5be48df95393b3f8c80cf370c641",
+            "22": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b",
+            "23": "283d12307d79b027c16be97489d5f7e26b30b1b8f68de296e2188801bcb4424b"
+          },
+          "manuscript_id": "000047",
+          "manuscript_family": "b-proof",
+          "quote_carrier": {
+            "pass": "second",
+            "manuscript_id": "000047",
+            "manuscript": "manuscripts/B/b-proof-000047.md",
+            "body_sha256": "5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd",
+            "at": "2026-12-20T09:33:51+08:00"
+          },
+          "proof_history": [
+            {
+              "text": "1. 记号与待证陈述。设 G=(V,E) 是有限简单图，n=|V| 为非负整数。对 X⊆V，G[X] 指 X 上的诱导子图（顶点集 X、边集 {uv∈E: u,v∈X}）。称 X⊆V 为 G 的三角形，若 |X|=3 且 G[X] 是完全图 K_3（X 中任意两点在 G 中相邻）。约定空族之并为 ∅；对整数 m≥0，m·K_3 指 m 个 K_3 的顶点不交并（m=0 时为 0 个顶点的空图）；称简单图 F 为 G 的生成子图，若 V(F)=V 且 E(F)⊆E(G)。本稿所论的三个陈述在此写全：(A) 存在整数 m≥0 与 V 的两两不交子集族 {V_1,…,V_m}，使 ∪_{i=1}^m V_i=V、每个 |V_i|=3 且 G[V_i] 是完全图 K_3；(B) 存在整数 m≥0 与 G 中两两顶点不交的三角形族 {T_1,…,T_m}，使 ∪_{i=1}^m T_i=V；(C) 存在整数 m≥0 与 G 的生成子图 F（V(F)=V、E(F)⊆E(G)），使 F 同构于 m·K_3。所称「(A) 的见证」指 (A) 中的族 {V_1,…,V_m}（其块数即 m），「(B) 的见证」指 (B) 中的族 {T_1,…,T_m}，「(C) 的见证」指 (C) 中的生成子图 F 与整数 m。本稿要证的两条结论是：结论 (1)：(A)、(B)、(C) 三条陈述两两等价；结论 (2)：若 (A)(B)(C) 之一成立，则其任一见证中的整数 m 必等于 n/3（因此 3 | n）。除第 2 步对 lit:000002 原文的逐字引用与据此的记号同义性说明外，第 3–8 步的数学推导只依赖本步的约定与初等集合论、整数算术。（前提）\n2. 源定义（逐字引用 lit:000002）与记号同义性。lit:000002 原文有「Given graphs H and G, a collection of vertex-disjoint copies of H in G is called an H-tiling.」与「A perfect H-tiling of G, or an H-factor for short, is an H-tiling which covers all the vertices of G.」。取 H=K_3 时 K_3 的拷贝就是三角形，故 H-factor 正是 (B) 所述对象（两两顶点不交的三角形族且并为 G 的顶点集）。同一原文在指称同一对象时交替写「it contains a K3-factor」与「does not contain a triangle-factor」，故 triangle-factor 与 K_3-factor 是同一记号。（依据：lit:000002）\n3. (A)⟹(B)。设 (A) 成立，取见证 {V_1,…,V_m}。由 (A)，各 V_i 两两不交且 ∪_{i=1}^m V_i=V，每个 |V_i|=3 且 G[V_i] 是完全图 K_3，故按第 1 步的约定每个 V_i 都是三角形。置 T_i:=V_i（1≤i≤m），则 {T_1,…,T_m} 是 G 中两两顶点不交的三角形族且 ∪_{i=1}^m T_i=V，即 (B) 成立（此即台账概念 stmt:000004 所记的 K_3-factor / triangle-factor）。（依据：stmt:000004）\n4. (B)⟹(A)。设 (B) 成立，取两两顶点不交的三角形族 {T_1,…,T_m} 使 ∪_{i=1}^m T_i=V。由两两不交且并为 V 知 {T_1,…,T_m} 是 V 的一个划分，又每个 |T_i|=3 且 G[T_i] 是完全图 K_3。取 V_i:=T_i 即得 (A)。（依据：stmt:000004）\n5. (B)⟹(C)。设 (B) 成立，取族 {T_1,…,T_m}。置 F:=(V, ∪_{i=1}^m E(G[T_i]))。因 V(F)=V 且每个 E(G[T_i])⊆E(G)，故 E(F)⊆E(G)，即 F 是 G 的生成子图。由 T_i 两两不交，各边集 E(G[T_i]) 两两不交（G[T_i] 的每条边两端都在 T_i 中）；每个 G[T_i]≅K_3 在 3 个顶点上有 C(3,2)=3 条边。F 的每条边都落在某个 E(G[T_i]) 内，故 F 的连通分支恰为 F[T_1],…,F[T_m]，每个同构于 K_3；于是 F≅m·K_3，即 (C) 成立（取同一个 m）。当 m=0 时 ∪_{i=1}^0 V_i=∅ 给出 V=∅，F 为 0 个顶点的空图，仍有 F≅0·K_3。（依据：stmt:000004）\n6. (C)⟹(B)。设 (C) 成立：F 是 G 的生成子图，且存在同构 φ: V(F)→V(m·K_3)。当 m=0 时 V(m·K_3)=∅，由 φ 为双射得 V=∅，取空族即满足 (B)。下设 m≥1，记 m·K_3 的 m 个连通分支的顶点集为 W_1,…,W_m（每个 |W_i|=3，两两不交且并为其顶点集）。置 T_i:=φ^{-1}(W_i)。因 φ 是双射而 W_1,…,W_m 是 V(m·K_3) 的划分，T_1,…,T_m 两两不交且 ∪_{i=1}^m T_i=V，且 |T_i|=|W_i|=3。再验证 G[T_i]≅K_3：任取 u,v∈T_i 且 u≠v，则 φ(u),φ(v)∈W_i 互异，而 W_i 上的分支是 K_3（三点两两相邻），故 φ(u)φ(v)∈E(m·K_3)；由 F≅m·K_3 得 uv∈E(F)；再由 F 是 G 的生成子图（E(F)⊆E(G)）得 uv∈E(G)。故 T_i 中任意两点在 G 中相邻，G[T_i] 是 3 个顶点的完全图 K_3。于是 {T_1,…,T_m} 是两两顶点不交的三角形族且并为 V，即 (B) 成立。（依据：stmt:000004）\n7. 计数与唯一性（m=n/3）。若 (A) 成立，其见证 {V_1,…,V_m} 是 V 的两两不交的划分且每个 |V_i|=3，故 n=|V|=Σ_{i=1}^m |V_i|=3m，即 m=n/3；若 (B) 成立，其见证同样把 V 分成 m 个两两不交的 3 元集，得 n=3m；若 (C) 成立，则 n=|V(F)|=|V(m·K_3)|=3m。因此 (A)(B)(C) 中任一条成立时，相应见证中的整数 m 都等于同一个数 n/3，特别地 3|n：K_3-因子中三角形的个数 m 由 n 唯一决定，与所取见证（划分 / 三角形族 / 生成子图）无关。（依据：stmt:000004）\n8. 汇总。第 3 步给出 (A)⟹(B)，第 4 步给出 (B)⟹(A)，故 (A)⟺(B)；第 5 步给出 (B)⟹(C)，第 6 步给出 (C)⟹(B)，故 (B)⟺(C)；于是三条陈述两两等价，这是结论 (1)。第 7 步给出结论 (2)：任一见证的 m=n/3、3|n，故因子中三角形个数良定。结合第 2 步：lit:000002 的 H-factor（H-tiling 覆盖全部顶点）在 H=K_3 时即 (B) 的对象，且该文也把同一对象称作 triangle-factor，故 K_3-factor 与 triangle-factor 指同一记号。（依据：stmt:000004、lit:000002）",
+              "sha": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+              "at": "2026-12-20T09:33:51+08:00",
+              "replaced_by": "5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd"
+            }
+          ],
+          "proof_no": 3,
+          "proof_sha256": "5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd",
+          "proofs": [
+            {
+              "proof_no": 3,
+              "text": "1. 记号与待证陈述。设 G=(V,E) 是有限简单图，n=|V| 为非负整数。对 X⊆V，G[X] 指 X 上的诱导子图（顶点集 X、边集 {uv∈E: u,v∈X}）。称 X⊆V 为 G 的三角形，若 |X|=3 且 G[X] 是完全图 K_3（X 中任意两点在 G 中相邻）。约定空族之并为 ∅；对整数 m≥0，m·K_3 指 m 个 K_3 的顶点不交并（m=0 时为 0 个顶点的空图）；称简单图 F 为 G 的生成子图，若 V(F)=V 且 E(F)⊆E(G)。本稿所论的三个陈述在此写全：(A) 存在整数 m≥0 与 V 的两两不交子集族 {V_1,…,V_m}，使 ∪_{i=1}^m V_i=V、每个 |V_i|=3 且 G[V_i] 是完全图 K_3；(B) 存在整数 m≥0 与 G 中两两顶点不交的三角形族 {T_1,…,T_m}，使 ∪_{i=1}^m T_i=V；(C) 存在整数 m≥0 与 G 的生成子图 F（V(F)=V、E(F)⊆E(G)），使 F 同构于 m·K_3。所称「(A) 的见证」指 (A) 中的族 {V_1,…,V_m}（其块数即 m），「(B) 的见证」指 (B) 中的族 {T_1,…,T_m}，「(C) 的见证」指 (C) 中的生成子图 F 与整数 m。本稿要证的两条结论是：结论 (1)：(A)、(B)、(C) 三条陈述两两等价；结论 (2)：若 (A)(B)(C) 之一成立，则其任一见证中的整数 m 必等于 n/3（因此 3 | n）。除第 2 步对 lit:000002 原文的逐字引用与据此的记号同义性说明外，第 3–8 步的数学推导只依赖本步的约定与初等集合论、整数算术。（前提）\n2. 源定义（逐字引用 lit:000002）与记号同义性。lit:000002 原文有「Given graphs H and G, a collection of vertex-disjoint copies of H in G is called an H-tiling.」与「A perfect H-tiling of G, or an H-factor for short, is an H-tiling which covers all the vertices of G.」。取 H=K_3 时 K_3 的拷贝就是三角形，故 H-factor 正是 (B) 所述对象（两两顶点不交的三角形族且并为 G 的顶点集）。同一原文在指称同一对象时交替写「it contains a K3-factor」与「does not contain a triangle-factor」，故 triangle-factor 与 K_3-factor 是同一记号。（依据：lit:000002）\n3. (A)⟹(B)。设 (A) 成立，取见证 {V_1,…,V_m}。由 (A)，各 V_i 两两不交且 ∪_{i=1}^m V_i=V，每个 |V_i|=3 且 G[V_i] 是完全图 K_3，故按第 1 步的约定每个 V_i 都是三角形。置 T_i:=V_i（1≤i≤m），则 {T_1,…,T_m} 是 G 中两两顶点不交的三角形族且 ∪_{i=1}^m T_i=V，即 (B) 成立（此即第 1 步所记的 K_3-factor / triangle-factor）。\n4. (B)⟹(A)。设 (B) 成立，取两两顶点不交的三角形族 {T_1,…,T_m} 使 ∪_{i=1}^m T_i=V。由两两不交且并为 V 知 {T_1,…,T_m} 是 V 的一个划分，又每个 |T_i|=3 且 G[T_i] 是完全图 K_3。取 V_i:=T_i 即得 (A)。\n5. (B)⟹(C)。设 (B) 成立，取族 {T_1,…,T_m}。置 F:=(V, ∪_{i=1}^m E(G[T_i]))。因 V(F)=V 且每个 E(G[T_i])⊆E(G)，故 E(F)⊆E(G)，即 F 是 G 的生成子图。由 T_i 两两不交，各边集 E(G[T_i]) 两两不交（G[T_i] 的每条边两端都在 T_i 中）；每个 G[T_i]≅K_3 在 3 个顶点上有 C(3,2)=3 条边。F 的每条边都落在某个 E(G[T_i]) 内，故 F 的连通分支恰为 F[T_1],…,F[T_m]，每个同构于 K_3；于是 F≅m·K_3，即 (C) 成立（取同一个 m）。当 m=0 时 ∪_{i=1}^0 V_i=∅ 给出 V=∅，F 为 0 个顶点的空图，仍有 F≅0·K_3。\n6. (C)⟹(B)。设 (C) 成立：F 是 G 的生成子图，且存在同构 φ: V(F)→V(m·K_3)。当 m=0 时 V(m·K_3)=∅，由 φ 为双射得 V=∅，取空族即满足 (B)。下设 m≥1，记 m·K_3 的 m 个连通分支的顶点集为 W_1,…,W_m（每个 |W_i|=3，两两不交且并为其顶点集）。置 T_i:=φ^{-1}(W_i)。因 φ 是双射而 W_1,…,W_m 是 V(m·K_3) 的划分，T_1,…,T_m 两两不交且 ∪_{i=1}^m T_i=V，且 |T_i|=|W_i|=3。再验证 G[T_i]≅K_3：任取 u,v∈T_i 且 u≠v，则 φ(u),φ(v)∈W_i 互异，而 W_i 上的分支是 K_3（三点两两相邻），故 φ(u)φ(v)∈E(m·K_3)；由 F≅m·K_3 得 uv∈E(F)；再由 F 是 G 的生成子图（E(F)⊆E(G)）得 uv∈E(G)。故 T_i 中任意两点在 G 中相邻，G[T_i] 是 3 个顶点的完全图 K_3。于是 {T_1,…,T_m} 是两两顶点不交的三角形族且并为 V，即 (B) 成立。\n7. 计数与唯一性（m=n/3）。若 (A) 成立，其见证 {V_1,…,V_m} 是 V 的两两不交的划分且每个 |V_i|=3，故 n=|V|=Σ_{i=1}^m |V_i|=3m，即 m=n/3；若 (B) 成立，其见证同样把 V 分成 m 个两两不交的 3 元集，得 n=3m；若 (C) 成立，则 n=|V(F)|=|V(m·K_3)|=3m。因此 (A)(B)(C) 中任一条成立时，相应见证中的整数 m 都等于同一个数 n/3，特别地 3|n：K_3-因子中三角形的个数 m 由 n 唯一决定，与所取见证（划分 / 三角形族 / 生成子图）无关。\n8. 汇总。第 3 步给出 (A)⟹(B)，第 4 步给出 (B)⟹(A)，故 (A)⟺(B)；第 5 步给出 (B)⟹(C)，第 6 步给出 (C)⟹(B)，故 (B)⟺(C)；于是三条陈述两两等价，这是结论 (1)。第 7 步给出结论 (2)：任一见证的 m=n/3、3|n，故因子中三角形个数良定。结合第 2 步：lit:000002 的 H-factor（H-tiling 覆盖全部顶点）在 H=K_3 时即 (B) 的对象，且该文也把同一对象称作 triangle-factor，故 K_3-factor 与 triangle-factor 指同一记号。（依据：lit:000002）",
+              "proof_sha256": "5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd",
+              "created_at": "2026-12-20T09:39:13+08:00"
+            }
+          ],
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000004",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000066"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000108.md"
+        },
+        "why": "读这一份稿的被引面（依赖段 + 正文 lit 引用），核它引了谁、够不够格"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000108.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 7691,
+        "tokens_in": 45963,
+        "tokens_out": 2959,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "literature",
+          "id": "000002"
+        },
+        "why": "核对第 2 步对 lit:000002 的两处逐字引用与「K3-factor / triangle-factor 交替」的说法是否与该行原文对得上"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "lit_id": "000002",
+          "title": "On a Ramsey--Turán Variant of the Hajnal--Szemerédi Theorem",
+          "type": "J",
+          "summary": "A seminal result of Hajnal and Szemerédi states that if a graph $G$ with $n$ vertices has minimum degree $\\delta(G) \\ge (r-1)n/r$ for some integer $r \\ge 2$, then $G$ contains a $K_r$-factor, assuming $r$ divides $n$. Extremal examples which show optimality of the bound on $\\delta(G)$ are very structured and, in particular, contain large independent sets. In analogy to the Ramsey--Turán theory, Balogh, Molla, and Sharifzadeh initiated the study of how the absence of such large independent sets influences sufficient minimum degree. We show the following two related results: (a) For any $r > \\ell \\ge 2$, if $G$ is a graph satisfying $\\delta(G) \\ge \\frac{r - \\ell}{r - \\ell + 1}n + \\Omega(n)$ and $\\alpha_\\ell(G) =o(n)$, that is, a largest $K_\\ell$-free induced subgraph has at most $o(n)$ vertices, then $G$ contains a $K_r$-factor. This is optimal for $\\ell = r - 1$ and extends a result of Balogh, Molla, and Sharifzadeh who considered the case $r = 3$. (b) If a graph $G$ satisfies $\\delta(G) = \\Omega(n)$ and $\\alpha_r^*(G) =o(n)$, that is, every induced $K_r$-free $r$-partite subgraph of $G$ has at least one vertex class of size $o(n)$, then it contains a $K_r$-factor. A similar…",
+          "path": "000002/ramsey-turan-variant-hajnal-szemeredi.pdf",
+          "processed": true,
+          "source_request_ids": [],
+          "dedup_key": "doi:10.1137/18m1211970",
+          "doi": "10.1137/18m1211970",
+          "year": 2020,
+          "authors": [],
+          "venue": null,
+          "language": null,
+          "added_at": "2026-12-18T23:54:59+08:00",
+          "download": {
+            "status": "ok",
+            "http_status": null,
+            "bytes": 194486,
+            "sha256": "ad4b14eb353b492658e91cb053aa17b3ffea1c03e69286c535760b9b6056be58",
+            "error": null,
+            "fulltext": "ok",
+            "note": "候选期已抽读：30698 字（指纹 e154b21c3635）"
+          },
+          "pages": "",
+          "matched": "",
+          "claimed_by": null,
+          "lease_until": null,
+          "mine_attempts": 1,
+          "last_mine_error": null,
+          "_keys": [
+            "doi:10.1137/18m1211970",
+            "title:on a ramsey turán variant of the hajnal szemerédi theorem|2020",
+            "title:on a ramsey turán variant of the hajnal szemerédi theorem|*"
+          ]
+        },
+        "error": "",
+        "meta": {
+          "table": "literature",
+          "id": "000002",
+          "id_field": "lit_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45184,
+        "prompt_cache_miss_tokens": 1567,
+        "tokens_in": 46751,
+        "tokens_out": 3077,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000004",
+          "limit": 30
+        },
+        "why": "查命题 000004 的既有验证台账，看这一份正文此前审过几次、结论分别是什么"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 8,
+          "items": [
+            {
+              "at": "2026-12-19T20:44:39+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "该概念依赖仅用于把 (B) 的对象命名为 K3-factor/triangle-factor；证明并未把它当作定理使用，且与概念同级合法依赖的用法一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "",
+              "manuscript_kind": "proof",
+              "object_path": "",
+              "object_sha256": "a456e2eb1350cc1db66502cf11bbe31b3e2dbcfaff25634680076f161b3f0d89",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 3089,
+              "proof_sha256": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+              "quote": "",
+              "review_call": "d62a7d82334f",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000045",
+              "round": 1,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐条核对了良定性与第3–8步等价性推导并给出成立判定，未指出任何证明缺陷，findings 为空。",
+                "report_gap": "未记录反例尝试的位置与结果"
+              },
+              "statement_id": "000004",
+              "stmt_id": "000004",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000001",
+              "verifier": "source-workspace:orientation-2",
+              "why": "逐条核对良定性四件：第1、7步给出对象与计数范围及存在性构造，定义直接作用于顶点子集故与代表元或选取无关，所有量词域与退化情形（m=0、n=0）均写明，且无循环依赖；第3–8步的等价性推导自足，未发现无条件前提、无依据步骤、缝措辞或引用不干净。",
+              "inherit_reading": "manuscript_not_inherited",
+              "inherit_source_path": "manuscripts/B/b-proof-000079.md",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000004",
+                  "reviewer_instance_code": "t-000045",
+                  "reviewer_task_id": "t-000045",
+                  "signed_at": "2026-12-19T20:44:39+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000041",
+                  "producer_name": "B1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-19T20:45:10+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "该 concept 条目对应 K_3-factor / triangle-factor；第 3 步只是把 (A) 的块改记为三角形族以对应 (B)，与概念用法一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "",
+              "manuscript_kind": "proof",
+              "object_path": "",
+              "object_sha256": "75acc99ae7ebcb0888e2c2b3beda3355b37686068c039e5b8a74c24b450036b8",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 3089,
+              "proof_sha256": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+              "quote": "",
+              "review_call": "d62a7d82334f",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000045",
+              "round": 2,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐条判定四件均覆盖、推导与计数可直接核验且未发现要改之处，findings 为空，没有指出这份证明的任何缺陷。",
+                "report_gap": "未记录反例尝试的位置，也未逐条列出所核验的步骤编号。"
+              },
+              "statement_id": "000004",
+              "stmt_id": "000004",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000002",
+              "verifier": "source-workspace:orientation-2",
+              "why": "四件均覆盖：对象由定义/构造给出（含 m=0 与 V=∅），各见证的编号或同构选取不影响结论，量词范围与类型写清，定义不循环；逐向推导与计数均可直接核验，未发现要改之处。",
+              "inherit_reading": "manuscript_not_inherited",
+              "inherit_source_path": "manuscripts/B/b-proof-000079.md",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000004",
+                  "reviewer_instance_code": "t-000045",
+                  "reviewer_task_id": "t-000045",
+                  "signed_at": "2026-12-19T20:45:10+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000041",
+                  "producer_name": "B1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-19T20:45:36+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "000004 是 K3-factor / triangle-factor 的概念条目；F 第3–7步将其作为 (B) 所论对象的概念依据使用，与概念身份一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "",
+              "manuscript_kind": "proof",
+              "object_path": "",
+              "object_sha256": "76ca524ed0d509cb790e96a8cc7a118c4a2f05cfd35f0d480dc0dd4ca1a0059d",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 3089,
+              "proof_sha256": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+              "quote": "",
+              "review_call": "d62a7d82334f",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000045",
+              "round": 3,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复明确声称逐条核对第1–8步，并具体列出计数论证、退化情形、符号量词与概念用法均无问题，未指出证明缺陷。",
+                "report_gap": "未记录反例尝试的具体位置或构造过程；仅作为报告质量读数，不影响判定。"
+              },
+              "statement_id": "000004",
+              "stmt_id": "000004",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000003",
+              "verifier": "source-workspace:orientation-2",
+              "why": "逐步核对第1–8步：三种陈述的相互推出与 m=n/3 的计数论证完整，m=0 的退化情形均有单独处理，符号范围与量词明确，未见循环或无依据跳步，所引概念用法一致。",
+              "inherit_reading": "manuscript_not_inherited",
+              "inherit_source_path": "manuscripts/B/b-proof-000079.md",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000004",
+                  "reviewer_instance_code": "t-000045",
+                  "reviewer_task_id": "t-000045",
+                  "signed_at": "2026-12-19T20:45:36+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000041",
+                  "producer_name": "B1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T03:51:36+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "000004 是 K_3-factor / triangle-factor 概念依赖；证明把 (B) 的三角形完美覆盖与该概念对应，并在计数步骤沿用同一对象，用法一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000038.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000038.md",
+              "object_sha256": "43bbaaf032360e0256bb7b115d6167fa8dae3c7976ed018c43eb7c3e0ff915a4",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 3089,
+              "proof_no": "2",
+              "proof_sha256": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+              "quote": "",
+              "review_call": "8bf701c23df9",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000028",
+              "round": 4,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐条走查了证明的构造、相互推导、计数与退化情形，并明确给出成立结论，未指出任何缺陷。",
+                "report_gap": "未记录反例构造尝试的具体位置或失败情形，也未逐项列出各步核对记录。"
+              },
+              "statement_id": "000004",
+              "stmt_id": "000004",
+              "submission_id": "",
+              "submission_round": 2,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000004",
+              "verifier": "source-workspace:orientation-3",
+              "why": "沿良定义证明四件与逐步推导核对：定义对象可构造存在，(A)(B)(C) 的相互推导及 m=n/3 计数均无洞，空族/空图退化情形已处理，选取重排不影响真值，范围与量词清楚，无循环；引用 000004 与 K_3-factor 概念用法一致。",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-v-key-000004",
+                  "reviewer_instance_code": "t-000028",
+                  "reviewer_task_id": "t-000028",
+                  "signed_at": "2026-12-20T03:51:36+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000027",
+                  "producer_name": "B1"
+                }
+              }
+            },
+            {
+              "at": "2026-12-20T09:27:11+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000047.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000047.md",
+              "object_sha256": "5271127e3c22ace62c6d798ddcd79e0cf1a7953007801d0e2e18c34bea9107f0",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 2985,
+              "proof_sha256": "5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd",
+              "quote": "",
+              "review_call": "28ed0d8db595",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000471",
+              "round": 5,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐项走查了定义良定性的四条与硬禁令，覆盖对象构造、退化情形、见证选择、量词与记号范围、循环定义、A/B/C 等价及 m=n/3 推导，明确未发现要改之处，并给出「成立」判定，没有指出任何缺陷。",
+                "report_gap": "findings 与 citation_checks 均为空，未记录具体核对了哪些条目或反例尝试位置，只给了概括性结论。"
+              },
+              "statement_id": "000004",
+              "stmt_id": "000004",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000005",
+              "verifier": "source-workspace:orientation-3",
+              "why": "沿概念/定义良定性四条与硬禁令核对：对象构造与退化情形均已覆盖，见证选择不影响 m，量词与记号范围清楚，定义无循环，A/B/C 等价及 m=n/3 的推导无洞，未发现要改之处。",
+              "path_group": 3,
+              "proof_no": "3",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000471",
+                  "reviewer_task_id": "t-000471",
+                  "signed_at": "2026-12-20T09:27:11+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000263",
+                  "producer_name": "B1"
+                }
+              }
+            },
+            {
+              "at": "2026-12-20T09:28:06+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000047.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000047.md",
+              "object_sha256": "5271127e3c22ace62c6d798ddcd79e0cf1a7953007801d0e2e18c34bea9107f0",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 2985,
+              "proof_sha256": "5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd",
+              "quote": "",
+              "review_call": "28ed0d8db595",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000471",
+              "round": 6,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "V 逐条核对了概念/定义的存在性、与选择无关、范围与类型、无循环，并走查了第1–8步的构造、等价性和计数，未指出任何缺陷，属于明确做出判定。",
+                "report_gap": "未记录具体的反例构造尝试或逐关核对的过程记录"
+              },
+              "statement_id": "000004",
+              "stmt_id": "000004",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000006",
+              "verifier": "source-workspace:orientation-3",
+              "why": "按概念/定义四件核对：存在、与选择无关、范围与类型、无循环均未发现缺口；第1–8步的构造、等价性与计数推导自洽，未命中硬禁令。",
+              "path_group": 3,
+              "proof_no": "3",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000471",
+                  "reviewer_task_id": "t-000471",
+                  "signed_at": "2026-12-20T09:28:06+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000263",
+                  "producer_name": "B1"
+                }
+              }
+            },
+            {
+              "at": "2026-12-20T09:28:57+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000047.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000047.md",
+              "object_sha256": "5271127e3c22ace62c6d798ddcd79e0cf1a7953007801d0e2e18c34bea9107f0",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 2985,
+              "proof_sha256": "5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd",
+              "quote": "",
+              "review_call": "28ed0d8db595",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000471",
+              "round": 7,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐关说明了存在性、与选择无关、范围与类型、无循环、各步推导与第2步引文用法，明确给出「成立」且 findings 为空，未指出这份证明的任何缺陷，属于逐条走查后未发现问题。",
+                "report_gap": "回复未写反例尝试记录，citation_checks 为空（虽在 why 中提到第2步源引文与用法一致，但未列出核对条目），仅影响报告完整度，不影响判定。"
+              },
+              "statement_id": "000004",
+              "stmt_id": "000004",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000007",
+              "verifier": "source-workspace:orientation-3",
+              "why": "逐关核对：存在（含空图/空族/m=0 情形均已构造或约定）、与选择无关（m=n/3 且见证无关）、范围与类型清楚、无循环；A/B/C 等价及各步推导无洞，第2步源引文与用法一致。",
+              "path_group": 3,
+              "proof_no": "3",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000471",
+                  "reviewer_task_id": "t-000471",
+                  "signed_at": "2026-12-20T09:28:57+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000263",
+                  "producer_name": "B1"
+                }
+              }
+            },
+            {
+              "at": "2026-12-20T09:32:09+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000047.md",
+              "producer_code": "",
+              "producer_name": "",
+              "producer_role": "B",
+              "proof_chars": 2985,
+              "proof_sha256": "5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd",
+              "quote": "",
+              "review_call": "",
+              "review_pass": null,
+              "review_scope": "scope_retraction",
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000474",
+              "round": 8,
+              "secretary_judge": {
+                "axis": "",
+                "checked": true,
+                "decision": "retract_statement_scope",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "",
+                "reason": "这一次送审带 `defect_scope=proof` ⇒ 上一次的命题层归类算撤回（闸的 2b）；这一行只记撤回，不改签",
+                "report_gap": ""
+              },
+              "statement_id": "000004",
+              "stmt_id": "000004",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000008",
+              "verifier": "source-workspace:orientation-3",
+              "why": "撤回命题层归类：这一次送审显式声明 `defect_scope=proof`（V 说缺陷不在命题层）。这一行是撤回声明，不是一次新的clean / fault 判定；稿上那一签不变",
+              "path_group": 3,
+              "proof_no": "3",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-v-000004-polish",
+                  "reviewer_instance_code": "t-000474",
+                  "reviewer_task_id": "t-000474",
+                  "signed_at": "2026-12-20T09:32:09+08:00"
+                }
+              }
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 8 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45952,
+        "prompt_cache_miss_tokens": 2331,
+        "tokens_in": 48283,
+        "tokens_out": 13074,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "literature/000002",
+          "why": "看 lit:000002 的落盘文件里有没有可读的抽读文本，好核第 2、8 步对原文的两处措辞（H-factor/H-tiling 与 K3-factor/triangle-factor 同义）是否与该文对得上"
+        },
+        "why": "准备核对第2步引用的原文措辞是否落地可查"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": false,
+        "data": null,
+        "error": "路径不存在：literature/000002。`000002` 看着是编号，不是路径名 —— 工作区根 `.` 下现在有（按修改时间从新到旧，共 17 项）：sessions/、data/、runs/、verifications/、ARTIFACTS.jsonl、work/、.miktex/、manuscripts/、notes/、out/、AGENT-PROFILES.md、budget.json…（这里只列最近改动的 12 项）；可照抄：fs.list(path=\".\") 看全量，再按上面那个真实名字重交。",
+        "meta": {
+          "kind": "path_denied",
+          "tool": "fs_list"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 47488,
+        "prompt_cache_miss_tokens": 4119,
+        "tokens_in": 51607,
+        "tokens_out": 9355,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000004",
+          "proof_manuscript": "manuscripts/B/b-proof-000108.md"
+        },
+        "why": "对 manuscripts/B/b-proof-000108.md（命题 000004，concept，正文 sha 5241b23f…）按写成后的样子整体重读：已核第 1–8 步的良定义四件与六条角度，findings 为空，判成立"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "statement_manuscript_mismatch",
+          "statement_id": "000004",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "statement_manuscript_mismatch",
+          "detail": "stmt:000004 的第 1 份稿按这一行记的是 'manuscripts/B/b-proof-000047.md'，而这一趟传的 `proof_manuscript` 是 `manuscripts/B/b-proof-000108.md` ⇒ 不是同一份稿，不审、不落签（一个字节都不写）。V 签只能钉在稿文件上：号的归属是读数，签的对象必须是这一行自己记着的那一份稿（`statements.manuscripts[证明号]` 或 `manuscript_id` + `manuscript_family`）。处置：① 如果送审的是另一条命题的稿，请用那一条的 `statement_id` 重送；② 如果这一行确实该收这份稿，先让 B 把这一份稿收录进这一行（写对它那一格）再送。不要拿稿号相同但族不同的另一份稿来签（`b-proof-000002` 与 `f-proof-000002` 是两个不同的号）。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000004"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "000004",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 50816,
+        "prompt_cache_miss_tokens": 1743,
+        "tokens_in": 52559,
+        "tokens_out": 4573,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000004",
+          "proof_manuscript": "manuscripts/B/b-proof-000108.md",
+          "proof_no": 23
+        },
+        "why": "上一趟按证明号 1 送审被指为 statement_manuscript_mismatch（这一行的 path_group=23 才记着 b-proof-000108.md）；改按稿所在的证明号第 23 条重送：已核第 1–8 步良定义四件与六条角度，findings 为空，判成立"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000004",
+          "verification_id": "v-000009",
+          "verdict": "有毛病",
+          "defect_step": null,
+          "findings": [
+            {
+              "level": "error",
+              "step": null,
+              "kind": "命题层定义不清且证明对象错位",
+              "detail": "缺陷落在命题层：`## 命题` 仅有“A K3-factor…”这一片语、“三角形铺砌成为覆盖全图的因子”的概括说法及“正文讨论其存在性的障碍”的元说明，未在命题中完整规定 G 为有限简单图、m≥0、三角形族两两顶点不交且并为V等条件，也未陈述步骤1、8实际证明的(A)(B)(C)等价与任一见证满足m=n/3。步骤1虽补写精确定义，但证明不能替代命题正文；需修改命题本身。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "8c85681bdb9b71c179e25f4031dc1d93daa6c7c2283254549c6b8252d3580b37",
+          "proof_chars": 2998,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 记号与待证陈述。设 G=(V,E) 是有限简单图，n=|V| 为非负整数。对 X⊆V，G[X] 指 X 上的诱导子图（顶点集 X、边集 {uv∈E: u,v∈X}）。称 X⊆V 为 G 的三角形，若 |X|=3 且 G[X] 是完全图 K_3（X 中任意两点在 G 中相邻）。约定空族之并为 ∅；对整数 m≥0，m·K_3 指 m 个 K_3 的顶点不交并（m=0 时为 0 个顶点的空图）；称简单图 F 为 G 的生成子图，若 V(F)=V 且 E(F)⊆E(G)。本稿所论的三个陈述在此写全：(A) 存在整数 m≥0 与 V 的两两不交子集族 {V_1,…,V_m}，使 ∪_{i=1}^m V_i=V、每个 |V_i|=3 且 G[V_i] 是完全图 K_3；(B) 存在整数 m≥0 与 G 中两两顶点不交的三角形族 {T_1,…,T_m}，使 ∪_{i=1}^m T_i=V；(C) 存在整数 m≥0 与 G 的生成子图 F（V(F)=V、E(F)⊆E(G)），使 F 同构于 m·K_3。所称「(A) 的见证」指 (A) 中的族 {V_1,…,V_m}（其块数即 m），「(B) 的见证」指 (B) 中的族 {T_1,…,T_m}，「(C) 的见证」指 (C) 中的生成子图 F 与整数 m。本稿要证的两条结论是：结论 (1)：(A)、(B)、(C) 三条陈述两两等价；结论 (2)：若 (A)(B)(C) 之一成立，则其任一见证中的整数 m 必等于 n/3（因此 3 | n）。除第 2 步对 lit:000002 原文的逐字引用与据此的记号同义性说明外，第 3–8 步的数学推导只依赖本步的约定与初等集合论、整数算术。（前提）\n2. 源定义（逐字引用 lit:000002）与记号同义性。lit:000002 原文有「Given graphs H and G, a collection of vertex-disjoint copies of H in G is called an H-tiling.」与「A perfect H-tiling of G, or an H-factor for short, is an H-tiling which covers all the vertices of G.」。取 H=K_3 时 K_3 的拷贝就是三角形，故 H-factor 正是 (B) 所述对象（两两顶点不交的三角形族且并为 G 的顶点集）。同一原文在指称同一对象时交替写「it contains a K3-factor」与「does not contain a triangle-factor」，故 triangle-factor 与 K_3-factor 是同一记号。（依据：lit:000002）\n3. (A)⟹(B)。设 (A) 成立，取见证 {V_1,…,V_m}。由 (A)，各 V_i 两两不交且 ∪_{i=1}^m V_i=V，每个 |V_i|=3 且 G[V_i] 是完全图 K_3，故按第 1 步的约定每个 V_i 都是三角形。置 T_i:=V_i（1≤i≤m），则 {T_1,…,T_m} 是 G 中两两顶点不交的三角形族且 ∪_{i=1}^m T_i=V，即 (B) 成立（此即第 1 步所记的 K_3-factor / triangle-factor）。\n4. (B)⟹(A)。设 (B) 成立，取两两顶点不交的三角形族 {T_1,…,T_m} 使 ∪_{i=1}^m T_i=V。由两两不交且并为 V 知 {T_1,…,T_m} 是 V 的一个划分，又每个 |T_i|=3 且 G[T_i] 是完全图 K_3。取 V_i:=T_i 即得 (A)。\n5. (B)⟹(C)。设 (B) 成立，取族 {T_1,…,T_m}。置 F:=(V, ∪_{i=1}^m E(G[T_i]))。因 V(F)=V 且每个 E(G[T_i])⊆E(G)，故 E(F)⊆E(G)，即 F 是 G 的生成子图。由 T_i 两两不交，各边集 E(G[T_i]) 两两不交（G[T_i] 的每条边两端都在 T_i 中）；每个 G[T_i]≅K_3 在 3 个顶点上有 C(3,2)=3 条边。F 的每条边都落在某个 E(G[T_i]) 内，故 F 的连通分支恰为 F[T_1],…,F[T_m]，每个同构于 K_3；于是 F≅m·K_3，即 (C) 成立（取同一个 m）。当 m=0 时 ∪_{i=1}^0 V_i=∅ 给出 V=∅，F 为 0 个顶点的空图，仍有 F≅0·K_3。\n6. (C)⟹(B)。设 (C) 成立：F 是 G 的生成子图，且存在同构 φ: V(F)→V(m·K_3)。当 m=0 时 V(m·K_3)=∅，由 φ 为双射得 V=∅，取空族即满足 (B)。下设 m≥1，记 m·K_3 的 m 个连通分支的顶点集为 W_1,…,W_m（每个 |W_i|=3，两两不交且并为其顶点集）。置 T_i:=φ^{-1}(W_i)。因 φ 是双射而 W_1,…,W_m 是 V(m·K_3) 的划分，T_1,…,T_m 两两不交且 ∪_{i=1}^m T_i=V，且 |T_i|=|W_i|=3。再验证 G[T_i]≅K_3：任取 u,v∈T_i 且 u≠v，则 φ(u),φ(v)∈W_i 互异，而 W_i 上的分支是 K_3（三点两两相邻），故 φ(u)φ(v)∈E(m·K_3)；由 F≅m·K_3 得 uv∈E(F)；再由 F 是 G 的生成子图（E(F)⊆E(G)）得 uv∈E(G)。故 T_i 中任意两点在 G 中相邻，G[T_i] 是 3 个顶点的完全图 K_3。于是 {T_1,…,T_m} 是两两顶点不交的三角形族且并为 V，即 (B) 成立。\n7. 计数与唯一性（m=n/3）。若 (A) 成立，其见证 {V_1,…,V_m} 是 V 的两两不交的划分且每个 |V_i|=3，故 n=|V|=Σ_{i=1}^m |V_i|=3m，即 m=n/3；若 (B) 成立，其见证同样把 V 分成 m 个两两不交的 3 元集，得 n=3m；若 (C) 成立，则 n=|V(F)|=|V(m·K_3)|=3m。因此 (A)(B)(C) 中任一条成立时，相应见证中的整数 m 都等于同一个数 n/3，特别地 3|n：K_3-因子中三角形的个数 m 由 n 唯一决定，与所取见证（划分 / 三角形族 / 生成子图）无关。\n8. 汇总。第 3 步给出 (A)⟹(B)，第 4 步给出 (B)⟹(A)，故 (A)⟺(B)；第 5 步给出 (B)⟹(C)，第 6 步给出 (C)⟹(B)，故 (B)⟺(C)；于是三条陈述两两等价，这是结论 (1)。第 7 步给出结论 (2)：任一见证的 m=n/3、3|n，故因子中三角形个数良定。再把第 2 步的原文对照接进来：lit:000002 的 H-factor（H-tiling 覆盖全部顶点）在 H=K_3 时正是 (B) 所述的对象，而该文也把同一对象称作 triangle-factor，因此 K_3-factor 与 triangle-factor 是同一个记号。（依据：lit:000002）",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000004",
+            "proof_no": 23,
+            "proof_sha256": "8c85681bdb9b71c179e25f4031dc1d93daa6c7c2283254549c6b8252d3580b37",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000009）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000004",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000004.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000070",
+                "key": "v-review@v-review-000004",
+                "role": "B",
+                "parent_task_id": "t-000004",
+                "reason": "已投给 t-000004 的板项 t-000070",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000004.md`\n- 被审稿：`manuscripts/B/b-proof-000108.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000004.jsonl#v-000009`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000004.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000004.jsonl#v-000009",
+          "reason": "v-000009：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "该回复明确指出命题层定义不清、命题正文与步骤1、8实际证明的对象错位，并断言需修改命题本身，属于有缺陷要指出。",
+            "basis": [
+              "缺陷落在命题层：`## 命题` 仅有“A K3-factor…”这一片语、“三角形铺砌成为覆盖全图的因子”的概括说法及“正文讨论其存在性的障碍”的元说明",
+              "未在命题中完整规定 G 为有限简单图、m≥0、三角形族两两顶点不交且并为V等条件，也未陈述步骤1、8实际证明的(A)(B)(C)等价与任一见证满足m=n/3。",
+              "步骤1虽补写精确定义，但证明不能替代命题正文；需修改命题本身。"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000363",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 353,
+              "prompt_sha256": "167f9acb7dce9dc326a23417ead33946431e59f66960fcc59f3fe99684fc7bb5",
+              "tokens": 2579,
+              "usd": 0.000615
+            },
+            "verdict": "有毛病",
+            "defect_step": null,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000004",
+            "proof_no": 23,
+            "material": {
+              "v_reply": "{\n  \"verdict\": \"有毛病\",\n  \"defect_step\": null,\n  \"quote\": \"A K3-factor, also referred to in the text as a triangle-factor.；三角形铺砌成为覆盖全图的因子；正文讨论其存在性的障碍。\",\n  \"why\": \"命题层没有给出可判定的定义或陈述，只给了名称片段与泛泛说明；图类、参数、量词及三角形族的精确条件都未在命题中写明，且步骤1、8所证的等价性与m=n/3也不是命题正文所陈述的内容。\",\n  \"findings\": [\n    {\n      \"level\": \"error\",\n      \"step\": null,\n      \"kind\": \"命题层定义不清且证明对象错位\",\n      \"detail\": \"缺陷落在命题层：`## 命题` 仅有“A K3-factor…”这一片语、“三角形铺砌成为覆盖全图的因子”的概括说法及“正文讨论其存在性的障碍”的元说明，未在命题中完整规定 G 为有限简单图、m≥0、三角形族两两顶点不交且并为V等条件，也未陈述步骤1、8实际证明的(A)(B)(C)等价与任一见证满足m=n/3。步骤1虽补写精确定义，但证明不能替代命题正文；需修改命题本身。\"\n    }\n  ],\n  \"citation_checks\": []\n}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": null
+              }
+            },
+            "defect_scope": "statement",
+            "defect_step_basis": "该缺陷被回复定位在命题层而非具体推导步骤；回复虽提及步骤1、8用于说明证明对象与命题错位，但未把缺陷落在某个证明步骤上，故 defect_step 为 null。"
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "math",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/3",
+              "row=v-000009"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000004",
+              "proof_no": 23,
+              "sha": "8c85681bdb9b71c179e25f4031dc1d93daa6c7c2283254549c6b8252d3580b37",
+              "verification_id": "v-000009",
+              "verdict": "有毛病",
+              "round": 9,
+              "unresolved_errors": 1,
+              "rows": 9,
+              "proof_rows": 1,
+              "problems": [],
+              "superseded": [],
+              "superseded_total": 0,
+              "streak": 0,
+              "need": 3,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000004.jsonl",
+              "why": "000004#p23 的现行正文（sha 8c85681bdb9b…）最近一签是 v-000009：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：命题层没有给出可判定的定义或陈述，只给了名称片段与泛泛说明；图类、参数、量词及三角形族的精确条件都未在命题中写明，且步骤1、8所证的等价性与m=n/3也不是命题正文所陈述的内容。）",
+              "need_source": "row",
+              "rounds_planned": 3,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000004"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 3,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000009",
+              "review_call": "4b642e830a66",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000004",
+            "manuscript_id": "000108",
+            "row_manuscript_id": "000047",
+            "matched_by": "path_manuscript",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 23,
+            "path_group": 23,
+            "path_problem": "",
+            "why": "稿号 000108 在第 23 条逐路径记录上（`manuscripts/B/b-proof-000108.md`） ⇒ 这是 stmt:000004 的稿（行上那一格是 000047，不影响逐路径记录）"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000004",
+            "rows": 8,
+            "problems": [],
+            "incoming_scope": "",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "1. 指到哪一步：缺陷位于命题层；本轮未指向某个具体步骤（defect_step 为空）。\n2. 问题是什么：`## 命题` 目前只有“A K3-factor…”的名称片段、关于三角形铺砌成为覆盖全图因子的概括说法，以及说明正文讨论其存在性障碍的元说明；命题本身没有完整规定 G 为有限简单图、m≥0、三角形族两两顶点不交且并为 V 等条件，也没有陈述步骤1、8实际证明的 (A)(B)(C) 等价与任一见证满足 m=n/3。\n3. 下一步补什么：修改命题正文，把图类、参数、量词、三角形族的精确条件，以及步骤1、8所证的等价关系和任一见证满足 m=n/3 写入命题；步骤1补充的精确定义不能替代命题正文。",
+            "findings": [
+              {
+                "quote": "命题层没有给出可判定的定义或陈述，只给了名称片段与泛泛说明；图类、参数、量词及三角形族的精确条件都未在命题中写明，且步骤1、8所证的等价性与m=n/3也不是命题正文所陈述的内容。",
+                "why": "说明缺陷在命题层：定义与陈述不可判定，关键条件、步骤1、8的等价关系及 m=n/3 均未写入命题正文。"
+              },
+              {
+                "quote": "缺陷落在命题层：`## 命题` 仅有“A K3-factor…”这一片语、“三角形铺砌成为覆盖全图的因子”的概括说法及“正文讨论其存在性的障碍”的元说明，未在命题中完整规定 G 为有限简单图、m≥0、三角形族两两顶点不交且并为V等条件，也未陈述步骤1、8实际证明的(A)(B)(C)等价与任一见证满足m=n/3。",
+                "why": "具体列出命题层缺失的条件和未陈述的证明内容，可作为修改命题正文的依据。"
+              },
+              {
+                "quote": "步骤1虽补写精确定义，但证明不能替代命题正文；需修改命题本身。",
+                "why": "明确下一步应修改命题本身；步骤1的精确定义不能替代命题正文。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：3 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "1. 指到哪一步：缺陷位于命题层；本轮未指向某个具体步骤（defect_step 为空）。\n2. 问题是什么：`## 命题` 目前只有“A K3-factor…”的名称片段、关于三角形铺砌成为覆盖全图因子的概括说法，以及说明正文讨论其存在性障碍的元说明；命题本身没有完整规定 G 为有限简单图、m≥0、三角形族两两顶点不交且并为 V 等条件，也没有陈述步骤1、8实际证明的 (A)(B)(C) 等价与任一见证满足 m=n/3。\n3. 下一步补什么：修改命题正文，把图类、参数、量词、三角形族的精确条件，以及步骤1、8所证的等价关系和任一见证满足 m=n/3 写入命题；步骤1补充的精确定义不能替代命题正文。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\n  \"verdict\": \"有毛病\",\n  \"defect_step\": null,\n  \"quote\": \"A K3-factor, also referred to in the text as a triangle-factor.；三角形铺砌成为覆盖全图的因子；正文讨论其存在性的障碍。\",\n  \"why\": \"命题层没有给出可判定的定义或陈述，只给了名称片段与泛泛说明；图类、参数、量词及三角形族的精确条件都未在命题中写明，且步骤1、8所证的等价性与m=n/3也不是命题正文所陈述的内容。\",\n  \"findings\": [\n    {\n      \"level\": \"error\",\n      \"step\": null,\n      \"kind\": \"命题层定义不清且证明对象错位\",\n      \"detail\": \"缺陷落在命题层：`## 命题` 仅有“A K3-factor…”这一片语、“三角形铺砌成为覆盖全图的因子”的概括说法及“正文讨论其存在性的障碍”的元说明，未在命题中完整规定 G 为有限简单图、m≥0、三角形族两两顶点不交且并为V等条件，也未陈述步骤1、8实际证明的(A)(B)(C)等价与任一见证满足m=n/3。步骤1虽补写精确定义，但证明不能替代命题正文；需修改命题本身。\"\n    }\n  ],\n  \"citation_checks\": []\n}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": null
+              },
+              "label": ""
+            },
+            "statement_id": "000004",
+            "proof_no": 23
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 51712,
+        "prompt_cache_miss_tokens": 2433,
+        "tokens_in": 54145,
+        "tokens_out": 950,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 8,
+      "shape": "final",
+      "payload": {
+        "final": "结论：有毛病（台账 verifications/000004.jsonl#v-000009；proof_no=23，proof_sha256=8c85681bdb9b71c179e25f4031dc1d93daa6c7c2283254549c6b8252d3580b37；不签发，streak 归零）。\n\n送审路径说明：先按证明号 1 送审，被指 statement_manuscript_mismatch（这一行第 1 条稿记的是 b-proof-000047.md，未写任何字节）；改按 path_group=23（manuscripts/B/b-proof-000108.md 在第 23 条逐路径记录上）重送，才落成 v-000009。\n\nfindings（1 条，已落台账）：\n1) 位置：命题层（`## 命题` 一段；不是某个证明步，defect_step=null）。\n 原文逐字：「A K3-factor, also referred to in the text as a triangle-factor.；三角形铺砌成为覆盖全图的因子；正文讨论其存在性的障碍。」\n 类型：命题层定义不清且证明对象错位（kind=命题层定义不清且证明对象错位，level=error，defect_scope=statement）。\n 为何不成立：`## 命题` 只有名称片段、概括说法与元说明（「正文讨论其存在性的障碍」），没有在命题正文里写全 G 为有限简单图、n=|V|、m≥0、三角形族两两顶点不交且并为 V 等条件，也没有陈述第 1、8 步实际证的 (A)(B)(C) 两两等价与任一见证满足 m=n/3；第 1 步虽写全了精确定义，但证明不能替代命题正文。\n 需补什么：修改命题正文本身（在册命题正文只读 ⇒ 放弃旧的 + 登记新的），把图类、参数、量词、三角形族的精确条件与所证结论写进 `## 命题`。\n\n另附我的核对（说明缺陷只落在命题层）：正文第 1–8 步我逐条读过，良定义四件均覆盖 —— 存在（含 m=0、V=∅ 退化，第 5/6 步）、与选择无关（第 7 步 m=n/3 只由 n 决定）、范围与类型（第 1 步写明 G 有限简单图、n≥0、m≥0、见证定义）、无循环（第 3–6 步互为等价、第 2 步 lit:000002 只作记号来源）；六条角度（前提/计算/逻辑/强度/台账一致/依赖面）未发现数学缺陷，被引面为空（本条无 stmt: 引用）。\n\n提醒：按重送闸（statement_scope_fault_unamended），不改命题原文、只改证明的重送会被挡 —— 这一次的 fault 归类是 statement，要么先让 B 改命题，要么在重送时显式给 defect_scope=proof/style 撤回归类。",
+        "evidence": [
+          "v-000009",
+          "verifications/000004.jsonl",
+          "manuscripts/B/b-proof-000108.md",
+          "stmt:000004",
+          "lit:000002",
+          "v-review-000004.md",
+          "t-000070"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 53376,
+        "prompt_cache_miss_tokens": 5006,
+        "tokens_in": 58382,
+        "tokens_out": 5768,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    }
+  ],
+  "final": "结论：有毛病（台账 verifications/000004.jsonl#v-000009；proof_no=23，proof_sha256=8c85681bdb9b71c179e25f4031dc1d93daa6c7c2283254549c6b8252d3580b37；不签发，streak 归零）。\n\n送审路径说明：先按证明号 1 送审，被指 statement_manuscript_mismatch（这一行第 1 条稿记的是 b-proof-000047.md，未写任何字节）；改按 path_group=23（manuscripts/B/b-proof-000108.md 在第 23 条逐路径记录上）重送，才落成 v-000009。\n\nfindings（1 条，已落台账）：\n1) 位置：命题层（`## 命题` 一段；不是某个证明步，defect_step=null）。\n 原文逐字：「A K3-factor, also referred to in the text as a triangle-factor.；三角形铺砌成为覆盖全图的因子；正文讨论其存在性的障碍。」\n 类型：命题层定义不清且证明对象错位（kind=命题层定义不清且证明对象错位，level=error，defect_scope=statement）。\n 为何不成立：`## 命题` 只有名称片段、概括说法与元说明（「正文讨论其存在性的障碍」），没有在命题正文里写全 G 为有限简单图、n=|V|、m≥0、三角形族两两顶点不交且并为 V 等条件，也没有陈述第 1、8 步实际证的 (A)(B)(C) 两两等价与任一见证满足 m=n/3；第 1 步虽写全了精确定义，但证明不能替代命题正文。\n 需补什么：修改命题正文本身（在册命题正文只读 ⇒ 放弃旧的 + 登记新的），把图类、参数、量词、三角形族的精确条件与所证结论写进 `## 命题`。\n\n另附我的核对（说明缺陷只落在命题层）：正文第 1–8 步我逐条读过，良定义四件均覆盖 —— 存在（含 m=0、V=∅ 退化，第 5/6 步）、与选择无关（第 7 步 m=n/3 只由 n 决定）、范围与类型（第 1 步写明 G 有限简单图、n≥0、m≥0、见证定义）、无循环（第 3–6 步互为等价、第 2 步 lit:000002 只作记号来源）；六条角度（前提/计算/逻辑/强度/台账一致/依赖面）未发现数学缺陷，被引面为空（本条无 stmt: 引用）。\n\n提醒：按重送闸（statement_scope_fault_unamended），不改命题原文、只改证明的重送会被挡 —— 这一次的 fault 归类是 statement，要么先让 B 改命题，要么在重送时显式给 defect_scope=proof/style 撤回归类。",
+  "evidence": [
+    "v-000009",
+    "verifications/000004.jsonl",
+    "manuscripts/B/b-proof-000108.md",
+    "stmt:000004",
+    "lit:000002",
+    "v-review-000004.md",
+    "t-000070"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 9,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 16,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p400",
+    "role": "V",
+    "prompt_sha256": "651924f4aed0dda40b1e880ececef513a989f90442888092f357a4d7a750104e",
+    "prompt_chars": 47450,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 8,
+    "tokens_in": 396774,
+    "tokens_out": 39859,
+    "usd": 0.02896,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 8,
+    "no_request_calls": 0,
+    "hit": 370560,
+    "miss": 26214,
+    "unknown_calls": 0,
+    "tokens_in": 396774,
+    "hit_rate": 0.9339,
+    "mismatched_calls": 0,
+    "saved_usd": 0.054472,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 219.0,
+  "end_ts": "2026-12-20T15:29:18+08:00",
+  "notes": [
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000001：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000004：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 370560 / 未命中 26214 token，命中率 93.4%（8 次调用）；按 modelcost 口径估算可省 约 0.054472 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000073（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "结论：有毛病（台账 verifications/000004.jsonl#v-000009；proof_no=23，proof_sha256=8c85681bdb9b71c179e25f4031dc1d93daa6c7c2283254549c6b8252d3580b37；不签发，streak 归零）。\n\n送审路径说明：先按证明号 1 送审，被指 statement_manuscript_mismatch（这一行第 1 条稿记的是 b-proof-000047.md，未写任何字节）；改按 path_group=23（manuscripts/B/b-proof-000108.md 在第 23 条逐路径记录上）重送，才落成 v-000009。\n\nfindings（1 条，已落台账）：\n1) 位置：命题层（`## 命题` 一段；不是某个证明步，defect_step=null）。\n 原文逐字：「A K3-factor, also referred to in the text as a triangle-factor.；三角形铺砌成为覆盖全图的因子；正文讨论其存在性的障碍。」\n 类型：命题层定义不清且证明对象错位（kind=命题层定义不清且证明对象错位，level=error，defect_scope=statement）。\n 为何不成立：`## 命题` 只有名称片段、概括说法与元说明（「正文讨论其存在性的障碍」），没有在命题正文里写全 G 为有限简单图、n=|V|、m≥0、三角形族两两顶点不交且并为 V 等条件，也没有陈述第 1、8 步实际证的 (A)(B)(C) 两两等价与任一见证满足 m=n/3；第 1 步虽写全了精确定义，但证明不能替代命题正文。\n 需补什么：修改命题正文本身（在册命题正文只读 ⇒ 放弃旧的 + 登记新的），把图类、参数、量词、三角形族的精确条件与所证结论写进 `## 命题`。\n\n另附我的核对（说明缺陷只落在命题层）：正文第 1–8 步我逐条读过，良定义四件均覆盖 —— 存在（含 m=0、V=∅ 退化，第 5/6 步）、与选择无关（第 7 步 m=n/3 只由 n 决定）、范围与类型（第 1 步写明 G 有限简单图、n≥0、m≥0、见证定义）、无循环（第 3–6 步互为等价、第 2 步 lit:000002 只作记号来源）；六条角度（前提/计算/逻辑/强度/台账一致/依赖面）未发现数学缺陷，被引面为空（本条无 stmt: 引用）。\n\n提醒：按重送闸（statement_scope_fault_unamended），不改命题原文、只改证明的重送会被挡 —— 这一次的 fault 归类是 statement，要么先让 B 改命题，要么在重送时显式给 defect_scope=proof/style 撤回归类。",
+    "evidence": [
+      "v-000009",
+      "verifications/000004.jsonl",
+      "manuscripts/B/b-proof-000108.md",
+      "stmt:000004",
+      "lit:000002",
+      "v-review-000004.md",
+      "t-000070"
+    ]
+  },
+  "task_id": "t-000066"
+}

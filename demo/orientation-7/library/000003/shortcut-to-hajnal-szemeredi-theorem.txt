@@ -1,0 +1,276 @@
+===== page 1 =====
+A shortcut to the Hajnal–Szemer´edi theorem
+Louis DeBiasio∗
+Abstract
+We give a short proof of the Hajnal–Szemer´edi theorem on equitable colorings of graphs.
+The proof begins by choosing a bipartition which maximizes a certain potential function
+across the cut. This method is based on earlier work of Lov´asz and Catlin.
+1
+Introduction
+All graphs are finite and simple. An equitable k-coloring is a proper k-coloring in which the sizes
+of any two color classes differ by at most one. Hajnal and Szemer´edi [6] proved the following
+conjecture of Erd˝os [5].
+Theorem 1.1 (Hajnal–Szemer´edi). Let k be a positive integer. If G is a graph with ∆(G) ≤k−1,
+then G has an equitable k-coloring.
+Hajnal and Szemer´edi [6, p. 607] wrote of the details of their proof, “They are rather
+technical, and the authors sincerely hope that simpler proofs will be found in the future.” In
+1973 Seymour [14, p. 202] observed that his conjecture on powers of Hamiltonian cycles would
+have “the remarkably difficult Hajnal–Szemer´edi Theorem” as a corollary.
+So it was a welcome development when almost 40 years later, Kierstead and Kostochka [7]
+(see also [8, Theorem 5.1] and [10, Sections 2.1–2.2]) found a way to significantly simplify the
+analysis in the original proof while at the same time giving a polynomial time algorithm for
+obtaining such a coloring. While this certainly improved the situation, their resulting proof is
+still technically demanding. The purpose of this note is to give a different and arguably much
+simpler proof of the Hajnal–Szemer´edi theorem. Our proof has its roots in a method of Catlin,
+who in turn credits earlier work of Lov´asz. We discuss this connection in more detail in Section 3.
+2
+Bipartition lemmas and the main proof
+Suppose |V (G)| = km with k, m ≥2. Our goal is to partition V (G) into two nonempty sets
+V1, V2. Write [2] = {1, 2} and |Vi| = mki + ri with 0 ≤ri ≤m −1. The ri vertices chosen from
+each Vi must together form an independent set S whose deletion also leaves the degree bounds
+needed for induction. Thus for all i ∈[2] we require
+|S ∩Vi| = ri, and ∆(G[Vi \ S]) ≤ki −1 whenever ki ≥1.
+Each nonempty G[Vi \ S] has mki vertices with ki ≤k −1, so induction gives ki color classes of
+size m. Since r1 + r2 is either 0 or m, S is empty or forms the final color class of size m.
+If G[Vi] has maximum degree ki ≥1, let T be a maximal independent set among its vertices
+of degree ki. Deleting T removes a neighbor of every other such vertex. Lemma 2.1 gives |T| ≤ri,
+and Lemma 2.2 lets us retain T in S.
+∗Department of Mathematics, Miami University, Oxford, OH, USA. E-mail: debiasld@miamioh.edu. Research
+supported in part by AMS–Simons Research Enhancement Grants for PUI Faculty GR001015.
+1
+arXiv:2612.15724v1  [math.CO]  9 Dec 2026
+===== page 2 =====
+Lemma 2.1. Let k, m ≥2 be integers and let G be a graph on km vertices with ∆(G) ≤k −1.
+Choose a partition {V1, V2} of V (G) into nonempty parts maximizing the potential function
+Φ(V1, V2) = m · e(V1, V2) −|V1||V2|,
+where e(V1, V2) counts the edges across the cut. Write |Vi| = mki + ri with 0 ≤ri ≤m −1, and
+let ∆i = ∆(G[Vi]). For all i ∈[2], we have the following:
+(A1) ∆i ≤ki. Furthermore, if |Vi| ≥2 and ri ≤m
+2 , then ∆i ≤ki −1.
+(A2) Any independent set of vertices of degree ki in G[Vi] has size at most ri.
+Proof. Fix i ∈[2] and let U ⊊Vi be a nonempty independent set whose vertices all have at least
+d neighbors in Vi. These neighbors lie in Vi \ U, and each vertex of U has at most k −1 −d
+neighbors in V3−i. Moving U to V3−i therefore gains at least (2d −k + 1)|U| crossing edges. Both
+parts remain nonempty since U ⊊Vi. By maximality of Φ,
+0 ≤Φ(V1, V2) −Φ(Vi \ U, V3−i ∪U)
+≤(|Vi| −|U|)(|V3−i| + |U|) −|V1||V2| −m|U|(2d −k + 1)
+= |U|
+(︁
+2(|Vi| −md) −m −|U|
+)︁
+,
+where the last equality uses |V3−i| = km −|Vi|. Dividing by |U| and rearranging gives
+|U| ≤2
+(︁
+|Vi| −md
+)︁
+−m.
+(1)
+If all vertices of U have at least ki neighbors in Vi, then setting d = ki in (1) gives
+1 ≤|U| ≤2ri −m ≤ri −1,
+(2)
+since U̸ = ∅and |Vi| −mki = ri ≤m −1. If |Vi| ≥2 and ri ≤m
+2 , a vertex v of degree at least ki
+in G[Vi] would give 1 ≤2ri −m ≤0 on taking U = {v}. Thus ∆i ≤ki −1 in this case.
+For (A1), it remains to show that ∆i ≤ki. If |Vi| ≥2, take U to consist of a vertex of degree
+∆i in G[Vi]. Rearranging (1) gives m∆i ≤|Vi|−m+1
+2 . Since |Vi| ≤m(ki +1)−1, we have ∆i ≤ki.
+For a singleton part, ∆i = ki = 0.
+The bound |U| ≤ri −1 in (2) proves (A2) for nonempty proper U. The empty set has size
+at most ri. If Vi itself is an independent set of vertices of degree ki in G[Vi], then ki = 0 and
+|Vi| = ri.
+Lemma 2.2. Let k be a positive integer and let H be a graph of maximum degree at most k −1
+with vertex partition {V1, V2}. For all i ∈[2], let Ii ⊆Vi be independent. If
+|V (H)| ≥k(|I1| + |I2|) −1,
+then there exists an independent set S with |S ∩Vi| = |Ii| for all i ∈[2]. Moreover, S can be
+chosen to contain all isolated vertices of H[I1 ∪I2].
+Proof. Choose S ⊆V (H) maximizing the number of isolated vertices in H[S] subject to two
+conditions: the set S ∩Vi is independent of size |Ii| for all i ∈[2], and all isolated vertices of
+H[I1 ∪I2] belong to S and are isolated in H[S]. Note that I1 ∪I2 satisfies both conditions.
+Suppose H[S] contains an edge xy. Its endpoints lie in different parts. Both x and y belong
+to NH[x] ∩NH[y], and each closed neighborhood has size at most k, so
+|NH[S]| ≤k|S| −2 ≤|V (H)| −1.
+Choose w /∈NH[S] and replace the endpoint of xy in the same part as w by w. Each S ∩Vi
+is still independent of size |Ii|. All previously isolated vertices remain isolated, and w is an
+additional isolated vertex. This contradicts the choice of S, so S is independent.
+2
+===== page 3 =====
+Proof of Theorem 1.1. We induct on k. If k = 1, the graph has no edges, and if k ≥|V (G)|, we
+can give the vertices distinct colors. Otherwise, by adding a disjoint clique on at most k −1
+vertices if necessary, we may assume that |V (G)| = km with m ≥2. It suffices to find k color
+classes of size m, since deleting the clique removes at most one vertex from each class.
+Choose the partition in Lemma 2.1. If r1 + r2 = 0, then |V1| and |V2| are positive multiples
+of m, so (A1) gives ∆i ≤ki −1 for all i ∈[2]. Take S = ∅and color the two parts by induction
+with disjoint sets of colors to obtain k1 + k2 = k classes of size m.
+Otherwise r1 + r2 = m and k1 + k2 = k −1. Label the parts so that r1 ≤r2. Since r1 ≤m
+2 ,
+(A1) gives ∆1 ≤k1 −1 whenever k1 ≥1. In G[V2], choose a maximal independent set T among
+the vertices of degree k2. By (A2), |T| ≤r2. Every vertex of degree k2 in G[V2] belongs to
+T or has a neighbor in T. Since ∆2 ≤k2, it suffices to find an independent set S ⊇T with
+|S ∩Vi| = ri.
+A greedy choice in Vi rules out at most ∆i + 1 ≤ki + 1 vertices, including the chosen vertex.
+Since |V2| = mk2 + r2 ≥(k2 + 1)r2, we can extend T to an independent set I2 of size r2 in V2.
+Each vertex of T has k2 neighbors in V2 and hence at most k −1 −k2 = k1 in V1, so
+|V1 \ N(T)| ≥k1(m −|T|) + r1 ≥(k1 + 1)r1,
+where m −|T| ≥m −r2 = r1. Choose an independent set I1 of size r1 in V1 \ N(T). All vertices
+of T are isolated in G[I1 ∪I2]. Since |V (G)| = k(r1 + r2), Lemma 2.2 gives an independent set
+S ⊇T with |S ∩Vi| = ri.
+By induction, each nonempty G[Vi \ S] has ki color classes of size m. Use disjoint sets of
+colors on the two sides and give the remaining color to S, which has size r1 + r2 = m.
+3
+Relation to the work of Lov´asz and Catlin
+Lov´asz [12, Theorem 1] obtained partitions with prescribed maximum-degree bounds by min-
+imizing a function of the part sizes and internal edge counts. For n = |V (G)| and 0 < c ≤1,
+Catlin [1, p. 166, Theorem 2.1] considered
+Fc(V1, V2) = e(V1, V2) + c
+2
+(︁
+|V1|2 + |V2|2)︁
+= e(V1, V2) −c|V1||V2| + cn2
+2 .
+For c = ∆(G)
+n−1 , a maximizing cut with part sizes as close as possible satisfies ∆i ≤c(|Vi| −1) for
+all i ∈[2]. Catlin applied related cuts to extremal problems on packing triangles [3] and copies
+of K4 [4, p. 166]. He gave graphs of even order in which these bounds force unequal parts.
+Kostochka [11] adapted Catlin’s coloring algorithm [2] to triangle-free graphs, and Rabern [13]
+further developed this method to restrict which components can occur in parts with prescribed
+maximum-degree bounds. For example, in a part with bound d, he can require all d-regular
+components to be cliques.
+If |Vi| = mki, the degree bound ∆i ≤ki −1 needed for induction is equivalent to ∆i ≤|Vi|−1
+m
+.
+This suggests taking c = 1
+m in Catlin’s function. Since mF1/m = Φ+ n2
+2 , F1/m and Φ have exactly
+the same maximizers among partitions into two nonempty parts. Catlin’s own degree bound
+already suffices if both part sizes are multiples of m, since ∆(G)
+km−1 < 1
+m under the hypotheses of
+Lemma 2.1.
+When r1 + r2 = m, we reserve one color class for both remainders. To lower the maximum
+degree where needed, we want the ri vertices from Vi in this class to include a maximal independent
+set among the vertices of degree ki in G[Vi]. Lemma 2.1 gives |U| ≤ri for any independent set U
+of these vertices. The remainder appears in the estimate for the change in Φ because |Vi| −md
+in (1) equals ri when d = ki. Lemma 2.2 lets us retain a maximal such set in the shared class, so
+every remaining vertex of degree ki in G[Vi] loses a neighbor.
+3
+===== page 4 =====
+AI declaration
+The main idea of this proof was given by ChatGPT 6.2 Astra in response to the author’s prompt
+to find an alternate, simpler proof of the Hajnal-Szemer´edi theorem. (Thank you to the ChatGPT
+for Academic Researchers program for providing access to this model.) I significantly reorganized
+and rewrote the proof to make it more understandable. I also expanded the introduction and
+comparison sections to help put everything into proper context.
+Acknowledgements
+Thank you to Hal Kierstead, Sasha Kostochka, and Theo Molla for their helpful comments.
+References
+[1] P. A. Catlin, Graph decompositions satisfying extremal degree constraints, Journal of Graph
+Theory 2 (1978), 165–170.
+[2] P. A. Catlin, Another bound on the chromatic number of a graph, Discrete Mathematics 24
+(1978), 1–6.
+[3] P. A. Catlin, Subgraphs with triangular components, Discrete Mathematics 27 (1979),
+149–170.
+[4] P. A. Catlin, On the Hajnal–Szemer´edi theorem on disjoint cliques, Utilitas Mathematica
+17 (1980), 163–177.
+[5] P. Erd˝os, Problem 9, in Theory of Graphs and Its Applications (Smolenice, 1963), M. Fiedler,
+ed., Publishing House of the Czechoslovak Academy of Sciences, Prague, 1964, p. 159.
+[6] A. Hajnal and E. Szemer´edi, Proof of a conjecture of P. Erd˝os, in Combinatorial Theory and
+Its Applications, II (Balatonf¨ured, 1969), Colloquia Mathematica Societatis J´anos Bolyai 4,
+North-Holland, 1970, 601–623.
+[7] H. A. Kierstead and A. V. Kostochka, A short proof of the Hajnal–Szemer´edi theorem on
+equitable colouring, Combinatorics, Probability and Computing 17 (2008), 265–270.
+[8] H. A. Kierstead, A. V. Kostochka and G. Yu, Extremal graph packing problems: Ore-type
+versus Dirac-type, in Surveys in Combinatorics 2009, London Mathematical Society Lecture
+Note Series 365, Cambridge University Press, 2009, 113–135.
+[9] H. A. Kierstead, A. V. Kostochka, M. Mydlarz and E. Szemer´edi, A fast algorithm for
+equitable coloring, Combinatorica 30 (2010), 217–224.
+[10] H. A. Kierstead, A. Kostochka and Z. Xiang, Results and problems on equitable coloring of
+graphs, in Sum(m)it280, Bolyai Society Mathematical Studies 32, Springer, 2026, 231–260.
+[11] A. V. Kostochka, A modification of a Catlin’s algorithm, in Methods and Programs of
+Solutions Optimization Problems on Graphs and Networks, Part 2, Novosibirsk, 1982, 75–79
+(in Russian).
+[12] L. Lov´asz, On decomposition of graphs, Studia Scientiarum Mathematicarum Hungarica 1
+(1966), 237–238.
+[13] L. Rabern, A note on vertex partitions, arXiv:1107.1735 (2011).
+[14] P. D. Seymour, Problem 3, in Combinatorics (British Combinatorial Conference, Aberys-
+twyth, 1973), T. P. McDonough and V. C. Mavron, eds., London Mathematical Society
+Lecture Note Series 13, Cambridge University Press, 1974, 201–202.
+4
+===== page 5 =====
+A
+The cut algorithm and its running time
+Kierstead and Kostochka [7, Theorem 3.2] gave an O(n5)-time algorithm for finding the equitable
+coloring in Theorem 1.1, where n = |V (G)|. Mydlarz and Szemer´edi independently found a
+polynomial-time algorithm. The four authors [9, p. 218 and Theorem 4] later obtained the bound
+O(kn2). We show that the proof given above can also be adapted to give a polynomial of the
+same running time.
+Proposition A.1. Given a positive integer k and an n-vertex graph of maximum degree at most
+k −1, the cut algorithm finds an equitable k-coloring in O(kn2) time.
+Proof. If k = 1, use a single color. If k ≥n, give the vertices distinct colors. Otherwise, let
+m = ⌈n
+k ⌉and add a disjoint clique on km −n vertices if necessary. The resulting graph G has
+N = km ≤2n −1 vertices. With m fixed, the procedure Color(H, q) takes a graph H on
+p = mq vertices with ∆(H) ≤q −1 and returns q color classes of size m. Apply it to (G, k) and
+delete the added vertices from their classes. The clique meets each class at most once, so the
+resulting coloring is equitable.
+The procedure moves a vertex across the cut if a degree bound in (A1) fails. If an extra color
+class S is needed, it also tests whether the greedy set T fits in S ∩V2.
+function Color(H, q)
+if q = 1 then return {V (H)}
+Start with a singleton part and its complement.
+loop
+Write |Vi| = mki + ri with 0 ≤ri ≤m −1 for all i ∈[2].
+Label the parts so that r1 ≤r2 and let ∆i = ∆(H[Vi]).
+if there exists i ∈[2] with |Vi| ≥2 and 2(|Vi| −m∆i) ≤m then
+Move a vertex of degree ∆i in H[Vi] to V3−i and continue.
+if r1 + r2 = 0 then break
+Greedily choose a maximal independent set T among the vertices of degree k2 in H[V2].
+if |T| ≤r2 then break
+Move T from V2 to V1.
+S ←∅
+if r1 + r2 = m then
+Greedily extend T to an independent set I2 of size r2 in H[V2].
+Greedily choose an independent set I1 of size r1 in V1 \ NH(T).
+S ←I1 ∪I2
+while H[S] contains an edge xy do
+Choose w ∈V (H) \ NH[S].
+Replace the endpoint of xy in the same part as w by w.
+For all i ∈[2] with ki ≥1, call Color(H[Vi \ S], ki).
+return the classes from these calls, together with S if S̸ = ∅.
+Every set U moved across the cut violates (1). For a singleton of internal degree ∆i, the
+violation is exactly 2(|Vi| −m∆i) ≤m. When U = T is moved, |T| ≥r2 + 1, whereas (2) with
+i = 2 would require |T| ≤r2 −1. Also T̸ = V2, since T = V2 would give k2 = 0 and |T| = r2.
+The calculation proving (1) shows that moving U increases Φ by at least |U|, so the cut loop
+terminates.
+At the final cut, the singleton test gives (A1). If r1 + r2 = m, then |T| ≤r2, so the greedy
+choices of I1, I2 are possible by the proof of Theorem 1.1. All vertices of T are isolated in
+H[I1 ∪I2] and remain in S through the exchanges of Lemma 2.2. Thus in both cases each
+5
+===== page 6 =====
+nonempty H[Vi \ S] has mki vertices and maximum degree at most ki −1. Since ki ≤q −1 and
+q = k1 + k2 + |S|
+m , induction on q gives q classes of size m.
+Running time. The initial singleton cut minimizes |V1||V2|, so the total increase in Φ in one call
+is at most m times the number of edges crossing its final cut. The endpoints of such an edge
+never occur together in a descendant call. Calls in different branches have disjoint vertex sets, so
+each edge of G is counted at most once. Hence
+∑︂
+moves U
+|U| ≤m|E(G)| = O(mNk) = O(N2).
+Use adjacency lists for H. Store the size of each part and group its vertices by internal degree
+in doubly linked lists, with a pointer from each vertex to its entry. Interchanging the names of
+the parts takes constant time. Scanning the q list heads finds a vertex of maximum internal
+degree in O(q) time. To form T, scan the list of vertices of degree k2 in H[V2], choosing each
+unmarked vertex and marking its closed neighborhood in H. The chosen neighborhoods cover
+the list and have total size at most q|T|, so choosing T and clearing its marks takes O(1 + q|T|)
+time. To move a vertex of U, scan its adjacency list and update its entry and those of its
+neighbors. Finding and moving U thus costs O(q|U|) time. Since q ≤k, the cut moves take
+O(k ∑︁|U|) = O(kN2) time in total.
+In each call, initializing the lists, testing the final cut, making the greedy choices for S, and
+forming the recursive subgraphs take O(pq) time altogether. For an exchange in S, a scan of the
+adjacency lists finds an edge of H[S] and a vertex outside NH[S] in O(pq) time. Each exchange
+decreases the number of nonisolated vertices in H[S], so there are at most |S| ≤m exchanges.
+These steps therefore take O(mpq) = O(p2) time per call. At any fixed depth the subgraphs are
+vertex-disjoint, so ∑︁p2 ≤N2. There are at most k levels since the number of colors decreases
+along each branch. Including the cut moves gives a total of O(kN2) = O(kn2) time.
+6

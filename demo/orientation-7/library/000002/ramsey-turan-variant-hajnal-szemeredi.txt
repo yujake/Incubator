@@ -1,0 +1,554 @@
+===== page 1 =====
+arXiv:1806.03530v2  [math.CO]  19 Jun 2018
+On a Ramsey-Túran variant of the Hajnal-Szemerédi theorem
+Rajko Nenadov ∗
+Yanitsa Pehova †
+Abstract
+A seminal result of Hajnal and Szemerédi states that if a graph G with n vertices has
+minimum degree δ(G) ≥(r −1)n/r for some integer r ≥2, then G contains a Kr-factor,
+assuming r divides n. Extremal examples which show optimality of the bound on δ(G)
+are very structured and, in particular, contain large independent sets. In analogy to the
+Ramsey-Túran theory, Balogh, Molla, and Sharifzadeh initiated the study of how the
+absence of such large independent sets inﬂuences suﬃcient minimum degree. We show
+the following two related results:
+• For any r > ℓ≥2, if G is a graph satisfying δ(G) ≥
+r−ℓ
+r−ℓ+1n+Ω(n) and αℓ(G) = o(n),
+that is, a largest Kℓ-free induced subgraph has at most o(n) vertices, then G contains
+a Kr-factor. This is optimal for ℓ= r −1 and extends a result of Balogh, Molla,
+and Sharifzadeh who considered the case r = 3.
+• If a graph G satisﬁes δ(G) = Ω(n) and α∗
+r(G) = o(n), that is, every induced Kr-free
+r-partite subgraph of G has at least one vertex class of size o(n), then it contains a
+Kr-factor. A similar statement is proven for a general graph H.
+1
+Introduction
+Given graphs H and G, a collection of vertex-disjoint copies of H in G is called an H-tiling.
+A perfect H-tiling of G, or an H-factor for short, is an H-tiling which covers all the vertices
+of G. Note that a perfect matching corresponds to a K2-factor, thus the notion of an H-factor
+is a natural generalisation from edges to arbitrary graphs.
+Determining suﬃcient conditions for the existence of an H-factor is one of the fundamental
+lines of research in Extremal Graph Theory.
+Textbook results of Hall and Tutte give a
+suﬃcient condition for the existence of a perfect matching (e.g. see [6]). The ﬁrst treatment of
+a more general case is by Corrádi and Hajnal [5] who showed that if a graph with n vertices has
+minimum degree 2n/3 then it contains a K3-factor, assuming an obvious divisibility condition.
+This is easily seen to be the best possible bound: consider a complete tripartite graph with
+parts of size n/3 −1, n/3 and n/3 + 1. The minimum degree of such a graph is 2n/3 −1
+and as every triangle has to be traversing it does not contain a triangle-factor. Hajnal and
+Szemerédi [11] showed that δ(G) ≥(r −1)n/r is suﬃcient for the existence of a Kr-factor
+∗Department of Computer Science, ETH Zurich, Switzerland. Email: rnenadov@inf.ethz.ch. Part of this
+research was performed when the author was at Monash University.
+†Mathematics Institute, University of Warwick, Coventry CV4 7AL, UK. Email: y.pehova@warwick.ac.uk.
+This work has received funding from the European Research Council (ERC) under the European Union’s
+Horizon 2020 research and innovation programme (grant agreement No 648509). This publication reﬂects only
+its authors’ view; the European Research Council Executive Agency is not responsible for any use that may be
+made of the information it contains. Part of this research was performed when the author was visiting Monash
+University.
+1
+===== page 2 =====
+and a similar example shows that this is optimal. Characterising the best possible bound on
+a minimum degree for an arbitrary graph H has attracted signiﬁcant attention (some of the
+milestones along this road include [1, 14, 15]) until it was ﬁnally settled by Kühn and Osthus
+[18].
+Knowing that extremal examples for these results have very special structure, a natural
+follow-up question is how much the bound on a minimum degree can be weakened if we exclude
+graphs with such a structure? Here we consider exclusion of one particular feature of extremal
+examples, namely the existence of a large independent set. This was ﬁrst studied by Balogh,
+Molla, and Sharifzadeh [3] who showed that if the independence number of G is o(n) and
+δ(G) ≥n/2 + εn, for any constant ε > 0, then G contains a triangle-factor. This signiﬁcantly
+weakens the bound δ(G) ≥2n/3 from the Corrádi-Hajnal theorem. By considering a graph
+G consisting of two cliques of size n/2 −1 and n/2 + 1, we see that this bound on minimum
+degree is the best possible.
+More generally, let αℓ(G) denote the size of a largest Kℓ-free induced subgraph of G (the
+independence number of G corresponds to α2(G)). Generalising the result of Balogh, Molla,
+and Sharifzadeh we ask the following question.
+Question 1.1. Let r ≥ℓ≥2 be integers and let G be a graph with n vertices and αℓ(G) =
+o(n). What is the best possible minimum degree condition on G that guarantees a Kr-factor?
+There is a clear analogy between this question and the Ramsey-Túran theory: a central
+topic in the Ramsey-Túran theory is to determine RTℓ(n, H, o(n)), the smallest number of
+edges which guarantees that every graph graph G witn n vertices with αℓ(G) = o(n) contains
+a copy of H. For more on the Ramsey-Túran theory see [7, 9, 10, 23]. Here we replace a
+Túran-type conclusion with one along the lines of the Hajnal-Szemerédi theorem.
+The case r = 3 and ℓ= 2 of Question 1.1 was answered in [3]. Our ﬁrst main result gives
+some progress for the general values of r and ℓ.
+Theorem 1.2. Let r > ℓ≥2 be integers. For any ε > 0 there exists ε′ > 0 such that if G
+is a graph with n vertices where r divides n, δ(G) ≥
+r−ℓ
+r−ℓ+1n + εn and αℓ(G) ≤ε′n then G
+contains a Kr-factor.
+This shows that the minimum degree suﬃcient for the existence of a Kr−ℓ+1-factor is
+also suﬃcient for a Kr-factor if every small induced subgraph contains a copy of Kℓ. For
+ℓ= r −1 this becomes δ(G) ≥(1/2 + ε)n which is easily seen to be optimal: consider a
+graph G consisting of two disjoint complete graphs of order n/2 −1 and n/2 + 1. Reiher
+and Schacht (see the appendix in [3]) observed that the techniques from [12] can be used to
+show that δ(G) ≥(1/2 + ε)n is suﬃcient for the existence of a Kr-factor if additionally every
+subset of G of size ε′n induces quadratically many edges. Thus Theorem 1.2 improves upon
+this by only requiring a much weaker condition αr−1(G) ≤ε′n. We discuss the optimality of
+Theorem 1.2 in the case 2 ≤ℓ< r −1 in Section 4.
+Let us brieﬂy discuss the excluded case r = ℓin Theorem 1.2. The required minimum
+degree if αr(G) = o(n) is clearly at most as large as if we would only know αr−1(G) = o(n).
+As the previous extremal example also shows that for ℓ= r we cannot go below n/2, we
+conclude that the minimum degree for ℓ= r is the same as for ℓ= r −1. Our second main
+result shows that if we instead require α∗
+r(G) = o(n), where α∗
+r(G) is deﬁned as the smallest
+number such that every r-partite subgraph of G induced by r disjoint sets of size at least
+α∗
+r(G) contains a copy of Kr, then one can take arbitrarily small degree. More generally, we
+prove such a statement for an arbitrary graph H.
+2
+===== page 3 =====
+Deﬁnition 1.3. Let H and G be graphs. We deﬁne α∗
+H(G) as the smallest number such that
+every v(H)-partite graph of G induced by v(H) disjoint subsets V1, . . . , Vv(H) ⊆V (G), with
+each |Vi| ≥α∗
+H(G), contains a copy of H with one vertex in each Vi.
+Theorem 1.4. Let H be a ﬁxed graph with h vertices. For any ε > 0 there exists ε′ > 0 such
+that if G is a graph with n vertices where h divides n, δ(G) ≥εn and α∗
+H(G) ≤ε′n, then G
+contains an H-factor.
+Let us mention a connection between Theorem 1.4 and a recent result of Balogh, Treglown,
+and Wagner [4] on H-factors in dense randomly perturbed graphs. It was shown in [4] that if
+p ≥Cn−1/d(H), where
+d(H) = max
+
+e(H′)
+v(H′) −1 | H′ ⊆H, v(H′) ≥2
+
+,
+and G is a graph with n vertices and δ(G) ≥εn, then with high probability G ∪G(n, p)
+contains an H-factor. Here G(n, p) denotes the binomial random graph with n vertices and
+edge probability p. Theorem 1.4 implies a stronger version of this result: with high probability
+G′ ∼G(n, p) has the property that for every graph G with δ(G) ≥εn we have that G ∪G′
+contains an H-factor (the result from [4] is for one ﬁxed G). This follows from the fact that
+with high probability α∗
+H(G(n, p)) < ε′n for arbitrarily small ε′ (which requires suﬃciently
+large C = C(ε′) in p). Advantages over the proof from [4] is that the proof of Theorem 1.4 is
+signiﬁcantly shorter, simpler, and avoids the use of the Regularity Lemma.
+1.1
+Proof strategy
+The proofs of Theorem 1.2 and Theorem 1.4 use the absorbing method. This general method
+was pioneered by Rödl, Ruciński and Szemerédi [22], though it can be traced further back to
+Erdős, Gyárfás, and Pyber [8] and Krivelevich [17]. In our case the construction of absorbers,
+the heart of the proof, is based on ideas of Montgomery [21]. The ﬁrst author has learned this
+construction from discussions with Asaf Ferber. These ideas were used in a similar context,
+for example, by Kwan [19] to show that a typical Steiner triple system contains a perfect
+matching.
+The main idea behind the absorbing method is, given a ﬁxed graph H on h vertices, to
+ﬁnd a subset A ⊆V (G), called an absorber, such that for every R ⊆V (G) \ A such that h
+divides |R| + |A| and |R| ≤ξn, for some small ξ > 0, the induced subgraph G[A ∪R] contains
+an H-factor. This reduces the problem to ﬁnding an H-tiling in G \ A which covers all but
+at most ξn vertices, which is usually much simpler.
+Widely used constructions of absorbers by Rödl, Ruciński and Szemerédi [22] and Hàn,
+Person, and Schacht [12] rely on the property of G that for every subset S ⊆V (G) of size v(H)
+there are Ω(nv(H)t) S-absorbers of size v(H)t for some t ∈N, that is, subsets AS ⊆V (G) \ S
+of size |AS| = v(H)t such that both G[AS] and G[AS ∪S] contain an H-factor. In many
+problems on ﬁnding H-factors such a property indeed holds (e.g. see [13, 20, 24]). However,
+as pointed out in [3], the conditions on G in the case r = 3 and ℓ= 2 in Theorem 1.2 are
+not strong enough to guarantee this property. Consequently, the absorber construction from
+[12, 22] fails. Moreover, this turns out to be the case for an arbitrary r and ℓ: Consider a
+graph G obtained by taking an r-partite complete graph with vertex classes V1, . . . , Vr and
+in each Vi place a graph Γ with |Vi| vertices such that αℓ(Γ) = o(n) and ∆(Γ) = o(n) (see
+the proof of Proposition 4.1 for the existence of such graphs). Take an arbitrary independent
+3
+===== page 4 =====
+set S ⊆V1 of size r and consider some ﬁxed t ∈N. Any S-absorber AS ⊆V (G) \ S of size
+|AS| = rt which does not contain edges of Γ needs to intersect each Vi equally. However,
+any Kr-tiling of AS ∪S has to be traversing (that is, each copy of Kr contains exactly one
+vertex from each Vi), which leaves at least r vertices of (AS ∪S) ∩V1 unmatched. Therefore,
+AS needs to contain an edge from some Vi, which implies an upper bound of order o(nrt)
+on the number of such sets. To summarise, as soon as δ(G) ≤(r −1)n/r, we cannot use
+constructions from [12, 22].
+We show that a much weaker property, namely that for every v(H)-subset S there exists
+a family of Θ(n) pairwise disjoint S-absorbers, suﬃces (see Lemma 2.2).
+Notation.
+We follow the standard graph-theoretic notation (see [6]). In particular, given a
+graph G and a vertex v ∈G, we denote with NG(v) the set of neighbours of v in G. Given a
+set V and an integer k ∈N, we denote with
+V
+k
+ the family of all k-subsets of V . Throughout
+the paper we assume that n is suﬃciently large and, for brevity, avoid the use of ﬂoors and
+ceilings.
+2
+The Absorbing Lemma
+Deﬁnition 2.1. Let H be a graph with h vertices and let G be a graph with n vertices.
+• We say that a subset A ⊆V (G) is ξ-absorbing for some ξ > 0 if for every subset
+R ⊆V (G)\A such that h divides |A|+|R| and |R| ≤ξn the induced subgraph G[A∪R]
+contains an H-factor.
+• Given a subset S ⊆V (G) of size h and an integer t ∈N, we say that a subset AS ⊆
+V (G) \ S is (S, t)-absorbing if |AS| = ht and both G[AS] and G[AS ∪S] contain an
+H-factor.
+The following lemma gives a suﬃcient condition for the existence of ξ-absorbers based on
+abundance of disjoint (S, t)-absorbers.
+Lemma 2.2. Let H be a graph with h vertices and let γ > 0 and t ∈N be constants. Suppose
+that G is a graph with n ≥n0 vertices such that for every S ∈
+V (G)
+h
+ there is a family of at
+least γn vertex-disjoint (S, t)-absorbers. Then G contains an ξ-absorbing set of size at most
+γn, for some ξ = ξ(h, t, γ).
+The proof of Lemma 2.2 is based on ideas of Montgomery [21] and relies on the existence
+of ‘robust’ sparse bipartite graphs given by the following lemma.
+Lemma 2.3. Let β > 0. Then for every m ≥m0 there exists a bipartite graph Bm with
+vertex classes Xm ∪Ym and Zm and maximum degree 40, such that |Xm| = m + βm, |Ym| =
+2m and |Zm| = 3m, and for every subset X′
+m ⊆Xm of size |X′
+m| = m the induced graph
+B[X′
+m ∪Ym, Zm] contains a perfect matching.
+Lemma 2.3 is a corollary of [21, Lemma 2.8]. We are now ready to prove Lemma 2.2.
+Proof of Lemma 2.2. From the assumption that for every S ∈
+V (G)
+h
+ there are γn disjoint
+(S, t)-absorbers we conclude that for every vertex v ∈V (G) there is a family of at least γn
+copies of H which contain v and are otherwise disjoint. Let us denote the family of sets of
+vertices of each such copy (without the vertex v) by Hv.
+4
+===== page 5 =====
+Choose a subset X ⊆V (G) by including each vertex of G with probability q = γ/(500ht).
+The parameter q is chosen such that the calculations work and for now it is enough to
+remember that q is a suﬃciently small constant. A simple application of Chernoﬀ’s inequality
+and a union bound show that with positive probability |X| ≤2nq and for each vertex v ∈V (G)
+at least qh−1|Hv|/2 sets from Hv are contained in X. Therefore, there exists one such X for
+which these properties hold. Let us denote the family of sets from Hv completely contained
+in X with H′
+v.
+Set β = qh−1γ/4 and m = |X|/(1 + β). Let Bm be a graph given by Lemma 2.3. Choose
+disjoint subsets Y, Z ⊆V (G)\X of size |Y | = 2m and |Z| = 3m(h−1) and arbitrarily partition
+Z into subsets Z = {Zi}i∈[3m] of size h−1. Take any injective mapping φ1 : Xm∪Ym →X ∪Y
+such that φ1(Xm) = X, and any injective φ2 : Zm →Z.
+We claim that there exists a
+family {Ae}e∈Bm of pairwise disjoint (ht)-subsets of V (G) \ (X ∪Y ∪Z) such that for each
+e = {w1, w2} ∈Bm, where w1 ∈Xm ∪Ym and w2 ∈Zm, the set Ae is (φ1(w1) ∪φ2(w2), t)-
+absorbing.
+Such a family can be chosen greedily. Suppose we have already found desired subsets for
+all the edges in some E′ ⊂Bm. These sets, together with X ∪Y ∪Z, occupy at most
+|X| + |Y | + |Z| + ht|E′| < 4m + 3m(h −1) + ht · 40|Zm|
+≤4hm + 120htm ≤124htm < 240htnq ≤γn/2
+vertices in G. Choose arbitrary e = {w1, w2} ∈Bm \ E′. As there are γn disjoint (φ1(w1) ∪
+φ2(w2), t)-absorbers, there are at least γn/2 ones which do not contain any of the previously
+used vertices. Pick any and proceed.
+We claim that
+A = X ∪Y ∪Z ∪
+
+[
+e∈Bm
+Ae
+
+
+has the ξ-absorbing property for ξ = β/(h −1). Consider some subset R ⊆V (G) \ A such
+that |R| + |A| ∈hZ and |R| ≤ξn. As
+|H′
+v| ≥qhtγn/2 ≥2βn = 2ξn(h −1) ≥2|R|(h −1)
+we can greedily choose a subset Av ∈H′
+v for each v ∈R such that all these sets are pairwise
+disjoint (recall each set in H′
+v is of size h −1 and forms a copy of H with v). This takes care
+of vertices from R and uses exactly |R|(h −1) ≤βm vertices from X. If |R|(h −1) < βm
+then |A| + |R| ∈hZ implies βm −|R|(h −1) ∈hZ, thus we can cover the remaining vertices
+from X with disjoint copies of H such that there are exactly m vertices remaining. Again,
+|H′
+v| ≥2βn > 2βm implies that such copies of H can be found in a greedy manner.
+Let X′ denote the remaining vertices from X and set X′
+m = φ−1
+1 (X′). By Lemma 2.3 there
+exists a perfect matching M in Bm between X′
+m∪Ym and Zm. For each edge e = {w1, w2} ∈M
+take an H-factor in G[φ1(w1) ∪φ2(w2) ∪Ae] and for each e ∈Bm \ M take an H-factor in
+G[Ae]. All together, this gives an H-factor of G[A ∪R].
+3
+Proofs of main results
+The proof of Theorem 1.4 is somewhat easier thus we use it to demonstrate an application of
+Lemma 2.2.
+5
+===== page 6 =====
+Proof of Theorem 1.4. Let γ = ε/8h2 and ξ = ξ(h, γ, t) be as given by Lemma 2.2, and set
+ε′ = min{ξ/h, γ}.
+The proof consists of two parts: (i) show that G contains an ξ-absorbing set A ⊆V (G),
+and (ii) cover all but at most ξn vertices in V (G) \ A using vertex-disjoint copies of H. Note
+that part (ii) is almost trivial: greedily pick disjoint copies of H in V (G)\A as long as possible.
+The resulting set is H-free thus it has to be smaller than hα∗
+H(G) ≤ξn.
+With Lemma 2.2 at hand, to prove part (i) it suﬃces to show that for an arbitrary
+S ∈
+V (G)
+h
+ there is a family of γn vertex-disjoint (S, t)-absorbers for some t ∈N. In this case
+we take t = h. First, for each w ∈S choose a subset Nw ⊆NG(w) \ S of size εn/(2h) such
+that all these sets are pairwise disjoint. From hα∗
+H(G) < εn/4h we have that G[Nw] contains
+a family of εn/4h2 disjoint copies of H. Let Vw be a set containing one vertex from each such
+copy of H. Each copy of H which traverses all Vw’s, that is, it contains a vertex from each Vw
+for w ∈S, forms an (S, h)-absorber with the corresponding copies of H from Nw’s. Greedily
+pick such disjoint traversing copies of H one after the other, again as long as possible. As
+long as we have at least |Vw|/2 > α∗
+H(G) unused vertices in each Vw, that is we have found
+less than |Vw|/2 traversing copies of H so far, the process continues. This way we construct
+a family of at least |Vw|/2 ≥γn disjoint (S, h)-absorbers, which ﬁnishes the proof.
+The proof of Theorem 1.2 follows along the same lines as the proof of Theorem 1.4, though
+it it slightly more technically involved. In particular, the covering part does not come for free,
+thus we handle it with with the following lemma.
+Lemma 3.1. Let r > ℓ≥2 be integers. For any ε, ξ > 0 there exists ε′ > 0 such that if G is
+a graph with n ≥n0 vertices, δ(G) ≥(r−ℓ)n
+r−ℓ+1 + εn and αℓ(G) ≤ε′n, then for every A ⊆V (G)
+of size at most εn/2, there exists a Kr-tiling in G\A which covers all but at most ξn vertices.
+The proof of Lemma 3.1 is fairly standard, however as it involves Szemerédi’s regularity
+lemma we postpone it until the end of the section. We now show how together with Lemma
+2.2 it implies Theorem 1.2.
+Proof of Theorem 1.2. To prove Theorem 1.2, it suﬃces to show that for every subset S ∈
+V (G)
+r
+ there exists a family of γn vertex-disjoint (S, t)-absorbers for some t ∈N. In particular,
+we do that for some γ < ε/2 and t = r. Then by Lemma 2.2 there exists a ξ-absorbing subset
+A ⊆V (G) of size at most εn/2 and by Lemma 3.1 there exists a Kr-tiling in G \ A covering
+all but at most ξn vertices. All together this implies the existence of a Kr-factor in G.
+Consider some S ∈
+V (G)
+r
+.
+Partition randomly V (G) \ S into r + 1 sets denoted by
+V1, . . . , Vr+1. Each Vi is of size (n −r)/(r + 1) and by Chernoﬀ’s inequality and union bound,
+with high probability every vertex has at least
+
+r −ℓ
+r −ℓ+ 1 + ε/2
+
+n
+r + 1
+neighbours in each Vi. Therefore, there exists a partition V1, . . . , Vr+1 for which this holds.
+Let us enumerate the vertices in S as v1, . . . , vr. We show that for every Xi ⊆Vi of size
+at most εn/4(r +1) there exists a copy of Kr in Vr+1, with vertices labelled w1, . . . , wr, and a
+copy of Kr−1 in NG(vi) ∩NG(wi) ∩(Vi \ Xi) for every i ∈{1, . . . , r}. Note that such copies of
+Kr−1 together with the copy of Kr in Vr+1 form an (S, r)-absorber. This allows us to greedily
+form a family of εn/4(r + 1)r disjoint (S, r)-absorbers, which ﬁnishes the proof.
+6
+===== page 7 =====
+The previous claim follows almost trivially from the bound on the minimum degree and
+αℓ(G) ≤ε′n. First, note that each vertex has at least
+
+r −ℓ
+r −ℓ+ 1 + ε/4
+
+n
+r + 1
+neighbours in each Vi\Xi. As |Vi| < n/(r+1) this implies that any set of r−ℓ+1 vertices has
+a common neighbourhood of size at least εn/4(r +1) in Vi \Xi. This means we can start with
+an arbitrary vertex w1 ∈Vr+1 \ Xr+1 and iteratively for 2 ≤i ≤r −ℓpick a vertex wi which
+is in the neighbourhood of w1, . . . , wi−1. Such vertices form Kr−ℓand as αℓ(G) ≤εn/4(r + 1)
+there exists a copy of Kℓin their common neighbourhood in Vr+1 \ Xr+1. This gives us a
+copy of Kr in Vr+1 \ Xr+1. Now for each i ∈[r] repeat a similar argument in order to ﬁnd a
+copy of Kr−1 in NG(vi) ∩NG(wi) ∩(Vi \ Xi). We omit the details.
+3.1
+Proof of Lemma 3.1
+The proof of Lemma 3.1 is based on a standard application of the regularity method (e.g. see
+[16]). We quote below some basic deﬁnitions and a statement of the Regularity Lemma.
+Deﬁnition 3.2. Given a graph G and disjoint subsets A, B ⊆V (G), we say that the pair
+(A, B) is µ-regular if for all X ⊆A, |X| ≥µ|A| and Y ⊆B, |Y | ≥µ|B| we have
+|d(X, Y ) −d(A, B)| ≤µ
+where d(X, Y ) = e(X, Y )/|X||Y | and e(X, Y ) is the number of edges in the bipartite subgraph
+of G induced by X and Y .
+The following version of the Regularity Lemma is known as the “degree form” (see [16,
+Theorem 1.10]).
+Lemma 3.3. For every µ > 0 there is an N = N(µ) such that if G is a graph with n vertices
+and d ∈[0, 1] is any real number, there exists a partition V (G) = V0 ∪... ∪Vk and a spanning
+subgraph G′ ⊆G with the following properties:
+(a) k ≤N;
+(b) |V0| ≤µn;
+(c) |Vi| = m for all 1 ≤i ≤k, where m ≤µn;
+(d) dG′(v) > dG(v) −(d + µ)|G| for all v ∈V (G);
+(e) all Vi are independent sets in G′;
+(f) all pairs (Vi, Vj) are µ-regular in G′ with density 0 or at least d.
+We only give a sketch of the proof of Lemma 3.1 as it is a straightforward application of
+the regularity method.
+Sketch of the proof of Lemma 3.1. Let µ ≪ǫ, ξ, that is µ is suﬃciently smaller than ǫ and
+ξ, and d = ǫ/4. Apply the Regularity Lemma (Lemma 3.3) on G with µ and d to obtain a
+partition V0, ..., Vk of V (G) and a spanning subgraph G′ ⊆G with the properties (a)–(f) as
+7
+===== page 8 =====
+stated. Let R be the reduced graph of this partition: R has vertex set {1, . . . , k} and there is
+an edge between i and j if and only if the pair (Vi, Vj) has density at least d in G′. Property
+(d) implies that R has minimum degree at least
+
+r −ℓ
+r −ℓ+ 1 + ε/2
+
+k,
+thus by the Hajnal-Szemerédi theorem it contains a Kr−ℓ+1-tiling which covers all but at most
+r −ℓvertices (in case k is not divisible by r −ℓ+ 1). For the rest of the proof we ignore V0
+and Vi’s for i ∈[k] which corresponds to vertices not covered by such a tiling. This way we
+ignore at most µn + (r −ℓ)µn < ξn/2 vertices.
+Consider one of the copies of Kr−ℓ+1 in the obtained tiling in R. Without loss of generality
+we may assume that it corresponds to vertex classes V1, . . . , Vr−ℓ+1. We show that we can
+ﬁnd a Kr-tiling in G[V1 ∪. . . Vr−ℓ+1] which covers all but at most ξm/2 vertices in each Vj.
+Applying this to every copy of Kr−ℓ+1 from the tiling of R we ﬁnd a Kr-tiling of G covering
+all but at most ξn vertices, as desired.
+To show that there exists a Kr-tiling in G[V1 ∪. . . Vr−ℓ+1] which covers all but at most
+ξm/2 vertices in each Vj, it suﬃces to show that for any z ∈[r−ℓ+1] and any choice of subsets
+V ′
+j ⊆Vj of size |V ′
+j | ≥ξm/8 for j ∈[r −ℓ+1], there exists a copy of Kr in G[V ′
+1 ∪. . .∪V ′
+r−ℓ+1]
+with exactly one vertex in each [r −ℓ+1]\z and ℓvertices in V ′
+z. By repeatedly applying this
+(1 −ξ/4)m/r times for each z ∈[r −ℓ+ 1], each time removing vertices from the obtained
+Kr, we obtain the desired Kr-tiling.
+Consider some subsets V ′
+j ⊆Vj for j ∈[r −ℓ+ 1] such that |V ′
+j | ≥ξm/8. By the Slicing
+Lemma (see [16, Fact 1.5]) each pair (V ′
+i , V ′
+j ) is µ′-regular for µ′ = 8µ/ξ. Without loss of
+generality we may assume z = r −ℓ+ 1. Our goal is to ﬁnd a vertex wj ∈V ′
+j for each
+1 ≤j ≤r −ℓsuch that these vertices form Kr−ℓand their common neighbourhood Nz ⊆V ′
+z
+in V ′
+z is of size at least
+|Nz| ≥(d/2)r−ℓ|V ′
+z| ≥(d/2)r−ℓξm/8 ≥(d/2)r−ℓξn/16N ≥ε′n,
+for suﬃciently small ε′ (recall that N is a constant). The proof of this can be found, for
+example, in a textbook by Diestel [6, Theorem 7.5.2], thus we omit it. Finally, as αℓ(G) ≤ε′n
+we can ﬁnd a copy of Kℓin G[Nz] which completes a desired copy of Kr.
+4
+Concluding remarks
+As far as we are aware, it is not known whether Theorem 1.2 is optimal for r −1 > ℓ≥2.
+In particular, a construction from [3] shows that δ(G) ≥(r −2)n/r is necessary for ℓ= 2,
+while Theorem 1.2 shows that (r −2)n/(r −1) + o(n) is suﬃcient. We now generalise their
+construction to arbitrary r > ℓ≥2.
+Proposition 4.1. If r > ℓ≥2 then there exists n0 ∈N such that for every n ≥n0 there is
+a graph G on n vertices such that
+δ(G) ≥
+( r−ℓ
+r n,
+if ℓ≤r/2
+1/2,
+otherwise,
+and αℓ(G) = o(n) which does not contain a Kr-factor.
+8
+===== page 9 =====
+Proof. Let Γℓ(n) be a Kℓ+1-free graph with n ≥n0 vertices, αℓ(G) = o(n) and maximum
+degree o(n). Such a graph can be obtained, for example, by considering a random graph
+G(n, p) with edge probability p = n−2/(ℓ+1): By applying the FKG inequality we have
+Pr[G(n, p) is Kℓ+1-free] ≥
+Y
+S∈( [n]
+ℓ+1)
+Pr[G(n, p)[S]̸ = Kℓ+1]
+≥
+
+1 −p(ℓ+1
+2 )( n
+ℓ+1) ≥exp
+
+−2p(ℓ+1
+2 )nℓ+1
+= exp(−2n).
+In the third inequality we used 1 −x > e−2x for 0 < x < 1/2.
+On the other hand, for
+p ≥n−2/ℓ+ε for some ε > 0, we have that a ﬁxed subset of G(n, p) of size n1−ε/2 contains Kℓ
+with probability 1 −exp(Ω(n2−εp)). A union bound over all subsets of such size shows that
+αℓ(G(n, p)) ≤n1−ε/2 with probability 1 −2n exp(Ω(n2−εp)). By choosing suﬃciently small
+ε > 0, with positive probability we have both αℓ(G(n, p)) = o(n) and G(n, p) is Kℓ+1-free.
+Having graphs Γℓ(n) at hand, we can ﬁnish the proof of the claim. As mentioned before,
+the construction we present is a straightforward generalisation of the construction from [3].
+Consider some 2 ≤ℓ≤r/2 and let r = xℓ+ y for some x, y ∈N and 1 ≤y ≤ℓ. We create a
+graph G by taking an (x + 1)-partite complete graph with one set V1 of size yn/r −1, one set
+V2 of size ℓn/r + 1 and all other sets V3, . . . , Vx+1 of size ℓn/r, and within each set Vi put the
+graph Γℓ(|Vi|). Such a graph has minimum degree yn/r −1 + (x −1)ℓn/r = (r −ℓ)n/r −1.
+Because Vi does not contain Kℓ+1, any Kr in such a graph G has to contain at least y vertices
+from V1 and cannot contain more than ℓfrom any other set. Therefore, a Kr-tiling can have
+at most ⌊|V1|/y⌋< n/r copies of Kr, which is not enough to cover all the vertices in V2.
+To summarise, Theorem 1.2 and Proposition 4.1 give an upper and lower bound on Ques-
+tion 1.1. The diﬀerence between these bounds gets larger as ℓgoes from 2 to r/2 and then
+decreases again as it goes further to r −1. For ℓ= r −1 Theorem 1.2 matches Proposition
+4.1, thus resolving Question 1.1 in this case. It would be very interesting to determine the
+correct minimum degree condition for all other cases. This adds to a list of open problems
+posed in [3].
+Finally, it is worth mentioning that Balogh et al. [2] showed that if α2(G) = o(n) and
+δ(G) ≥n/3 + o(n) then there exists a triangle-tiling covering all but at most 4 vertices.
+Moreover, in the case when 3 divides n they characterise a ‘barrier’ for the existence of a
+triangle-factor.
+In the same spirit, as a step towards answering Question 1.1 it would be
+interesting to show that δ(G) ≥(r −2)n/r + o(n) is suﬃcient for the existence of a Kr-tiling
+covering all but constantly many vertices for r ≥4. The construction from Proposition 4.1 can
+be modiﬁed to show that there exists a graph G with α2(G) = o(n) and δ(G) = (r−2)n/r−εn
+such that no Kr-tiling of G covers more than (1 −ε)n vertices.
+Acknowledgement.
+The authors would like to thank Anita Liebenau for the valuable
+discussions.
+References
+[1] N. Alon and R. Yuster. H-factors in dense graphs. Journal of Combinatorial Theory,
+Series B, 2(66):269–282, 1996.
+9
+===== page 10 =====
+[2] J. Balogh, A. McDowell, T. Molla, and R. Mycroft. Triangle-tilings in graphs without
+large independent sets. Combinatorics, Probability and Computing, pages 1–26, 2018.
+[3] J. Balogh, T. Molla, and M. Sharifzadeh. Triangle factors of graphs without large inde-
+pendent sets and of weighted graphs. Random Structures & Algorithms, 49(4):669–693,
+2016.
+[4] J. Balogh, A. Treglown, and A. Z. Wagner. Tilings in randomly perturbed dense graphs.
+arXiv:1708.09243, 2017.
+[5] K. Corradi and A. Hajnal. On the maximal number of independent circuits in a graph.
+Acta Mathematica Hungarica, 14(3-4):423–439, 1963.
+[6] R. Diestel.
+Graph Theory.
+Springer Publishing Company, Incorporated, 5th edition,
+2017.
+[7] P. Erdős and V. T. Sós. Some remarks on Ramsey’s and Turán’s theorem. pages 395–404,
+1970.
+[8] P. Erdős, A. Gyárfás, and L. Pyber. Vertex coverings by monochromatic cycles and trees.
+Journal of Combinatorial Theory, Series B, 51(1):90–95, 1991.
+[9] P. Erdős, A. Hajnal, M. Simonovits, V. T. Sós, and E. Szemerédi.
+Turán-Ramsey
+theorems and Kp-independence numbers. Combinatorics, Probability and Computing,
+3(3):297–325, 1994.
+[10] P. Erdős, A. Hajnal, V. T. Sós, and E. Szemerédi. More results on Ramsey—Turán type
+problems. Combinatorica, 3(1):69–81, 1983.
+[11] A. Hajnal and E. Szemerédi. Proof of a conjecture of P. Erdös. Combinatorial Theory
+and its Applications II, pages 601–623, 1970.
+[12] H. Hàn, Y. Person, and M. Schacht. On perfect matchings in uniform hypergraphs with
+large minimum vertex degree. SIAM Journal on Discrete Mathematics, 23(2):732–748,
+2009.
+[13] J. Han, A. Lo, A. Treglown, and Y. Zhao. Exact minimum codegree threshold for K−
+4 -
+factors. Combinatorics, Probability and Computing, 26(6):856–885, 2017.
+[14] J. Komlós. Tiling turán theorems. Combinatorica, 20(2):203–218, 2000.
+[15] J. Komlós, G. Sárközy, and E. Szemerédi. Proof of the Alon–Yuster conjecture. Discrete
+Mathematics, 235(1-3):255–269, 2001.
+[16] J. Komlós and M. Simonovits. Szemerédi’s regularity lemma and its applications in graph
+theory. In Combinatorics, Paul Erdős is eighty, Vol. 2 (Keszthely, 1993), volume 2 of
+Bolyai Soc. Math. Stud., pages 295–352. János Bolyai Math. Soc., Budapest, 1996.
+[17] M. Krivelevich.
+Triangle factors in random graphs.
+Combinatorics, Probability and
+Computing, 6(3):337–347, 1997.
+[18] D. Kühn and D. Osthus. The minimum degree threshold for perfect graph packings.
+Combinatorica, 29(1):65–107, 2009.
+10
+===== page 11 =====
+[19] M. Kwan.
+Almost all steiner triple systems have perfect matchings.
+arXiv preprint
+arXiv:1611.02246, 2016.
+[20] A. Lo and K. Markström. F-factors in hypergraphs via absorption. Graphs and Combi-
+natorics, 31(3):679–712, 2015.
+[21] R. Montgomery.
+Embedding bounded degree spanning trees in random graphs.
+arXiv:1405.6559, 2014.
+[22] V. Rödl, A. Ruciński, and E. Szemerédi.
+Perfect matchings in large uniform hyper-
+graphs with large minimum collective degree. Journal of Combinatorial Theory, Series
+A, 116(3):613–636, 2009.
+[23] M. Simonovits and V. T. Sós.
+Ramsey–Turán theory.
+Discrete Mathematics, 229(1-
+3):293–340, 2001.
+[24] A. Treglown and Y. Zhao. Exact minimum degree thresholds for perfect matchings in
+uniform hypergraphs.
+Journal of Combinatorial Theory, Series A, 119(7):1500–1522,
+2012.
+11

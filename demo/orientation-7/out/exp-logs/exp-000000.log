@@ -1,0 +1,33 @@
+# global-tri-orientation-k3factor
+# 脚本 code/exp/run_reg_tri.py  sha256=b926b924b7308f59b431caf9f46983da854f3b6357ceaeaf2d8ad25208267cc1
+# exit_code=1  runtime=1.0s
+# claim: 设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,2),(12,3),(12,7),(12,8),(12,9),(12,10),(12,11),(15,12),(15,14)}；则 G 存在 K_3-因子 当且仅当 G 存在全局三角定向（每顶点恰在一个有向 3-圈中）。
+----- stdout -----
+PROGRESS: {"n": 6, "k": 2, "total_classes": 2, "connected_bridgeless": 1, "has_K3_factor": 0, "has_global_tri_orientation": 0, "agree": 1, "disagree": 0, "state_a": "none", "state_b": "none", "elapsed_sec": 0.0, "phase": "done"}
+PROGRESS: {"n": 6, "k": 3, "total_classes": 2, "connected_bridgeless": 2, "has_K3_factor": 1, "has_global_tri_orientation": 1, "agree": 2, "disagree": 0, "state_a": "some", "state_b": "some", "elapsed_sec": 0.0, "phase": "done"}
+PROGRESS: {"n": 6, "k": 4, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "state_a": "all", "state_b": "all", "elapsed_sec": 0.0, "phase": "done"}
+PROGRESS: {"n": 6, "k": 5, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "state_a": "all", "state_b": "all", "elapsed_sec": 0.0, "phase": "done"}
+PROGRESS: {"n": 9, "k": 2, "total_classes": 4, "connected_bridgeless": 1, "has_K3_factor": 0, "has_global_tri_orientation": 0, "agree": 1, "disagree": 0, "state_a": "none", "state_b": "none", "elapsed_sec": 0.0, "phase": "done"}
+PROGRESS: {"n": 9, "k": 4, "total_classes": 16, "connected_bridgeless": 16, "has_K3_factor": 8, "has_global_tri_orientation": 8, "agree": 16, "disagree": 0, "state_a": "some", "state_b": "some", "elapsed_sec": 0.6, "phase": "done"}
+PROGRESS: {"n": 9, "k": 6, "total_classes": 4, "connected_bridgeless": 4, "has_K3_factor": 4, "has_global_tri_orientation": 4, "agree": 4, "disagree": 0, "state_a": "all", "state_b": "all", "elapsed_sec": 0.0, "phase": "done"}
+PROGRESS: {"n": 9, "k": 8, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "state_a": "all", "state_b": "all", "elapsed_sec": 0.0, "phase": "done"}
+PROGRESS: {"n": 12, "k": 2, "total_classes": 9, "connected_bridgeless": 1, "has_K3_factor": 0, "has_global_tri_orientation": 0, "agree": 1, "disagree": 0, "state_a": "none", "state_b": "none", "elapsed_sec": 0.0, "phase": "done"}
+----- stderr -----
+Traceback (most recent call last):
+  File "D:\Incubator\projects\orientation\code\exp\run_reg_tri.py", line 142, in <module>
+    main()
+  File "D:\Incubator\projects\orientation\code\exp\run_reg_tri.py", line 103, in main
+    rec, dis = one(n, k)
+               ^^^^^^^^^
+  File "D:\Incubator\projects\orientation\code\exp\run_reg_tri.py", line 48, in one
+    base = rtlib.regular_classes(n, kk)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\orientation\code\exp\rtlib.py", line 183, in regular_classes
+    seed = circulant_seed(n, k)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "D:\Incubator\projects\orientation\code\exp\rtlib.py", line 159, in circulant_seed
+    add(i, i + n // 2)
+  File "D:\Incubator\projects\orientation\code\exp\rtlib.py", line 147, in add
+    adj[v] |= 1 << u
+    ~~~^^^
+IndexError: list index out of range

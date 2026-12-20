@@ -1,0 +1,967 @@
+===== page 1 =====
+Ramsey–Tur´an Factors of Arbitrarily Oriented Cycles
+in Oriented Graphs
+Jia Zhou1, Yunshu Gao1∗
+1 School of Mathematics and Statistics, Ningxia University, Yinchuan 750021, China
+September 3, 2026
+Abstract
+Let⃗C be any orientation of the cycle Cℓwhich is not directed. We prove that, for every
+integer ℓ≥3 and every µ > 0, there is a real γ such that every sufficiently large oriented graph
+D with ℓ| |D|, δ0(D) ≥(1/4 + µ)|D| and α(D) ≤γ|D| has a⃗C-factor. The constant 1/4 is
+asymptotically tight. This proof establishes Ramsey–Tur´an-type lattice-absorption lemmas and
+an almost-covering theorem via the oriented-tree embedding lemma under chromatic-number
+constraints.
+Keywords:
+digraphs; cycle factor; Ramsey–Tur´an; independence number; absorption method
+AMS subject classifications. 05C20, 05C35, 05C70
+1
+Introduction
+Factor existence constitutes a fundamental theme in extremal graph theory, bridging degree thresh-
+olds, divisibility obstructions, and graph tiling structures. Let H be a graph (resp., digraph) and let
+G be a graph (resp., digraph). An H-factor is a collection of vertex-disjoint copies of H, which
+covers all the vertices of G. Hell and Kirkpatrick [27] proved that the decision problem for the
+existence of an H-factor is NP-complete whenever H contains a connected component of order at
+least three. This result implies that a complete structural characterization of H-factorable graphs
+is generally unattainable, which motivates the extensive study of sufficient degree conditions for
+H-factors. Dirac’s theorem and the Hajnal-Szemer´edi theorem are the classical results in this
+direction. Specifically, Dirac [15] proved that every n-vertex graph G with δ(G) ≥n
+2 contains a
+Hamilton cycle, which is a cycle containing every vertex of G. The Hajnal–Szemer´edi theorem [19]
+states that, whenever r | n, every n-vertex graph G satisfying δ(G) ≥
+1 −1
+r
+
+n contains a Kr-factor.
+The case r = 3 was proved earlier by Corr´adi and Hajnal [11].
+Ramsey–Tur´an theory provides a natural framework for problems concerning H-factors. A set
+U ⊆V (G) is independent if G[U] contains no edges, and the independence number α(G) denotes
+the maximum cardinality of such a set. Ramsey–Tur´an theory was initiated by Erd˝os and S´os [17].
+They established the asymptotic Ramsey–Tur´an density for odd cliques and posed the corresponding
+problem for even cliques under the constraint that α(G) is bounded. This problem was settled
+later by Erd˝os, Hajnal, S´os and Szemer´edi. This type of problem is referred to as a Ramsey-Tur´an
+problem, and has been studied extensively, see [10, 16, 20, 21, 34]. In 2016, Balogh, Molla, and
+Sharifzadeh [4] posed the following Ramsey–Tur´an type variant of the Hajnal–Szemer´edi theorem,
+and resolved the case r = 3 for sufficiently large graphs.
+Question 1.1.
+[4] Let G be an n-vertex graph with α(G) = o(n). What is the minimum degree
+condition on G that guarantees a Kr-factor in G for r ≥3?
+∗Corresponding author: gysh2004@gmail.com
+1
+arXiv:2608.08591v2  [math.CO]  2 Sep 2026
+===== page 2 =====
+In 2021, Knierim and Su [28] resolved Question 1.1 for all r ≥4, and Chen, Han, Wang, and
+Yang [9] further generalized it to the theory of general H-factors.
+These results have also motivated an extensive study of H-factors in digraphs, see for instance [3,
+8, 12, 13, 26, 35, 32, 38]. Exploring degree conditions that guarantee cycle factors with arbitrary
+orientations is a natural generalization of classical cycle-factor problems. Czygrinow, Kierstead and
+Molla [30, see Corollary 1.5.7] proved that sufficiently large digraphs with minimum total degree is
+at least (3n−3)/2 can be partitioned into k-vertex tiles covering all orientations of k-cycles. For odd
+oriented cycles, Molla and Treglown [31] established the asymptotically tight semidegree threshold
+for⃗C-factors, where⃗C is an orientation of a cycle. Here, the minimum semidegree δ0(D) of a
+digraph D is the smallest value obtained by taking, for each vertex, the smaller of its out-degree
+and in-degree.
+Theorem 1.2. [31] Given k ∈N and η > 0, there exists n0 = n0(k, η) ∈N such that the following
+holds for all n ≥n0 and 2k + 1 | n. Let⃗C be an orientation of a cycle on 2k + 1 vertices. If D is an
+n-vertex digraph with
+δ0(D) ≥(k + 1)n
+2k + 1 + ηn,
+then D contains a⃗C-factor.
+An oriented graph is a digraph obtained by assigning a direction to each edge of a graph. The
+thresholds in the above results can often be lowered when restricted to oriented graphs. In 2025, Lo
+proved the following.
+Theorem 1.3. [22] For all ε > 0, there exists ℓ0 = ℓ0(ε) such that for all ℓ≥ℓ0 and any oriented
+cycle⃗C on ℓvertices, any oriented graph D on kℓvertices with δ0(D) ≥(3/8 + ε)kℓcontains a⃗
+C-factor. Moreover, the constant 3/8 cannot be improved.
+An anti-directed cycle Cad
+2s is an orientation of an even cycle in which the directions of
+consecutive edges alternate, which is a typical example of a non-directed cycle orientation. Grant [18]
+initiated the study of anti-directed cycles in digraphs by considering degree conditions forcing an
+anti-directed Hamilton cycle. DeBiasio and Molla [14] subsequently determined the corresponding
+minimum semidegree threshold in digraphs.
+More recently, Chen [6] established a minimum semidegree condition guaranteeing the existence
+of a Cad
+2s -factor in oriented graphs. For every digraph D, α(D) denotes the maximum size of a
+set of vertices with no arcs between any two distinct vertices within the set. Recently, analogous
+Ramsey–Tur´an type questions have also been considered for H-factor in digraphs. Chen, Kou, Ma,
+and Zhang [7] proved a Ramsey–Tur´an result: every sufficiently large oriented graph D with 3 | |D|,
+δ0(D) ≥(1
+4 + o(1))|D|, and independence number α(D) = o(|D|) admits a TT3-factor, and their
+bound is asymptotically tight. Additionally, Wang, Wang and Yan determined an asymptotically
+tight minimum total degree for the existence of TT3-factors in digraphs [36], and put the following
+question.
+Question 1.4. [36] Let D be an n-vertex digraph with α(D) = o(n) and let H be a fixed digraph such
+that |H| | n. What is the minimum semidegree δ0(D) condition on D that guarantees a H-factor in
+D?
+An orientation of a cycle is directed whenever all its arcs follow the same cyclic orientation. A
+directed cycle contains a source nor a sink, while any other orientation of a cycle admits at least
+one source and one sink. Removing either a source or a sink from such an oriented cycle yields an
+oriented path. This provides the primary motivation for our study of non-directed cycle orientations.
+Motivated by these results, we prove the following results.
+Theorem 1.5. Let⃗C be an orientation of Cℓ, ℓ≥3, which is not a directed cycle. For every µ > 0
+there exist γ > 0 and n0 ∈N such that the following holds. If n ≥n0, ℓ| n, and D is an oriented
+graph on n vertices satisfying
+δ0(D) ≥
+1
+4 + µ
+
+n
+and
+α(D) ≤γn,
+2
+===== page 3 =====
+then D has a⃗C-factor.
+Theorem 1.5 contains the Ramsey–Tur´an counterpart of Theorem 1.3, reducing the asymptotic
+semidegree threshold from 3n/8 to n/4 under bounded independence number, excluding directed
+cycles. For an odd cycle ℓ= 2k + 1 with k ≥2, Theorem 1.5 reduces the threshold
+k+1
+2k+1 established
+in Theorem 1.2 to 1/4 under the small independence assumption. For ℓ= 3, Theorem 1.5 recovers
+the TT3-factor result of Chen, Kou, Ma, and Zhang. Proposition 4.1 illustrates that the bound of
+minimum semidegree in Theorem 1.5 is asymptotically best possible. Thus Theorem 1.5 resolves
+the minimum semidegree version of Question 1.4 for all oriented graph D and all oriented cycles
+H =⃗C that are not directed.
+The proof of Theorem 1.5 utilizes the directed regularity lemma, reachability, closed partitions,
+robust index vectors, lattice merging, absorbing sets, and the almost covering lemma. Using the
+oriented tree embedding lemma under chromatic-number constraints, we build the targeted robust
+index vectors. A careful construction yields elementary transferrals, and by leveraging the known
+lattice merging lemma we establish the Ramsey–Tur´an type lattice absorption lemmas and the
+almost covering theorem.
+Organisation.
+Section 2 introduces the notation used throughout the paper. Section 3 presents
+the required diregularity and lattice-based absorption tools. We then establish the Ramsey–Tur´an
+type absorbing lemma, and derive a Ramsey–Tur´an type almost covering lemma (Lemma 3.20) to
+complete the proof. Section 4 provides the lower bound construction.
+2
+Notation
+Notation not specified in this section is consistent with that in [5]. Denote N for the set of positive
+integers. For integers a ≤b, let [a, b] := {i ∈Z : a ≤i ≤b}, [b] := [1, b]. If h ∈N, then hN is
+the set of positive multiples of h. We use the notation 0 < a ≪b ≪c to mean that a is chosen
+sufficiently small in terms of b, and then b sufficiently small in terms of c. For a set W and an
+integer k ≥0,
+W
+k
+
+denotes the family of all k-subsets of W. For a family F of sets, V (F) denotes
+the union of the vertex sets of all members of F. Given sets A and B, the symbol A ˙∪B stands for
+their disjoint union, i.e., A ∩B = ∅.
+All digraphs are finite and loopless, and no multiple arcs are allowed. For a digraph D, we write
+V (D) and A(D) for its vertex set and arc set, respectively, and write |D| := |V (D)| for its order.
+If U ⊆V (D), then D[U] denotes the subdigraph of D induced by U, and D −U := D[V (D) \ U].
+And if F is a subdigraph of D, we also write D −F := D −V (F). For v ∈V (D), let
+N +
+D(v) := {x ∈V (D) : vx ∈A(D)},
+N −
+D(v) := {x ∈V (D) : xv ∈A(D)}
+be the out-neighbourhood and in-neighbourhood of v, respectively, and let d+
+D(v) := |N+
+D(v)|,
+d−
+D(v) := |N−
+D(v)|. For X ⊆V (D), put
+N +
+D(v, X) := N+
+D(v) ∩X,
+N −
+D(v, X) := N−
+D(v) ∩X,
+and use d+
+D(v, X) and d−
+D(v, X) for their cardinalities. The subscript is omitted when the digraph is
+clear. The minimum out-degree, minimum in-degree, minimum semidegree and minimum
+total degree of D are, respectively,
+δ+(D) :=
+min
+v∈V (D) d+
+D(v),
+δ−(D) :=
+min
+v∈V (D) d−
+D(v),
+δ0(D) := min{δ+(D), δ−(D)},
+δ(D) :=
+min
+v∈V (D)
+d+
+D(v) + d−
+D(v)
+
+.
+We write T Tr for the transitive tournament on r vertices; thus TTr has an ordering v1, . . . , vr
+in which vivj is an arc for every i < j.
+3
+===== page 4 =====
+3
+Proof of Theorem 1.5
+In this section, we first present several preliminary tools and lemmas required for the proof, before
+giving the complete proof.
+3.1
+Diregularity
+To obtain desired Ramsey–Tur´an absorbing lemma (Lemma 3.18), we introduce the following
+powerful tool, that is, the Diregularity lemma, which is a version of the Regularity lemma for
+digraphs due to Alon and Shapira [2]. Its proof is quite similar to the undirected version. The
+density of a bipartite graph G = (A, B) with vertex classes A and B is defined to be
+dG(A, B) := eG(A, B)
+|A||B| .
+We often write d(A, B) if this is unambiguous. Given ε > 0, we say that G is ε-regular if for all
+subsets X ⊆A and Y ⊆B with |X| > ε|A| and |Y | > ε|B| we have that |d(X, Y ) −d(A, B)| < ε.
+Similarly, a directed pair (X, Y ) is ε-regular if for all X′ ⊆X and Y ′ ⊆Y with |X′| ≥ε|X|
+and |Y ′| ≥ε|Y |, we have |dD(X′, Y ′) −dD(X, Y )| < ε. It is (ε, d)-regular if it is ε-regular and
+dD(X, Y ) ≥d. The following Slicing Lemma is required.
+Lemma 3.1 (Koml´os and Simonovits [29], Slicing Lemma). Assume (V1, V2) is ε-regular with
+density β. For some α ≥ε, let V ′
+1 ⊆V1 with |V ′
+1| ≥α|V1| and V ′
+2 ⊆V2 with |V ′
+2| ≥α|V2|. Then
+(V ′
+1, V ′
+2) is ε′-regular with ε′ := max{2ε, ε/α} and for its density β′ we have |β′ −β| < ε.
+Given partitions V0, V1, . . . , Vk and U1, . . . , Uℓof the vertex set of some graph, we say that
+V0, V1, . . . , Vk refines U1, . . . , Uℓif for all Vi with i ≥1 there exists some Uj for some j ∈[ℓ]
+that contains Vi. Note that V0 need not be contained in any Uj, so this is weaker than the usual
+notion of refinement of partitions.
+We shall use the following standard variant of the degree form of the Diregularity Lemma, in
+which both a lower bound on the number of clusters and a bounded initial partition are prescribed;
+it follows from the usual degree form by the standard refinement argument.
+Lemma 3.2 (Young [37], Degree form of the Diregularity lemma). For every ε > 0 and positive
+integers M0, q there are numbers M and n0 such that if
+• G is a digraph on n ≥n0 vertices,
+• {U1, . . . , Uℓ} is a partition of the vertices of G with ℓ≤q, and
+• β ∈[0, 1] is any real number,
+then there is a partition of the vertices of G into V0, V1, . . . , Vk and a spanning subdigraph G′ of G
+such that the following hold:
+• M0 ≤k ≤M;
+• |V0| ≤εn;
+• |V1| = · · · = |Vk| = m := n−|V0|
+k
+;
+• V0, V1, . . . , Vk refines the partition U1, . . . , Uℓ;
+• d+
+G′(x) > d+
+G(x) −(β + ε)n for all vertices x ∈V (G);
+• d−
+G′(x) > d−
+G(x) −(β + ε)n for all vertices x ∈V (G);
+• for all i = 1, . . . , k the digraph G′[Vi] is empty;
+4
+===== page 5 =====
+• for all integers 1 ≤i, j ≤k with i̸ = j, the bipartite graph with vertex classes Vi and Vj and
+edge set EG′(Vi, Vj) is ε-regular and has density either 0 or at least β.
+The vertex sets V1, . . . , Vk are called clusters, V0 is called the exceptional set and the vertices
+in V0 are called exceptional vertices. The last condition of the lemma says that all pairs of
+clusters are ε-regular in both directions (but possibly with different densities). We call the spanning
+digraph G′ ⊆G given by the Diregularity lemma the pure digraph.
+Lemma 3.3 (Kelly et al. [24]). For every ε ∈(0, 1), there exist numbers N := N(ε) and n0 = n0(ε)
+such that the following holds. Let β ∈[0, 1] with ε ≤β/2, let G be an oriented graph of order n ≥n0
+and let R′ be the reduced digraph with parameters (ε, β) obtained by applying the Diregularity lemma
+to G with N as the lower bound on the number of clusters. Then R′ has a spanning oriented subgraph
+R such that δ+(R) ≥
+δ+(G)/|G| −β −3ε
+
+|R| and δ−(R) ≥
+δ−(G)/|G| −β −3ε
+
+|R|.
+The oriented graph R given by Lemma 3.3 is called the reduced oriented graph with
+parameters (ε, β). Notably, the reduced graph R inheriting these degree bounds is guaranteed to be
+oriented only if the host graph is an oriented graph. This is the primary motivation for restricting
+our host graph setting to oriented graphs in this paper.
+3.2
+Lattice-based absorbing method
+Another useful tool is the lattice-based absorbing method [20], for which we first require the notion
+of H-reachability introduced in [20] and originating from [23].
+Definition 3.4 (Reachability and closedness). Let m, t ∈N, G and H be two (resp., oriented)
+graphs, and let u, v ∈V (G) be distinct. We say that u and v are (H, m, t)-reachable if, for every
+set
+W ⊆V (G) \ {u, v}
+with
+|W| ≤m,
+there exists a set
+Q ⊆V (G) \ (W ∪{u, v}),
+|Q| ≤ht −1,
+such that both G[Q∪{u}] and G[Q∪{v}] contain H-factors. Such a set Q is called a H-connector
+for u and v. A set U ⊆V (G) is (H, m, t)-closed if every two distinct vertices of U are (H, m, t)-
+reachable in G. If two vertices u, v ∈V (G) are (H, m, 1)-reachable, then we say u is 1-reachable
+to v.
+Reachability is monotone, that is, if m′ ≤m and t′ ≥t, then every (H, m, t)-reachable pair is
+also (H, m′, t′)-reachable.
+We also use the following notion introduced by Keevash and Mycroft [25]. Let G be an n-vertex
+(resp., oriented) graph with a vertex partition P = {V1, . . . , Vp} of V (G), for some integer p ≥1.
+For a set X ⊆V (G), define
+iP(X) :=
+|X ∩V1|, . . . , |X ∩Vp|
+
+.
+For i ∈[p], let ei denote the i-th unit vector, that is, for each 1 ≤k ≤p, the k-th coordinate of ei
+satisfies
+(ei)k =
+(
+1
+k = i,
+0
+k̸ = i.
+The vector ei thus represents the pattern of taking exactly one vertex from the partition block Vi.
+Hence, the vector t = sei + sej represents the condition |X ∩Vi| = s, |X ∩Vj| = s, and |X ∩Vl| = 0
+for all l ∈[p] \ {i, j}. A transferral is a vector of the form ei −ej for some distinct i, j ∈[p]. A
+vector v ∈Zp is an s-vector if all its coordinates are non-negative and their sum is s.
+Definition 3.5 (Robust index vector). Given µ > 0 and an h-vertex (resp., oriented) graph H, an
+h-vector v is (H, µ)-robust (briefly, µ-robust) with respect to P if, for every W ⊆V (G) with
+|W| ≤µn, the (resp., oriented) graph G −W contains a copy F of H satisfying iP(V (F)) = v. Let
+Iµ
+H(P) (briefly, Iµ(P)) be the set of all (H, µ)-robust h-vectors.
+5
+===== page 6 =====
+In undirected graphs, the following closed partition lemma (Lemma 3.6), transferral merging
+lemma (Lemma 3.7), absorber-production lemma (Lemma 3.9), and absorbing-set lemma (Lemma
+3.10) constitute fundamental and key ingredients of the absorption method.
+Lemma 3.6 (Han et al. [20, Lemma 4.1]). For any positive constants γ1, β1, h ∈N with h ≥3 and
+an h-vertex graph H, there exist β2 = β2(γ1, β1, h) > 0 and t2 ∈N such that the following holds
+for sufficiently large n. Let G be an n-vertex graph such that every vertex in V (G) is (H, β1n, 1)-
+reachable to at least γ1n other vertices. Then there is a partition P = {V1, . . . , Vp} of V (G) with
+p ≤⌈1
+γ1 ⌉such that for each i ∈[p], Vi is (H, β2n, t2)-closed and |Vi| ≥γ1
+2 n.
+Lemma 3.7 allows us to iteratively merge two distinct parts into a closed one, given the existence
+of a transferral.
+Lemma 3.7 (Han et al. [20, Lemma 4.4]). Given h, t ∈N with h ≥3, an h-vertex graph H and
+β > 0, the following holds for sufficiently large n. Let G be an n-vertex graph with a partition
+P = {V1, . . . , Vp} such that each Vi is (H, βn, t)-closed. For distinct i, j ∈[p], if there exist two
+(H, β)-robust h-vectors s, t such that s −t = ei −ej, then Vi ∪Vj is
+H, βn
+2 , 2ht
+
+-closed.
+The notation for absorbers and absorbing sets given in [33] is adopted below.
+Definition 3.8. Let G be an n-vertex (resp., oriented) graph and let H be an h-vertex (resp.,
+oriented) graph. Then
+1. a subset A ⊆V (G) is a ξ-absorbing set for H if, for every subset U ⊆V (G) \ A with
+|U| ≤ξn and |A ∪U| ∈hN, the (resp., oriented) graph G[A ∪U] contains an H-factor.
+2. For S ∈
+V (G)
+h
+
+and t ∈N, a set AS ⊆V (G) \ S is a (H, t)-absorber for S if |AS| ≤h2t and
+both G[AS] and G[AS ∪S] contain H-factors.
+From the two lemmas below, one may conclude that every closed graph contains a small absorbing
+set.
+Lemma 3.9 (Han et al. [20, Lemma 3.10]). Given β > 0, t, h ∈N with h ≥3 and an h-vertex
+graph H, the following holds for sufficiently large n ∈N. Let G be an n-vertex graph such that
+V (G) is (H, βn, t)-closed. Then every S ∈
+V (G)
+h
+
+has a family of at least
+β
+h2tn vertex-disjoint
+(H, t)-absorbers.
+Lemma 3.10 (Nenadov and Pehova [33, Lemma 2.2]). Let H be a graph with h vertices, γ > 0
+and t ∈N be constants. Then there exists ξ := ξ(h, t, γ) such that the following holds for sufficiently
+large n. Suppose that G is a graph with n vertices such that every S ∈
+V (G)
+h
+
+has a family of at
+least γn vertex-disjoint (H, t)-absorbers. Then G contains a ξ-absorbing set of size at most γn.
+In what follows, we use only the oriented versions of the closed-partition, transferral-merging,
+absorber-production, and absorbing-set statements. These are available in the oriented-graph
+framework of [8]; the undirected statements above are recorded only to indicate the underlying
+absorption framework.
+Lemma 3.11 (Closed partition lemma, see [8, Lemma 6.4]). Let α, γ > 0 and let⃗H be a fixed
+digraph on h ≥3 vertices. There exist β = β(α, γ, h) > 0 and T ∈N such that the following
+holds for all sufficiently large n. Suppose that D is an n-vertex oriented graph and every vertex is
+(⃗H, αn, 1)-reachable to at least γn other vertices. Then V (D) has a partition P = {V1, . . . , Vp} such
+that p ≤
+l
+1
+γ
+m
+, |Vi| ≥γ
+2n, and every Vi is (⃗H, βn, T)-closed, i ∈[p].
+Lemma 3.12 (Transferral merging lemma; cf. [8, Lemma 6.2]). For every fixed oriented graph⃗
+H on h ≥3 vertices, every t ∈N and every ρ > 0, there exist constants β(ρ) > 0, n0 > 0 and
+γ(ρ, t) ∈N with γ(ρ, t) ≥t such that the following holds. Let D be a digraph of order n ≥n0 with a
+partition P = {V1, . . . , Vp} such that every Vi is (⃗H, ρn, t)-closed. If, for distinct i, j ∈[p], there are
+two (⃗H, ρ)-robust h-vectors s, t satisfying s −t = ei −ej, then Vi ∪Vj is (⃗H, β(ρ)n, γ(ρ, t))-closed.
+6
+===== page 7 =====
+Lemma 3.13 (Absorber-production lemma; cf. [8, Lemma 5.3] ). Let ρ > 0, t ∈N, and let⃗H be
+an oriented graph on h ≥3 vertices. Let D be a sufficiently large n-vertex digraph with a partition
+P = {V1, . . . , Vp} such that every Vi is (⃗H, ρn, t)-closed. If S ∈
+V (D)
+h
+
+and iP(S) is (⃗H, ρ)-robust,
+then S has at least
+ρ
+h3tn pairwise vertex-disjoint (⃗H, t)-absorbers.
+Lemma 3.14 (Absorbing-set lemma; see [8, Lemma 5.2]). Let L, h ∈N with h ≥3. For every
+η > 0, there exist ξ = ξ(h, L, η) > 0 and n0 such that the following holds. Suppose that H and D are
+two digraphs of orders h and n ≥n0, respectively. If every set S ∈
+V (D)
+h
+
+has at least ηn disjoint
+(⃗H, L)-absorbers, then D contains an (⃗H, ξ)-absorbing set of size at most ηn.
+Every orientation⃗C of a cycle which is not directed has a source and a sink. Thus, after choosing
+a source s and a sink t, the two digraphs⃗C −s and⃗C −t are oriented paths on ℓ−1 vertices. These
+are the two orientations to be embedded within the common in- or out-neighbourhoods below. This
+is the primary motivation for our assumption that⃗C is not directed.
+Lemma 3.15 (Embedding Lemma). [1] Every (k2/2 −k/2 + 1)-chromatic digraph contains every
+oriented tree of order k.
+3.3
+Auxiliary lemmas developed for the proof
+In this section, we establish the required absorption lemma and almost-covering lemma. To prove the
+absorption lemma, we need the following lemma, which states that every positive linear semidegree
+guarantees that each vertex is (⃗C, β1n, 1)-reachable to linearly many other vertices.
+Lemma 3.16 (Reachability lemma). Let⃗C be an orientation of Cℓ, ℓ≥3, which is not directed.
+For every c ∈(0, 1/2] there exist positive constants β1, γ1, γ, n0 such that every n-vertex oriented
+graph D of order n ≥n0 with δ0(D) ≥cn and α(D) ≤γn has the property that every vertex in D is
+(⃗C, β1n, 1)-reachable to at least γ1n other vertices.
+Proof. Choose a source s of⃗C and let⃗P :=⃗C −s. Put β1 := c2
+8 , γ :=
+c2
+8((ℓ−2)2+1) and γ1 := c2
+4 . For
+each v ∈V (D), double counting gives
+X
+u∈V (D)
+|N+
+D(v) ∩N+
+D(u)| =
+X
+x∈N+
+D(v)
+d−
+D(x) ≥c2n2.
+(1)
+Let Rv := {u ∈V (D) : |N+
+D(v) ∩N+
+D(u)| ≥c2n/2}. Then |Rv| ≥c2n/2. Indeed,
+c2n2 ≤|Rv|n + (n −|Rv|)c2n
+2 .
+For u ∈Rv \ {v} and W ⊆V (D) \ {u, v} with |W| ≤β1n, set S := (N+
+D(u) ∩N+
+D(v)) \ W. Then
+|S| ≥3c2
+8 n. Since α(D[S]) ≤α(D) ≤γn, we have
+χ(UG(D[S])) ≥
+|S|
+α(D[S]) ≥3((ℓ−2)2 + 1) > (ℓ−2)2 + 1.
+By Lemma 3.15, D[S] contains⃗P. Since every vertex of S is an out-neighbour of both u and
+v, adding u or v to this copy of⃗P gives a copy of⃗C. Thus v is (⃗C, β1n, 1)-reachable to every
+u ∈Rv \ {v}, and hence, for sufficiently large n, to at least γ1n other vertices.
+We also need the following Robust Transferral Lemma to prove the absorption lemma.
+Lemma 3.17 (Robust Transferral Lemma). For any d > 0 and M ∈N, and every 0 < ε ≤
+min{d/8, 1/8}, there are constants β, γ > 0 and n0 ∈N such that the following holds. Let D be an
+oriented graph of order n ≥n0 with a partition P = (V1, . . . , Vk). Suppose that, for some distinct
+7
+===== page 8 =====
+i, j ∈[k], there are sets X ⊆Vi and Y ⊆Vj with |X| = |Y | = m ≥n/M such that (X, Y ) is an
+(ε, d)-regular directed pair. If α(D) ≤γn, then there exist two (⃗C, β)-robust ℓ-vectors
+pij := ei + (ℓ−1)ej,
+qij := (ℓ−1)ei + ej,
+with respect to P.
+Proof. Choose a source s and a sink t of⃗C, and put K := (ℓ−2)2 + 1. Choose β and γ, in the order,
+such that 0 < β ≪min{ε/(2M), d/(8M)} and 0 < γ ≪d/(4MK). Fix an arbitrary set W ⊆V (D)
+with |W| ≤βn.
+Because (X, Y ) is an (ε, d)-regular directed pair, it follows that all but at most εm vertices
+x ∈X satisfy d+
+D(x, Y ) ≥(d −ε)m. Since βn ≤εm/2, there is a vertex x ∈X \ W with this
+property. Hence
+|N+
+D(x) ∩(Y \ W)| ≥(d −ε)m −βn ≥d
+2m ≥
+d
+2M n.
+Let S := D[N+
+D(x) ∩(Y \ W)]. Since α(S) ≤α(D) ≤γn, we have
+χ(UG(S)) ≥
+|S|
+α(S) ≥dn/(2M)
+γn
+≥2K > K.
+By the embedding lemma, S contains a copy of the oriented path⃗C −s; adding x gives a copy of⃗C
+with index vector pij.
+Similarly, all but at most εm vertices y ∈Y satisfy d−
+D(y, X) ≥(d −ε)m. Choose such a vertex
+y ∈Y \ W and set S′ := N−
+D(y) ∩(X \ W). Then |S′| ≥dm/2 ≥dn/(2M), and the same chromatic
+estimate gives χ(UG(D[S′])) > K. Thus D[S′] contains a copy of⃗C −t; adding y gives a copy of⃗C
+with index vector qij. Since W was arbitrary, both index vectors are (⃗C, β)-robust.
+Lemma 3.18 (Absorbing lemma). For every µ, η > 0 there are γ, ξ, n0 > 0 such that every D
+is an oriented graph of order n ≥n0 satisfying δ0(D) ≥
+ 1
+4 + µ
+
+n and α(D) ≤γn contains a set
+A ⊆V (D), |A| ≤ηn, for which D[A ∪U] has a⃗C-factor for every set U ⊆V (D) \ A with |U| ≤ξn
+and ℓ| |A ∪U|.
+Proof. To clearly illustrate our choice of parameters, we specify the parameters in the first paragraph.
+Given parameters µ, η > 0, we choose the constants
+µ0, β3.16, γ3.16, β3.11, t3.11, d, ε,
+in sequential order satisfying the following. Let µ0 := min
+
+µ, 1
+4
+	
+. The constants β3.16, γ3.16 > 0
+are obtained by applying Lemma 3.16 with parameter µ0. The constants β3.11 > 0 and t3.11 ∈N
+are obtained by applying Lemma 3.11 with α := β3.16, γ := γ3.16, and⃗H =⃗C. Choose d such that
+0 < d ≪min{µ, β3.11, γ3.16, 1/ℓ}. Next choose ε such that 0 < ε ≪min{d, µ, γ3.16}, so that
+ε ≤d
+8,
+ε ≤1
+8,
+d + 3ε ≤µ
+2 ,
+ε < γ3.16
+4
+.
+(2)
+To decide the constant γ in the lemma, we first use Diregularity lemma (Lemma 3.2) with M0 := p0,
+q := p0, ε := ε and β := d to obtain an upper bound Mreg for the number of parts. Then let
+Mprof := max
+n
+2Mreg,
+l
+2
+γ3.16
+mo
+. And then apply Lemma 3.17 with M := Mprof to get the constants
+β3.17, γ3.17 > 0. Put
+ρ0 := min
+
+β3.11, β3.17
+2ℓ
+
+and t0 := t3.11.
+For 0 ≤r ≤p0 −2, we recursively construct the parameters ρr+1 and tr+1 as follows. First, we
+invoke Lemma 3.12 with ρ := ρr, t := tr, and⃗H :=⃗C to yield constants β3.12(ρr) and γ3.12(ρr, tr).
+We then set
+ρr+1 := min
+nρr
+2 , β3.12(ρr)
+o
+,
+tr+1 := γ3.12(ρr, tr).
+8
+===== page 9 =====
+Finally set
+β∗:= ρp0−1,
+t∗:= tp0−1
+and
+γ := min
+γ3.17
+2
+,
+1
+Mprof
+
+.
+Increase n0 if necessary so that all selected constants are valid for n ≥n0.
+Let D be an oriented graph satisfying the assumptions of the lemma with α(D) ≤γn. Since
+δ0(D) ≥
+ 1
+4 + µ
+
+n ≥µ0n, Lemma 3.16 implies that every vertex is (⃗C, β3.16n, 1)-reachable to at
+least γ3.16n other vertices. Hence Lemma 3.11 with α := β3.16, γ := γ3.16 and⃗H :=⃗C gives a
+partition
+P0 = {V 0
+1 , . . . , V 0
+p′
+0},
+p′
+0 ≤p0 :=
+
+1
+γ3.16
+
+,
+(3)
+such that
+|V 0
+i | ≥γ3.16
+2
+n
+and
+V 0
+i is (⃗C, β3.11n, t3.11)-closed
+(4)
+for every i ∈[p′
+0].
+Apply Diregularity lemma (Lemma 3.2) with M0 := p0, {U1, . . . , Up′
+0} := {V 0
+1 , . . . , V 0
+p′
+0}, ε := ε,
+and β := d, refining P0. By the preceding parameter choice, the number of clusters is at most the
+preselected constant Mreg. This gives the resulting partition P∗= {V0, X1, . . . , Xk}, where |V0| ≤εn
+and |X1| = · · · = |Xk| = m := n−|V0|
+k
+. Moreover, k ≤Mreg. Let R be the reduced oriented graph
+supplied by Lemma 3.3 with ε := ε and β := d. From δ0(D) ≥(1
+4 + µ)n, we obtain the estimate
+δ0(R) ≥
+δ0(D)
+n
+−d −3ε
+
+|R| ≥
+1
+4 + µ −d −3ε
+
+|R|
+(2)
+≥
+1
+4 + µ
+2
+
+|R|.
+(5)
+Moreover, k = |R| and therefore
+m = n −|V0|
+k
+≥(1 −ε)n
+k
+≥n
+2k.
+(6)
+The second inequality uses ε < 1/2. Since k ≤Mreg, we also have m ≥n/(2Mreg). We next
+merge the closed classes. Suppose that, after r mergers, where 0 ≤r ≤p′
+0 −1, we have a partition
+Pr = {Ur
+1, . . . , Ur
+pr} satisfying the following three properties:
+(P1)r pr = p′
+0 −r;
+(P2)r every Ur
+i is a union of some parts of P0, i ∈[pr];
+(P3)r every Ur
+i is (⃗C, ρrn, tr)-closed, i ∈[pr].
+These properties hold for r = 0 by (3)–(4) and the definition of ρ0 and the monotonicity of closedness.
+Obviously, every Ur
+i contains at least one original part V 0
+j in P0, and hence, by (4) and |V0| ≤εn,
+for each i ∈[pr], |Ur
+i \ V0| ≥
+ γ3.16
+2
+−ε
+
+n > 0.
+Assume that pr ≥2. Since P∗refines P0, every non-exceptional cluster of P∗lies entirely within
+some part of Pr. For i ∈[pr], let
+Qr
+i :=
+
+v ∈V (R)
+ the cluster Xv corresponding to v in P∗such that Xv ⊆Ur
+i
+	
+.
+Thus, each Qr
+i is nonempty, and V (R) = Qr
+1 ˙∪· · · ˙∪Qr
+pr.
+We claim that
+there is an i ∈[pr] such that R contains an arc between Qr
+i and Qr
+j′ and
+an arc between Qr
+i and Qr
+j′′ for some j′, j′′ ∈[pr] with j′̸ = j′′,
+(7)
+(note that it is possible that j′ = i or j′′ = i). Otherwise, fix an index i ∈[pr] and a vertex
+v ∈Qr
+i ⊆V (R), all in- and out-neighbours in R of v would lie in a same part Qr
+j′. Since R is
+oriented,
+|Qr
+j′| −1 ≥d+
+R(v) + d−
+R(v) ≥2δ0(R)
+(5)
+≥
+1
+2 + µ
+
+|R| > |R|
+2 .
+(8)
+9
+===== page 10 =====
+Since pr ≥2, fix an arbitrary index i′̸ = i and a vertex v ∈Qr
+i′ ⊆V (R). Analogously, there
+exists a part Qr
+j′′ satisfying |Qr
+j′′| > |R|/2. Since inequality (7) fails, we have j′̸ = j′′. This yields
+|Qr
+j′| + |Qr
+j′′| > |R|, which is impossible given pr ≥2. This completes the proof of the claim.
+Choose two such arcs. Without loss of generality, suppose that uv′, uv′′ ∈A(R) with u ∈Qr
+i ,
+v′ ∈Qr
+j, v′′ ∈Qr
+l and j̸ = l (the remaining cases follow similarly). By the construction of R, both
+associated directed pairs (Vi, Vj′) and (Vi, Vj′′) are (ε, d)-regular, where Vi denotes the cluster in P∗
+corresponding to u, Vj′ the cluster in P∗corresponding to v′, and Vj′′ the cluster in P∗corresponding
+to v′′. By (6), |Vi| = |Vj′| = |Vj′′| = m ≥n/2k. Since α(D) ≤γn ≤γ3.17n, Lemma 3.17 with
+d := d, M := Mprof, ε := ε provides two (⃗C, β3.17)-robust ℓ-vectors pij′ := (ℓ−1)ei + ej′ and
+qij′′ := (ℓ−1)ei + ej′′,. Therefore,
+pij′ −qij′′ = ej′ −ej′′.
+(9)
+For every r, we have ρr ≤ρ0 ≤β3.17/(2ℓ), and hence β3.17 ≥ℓρr. Apply Lemma 3.12 with⃗H :=⃗C,
+h := ℓ, t := tr and ρ := ρr. It follows from (9) that Ur
+j′ ∪Ur
+j′′ is
+⃗
+C, β3.12(ρr)n, γ3.12(ρr, tr)
+
+-closed.
+By the recursive choice ρr+1 ≤β3.12(ρr) and tr+1 = γ3.12(ρr, tr), monotonicity gives that Ur
+j′ ∪Ur
+j′′ is
+⃗
+C, ρr+1n, tr+1
+
+-closed. Every part Ur
+l with l ∈[pr]\{j′, j′′} is also (⃗C, ρr+1n, tr+1)-closed, because
+ρr+1 ≤ρr and tr+1 ≥tr. Replacing Ur
+j′, Ur
+j′′ by their union Ur
+j′ ∪Ur
+j′′ therefore produces a new
+partition Pr+1 satisfying (P1)r+1–(P3)r+1. At each step the number of parts decreases by one.
+Hence after at most p′
+0 −1 ≤p0 −1 mergers we obtain a single closed class, namely V (D). If the
+process terminates after r∗≤p0 −1 steps, then V (D) is (⃗C, ρr∗n, tr∗)-closed. Since ρp0−1 ≤ρr∗and
+tp0−1 ≥tr∗, the constants β∗:= ρp0−1 and t∗:= tp0−1 selected above give, by monotonicity, V (D) is
+(⃗C, β∗n, t∗)-closed. Further, by monotonicity,
+V (D) is (⃗C, β∗n/2, t∗)-closed.
+Let P := {V (D)} be the one-part partition. Indeed, given W ⊆V (D) with |W| ≤β∗n/2, choose
+distinct u, v ∈V (D) \ W. A⃗C-connector for u, v avoiding W provides a copy of⃗C in D −W.
+Thus the unique ℓ-vector ℓe1 with respect to P is (⃗C, β∗/2)-robust. Set ηabs := min
+n
+η,
+β∗
+4ℓ2t∗
+o
+.
+Applying Lemma 3.13 with ρ = β∗/2 and t = t∗, we obtain that for each S ∈
+V (D)
+ℓ
+
+, the number
+of vertex-disjoint (⃗C, t∗)-absorbers each of size at most ℓ2t∗is at least
+β∗
+4ℓ2t∗n ≥ηabsn. Applying
+Lemma 3.14 with⃗H :=⃗C, L := ℓ2t∗, and η := ηabs yields a real ξabs := ξ(ℓ, ℓ2t∗, ηabs) and a
+ξabs-absorbing set A for⃗C satisfying |A| ≤ηabsn. Thus the conclusion holds with γ = γ, ξ = ξabs
+and n0 = n0.
+We also need a new almost-covering lemma, which is stated as Lemma 3.20. To prove that, we
+need the following lemma.
+Lemma 3.19. For every d, ζ > 0 there are ε, θ > 0 and m0 ∈N such that the following holds. Let
+D be an oriented graph and let X, Y be disjoint sets of order m ≥m0. Suppose that (X, Y ) is an
+(ε, d)-regular directed pair and α(D[X ∪Y ]) ≤θm. Then there is a set W ⊆X ∪Y with |W| ≤6ζm
+such that D[X ∪Y ] −W has a⃗C-factor.
+Proof. Choose a source s and a sink t of⃗C, and put K := (ℓ−2)2 + 1. Choose ε, θ > 0 and m0 ∈N
+such that 0 < ε ≤min{d/8, ζ/8}, 0 < θ ≤dζ
+2K and ℓ≤ζm0/2. We greedily construct disjoint pairs
+C of copies Fs, Ft of⃗C, where Fs has index vector (1, ℓ−1) and Ft has index vector (ℓ−1, 1) with
+respect to (X, Y ). Thus each pair removes exactly ℓvertices from each part. The lemma holds
+whenever |X \ V (C)| ≤3ζm (since our construction implies that |X \ V (C)| = |Y \ V (C)|). Suppose
+otherwise that |X \ V (C)| > 3ζm.
+Set X0 ⊆X \ V (C) and Y0 ⊆Y \ V (C) be two subsets with |X0| = |Y0| = L ≥2ζm + ℓ. Since
+|X0| = |Y0| = L ≥2ζm + ℓ> εm and (X, Y ) is (ε, d)-regular, we have dD(X0, Y0) ≥d −ε. Hence
+there is a vertex x ∈X0 with
+|N+
+D(x) ∩Y0| ≥(d −2ε)L ≥d
+2L ≥dζm,
+10
+===== page 11 =====
+as ε ≤d/8. The chromatic number of the underlying graph of D[N+
+D(x) ∩Y0] is at least |N+
+D(x) ∩
+Y0|/α(D[X ∪Y ]) ≥K, so it contains⃗C −s. Adding x produces a copy Fs of⃗C with ℓ-vector
+(1, ℓ−1) on (X0, Y0).
+After deleting Fs, write the remaining sets as X1, Y1. Both still have size at least L −ℓ≥2ζm.
+Similarly, there exists a vertex y ∈Y1 with |N−
+D(y) ∩X1| ≥(d −ε)|X1| ≥dζm/2. The chromatic
+number of underlying graph of the digraph D[N−
+D(y) ∩X1] is at least K (reduce θ by a factor two if
+necessary), hence D[N−
+D(y) ∩X1] contains⃗C −t. Adding y gives a copy Ft with ℓ-vector (ℓ−1, 1).
+Together Fs, Ft remove exactly ℓvertices from each part X and Y , and then update C := C ∪{Fs, Ft}.
+Repeat until |X \ V (C)| ≤3ζm vertices remain in each part, and fewer than 6ζm in total.
+Lemma 3.20 (Almost Covering Lemma). For every µ, ξ > 0 and every integer ℓ≥3 there are
+γ > 0, n0 ∈N such that every oriented graph D of order n ≥n0 with δ0(D) ≥(1/4 + µ)n and
+α(D) ≤γn has a⃗C-factor of D −W for some W ⊆V (D) with |W| ≤ξn.
+Proof. Fix µ, ξ, ℓ, and choose ζ and d so that 0 < ζ ≪ξ, µ, 1/ℓand 0 < d ≪µ, ζ, 1/ℓ. Take the
+constants εemb, θemb, m0 from Lemma 3.19 with parameters d, ζ. Choose M0 so that 1/M0 ≪ξ, and
+then choose
+0 < ε ≪εemb, d, µ, ζ, ξ, 1/M0.
+Apply Lemma 3.2 with q = 1, obtaining an upper bound M on the number of clusters and a
+partition (V0, V1, . . . , Vk), where |V0| ≤εn and |V1| = · · · = |Vk| = m = (n −|V0|)/k, and let R be
+the reduced oriented graph given by Lemma 3.3. We may choose the regularity parameters so that
+δ0(R) ≥(1/4 + µ/2)k. Thus the underlying graph G := UG(R) satisfies δ(G) ≥2δ0(R) > (1/2)k.
+Dirac’s theorem yields a Hamilton cycle in G, and hence a matching M covering all vertices of
+R except at most one. For every edge uv ∈E(G) of this matching, one of the two corresponding
+directed pairs is an (εemb, d)-regular pair by the definition of the reduced oriented graph.
+Since k ≤M and |V0| ≤εn < n/2, there is
+m = n −|V0|
+k
+≥
+n
+2M .
+Choose γ > 0 satisfying 2Mγ ≤θemb, and take n0 sufficiently large so that m ≥m0 whenever
+n ≥n0. For every matched pair (Vi, Vj) we have α(D[Vi ∪Vj]) ≤α(D) ≤γn ≤2Mγm ≤θembm.
+Hence Lemma 3.19 applies independently to every matched pair, leaving a set Wij of at most 6ζm
+vertices and covering the remainder by copies of⃗C.
+The exceptional set V0 and the at most one unmatched part contribute at most |V0| + m, while
+the matched pairs contribute at most 6ζm · |M| ≤3ζkm ≤3ζn leftover vertices. Therefore
+|V0| + m +
+X
+uv∈M
+|Wuv| ≤εn + n
+M0
++ 3ζn < ξn,
+for the chosen hierarchy. This proves the lemma.
+3.4
+Proof of the theorem
+Proof of Theorem 1.5. Fix µ > 0.
+Choose η > 0 so small that 0 < η ≤min
+ µ
+4, 1
+2
+	
+. Apply
+Corollary 3.18 with parameters µ, η and denote the resulting constants by γabs, ξabs, n3.18
+0
+. Next
+apply Lemma 3.20 with parameters µ/2, ξabs, ℓand denote the resulting constants by γcov, n3.20
+0
+. Set
+γ := min
+n
+γabs, γcov
+4
+o
+.
+Choose n0 sufficiently large so that n0 := max{n3.18
+0
+, n3.20
+0
+/(1 −η), 1/η}.
+Let D satisfy the hypotheses of Theorem 1.5. Lemma 3.18 gives an absorbing set A with
+|A| ≤ηn. Put D′ := D −A and n′ := |D′|. Since |A| ≤ηn and η ≤µ/4, we obtain that
+δ0(D′) ≥δ0(D) −|A| ≥(1/4 + µ)n −ηn ≥(1/4 + µ/2)n,
+11
+===== page 12 =====
+and, because n′ ≤n and n′ ≥(1 −η)n ≥n/2, there is (1/4 + µ/2)n ≥(1/4 + µ/2)n′. Moreover,
+α(D′) ≤α(D) ≤γn ≤γcov
+4 n ≤γcov
+2 n′,
+where the last inequality uses n′ ≥n/2.
+Applying Lemma 3.20 to D′ with parameters µ/2, ξabs, ℓyields a set W ⊆V (D′) with |W| ≤ξabsn′
+such that D′ −W has a⃗C-factor F. Hence |V (F)| is divisible by ℓ. Together with ℓ| n, we have
+|A ∪W| = n −|V (F)| ≡0 (mod ℓ). The defining property of A therefore gives a⃗C-factor of
+D[A ∪W]. Together with F, these copies form a⃗C-factor of D.
+4
+Sharpness
+The Proposition 4.1 implies that the bound of semidegree in Theorem 1.5 is asymptotically best
+possible.
+Proposition 4.1. For infinitely many multiples n of ℓ, there is an oriented graph D with α(D) = 2
+and δ0(D) ≥n/4 −1 which has no⃗C-factor.
+Proof. Take n = 4ℓm for arbitrarily large integers m. Then n/2 −1 and n/2 + 1 are odd and neither
+is divisible by ℓ. Let D1, D2 be regular tournaments of orders n/2 −1 and n/2 + 1, respectively.
+Let D be their disjoint union. Hence α(D) = 2, and
+δ0(D) = min
+|D1| −1
+2
+, |D2| −1
+2
+
+≥n/4 −1.
+The underlying cycle Cℓis connected, so every⃗C-copy lies wholly in one component. A factor would
+force both component orders to be divisible by ℓ, a contradiction.
+References
+[1] L. Addario-Berry, F. Havet, C. Linhares Sales, B. Reed, and S. Thomass´e, Oriented trees in
+digraphs, Discrete Mathematics 313 (2013), 967–974.
+[2] N. Alon and A. Shapira, Testing subgraphs in directed graphs, J. Comput. System Sci. 69 (2004),
+354–382.
+[3] J. Balogh, A. Lo and T. Molla, Transitive triangle tilings in oriented graphs, J. Combin. Theory
+Ser. B 124 (2017), 64–87.
+[4] J. Balogh, T. Molla and M. Sharifzadeh, Triangle factors of graphs without large independent
+sets and of weighted graphs, Random Structures Algorithms 49 (2016), 669–693.
+[5] J. Bang-Jensen and G. Gutin, Digraphs: Theory, Algorithms and Applications, 2nd ed., Springer
+Monographs in Mathematics, Springer-Verlag, London, 2009.
+[6] M. Chen, Anti-directed cycle-factors in oriented graphs, J. Graph Theory 113 (2026), 131–142.
+[7] M. Chen, Y. Kou, X. Ma and S. Zhang, TT3-factors in oriented graphs with low independence
+number, Discrete Math. 349 (2026), 115229.
+[8] M. Chen, W. Lu, Y. Wang and Z. Zhang, Tur´an-type and tiling problems in oriented graphs,
+arXiv:2603.21971, 2026.
+[9] M. Chen, J. Han, G. Wang and D. Yang, H-factors in graphs with small independence number,
+J. Combin. Theory Ser. B 169 (2024), 373–405.
+12
+===== page 13 =====
+[10] M. Chen, J. Han and D. Yang, Clique-factors in graphs with low Kℓ-independence number,
+arXiv:2509.16851, 2025.
+[11] K. Corr´adi and A. Hajnal, On the maximal number of independent circuits in a graph, Acta
+Math. Acad. Sci. Hungar. 14 (1963), 423–439.
+[12] A. Czygrinow, H. A. Kierstead, and T. Molla, On directed versions of the Corr´adi-Hajnal
+Corollary, European J. Combin., 42:1-14, 2014.
+[13] L. DeBiasio, A. Lo, T. Molla and A. Treglown, Transitive tournament tilings in oriented graphs
+with large minimum total degree, SIAM J. Discrete Math. 35 (2021), 250–266.
+[14] L. DeBiasio and T. Molla, Semi-degree threshold for anti-directed Hamiltonian cycles, Electron.
+J. Combin. 22 (2015), Paper 4.34, 23 pp.
+[15] G. A. Dirac, Some theorems on abstract graphs, Proc. London Math. Soc. (3) 2 (1952), 69–81.
+[16] P. Erd˝os, A. Hajnal, V. T. S´os and E. Szemer´edi, More results on Ramsey–Tur´an type problems,
+Combinatorica 3 (1983), 69–81.
+[17] P. Erd˝os and V. T. S´os, Some remarks on Ramsey’s and Tur´an’s theorem, in Combinatorial
+Theory and its Applications, II (Proc. Colloq., Balatonf¨ured, 1969), North-Holland, Amsterdam,
+1970, 395–404.
+[18] D. D. Grant, Antidirected Hamiltonian cycles in digraphs, Ars Combin. 10 (1980), 205–209.
+[19] A. Hajnal and E. Szemer´edi, Proof of a conjecture of P. Erd˝os, in Combinatorial Theory and
+its Applications, II (Proc. Colloq., Balatonf¨ured, 1969), North-Holland, Amsterdam, 1970,
+601–623.
+[20] J. Han, P. Morris, G. Wang and D. Yang, A Ramsey–Tur´an theory for tilings in graphs, Random
+Structures Algorithms 64 (2024), 94–124.
+[21] X. He, X. Nie and D. Yang, Transversal tilings in k-partite graphs without large holes,
+arXiv:2602.10578, 2026.
+[22] A. Lo, From finding a spanning subgraph H to an H-factor, arXiv:2509.18832.
+[23] A. Lo and K. Markstr¨om, F-factors in hypergraphs via absorption, Graphs Combin. 31 (2015),
+679–712.
+[24] L. Kelly, D. K¨uhn and D. Osthus, A Dirac-type result on Hamilton cycles in oriented graphs,
+Combin. Probab. Comput. 17 (2008), 689–709.
+[25] P. Keevash and R. Mycroft, A geometric theory for hypergraph matching, Mem. Amer. Math.
+Soc. 233 (2015), no. 1098.
+[26] P. Keevash and B. Sudakov, Triangle packings and 1-factors in oriented graphs, J. Combin.
+Theory Ser. B 99 (2009), 709–727.
+[27] D. G. Kirkpatrick and P. Hell, On the complexity of general graph factor problems, SIAM J.
+Comput. 12 (1983), 601–609.
+[28] C. Knierim and P. Su, Kr-factors in graphs with low independence number, J. Combin. Theory
+Ser. B 148 (2021), 60–83.
+[29] J. Koml´os and M. Simonovits, Szemer´edi’s regularity lemma and its applications in graph theory,
+in Combinatorics, Paul Erd˝os is Eighty, Vol. 2 (Keszthely, 1993), Bolyai Soc. Math. Stud. 2,
+J´anos Bolyai Math. Soc., Budapest, 1996, 295–352.
+13
+===== page 14 =====
+[30] T. Molla, On tiling directed graphs with cycles and tournaments, PhD thesis, Arizona State
+University, 2013.
+[31] T. Molla and A. Treglown, Cycle tilings and H-factors in directed graphs, arXiv:2602.13737,
+2026.
+[32] H. Wang, Independent directed triangles in a directed graph, Graphs Combin., 16:453-462,
+2000.
+[33] R. Nenadov and Y. Pehova, On a Ramsey–Tur´an variant of the Hajnal–Szemer´edi theorem,
+SIAM J. Discrete Math. 34 (2020), 1001–1010.
+[34] M. Simonovits and V. T. S´os, Ramsey–Tur´an theory, Discrete Math. 229 (2001), 293–340.
+[35] A. Treglown, On directed versions of the Hajnal–Szemer´edi theorem, Combin. Probab. Comput.
+24 (2015), 873–928.
+[36] Z. Wang, Z. Wang and J. Yan, Ramsey–Tur´an type problem for perfect transitive triangle tilings
+in digraphs, arXiv:2606.14161, 2026.
+[37] A. Young, Extremal problems for dense graphs and digraphs, Master’s thesis, School of Mathe-
+matics, University of Birmingham, 2005.
+[38] R. Yuster, Tiling transitive tournaments and their blow-ups, Order, 20:121-133, 2003.
+14

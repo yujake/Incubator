@@ -1,0 +1,2078 @@
+===== page 1 =====
+TUR´AN-TYPE AND TILING PROBLEMS IN ORIENTED GRAPHS
+MING CHEN, WENXU LU, YUN WANG, AND ZHIWEI ZHANG
+Abstract. Given a, b, c ∈N, let Da,b,c be the tournament on a + b + c vertices obtained by
+replacing the vertices of the directed triangle C3 with transitive tournaments TTa, TTb, and
+TTc, respectively. Keevash and Sudakov (2009) showed that every sufficiently large oriented
+graph G on n vertices with δ0(G) ⩾(1/2 −o(1))n contains a C3-tiling, equivalently a D1,1,1-
+tiling, covering all but at most three vertices. We generalize this result to arbitrary blow-ups
+Da,b,c. Specifically, for any fixed a, b, c, every sufficiently large oriented graph G on n vertices
+with δ0(G) ⩾(1/2 −o(1))n contains a Da,b,c-tiling covering all but at most 2(a + b + c) −3
+vertices. Moreover, this bound is essentially sharp. We also establish a stronger stability result:
+if (a + b + c) | n, then either G contains a Da,b,c-factor, or G is close to an extremal graph.
+Our interest in Da,b,c is also motivated by oriented Tur´an theory: a seminal theorem of
+Bollob´as and H¨aggkvist (1990) shows that a tournament T is Tur´anable (i.e., contained in every
+sufficiently large regular tournament) if and only if T ⊆Ds,s,s for some s. Complementing our
+tiling results, we also investigate related semi-degree thresholds for powers of directed cycles and
+paths. In particular, we present two n-vertex constructions that give lower bounds, showing
+that the minimum semi-degree thresholds for C2
+l with l̸ ≡0 (mod 6) and for P 2
+l with l ⩾7 are
+at least 4n/9 and 3n/8, respectively.
+2010 Mathematics Subject Classification: 05C20, 05C35, 05C38
+1. Introduction
+Notation follows [4], so we only repeat a few definitions here (also see Section 2). A digraph is
+not allowed to have parallel edges or loops and an oriented graph is a digraph with no 2-cycle. A
+tournament is an oriented graph in which every two vertices are adjacent. The minimum semi-
+degree δ0(G) of a digraph G is the minimum of all the in-degrees and out-degrees of the vertices
+in G. The minimum total degree δ(G) of G is the minimum number of edges incident to a vertex
+in G. A tournament G on n vertices with δ0(G) = ⌊n−1
+2 ⌋is called a semi-regular tournament.
+When n is odd, an n-vertex semi-regular tournament is precisely a regular tournament. Let TTk
+be the transitive tournament on k vertices. Given integers a, b, c with 1 ⩽a ⩽b ⩽c, we use
+Da,b,c to denote the tournament on a + b + c vertices obtained from the directed triangle C3 by
+replacing its vertices with TTa, TTb and TTc, respectively. For convenience, we use Ds to denote
+Ds,s,s for any s ∈N. Clearly, D1 = D1,1,1 = C3.
+For digraphs H and G, an H-tiling in G is a family of pairwise disjoint copies of H in G. An
+H-factor is an H-tiling that covers all vertices of G. Two fundamental problems in graph theory
+are to find sufficient conditions on G guaranteeing that G contains a copy of H (Tur´an-type
+problem) or an H-factor (tiling problem). In this paper, we consider these two problems for
+oriented graphs. We begin by reviewing some related results.
+1. Tur´an-type problem
+MC: School of Mathematics and Statistics, Jiangsu Normal University, Xuzhou 221000, China. Funded by Basic
+Research Program of Jiangsu (No.BK20251044), National Key Research and Development Program of China
+(No.2024YFA1013900), National Natural Science Foundation of China (No.12501483), and Natural Science Foun-
+dation of the Jiangsu Higher Education Institutions of China (No.25KJB110003). chenming314@jsnu.edu.cn.
+WXL: School of Mathematics, Shandong University, Jinan 250100, China. wenxulu@mail.sdu.edu.cn.
+YW: Data Science Institute, Shandong University, Jinan 250100, China.
+Funded by National Natural Sci-
+ence Foundation of China (No.12501489) and China Postdoctoral Science Foundation (No.2025M773101).
+yunwang@sdu.edu.cn.
+ZWZ: Interdisciplinary Center, Shandong University, Jinan 250100, China. zhiweizh@mail.sdu.edu.cn.
+1
+arXiv:2603.21971v1  [math.CO]  23 Mar 2026
+===== page 2 =====
+We say that an oriented graph H is Tur´anable if there exists n0 ∈N such that every regular
+tournament on n ⩾n0 vertices contains a copy of H. Bollob´as and H¨aggkvist [5] considered the
+Tur´anability of tournaments more than three decades ago by proving the following result.
+Theorem 1.1 (Bollob´as, H¨aggkvist [5]). A tournament T is Tur´anable if and only if T ⊆Ds
+for some s ∈N.
+Let Cl and Pl be the directed cycle and path of length l. For a directed path or cycle L, the
+kth power of L, denoted by Lk, is the digraph obtained from L by adding a directed edge from
+x to y if there is a directed path of length at most k from x to y on L. We usually call the 2nd
+power of L the square of L.
+DeBiasio et al. [8] showed that Theorem 1.1 also holds for powers of directed cycles. More
+precisely, they proved that given l, k ∈N with l ⩾2k+1, Ck
+l is Tur´anable if and only if Ck
+l ⊆Ds
+for some s ∈N, or equivalently, Ck
+l is Tur´anable if and only if l ⩾3k. DeBiasio et al. [8] also
+conjectured that Theorem 1.1 can be extended to all oriented graphs. Very recently, Araujo
+and Xiang [2] disproved this conjecture by building a 5-vertex counterexample. Our first result
+shows that this conjecture has many counterexamples.
+Proposition 1.2. There exists an infinite family of Tur´anable oriented graphs, none of which
+is a subgraph of Ds for any s ∈N.
+As mentioned above, an oriented graph is Tur´anable if it is contained in every sufficiently
+large regular tournament G. It is then natural to ask for the smallest number g(n, H) such
+that δ0(G) ⩾g(n, H) guarantees the existence of a copy of H in an n-vertex oriented graph G.
+We will consider the asymptotic normalized version of the minimum semi-degree threshold. We
+define
+κ0(H) = lim
+n→∞
+g(n, H)
+n
+.
+When H is an oriented cycle, κ0(H) is a special case of the minimum semi-degree version of the
+famous Caccetta–H¨aggkvist Conjecture [6], and was studied extensively by K¨uhn, Osthus and
+Piguet [19]. Determining κ0(H) is highly non-trivial even when H is of constant order. DeBiasio
+et al. [8] asked the following question.
+Question 1 ([8]). Is it true that κ0(C2
+6) = 2/5?
+In [2], Araujo and Xiang presented a construction which shows that κ0(C2
+6) ⩾3/7. In this
+paper, we give two lower bound constructions for C2
+l and P 2
+l , respectively, whose minimum
+semi-degrees are surprisingly large.
+Proposition 1.3. κ0(C2
+l ) ⩾4/9 for all l̸ ≡0 (mod 6), and κ0(P 2
+l ) ⩾3/8 for all l ⩾7.
+Moreover, there exists a 4n/9-regular (resp., 3n/8-regular) oriented graph G containing no
+C2
+l (resp., P 2
+l ).
+2. Tiling problem
+The tiling problem for oriented graphs has attracted considerable attention in recent years.
+In [16], Keevash and Sudakov proved that, for sufficiently large n, every n-vertex oriented graph
+G with δ0(G) ⩾(1/2 −o(1))n contains a C3-tiling covering all but at most three vertices.
+Subsequently, Li and Molla [20] confirmed a conjecture of Cuckler [7] and Yuster [29] by proving
+that every sufficiently large semi-regular tournament on n ∈3N vertices contains a C3-factor.
+In [26], Wang, Yan, and Zhang extended the result of Keevash and Sudakov [16] by showing
+that, for every integer l ⩾4 and sufficiently large n ∈lN, every n-vertex oriented graph with
+δ0(G) ⩾(1/2 −o(1))n contains a Cl-factor.
+Transitive tournament factors have also been studied extensively in recent years. Yuster [28]
+showed that every sufficiently large oriented graph G on n ∈3N vertices with δ(G) ⩾5n/6
+contains a TT3-factor. Treglown [25] conjectured that the condition δ0(G) ⩾7n/18 guarantees
+a TT3-factor, and he also provided an extremal example showing that this semi-degree threshold
+2
+===== page 3 =====
+is best possible.
+This conjecture was later resolved for sufficiently large oriented graphs by
+Balogh, Lo, and Molla [3]. Furthermore, DeBiasio, Lo, Molla, and Treglown [9] proved that
+δ(G) ⩾(11/12+o(1))n suffices to guarantee a TT4-factor in an oriented graph on n ∈4N vertices,
+and that this condition is asymptotically tight. In the same paper [9], they also established the
+best currently known general upper bound on the minimum total degree that guarantees a TTk-
+factor for all k ⩾5. We remark that the oriented Ramsey number of TTk plays an important
+role in the study of the TTk-factor problem, see [9].
+The definition of Da,b,c suggests that Da,b,c (with 1 ⩽a ⩽b ⩽c) contains a directed cycle
+of length a + b + c and contains a TTa-factor when a = b = c.
+Hence, Da,b,c serves as a
+natural bridge between the tiling problems for cycles and those for transitive tournaments. In
+[2], Araujo and Xiang proved that every sufficiently large semi-regular tournament of order n,
+with n ∈4N, contains a D1,1,2-factor. They further asked for which integers 1 ⩽a ⩽b ⩽c every
+sufficiently large semi-regular tournament satisfying the necessary divisibility conditions admits
+a Da,b,c-factor. In this paper, we answer this question completely.
+Given p, q ∈N, let gcd(p, q) be the greatest common divisor between p and q. In particular,
+gcd(p, 0) = p for any positive integer p and gcd(0, 0) is undefined.
+Theorem 1.4. Given a, b, c ∈N with 2 ⩽a ⩽b ⩽c, there exists η > 0 such that the following
+holds for all sufficiently large n ∈(a + b + c)N. If gcd(a + b + c, c2 −ab) = 1, then every n-vertex
+oriented graph G with δ0(G) ⩾(1/2 −η)n contains a Da,b,c-factor.
+The remaining case a = 1 is settled by the following theorem.
+Theorem 1.5. Given b, c ∈N with 1 ⩽b ⩽c. If either 3 | (1+b+c) or gcd(1+b+c, c2−b) = 1,
+then every sufficiently large semi-regular tournament on n ∈(1 + b + c)N vertices contains a
+D1,b,c-factor.
+Recall that Li and Molla [20] showed that every sufficiently large semi-regular tournament
+on n ∈3N vertices contains a C3-factor, i.e., D1,1,1-factor. Theorem 1.5 clearly contains this
+result as a special case. Moreover, Theorem 1.5 generalizes the result of Araujo and Xiang on
+D1,1,2-factors. Indeed, when a = b = 1 and c = 2, it holds that gcd(a + b + c, c2 −ab) = 1.
+As mentioned in [2], for every s ⩾2, there exists a semi-regular tournament T on n ∈sN
+vertices without Ds-factors. The next two propositions extend this result to all a, b, c ∈N and
+their proofs will be presented in Appendix B.
+Proposition 1.6. Let a, b, c ∈N with 2 ⩽a ⩽b ⩽c. If gcd(a + b + c, c2 −ab) > 1, then
+there exists a semi-regular tournament on n ∈(a + b + c)N vertices that does not contain a
+Da,b,c-factor.
+Proposition 1.7. Let b, c ∈N with 1 ⩽b ⩽c. If 3 ∤(1 + b + c) and gcd(1 + b + c, c2 −b) > 1,
+then there exists a semi-regular tournament on n ∈(1 + b + c)N vertices that does not contain
+a D1,b,c-factor.
+Motivated by Propositions 1.6 and 1.7, it is natural to ask how large a Da,b,c-tiling one can
+guarantee in oriented graphs that are close to regular tournaments. Our next result shows that,
+for any a, b, c ∈N, every n-vertex oriented graph G with δ0(G) ⩾(1/2 −o(1))n contains an
+almost Da,b,c-factor. Moreover, under the same minimum semi-degree condition, if G does not
+contain a Da,b,c-factor, then G must be very close to a specific extremal structure, which will be
+defined later.
+Theorem 1.8. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, there exist η, γ > 0 such that the following
+holds for all sufficiently large n. Let G be an n-vertex oriented graph with δ0(G) ⩾(1/2 −η)n.
+Then G contains a Da,b,c-tiling covering all but at most 2(a + b + c) −3 vertices. In particular,
+if gcd(a+ b+c, c2 −ab) = 1, then G contains a Da,b,c-tiling covering all but at most a+b+c−1
+vertices.
+Moreover, if n ∈(a+b+c)N but G has no Da,b,c-factor, then V (G) has a partition (V1, V2, V3)
+satisfying |V1|, |V2|, |V3| = n/3 ± O(γn) and e(V1, V3), e(V3, V2), e(V2, V1) = O(γn2).
+3
+===== page 4 =====
+We remark that the constants 2(a + b + c) −3 and a + b + c −1 cannot be improved; see
+Remark 1. Meanwhile, the case a = b = c = 1 of Theorem 1.8 coincides with the main result in
+[16] by Keevash and Sudakov.
+The rest of the paper is organized as follows. We begin with Section 2, which contains
+some extra notation and terminology. The important tools and some extra results are presented
+in Section 3.
+In Section 4, we first present all necessary lemmas.
+Then we utilize them to
+finish the proofs of Theorems 1.4, 1.5 and 1.8. The proofs of those necessary lemmas will be
+presented in the subsequent sections. In the concluding remark section, we summarize our main
+results and discuss several related problems. Finally, proofs of the lower bound constructions in
+Propositions 1.2, 1.3, 1.6, and 1.7 are given in the appendix.
+We remark that throughout the paper we may assume w.l.o.g. that 1 ⩽a ⩽b ⩽c. Indeed,
+by relabeling the three sets TTa, TTb, TTc of Da,b,c if necessary, we may assume w.l.o.g. that
+c ⩾a, b. Moreover, we may assume b ⩾a by reversing all edges of Da,b,c and G if necessary.
+2. Notation
+We now introduce some notation throughout the paper. For integers a < b, [a] will denote
+the set {1, 2, . . . , a} and we will often write t = b ± a which means that b −a ⩽t ⩽b + a. Given
+x, h ∈N, let Rh(x) be the remainder of x modulo h. We often denote a bipartite graph G with
+partite sets V1, V2 by G[V1, V2].
+For a digraph G, we write V (G) for its vertex set and E(G) for its edge set. The order of G
+is the number of vertices in G, denoted by |V (G)| or |G| for simplicity. We will denote an edge
+oriented from u to v by uv. We use G[X] to denote the subdigraph induced by a vertex set X. Let
+G−X = G[V (G)\X]. For v ∈V (G), we denote the set of out-neighbors and in-neighbors of v in
+G by N+(v, G) and N−(v, G) respectively. When G is clear from the context, we abbreviate these
+to N+(v) and N−(v). Similarly, we write d+(v, G) = |N+(v, G)| and d−(v, G) = |N−(v, G)|,
+and abbreviate them to d+(v) and d−(v) when no confusion can arise. For S ⊆V (G), we write
+N−(v, S) = N−(v)∩S, N+(v, S) = N+(v)∩S. Set d−(v, S) = |N−(v, S)|, d+(v, S) = |N+(v, S)|
+and d(v, S) = d+(v, S) + d−(v, S).
+Let each of A and B be a subset of V (G) or a subdigraph of G.
+Let N+(A, B) denote
+the common out-neighbors of vertices in A that lie in B.
+N−(A, B) is defined analogously.
+We use E(A, B) to denote the set of edges from A to B and write E(A) for E(A, A).
+Set
+e(A, B) = |E(A, B)| and e(A) = |E(A)|. We write N± to indicate that a particular property
+holds for both in- and out-neighborhoods. We use d± similarly. For example, d±(v, Vi±1) ⩾|Vi±1|
+means that d∗(v, Vi∗1) ⩾|Vi∗1| for each ∗∈{+, −}.
+Let G be an oriented graph, and let V1, V2, V3 be three pairwise disjoint subsets of V (G).
+We say that a copy of Da,b,c in G is of type-(Vi, Vi+1, Vi+2) if the corresponding copies of TTa,
+TTb, and TTc lie in G[Vi], G[Vi+1] and G[Vi+2], respectively. Moreover, we say that such a
+copy is of type-(Vi) if all of its vertices lie in Vi. When no ambiguity arises, we abbreviate
+type-(Vi, Vi+1, Vi+2) and type-(Vi) to type-(i, i + 1, i + 2) and type-(i), respectively.
+A cycle or path in digraphs always means a directed cycle or path. It should be noted that
+we often identify H with its vertex set V (H), for example, we write G −H and v ∈H instead
+of G −V (H) and v ∈V (H). We interchangeably think of a tiling H = {H1, H2, . . . , Ht} as a
+set of disjoint digraphs in G and as a subgraph of G with vertex set V (H) = S
+i V (Hi) and edge
+set E(H) = S
+i E(Hi). When an ordering is convenient, we also view H as the ordered t-tuple
+H = (H1, H2, . . . , Ht).
+3. Preliminaries
+An important ingredient in this paper is Szemer´edi’s Regularity Lemma. We first introduce
+some necessary notation. The density of a bipartite graph G[X, Y ] with vertex classes X, Y is
+4
+===== page 5 =====
+defined to be
+ρ(X, Y ) = e(X, Y )
+|X||Y | ,
+where e(X, Y ) is the number of edges between X and Y in the graph G.
+Definition 1. Given ε > 0, d ∈[0, 1], we say that a bipartite graph G[X, Y ] is
+• ε-regular if for all sets A ⊆X and B ⊆Y with |A| ⩾ε|X|, |B| ⩾ε|Y | we have
+|ρ(A, B) −ρ(X, Y )| < ε;
+• (ε, d)-regular if it is ε-regular with density ρ(X, Y ) ⩾d;
+• (ε, d)-superregular if it is (ε, d)-regular and additionally the degree dG(x, Y ) ⩾d|Y | for every
+x ∈X and dG(y, X) ⩾d|X| for every y ∈Y .
+For a digraph G and two disjoint sets X, Y ⊆V (G), let G[X, Y ] be a bipartite digraph where
+all edges are oriented from X to Y . We define the pair (X, Y ) as (super)regular if it satisfies
+the (super)regularity condition in the underlying graph of G.
+The next two lemmas are well-known and their proofs can be found in [24].
+Lemma 3.1 ([24]). Let (X, Y ) be an (ε, d)-regular pair. Suppose that A ⊆X, B ⊆Y with
+|A| ⩾ε|X|, |B| ⩾ε|Y |. Then all but at most ε|Y | vertices of Y have at least (d−ε)|A| neighbors
+in A, and all but at most ε|X| vertices of X have at least (d −ε)|B| neighbors in B.
+Lemma 3.2 ([24]). Suppose that 0 < ε ⩽α ⩽1/2. Let (X, Y ) be an (ε, d)-regular pair. If
+A ⊆X, B ⊆Y with |A| ⩾α|X| and |B| ⩾α|Y |, then (A, B) is ε/α-regular and has density at
+least d −ε.
+The Diregularity Lemma is a version of the Regularity Lemma for digraphs due to Alon and
+Shapira [1]. Its proof is quite similar to the undirected version. We will use the degree form of
+the Diregularity Lemma which can be easily derived (for example, see [27]) from the standard
+version, in exactly the same manner as the undirected degree form.
+Lemma 3.3 (Diregularity Lemma, [15]). For every ε ∈(0, 1) and all numbers M′, M′′ there
+are numbers M and n0 such that if G is a digraph on n ⩾n0 vertices, U1, . . . , UM′′ is a partition
+of V (G), and d ∈[0, 1] is any real number, then there is a partition V0, V1, . . . , Vk of V (G) and
+a spanning subdigraph G′ of G such that the following statements hold:
+• M′ ⩽k ⩽M,
+• |V0| ⩽εn and |Vi| = m for each i ∈[k],
+• for each Vi with i ∈[k] there exists some Uj containing Vi,
+• for each x ∈V (G), d±(x, G′) > d±(x, G) −(d + ε)n,
+• for all i ∈[k] the digraph G′[Vi] is empty,
+• for all i̸ = j ∈[k] the bipartite graph G′[Vi, Vj] whose vertex classes are Vi and Vj and whose
+edges are all from Vi to Vj in G′ is ε-regular and has density either 0 or density at least d.
+The vertex sets V1, . . . , Vk are called clusters. The last condition of the lemma says that all
+pairs of clusters are ε-regular in both directions (but possibly with different densities). Given
+clusters V1, . . . , Vk and the digraph G′, the reduced digraph R′ with parameters (ε, d) is the
+digraph whose vertex set is [k] and in which ij ∈E(R′) if and only if (Vi, Vj)G′ is ε-regular with
+density at least d. Note that R′ is not necessarily oriented even if the original graph G is. The
+following result of Kelly, K¨uhn, and Osthus shows that by discarding edges with appropriate
+probabilities one can obtain a spanning oriented subgraph R ⊆R′ which still inherits the
+minimum (semi-)degree of G.
+Lemma 3.4 ([15, 17]). For every ε ∈(0, 1), there exist integers M′ and n0 such that the
+following holds. Let 0 ⩽d ⩽γ ⩽1 and let G be an oriented graph on n ⩾n0 vertices and let
+R′ be the reduced digraph obtained by applying the Diregularity Lemma to G with parameters ε,
+d and M′. Then R′ has a spanning oriented subgraph R satisfying
+(i) δ0(R) ⩾(δ0(G)/|G| −(d + 3ε))|R|,
+(ii) δ(R) ⩾(δ(G)/|G| −(2d + 3ε))|R|.
+5
+===== page 6 =====
+(iii) for all disjoint sets S, T ⊂V (R) with eG(S∗, T ∗) ⩾3γn2 we have eR(S, T) > γ|R|2,
+where S∗= S
+i∈S Vi and T ∗= S
+i∈T Vi.
+In fact, in [15], condition (iii) is stated with parameter d, but the same argument ensures
+that condition (iii) remains valid for γ. The oriented graph R given by Lemma 3.4 is called the
+reduced oriented graph with parameters ε and d.
+The rest of this section is devoted to introducing the “dependent random choice” which will
+be frequently used in the following embedding process. In fact, we will apply a variant of the
+dependent random choice method, as mentioned in [8].
+Lemma 3.5 (Dependent random choice variant, [8]). Let k ∈N, 0 < d ⩽1, and define
+r = dk/
+k√
+2. Let G[A, B] be a bipartite graph with e(G) ⩾d|A||B|. For all 0 < ε < 1, there
+exists U ⊆A with |U| ⩾r|A| such that all but at most (ε|U|)k of the k-tuples in U have at least
+εr|B| common neighbors in B.
+4. Proofs of Theorems 1.4, 1.5, and 1.8
+In this section, we first state all the necessary lemmas and then use them to complete the
+proofs of our main theorems. The proofs of these lemmas will be presented in Sections 5-9.
+Let G and H be two (di)graphs with |G| = n and |H| = h. We say that a set S ⊆V (G)
+is an (H, x, y)-linking (ht −1)-set if |S| = ht −1 and both G[S ∪{x}] and G[S ∪{y}] contain
+an H-factor.
+Two vertices x, y ∈V (G) are (H, β, t)-reachable if there exist at least βnht−1
+(H, x, y)-linking (ht −1)-sets in G. A set U ⊆V (G) is (H, β, t)-closed if every pair of distinct
+vertices in U is (H, β, t)-reachable. A partition P = (U1, U2, . . . , Us) of V (G) is (H, β, t)-closed
+if each Ui is (H, β, t)-closed.
+Lemma 4.1. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let 0 < 1/n ≪η ≪β ≪1, where
+n ∈(a + b + c)N. Suppose that G is an n-vertex oriented graph with δ0(G) ⩾(1/2 −η)n. If
+V (G) is (Da,b,c, β, t)-closed for some t ∈N, then G contains a Da,b,c-factor.
+Definition 2. Let G be an n-vertex oriented graph. A partition (V1, V2, V3) of V (G) is called
+γ-extremal for some γ > 0, if the following condition holds for each i ∈[3], where the indices
+are taken modulo 3.
+(EP1) |Vi| = n/3 ± O(γn) and e(Vi+1, Vi) = O(γn2).
+Moreover, the partition is called γ-superextremal if it is γ-extremal and also satisfies
+(EP2) d+(v, Vi+1), d−(v, Vi−1) ⩾n/6 −O(γn) for each v ∈Vi.
+For convenience, when no ambiguity arises, we say that G is γ-(super)extremal.
+Lemma 4.2. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let 0 < 1/n ≪η ≪β ≪γ ≪1. Suppose
+that G is an n-vertex oriented graph with δ0(G) ⩾(1/2−η)n. If V (G) is not (Da,b,c, β, t)-closed
+for any t ∈N, then G is γ-extremal and neither a + 1 = b = c nor a + 1 = b + 1 = c holds.
+The above lemma implies that if a+1 = b = c or a+1 = b+1 = c, then V (G) is (Da,b,c, β, t)-
+closed for some t ∈N, and hence G contains a Da,b,c-factor by Lemma 4.1.
+Our next lemmas explore global structural properties of γ-extremal oriented graphs.
+Lemma 4.3. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let 0 < 1/n ≪η ≪γ ≪1. Suppose that G
+is an n-vertex oriented graph with δ0(G) ⩾(1/2 −η)n. If G is γ-extremal, then there exist a set
+S ⊆V (G) with |S| ⩽2(a + b + c) −3 and a constant-sized Da,b,c-tiling H in G −S such that
+V (G)\(S ∪V (H)) admits a γ1/3-superextremal partition (V1, V2, V3) with |Vi| ≡0 (mod a+b+c)
+for all i ∈[3].
+In particular, if gcd(a + b + c, c2 −ab) = 1, then |S| ⩽a + b + c −1.
+Lemma 4.4. Given b, c ∈N with 1 ⩽b ⩽c and 3 | (1 + b + c), let 0 < 1/n ≪γ ≪1, where
+n ∈(1+b+c)N. Suppose that G is an n-vertex semi-regular tournament. If G is γ-extremal, then
+G contains a constant-sized D1,b,c-tiling H such that V (G) \ V (H) admits a γ1/3-superextremal
+partition (V1, V2, V3) with |Vi| ≡0 (mod 1 + b + c) for each i ∈[3].
+6
+===== page 7 =====
+Lemma 4.5. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let 0 < 1/n ≪η ≪γ ≪1. Suppose that G is
+an n-vertex oriented graph with δ0(G) ⩾(1/2−η)n. If V (G) admits a γ-superextremal partition
+(V1, V2, V3) with |Vi| ≡0 (mod a + b + c) for each i ∈[3], then G contains a Da,b,c-factor.
+Equipped with the above lemmas, we are now ready to prove Theorems 1.4, 1.5, and 1.8.
+Proof of Theorem 1.4. Let a, b, c ∈N with 2 ⩽a ⩽b ⩽c and gcd(a + b + c, c2 −ab) = 1. Set
+h = a + b + c. Choose
+0 < 1/n ≪η ≪β ≪γ ≪1 and n ∈hN.
+Let G be an n-vertex oriented graph with δ0(G) ⩾(1/2 −η)n.
+We claim that G contains a Da,b,c-factor. By Lemma 4.1, it suffices to consider the case where
+V (G) is not (Da,b,c, β, t)-closed for any t ∈N. Then Lemma 4.2 implies that G is γ-extremal.
+By Lemma 4.3, there exist a set S ⊆V (G) with |S| ⩽h −1 and a constant-sized Da,b,c-tiling H
+in G −S such that V (G) \ (S ∪V (H)) admits a γ1/3-superextremal partition (V1, V2, V3) with
+|Vi| ≡0 (mod h) for all i ∈[3]. Since n ∈hN, it follows that |S| ≡0 (mod h), and hence
+|S| = 0. Let G′ = G −V (H). Since H is a constant-sized tiling, we have
+δ0(G′) ⩾(1/2 −η)n −|V (H)| ⩾(1/2 −2η)|G′|.
+Applying Lemma 4.5 to G′ with parameters 2η and γ1/3, we conclude that G′ contains a Da,b,c-
+factor H′. Then H ∪H′ is a Da,b,c-factor of G, as desired.
+□
+The proof of Theorem 1.5 is essentially the same as that of Theorem 1.4. For completeness, we
+include it here. Note that, in Theorem 1.5, the oriented graph G is assumed to be a semi-regular
+tournament.
+Proof of Theorem 1.5. Let b, c ∈N with 1 ⩽b ⩽c, and set h = 1 + b + c. Choose
+0 < 1/n ≪η ≪β ≪γ ≪1 and n ∈hN.
+Let G be an n-vertex semi-regular tournament. Assume that either gcd(1 + b + c, c2 −b) = 1 or
+3 | (1 + b + c). If the former holds, then G contains a D1,b,c-factor by the same argument as in
+the proof of Theorem 1.4. Thus we may assume that 3 | (1 + b + c). Moreover, by Lemma 4.1,
+it suffices to consider the case where V (G) is not (D1,b,c, β, t)-closed for any t ∈N.
+By Lemma 4.2, G is γ-extremal. Then Lemma 4.4 implies that there exists a constant-sized
+D1,b,c-tiling H such that V (G) \ V (H) admits a γ1/3-superextremal partition (V1, V2, V3) with
+|Vi| ≡0 (mod 1 + b + c) for each i ∈[3]. Let G′ = G −V (H). Since H is a constant-sized tiling,
+we have
+δ0(G′) ⩾⌊(n −1)/2⌋−|V (H)| ⩾(1/2 −η)|G′|.
+Applying Lemma 4.5 to G′ with parameters η and γ1/3, we conclude that G′ contains a D1,b,c-
+factor H′. Then H ∪H′ is a D1,b,c-factor of G, as desired.
+□
+The rest of this section is devoted to the proof of Theorem 1.8.
+Proof of Theorem 1.8. Let a, b, c ∈N with 1 ⩽a ⩽b ⩽c. Set h = a + b + c. Choose
+0 < 1/n ≪η ≪β ≪γ ≪1.
+Suppose that G is an n-vertex oriented graph with δ0(G) ⩾(1/2 −η)n. Choose U ⊆V (G) with
+|U| ⩽h −1 such that |V (G)\U| ≡0 (mod h). Set G∗= G −U.
+If V (G∗) is (Da,b,c, β, t)-closed in G∗for some t ∈N, then, by Lemma 4.1, G∗has a Da,b,c-
+factor, and hence G has the desired tiling since |U| ⩽h −1. Thus we may assume that V (G∗) is
+not (Da,b,c, β, t)-closed in G∗for any t ∈N. Then G∗is γ-extremal by Lemma 4.2. Since G∗=
+G−U and U is a constant-sized set, G is clearly γ-extremal as well. By Lemma 4.3, there exist a
+set S ⊆V (G) with |S| ⩽2h−3 (in particular, |S| ⩽h−1 when gcd(a+b+c, c2 −ab) = 1) and a
+constant-sized Da,b,c-tiling H in G −S such that V (G)\(S ∪V (H)) admits a γ1/3-superextremal
+partition (V1, V2, V3) with |Vi| ≡0 (mod h) for all i ∈[3]. Let G′ = G −(S ∪V (H)). Clearly,
+δ0(G′) ⩾(1/2 −η)n −|S ∪V (H)| ⩾(1/2 −2η)|G′|. Applying Lemma 4.5 to G′ with parameters
+7
+===== page 8 =====
+2η and γ1/3, we obtain a Da,b,c-factor H′ in G′, which together with H forms a Da,b,c-factor of
+G −S. This proves the first statement.
+Suppose now that G has no Da,b,c-factor and that n ∈hN.
+It follows from Lemma 4.1
+that V (G) is not (Da,b,c, β, t)-closed, and then Lemma 4.2 implies that G is γ-extremal. The
+“moreover” part follows immediately from Definition 2 (EP1).
+□
+We next show that the constants 2(a + b + c) −3 and a + b + c −1 in Theorem 1.8 cannot be
+improved. From the above proof, it is easy to see that it suffices to show that the constants in
+Lemma 4.3 are best possible for some choices of a, b, c.
+Remark 1. Let G be a blow-up of directed triangle C3 obtained by replacing its three vertices
+with semi-regular tournaments on 3st+s−1, 3st+2s−1, and 3st+3s−1 vertices, respectively.
+Denote the three vertex sets by V1, V2, and V3, where |Vi| = 3st + is −1.
+Clearly, |G| = 9st + 6s −3 and |Vi| = |G|/3 ± s. Thus, (V1, V2, V3) is a γ-superextremal
+partition of V (G) for any sufficiently small γ > 0. Moreover, any copy of Ds,s,s in G can only
+lie entirely inside some G[Vj] or be of type-(j, j + 1, j + 2) for some j ∈[3]. Therefore, one
+must remove at least 6s −3 vertices from V (G) in order to make the sizes of the resulting parts
+congruent to 0 modulo 3s. This shows that the constant “2h −3” in Lemma 4.3 is best possible
+when a = b = c = s. Moreover, the constant “h−1” in Lemma 4.3 is best possible by considering
+an n-vertex oriented graph where n ≡h −1 (mod h).
+5. Proof of Lemma 4.1
+In this section, we prove Lemma 4.1.
+One of the key ingredients is the following result,
+which yields an almost Da,b,c-factor in the oriented graph G. Its proof will be given in the next
+subsection.
+Lemma 5.1 (Almost Covering Lemma). Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, there exists a
+constant 0 < η1 ≪1 such that the following holds. Let 0 < 1/n ≪η2 ≪δ ⩽1. If G is an
+n-vertex oriented graph with δ0(G) ⩾(1/2 −η1)n and δ(G) ⩾(1 −η2)n, then G contains a
+Da,b,c-tiling covering all but at most δn vertices.
+The following result of Nenadov and Pehova [22] also plays an important role in the proof of
+Lemma 4.1, as it provides a sufficient condition for the existence of an absorbing set. Before
+stating their result, we introduce some necessary definitions. Let G and H be two digraphs. We
+say that a set S ⊆V (G) is an (H, ξ)-absorbing set for some ξ if, for every subset R ⊆V (G)\S
+such that |H| divides |S| + |R| and |R| ⩽ξn, the induced digraph G[S ∪R] contains an H-
+factor. For a subset S ⊆V (G) with |H| | |S| and an integer t > 0, a subset AS ⊆V (G) is an
+(H, t)-absorber of S if |AS| = t|H| and both G[AS] and G[AS ∪S] contain an H-factor.
+The original statements of the following two lemmas in [13, 22] are formulated for graphs.
+However, their proofs also work for digraphs.
+Lemma 5.2 (Absorbing Lemma, [22]). Let t, h ∈N with h ⩾3, and let 0 < 1/n ≪η ≪ξ ≪
+β ≪1. Suppose that H and G are two digraphs on h and n vertices, respectively. If every set
+S ∈
+V (G)
+h
+
+has at least βn disjoint (H, t)-absorbers, then G contains an (H, ξ)-absorbing set of
+size at most βn.
+Lemma 5.2 indicates that the key step in constructing an absorbing set is to find Ω(n) disjoint
+absorbers for every S ∈
+V (G)
+h
+
+. This can be achieved by the following result.
+Lemma 5.3 ([13]). Given t, h ∈N with h ⩾3, let 0 < 1/n ≪η ≪β ≪1. Suppose that H
+and G are two digraphs on h and n vertices, respectively. If V (G) is (H, β, t)-closed, then every
+S ∈
+V (G)
+h
+
+has at least β2n disjoint (H, ht)-absorbers.
+Equipped with Lemmas 5.1, 5.2, and 5.3, we are ready to prove Lemma 4.1.
+8
+===== page 9 =====
+Proof of Lemma 4.1. Given a, b, c, t ∈N with 1 ⩽a ⩽b ⩽c, and set h = a + b + c. Choose
+0 < 1/n ≪η ≪δ ≪β ≪η1 ≪1,
+where 3η plays the role of η2 in Lemma 5.1 with parameters η1 and δ.
+Suppose that G is an n-vertex oriented graph with δ0(G) ⩾(1/2 −η)n. Then every vertex
+of G has at most 2ηn missing edges. Since V (G) is (Da,b,c, β, t)-closed, Lemma 5.3 implies that
+every S ∈
+V (G)
+h
+
+has at least β2n disjoint (Da,b,c, ht)-absorbers in G. Applying Lemma 5.2 with
+parameters β2, ht, and h, we obtain a (Da,b,c, δ)-absorbing set A ⊆V (G) with |A| ⩽β2n.
+Let G′ = G −A. Then δ0(G′) ⩾(1/2 −η)n −|A| ⩾(1/2 −η1)|G′| and δ(G′) ⩾|G′| −2ηn ⩾
+(1−3η)|G′|, since η ≪β ≪η1 ≪1. Applying Lemma 5.1 to G′ with parameters η1 and η2 = 3η,
+we obtain a Da,b,c-tiling H in G′ covering all but at most δn vertices. Let R = V (G′)\V (H)
+be the set of uncovered vertices. Clearly, |R| ⩽δn. Since A is a (Da,b,c, δ)-absorbing set and
+h | (|A| + |R|), G[A ∪R] contains a Da,b,c-factor H′, which together with H forms a Da,b,c-factor
+of G.
+□
+5.1. Proof of the Almost Covering Lemma
+In this subsection, we present several auxiliary lemmas and explain how they combine to yield
+the proof of Lemma 5.1. The proofs of these lemmas are deferred to the next subsection.
+Theorem 5.4 ([16]). There exists a constant η > 0 such that, for sufficiently large n, every
+n-vertex oriented graph G with δ0(G) ⩾(1/2 −η)n contains a C3-tiling covering all but at most
+three vertices.
+Another ingredient in the proof of Lemma 5.1 is the following embedding lemma.
+Lemma 5.5. Given a, b, c ∈N with a ⩽b ⩽c, let 0 < 1/n ≪η ≪β ≪ξ ≪ε ≪d < 1.
+Suppose that G is an n-vertex oriented graph with δ(G) ⩾(1−η)n. Let A, B, C be three disjoint
+subsets of V (G) such that |A|, |B|, |C| ⩾ξn and (A, B), (B, C), and (C, A) are (ε, d)-regular.
+Then G[A ∪B ∪C] contains at least βna+b+c copies of Da,b,c of type-(A, B, C).
+We now prove Lemma 5.1 using Theorem 5.4 and Lemma 5.5.
+Proof of Lemma 5.1. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let
+0 < 1/n ≪η2 ≪ξ ≪1/M ≪δ ≪η1 = η/3 ≪1,
+where η is the constant from Theorem 5.4, and M is the constant in Lemma 3.3 with ε = δ3,
+d = η1, M′ = 1/δ3, and M′′ = 1.
+Suppose that G is an n-vertex oriented graph with δ0(G) ⩾(1/2−η1)n and δ(G) ⩾(1−η2)n.
+Applying Lemma 3.3 to G with parameters δ3, η1, M′ = 1/δ3, M′′ = 1, we obtain a partition
+V0, V1, . . . , Vk of V (G) satisfying 1/δ3 ⩽k ⩽M, |V0| ⩽δ3n and |Vi| = m for each i ∈[k], where
+n/(2k) ⩽m ⩽n/k.
+Let R be the reduced oriented graph. Then |R| = k and δ0(R) ⩾(1/2−2η1−3δ3)k ⩾(1/2−η)k
+by Lemma 3.4. Applying Theorem 5.4 to R, we obtain a C3-tiling T in R covering all but at
+most three vertices. Let 123 be any fixed triangle in R. We next claim that G[V1 ∪V2 ∪V3]
+contains a Da,b,c-tiling covering all but at most 3δ2m vertices.
+To see this, it suffices to show that whenever V ∗
+i ⊆Vi satisfies |V ∗
+i | ⩾δ2m for i ∈[3], the
+graph G[V ∗
+1 ∪V ∗
+2 ∪V ∗
+3 ] contains a Da,b,c-tiling F such that |V (F) ∩V ∗
+i | = a + b + c for each i.
+Let (V A
+i , V B
+i , V C
+i ) be an almost balanced partition of V ∗
+i , that is, the sizes of V A
+i , V B
+i , and V C
+i
+differ by at most one. Clearly, |V A
+i |, |V B
+i |, |V C
+i | ⩾|V ∗
+i |/4 ⩾δ2m/4. Since 123 is a triangle in R,
+each of (V1, V2), (V2, V3), and (V3, V1) is (δ3, η1)-regular. Then Lemma 3.2 implies that each of
+(V A
+i , V B
+i+1), (V B
+i+1, V C
+i+2), and (V C
+i+2, V A
+i ) is (4δ, η1/2)-regular for each i ∈[3]. By Lemma 5.5, for
+each i ∈[3] there exists a copy Hi of Da,b,c of type-(V A
+i , V B
+i+1, V C
+i+2) in G[V A
+i ∪V B
+i+1 ∪V C
+i+2]. Then
+{H1, H2, H3} is the desired Da,b,c-tiling of G[V ∗
+1 ∪V ∗
+2 ∪V ∗
+3 ]. Therefore, for every triangle 123 of
+R, the graph G[V1 ∪V2 ∪V3] contains a Da,b,c-tiling covering all but at most 3δ2m vertices.
+9
+===== page 10 =====
+Recall that T is a C3-tiling of R covering all but at most three vertices of R. Hence, by
+combining the tilings corresponding to the triangles in T , we obtain the desired tiling of G,
+covering all but at most |V0|+kδ2m+3m ⩽δ3n+kδ2n/k +3n/k ⩽δn vertices, since |V0| ⩽δ3n
+and m ⩽n/k ⩽δ3n. This completes the proof.
+□
+5.2. Proof of Lemma 5.5
+Before proving Lemma 5.5, we first introduce a lemma showing that every oriented graph G
+with δ(G) ⩾(1 −η)n contains Ω(ns) copies of TTs.
+Lemma 5.6. Given s ∈N, let 0 < 1/n ≪η ≪µ ≪1. If G is an n-vertex oriented graph with
+δ(G) ⩾(1 −η)n, then G contains at least µns copies of TTs.
+The proof of Lemma 5.6 will be given at the end of this subsection. We now complete the
+proof of Lemma 5.5.
+Proof of Lemma 5.5. Given a, b, c ∈N with a ⩽b ⩽c, let
+0 < 1/n ≪η ≪β ≪ξ ≪ε ≪ε0 ≪d, µ < 1,
+where √η is the minimum of the constants given by Lemma 5.6 for s = a, b, and c with µ. Set
+rx = (d −ε)x/
+x√
+2 for each x ∈{a, b, c}. If b = 0, then there is nothing to prove by applying
+Lemma 5.6 to G[C]. Thus we may assume that 1 ⩽b ⩽c.
+Since (C, A) is (ε, d)-regular, we have e(C, A) ⩾d|A||C|. Applying Lemma 3.5 to the under-
+lying graph of G[C, A] with parameters d and ε = ε0, there exists C′ ⊆C with |C′| ⩾rc|C| such
+that all but at most (ε0|C′|)c of the c-tuples in C′ have at least ε0rc|A| common out-neighbors
+in A. By Lemma 3.2 and the fact that (B, C) is (ε, d)-regular, we have e(B, C′) ⩾(d−ε)|B||C′|.
+Applying Lemma 3.5 in the same way to the underlying graph of G[B, C′], there exists C′′ ⊆C′
+with |C′′| ⩾rc|C′| such that all but at most (ε0|C′′|)c of the c-tuples in C′′ have at least ε0rc|B|
+common in-neighbors in B.
+Since δ(G) ⩾(1 −η)n, every vertex has at most ηn non-neighbors in G. As |C| ⩾ξn and
+|C′′| ⩾r2
+c|C|, we have δ(G[C′′]) ⩾|C′′|−ηn ⩾|C′′|−η|C|/ξ ⩾(1−η/(ξr2
+c))|C′′| ⩾(1−√η)|C′′|.
+Then Lemma 5.6 shows that G[C′′] contains at least µ|C′′|c copies of TTc. Moreover, there are
+at least
+µ|C′′|c −εc
+0|C′|c −εc
+0|C′′|c ⩾µ|C′′|c/2
+“nice” copies of TTc in G[C′′] with the following property: all vertices of each such TTc have
+many common out-neighbors in A and many common in-neighbors in B.
+For any fixed “nice” copy of TTc in G[C′′], let A′ ⊆A be the set of its common out-neighbors
+and let B′ ⊆B be the set of its common in-neighbors.
+Since (A, B) is (ε, d)-regular and
+|A′| ⩾ε0rc|A| ⩾ε|A| and |B′| ⩾ε0rc|B| ⩾ε|B|, the definition of regular pair implies that
+e(A′, B′) ⩾(d −ε)|A′||B′|.
+Applying Lemma 3.5 to the underlying graph of G[A′, B′] with
+ε = ε0, there exists B′′ ⊆B′ with |B′′| ⩾rb|B′| such that all but at most (ε0|B′′|)b of the
+b-tuples in B′′ have at least ε0rb|A′| common in-neighbors in A′. Since δ(G) ⩾(1 −η)n and
+|B| ⩾ξn, we have
+δ(G[B′′]) ⩾|B′′| −ηn ⩾|B′′| −η|B|/ξ ⩾(1 −η/(ξε0rbrc))|B′′| ⩾(1 −√η)|B′′|.
+By Lemma 5.6, G[B′′] contains at least µ|B′′|b −(ε0|B′′|)b ⩾µ|B′′|b/2 “nice” copies of TTb such
+that all vertices of each such copy have at least ε0rb|A′| common in-neighbors in A′.
+For any fixed “nice” copy of TTb, let A′′ ⊆A′ be the set of common in-neighbors of its vertices.
+In the same way, we have δ(G[A′′]) ⩾|A′′| −ηn ⩾(1 −η/(ξε2
+0rbrc))|A′′| ⩾(1 −√η)|A′′|. By
+Lemma 5.6 again, there are at least µ|A′′|a copies of TTa in G[A′′]. Recall that there are at least
+µ|C′′|c/2 choices for TTc and µ|B′′|b/2 choices for TTb. After a simple calculation, G contains
+at least
+µ|C′′|c/2 · µ|B′′|b/2 · µ|A′′|a ⩾βna+b+c
+copies of Da,b,c, which completes the proof.
+□
+10
+===== page 11 =====
+The remainder of this subsection is devoted to the proof of Lemma 5.6. In that proof, we
+will use a classical result from oriented Ramsey theory due to Erd˝os and Moser [10]. For an
+oriented graph H, the oriented Ramsey number −→r (H) is the smallest integer n such that every
+n-vertex tournament contains a copy of H. For simplicity, we write −→r (TTk) as −→r (k). As noted
+in [9, 25], the factorization problem for oriented graphs is closely related to oriented Ramsey
+numbers. Moreover, Erd˝os and Moser [10] proved that 2k/2−1 ⩽−→r (k) ⩽2k−1 for all k ⩾2.
+The proof of Lemma 5.6 also requires the following Counting Lemma.
+Lemma 5.7 (Counting Lemma, [21]). Given s ∈N, let 0 < 1/m ≪ε ≪δ ≪d < 1. Suppose
+that G is a graph with a vertex partition (V1, V2, . . . , Vs), where |Vi| = m for i ∈[s]. If (Vi, Vj)
+is (ε, d)-regular for every 1 ⩽i < j ⩽s, then G contains (1 ± δ)ds(s−1)/2ms copies of Ks.
+Proof of Lemma 5.6. Observe that we may assume that s ⩾2. Let
+0 < 1/n ≪η ≪µ ≪1/M ≪ε ≪δ ≪d ≪21−s,
+where M is the constant obtained from Lemma 3.3 with parameters ε, d, M′ = 1/ε, M′′ = 1.
+Suppose that G is an n-vertex oriented graph with δ(G) ⩾(1 −η)n. Applying Lemma 3.3
+with parameters ε, d, M′ = 1/ε, M′′ = 1, there is a partition V0, V1, . . . , Vk of V (G) with k ⩾1/ε
+and |Vi| = m > n/(2M) for each i ∈[k]. Let R be the reduced oriented graph of this partition.
+It follows from Lemma 3.4 that δ(R) ⩾(1 −η −2d −3ε)k ⩾(1 −3d)k. Hence, we can greedily
+find a tournament on 2s−1 vertices as k ⩾1/ε ≫2s−1. Since 2s/2−1 ⩽−→r (s) ⩽2s−1, it follows
+that R contains a copy of TTs, say H. We may assume w.l.o.g. that V (H) = {1, 2, . . . , s} and
+that ij ∈E(H) for all i < j. Applying Lemma 5.7 to the underlying graph of G[∪i∈[s]Vi] with
+parameters d and δ, we obtain at least ds(s−1)/2ms/2 copies of TTs in G. Since m ⩾n/(2M), it
+follows that G contains at least µns copies of TTs, completing the proof.
+□
+6. Proof of Lemma 4.2
+In this section, we show that if the minimum semi-degree of G is sufficiently large, then either
+G is (Da,b,c, β, t)-closed or G has an extremal structure.
+Let P = (U1, U2, . . . , Up) be a partition of V (G). The index vector of a set S ⊆V (G) with
+respect to P, denoted by iP(S), is the vector in Zp whose ith coordinate is |S ∩Ui| for each
+i ∈[p]. For j ∈[p], let ej ∈Zp be the jth unit vector, that is, the vector whose jth coordinate
+is 1 and whose other coordinates are 0. A transferral is a vector of the form ei −ej for some
+distinct i, j ∈[p]. A vector v ∈Zp is called an h-vector if all its coordinates are non-negative
+and their sum is h. An h-vector v is called (H, β)-robust if there are more than βnh copies
+of H in G whose vertex sets have index vector v. Let Iβ
+P(H) be the set of all (H, β)-robust
+h-vectors, and let Lβ
+P(H) be the lattice generated by Iβ
+P(H), that is, the additive subgroup of Zp
+generated by Iβ
+P(H). A 2-transferral is a transferral v ∈Lβ
+P(H) such that v = v1 −v2 for some
+v1, v2 ∈Iβ
+P(H). The lattice Lβ
+P(H) is called 2-transferral-free if it contains no 2-transferral.
+The following lemma can be used to construct a partition in which each part is closed.
+Lemma 6.1. Given a, b, c ∈N, let 0 < 1/n ≪η ≪β ≪α ≪1. Suppose that G is an n-vertex
+oriented graph with δ0(G) ⩾(1/2 −η)n. Then there exists an integer t > 0 such that V (G)
+admits a (Da,b,c, β, t)-closed partition P = (U1, U2, . . . , Up) with p ⩽⌈1/α⌉and |Ui| ⩾αn/2 for
+each i ∈[p].
+The original statements of the following lemma and of Lemma 6.4 later in [13] are phrased
+for graphs. However, their proofs also work for digraphs. Lemma 6.2 gives a sufficient condition
+for merging two closed parts into a single part that remains closed.
+Lemma 6.2 ([13]). Given t, h ∈N with h ⩾3, let 0 < 1/n ≪β ≪1.
+Suppose that H
+and G are digraphs on h and n vertices, respectively. Let P = (U1, U2, . . . , Up) be an (H, β, t)-
+closed partition of V (G). If there exists a 2-transferral v = ei −ej ∈Lβ
+P(H), then Ui ∪Uj is
+(H, β′, t′)-closed for some β′ ⩽β and t′ ⩾t.
+11
+===== page 12 =====
+Lemma 6.3. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let 0 < 1/n ≪η ≪β ≪γ ≪α ≪1. Suppose
+that G is an n-vertex oriented graph with δ0(G) ⩾(1/2 −η)n and that P = (U1, U2, . . . , Up) is
+a partition of V (G) with p ⩾2 and |Ui| ⩾αn for each i ∈[p].
+(i) If a + 1 = b = c or a + 1 = b + 1 = c, then there exists a 2-transferral v ∈Lβ
+P(Da,b,c).
+(ii) If Lβ
+P(Da,b,c) is 2-transferral-free, then G is γ-extremal.
+We are now ready to prove Lemma 4.2.
+Proof of Lemma 4.2. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let
+0 < 1/n ≪η ≪β ≪β′ ≪γ ≪α ≪1.
+Suppose that G is an n-vertex oriented graph with δ0(G) ⩾(1/2 −η)n. By Lemma 6.1,
+there exists an integer t′ > 0 such that V (G) admits a (Da,b,c, β′, t′)-closed partition P′ =
+(U1, U2, . . . , Up) with p ⩽⌈1/α⌉and |Ui| ⩾αn/2 for each i ∈[p].
+If Lβ′
+P′(Da,b,c) contains a 2-transferral v = ei −ej for some distinct i, j ∈[p], then by Lemma
+6.2 we may merge the corresponding parts Ui and Uj, that is, replace P′ with the partition
+P′′ = (P′ \ {Ui, Uj}) ∪{Ui ∪Uj}.
+Repeating this procedure for all 2-transferrals, we eventually obtain a (Da,b,c, β, t)-closed par-
+tition P with t ⩾t′ such that Lβ
+P(Da,b,c) is 2-transferral-free. Since V (G) is not (Da,b,c, β, t)-
+closed, the partition P must contain at least two parts. The lemma now follows immediately
+from Lemma 6.3, applied with α/2 in place of α.
+□
+6.1. Proof of Lemma 6.1
+Note that Lemma 6.1 follows directly from the following lemmas.
+Lemma 6.4 ([13]). Given an integer h ⩾3, let 0 < 1/n ≪β′ ≪β ≪α ≪1. Suppose that
+H and G are digraphs on h and n vertices, respectively. If every vertex in V (G) is (H, β, 1)-
+reachable to at least αn vertices, then there exists t ∈N such that V (G) admits an (H, β′, t)-closed
+partition P = (U1, U2, . . . , Up) with p ⩽⌈1/α⌉and |Ui| ⩾αn/2 for each i ∈[p].
+Lemma 6.5. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let 0 < 1/n ≪η ≪β ≪α ≪1. If G is an
+n-vertex oriented graph with δ0(G) ⩾(1/2−η)n, then every vertex in G is (Da,b,c, β, 1)-reachable
+to at least αn other vertices of G.
+We remark that the proof of Lemma 6.4 is the same as that of Lemma 4.1 in [13], whose
+statement is phrased for graphs. Before proving Lemma 6.5, we introduce a useful auxiliary
+lemma. Its proof will be given at the end of this subsection.
+Lemma 6.6. Let η be a constant with 0 < η ⩽1/100. Then the following statements hold for
+every n-vertex oriented graph G with δ0(G) ⩾(1/2 −η)n.
+(i) For any two disjoint subsets A, B ⊆V (G), if |A| ⩾(1/4 + 2η)n and |B| ⩾(1/2 −η)n,
+then there is an edge from A to B and an edge from B to A in G.
+(ii) For any partition A, B of V (G), there exists a directed triangle C3 such that V (C3)∩A̸ = ∅
+and V (C3) ∩B̸ = ∅.
+Equipped with Lemma 6.6, we are ready to prove Lemma 6.5.
+Proof of Lemma 6.5. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, choose
+0 < 1/n ≪η ≪β ≪1/M ≪ε ≪d ⩽1/400,
+where M is given by Lemma 3.3 with parameters ε, d, M′ = 1/ε, and M′′ = 2. Set α = 1/(4M).
+Fix a vertex v ∈V (G), and set A = N+(v), B = N−(v), and C = V (G) \ (A ∪B). Since
+δ0(G) ⩾(1/2 −η)n, we have |C| ⩽2ηn. Hence
+δ0(G[A ∪B]) ⩾(1/2 −η)n −|C| ⩾(1/2 −3η)|A ∪B|.
+12
+===== page 13 =====
+Applying Lemma 3.3 to G[A ∪B] with parameters ε, d, M′ = 1/ε, and M′′ = 2, we obtain a
+partition V0, V1, . . . , Vk of A ∪B, where 1/ε ⩽k ⩽M, |Vj| = m ⩾n/(2M) for each j ∈[k],
+Vj ⊆A for each j ∈[i], and Vj ⊆B for each i + 1 ⩽j ⩽k. Let R be the reduced oriented
+graph. By Lemma 3.4, we have
+δ0(R) ⩾(1/2 −3η −d −3ε)k ⩾(1/2 −2d)k.
+We may assume w.l.o.g. that RA = {1, 2, . . . , i} and RB = {i+1, i+2, . . . , k}. Then (RA, RB)
+is a partition of V (R). Applying Lemma 6.6 (ii) to this partition, we find a triangle T in R
+such that V (T) ∩RA̸ = ∅and V (T) ∩RB̸ = ∅. We may assume that |V (T) ∩RA| = 2 and write
+T = 12k. In particular, 1, 2 ∈RA and k ∈RB. Let S be the set of vertices u ∈V1 such that
+d+(u, V2) ⩾dm/2 and d−(u, Vk) ⩾dm/2. We claim that v is (Da,b,c, β, 1)-reachable to every
+vertex in S.
+Fix any u ∈S, and set N2 = N+(u, V2) and Nk = N−(u, Vk). By the definition of S, we have
+|Ni| ⩾dm/2 ⩾dn/(4M) for each i ∈{2, k}. Since δ0(G) ⩾(1/2 −η)n, every vertex of G misses
+at most 2ηn edges. Hence, for some σ ∈{+, −}, we have |Nσ(u, V1)| ⩾(m −2ηn)/2 ⩾m/3,
+where we used m ⩾n/(2M) and η ≪1/M. Set N1 = Nσ(u, V1).
+Since 12k is a triangle in R, each of (V1, V2), (V2, Vk), and (Vk, V1) is (ε, d)-regular.
+By
+Lemma 3.2 and the fact that |N1|, |N2|, |Nk| ⩾dm/2 with ε ≪d, it follows that (N1, N2),
+(N2, Nk), and (Nk, N1) are (ε1/2, d/2)-regular.
+Applying Lemma 5.5 with ξ = d/(4M), we
+conclude that G[N1∪N2∪Nk] contains at least βna+b+c−1 copies of Da−1,b,c of type (N1, N2, Nk)
+(where possibly a −1 = 0). Note that N1 ⊆V1 ⊆N+(v), N2 ⊆V2 ⊆N+(v), Nk ⊆Vk ⊆N−(v).
+Therefore, every such copy of Da−1,b,c together with v and together with u, respectively, forms
+a copy of Da,b,c. This proves the claim.
+Finally, since both (V1, V2) and (Vk, V1) are (ε, d)-regular, Lemma 3.1 together with m ⩾
+n/(2M) and α = 1/(4M) implies that |S| ⩾(1 −2ε)m ⩾αn. Hence, v is (Da,b,c, β, 1)-reachable
+to every vertex in S, and this completes the proof.
+□
+At the end of this subsection, we give a proof of Lemma 6.6.
+Proof of Lemma 6.6. Let 0 < η ⩽1/100, and let G be an n-vertex oriented graph with
+δ0(G) ⩾(1/2 −η)n. Suppose that A and B are two disjoint subsets of V (G).
+To prove (i), we may assume that |A| = (1/4 + 2η)n and |B| = (1/2 −η)n. Since G[B] is
+oriented, there exists a vertex b ∈B with d−(b, B) ⩽|B|/2. It follows from δ0(G) ⩾(1/2 −η)n
+that d−(b, A) ⩾(1/2 −η)n −(n −|A| −|B|) −|B|/2 > 0. Thus, there is an edge from A to b,
+and hence from A to B. Similarly, there exists b′ ∈B with d+(b′, B) ⩽|B|/2, and therefore G
+contains an edge from B to A.
+Now we prove (ii). Let A, B be a partition of V (G), and assume w.l.o.g. that |A| ⩽|B|. If
+there exists a ∈A with d+(a, B) ⩾(1/4 + 2η)n, then Lemma 6.6 (i) implies that there is an
+edge from N+(a, B) to N−(a), which together with a forms the desired triangle. Thus, we may
+assume that d+(a, B) < (1/4 + 2η)n for every a ∈A. By symmetry, d−(a, B) < (1/4 + 2η)n for
+every a ∈A. Since V (G) = A∪B and δ0(G) ⩾(1/2−η)n, it follows that d±(a, A) > (1/4−3η)n
+for every a ∈A, and hence
+(1/2 −6η)n < |A| ⩽|B| < (1/2 + 6η)n.
+Fix any u ∈A, and let B1 = N+(u, B), B2 = N−(u, B), B3 = B \(B1 ∪B2). Since d±(u, B) <
+(1/4 + 2η)n, we have |B1|, |B2| < (1/4 + 2η)n. Moreover, δ0(G) ⩾(1/2 −η)n implies that
+|B3| ⩽2ηn. We may assume that e(B1, B2) = 0, since otherwise any edge in E(B1, B2) together
+with u forms the desired C3.
+Now B2 contains a vertex, say w, with d−(w, B2) ⩽|B2|/2.
+Therefore,
+d−(w, A) ⩾(1/2 −η)n −|B2|/2 −|B3|
+⩾(1/2 −η)n −(n/8 + ηn) −2ηn
+> (1/4 + 2η)n.
+13
+===== page 14 =====
+By Lemma 6.6 (i), there is an edge from N+(w) to N−(w, A), which together with w forms the
+desired triangle.
+□
+6.2. Proof of Lemma 6.3
+Let G be an n-vertex oriented graph. For V1, V2, V3 ⊆V (G), let cyc(V1, V2, V3) denote the
+number of disjoint directed triangles v1v2v3 such that vi ∈Vi for each i ∈[3]. For any set
+A ⊆V (G), let A = V (G)\A, and define the strong β-out-neighborhood of A in G by SN+
+β (A) =
+{x ∈A : d−
+G(x, A) ⩾|A| −βn}. The strong β-in-neighborhood SN−
+β (A) is defined analogously.
+Lemma 6.7 ([20]). Let 1/n ≪η ≪ε ≪β ≪γ ≪α < 1, and let G be an n-vertex oriented
+graph with δ0(G) ⩾(1/2−η)n. For every A ⊆V (G) such that |A| ⩾αn and cyc(A, A, A) ⩽εn3,
+we have
+• |SN+
+β (A)|, |SN−
+β (A)| = |A|/2 ± γn, and
+• |A| ⩽(1/3 + γ) n.
+For any vertices u, v ∈V (G) and σ, τ ∈{+, −}, let Nσ,τ(uv) = Nσ(u) ∩Nτ(v), and for
+each set A ⊆V (G), let Nσ,τ(uv, A) = Nσ,τ(uv) ∩A.
+We write dσ,τ(uv) = |Nσ,τ(uv)| and
+dσ,τ(uv, A) = |Nσ,τ(uv, A)|.
+Lemma 6.8. Let η > 0, and let G be an n-vertex oriented graph with δ0(G) ⩾(1/2 −η)n.
+Then, for any vertices x, y ∈V (G) and σ, τ ∈{+, −}, we have
+dσ,τ(xy) −d−σ,−τ(xy)
+ ⩽4ηn.
+Proof. Observe that dσ,τ(xy) = dσ(x) −dσ,−τ(xy) −|Nσ(x) \ N(y)| and d−σ,−τ(xy) = d−τ(y) −
+dσ,−τ(xy) −|N−τ(y) \ N(x)|. The claim therefore follows immediately from the fact that G is
+an oriented graph with δ0(G) ⩾(1/2 −η)n.
+□
+Before proving Lemma 6.3, we first introduce the following definition.
+Definition 3. Let K−
+4 be the oriented graph on vertex set {v1, v2, v3, v4} such that both v1v2v3
+and v2v3v4 are directed triangles. Given four sets A, B, C, D, a copy of K−
+4 is said to be of
+type-(A, B, C, D) if v1 ∈A, v2 ∈B, v3 ∈C, and v4 ∈D.
+Let k−
+4 (A, B, C, D) denote the number of copies of K−
+4 of type-(A, B, C, D).
+Lemma 6.9. Given 1/n ≪η ≪ε ≪γ ≪α < 1, let G be an n-vertex oriented graph with
+δ0(G) ⩾(1/2 −η)n. For any subset A ⊆V (G) with |A| ⩾αn, if cyc(A, A, A) ⩽εn3 and
+k−
+4 (A, V (G), V (G), A) ⩽εn4, then G is γ-extremal.
+Proof. We choose β such that ε ≪β ≪γ. For simplicity, we write SNσ
+β(A) as Sσ for σ ∈{+, −}.
+Let S = V (G)\(S+ ∪S−∪A).
+Applying Lemma 6.7 with γ = β and using the fact that
+cyc(A, A, A) ⩽εn3, we obtain |S−| = |S+| ± 2βn, |A| ⩽(1/3 + β)n, and |S| ⩽2βn.
+Next we claim that |A ∪S|, |S+|, and |S−| are all approximately equal.
+Observe that
+cyc(S+, S+, A) ⩽βn ·
+|S+|
+2
+
+⩽βn3 and cyc(S+, S+, S) ⩽2βn3 since |S| ⩽2βn.
+For any
+vertices x ∈S+ and y ∈S−, we have d−(x, A), d+(y, A) ⩾|A| −βn by the definition. Thus, at
+least |A| −2βn vertices in A form a directed triangle of type-(A, S+, S−) together with x and
+y. Therefore,
+(|A| −2βn) · cyc(S+, S−, S+) ⩽k−
+4 (A, S+, S−, S+) ⩽k−
+4 (A, V (G), V (G), A) ⩽εn4,
+which implies that cyc(S+, S+, S−) = cyc(S+, S−, S+) ⩽εn3 since |A| ⩾αn. Thus,
+cyc(S+, S+, S+) = cyc(S+, S+, S−) + cyc(S+, S+, A) + cyc(S+, S+, S) ⩽4βn3.
+Applying Lemma 6.7 with (A, ε, γ) = (S+, 4β, γ), we obtain |S+| ⩽(1/3 + γ)n. Moreover, since
+|S−| = |S+|±2βn, we also have |S−| ⩽(1/3+2γ)n. Hence, (1/3−γ)n ⩽|A∪S| ⩽(1/3+3β)n.
+It is then easy to check that |S+|, |S−|, |A ∪S| = n/3 ± O(γn).
+14
+===== page 15 =====
+We now claim that G is γ-extremal by showing that e(S+, A ∪S), e(A ∪S, S−), e(S−, S+) =
+O(γn2). Recall that for each x ∈S+ and y ∈S−, we have d−(x, A), d+(y, A) ⩾|A| −βn. Thus,
+e(S+, A∪S) ⩽(βn+|S|)·|S+| ⩽3βn|S+| = O(γn2). Similarly, we have e(A∪S, S−) = O(γn2).
+The degree condition δ0(G) ⩾(1/2−η)n implies that every vertex has at most 2ηn non-neighbors
+in G. Hence,
+e(S−, S+) ⩽(n/2 + ηn)|S+| −e(A ∪S, S+) −e(S+)
+⩽(n/2 + ηn −|A ∪S| −|S+|/2)|S+| + O(γn2)
+= O(γn2),
+which completes the proof.
+□
+Now we are ready to prove Lemma 6.3.
+Proof of Lemma 6.3. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let h = a + b + c. Choose
+0 < 1/n ≪η ≪β ≪1/M ≪ε ≪d ≪γ ≪α ≪1/100.
+Let P = (U1, U2, . . . , Up) be a partition of V (G) with p ⩾2 and |Ui| ⩾αn for each i ∈[p].
+Applying Lemma 3.3 to G with parameters ε, d, M′ = 1/ε, and M′′ = p, we obtain a refined
+partition X0, X1, . . . , Xk of V (G), where 1/ε ⩽k ⩽M and |X0| ⩽εn. Moreover, |Xi| = m for
+each i ∈[k], and hence n = km + |X0| implies that k ⩽n/m ⩽2k ⩽2M. Let R′ be the reduced
+digraph of this partition, with vertex set [k]. For each i ∈[p], set Ri = {j ∈[k] : Xj ⊆Ui}.
+Observe that PR = (R1, R2, . . . , Rp) is a partition of [k]. Furthermore, we have
+|Ri| ⩾|Ui\X0|/m ⩾(αn −εn)/m ⩾αk/2.
+By Lemma 3.4, R′ contains a spanning oriented graph R with δ0(R) ⩾(1/2 −η −d −3ε)k ⩾
+(1/2 −2d)k.
+We now complete the proof of part (i) of Lemma 6.3. Applying Lemma 6.6 (ii) to R, there
+exists a directed triangle T in R with V (T)∩R1̸ = ∅and V (T)∩R1̸ = ∅. We may assume w.l.o.g.
+that T = 123, with 1 ∈R1 and 2 ∈R1. Clearly, (X1, X2), (X2, X3), and (X3, X1) are (ε, d)-
+regular. Applying Lemma 5.5 three times with parameters η, β, ξ = 1/(2M), ε, d, we see that, for
+each j ∈[3], there are at least βnh copies of Da,b,c of type-(j, j +1, j +2) in G[X1 ∪X2 ∪X3]. Let
+Hj denote the family of copies of Da,b,c of type-(j, j + 1, j + 2). Note that if a + 1 = b = c, then
+H1 and H2 yield two vectors v1, v2 ∈Iβ
+P(Da,b,c) such that v2 −v1 = e1 −e2. If a+1 = b+1 = c,
+then H2 and H3 yield two vectors v2, v3 ∈Iβ
+P(Da,b,c) such that v2 −v3 = e1 −e2. In either
+case, there exists a 2-transferral in Lβ
+P(Da,b,c), as required.
+We now prove part (ii) of Lemma 6.3. Suppose that Lβ
+P(Da,b,c) is 2-transferral-free. We first
+claim that R contains no “cross” K−
+4 .
+Claim 1. There is no K−
+4 of type-(Ri, V (R), V (R), Ri) in R for any i ∈[p].
+Proof of Claim 1. Suppose to the contrary that H is a copy of K−
+4 of type-(Ri, V (R), V (R), Ri)
+in R for some i ∈[p]. For simplicity, we may assume w.l.o.g. that i = 1 and that V (H) =
+{1, 2, 3, 4}, where 1 ∈R1 and 4 ∈R2, and E(H) = {12, 23, 31, 34, 42}. Then (X1, X2), (X2, X3),
+(X3, X1), (X3, X4), and (X4, X2) are (ε, d)-regular.
+By Lemma 5.5, there are at least βnh copies of Da,b,c of type-(1, 2, 3) in G[X1 ∪X2 ∪X3].
+These copies of Da,b,c give rise to an index vector, say s ∈Iβ
+P(Da,b,c). Moreover, since (X3, X4)
+and (X4, X2) are (ε, d)-regular, Lemma 3.1 implies that all but at most 2εm vertices of X4 have
+at least (d−ε)|X2| out-neighbors in X2 and at least (d−ε)|X3| in-neighbors in X3. Let v be any
+such good vertex in X4. Then there are at least (1 −2ε)m possible choices for v, and moreover
+d+(v, X2), d−(v, X3) ⩾(d −ε)m ⩾dm/2.
+Since δ0(G) ⩾(1/2 −η)n and n/m ⩽2M, we have d(v, X1) ⩾m −2ηn > 2m/3, and
+hence dσ(v, X1) ⩾m/3 for some σ ∈{+, −}. Let X∗
+1 = Nσ(v, X1), X∗
+2 = N+(v, X2), X∗
+3 =
+N−(v, X3). Clearly, each X∗
+i with i ∈[3] has size at least dm/2. By Lemma 3.2, (X∗
+1, X∗
+2),
+15
+===== page 16 =====
+(X∗
+2, X∗
+3), and (X∗
+3, X∗
+1) are (√ε, d/2)-regular. Furthermore, since ε ≪d, Lemma 5.5 shows that
+G[X∗
+1 ∪X∗
+2 ∪X∗
+3] contains at least √β nh−1 copies of Da,b,c−1 of type-(2, 3, 1). By the choice of
+X∗
+1, X∗
+2, and X∗
+3, each such copy together with v forms a copy of Da,b,c.
+Recall that there are at least (1 −2ε)m choices for the vertex v. Therefore, there are at least
+(1 −2ε)m
+p
+β na+b+c−1 ⩾βna+b+c
+copies of Da,b,c, since m ⩾n/(2M) and β ≪1/M. These copies yield an index vector t ∈
+Iβ
+P(Da,b,c). Then s −t = e1 −e2 is a 2-transferral in Lβ
+P(Da,b,c), contradicting our assumption.
+This completes the proof.
+□
+For convenience, let A = R1 and B = V (R) \ R1. Then |A|, |B| ⩾|Ri| ⩾αk/2. We first
+show that either cyc(A, A, B) ⩽
+√
+d k3 or cyc(B, B, A) ⩽
+√
+d k3 in R. Using this fact, we then
+prove that G is γ-extremal.
+We may assume w.l.o.g.
+that cyc(A, A, B) ⩽
+√
+d k3, since the
+argument in the case cyc(B, B, A) ⩽
+√
+d k3 is identical. Combining the fact that there is no K−
+4
+of type-(A, V (R), V (R), A) with Lemma 6.9 applied with ε =
+√
+d and α = α/2, we conclude
+that R admits a γ-extremal partition (V1, V2, V3). Let V ∗
+i = S
+j∈Vi Xj for each i ∈[3], and put
+all vertices of X0 into V ∗
+1 . Clearly, (V ∗
+1 , V ∗
+2 , V ∗
+3 ) is a partition of V (G). A simple calculation
+shows that |V ∗
+i | = (k/3 ± O(γk))m ± |X0| = n/3 ± O(γn), since |Vi| = k/3 ± O(γk). Combining
+e(Vi+1, Vi) = O(γk2) with (iii) of Lemma 3.4, we obtain e(V ∗
+i+1, V ∗
+i ) = O(γn2), using the fact
+that |X0| ⩽εn ≪γn. Hence (V ∗
+1 , V ∗
+2 , V ∗
+3 ) is a γ-extremal partition of V (G), proving part (ii)
+of Lemma 6.3.
+Thus, it remains to show that either cyc(A, A, B) ⩽
+√
+d k3 or cyc(B, B, A) ⩽
+√
+d k3 holds
+in R. If cyc(A, A, B) ⩽
+√
+d k3, then there is nothing to prove. Thus, we may assume w.l.o.g.
+that cyc(A, A, B) >
+√
+d k3. Then there exists an edge uv ∈ER(A, B) such that |N−,+
+R
+(uv, A)| ⩾
+√
+d k3/(|A||B|) ⩾
+√
+d k. Moreover, we have N−,+
+R
+(uv, B) = ∅, since otherwise there would exist a
+cross K−
+4 , contradicting Claim 1. For each S ∈{A, B}, let S1 = N−,+
+R
+(uv, S), S2 = N+,−
+R
+(uv, S),
+S3 = N+,+
+R
+(uv, S), and S4 = N−,−
+R
+(uv, S), and set Sr = S \ (S1 ∪S2 ∪S3 ∪S4). Note that
+u ∈Ar and v ∈Br. Clearly, |A1| = |N−,+
+R
+(uv, A)| ⩾
+√
+d k, |B1| = |N−,+
+R
+(uv, B)| = 0, and
+|Ar| + |Br| ⩽8dk + 2 since δ0(R) ⩾(1/2 −2d)k.
+For disjoint sets X, Y ⊆V (R), we write X ⇒Y to mean that all edges between X and Y
+are directed from X to Y . We now determine the adjacency relations among several of these
+sets. It is easy to check that A4 ∪B4 ⇒A3 ∪B3, since otherwise R would contain a cross K−
+4 of
+type-(u, A3∪B3, A4∪B4, v). Similarly, we have A1 ⇒A2∪A3 and B2∪B4 ⇒A1, since otherwise
+R would contain a cross K−
+4 of type-(A2 ∪A3, A1, u, v) or type-(B2 ∪B4, v, A1, u). Note that for
+any pair of vertices x, y ∈V (R) (possibly x = y), all but at most 8dk vertices of R are common
+neighbors of x and y. Thus x and y have common neighbors in A1, since |A1| ⩾
+√
+d k > 8dk.
+This implies that A2 ⇒B3. Indeed, suppose that b3a2 is an edge from B3 to A2. Then there
+exists a1 ∈N−
+R (a2, A1), since d(a2, A) > 0 and A1 ⇒A2. It follows that R[{a1, a2, v, b3}] is a
+cross K−
+4 , contradicting Claim 1. By the same argument, we also have B2 ⇒A3 and B4 ⇒B2,
+since otherwise there would exist a cross K−
+4 of type-(A1, A3, B2, v) or type-(A1, u, B2, B4). In
+summary, we have
+A4 ∪B4 ⇒A3 ∪B3;
+•
+A1 ⇒A2 ∪A3;
+•
+B2 ∪B4 ⇒A1;
+•
+A2 ⇒B3;
+•
+B2 ⇒A3;
+•
+B4 ⇒B2.
+•
+Next we claim that cyc(B, B, A) ⩽
+√
+d k3 in R. To prove this, we need the following result.
+Claim 2.
+cyc(B2 ∪B3, B4, A) = 0;
+(1)
+cyc(B2 ∪B4, B, A1 ∪A3) = 0;
+(2)
+cyc(B, B3, A2 ∪A4) = 0;
+(3)
+cyc(B3, B2, A) = 0;
+(4)
+cyc(B, B2 ∪B3, A1 ∪A4) = 0;
+(5)
+cyc(B2 ∪B4, B, A2 ∪A3) = 0.
+(6)
+Proof of Claim 2. It is easy to verify (1)–(3), since B4 ⇒B2 ∪B3, B2 ∪B4 ⇒A1 ∪A3,
+and A2 ∪A4 ⇒B3.
+If (4) fails, then there exists a cross K−
+4
+of type-(A, B3, B2, v), since
+16
+===== page 17 =====
+B2 ⇒v and v ⇒B3. Condition (5) can be verified similarly, for otherwise there exists a cross
+K−
+4 of type-(u, B2 ∪B3, A1 ∪A4, B).
+Moreover, since A1 ⇒A2 ∪A3, B2 ∪B4 ⇒A1, and
+|A1| > 8dk, condition (6) must also hold; otherwise, some vertex in A1 forms a cross K−
+4 of
+type-(A1, A2 ∪A3, B2 ∪B4, B). This completes the proof.
+□
+Since |Ar| + |Br| ⩽8dk + 2, there are at most 9dk3 directed triangles containing at least one
+vertex from Ar ∪Br. Then Claim 2 implies that
+cyc(B, B, A) ⩽9dk3 + cyc(B3, B3, A3) + cyc(B4, B4, A4).
+It remains to show that cyc(B3, B3, A3), cyc(B4, B4, A4) ⩽17dk3. Recall that A1∪A4∪B4 ⇒A3
+and N−,+
+R
+(uv)∪N−,−
+R
+(uv) = A1∪A4∪B4 ⊆B3. Hence, the degree condition δ0(R) ⩾(1/2−2d)k
+implies that d−(x, B3) ⩾d−,+
+R
+(uv) + d−,−
+R
+(uv) −2dk for each x ∈A3. By Lemma 6.8 and the
+degree condition δ0(R) ⩾(1/2 −2d)k, we have d−,+
+R
+(uv) = d+,−
+R
+(uv) ± 8dk and d−,−
+R
+(uv) =
+d+,+
+R
+(uv) ± 8dk. Therefore,
+d−(x, B3) ⩾
+d−,+
+R
+(uv) + d+,−
+R
+(uv) + d−,−
+R
+(uv) + d+,+
+R
+(uv) −16dk
+
+/2 −2dk
+⩾(k −8dk −2)/2 −10dk
+= (1/2 −15d)k.
+By the degree condition again, we obtain d−(x) ⩽(1/2 + 2d)k, and hence d−(x, B3) ⩽17dk.
+It follows that e(B3, A3) ⩽17dk2, which in turn implies that cyc(B3, B3, A3) ⩽17dk3.
+By
+symmetry, considering the out-degree of any vertex y ∈B4, we similarly obtain cyc(B4, B4, A4) ⩽
+17dk3, since B4 ⇒A1 ∪A3 ∪B3. In summary,
+cyc(B, B, A) ⩽
+√
+d k3,
+since d ≪1. This completes the proof.
+□
+7. Proof of Lemma 4.3
+Before proving Lemma 4.3, we introduce some necessary definitions and tools. Their proofs
+will be given at the end of this section. Given a partition (V1, V2, V3) of V (G), we say that a
+vertex v ∈Vi is γ-good if
+d±(v, Vi±1) ⩾|Vi±1| −O(γn),
+and γ-bad otherwise.
+The following lemma shows that every sufficiently large oriented graph G with large minimum
+semi-degree contains only relatively few γ-bad vertices in each part of a γ-extremal partition.
+Lemma 7.1. Let 0 < 1/n ≪η ≪γ ≪1. Suppose that G is an n-vertex oriented graph with
+δ0(G) ⩾(1/2 −η)n.
+Then for every γ-extremal partition of V (G), the number of γ1/2-bad
+vertices is at most γ1/3n.
+Since the minimum semi-degree in our problem is very large, we are able to reassign all γ-bad
+vertices while preserving certain desirable properties of the resulting partition.
+Lemma 7.2. Let 0 < 1/n ≪η ≪γ ≪1. Suppose that G is an n-vertex oriented graph with
+δ0(G) ⩾(1/2 −η)n. If G is γ-extremal, then V (G) has a γ1/3-superextremal partition.
+To finish the proof of Lemma 4.3, we still need the following embedding lemma, which can
+be used to adjust the size of each part in a partition.
+Lemma 7.3. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let 0 < 1/n ≪η ≪β ≪γ ≪1.
+Suppose that G is an n-vertex oriented graph with δ0(G) ⩾(1/2−η)n. If V (G) has a γ-extremal
+partition (V1, V2, V3), then for each i ∈[3], G contains at least βn disjoint copies of Da,b,c of
+type-(i, i + 1, i + 2).
+The following lemma will be used to “balance” the size of the sets in the extremal graph. Its
+proof is given in Appendix A.
+17
+===== page 18 =====
+Lemma 7.4. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let h = a + b + c and ∆= c2 −ab. If
+gcd(h, ∆) = 1, then the following system of congruences has an integer solution.
+
+
+
+
+
+ax + cy + bz ≡r1
+(mod h)
+bx + ay + cz ≡r2
+(mod h)
+cx + by + az ≡r3
+(mod h),
+(1)
+where every ri is an integer and r1 + r2 + r3 ≡0 (mod h).
+Indeed, the systems of congruences in (1) are closely related to the different types of Da,b,c.
+The variables x, y, z represent the numbers of copies of the corresponding types in a tiling, while
+the constants appearing in the systems are closely tied to the balance conditions of the tiling.
+Equipped with the above lemmas, we are ready to give the proof of Lemma 4.3. Here, we
+recall that Rh(x) is the remainder of x modulo h.
+Proof of Lemma 4.3. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, set h = a + b + c and choose
+0 < 1/n ≪η ≪γ ≪1.
+Suppose that G is an n-vertex oriented graph with δ0(G) ⩾(1/2−η)n and that G is γ-extremal.
+By Lemma 7.2, there exists a γ1/3-superextremal partition of V (G), say (U1, U2, U3). Moreover,
+by Lemma 7.3, G contains linearly many disjoint copies of Da,b,c of type-(i, i + 1, i + 2) for each
+i ∈[3].
+Note that Rh(|U1|) ⩽h −1, and each copy of Da,b,c of type-(1, 2, 3) uses exactly a vertices of
+U1. Thus, after removing a constant-sized family H1 of disjoint copies of Da,b,c of type-(1, 2, 3),
+we have Rh(|U1\V (H1)|) ⩽a −1. For each i ∈[3], let Si be any subset of Ui\V (H1) such that
+|Si| = Rh(|Ui\V (H1)|).
+Clearly, |S1| ⩽a −1 and |S2|, |S3| ⩽h −1.
+If at least one of |S2| and |S3| is at most b + c −1, then set H = H1, let S = S1 ∪S2 ∪S3,
+and define Vi = Ui\(S ∪V (H)) for each i ∈[3]. We claim that H and S are the desired tiling
+and set, respectively. Indeed, |S| ⩽(a −1) + (b + c −1) + (h −1) = 2h −3. Since S ∪V (H)
+has constant size, the partition (V1, V2, V3) of V (G)\(S ∪V (H)) is clearly γ1/3-superextremal.
+Moreover, |Vi| ≡0 (mod h) for each i ∈[3]. This completes the proof in this case.
+Thus we may assume that |S2|, |S3| ⩾b + c. Applying Lemma 7.3 again, we can find two
+disjoint copies of Da,b,c in G −V (H1), one of type-(1, 2, 3) and the other of type-(2, 3, 1). Let
+H2 consist of these two copies, and set H = H1 ∪H2. For each i ∈[3], let S′
+i be any subset
+of Ui\V (H) such that |S′
+i| = Rh(|Ui\V (H)|). Since h = a + b + c and a ⩽b ⩽c, we have
+|S′
+1| = h + |S1| −(a + c) ⩽a + b −1, |S′
+2| = |S2| −(a + b), |S′
+3| = |S3| −(b + c). Moreover, as
+|S2|, |S3| ⩽h −1, it follows that |S′
+2| + |S′
+3| ⩽a + c −2, and hence
+X
+i∈[3]
+|S′
+i| ⩽(a + b −1) + (a + c −2) ⩽2h −3.
+It is straightforward to check that H and S′
+1 ∪S′
+2 ∪S′
+3 are the desired tiling and set, respectively.
+We now prove the “in particular” part. Let S be any subset of V (G) with |S| ⩽h−1 such that
+|V (G)\S| is divisible by h, and set ri = Rh(|Ui\S|) for each i ∈[3]. Since gcd(h, c2 −ab) = 1,
+the system of congruences (1) in Lemma 7.4 has an integer solution, say (x0, y0, z0).
+Note
+that (Rh(x0), Rh(y0), Rh(z0)) is also an integer solution to (1), so we may assume w.l.o.g. that
+0 ⩽x0, y0, z0 ⩽h −1. In particular, x0, y0, and z0 are all bounded by a constant. By Lemma
+7.3, we can find a Da,b,c-tiling H consisting of x0 copies of Da,b,c of type-(1, 2, 3), y0 copies of
+type-(2, 3, 1), and z0 copies of type-(3, 1, 2). Let Vi = Ui\(S ∪V (H)) for each i ∈[3]. It is not
+difficult to check that |Ui ∩V (H)| ≡ri (mod h) for each i ∈[3], and hence |Vi| ≡0 (mod h).
+Therefore, H and S are the desired Da,b,c-tiling and set, which completes the proof.
+□
+As guaranteed, we now complete the proofs of the aforementioned tools in the remainder of
+this subsection.
+18
+===== page 19 =====
+Proof of Lemma 7.1. Let 0 < 1/n ≪η ≪γ ≪1, and let G be an n-vertex oriented graph
+with δ0(G) ⩾(1/2 −η)n.
+Fix a γ-extremal partition (V1, V2, V3) of V (G).
+Since δ0(G) ⩾
+(1/2 −η)n, every vertex v ∈V (G) misses at most 2ηn edges in G. Therefore, for each i ∈[3],
+we have
+e(Vi, Vi+1) ⩾|Vi|(|Vi+1| −2ηn) −e(Vi+1, Vi)
+(EP1)
+⩾
+|Vi||Vi+1| −O(γn2).
+We claim that for each i ∈[3], there are at most γ1/3n/6 vertices v ∈Vi with d+(v, Vi+1) ⩽
+|Vi+1| −γ1/2n. Indeed, this follows immediately from the fact that every such v contributes at
+least γ1/2n missing edges to Vi+1, together with γ ≪1. By symmetry, for each i ∈[3], there are
+at most γ1/3n/6 vertices in Vi+1 whose in-degree from Vi is at most |Vi|−γ1/2n. This completes
+the proof.
+□
+Proof of Lemma 7.2. Let 0 < 1/n ≪η ≪γ ≪1, and let G be an n-vertex oriented graph
+with δ0(G) ⩾(1/2 −η)n. Fix a γ-extremal partition (V1, V2, V3) of V (G). By Lemma 7.1, the
+number of γ1/2-bad vertices with respect to this partition is at most γ1/3n. Let v be any such
+bad vertex.
+It follows from the degree condition that d+(v, Vi), d−(v, Vj) ⩾n/6−O(γn) for some i, j ∈[3].
+Moreover, since v has at most 2ηn missing edges in G, (EP1) implies that for each i ∈[3],
+either d+(v, Vi) or d−(v, Vi) is at least n/6 −O(γn).
+Hence there exists i ∈[3] such that
+d−(v, Vi−1) ⩾n/6 −O(γn) and d+(v, Vi+1) ⩾n/6 −O(γn). We then reassign v to the set Vi.
+After reassigning all γ1/3n bad vertices, we obtain a γ1/3-superextremal partition of V (G),
+which proves the lemma.
+□
+Proof of Lemma 7.3. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let 0 < 1/n ≪η ≪β ≪γ ≪1.
+Suppose that G is an n-vertex oriented graph with δ0(G) ⩾(1/2 −η)n and that (V1, V2, V3) is
+a γ-extremal partition of V (G). By (EP1), we have |Vi| = n/3 ± O(γn) for each i ∈[3].
+By Lemma 7.1, all but at most γ1/3n vertices of V (G) are γ1/2-good with respect to the
+partition (V1, V2, V3). It is not difficult to check that (Vi, Vi+1) is (γ1/4, 1/2)-regular for each
+i ∈[3]. Applying Lemma 5.5 to (Vi, Vi+1, Vi+2) with parameters γ1/4, 1/2 and (a+b+c)β, there
+are at least (a + b + c)βna+b+c copies of Da,b,c of type-(i, i + 1, i + 2). Since each copy of Da,b,c
+intersects at most (a + b + c)na+b+c−1 other copies of Da,b,c, there are at least βn disjoint copies
+of Da,b,c in G. This completes the proof.
+□
+8. Proof of Lemma 4.4
+Definition 4. Given b, c ∈N with 1 ⩽b ⩽c, let (V1, V2, V3) be a partition of V (G), and
+let i, j ∈[3] be distinct.
+A set X ⊆V (G) is called γ-transfer for (Vi, Vj) if, for every set
+A ⊆V (G) \ X with |A| = O(γn), there exists a set S ⊆V (G) \ A such that
+• |S| ⩽3(1 + b + c), and G[S] contains a D1,b,c-factor;
+• |Vi \ S| ≡|Vi| −1 (mod 1 + b + c) and |Vj \ S| ≡|Vj| + 1 (mod 1 + b + c).
+To prove Lemma 4.4, we also need the following result.
+Lemma 8.1. Given b, c ∈N with 1 ⩽b ⩽c, let 0 < 1/n ≪γ ≪1. Suppose that G is an
+n-vertex semi-regular tournament. If (V1, V2, V3) is a γ-superextremal partition of V (G), then
+the vertex set of every edge in E(Vi+1, Vi) is γ-transfer for both (Vi, Vi−1) and (Vi+1, Vi−1).
+Proof of Lemma 4.4. Given b, c ∈N with 1 ⩽b ⩽c, set h = 1+b+c. Let G be a semi-regular
+tournament on n ∈hN vertices that is γ-extremal. Since 3 | h and n ∈hN, it follows that 3 | n.
+By Lemma 7.2, V (G) has a γ1/3-superextremal partition, say (V1, V2, V3). Relabeling the parts
+if necessary, we may assume w.l.o.g. that V1 is the largest part. Moreover, by reversing all edges
+of G and swapping the labels of V2 and V3 if necessary, we may further assume that |V2| ⩾|V3|.
+Set |V1| = n/3 + g, |V2| = n/3 + f, and |V3| = n/3 −g −f, where g and f are integers since
+3 | n. It follows from |V1| ⩾|V2| ⩾|V3| that g ⩾0 and g ⩾f ⩾−g −f.
+19
+===== page 20 =====
+We denote by M21 and M13 maximum matchings in E(V2, V1) and E(V1, V3), respectively.
+Next we claim that |M21| ⩾2g + f −1 and |M13| ⩾g −f −1. Considering the out-degrees of
+vertices in V2, we have
+e(V2, V1) ⩾
+X
+v∈V2
+d+(v) −e(V2) −e(V2, V3)
+⩾|V2|⌊(n −1)/2⌋−|V2|(|V2| −1)/2 −|V2||V3|
+⩾|V2|(g + f/2 −1/2).
+Let H be the underlying bipartite graph corresponding to the set of edges from V2 to V1.
+Clearly, e(H) ⩾|V2|(g + f/2 −1/2). On the other hand, since (V1, V2, V3) is γ1/3-superextremal,
+(EP2) implies that every vertex of V2 has degree at most n/6 + O(γ1/3n) in H. Since H is
+bipartite, by K¨onig Theorem, the size of a maximum matching equals the size of a minimum
+vertex cover in H. Thus, we obtain that
+e(H) ⩽|M21|(n/6 + O(γ1/3n)).
+It follows from γ ≪1 that |M21| > 2g + f −2, and hence |M21| ⩾2g + f −1. Similarly, by
+considering the in-degrees of vertices in V3, we obtain |M13| ⩾g −f −1.
+Next we claim that there exists a D1,b,c-tiling H1 such that
+|V1\V (H1)| ≡|V2\V (H1)| ≡|V3\V (H1)|
+(mod h).
+If g = 0, then |V1| = |V2| = |V3|, and there is nothing to prove. Thus we may assume that g ⩾1.
+When f ⩾0, since
+|M21| ⩾2g + f −1 ⩾g + f ⩾Rh(g) + Rh(f),
+we may first choose Rh(g) edges from M21 and then choose another Rh(f) edges from the
+remaining edges of M21. By Lemma 8.1, we obtain that the former Rh(g) edges have vertex sets
+that are γ-transfer for (V1, V3), while the latter Rh(f) edges have vertex sets that are γ-transfer
+for (V2, V3).
+When f < 0, we have
+|M13| ⩾g −f −1 ⩾−f ⩾Rh(−f).
+By Lemma 8.1, we may choose Rh(−f) edges from M13 whose vertex sets are γ-transfer for
+(V1, V2). Moreover,
+|M21| ⩾2g + f −1 ⩾g = (g + f) + (−f) ⩾Rh(g + f) + Rh(−f),
+so there exist Rh(g +f) edges in M21 that are disjoint from the previously chosen Rh(−f) edges
+in M13. The vertex sets of these edges are γ-transfer for (V1, V3).
+By Definition 4, in either case the edges chosen above can be extended to a constant-sized
+D1,b,c-tiling H1 such that
+|V1 \ V (H1)| ≡|V2 \ V (H1)| ≡|V3 \ V (H1)| ≡kh/3
+(mod h)
+for some k ∈{0, 1, 2}. Moreover, (V1\V (H1), V2\V (H1), V3\V (H1)) is still a γ1/3-superextremal
+partition of V (G) \ V (H1).
+Recall that h is divisible by 3. Hence kh/3 is an integer. Let
+(x, y, z) =
+
+
+
+
+
+(kh/3, 0, 2kh/3),
+if b ≡0
+(mod 3);
+(kh/3, 0, 0),
+if b ≡1
+(mod 3);
+(kh/3, 2kh/3, 0),
+if b ≡2
+(mod 3).
+Note that x, y, and z are small integers. By Lemma 7.3, there is a collection H2 of disjoint
+copies of D1,b,c in G −V (H1), consisting of x copies of D1,b,c of type-(1, 2, 3), y copies of D1,b,c
+of type-(2, 3, 1), and z copies of D1,b,c of type-(3, 1, 2), respectively. Next we claim that
+|Vi ∩V (H2)| ≡kh/3
+(mod h)
+for each i ∈[3].
+Here we only consider the case b ≡0 (mod 3); the other two cases can be verified similarly.
+20
+===== page 21 =====
+Since 3 | (1 + b + c) and b ≡0 (mod 3), it follows that c ≡2 (mod 3). Recall that in this case
+H2 consists of kh/3 copies of D1,b,c of type-(1, 2, 3) and 2kh/3 copies of D1,b,c of type-(3, 1, 2).
+As b ≡0 (mod 3), we have 2bk/3 ∈Z, and hence 2bkh/3 ≡0 (mod h). This implies that
+|V1 ∩V (H2)| = kh/3 + 2bkh/3 ≡kh/3 (mod h). Similarly, |V2 ∩V (H2)| = (b + 2c)kh/3 ≡kh/3
+(mod h) and |V3 ∩V (H2)| = (c + 2)kh/3 ≡kh/3 (mod h), since b + 2c ≡c + 2 ≡1 (mod 3).
+Therefore, H = H1 ∪H2 is the desired D1,b,c-tiling. Let V ′
+i = Vi\V (H). Clearly, |V ′
+i | ≡0
+(mod h). Moreover, since |V (H)| is constant, it is not difficult to check that (V ′
+1, V ′
+2, V ′
+3) is a
+γ1/3-superextremal partition of V (G)\V (H).
+□
+We now turn to the proof of Lemma 8.1.
+Proof of Lemma 8.1. We may assume w.l.o.g. that i = 1. Let B be the set of γ1/2-bad
+vertices in G. Since (V1, V2, V3) is a γ-superextremal partition of V (G), we have |B| ⩽γ1/3n by
+Lemma 7.1. Moreover, (EP1) shows that |Vi| = n/3 ± O(γn) for each i ∈[3]. We first show
+that the vertex set of every edge in E(V2, V1) is γ-transfer for (V1, V3). To see this, we need the
+following two claims.
+Claim 3. If w ∈V1 satisfies d±(w, V3) ⩾2γ1/4n, then every subset U ⊆V (G) containing w is
+γ-transfer for (V1, V3).
+Proof. Let A be any subset of V (G)\U with |A| = O(γn). Set W = V3\(A ∪B) and W ± =
+N±(w, W). Clearly, {W −, W +} is a partition of W as G is a tournament. Moreover, we have
+|W| = |V3| −|A ∪B| = n/3 ± γ1/4n due to (EP1) and |W ±| ⩾d±(w, V3) −|A ∪B| ⩾γ1/4n.
+Note that every vertex v ∈W ⊆V3 is γ1/2-good for the partition (V1, V2, V3). Then d−(v, V2) ⩾
+|V2| −O(γ1/2n) and thus d+(v, V2) = O(γ1/2n). By (EP1), we have
+d+(v, W) ⩾d+(v) −d+(v, V1) −d+(v, V2) −|A ∪B|
+⩾⌊n −1
+2
+⌋−(n/3 + O(γn)) −O(γ1/2n) −O(γn) −γ1/3n
+⩾(1/2 −2γ1/3)|W|.
+Similarly, we have d−(v, W) ⩾(1/2 −2γ1/3)|W| and thus δ0(G[W]) ⩾(1/2 −2γ1/3)|W|. It
+follows from |W ±| ⩾γ1/4n that
+e(W +, W −) ⩾
+X
+v∈W +
+d+(v, W) −e(W +)
+⩾(1/2 −2γ1/3)|W||W +| −|W +|2/2
+⩾(|W| −2γ1/3n −|W +|)|W +|/2
+⩾|W +||W −|/4.
+Applying Lemma 3.5 with k = 2b−1 and d = ε = 1/4, there exists a set of 2b−1 vertices in
+W + having at least 2c−1 common out-neighbors in W −. As −→r (k) ⩽2k−1, there is a TTb copy
+in W + and a TTc copy in W −such that together with w, they form a copy of D1,b,c. Let S be
+the vertex set of this D1,b,c copy. This completes the proof.
+□
+Claim 4. For each xy ∈E(V2, V1), if d−,+(xy, V1) ⩾γ1/4n, then {x, y} is γ-transfer for (V1, V3).
+Proof. Let A be any subset of V (G) with |A| = O(γn) that avoids x and y. Set Ui = Vi\(A∪B)
+for each i ∈[3]. Clearly, d−,+(xy, U1) ⩾d−,+(xy, V1) −|A ∪B| ≫2c−1. By −→r (c) ⩽2c−1 again,
+there is a TTc copy in the subgraph of G induced by N−,+(xy, U1). Let X be the vertex set of
+the TTc copy.
+Note that all vertices in X miss at most O(γ1/2n) in-edges from U3.
+Moreover, as G is
+a tournament, one of |N+,−(xy, U3)| and |N+,+(xy, U3)| is at least |N+(x, U3)|/2.
+We may
+assume w.l.o.g. that the former case holds. It follows from (EP2) that d+(x, U3) ⩾n/7 and thus
+|N+,−(xy, U3) ∩N−(X, U3)| ⩾n/14 −O(γ1/2n) ≫2b−2.
+21
+===== page 22 =====
+This implies that there is a copy of TTb−1 in N+,−(xy, U3) ∩N−(X, U3), which forms a TTb
+with y.
+Let Y be the vertex set of the TTb−1 copy.
+As Y ⊆N+(x, U3) ∩N−(X, U3) and
+X ⊆N−,+(xy, U1), there is a D1,b,c copy, say T1, in the subgraph induced by X ∪Y ∪{x, y}.
+As |A∪B| ⩽2γ1/3n, the partition (U1, U2, U3) is clearly a γ1/3-extremal partition of V (G)\(A∪
+B). By Lemma 7.3, there are two disjoint copies T2, T3 of D1,b,c that avoid V (T1), where one
+copy is of type-(1, 2, 3) and the other is of type-(3, 1, 2). Set S = V (T1 ∪T2 ∪T3). Notice that
+x, y ∈S, |S ∩V1| = 2 + b + c, |S ∩V2| = 1 + b + c and |S ∩V3| = b + c. By Definition 4, {x, y} is
+γ-transfer for (V1, V3).
+□
+Consider a fixed edge xy in E(V2, V1). Now we claim that {x, y} is γ-transfer for (V1, V3).
+We may assume that d−,+(xy, V1) < γ1/4n since otherwise there is nothing to prove by Claim 4.
+Furthermore, if d+(y, V3) ⩾2γ1/4n, then Claim 3 and (EP2) show that {x, y} is γ-transfer
+for (V1, V3). Therefore, we may further assume that d+(y, V3) < 2γ1/4n. Clearly, d+(y, V1) ⩾
+⌊(n −1)/2⌋−|V2| −2γ1/4n and d−,+(xy, V1) ⩾d−(x, V1) + d+(y, V1) −|V1|. Combining (EP1)
+and d−,+(xy, V1) < γ1/4n, we get that d−(x, V1) < n/6 + O(γ1/4n). Thus by (EP1) and (EP2)
+we have
+d−(x, V1) = n/6 ± O(γ1/4n) and then d+(x, V1) = n/6 ± O(γ1/4n).
+For any subset A of V (G)\{x, y} with |A| = O(γn), set J = N+(x, V1)\(A ∪B). It follows
+from |A ∪B| ⩽2γ1/3n that |J| = n/6 ± O(γ1/4n). As G[J] is oriented, there exists y∗∈J
+such that d+(y∗, J) ⩽|J|/2 ⩽n/12 + O(γ1/4n). Moreover, since y∗/∈B, we have d+(y∗, V1) ⩾
+⌊(n −1)/2⌋−|V2| −O(γn) ⩾n/6 −O(γn). This implies that
+d−,+(xy∗, V1) = d+(y∗, V1) −d+,+(xy∗, V1)
+⩾d+(y∗, V1) −d+(y∗, J) −|A| −|B|
+⩾n/6 −O(γn) −(n/12 + O(γ1/4n)) −2γ1/3n
+≫γ1/4n.
+Applying Claim 4 again, we obtain that {x, y∗} is γ-transfer for (V1, V3). From Definition 4 and
+the fact that x, y∗/∈A, there exists a set S ⊆V (G)\A with the required property. Consequently,
+{x, y} is γ-transfer for (V1, V3).
+Similarly, by computing d±(x, V3) and d−,+(xy, V2), one can prove that {x, y} is γ-transfer
+for (V2, V3), which completes the proof.
+□
+9. Proof of Lemma 4.5
+To prove Lemma 4.5, we will need the following result.
+Theorem 9.1 ([14]). Let G be a graph with a vertex partition (V1, V2, V3) such that |V1| = |V2| =
+|V3| = m. If for every i ∈[3] and every v ∈Vi,
+d(v, Vi+1), d(v, Vi−1) ⩾2
+3m + √m,
+then G contains a triangle-factor.
+Now we are ready to prove Lemma 4.5.
+Proof of Lemma 4.5. Set h = a + b + c. Choose ε, d and η such that
+0 < 1/n ≪ε, d ≪η ≪γ ≪1.
+Let B be the set of γ1/2-bad vertices in G. By Lemma 7.1, we have |B| ⩽γ1/3n. We divide the
+proof into the following three steps.
+Step 1. Cover bad vertices by a Da,b,c-tiling.
+Let S be any subset of V (G)\B with |S| ⩽γ1/4n, and let v be any vertex in B. In this step,
+we show that G has a Da,b,c-tiling Hv satisfying the following properties.
+22
+===== page 23 =====
+(i) v ∈V (Hv) and V (Hv)\{v} ⊆V (G)\(S ∪B);
+(ii) Hv consists of three disjoint copies of Da,b,c;
+(iii) |V (Hv) ∩V1| = |V (Hv) ∩V2| = |V (Hv) ∩V3|.
+Set eVi = Vi\(S ∪B) for each i ∈[3].
+It follows from (EP1) and |S ∪B| ⩽2γ1/4n that
+|eVi| = n/3 ± O(γ1/4n). Suppose that v belongs to Vj for some j ∈[3]. Since (V1, V2, V3) is
+γ-superextremal, by (EP2) we have
+d+(v, eVj+1), d−(v, eVj−1) ⩾n/6 −O(γn) −|S ∪B| ⩾n/7.
+Set V ∗
+j+1 = N+(v, eVj+1) and V ∗
+j−1 = N−(v, eVj−1). By the degree condition, v misses at most
+2ηn edges in G. Then one of |N+(v, eVj)| and |N−(v, eVj)| is at least (|eVj| −2ηn)/2 ⩾n/7 by
+(EP1). Let V ∗
+j be the larger of these two neighborhoods.
+Note that every vertex in V ∗
+1 ∪V ∗
+2 ∪V ∗
+3 is γ1/2-good. Thus, for each u ∈V ∗
+i and i ∈[3], we
+have
+d+(u, V ∗
+i+1) ⩾|V ∗
+i+1| −O(γ1/2n) and d−(u, V ∗
+i−1) ⩾|V ∗
+i−1| −O(γ1/2n).
+It is easy to verify that (V ∗
+i , V ∗
+i+1) is (γ, 1/2)-regular for i ∈[3].
+Applying Lemma 5.5 to
+(V ∗
+i , V ∗
+i+1, V ∗
+i+2) for each i, there exists β > 0 such that it contains at least βna+b+c copies of
+Da,b,c of type-(i, i + 1, i + 2). Since each copy of Da,b,c intersects at most (a + b + c)na+b+c−1
+others, we can choose three pairwise disjoint copies H1, H2, H3 in G[V ∗
+1 ∪V ∗
+2 ∪V ∗
+3 ] such that Hi
+is of type-(i, i + 1, i + 2) for each i ∈[3].
+Recall that v ∈Vj ∩B for some j ∈[3]. Thus, v /∈V ∗
+j , and hence v does not belong to
+H1 ∪H2 ∪H3. By construction, v either dominates all vertices in V ∗
+j or is dominated by all of
+them. Hence, for any x ∈V (H1) ∩V ∗
+j , there is a copy H∗
+1 of Da,b,c in G[(H1 −x) ∪{v}]. Then
+{H∗
+1, H2, H3} is the desired Da,b,c-tiling Hv satisfying (i)-(iii).
+We carry out the above process sequentially for each v ∈B, defining S to be the set of vertices
+in V (G)\B that are used in the previously constructed Da,b,c-tilings. Clearly, |S| = O(γ1/3n) ≪
+γ1/4n, since |B| ⩽γ1/3n and |V (Hv)| = 3h for each v ∈B. Therefore, we can find a Da,b,c-tiling
+H0 of size 3h|B| consisting of the three tiles in Hv for each v ∈B. Note that each Hv uses
+exactly h vertices from each Vi. Thus |Vi\V (H0)| ≡0 (mod h) for each i ∈[3].
+Set V 0
+i
+= Vi\V (H0) for each i ∈[3]. It follows from (EP1) and |V (H0)| = O(γ1/3n) that
+|V 0
+i | = n/3 ± O(γ1/3n). Moreover, every vertex in V 0
+i is γ1/2-good for each i ∈[3].
+Step 2. Balance |V 0
+1 |, |V 0
+2 |, and |V 0
+3 | by a Da,b,c-tiling.
+By relabeling the sets if necessary, we may assume w.l.o.g.
+that |V 0
+3 | ⩽|V 0
+1 |, |V 0
+2 |.
+Set
+ki = (|V 0
+i | −|V 0
+3 |)/h for i ∈[2]. Since |V 0
+i | = n/3 ± O(γ1/3n) and |V 0
+i | ≡0 (mod h) for each
+i ∈[3], we have k1, k2 = O(γ1/3n), and both k1 and k2 are integers. Next we embed a Da,b,c-tiling
+Hi of size ki in G[V 0
+i ] for each i ∈[2] such that
+|V 0
+1 \V (H1)| = |V 0
+2 \V (H2)| = |V 0
+3 | ≡0
+(mod h).
+For each v ∈V 0
+1 , since it is γ1/2-good, we have d−(v, V2), d+(v, V3) = O(γ1/2n). Combining
+(EP1) with the degree condition, we obtain
+d±(v, V1) ⩾(n/2 −ηn) −O(γ1/2n) −(n/3 + O(γn)) ⩾n/6 −O(γ1/2n).
+Thus d±(v, V 0
+1 ) ⩾d±(v, V1) −|V (H0)| ⩾|V 0
+1 |/2 −O(γ1/3n) as |V (H0)| = O(γ1/3n) and |V 0
+1 | =
+n/3 ± O(γ1/3n). We apply the Diregularity Lemma to G[V 0
+1 ] with ε, M′ = 1/ε, M′′ = 1, and
+d. By Lemma 3.4, there exists a reduced oriented graph R with vertex set [k] and δ0(R) ⩾
+(1/2 −O(γ1/3) −d −3ε)k. Applying Lemma 6.6 (i) to R, there is an edge from N+
+R (1) to
+N−
+R (1), which together with 1 forms a directed triangle in R. Note that Lemma 6.6 holds for all
+sufficiently large oriented graphs with δ0(G) ⩾(1/2 −1/100)|G|. Thus we can greedily find at
+least γ1/4k disjoint triangles in R, since η ≪ε ≪d ≪γ ≪1/100.
+23
+===== page 24 =====
+Let 123 be one such fixed triangle in R, and let X1, X2, X3 be the corresponding sets in G[V 0
+1 ].
+Then for each i ∈[3], (Xi, Xi+1) is (ε, d)-regular and |Xi| = m for some integer m. Next we
+claim that there is a Da,b,c-tiling D in G[X1 ∪X2 ∪X3] covering at least 2m vertices. Moreover,
+D uses an equal number of vertices from X1, X2, and X3. Indeed, let D be initially empty
+and set X′
+i = Xi\V (D). By the same argument as in Step 1, as long as |X′
+i| > m/3, Lemma
+5.5 implies that there are three disjoint copies of Da,b,c in G[X′
+1 ∪X′
+2 ∪X′
+3] such that they use
+exactly h vertices from each X′
+i, where i ∈[3]. Note that this is possible because (X′
+i, X′
+i+1) is
+(3ε, d/2)-regular by |X′
+i| > m/3 and Lemma 3.2.
+Therefore, G[V 0
+1 ] has a Da,b,c-tiling covering at least γ1/4k · 2m vertices. Recall that km ⩾
+|V 0
+1 | −ε|V 0
+1 | ⩾n/4 and that k1 = O(γ1/3n). Then one can find the desired tiling H1 of size k1
+in G[V 0
+1 ]. Similarly, there is a Da,b,c-tiling H2 of size k2 in G[V 0
+2 ].
+Set H = H0 ∪H1 ∪H2. Let V ′
+i = Vi\V (H) for each i ∈[3]. By the construction above, we
+have |V ′
+1| = |V ′
+2| = |V ′
+3| ≡0 (mod h) and |V (H)| = O(γ1/3n).
+Step 3. Find a Da,b,c-factor in the resulting graph G[V ′
+1 ∪V ′
+2 ∪V ′
+3].
+Since |V ′
+1| = |V ′
+2| = |V ′
+3| ≡0 (mod h), there exists an integer t such that |V ′
+i | = ht for each
+i ∈[3]. Moreover, it follows from |V (H)| = O(γ1/3n) that
+t = (n −|V (H)|)/(3h) ⩾n/(4h).
+For each i ∈[3], let {V a
+i , V b
+i , V c
+i } be any partition of V ′
+i with |V j
+i | = jt for each j ∈{a, b, c}. Set
+Wi = V a
+i ∪V b
+i+1 ∪V c
+i+2, where the indices are taken modulo 3. Then (W1, W2, W3) is a partition
+of V (G)\V (H). By symmetry, it suffices to show how to find a Da,b,c-factor in G[W1].
+Recall that Yuster [28] showed that every jt-vertex oriented graph G with δ(G) ⩾(1 −
+4−j)jt + 4j contains a TTj-factor. Since δ0(G) ⩾(1/2 −η)n and |V a
+1 | = at ⩾an/(4h), we have
+δ(G[V a
+1 ]) ⩾|V a
+1 |−2ηn ⩾(1−8ηh/a)|V a
+1 |. It follows from η ≪1 that G[V a
+1 ] contains a TTa-factor
+Ta. By a similar argument, there is a TTb-factor Tb in G[V b
+2 ] and a TTc-factor Tc in G[V c
+3 ]. Now
+we construct an auxiliary graph H as follows. Let V (H) = Xa ∪Xb ∪Xc, where each vertex of
+Xi corresponds to a copy of TTi in Ti for each i ∈{a, b, c}. Clearly, |Xa| = |Xb| = |Xc| = t. For
+simplicity, for each u ∈Xi with i ∈{a, b, c}, let Tu be the copy of TTi to which u corresponds.
+For each u ∈Xi and v ∈Xj with (i, j) ∈{(a, b), (b, c), (c, a)}, we put uv ∈E(H) if and only if
+every vertex of Tu dominates every vertex of Tv in G.
+Recall that every vertex in V (G)\V (H) is γ1/2-good. Then every copy of TTi with i ∈{a, b, c}
+has at most O(γ1/2n) missing edges in G. This shows that for each u ∈Xi, both its in-degree
+and out-degree in H are at least t −O(γ1/2n) ⩾(1 −γ1/3)t, since t ⩾n/(4h). Applying Lemma
+9.1 to the underlying graph of H, we obtain a triangle-factor in H, which corresponds to a
+Da,b,c-factor in G[W1] by the construction of H. By the same argument, each of G[W2] and
+G[W3] contains a Da,b,c-factor. Together with the former tiling H, this yields a Da,b,c-factor of
+G. This completes the proof.
+□
+10. Concluding remarks
+In [16], Keevash and Sudakov raised the problem of finding C3-tilings in oriented graphs. In
+this paper, we extend their result by determining when an oriented graph contains a Da,b,c-factor
+or a Da,b,c-tiling covering all but at most a constant number of vertices. Our proof combines the
+Diregularity method, the lattice-based absorption method, and a tailored structural analysis for
+handling certain problematic vertices.
+A natural question is whether the semi-degree conditions considered in this paper can also
+guarantee the existence of factors for other graphs. Among the most extensively studied problems
+in this direction is the existence of TTk-factors. For k = 3, Balogh, Lo, and Molla [3] showed that
+δ0(G) ⩾7n/18 suffices. The minimum total degree threshold for TT4-factors was asymptotically
+determined by DeBiasio, Lo, Molla, and Treglown in [9]. It would be interesting to determine
+24
+===== page 25 =====
+the exact minimum semi-degree threshold and the exact minimum total degree threshold for
+TTk-factors with k ⩾5.
+One of the central problems in digraph theory, the Caccetta–H¨aggkvist Conjecture, states that
+every n-vertex oriented graph with minimum out-degree d contains a directed cycle of length at
+most n/d. For the existence of a directed triangle, Shen [23] proved that minimum out-degree
+0.355n suffices, and Hamburger, Haxell, and Kostochka [12] showed that, if one considers mini-
+mum semi-degree instead of minimum out-degree, then this constant can be improved slightly:
+they proved that δ0(G) ⩾0.346n guarantees a directed triangle. The related natural question
+of what minimum semi-degree forces Cl for l ⩾4 was raised in [18].
+Conjecture 10.1 ([18]). Let l be an integer with l ⩾4, and let k be the smallest integer greater
+than 2 that does not divide l. Then there exists n0 such that every oriented graph G on n ⩾n0
+vertices with δ0(G) ⩾⌊n/k⌋+ 1 contains a copy of Cl.
+In [18], Kelly et al. proved the conjecture exactly for k = 3, and asymptotically for k = 4
+and l ⩾42, as well as for k = 5 and l ⩾2550. They also showed that a bound of ⌊n/3⌋+ 1
+suffices for any l ⩾4. In [19], K¨uhn, Osthus, and Piguet proved the conjecture asymptotically
+in the case where k ⩾7 and l is sufficiently large compared to k. Recently, Grzesik and Volec
+[11] determined the exact semi-degree threshold for Cl with l ⩾4 in sufficiently large oriented
+graphs. In particular, they showed that the threshold in the conjecture is correct only when
+either l is not divisible by 3 or l ≡3 (mod 12).
+Inspired by the celebrated P´osa–Seymour Conjecture, we consider the existence of Ck
+l for each
+l ⩾2k + 11. The smallest case is k = 2. When l /∈6N, we give a construction of an n-vertex
+4n/9-regular oriented graph that is C2
+l -free. The case l = 6 was also raised by DeBiasio et al. in
+[8]. The currently best lower bound in this case was previously given by Araujo and Xiang. In
+our opinion, the lower bounds in both cases are correct, and proving the matching upper bounds
+should be a challenging problem. Before settling this problem completely, it may be easier to
+determine the minimum semi-degree threshold for P 2
+l for each l ⩾4. We note that P 2
+3 = TT3.
+A classical result in oriented Ramsey theory states that every tournament on 4 vertices contains
+a copy of TT3. Hence, by a standard calculation, every oriented graph G with δ(G) ⩾2n/3 + 1
+contains a copy of P 2
+3 . Meanwhile, the balanced blow-up of C3 shows that this degree condition
+is tight. It is surprising that there exists an n-vertex 3n/8-regular oriented graph containing no
+P 2
+l for any l ⩾7. This phenomenon further suggests that determining the minimum semi-degree
+threshold for P 2
+l for every l ⩾4 is an interesting problem.
+References
+[1] N. Alon and A. Shapira. Testing subgraphs in directed graphs. In Proceedings of the
+thirty-fifth annual ACM symposium on Theory of computing, pages 700–709, 2003.
+[2] I. Araujo and Z. Xiang. On the Tur´anability and Tileability of oriented graphs. arXiv:
+2507.13267, 2025.
+[3] J. Balogh, A. Lo, and T. Molla. Transitive triangle tilings in oriented graphs. J. Combin.
+Theory Ser. B, 124:64–87, 2017.
+[4] J. Bang-Jensen and G. Gutin. Digraphs: Theory, Algorithms and Applications. Springer-
+Verlag, London, 2nd edition, 2009.
+[5] B. Bollob´as and R. H¨aggkvist. Powers of Hamilton cycles in tournaments. J. Combin.
+Theory Ser. B, 50(2):309–318, 1990.
+[6] L. Caccetta and R. H¨aggkvist. On minimal digraphs with given girth. In Proceedings of the
+9th Southeast Conference on Combinatorics, Graph Theory and Computing, volume 21 of
+Congressus Numerantium, pages 181–187, Winnipeg, Canada, 1978. Utilitas Mathematica
+Publishing, Inc.
+[7] B. Cuckler. On the number of short cycles in regular tournaments. Unpublished manu-
+script, 2008.
+1The definition of an oriented graph requires l ⩾2k + 1.
+25
+===== page 26 =====
+[8] L. DeBiasio, J. Han, A. Lo, T. Molla, S. Piga, and A. Treglown. Powers of Hamilton cycles
+in oriented and directed graphs. Combin. Prob. Comput., 35(1):101–133, 2025.
+[9] L. DeBiasio, A. Lo, T. Molla, and A. Treglown. Transitive tournament tilings in oriented
+graphs with large minimum total degree. SIAM J. Discrete Math., 35(1):250–266, 2021.
+[10] P. Erd˝os and L. Moser. On the representation of directed graphs as unions of orderings.
+Publ. Math. Inst. Hung. Acad. Sci., 9:125–132, 1964.
+[11] A. Grzesik and J. Volec. Degree conditions forcing directed cycles. Int. Math. Res. Not.,
+2023(11):9711–9753, 2023.
+[12] P. Hamburger, P. Haxell, and A. Kostochka. On directed triangles in digraphs. Elec. J.
+Combin., 14(1):N19, 2007.
+[13] J. Han, P. Morris, G. Wang, and D. Yang. A Ramsey–Tur´an theory for tilings in graphs.
+Random Struct. Algor., 64(1):94–124, 2024.
+[14] R. Johansson. Triangle-factors in a balanced blown-up triangle. Discrete math., 211(1–
+3):249–254, 2000.
+[15] P. Keevash, D. K¨uhn, and D. Osthus. An exact minimum degree condition for Hamilton
+cycles in oriented graphs. J. London Math. Soc., 79(1):144–166, 2009.
+[16] P. Keevash and B. Sudakov. Triangle packings and 1-factors in oriented graphs. J. Combin.
+Theory Ser. B, 99(4):709–727, 2009.
+[17] L. Kelly, D. K¨uhn, and D. Osthus. A Dirac-type result on Hamilton cycles in oriented
+graphs. Combin. Prob. Comput., 17(5):689–709, 2008.
+[18] L. Kelly, D. K¨uhn, and D. Osthus. Cycles of given length in oriented graphs. J. Combin.
+Theory Ser. B, 100(3):251–264, 2010.
+[19] D. K¨uhn, D. Osthus, and D. Piguet. Embedding cycles of given length in oriented graphs.
+Eur. J. Comb., 34(2):495–501, 2013.
+[20] L. Li and T. Molla. Cyclic triangle factors in regular tournaments. Elec. J. Combin.,
+26(4), 2019.
+[21] B. Nagle, V. R¨odl, and M. Schacht. The counting lemma for regular k-uniform hyper-
+graphs. Random Struct. Algor., 28(2):113–179, 2006.
+[22] R. Nenadov and Y. Pehova. On a Ramsey–Tur´an variant of the Hajnal–Szemer´edi Theo-
+rem. SIAM J. Discrete Math., 34(2):1001–1010, 2020.
+[23] J. Shen. Directed triangles in digraphs. J. Combin. Theory Ser. B, 74(2):405–407, 1998.
+[24] A. Taylor. The Regularity Method for Graphs and Digraphs. Master’s thesis, School of
+Mathematics, University of Birmingham, 2013.
+[25] A. Treglown. A note on some embedding problems for oriented graphs. J. Graph Theory,
+69(3):330–336, 2012.
+[26] Z. Wang, J. Yan, and J. Zhang.
+Cycle-factors in oriented graphs.
+J. Graph Theory,
+106:947–975, 2024.
+[27] A. Young. Extremal problems for dense graphs and digraphs. PhD thesis, School of Math-
+ematics, University of Birmingham, 2007.
+[28] R. Yuster. Tiling transitive tournaments and their blow-ups. Order, 20(2):121–133, 2003.
+[29] R. Yuster. Combinatorial and computational aspects of graph packing and graph decom-
+position. Comput. Sci. Rev., 4:1–41, 2007.
+26
+===== page 27 =====
+Appendix A. Proof of Lemma 7.4
+Before proving Lemma 7.4, we formulate and prove the characterization for the existence of
+integer solutions to the systems of congruences in (2).
+Lemma A.1. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let h = a + b + c and ∆= c2 −ab. Then
+the following system of congruences has an integer solution if and only if gcd(h, ∆) = 1.
+
+
+
+
+
+ax + cy + bz ≡1
+(mod h)
+bx + ay + cz ≡−1
+(mod h)
+cx + by + az ≡0
+(mod h)
+(2)
+Proof. Note that (c2−ab)−(a2−bc) = (c−a)(a+b+c) = (c−a)h. Hence h |
+(c2−ab)−(a2−bc)
+
+,
+and therefore c2 −ab ≡a2 −bc (mod h). Similarly, c2 −ab ≡b2 −ac (mod h).
+First assume that gcd(h, ∆) = 1. Then there exists a unique integer ∆−1 ∈[h −1] such that
+∆· ∆−1 ≡1 (mod h). We claim that (x0, y0, z0) =
+(a + c)∆−1, −(a + b)∆−1, 0
+
+is an integer
+solution to (2). Indeed, ax0 + cy0 + bz0 = ∆−1(a2 −bc) ≡∆−1∆≡1 (mod h), so the first
+congruence in (2) holds. The second and third congruences can be verified similarly.
+Now assume that (2) has an integer solution (x1, y1, z1). Suppose for a contradiction that
+g = gcd(h, ∆) > 1.
+Since the congruences in (2) hold modulo h and g | h, reducing them
+modulo g yields
+
+
+
+
+
+ax1 + cy1 + bz1 ≡1
+(mod g),
+bx1 + ay1 + cz1 ≡−1
+(mod g),
+cx1 + by1 + az1 ≡0
+(mod g).
+Using the first two congruences, we obtain (a2 −bc)x1 + (ab −c2)z1 = a(ax1 + cy1 + bz1) −
+c(bx1 + ay1 + cz1) ≡a + c (mod g). Since c2 −ab ≡a2 −bc (mod h) and g = gcd(h, c2 −ab), it
+follows that c2 −ab ≡a2 −bc ≡0 (mod g). Hence a + c ≡(c2 −ab)(x1 −z1) ≡0 (mod g).
+Similarly, c(ax1 +cy1 +bz1)−b(bx1 +ay1 +cz1) ≡b+c (mod g), and together with c2 −ab ≡
+b2 −ac (mod h) and g = gcd(h, c2 −ab), this implies that b + c ≡0 (mod g).
+Note that
+we also have h = a + b + c ≡0 (mod g). Therefore, a ≡b ≡c ≡0 (mod g). Substituting
+these congruences into the first congruence above yields 0 ≡1 (mod g), a contradiction. Thus
+g = gcd(h, ∆) = 1, completing the proof.
+□
+Now we are ready to prove Lemma 7.4.
+Lemma 7.4. Given a, b, c ∈N with 1 ⩽a ⩽b ⩽c, let h = a + b + c and ∆= c2 −ab. If
+gcd(h, ∆) = 1, then the following system of congruences has an integer solution.
+
+
+
+
+
+ax + cy + bz ≡r1
+(mod h),
+bx + ay + cz ≡r2
+(mod h),
+cx + by + az ≡r3
+(mod h),
+(1)
+where every ri is an integer and r1 + r2 + r3 ≡0 (mod h).
+Proof. By Lemma A.1, the system (2) has an integer solution (x0, y0, z0).
+Let x1, y1, z1 be
+positive integers such that x1 ≡r1x0 −r3z0 (mod h), y1 ≡r1y0 −r3x0 (mod h), and z1 ≡
+r1z0 −r3y0 (mod h). We claim that (x1, y1, z1) is the desired solution to (1). We verify only the
+second congruence, since the other two can be checked similarly:
+bx1 + ay1 + cz1 ≡b(r1x0 −r3z0) + a(r1y0 −r3x0) + c(r1z0 −r3y0)
+≡r1(bx0 + ay0 + cz0) −r3(ax0 + cy0 + bz0)
+≡r1 × (−1) −r3 × 1
+≡r2
+(mod h),
+where the last congruence follows from r1 + r2 + r3 ≡0 (mod h).
+□
+27
+===== page 28 =====
+Appendix B. Proofs of Propositions 1.2, 1.3, 1.6, and 1.7
+An n-vertex digraph is round if we can label its vertices v1, v2, . . . , vn so that for each i, we
+have N+(vi) = {vi+1, . . . , vi+d+(vi)} and N−(vi) = {vi−d−(vi), . . . , vi−1}, where all subscripts are
+taken modulo n. All (semi)-regular tournaments in this section can be regarded as (semi)-regular
+round tournaments. The verification of constructions lacking specific structure relies primarily
+on meticulous calculation.
+Proposition 1.2. There exists an infinite family of Tur´anable oriented graphs, none of which
+is a subgraph of Ds for any s ∈N.
+Proof. Given a, b, c ∈N, let H′ be an oriented graph on a+b+c vertices which is obtained from
+a blow-up of C3 by replacing its three vertex classes V1, V2, V3 with three acyclic oriented graphs
+on a, b, and c vertices, respectively. Suppose that P is a (directed) path in H′[V3] starting from
+v and ending at u. Let H be the oriented graph obtained from H′ by adding a new vertex w
+and two new edges uw, wv. See Figure 1 for an illustration.
+w
+u
+v
+P
+V3
+V1
+V2
+Figure 1. The oriented graph H in Proposition 1.2, which is Tur´anable but is
+not a subgraph of Ds for any s ⩾1.
+We first claim that H is Tur´anable, in other words, there is a copy of H in every sufficiently
+large regular tournament G. Note that H′ (i.e., H −w) is a subgraph of Da,b,c and Da,b,c is
+Tur´anable by Theorem 1.1. Therefore, H′ is Tur´anable. Let H′
+G be a copy of H′ in G. Set U =
+V (G)\V (H′
+G). To build a copy of H in G, we only need to find a vertex in U which plays the role
+of w in H. Recall that H[V3] is an acyclic oriented graph and P is a path in H[V3] starting from
+v and ending at u. Then d+(u, V3)+d−(v, V3) ⩽|V3|−2. Let uG and vG be the copies of u and v
+in G, respectively. Note that d+(uG, U) = d+(uG)−d+(uG, H′
+G) = (|G|−1)/2−|V1|−d+(u, V3).
+Similarly, d−(vG, U) = (|G| −1)/2 −|V2| −d−(v, V3). Therefore, we have
+|N+(uG, U) ∩N−(vG, U)| ⩾d+(uG, U) + d−(vG, U) −|U|
+⩾|G| −1 −|V1| −|V2| −(|V3| −2) −|U|
+= 1.
+This implies that w can be embedded into U and thus H is Tur´anable.
+To finish the proof of Proposition 1.2, it remains to prove that Ds does not contain H as
+subgraph for any s ∈N. Suppose to the contrary that H can be embedded into Ds for some
+s ∈N. Let U1, U2 and U3 be the three vertex classes of Ds. Observe that every directed triangle
+C3 of Ds has exactly one vertex in Ui for each i ∈[3]. Let x, y be any two vertices of H with
+x ∈V2 and y ∈V1. By the construction of H, both xvy and xuy are directed triangles in H.
+This implies that u and v belong to the same set in Ds, say U1. Since P and w form a (directed)
+cycle of H and Ds[U1] is acyclic, the vertex w must lie in Uj with j̸ = 1. Then there is an edge
+uw from U1 to Uj and an edge wv from Uj to U1 in Ds, a contradiction. Therefore, H cannot
+be contained in any Ds.
+□
+28
+===== page 29 =====
+Next, we prove Proposition 1.3. The argument starts with two regular oriented graphs of
+constant orders that exclude the relevant squares of paths and cycles. The desired constructions
+are then obtained by taking arbitrary blow-ups of these base graphs.
+Proposition 1.3. κ0(C2
+l ) ⩾4/9 for all l̸ ≡0 (mod 6), and κ0(P 2
+l ) ⩾3/8 for all l ⩾7.
+Moreover, there exists a 4n/9-regular (resp., 3n/8-regular) oriented graph G containing no
+C2
+l (resp., P 2
+l ).
+Proof. We first prove that κ0(C2
+l ) ⩾4/9 for all l̸ ≡0 (mod 6). Let F be an oriented graph
+which consists of three disjoint directed triangles H1, H2, H3 such that all edges between distinct
+triangles go from V (H1) to V (H2), from V (H2) to V (H3) and from V (H3) to V (H1).
+Let
+F(t) be the t-blow-up of F.
+More precisely, V (F(t)) = {vj : v ∈V (F) and j ∈[t]} and
+E(F(t)) = {uivj : uv ∈E(F) and i, j ∈[t]}. It is not difficult to check that F(t) is a 4t-regular
+oriented graph on 9t vertices. For convenience, let Hi(t) be the t-blow-up of Hi for each i ∈[3].
+Suppose that there is a copy of C2
+l in F(t). Next we show that 6 must divide l.
+Assume V (C2
+l ) = {v1, v2, . . . , vl} and let v1v2 · · · vl be the Hamilton cycle of C2
+l . It holds
+that {vi, vi+1, vi+2} induces a copy of TT3, where the indices are taken modulo l. Set Ti =
+C2
+l [{vi, vi+1, vi+2}]. Since every Hj(t) is a t-blow-up of a directed triangle, it has at most two
+vertices of Ti. We now claim that
+if vi ∈Hj(t), vi+1 ∈Hj+1(t), then vi+2 ∈Hj+1(t) and vi+3 ∈Hj+2(t),
+where the indices i and j are taken modulo l and 3, respectively. Since Ti = C2
+l [{vi, vi+1, vi+2}]
+is a transitive triangle and all edges between Hj(t) and Hj+1(t) go from Hj(t) to Hj+1(t), it
+holds that vi+2 ∈Hj+1(t). Meanwhile, as Hj+1(t) contains at most two vertices in V (Ti+1) =
+{vi+1, vi+2, vi+3}, it holds that vi+3 ∈Hj+2(t), which proves the claim. Observe that the claim
+shows that if C2
+l ⊆F(t), then 6 must divide l. Thus, κ0(C2
+l ) ⩾4/9 for all l̸ ≡0 (mod 6).
+Next, we show that κ0(P 2
+l ) ⩾3/8 for every l ⩾7 by constructing a 3t-regular oriented graph
+on 8t vertices that contains no square of a path of length greater than 6. Let H be the oriented
+graph in Figure 2. Set V1 = {x2, x3, x4}, V2 = {x5, x6, x7} and V3 = {x1, x8}. It holds that every
+edge between Vi and Vi+1 goes from Vi to Vi+1 for each i ∈[3]. Note that V3 is an independent
+set.
+x1
+x8
+x2
+x4
+x5
+x7
+x3
+x6
+Figure 2. The oriented graph H in Proposition 1.3.
+We first show that H contains no square of a cycle. Suppose for a contradiction that C2
+l ⊆H
+for some l ∈N. Since H is oriented, we must have l ⩾5. Let V (C2
+l ) = {y1, y2, . . . , yl}, and let
+y1y2 · · · yl be the Hamilton cycle of C2
+l . Since every edge between Vi and Vi+1 goes from Vi to
+Vi+1 for each i ∈[3], we have V (C2
+l ) ∩Vi̸ = ∅for each i ∈[3]. We may w.l.o.g. assume that
+y1 ∈V3. Since V3 is independent and all edges between Vi and Vi+1 are directed from Vi to Vi+1
+for each i ∈[3], it follows that y2 ∈V1 and yl ∈V2. However, C2
+l [{yl, y1, y2}] is a copy of TT3, so
+29
+===== page 30 =====
+in particular yly2 ∈E(H), giving an edge from V2 to V1, a contradiction. Therefore, H contains
+no square of a cycle.
+Let P 2
+s be a longest square of a path in H. Write V (P 2
+s ) = {z1, z2, . . . , zs}, where z1z2 · · · zs is
+the Hamilton path of P 2
+s . Since H[{x1, x2, x3, x6, x7, x8}] contains a square of a path of length
+6, we have s ⩾6, and hence |V (P 2
+s ) ∩V1| ⩾1 and |V (P 2
+s ) ∩V2| ⩾1.
+We now show that
+|V (P 2
+s ) ∩Vi| ⩽2 for each i ∈[2].
+Suppose otherwise.
+By symmetry, we may assume that
+V1 ⊆V (P 2
+s ).
+By the definition of the square of a path, these three vertices cannot appear
+consecutively on P 2
+s . Let zi, zj, zk be the three vertices in V (P 2
+s ) ∩V1. By reversing all edges of
+P 2
+s if necessary, we may assume that i < j ⩽k −2. Recall that V3 is an independent set and
+that all edges between Vi and Vi+1 are directed from Vi to Vi+1 for each i ∈[3]. Since zk−1 /∈V1,
+it follows that zk−1 ∈V3 and hence zk−2 ∈V2. As P 2
+s [{zk−2, zk−1, zk}] is a copy of TT3, we have
+zk−2zk ∈E(H), giving an edge from V2 to V1, a contradiction. Therefore, |V (P 2
+s ) ∩Vi| ⩽2 for
+each i ∈[2], and consequently s ⩽6.
+Therefore, H contains neither a square of a cycle nor a square of a path of length greater than
+6. Let G be the t-blow-up of H. Then G is a 3t-regular oriented graph on 8t vertices and still
+contains no square of a path of length greater than 6. Hence, κ0(P 2
+l ) ⩾3/8 for all l ⩾7.
+□
+Next, by proving Propositions 1.6 and 1.7, we show that the conditions in Theorems 1.4 and
+1.5 are, in some sense, best possible.
+Proposition 1.6. Let a, b, c ∈N with 2 ⩽a ⩽b ⩽c. If gcd(a + b + c, c2 −ab) > 1, then there
+exists a semi-regular tournament on n ∈(a + b + c)N vertices without Da,b,c-factors.
+Proof. Given a, b, c ∈N with 2 ⩽a ⩽b ⩽c, set h = a + b + c. Recall that Araujo and Xiang [2]
+showed that for every s ⩾2, there exists a semi-regular tournament T on n ∈sN vertices with
+no Ds-factor. Hence, we may assume that c ⩾3.
+Let k ∈N, and let T ′ be the blow-up of C3 obtained by replacing its vertices with three
+semi-regular tournaments T1, T2, T3 on 2hk + 1, 2hk −1, and 2hk vertices, respectively. As
+mentioned at the beginning of this section, we may regard T1, T2, and T3 as round tournaments.
+Set Vi = V (Ti) for each i ∈[3]. Since T3 is a semi-regular tournament on 2hk ∈2N vertices,
+there is a partition V +
+3 , V −
+3
+of V3 with |V +
+3 | = |V −
+3 | = hk such that every vertex in V +
+3
+(resp.,
+V −
+3 ) has out-degree (resp., in-degree) exactly hk in T3. Let S ⊆V1 with |S| = hk, and let T be
+the oriented graph obtained from T ′ by reversing a perfect matching from V +
+3 to S, see Figure 3.
+Let M denote the resulting matching from V1 to V3. Note that T is a semi-regular tournament
+on 6hk vertices.
+M
+T2
+T3
+T1
+Figure 3. The semi-regular tournament T in Proposition 1.6.
+Let D∗be any fixed copy of Da,b,c in T, and let A, B, C be its three parts, where |A| = a,
+|B| = b, and |C| = c ⩾3. We claim that one of the following holds:
+(i) D∗is of type-(i) for some i ∈[3];
+(ii) D∗is of type-(i, i + 1, i + 2) for some i ∈[3].
+30
+===== page 31 =====
+We first show that all vertices of A lie in the same set. Suppose for a contradiction that there
+exist a1 ∈A ∩Vi and a2 ∈A ∩Vi+1 for some i ∈[3]. Recall that (V1, V2, V3) is obtained from a
+blow-up of C3 by reversing all edges of a matching, and let M+(u) (resp., M−(u)) denote the
+out-neighbor (resp., in-neighbor) of u in M, whenever it exists. Since (A, B, C) is a blow-up of
+C3, every vertex of C must lie in the common in-neighborhood of a1 and a2 in T. Hence
+C ⊆N−({a1, a2}, T) ⊆Vi ∪(M−(a1) ∩Vi+1) ∪(M−(a2) ∩Vi+2).
+Since M is a matching between V1 and V3, at least one of M−(a1) ∩Vi+1 and M−(a2) ∩Vi+2 is
+empty. As |C| = c ⩾3, it follows that there exist two vertices c1, c2 ∈C ∩Vi.
+Similarly,
+B ⊆Vi+1 ∪(M+(a1) ∩Vi+2) ∪(M+(a2) ∩Vi).
+Since |B| = b ⩾2 and M is a matching, there exists a vertex b0 ∈B ∩Vi+1. Then b0c1, b0c2 ∈
+E(T), giving two edges from the same vertex of Vi+1 to Vi. This is impossible by the construction
+of T. Therefore, A ⊆Vi for some i ∈[3].
+An analogous argument shows that B ⊆Vj for some j ∈[3]. It is then straightforward to
+check that one of (i) and (ii) must hold.
+Therefore, every copy of Da,b,c in T is either of type-(i) for some i ∈[3], or of type-(i, i+1, i+2)
+for some i ∈[3]. Suppose now that T contains a Da,b,c-factor H. Let x, y, z be the numbers
+of copies in H of type-(1, 2, 3), type-(2, 3, 1), and type-(3, 1, 2), respectively, and let ti be the
+number of copies of type-(i) for each i ∈[3]. Counting vertices in V1, V2, V3, we obtain
+
+
+
+
+
+ax + cy + bz + ht1 = 2hk + 1,
+bx + ay + cz + ht2 = 2hk −1,
+cx + by + az + ht3 = 2hk.
+Reducing these equations modulo h, we see that (x, y, z) is an integer solution to (2). However, by
+Lemma A.1 and the assumption gcd(a+b+c, c2−ab) > 1, the system (2) has no integer solution.
+This contradiction shows that T contains no Da,b,c-factor, which completes the proof.
+□
+Proposition 1.7. Let b, c ∈N with 1 ⩽b ⩽c. If 3 ∤(1 + b + c) and gcd(1 + b + c, c2 −b) > 1,
+then there exists a semi-regular tournament on n ∈(1 + b + c)N vertices without D1,b,c-factors.
+Proof. Given b, c ∈N with 1 ⩽b ⩽c, set h = 1 + b + c and r1 = ⌈h/3⌉, r2 = ⌊h/3⌋, and
+r3 = h −⌈h/3⌉−⌊h/3⌋. Let k ∈N, and let T be a blow-up of directed triangle C3 obtained
+by replacing its vertices with three semi-regular tournaments T1, T2, T3 on hk + r1, hk + r2, and
+hk +r3 vertices, respectively. Set Vi = V (Ti). It is not difficult to check that T is a semi-regular
+tournament on (3k + 1)h vertices. Moreover, by an argument similar to that used in the proof
+of Proposition 1.6, every copy of D1,b,c in T is either of type-(i) or of type-(i, i + 1, i + 2) with
+respect to (V1, V2, V3) for some i ∈[3]. Thus, the existence of a D1,b,c-factor H in T implies the
+existence of an integer solution to the following system of congruences:
+
+
+
+
+
+x + cy + bz ≡r1
+(mod h)
+bx + y + cz ≡r2
+(mod h)
+cx + by + z ≡r3
+(mod h),
+(3)
+where x, y, and z are the numbers of copies of D1,b,c in H that have type-(1, 2, 3), type-(2, 3, 1),
+and type-(3, 1, 2), respectively.
+Set ∆= c2 −b. Assume that 3 ∤h and gcd(h, ∆) > 1. Let p be a prime divisor of gcd(h, ∆).
+Clearly, p > 1, and h, ∆≡0 (mod p). Since h = 1 + b + c, we have c ≡−1 −b (mod p), and
+hence ∆= c2 −b ≡1 + b + b2 ≡0 (mod p). This implies that b2 ≡−1 −b ≡c (mod p), and
+thus b3 ≡bc (mod p). Moreover, as b3 = (b −1)(1 + b + b2) + 1, we have bc ≡b3 ≡1 (mod p).
+Since 1 + b + b2 ≡0 (mod p), we must have b̸ ≡0, 1 (mod p). Indeed, if b ≡0 (mod p), then
+1 ≡0 (mod p), forcing p = 1, contrary to p > 1. If b ≡1 (mod p), then 3 ≡0 (mod p), so
+p = 3, which is impossible since 3 ∤h while p | h.
+31
+===== page 32 =====
+Next we claim that the semi-regular tournament T has no D1,b,c-factor by showing that (3)
+has no integer solution. Suppose to the contrary that (x0, y0, z0) is an integer solution to (3).
+Since the congruences in (3) hold modulo h and p | h, reducing them modulo p yields
+
+
+
+
+
+x0 + cy0 + bz0 ≡r1
+(mod p)
+bx0 + y0 + cz0 ≡r2
+(mod p)
+cx0 + by0 + z0 ≡r3
+(mod p).
+Since bc ≡1 (mod p) and b2 ≡c (mod p), we have b(x0 + cy0 + bz0) ≡bx0 + y0 + cz0 (mod p),
+and thus br1 ≡r2 (mod p). Similarly, we have br2 ≡r3 (mod p) and br3 ≡r1 (mod p).
+Recall that r1 = ⌈h/3⌉, r2 = ⌊h/3⌋, and r3 = h −⌈h/3⌉−⌊h/3⌋. Since 3 ∤h, it follows that
+h ≡1 or 2 (mod 3). In the former case, we have r1 −1 = r2 = r3. As br2 ≡r3 = r2 (mod p),
+we obtain (b −1)r2 ≡0 (mod p). Then r2 ≡0 (mod p), since b̸ ≡1 (mod p) and p is prime.
+Similarly, from br1 ≡r2 ≡0 (mod p) and b̸ ≡0 (mod p), we obtain r1 ≡0 (mod p). It follows
+from r1 = r2 + 1 that 1 ≡0 (mod p), a contradiction. Thus it remains to consider the case
+h ≡2 (mod 3). In this case, we have r1 = r2 + 1 = r3. As br3 ≡r1 = r3 (mod p), we have
+(b −1)r3 ≡0 (mod p). Then r3 ≡0 (mod p), since b̸ ≡1 (mod p) and p is prime. Again, from
+br2 ≡r3 ≡0 (mod p) and b̸ ≡0 (mod p), we obtain r2 ≡0 (mod p). Then r3 = r2 + 1 implies
+that 1 ≡0 (mod p), a contradiction. Therefore, (3) has no integer solution, and thus T has no
+D1,b,c-factor. This completes the proof.
+□
+32

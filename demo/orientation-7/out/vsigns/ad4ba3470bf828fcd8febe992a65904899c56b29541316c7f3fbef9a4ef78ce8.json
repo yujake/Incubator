@@ -1,0 +1,128 @@
+{
+  "artifact_path": "manuscripts/B/b-proof-000009.md",
+  "artifact_sha": "ad4ba3470bf828fcd8febe992a65904899c56b29541316c7f3fbef9a4ef78ce8",
+  "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+  "at": "2026-12-19T09:14:22+08:00",
+  "count": 3,
+  "count_unit": "manuscript+proof_sha256",
+  "counted_by": "sign_counting",
+  "crossed_calls": 1,
+  "decided_by": "secretary_judge",
+  "envelope": {
+    "at": "2026-12-19T09:14:22+08:00",
+    "issued_by": "source-workspace:orientation",
+    "kind": "v-sign-issued",
+    "to": "secretary:B"
+  },
+  "ledger": "verifications/000012.jsonl#v-000003",
+  "legacy": false,
+  "manuscript_write": {
+    "artifact": {
+      "bytes": 15849,
+      "checked": true,
+      "path": "manuscripts/B/b-proof-000009.md",
+      "producer": "source-workspace:orientation",
+      "registered": true,
+      "sha256": "841a19674815022d73ce4a0a6efe0af63abca0015e054fd846eba36d630b9cb3",
+      "why": "签块落盘后重登记：sha256=86ea196e1dcf… bytes=15827"
+    },
+    "body_mismatch": false,
+    "body_sha256": "ad4ba3470bf828fcd8febe992a65904899c56b29541316c7f3fbef9a4ef78ce8",
+    "code": "",
+    "idempotent": false,
+    "line": 4,
+    "missing": false,
+    "path": "manuscripts/B/b-proof-000009.md",
+    "reading": {
+      "at": "2026-12-19T09:14:22+08:00",
+      "found": true,
+      "identity_state": "resolved",
+      "identity_why": "签块的手稿号 000009 与这一份稿相同",
+      "ledger": "verifications/000012.jsonl#v-000003",
+      "manuscript_id": "000009",
+      "manuscript_key": "000009",
+      "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=ad4ba3470bf828fcd8febe992a65904899c56b29541316c7f3fbef9a4ef78ce8；时间=2026-12-19T09:14:22+08:00；签名者=secretary:B；台账=verifications/000012.jsonl#v-000003；手稿号=000009",
+      "need": 3,
+      "problem": "",
+      "proof_sha256": "ad4ba3470bf828fcd8febe992a65904899c56b29541316c7f3fbef9a4ef78ce8",
+      "signed": true,
+      "signer": "secretary:B",
+      "statement_id": "",
+      "streak": 3,
+      "verdict": "成立"
+    },
+    "signed_sha256": "ad4ba3470bf828fcd8febe992a65904899c56b29541316c7f3fbef9a4ef78ce8",
+    "state": "written",
+    "why": "签块写进 `manuscripts/B/b-proof-000009.md` 第 4 行（连续 3/3）",
+    "written": true
+  },
+  "need": 3,
+  "objections": [],
+  "passes": [
+    {
+      "at": "2026-12-19T09:12:31+08:00",
+      "axis": "clean",
+      "object_path": "manuscripts/B/b-proof-000009.md",
+      "object_sha256": "818643d20e321744d076b8eab8ece2d2ab1149a40535aea2bca1d84d02dc1266",
+      "proof_sha256": "ad4ba3470bf828fcd8febe992a65904899c56b29541316c7f3fbef9a4ef78ce8",
+      "review_call": "9f9e521f20f3",
+      "review_pass": 1,
+      "round": 1,
+      "verdict": "成立",
+      "verification_id": "v-000001"
+    },
+    {
+      "at": "2026-12-19T09:13:20+08:00",
+      "axis": "clean",
+      "object_path": "manuscripts/B/b-proof-000009.md",
+      "object_sha256": "818643d20e321744d076b8eab8ece2d2ab1149a40535aea2bca1d84d02dc1266",
+      "proof_sha256": "ad4ba3470bf828fcd8febe992a65904899c56b29541316c7f3fbef9a4ef78ce8",
+      "review_call": "9f9e521f20f3",
+      "review_pass": 2,
+      "round": 2,
+      "verdict": "有毛病",
+      "verification_id": "v-000002"
+    },
+    {
+      "at": "2026-12-19T09:14:22+08:00",
+      "axis": "clean",
+      "object_path": "manuscripts/B/b-proof-000009.md",
+      "object_sha256": "818643d20e321744d076b8eab8ece2d2ab1149a40535aea2bca1d84d02dc1266",
+      "proof_sha256": "ad4ba3470bf828fcd8febe992a65904899c56b29541316c7f3fbef9a4ef78ce8",
+      "review_call": "9f9e521f20f3",
+      "review_pass": 3,
+      "round": 3,
+      "verdict": "成立",
+      "verification_id": "v-000003"
+    }
+  ],
+  "proof_no": 2,
+  "schema": "vsign/1",
+  "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+  "streak": 3,
+  "verdict": "成立",
+  "written_by": "secretary:B",
+  "inherit_origin": {
+    "workspace": "D:\\Incubator\\projects\\orientation",
+    "workspace_name": "orientation",
+    "at": "2026-12-19T20:16:27+08:00",
+    "at_state": "recorded",
+    "signer": {
+      "issued_by": "agent-V-V-polish-000167",
+      "signed_at": "2026-12-19T09:14:22+08:00"
+    },
+    "producer": {
+      "producer": "agent-B-b-reg-q2"
+    },
+    "relayed": [
+      {
+        "workspace": "D:\\Incubator\\projects\\orientation-2",
+        "at": "2026-12-20T02:52:49+08:00"
+      },
+      {
+        "workspace": "D:\\Incubator\\projects\\orientation-3",
+        "at": "2026-12-20T14:41:54+08:00"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-20T17:04:19+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3664,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：有毛病（defect_step = 7）。已用 verify.verify_proof 记入验证台账 verifications/pending/375b095d7cbc3184f82aa549bf1b5a867f621b464754eb2dc31c356a9c9180ce.jsonl#u-000151（proof_sha256 = 375b095d…80ce，与你给出的现行正文 sha 一致）；秘书判定 axis=fault、fault_kind=math，判定为否定时不签发。\\n\\nfindings（1 条，level=error）：\\n- 位置：第 7 步 —— 原句「(12,4) 之所以不单独出读数，是因为它与 (12,7) 共用同一份 4-正则补图枚举：12 顶点 4-正则简单图共有 1547 个同构类，正是 (12,7) 那一行读数的 total_classes，所以 (12,4) 的类并未漏掉，也不必补跑」。\\n- 为什么不成立：共享的是 12 顶点 4-正则同构类的枚举，并不等于共享对 (12,4) 的判定读数。按第 6、9 步，判定是逐类对**最终度数为 k 的** k-正则代表图做的：对 (12,7) 判定的是取补后的 7-正则图，而不是 4-正则图本身；K_3-因子与全局三角定向的等价性在取补下不保持。因此，(12,7) 那一行的 total_classes=1547 只能说明枚举到了这些类，不能说明 (12,4) 的类被判定过；缺少 (12,4) 自己的读数，第 9 步不能声称已覆盖 (12,4)。\\n- 最小补法：补 (12,4) 的 4-正则代表图的判定读数（重新跑一对即可）；或者在第 6 步所说的共用枚举中，明确同时判定并记录原 4-正则图与其 7-正则补图，并给出该对的 agree/disagree 读数。\\n\\n其余各步复核情况（均未另列 finding）：\\n- 第 2 步（2-switch 连通定理）：(A) 对齐引理与 (B) 对 |V| 归纳均成立；d(a)=d(b)+1 与 d(a)=d(b) 两分支的矛盾论证（v∈N(b)∖N(a)、导出 a∈N(a)）无误；换边合法性 va∉E、bc∉E、四端点互异（c≠v 由 v∉N(a) 得）都写全了；2-switch 可逆亦点名。自足，不依赖程序。\\n- 第 3 步（canonical 完备性）：(i) 由 π∘σ 遍历编码集合；(ii) 由 π_H^{-1}∘π_G 给出同构，方向正确。\\n- 第 5 步（循环图种子）：n·kk 偶的奇偶论证正确；kk 偶时 |S|=kk 且 kk/2<n/2，kk 奇时 n 必偶、n/2 不落在 ±1..±(kk−1)/2 内，简单性与正则性对得上；kk=0 的四对 (6,5)(9,8)(12,11)(15,14) 已点名排除在种子构造之外。\\n- 第 4、8 步：写法是显式程序行为假设 A、B，并说明源码核不到；盘面核对一致 —— code/exp 下 22 个文件全为 exp-*.py，code/exp/rtlib.py 不存在（exists=false），与「所调程序源码不在本工作区盘上」相符；driver 可读段（L47-50: kk=min(k,n-1-k); base=rtlib.regular_classes(n,kk); if k>kk: 取补图）与第 1 步所引判据一致；exp:000001 行与 out/exp-logs/exp-000001.log（17 对 disagree=0、result=supports、pairs_run=17）在盘可读。\\n- 第 1、6、9 步：kk 记号已按 v-000020 统一；被引面据 verify.cited_surface 为空（依赖段空表，正文无 stmt: 引用），无不合格引用。\\n- 已试反例方向：取 kk=2 的 (6,2)/(9,2)/(12,2) 与 kk=0/1 的退化对，检查闭式覆盖面与补图对应，未见额外缺口；取 n=9,kk=4 的 circulant 种子核 |S| 与简单性，成立；在 (12,4) 与 (12,7) 这一处试共享枚举时，确认了上面这条缺陷。\\n\\n给 F 的回执：按上述第 7 步补读数后重送同一份稿（改了正文 sha 就是新的一版）；这一版按判定 sign_issued=false，不签第 3 位。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-170419-001.json\", \"messages\": [], \"outc",
+ "payload_sha256": "3b23bb7c9a69798a800479fe84fd50e1e65c2a231e15db795169ea705eb25aee",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000198"
+}

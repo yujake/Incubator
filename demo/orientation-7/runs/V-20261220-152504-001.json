@@ -1,0 +1,3313 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审 manuscripts/B/b-proof-000104.md（命题 000003，B 号优化副本，path_group=6，来源稿 b-proof-000040.md）：判它成立/有毛病，逐条给 findings。背景：二阶段逐个优化——只改了一处措辞（把与数值实验 exp:000002 对照的那句改成有衔接词的完整句「作为对照……与上面的手写论证一致」），数学内容一字未改。请按审阅清单核对推理是否成立、与源稿是否逐段一致。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000104.md"
+        },
+        "why": "读被审手稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：设 n=12，G 为两个不交 K_{3,3} 的并在 12 个顶点上的补图；则 δ(G)=8=2n/3，G 存在 K_…\n\n- 标签：两个不交 K_{3,3} 的补图的 K_3-因子与删三角形度界（n=12）\n- 稿族：b-proof\n- 产出者：source-workspace:orientation-3\n- 正文sha：274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80\n- 命题指纹：c63c09463e8a2cc2d26d78798fa8b6904430fcfb3e8fe3ecd4e9cc7287f56763\n- 登记时间：2026-12-19T00:21:25+08:00\n- 版本：2026-12-19T00:31:02+08:00@274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80\n\n## 命题\n\n设 n=12，G 为两个不交 K_{3,3} 的并在 12 个顶点上的补图；则 δ(G)=8=2n/3，G 存在 K_3-因子，且对 G 的每个三角形 T 都有 δ(G−T) ≤ 5 < 6 = 2(n−3)/3（即不存在三角形 T 使 δ(G−T) ≥ 6）。\n\n## 证明\n\n把 2K_{3,3} 的两个分支的顶点各分成三块：A={0,1,2} 与 B={3,4,5} 构成第一个 K_{3,3}，C={6,7,8} 与 D={9,10,11} 构成第二个 K_{3,3}。这两个 K_{3,3} 的边共 18 条，恰是 G 的全部非边，因此 G 中同一块内任意两点相邻，A–C、A–D、B–C、B–D 之间的点对也相邻，只有 A–B 与 C–D 之间的点对不相邻。\n\n最小度：取 v∈A。v 在 G 中的非邻点恰为 B 的三个顶点，故 deg_G(v)=11−3=8；对 B、C、D 中的顶点同理（它们的非邻点分别是 A、D、C）。于是 G 是 8-正则图，δ(G)=8=2n/3（这里 n=12）。\n\nK_3-因子：每一块内部两两相邻，所以 A、B、C、D 各自是 G 的一个三角形；这 4 个三角形两两顶点不交，并起来正好是全部 12 个顶点。因此 {A,B,C,D} 给出 G 的一个 K_3-因子。\n\n删去三角形后的最小度：设 T 是 G 的任一三角形。由于 G 的非边只有 A–B 与 C–D 两类，T 中不能同时含 A 与 B 的顶点，也不能同时含 C 与 D 的顶点；所以 T 必落在四个窗口 A∪C、A∪D、B∪C、B∪D 之一里。先看 T ⊆ A∪C 的情形，按 T 在这两块中的分布分四种。若 T=A，则 C 中任一顶点都与 A 的三点相邻。若 T={a1,a2,c}（a1,a2∈A，c∈C），则取 C 中任一不同于 c 的顶点 c'：它与 c 同块故相邻，与 a1,a2 分属 C 与 A 故也相邻。若 T={a,c1,c2}（a∈A，c1,c2∈C），则取 C 中剩下的那一点 c'，它同样与 T 的三点都相邻。若 T=C，则 A 中任一顶点都与 C 的三点相邻。对其余三个窗口逐项照搬上面的论证：T ⊆ A∪D 时，只需把论证中的 C 换成 D（A 不动，四种分布仍按 T 在 A、D 两块中的分布列出）；T ⊆ B∪C 时，只需把论证中的 A 换成 B（C 不动，四种分布按 T 在 B、C 两块中的分布列出）；T ⊆ B∪D 时，把论证中的 A 换成 B 且把 C 换成 D 即可。因此对 G 的每个三角形 T，都存在一个 v∉T 使 T⊆N_G(v)，即 |N_G(v)∩T|=3。\n\n于是对任一 v∉T 有 |N_G(v)∩T|≤3，从而 deg_{G−T}(v)=deg_G(v)−|N_G(v)∩T|≥8−3=5；而上一段又给出了取等号（|N_G(v)∩T|=3）的 v，所以 δ(G−T)=5。特别地，对每个三角形 T 都有 δ(G−T)=5<6=2(n−3)/3（这里 n−3=9）。作为对照，E 的数值实验 exp:000002 枚举了 C(12,3)=220 个三元组，从中检出 76 个三角形，并逐一算得 δ(G−T)=5，与上面的手写论证一致。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000104.md",
+          "encoding": "utf-8",
+          "bytes_read": 3558,
+          "total_bytes": 3558,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 32,
+          "total_lines": 32,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 32 行",
+          "file_chars": 1914,
+          "shown_chars": 1914,
+          "line_range": [
+            1,
+            32
+          ],
+          "sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1299,
+        "tokens_in": 39059,
+        "tokens_out": 170,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000040.md"
+        },
+        "why": "读来源稿以对照是否逐段一致"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：设 n=12，G 为两个不交 K_{3,3} 的并在 12 个顶点上的补图；则 δ(G)=8=2n/3，G 存在 K_…\n\n- V 签：已签=true；判词=成立；连续=3/3；正文sha=09722393c089b51f05153987af39df11f908cc1544b3a158252c06ae1cb91c2f；时间=2026-12-20T05:00:36+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000010；手稿号=000040\n- 标签：两个不交 K_{3,3} 的补图的 K_3-因子与删三角形度界（n=12）\n- 稿族：b-proof\n- 产出者：source-workspace:orientation-3\n- 正文sha：274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80\n- 命题指纹：c63c09463e8a2cc2d26d78798fa8b6904430fcfb3e8fe3ecd4e9cc7287f56763\n- 登记时间：2026-12-19T00:21:25+08:00\n- 版本：2026-12-19T00:31:02+08:00@274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80\n\n## 命题\n\n设 n=12，G 为两个不交 K_{3,3} 的并在 12 个顶点上的补图；则 δ(G)=8=2n/3，G 存在 K_3-因子，且对 G 的每个三角形 T 都有 δ(G−T) ≤ 5 < 6 = 2(n−3)/3（即不存在三角形 T 使 δ(G−T) ≥ 6）。\n\n## 证明\n\n把 2K_{3,3} 的两个分支的顶点各分成三块：A={0,1,2} 与 B={3,4,5} 构成第一个 K_{3,3}，C={6,7,8} 与 D={9,10,11} 构成第二个 K_{3,3}。这两个 K_{3,3} 的边共 18 条，恰是 G 的全部非边，因此 G 中同一块内任意两点相邻，A–C、A–D、B–C、B–D 之间的点对也相邻，只有 A–B 与 C–D 之间的点对不相邻。\n\n最小度：取 v∈A。v 在 G 中的非邻点恰为 B 的三个顶点，故 deg_G(v)=11−3=8；对 B、C、D 中的顶点同理（它们的非邻点分别是 A、D、C）。于是 G 是 8-正则图，δ(G)=8=2n/3（这里 n=12）。\n\nK_3-因子：每一块内部两两相邻，所以 A、B、C、D 各自是 G 的一个三角形；这 4 个三角形两两顶点不交，并起来正好是全部 12 个顶点。因此 {A,B,C,D} 给出 G 的一个 K_3-因子。\n\n删去三角形后的最小度：设 T 是 G 的任一三角形。由于 G 的非边只有 A–B 与 C–D 两类，T 中不能同时含 A 与 B 的顶点，也不能同时含 C 与 D 的顶点；所以 T 必落在四个窗口 A∪C、A∪D、B∪C、B∪D 之一里。先看 T ⊆ A∪C 的情形，按 T 在这两块中的分布分四种。若 T=A，则 C 中任一顶点都与 A 的三点相邻。若 T={a1,a2,c}（a1,a2∈A，c∈C），则取 C 中任一不同于 c 的顶点 c'：它与 c 同块故相邻，与 a1,a2 分属 C 与 A 故也相邻。若 T={a,c1,c2}（a∈A，c1,c2∈C），则取 C 中剩下的那一点 c'，它同样与 T 的三点都相邻。若 T=C，则 A 中任一顶点都与 C 的三点相邻。对其余三个窗口逐项照搬上面的论证：T ⊆ A∪D 时，只需把论证中的 C 换成 D（A 不动，四种分布仍按 T 在 A、D 两块中的分布列出）；T ⊆ B∪C 时，只需把论证中的 A 换成 B（C 不动，四种分布按 T 在 B、C 两块中的分布列出）；T ⊆ B∪D 时，把论证中的 A 换成 B 且把 C 换成 D 即可。因此对 G 的每个三角形 T，都存在一个 v∉T 使 T⊆N_G(v)，即 |N_G(v)∩T|=3。\n\n于是对任一 v∉T 有 |N_G(v)∩T|≤3，从而 deg_{G−T}(v)=deg_G(v)−|N_G(v)∩T|≥8−3=5；而上一段又给出了取等号（|N_G(v)∩T|=3）的 v，所以 δ(G−T)=5。特别地，对每个三角形 T 都有 δ(G−T)=5<6=2(n−3)/3（这里 n−3=9）。这一手写论证与 E 的数值实验 exp:000002 的结果一致：该实验枚举 C(12,3)=220 个三元组，检出 76 个三角形，并逐一对它们算得 δ(G−T)=5。\n\n## 依赖\n…（落档截断，原 2108 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000040.md",
+          "encoding": "utf-8",
+          "bytes_read": 3810,
+          "total_bytes": 3810,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 33,
+          "total_lines": 33,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 33 行",
+          "file_chars": 2108,
+          "shown_chars": 2108,
+          "line_range": [
+            1,
+            33
+          ],
+          "sha256": "f8f34c4b6a1979f147f52f8823d01ebba0cdf4f6fe531d81bf33e383e10021d2"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000060"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000104.md"
+        },
+        "why": "取这一份稿的被引面（依赖段与 stmt: 引用）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000104.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 0,
+          "calls": 4,
+          "step_index": 2
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 4495,
+        "tokens_in": 42767,
+        "tokens_out": 3943,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000003"
+        },
+        "why": "读命题 000003 那一行，核对与手稿 ## 命题 字面是否一致"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000003",
+          "origin": "own_result",
+          "kind": "theorem",
+          "label": "两个不交 K_{3,3} 的补图的 K_3-因子与删三角形度界（n=12）",
+          "statement_text": "good-triangle-lemma-n12-2K33-complement",
+          "statement_full": "设 n=12，G 为两个不交 K_{3,3} 的并在 12 个顶点上的补图；则 δ(G)=8=2n/3，G 存在 K_3-因子，且对 G 的每个三角形 T 都有 δ(G−T) ≤ 5 < 6 = 2(n−3)/3（即不存在三角形 T 使 δ(G−T) ≥ 6）。",
+          "proof_text": "把 2K_{3,3} 的两个分支的顶点各分成三块：A={0,1,2} 与 B={3,4,5} 构成第一个 K_{3,3}，C={6,7,8} 与 D={9,10,11} 构成第二个 K_{3,3}。这两个 K_{3,3} 的边共 18 条，恰是 G 的全部非边，因此 G 中同一块内任意两点相邻，A–C、A–D、B–C、B–D 之间的点对也相邻，只有 A–B 与 C–D 之间的点对不相邻。\n\n最小度：取 v∈A。v 在 G 中的非邻点恰为 B 的三个顶点，故 deg_G(v)=11−3=8；对 B、C、D 中的顶点同理（它们的非邻点分别是 A、D、C）。于是 G 是 8-正则图，δ(G)=8=2n/3（这里 n=12）。\n\nK_3-因子：每一块内部两两相邻，所以 A、B、C、D 各自是 G 的一个三角形；这 4 个三角形两两顶点不交，并起来正好是全部 12 个顶点。因此 {A,B,C,D} 给出 G 的一个 K_3-因子。\n\n删去三角形后的最小度：设 T 是 G 的任一三角形。由于 G 的非边只有 A–B 与 C–D 两类，T 中不能同时含 A 与 B 的顶点，也不能同时含 C 与 D 的顶点；所以 T 必落在四个窗口 A∪C、A∪D、B∪C、B∪D 之一里。先看 T ⊆ A∪C 的情形，按 T 在这两块中的分布分四种。若 T=A，则 C 中任一顶点都与 A 的三点相邻。若 T={a1,a2,c}（a1,a2∈A，c∈C），则取 C 中任一不同于 c 的顶点 c'：它与 c 同块故相邻，与 a1,a2 分属 C 与 A 故也相邻。若 T={a,c1,c2}（a∈A，c1,c2∈C），则取 C 中剩下的那一点 c'，它同样与 T 的三点都相邻。若 T=C，则 A 中任一顶点都与 C 的三点相邻。对其余三个窗口 T ⊆ A∪D、B∪C、B∪D，把上面的论证中的 A 换成 B、C 换成 D 逐字照搬即可。因此对 G 的每个三角形 T，都存在一个 v∉T 使 T⊆N_G(v)，即 |N_G(v)∩T|=3。\n\n于是对任一 v∉T 有 |N_G(v)∩T|≤3，从而 deg_{G−T}(v)=deg_G(v)−|N_G(v)∩T|≥8−3=5；而上一段又给出了取等号（|N_G(v)∩T|=3）的 v，所以 δ(G−T)=5。特别地，对每个三角形 T 都有 δ(G−T)=5<6=2(n−3)/3（这里 n−3=9）。这一手写论证与 E 的数值实验 exp:000002 的结果一致：该实验枚举 C(12,3)=220 个三元组，检出 76 个三角形，并逐一对它们算得 δ(G−T)=5。",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：普通数值手稿 `manuscripts/E/e-num-000000.md` —— 命题逐字取自 `## 命题`，证明栏空着（业主 2026-11-08：普通数值档不写证明正文），程序在实验行的 `code_path`，引文面不适用",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "cross_check",
+          "bits": {
+            "numeric": "verified",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {
+                "entries": [
+                  {
+                    "script": "code/exp/exp-000002.py",
+                    "range": "",
+                    "n_cases": 0,
+                    "n_counterexamples": 0,
+                    "code_hash": "39510a810975e0ee9bf0f5acc1c7322df34fc01f06401f7b010490efda864253",
+                    "exp": "exp:000002"
+                  }
+                ],
+                "experiments": [
+                  "000002"
+                ],
+                "experiment_id": "000002",
+                "script": "code/exp/exp-000002.py",
+                "code_hash": "39510a810975e0ee9bf0f5acc1c7322df34fc01f06401f7b010490efda864253",
+                "manuscript": "manuscripts/E/e-num-000000.md",
+                "manuscript_sha256": "0029d1c01e4c6f60ee17f1835401bcf9554a2b6ed7f8f1232199fa83366ee1e3",
+                "certificate": false
+              },
+              "numeric_reason": "",
+              "proof_process": "把 2K_{3,3} 的两个分支的顶点各分成三块：A={0,1,2} 与 B={3,4,5} 构成第一个 K_{3,3}，C={6,7,8} 与 D={9,10,11} 构成第二个 K_{3,3}。这两个 K_{3,3} 的边共 18 条，恰是 G 的全部非边，因此 G 中同一块内任意两点相邻，A–C、A–D、B–C、B–D 之间的点对也相邻，只有 A–B 与 C–D 之间的点对不相邻。\n\n最小度：取 v∈A。v 在 G 中的非邻点恰为 B 的三个顶点，故 deg_G(v)=11−3=8；对 B、C、D 中的顶点同理（它们的非邻点分别是 A、D、C）。于是 G 是 8-正则图，δ(G)=8=2n/3（这里 n=12）。\n\nK_3-因子：每一块内部两两相邻，所以 A、B、C、D 各自是 G 的一个三角形；这 4 个三角形两两顶点不交，并起来正好是全部 12 个顶点。因此 {A,B,C,D} 给出 G 的一个 K_3-因子。\n\n删去三角形后的最小度：设 T 是 G 的任一三角形。由于 G 的非边只有 A–B 与 C–D 两类，T 中不能同时含 A 与 B 的顶点，也不能同时含 C 与 D 的顶点；所以 T 必落在四个窗口 A∪C、A∪D、B∪C、B∪D 之一里。先看 T ⊆ A∪C 的情形，按 T 在这两块中的分布分四种。若 T=A，则 C 中任一顶点都与 A 的三点相邻。若 T={a1,a2,c}（a1,a2∈A，c∈C），则取 C 中任一不同于 c 的顶点 c'：它与 c 同块故相邻，与 a1,a2 分属 C 与 A 故也相邻。若 T={a,c1,c2}（a∈A，c1,c2∈C），则取 C 中剩下的那一点 c'，它同样与 T 的三点都相邻。若 T=C，则 A 中任一顶点都与 C 的三点相邻。对其余三个窗口逐项照搬上面的论证：T ⊆ A∪D 时，只需把论证中的 C 换成 D（A 不动，四种分布仍按 T 在 A、D 两块中的分布列出）；T ⊆ B∪C 时，只需把论证中的 A 换成 B（C 不动，四种分布按 T 在 B、C 两块中的分布列出）；T ⊆ B∪D 时，把论证中的 A 换成 B 且把 C 换成 D 即可。因此对 G 的每个三角形 T，都存在一个 v∉T 使 T⊆N_G(v)，即 |N_G(v)∩T|=3。\n\n于是对任一 v∉T 有 |N_G(v)∩T|≤3，从而 deg_{G−T}(v)=deg_G(v)−|N_G(v)∩T|≥8−3=5；而上一段又给出了取等号（|N_G(v)∩T|=3）的 v，所以 δ(G−T)=5。特别地，对每个三角形 T 都有 δ(G−T)=5<6=2(n−3)/3（这里 n−3=9）。这一手写论证与 E 的数值实验 exp:000002 的结果一致：该实验枚举 C(12,3)=220 个三元组，检出 76 个三角形，并逐一对它们算得 δ(G−T)=5。",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000010",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000003.jsonl#v-000010",
+                "findings": [],
+                "proof_no": 3,
+                "proof_sha256": "09722393c089b51f05153987af39df11f908cc1544b3a158252c06ae1cb91c2f",
+                "manuscript": "manuscripts/B/b-proof-000040.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "v",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "2": false,
+                "1": true,
+                "3": false
+              },
+              "reviewed_by_proof": {
+                "1": true,
+                "3": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80",
+                "3": "09722393c089b51f05153987af39df11f908cc1544b3a158252c06ae1cb91c2f"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "exp:000002"
+          },
+          "created_at": "2026-12-19T00:17:14+08:00",
+          "created_by": "t-000091",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "两个不交 K_{3,3} 的补图的 K_3-因子与删三角形度界（n=12）",
+            "same_as": "",
+            "basis": "条件：候选为 r≥4、n≥n0 且 r|n 的有向图 G 并满足 δ(G)≥2(1−1/r)n−1；目标为 n=12 且 G 是两个不交 K_{3,3} 在 12 个顶点上的补图，条件强弱不同且对象不同。；结论：候选结论是 G 含 n/r 个顶点不交的子有向图且每个包含所有 r 阶竞赛图；目标结论是 δ(G)=8=2n/3、G 存在 K_3-因子、且每个三角形 T 满足 δ(G−T)≤5<6，结论不同。；条件与结论均不一致：候选是有向图包含所有竞赛图的覆盖填充定理，目标命题是 n=12 的具体无向补图的 K_3-因子与删三角形后的度界，条件强弱不同且结论不同。",
+            "reason": "条件与结论均不一致：候选是有向图包含所有竞赛图的覆盖填充定理，目标命题是 n=12 的具体无向补图的 K_3-因子与删三角形后的度界，条件强弱不同且结论不同。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-19T00:17:14+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000002.md",
+            "2": "manuscripts/B/b-proof-000002.md",
+            "3": "manuscripts/B/b-proof-000040.md",
+            "5": "manuscripts/B/b-proof-000074.md",
+            "6": "manuscripts/B/b-proof-000104.md"
+          },
+          "manuscript_sha256": {
+            "1": "5f006f1bf31f387949cb9471c1b4eb068fe5533d79c0bb10a674bf300d887b78",
+            "2": "5f006f1bf31f387949cb9471c1b4eb068fe5533d79c0bb10a674bf300d887b78",
+            "3": "f8f34c4b6a1979f147f52f8823d01ebba0cdf4f6fe531d81bf33e383e10021d2",
+            "5": "2f4080ea785d20d37acbfa079392283434bad7b77bcf26d5187cf1e4ea4c02f7",
+            "6": "2f4080ea785d20d37acbfa079392283434bad7b77bcf26d5187cf1e4ea4c02f7"
+          },
+          "manuscript_id": "000040",
+          "manuscript_family": "b-proof",
+          "proofs": [
+            {
+              "proof_no": 2,
+              "text": "把 2K_{3,3} 的两个分支的顶点各分成三块：A={0,1,2} 与 B={3,4,5} 构成第一个 K_{3,3}，C={6,7,8} 与 D={9,10,11} 构成第二个 K_{3,3}。这两个 K_{3,3} 的边共 18 条，恰是 G 的全部非边，因此 G 中同一块内任意两点相邻，A–C、A–D、B–C、B–D 之间的点对也相邻，只有 A–B 与 C–D 之间的点对不相邻。\n\n最小度：取 v∈A。v 在 G 中的非邻点恰为 B 的三个顶点，故 deg_G(v)=11−3=8；对 B、C、D 中的顶点同理（它们的非邻点分别是 A、D、C）。于是 G 是 8-正则图，δ(G)=8=2n/3（这里 n=12）。\n\nK_3-因子：每一块内部两两相邻，所以 A、B、C、D 各自是 G 的一个三角形；这 4 个三角形两两顶点不交，并起来正好是全部 12 个顶点。因此 {A,B,C,D} 给出 G 的一个 K_3-因子。\n\n删去三角形后的最小度：设 T 是 G 的任一三角形。由于 G 的非边只有 A–B 与 C–D 两类，T 中不能同时含 A 与 B 的顶点，也不能同时含 C 与 D 的顶点；所以 T 必落在四个窗口 A∪C、A∪D、B∪C、B∪D 之一里。先看 T ⊆ A∪C 的情形，按 T 在这两块中的分布分四种。若 T=A，则 C 中任一顶点都与 A 的三点相邻。若 T={a1,a2,c}（a1,a2∈A，c∈C），则取 C 中任一不同于 c 的顶点 c'：它与 c 同块故相邻，与 a1,a2 分属 C 与 A 故也相邻。若 T={a,c1,c2}（a∈A，c1,c2∈C），则取 C 中剩下的那一点 c'，它同样与 T 的三点都相邻。若 T=C，则 A 中任一顶点都与 C 的三点相邻。对其余三个窗口 T ⊆ A∪D、B∪C、B∪D，把上面的论证中的 A 换成 B、C 换成 D 逐字照搬即可。因此对 G 的每个三角形 T，都存在一个 v∉T 使 T⊆N_G(v)，即 |N_G(v)∩T|=3。\n\n于是对任一 v∉T 有 |N_G(v)∩T|≤3，从而 deg_{G−T}(v)=deg_G(v)−|N_G(v)∩T|≥8−3=5；而上一段又给出了取等号（|N_G(v)∩T|=3）的 v，所以 δ(G−T)=5。特别地，对每个三角形 T 都有 δ(G−T)=5<6=2(n−3)/3（这里 n−3=9）。这一手写论证与 E 的数值实验 exp:000002 的结果一致：该实验枚举 C(12,3)=220 个三元组，检出 76 个三角形，并逐一对它们算得 δ(G−T)=5。",
+              "proof_sha256": "274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80",
+              "created_at": "2026-12-19T00:35:53+08:00"
+            },
+            {
+              "proof_no": 3,
+              "text": "把 2K_{3,3} 的两个分支的顶点各分成三块：A={0,1,2} 与 B={3,4,5} 构成第一个 K_{3,3}，C={6,7,8} 与 D={9,10,11} 构成第二个 K_{3,3}。这两个 K_{3,3} 的边共 18 条，恰是 G 的全部非边，因此 G 中同一块内任意两点相邻，A–C、A–D、B–C、B–D 之间的点对也相邻，只有 A–B 与 C–D 之间的点对不相邻。\n\n最小度：取 v∈A。v 在 G 中的非邻点恰为 B 的三个顶点，故 deg_G(v)=11−3=8；对 B、C、D 中的顶点同理（它们的非邻点分别是 A、D、C）。于是 G 是 8-正则图，δ(G)=8=2n/3（这里 n=12）。\n\nK_3-因子：每一块内部两两相邻，所以 A、B、C、D 各自是 G 的一个三角形；这 4 个三角形两两顶点不交，并起来正好是全部 12 个顶点。因此 {A,B,C,D} 给出 G 的一个 K_3-因子。\n\n删去三角形后的最小度：设 T 是 G 的任一三角形。由于 G 的非边只有 A–B 与 C–D 两类，T 中不能同时含 A 与 B 的顶点，也不能同时含 C 与 D 的顶点；所以 T 必落在四个窗口 A∪C、A∪D、B∪C、B∪D 之一里。先看 T ⊆ A∪C 的情形，按 T 在这两块中的分布分四种。若 T=A，则 C 中任一顶点都与 A 的三点相邻。若 T={a1,a2,c}（a1,a2∈A，c∈C），则取 C 中任一不同于 c 的顶点 c'：它与 c 同块故相邻，与 a1,a2 分属 C 与 A 故也相邻。若 T={a,c1,c2}（a∈A，c1,c2∈C），则取 C 中剩下的那一点 c'，它同样与 T 的三点都相邻。若 T=C，则 A 中任一顶点都与 C 的三点相邻。对其余三个窗口逐项照搬上面的论证：T ⊆ A∪D 时，只需把论证中的 C 换成 D（A 不动，四种分布仍按 T 在 A、D 两块中的分布列出）；T ⊆ B∪C 时，只需把论证中的 A 换成 B（C 不动，四种分布按 T 在 B、C 两块中的分布列出）；T ⊆ B∪D 时，把论证中的 A 换成 B 且把 C 换成 D 即可。因此对 G 的每个三角形 T，都存在一个 v∉T 使 T⊆N_G(v)，即 |N_G(v)∩T|=3。\n\n于是对任一 v∉T 有 |N_G(v)∩T|≤3，从而 deg_{G−T}(v)=deg_G(v)−|N_G(v)∩T|≥8−3=5；而上一段又给出了取等号（|N_G(v)∩T|=3）的 v，所以 δ(G−T)=5。特别地，对每个三角形 T 都有 δ(G−T)=5<6=2(n−3)/3（这里 n−3=9）。这一手写论证与 E 的数值实验 exp:000002 的结果一致：该实验枚举 C(12,3)=220 个三元组，检出 76 个三角形，并逐一对它们算得 δ(G−T)=5。",
+              "proof_sha256": "09722393c089b51f05153987af39df11f908cc1544b3a158252c06ae1cb91c2f",
+              "created_at": "2026-12-20T05:01:24+08:00"
+            }
+          ],
+          "proof_no": 3,
+          "proof_sha256": "09722393c089b51f05153987af39df11f908cc1544b3a158252c06ae1cb91c2f",
+          "_grade_recomputed": {
+            "checked": true,
+            "from": "strong_conjecture",
+            "to": "pre_theorem",
+            "from_kind": "cross_check",
+            "to_kind": "proof_review",
+            "channel": "text",
+            "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=cross_check 只是读数，判定面读 `pre_theorem`",
+            "basis": "verifications/000003.jsonl#v-000006",
+            "proof_no": 1,
+            "at": "2026-12-19T00:45:56+08:00"
+          },
+          "_kind_upgrade": {
+            "from": "conjecture",
+            "to": "theorem",
+            "basis": "out/vsigns/09722393c089b51f05153987af39df11f908cc1544b3a158252c06ae1cb91c2f.json#v-000006 · 台账 verifications/000003.jsonl#v-000006",
+            "grade": "pre_theorem",
+            "by": "agent-B",
+            "at": "2026-12-19T00:45:56+08:00"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000003",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 1,
+          "calls": 4,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000060"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "experiments",
+          "id": "000002"
+        },
+        "why": "核对 exp:000002 记录的 220/76/5 与证明句里的数字是否一致"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "experiment_id": "000002",
+          "claim": "设 n=12，G 为两个不交 K_{3,3} 的并在 12 个顶点上的补图；则 δ(G)=8=2n/3，G 存在 K_3-因子，且对 G 的每个三角形 T 都有 δ(G−T) ≤ 5 < 6 = 2(n−3)/3（即不存在三角形 T 使 δ(G−T) ≥ 6）。",
+          "claim_key": "good-triangle-lemma-n12-2K33-complement",
+          "method": "numeric",
+          "evidence_kind": "cross_check",
+          "result": "supports",
+          "negation_kind": "not_proved",
+          "code_path": "code/exp/exp-000002.py",
+          "code_hash": "39510a810975e0ee9bf0f5acc1c7322df34fc01f06401f7b010490efda864253",
+          "params": {
+            "n": 12,
+            "graph": "complement(2K_{3,3})",
+            "triples_enumerated": 220,
+            "delta_G": 8,
+            "threshold_delta_G_minus_T": 6,
+            "max_delta_G_minus_T_claimed": 5
+          },
+          "observations": {
+            "bound": {
+              "n": 12,
+              "triples_checked": 220,
+              "triangles": 76
+            },
+            "scaling": [
+              {
+                "stage": "construct",
+                "sec": 0.0
+              },
+              {
+                "stage": "triangles",
+                "sec": 0.004
+              },
+              {
+                "stage": "k3_factor",
+                "sec": 0.004
+              }
+            ],
+            "strategy": "brute-force over all C(12,3) triples + exact-cover backtracking for K_3-factor",
+            "progress": [
+              {
+                "stage": "construct",
+                "sec": 0.0,
+                "simple": true,
+                "degrees": [
+                  8,
+                  8,
+                  8,
+                  8,
+                  8,
+                  8,
+                  8,
+                  8,
+                  8,
+                  8,
+                  8,
+                  8
+                ],
+                "delta": 8,
+                "maxdeg": 8,
+                "edges": 48
+              },
+              {
+                "stage": "triangles",
+                "sec": 0.0,
+                "triples_checked": 220,
+                "triangles": 76,
+                "triangle_type_hist": {
+                  "within_part": 4,
+                  "two_in_one_part": 72
+                },
+                "delta_after_hist": {
+                  "5": 76
+                },
+                "max_delta_after": 5,
+                "argmax_triangle": [
+                  0,
+                  1,
+                  2
+                ]
+              },
+              {
+                "stage": "k3_factor",
+                "sec": 0.004,
+                "has_k3_factor": true,
+                "k3_factor": [
+                  [
+                    0,
+                    1,
+                    2
+                  ],
+                  [
+                    3,
+                    4,
+                    5
+                  ],
+                  [
+                    6,
+                    7,
+                    8
+                  ],
+                  [
+                    9,
+                    10,
+                    11
+                  ]
+                ],
+                "k3_factor_count": 361,
+                "count_capped": false
+              }
+            ],
+            "n": 12,
+            "edges": 48,
+            "degrees": [
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8
+            ],
+            "delta": 8,
+            "maxdeg": 8,
+            "simple": true,
+            "triples_checked": 220,
+            "triangles": 76,
+            "triangle_type_hist": {
+              "within_part": 4,
+              "two_in_one_part": 72
+            },
+            "delta_after_hist": {
+              "5": 76
+            },
+            "max_delta_after": 5,
+            "argmax_triangle": [
+              0,
+              1,
+              2
+            ],
+            "argmax_triangle_count": 76,
+            "has_k3_factor": true,
+            "k3_factor": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                3,
+                4,
+                5
+              ],
+              [
+                6,
+                7,
+                8
+              ],
+              [
+                9,
+                10,
+                11
+              ]
+            ],
+            "k3_factor_count": 361,
+            "k3_factor_count_capped": false,
+            "threshold_2n3": 8,
+            "threshold_after_delete": 6,
+            "conclusion_source": "line",
+            "toy_example": {
+              "declared": {
+                "auto": true,
+                "source": "bound.n",
+                "n": 12
+              },
+              "checked": true,
+              "within_limit": false,
+              "n": 12,
+              "limit": 8,
+              "executed": true,
+              "exit_code": 0,
+              "script_path": "code/exp/exp-000002.py",
+              "script_sha256": "39510a810975e0ee9bf0f5acc1c7322df34fc01f06401f7b010490efda864253",
+              "why": "由规模自动判定：n=12 超过玩具例子的上限 8（出处 bound.n）⇒ 这一条不是玩具例子（它是一份扫描清单：读数是'扫到哪儿'，不是'这一个数人能手算出来对不上'）"
+            },
+            "program": {
+              "rel": "code/exp/exp-000002.py",
+              "adopted_from": "",
+              "adopted": false
+            },
+            "e_signature": {
+              "signed_by": "",
+              "signer_required": "V",
+              "review_state": "",
+              "proof_authors": [
+                "E"
+              ],
+              "method": "numeric",
+              "evidence_kind": "cross_check",
+              "proof_reason": "",
+              "script_path": "",
+              "script_sha256": "39510a810975e0ee9bf0f5acc1c7322df34fc01f06401f7b010490efda864253",
+              "design": "",
+              "enumeration": "",
+              "proof_text": "",
+              "search_space": {
+                "n": 12,
+                "triples_checked": 220,
+                "triangles": 76
+              },
+              "bound_check": {
+                "verdict": "no_bound",
+                "cases": null,
+                "bound_cases": null,
+                "dimensions": [],
+                "missing": [
+                  "n_cases",
+                  "search_bound"
+                ],
+                "why": "无从比对（缺 n_cases、search_bound）：没有 `n_cases/cases/enumerated_total/n_enumerated` 这一格；界里没有 `[lo, hi]` 形态的整数区间。这一档是'判不了'，不是'一致'，也不是'不一致'"
+              },
+              "problems": [
+                "没有可核的 exhaustive 标记（读到 None，出处 （三处都没有这一格））：穷举证明要的是布尔 true 本身 —— \"true\" / 1 / 缺省都算没说清，而'说不清'不许读成'说过了'",
+                "缺「程序设计」（design）：要解决什么、按什么结构搜、为什么覆盖全域 ——没有它，那份程序只是'跑过'，读的人不知道它在搜什么",
+                "缺「穷举论证」（enumeration）：搜索空间多大、怎么算出、对称性/剪枝、为什么不漏、边界怎么处理 —— 没有它，'在 B 内没有反例'与'整个论域没有反例'是两句话，而只有后者能叫证明"
+              ]
+            },
+            "numeric_manuscript": {
+              "path": "manuscripts/E/e-num-000000.md",
+              "bytes": 1150,
+              "sha256": "0029d1c01e4c6f60ee17f1835401bcf9554a2b6ed7f8f1232199fa83366ee1e3",
+              "ok": true,
+              "problems": [],
+              "experiment_id": "000002",
+              "manuscript_id": "000000",
+              "at": "2026-12-18T16:15:16+00:00",
+              "claim": {
+                "checked": true,
+                "state": "free",
+                "rel": "manuscripts/E/e-num-000000.md",
+                "holder": {
+                  "owner": "agent-E-E1",
+                  "role": "E",
+                  "task_id": "t-000078",
+                  "instance_code": "t-000078",
+                  "instance": "t-000078",
+                  "roster_name": "E1",
+                  "attributed": true,
+                  "identity_conflict": "",
+                  "purpose": "",
+                  "sha256": "",
+                  "family": "",
+                  "target": "",
+                  "previous": {},
+                  "at": "2026-12-19T00:15:16+08:00"
+                },
+                "why": "",
+                "identity": {
+                  "checked": true,
+                  "role": "E",
+                  "task_id": "t-000078",
+                  "instance": "E1",
+                  "actor": "agent-E-E1",
+                  "source": "roster",
+                  "attributed": true,
+                  "conflict": "",
+                  "tasks_instance": "E1",
+                  "roster_name": "E1",
+                  "roster_checked": true,
+                  "roster_why": "",
+                  "instance_checked": true,
+                  "instance_code": "t-000078",
+                  "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                  "instance_name": "E1",
+                  "instance_why": "实例级绝对编码 = 名册项 'E1'（父 t-000009）的出生号 t-000078；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                }
+              }
+            }
+          },
+          "exit_code": 0,
+          "runtime_sec": 0.187,
+          "artifact_paths": [
+            "out/exp-logs/exp-000002.log"
+          ],
+          "counterexample": null,
+          "verifier_output": "",
+          "verifier_subject_key": "",
+          "certificate": null,
+          "search_bound": {
+            "n": 12,
+            "triples_checked": 220,
+            "triangles": 76
+          },
+          "for_question_id": null,
+          "notes": "[run] exit_code=0，runtime=0.187s，脚本 code/exp/exp-000002.py（sha256 39510a810975e0ee9bf0f5acc1c7322df34fc01f06401f7b010490efda864253）",
+          "status": "active",
+          "voided_by": "",
+          "voided_at": "",
+          "void_reason": "",
+          "void_reason_note": "",
+          "void_reason_code": "",
+          "voided_code_to": "",
+          "voided_by_instance_code": "",
+          "voided_by_task": "",
+          "owner_task": "t-000078",
+          "owner_instance": "E1",
+          "owner_instance_code": "t-000078",
+          "created_at": "2026-12-19T00:15:16+08:00",
+          "created_by": "agent-E-E1",
+          "manuscript": "manuscripts/E/e-num-000000.md",
+          "manuscript_sha256": "0029d1c01e4c6f60ee17f1835401bcf9554a2b6ed7f8f1232199fa83366ee1e3"
+        },
+        "error": "",
+        "meta": {
+          "table": "experiments",
+          "id": "000002",
+          "id_field": "experiment_id",
+          "found": true,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        },
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 2,
+          "calls": 4,
+          "step_index": 4
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000060"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000003",
+          "limit": 20
+        },
+        "why": "看命题 000003 的既有审校史（含是否有命题层归类）"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 10,
+          "items": [
+            {
+              "at": "2026-12-19T00:29:35+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000002.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000002.md",
+              "object_sha256": "27c36cc820a3e328d2aa148c9e5051ff0959cf784202f4db45a3126cf5c3f28f",
+              "producer_code": "source-workspace:orientation",
+              "producer_name": "B3",
+              "producer_role": "B",
+              "proof_chars": 1103,
+              "proof_sha256": "a2fe514ecc3b2d4c1ab838d87c0b9ea193805dae51ada7cdfaaca0b9ee480db9",
+              "quote": "",
+              "review_call": "ae6aab5a2203",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation",
+              "reviewer_task_id": "t-000113",
+              "round": 1,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐关核对了证明链并明确表示未发现需修改之处，未指出任何缺陷，也没有以“未验证/判不了”回避判定。",
+                "report_gap": "未记录反例尝试的具体构造及失败位置（仅以逐关核对作概括；不影响判定）。"
+              },
+              "statement_id": "000003",
+              "stmt_id": "000003",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000001",
+              "verifier": "source-workspace:orientation",
+              "why": "沿假设关、定理链关、记号关、条件性措辞关与依赖面关核对未发现要改之处：非边刻画及 8-正则度计算成立；四块给出的 K_3-因子覆盖全部顶点；任一三角形只能落在四个允许窗口之一，逐种分布均找到删除三角形外的全邻顶点，因而所有剩余点度数至少 5 且有点恰为 5，得到 δ(G−T)=5<6；无登记引用需要核实。",
+              "path_group": 2,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation",
+                "workspace_name": "orientation",
+                "at": "2026-12-19T20:16:27+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-000095-sign",
+                  "reviewer_instance_code": "t-000113",
+                  "reviewer_task_id": "t-000113",
+                  "signed_at": "2026-12-19T00:29:35+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000091",
+                  "producer_name": "B3"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-2",
+                    "at": "2026-12-20T02:52:49+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  }
+                ]
+              },
+              "proof_no": "1"
+            },
+            {
+              "at": "2026-12-19T00:29:54+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000002.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000002.md",
+              "object_sha256": "27c36cc820a3e328d2aa148c9e5051ff0959cf784202f4db45a3126cf5c3f28f",
+              "producer_code": "source-workspace:orientation",
+              "producer_name": "B3",
+              "producer_role": "B",
+              "proof_chars": 1103,
+              "proof_sha256": "a2fe514ecc3b2d4c1ab838d87c0b9ea193805dae51ada7cdfaaca0b9ee480db9",
+              "quote": "",
+              "review_call": "ae6aab5a2203",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation",
+              "reviewer_task_id": "t-000113",
+              "round": 2,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐条核对了图结构、K_3-因子、删除 T 后的度数及命题中的数值，并记录了反驳尝试均失败，未指出这份证明的任何缺陷。",
+                "report_gap": "citation_checks 为空，未记录引用核对项；反例尝试只列角度未写具体位置。"
+              },
+              "statement_id": "000003",
+              "stmt_id": "000003",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000002",
+              "verifier": "source-workspace:orientation",
+              "why": "沿清单核对：图的结构与非边描述一致，四个块给出 K_3-因子；任一三角形至多跨两个相容块，四种块内分布及四个窗口的对称情形都能找到与 T 三点全相邻的外部顶点；该顶点使删去 T 后度恰为 5，其余顶点度至少为 5，故 δ(G−T)=5，命题中的 8=2n/3 与 5<6=2(n−3)/3 均逐项对上。未发现无条件前提、无依据步骤、跳步措辞或不合格引用；尝试从跨三块三角形、删除后度低于 5、以及窗口替换不覆盖等角度反驳，均不成立。",
+              "path_group": 2,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation",
+                "workspace_name": "orientation",
+                "at": "2026-12-19T20:16:27+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-000095-sign",
+                  "reviewer_instance_code": "t-000113",
+                  "reviewer_task_id": "t-000113",
+                  "signed_at": "2026-12-19T00:29:54+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000091",
+                  "producer_name": "B3"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-2",
+                    "at": "2026-12-20T02:52:49+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  }
+                ]
+              },
+              "proof_no": "1"
+            },
+            {
+              "at": "2026-12-19T00:30:29+08:00",
+              "citation_checks": [],
+              "defect_step": 4,
+              "findings": [
+                {
+                  "detail": "在“先看 T⊆A∪C 的情形”下只有 A、C 两块，四种分布对应 (3,0)、(2,1)、(1,2)、(0,3)，原句“按 T 在三块中的分布”应改为“按 T 在两块中的分布”。",
+                  "kind": "笔误/表述不一致",
+                  "level": "info",
+                  "step": 4
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000002.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000002.md",
+              "object_sha256": "27c36cc820a3e328d2aa148c9e5051ff0959cf784202f4db45a3126cf5c3f28f",
+              "producer_code": "source-workspace:orientation",
+              "producer_name": "B3",
+              "producer_role": "B",
+              "proof_chars": 1103,
+              "proof_sha256": "a2fe514ecc3b2d4c1ab838d87c0b9ea193805dae51ada7cdfaaca0b9ee480db9",
+              "quote": "按 T 在三块中的分布分四种",
+              "review_call": "ae6aab5a2203",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation",
+              "reviewer_task_id": "t-000113",
+              "round": 3,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "style",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "回复明确指出第4步把“两块”误写成“三块”并要求改正，虽称不影响推导，仍是在指出证明表述中的缺陷。",
+                "report_gap": ""
+              },
+              "statement_id": "000003",
+              "stmt_id": "000003",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000003",
+              "verifier": "source-workspace:orientation",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "在“先看 T⊆A∪C 的情形”下只有 A、C 两块，四种分布对应 (3,0)、(2,1)、(1,2)、(0,3)，原句“按 T 在三块中的分布”应改为“按 T 在两块中的分布”。",
+                    "why": "指出第4步的“三块”与 A∪C 只有两块不符，并给出应改成的表述。"
+                  }
+                ],
+                "text": "指向第4步。问题：在“先看 T⊆A∪C 的情形”下，实际只有 A、C 两块，四种分布对应 (3,0)、(2,1)、(1,2)、(0,3)；原句写成“按 T 在三块中的分布分四种”是笔误/表述不一致，虽不影响后续推导。下一步：将“三块”改为“两块”。"
+              },
+              "why": "第4步误写“三块”：A∪C只有 A、C 两块，四种情形正是按两块分布列的；这是需改的笔误，虽不影响后续推导。",
+              "path_group": 2,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation",
+                "workspace_name": "orientation",
+                "at": "2026-12-19T20:16:27+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-000095-sign",
+                  "reviewer_instance_code": "t-000113",
+                  "reviewer_task_id": "t-000113",
+                  "signed_at": "2026-12-19T00:30:29+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000091",
+                  "producer_name": "B3"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-2",
+                    "at": "2026-12-20T02:52:49+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  }
+                ]
+              },
+              "proof_no": "1"
+            },
+            {
+              "at": "2026-12-19T00:34:29+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000002.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000002.md",
+              "object_sha256": "6b552a92880c1b23802973d30e7e06d0f611cf764c47538ff08e59cef2eff431",
+              "producer_code": "source-workspace:orientation",
+              "producer_name": "B3",
+              "producer_role": "B",
+              "proof_chars": 1104,
+              "proof_sha256": "274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80",
+              "quote": "",
+              "review_call": "0ecbed99b23e",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation",
+              "reviewer_task_id": "t-000165",
+              "round": 4,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "",
+                "fault_kind": "",
+                "reason": "这段回复逐关核对了证明链并记录了几类反例尝试均未发现反例，未指出任何影响证明成立的缺陷。",
+                "report_gap": ""
+              },
+              "statement_id": "000003",
+              "stmt_id": "000003",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000004",
+              "verifier": "source-workspace:orientation",
+              "why": "已沿假设关、定理链关、记号关、条件性措辞关与依赖面关逐段核对：四块与非边关系定义完整，度数和K_3-因子推导有同段依据；三角形必落四窗口之一且窗口内按两块交点数四分类穷尽，逐类取到的v均不在T且与T全邻，故下界与取等同时成立；对称换名对应清楚，无无条件前提、无依据步骤或禁用跳步措辞；依赖表为空与正文无stmt引用一致，exp:000002仅作旁证；尝试检查跨块三角形限制、窗口穷尽及δ(G−T)=5的等号来源，均未发现反例。",
+              "path_group": 2,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation",
+                "workspace_name": "orientation",
+                "at": "2026-12-19T20:16:27+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-000095-sign",
+                  "reviewer_instance_code": "t-000113",
+                  "reviewer_task_id": "t-000165",
+                  "signed_at": "2026-12-19T00:34:29+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000091",
+                  "producer_name": "B3"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-2",
+                    "at": "2026-12-20T02:52:49+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  }
+                ]
+              },
+              "proof_no": "1"
+            },
+            {
+              "at": "2026-12-19T00:34:59+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000002.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000002.md",
+              "object_sha256": "6b552a92880c1b23802973d30e7e06d0f611cf764c47538ff08e59cef2eff431",
+              "producer_code": "source-workspace:orientation",
+              "producer_name": "B3",
+              "producer_role": "B",
+              "proof_chars": 1104,
+              "proof_sha256": "274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80",
+              "quote": "",
+              "review_call": "0ecbed99b23e",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation",
+              "reviewer_task_id": "t-000165",
+              "round": 5,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐条核对了块定义、三角形覆盖、对称情形、删点后最小度及阈值，并明确称未发现无条件前提、无依据步骤、跳步措辞或不合格引用，属于已作出判定的审阅结论。",
+                "report_gap": "未记录反例构造尝试的具体位置"
+              },
+              "statement_id": "000003",
+              "stmt_id": "000003",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000005",
+              "verifier": "source-workspace:orientation",
+              "why": "沿审阅清单核对：块定义、非边与度计算一致；四块各为三角形且覆盖全部顶点，K_3-因子成立；任一三角形落在 A∪C、A∪D、B∪C、B∪D 之一，A∪C 的四种分布均给出 T 外全邻顶点，其余窗口按两块均为 3-团且跨块全邻的换名对称同样成立；删去 T 后对 v∉T 有 deg_{G−T}(v)=deg_G(v)−|N_G(v)∩T|≥5，且存在取等号顶点，故 δ(G−T)=5；n=12 时 5<6=2(n−3)/3。依赖面为空且无 stmt: 引用，未发现无条件前提、无依据步骤、跳步措辞或不合格引用。",
+              "path_group": 2,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation",
+                "workspace_name": "orientation",
+                "at": "2026-12-19T20:16:27+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-000095-sign",
+                  "reviewer_instance_code": "t-000113",
+                  "reviewer_task_id": "t-000165",
+                  "signed_at": "2026-12-19T00:34:59+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000091",
+                  "producer_name": "B3"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-2",
+                    "at": "2026-12-20T02:52:49+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  }
+                ]
+              },
+              "proof_no": "1"
+            },
+            {
+              "at": "2026-12-19T00:35:26+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000002.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000002.md",
+              "object_sha256": "6b552a92880c1b23802973d30e7e06d0f611cf764c47538ff08e59cef2eff431",
+              "producer_code": "source-workspace:orientation",
+              "producer_name": "B3",
+              "producer_role": "B",
+              "proof_chars": 1104,
+              "proof_sha256": "274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80",
+              "quote": "",
+              "review_call": "0ecbed99b23e",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation",
+              "reviewer_task_id": "t-000165",
+              "round": 6,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "V 逐条走查了假设、记号、分类、度算式、K_3-因子与依赖/引用，未指出任何影响证明成立的缺陷。",
+                "report_gap": "未记录具体反例尝试的位置或记录。"
+              },
+              "statement_id": "000003",
+              "stmt_id": "000003",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000006",
+              "verifier": "source-workspace:orientation",
+              "why": "逐条核对：假设与记号有定义；四窗口分类穷尽，四类分布均给出 T 外且与 T 三点全邻的 v；度算式给出下界并取等，得 δ(G−T)=5；K_3-因子与 δ(G)=8 均直接成立；依赖面为空且无正文引用，未发现无条件前提、无依据步骤、跳步措辞或不合格引用。",
+              "path_group": 2,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation",
+                "workspace_name": "orientation",
+                "at": "2026-12-19T20:16:27+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-000095-sign",
+                  "reviewer_instance_code": "t-000113",
+                  "reviewer_task_id": "t-000165",
+                  "signed_at": "2026-12-19T00:35:26+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000091",
+                  "producer_name": "B3"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-2",
+                    "at": "2026-12-20T02:52:49+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  }
+                ]
+              },
+              "proof_no": "1"
+            },
+            {
+              "at": "2026-12-20T04:01:47+08:00",
+              "citation_checks": [],
+              "defect_step": 4,
+              "findings": [
+                {
+                  "detail": "第4步称对其余三个窗口 A∪D、B∪C、B∪D 都“把 A 换成 B、C 换成 D”照搬；同时替换只对应 B∪D。A∪D 只需把 C 换成 D，B∪C 只需把 A 换成 B，应分别说明或逐项列出。",
+                  "kind": "对称替换表述不准",
+                  "level": "warning",
+                  "step": 4
+                }
+              ],
+              "manuscript": "",
+              "manuscript_kind": "proof",
+              "object_path": "",
+              "object_sha256": "c7cade8d291f4a98fa9723e43a77ed76c2ed00943ae4ce1104e20f92cdc9df9e",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "B2",
+              "producer_role": "B",
+              "proof_chars": 1104,
+              "proof_no": null,
+              "proof_sha256": "274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80",
+              "quote": "把上面的论证中的 A 换成 B、C 换成 D 逐字照搬即可。",
+              "review_call": "54dde5a07b94",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000049",
+              "round": 7,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "该回复明确指出第4步的对称替换只覆盖 B∪D 情形而遗漏 A∪D 与 B∪C，属于证明链覆盖不全。",
+                "report_gap": ""
+              },
+              "sign_withdrawal": {
+                "already": false,
+                "at": "",
+                "carrier": "manuscripts/B/b-proof-000002.md",
+                "checked": true,
+                "fault": {
+                  "at": "2026-12-20T04:01:47+08:00",
+                  "defect_step": 4,
+                  "fault_kind": "math",
+                  "ledger": "verifications/000003.jsonl#v-000007",
+                  "manuscript": "manuscripts/B/b-proof-000042.md",
+                  "verification_id": "v-000007"
+                },
+                "found": true,
+                "pairing": "different",
+                "path": "out/vsigns/274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80.json",
+                "reason": "",
+                "sha": "274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80",
+                "state": "carrier_mismatch",
+                "why": "不撤这一签：签盖在 `manuscripts/B/b-proof-000002.md` 上，而那条判定审的是 `manuscripts/B/b-proof-000042.md` —— 同一份正文（同 sha）不是同一份稿：签钉的是文件。它不是这一签的病态对 ⇒ 撤签只撤盖在同一份稿上的那一签（要撤这份稿上的签，得先有对这份稿的判定）",
+                "written": false
+              },
+              "statement_id": "000003",
+              "stmt_id": "000003",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000007",
+              "verifier": "source-workspace:orientation-3",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "第4步对另外三个窗口只统一作 A→B、C→D 的替换，实际上只得到 B∪D 情形，未分别覆盖 A∪D 与 B∪C 情形，需改清对称替换。",
+                    "why": "指出第4步的统一替换表述只覆盖 B∪D，未分别覆盖 A∪D 与 B∪C，是需要改清的具体问题。"
+                  },
+                  {
+                    "quote": "第4步称对其余三个窗口 A∪D、B∪C、B∪D 都“把 A 换成 B、C 换成 D”照搬；同时替换只对应 B∪D。A∪D 只需把 C 换成 D，B∪C 只需把 A 换成 B，应分别说明或逐项列出。",
+                    "why": "给出三种窗口的对应关系和修改动作：A∪D 只需把 C 换成 D，B∪C 只需把 A 换成 B，并要求分别说明或逐项列出。"
+                  }
+                ],
+                "text": "指到第4步。该步把其余三个窗口的对称替换一概写成 A→B、C→D，实际只覆盖 B∪D；A∪D 与 B∪C 未被分别覆盖。下一步按三种窗口分别说明或逐项列出：A∪D 只把 C 换成 D，B∪C 只把 A 换成 B，B∪D 对应同时替换，并把对称替换的表述改清。"
+              },
+              "why": "第4步对另外三个窗口只统一作 A→B、C→D 的替换，实际上只得到 B∪D 情形，未分别覆盖 A∪D 与 B∪C 情形，需改清对称替换。",
+              "inherit_reading": "manuscript_not_inherited",
+              "inherit_source_path": "manuscripts/B/b-proof-000042.md",
+              "inherit_proof_no_was": 3,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V2",
+                  "reviewer_instance_code": "t-000049",
+                  "reviewer_task_id": "t-000049",
+                  "signed_at": "2026-12-20T04:01:47+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000044",
+                  "producer_name": "B2"
+                }
+              }
+            },
+            {
+              "at": "2026-12-20T05:00:00+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000040.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000040.md",
+              "object_sha256": "a668e68f90a9af21844e218c16623e0e2462f2d218fd53df1ae2a6986c463ac8",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "resubmit-v",
+              "producer_role": "B",
+              "proof_chars": 1212,
+              "proof_no": "3",
+              "proof_sha256": "09722393c089b51f05153987af39df11f908cc1544b3a158252c06ae1cb91c2f",
+              "quote": "",
+              "review_call": "84ff85ccdb94",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000265",
+              "round": 8,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "",
+                "fault_kind": "",
+                "reason": "该回复逐项核对了命题定义、各步推导、常数与依据，并尝试构造反例未发现缺陷，未指出证明本身的问题。",
+                "report_gap": ""
+              },
+              "statement_id": "000003",
+              "stmt_id": "000003",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000008",
+              "verifier": "source-workspace:orientation-3",
+              "why": "沿清单核对未发现要改处：命题假设中 n=12、2K_{3,3} 补图及分块定义清楚；每步推导均由同段定义或直接图结构推出，最小度、K_3-因子、删三角形后的最小度均成立；常数 2n/3=8 与 2(n−3)/3=6 对齐；未把猜想或未核实结果当依据；依赖表为空且本文未实际用到需登记的在册概念；尝试对三角形分布及删除后取等点构造反例，未见反例。",
+              "path_group": 4,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-r1",
+                  "reviewer_instance_code": "t-000265",
+                  "reviewer_task_id": "t-000265",
+                  "signed_at": "2026-12-20T05:00:00+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000264",
+                  "producer_name": "resubmit-v"
+                }
+              }
+            },
+            {
+              "at": "2026-12-20T05:00:18+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000040.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000040.md",
+              "object_sha256": "a668e68f90a9af21844e218c16623e0e2462f2d218fd53df1ae2a6986c463ac8",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "resubmit-v",
+              "producer_role": "B",
+              "proof_chars": 1212,
+              "proof_no": "3",
+              "proof_sha256": "09722393c089b51f05153987af39df11f908cc1544b3a158252c06ae1cb91c2f",
+              "quote": "",
+              "review_call": "84ff85ccdb94",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000265",
+              "round": 9,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "回复逐段核对了假设、推导、记号、条件性措辞与引用，明确判定成立且未指出任何缺陷。",
+                "report_gap": "未记录具体反例尝试的位置，也未展开逐关核对的明细。"
+              },
+              "statement_id": "000003",
+              "stmt_id": "000003",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000009",
+              "verifier": "source-workspace:orientation-3",
+              "why": "沿假设、推导、记号、条件性措辞与引用核实各关逐段核对，未找到需要改动之处；三角形分布、补图非边、删点后的最小度计算及实验一致性说明均与命题相符。",
+              "path_group": 4,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-r1",
+                  "reviewer_instance_code": "t-000265",
+                  "reviewer_task_id": "t-000265",
+                  "signed_at": "2026-12-20T05:00:18+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000264",
+                  "producer_name": "resubmit-v"
+                }
+              }
+            },
+            {
+              "at": "2026-12-20T05:00:36+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000040.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000040.md",
+              "object_sha256": "a668e68f90a9af21844e218c16623e0e2462f2d218fd53df1ae2a6986c463ac8",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "resubmit-v",
+              "producer_role": "B",
+              "proof_chars": 1212,
+              "proof_no": "3",
+              "proof_sha256": "09722393c089b51f05153987af39df11f908cc1544b3a158252c06ae1cb91c2f",
+              "quote": "",
+              "review_call": "84ff85ccdb94",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000265",
+              "round": 10,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "",
+                "fault_kind": "",
+                "reason": "该回复逐段核对了证明步骤并明确判定成立，未指出任何缺陷，属于已有结论的正面审阅。",
+                "report_gap": ""
+              },
+              "statement_id": "000003",
+              "stmt_id": "000003",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000010",
+              "verifier": "source-workspace:orientation-3",
+              "why": "逐段核对：构造与正则度计算正确，K_3-因子由四块直接给出；删去任意三角形后，四窗口分类覆盖全部三角形，每类都给出共同邻点，故所有剩余顶点度至少为5且存在度为5的顶点，从而 δ(G−T)=5<6；未见跳步、循环或必要而未登记的依赖。",
+              "path_group": 4,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-r1",
+                  "reviewer_instance_code": "t-000265",
+                  "reviewer_task_id": "t-000265",
+                  "signed_at": "2026-12-20T05:00:36+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000264",
+                  "producer_name": "resubmit-v"
+                }
+              }
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 10 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 4 条调用，已按顺序逐条：第 1 条 verify.cited_surface 成功；第 2 条 table.get 成功；第 3 条 table.get 成功；第 4 条 verify.list_verifications 成功：10。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 3,
+          "calls": 4,
+          "step_index": 5,
+          "summary": "这一步给了 4 条调用，已按顺序逐条：第 1 条 verify.cited_surface 成功；第 2 条 table.get 成功；第 3 条 table.get 成功；第 4 条 verify.list_verifications 成功：10。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 2,
+            "calls": 4,
+            "items": 4,
+            "steps": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "executed": 4,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000060"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000003",
+          "proof_manuscript": "manuscripts/B/b-proof-000104.md",
+          "why": "按六条角度逐条核对 b-proof-000104.md 的 ## 证明：①前提——G 的非边恰为 2K_{3,3} 的 18 条边，只有 A–B 与 C–D 不相邻，A–C、A–D、B–C、B–D 及块内全相邻，前提写全且被用到；②计算——deg_G(v)=11−3=8=2n/3，C(12,3)=220、三角形 4+C(3,2)·3·2·4?（重算：四块内 4 个 + 每对全相邻块对 C(3,2)·3·2=18 个、四对 72 个，合计 76）、δ(G−T)=8−3=5<6=2(n−3)/3，逐项复算一致；③逻辑——三角形不能同时含 A、B 或同时含 C、D，故落在 A∪C、A∪D、B∪C、B∪D 四窗口之一，A∪C 下四种分布 (3,0)/(2,1)/(1,2)/(0,3) 逐一给出 v∉T 且 |N_G(v)∩T|=3，其余三窗口的替换（C→D、A→B、A→B 且 C→D）逐项验过均成立，再由对任一 v∉T 有 |N∩T|≤3 得 deg_{G−T}(v)≥5 并有取等号的 v，故 δ(G−T)=5，无循环；④强度——结论与 statements.000003 的 statement_full 逐字一致，未加强；⑤台账一致——命题段与 statement_full 逐字相同，220/76/5 与 experiments.000002 的 observations.search_space / delta_after_hist({'5':76}) 一致；⑥依赖面——verify.cited_surface 回 surface_n=0，稿内无 stmt: 引用，空依赖表是合法声明，无该引而未引。相对来源稿 000040 只动了第 4 段对称性一句与末段 exp:000002 一句的措辞，数学内容未改。零 finding，判成立。"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "statement_manuscript_mismatch",
+          "statement_id": "000003",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "statement_manuscript_mismatch",
+          "detail": "stmt:000003 的第 1 份稿按这一行记的是 'manuscripts/B/b-proof-000002.md'，而这一趟传的 `proof_manuscript` 是 `manuscripts/B/b-proof-000104.md` ⇒ 不是同一份稿，不审、不落签（一个字节都不写）。V 签只能钉在稿文件上：号的归属是读数，签的对象必须是这一行自己记着的那一份稿（`statements.manuscripts[证明号]` 或 `manuscript_id` + `manuscript_family`）。处置：① 如果送审的是另一条命题的稿，请用那一条的 `statement_id` 重送；② 如果这一行确实该收这份稿，先让 B 把这一份稿收录进这一行（写对它那一格）再送。不要拿稿号相同但族不同的另一份稿来签（`b-proof-000002` 与 `f-proof-000002` 是两个不同的号）。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000003"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "000003",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41984,
+        "prompt_cache_miss_tokens": 11173,
+        "tokens_in": 53157,
+        "tokens_out": 7634,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000003",
+          "proof_manuscript": "manuscripts/B/b-proof-000104.md",
+          "proof_no": 3
+        },
+        "why": "上一调用被 statement_manuscript_mismatch 早退：statement 000003 的第 1 份稿是 b-proof-000002，而送审的 b-proof-000104 是该行 manuscripts[6]（path_group=6），按证明号 6 重送"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "statement_manuscript_mismatch",
+          "statement_id": "000003",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "statement_manuscript_mismatch",
+          "detail": "stmt:000003 的第 3 份稿按这一行记的是 'manuscripts/B/b-proof-000040.md'，而这一趟传的 `proof_manuscript` 是 `manuscripts/B/b-proof-000104.md` ⇒ 不是同一份稿，不审、不落签（一个字节都不写）。V 签只能钉在稿文件上：号的归属是读数，签的对象必须是这一行自己记着的那一份稿（`statements.manuscripts[证明号]` 或 `manuscript_id` + `manuscript_family`）。处置：① 如果送审的是另一条命题的稿，请用那一条的 `statement_id` 重送；② 如果这一行确实该收这份稿，先让 B 把这一份稿收录进这一行（写对它那一格）再送。不要拿稿号相同但族不同的另一份稿来签（`b-proof-000002` 与 `f-proof-000002` 是两个不同的号）。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000003"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "000003",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 52352,
+        "prompt_cache_miss_tokens": 2854,
+        "tokens_in": 55206,
+        "tokens_out": 5233,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000003",
+          "proof_manuscript": "manuscripts/B/b-proof-000104.md",
+          "proof_no": 6
+        },
+        "why": "statement 000003 这一行 manuscripts[6] 记的正是 manuscripts/B/b-proof-000104.md（path_group=6），前两次分别按缺省 proof_no=1 与 proof_no=3 取了 b-proof-000002 / b-proof-000040 ⇒ 早退；这一次按该行自己记着的第 6 份稿送审"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000003",
+          "verification_id": "v-000013",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+          "proof_chars": 1211,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "把 2K_{3,3} 的两个分支的顶点各分成三块：A={0,1,2} 与 B={3,4,5} 构成第一个 K_{3,3}，C={6,7,8} 与 D={9,10,11} 构成第二个 K_{3,3}。这两个 K_{3,3} 的边共 18 条，恰是 G 的全部非边，因此 G 中同一块内任意两点相邻，A–C、A–D、B–C、B–D 之间的点对也相邻，只有 A–B 与 C–D 之间的点对不相邻。\n\n最小度：取 v∈A。v 在 G 中的非邻点恰为 B 的三个顶点，故 deg_G(v)=11−3=8；对 B、C、D 中的顶点同理（它们的非邻点分别是 A、D、C）。于是 G 是 8-正则图，δ(G)=8=2n/3（这里 n=12）。\n\nK_3-因子：每一块内部两两相邻，所以 A、B、C、D 各自是 G 的一个三角形；这 4 个三角形两两顶点不交，并起来正好是全部 12 个顶点。因此 {A,B,C,D} 给出 G 的一个 K_3-因子。\n\n删去三角形后的最小度：设 T 是 G 的任一三角形。由于 G 的非边只有 A–B 与 C–D 两类，T 中不能同时含 A 与 B 的顶点，也不能同时含 C 与 D 的顶点；所以 T 必落在四个窗口 A∪C、A∪D、B∪C、B∪D 之一里。先看 T ⊆ A∪C 的情形，按 T 在这两块中的分布分四种。若 T=A，则 C 中任一顶点都与 A 的三点相邻。若 T={a1,a2,c}（a1,a2∈A，c∈C），则取 C 中任一不同于 c 的顶点 c'：它与 c 同块故相邻，与 a1,a2 分属 C 与 A 故也相邻。若 T={a,c1,c2}（a∈A，c1,c2∈C），则取 C 中剩下的那一点 c'，它同样与 T 的三点都相邻。若 T=C，则 A 中任一顶点都与 C 的三点相邻。对其余三个窗口逐项照搬上面的论证：T ⊆ A∪D 时，只需把论证中的 C 换成 D（A 不动，四种分布仍按 T 在 A、D 两块中的分布列出）；T ⊆ B∪C 时，只需把论证中的 A 换成 B（C 不动，四种分布按 T 在 B、C 两块中的分布列出）；T ⊆ B∪D 时，把论证中的 A 换成 B 且把 C 换成 D 即可。因此对 G 的每个三角形 T，都存在一个 v∉T 使 T⊆N_G(v)，即 |N_G(v)∩T|=3。\n\n于是对任一 v∉T 有 |N_G(v)∩T|≤3，从而 deg_{G−T}(v)=deg_G(v)−|N_G(v)∩T|≥8−3=5；而上一段又给出了取等号（|N_G(v)∩T|=3）的 v，所以 δ(G−T)=5。特别地，对每个三角形 T 都有 δ(G−T)=5<6=2(n−3)/3（这里 n−3=9）。作为对照，E 的数值实验 exp:000002 枚举了 C(12,3)=220 个三元组，从中检出 76 个三角形，并逐一算得 δ(G−T)=5，与上面的手写论证一致。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "deferred_to": "filing:B",
+            "sign_issued": true,
+            "append_state": "appended_by_caller",
+            "vsign": {
+              "written": true,
+              "idempotent": false,
+              "conflict": false,
+              "path": "out/vsigns/4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473.json",
+              "archive_error": "",
+              "reason": "签已落盘",
+              "sign": {
+                "schema": "vsign/1",
+                "artifact_sha": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "artifact_path": "manuscripts/B/b-proof-000104.md",
+                "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+                "ledger": "verifications/000003.jsonl#v-000013",
+                "verdict": "成立",
+                "streak": 3,
+                "need": 3,
+                "counted_by": "sign_counting",
+                "decided_by": "secretary_judge",
+                "count_unit": "manuscript+proof_sha256",
+                "crossed_calls": 1,
+                "count": 3,
+                "legacy": false,
+                "passes": [
+                  {
+                    "verification_id": "v-000011",
+                    "at": "2026-12-20T15:24:18+08:00",
+                    "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                    "review_call": "02045e93570b",
+                    "review_pass": 1,
+                    "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                    "object_path": "manuscripts/B/b-proof-000104.md",
+                    "round": 11,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  },
+                  {
+                    "verification_id": "v-000012",
+                    "at": "2026-12-20T15:24:34+08:00",
+                    "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                    "review_call": "02045e93570b",
+                    "review_pass": 2,
+                    "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                    "object_path": "manuscripts/B/b-proof-000104.md",
+                    "round": 12,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  },
+                  {
+                    "verification_id": "v-000013",
+                    "at": "2026-12-20T15:24:50+08:00",
+                    "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                    "review_call": "02045e93570b",
+                    "review_pass": 3,
+                    "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                    "object_path": "manuscripts/B/b-proof-000104.md",
+                    "round": 13,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  }
+                ],
+                "objections": [],
+                "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+                "at": "2026-12-20T15:24:51+08:00",
+                "written_by": "secretary:B",
+                "envelope": {
+                  "kind": "v-sign-issued",
+                  "to": "secretary:B",
+                  "at": "2026-12-20T15:24:51+08:00",
+                  "issued_by": "agent-V-V1"
+                },
+                "proof_no": 6
+              },
+              "payload_problem": "",
+              "envelope": {
+                "kind": "v-sign-issued",
+                "to": "secretary:B",
+                "at": "2026-12-20T15:24:51+08:00",
+                "issued_by": "agent-V-V1"
+              },
+              "land": {
+                "checked": true,
+                "landed": true,
+                "state": "landed",
+                "code": "",
+                "by": "secretary:B",
+                "artifact_sha": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "manuscript_id": "000104",
+                "body_mismatch": false,
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000104.md",
+                  "line": 3,
+                  "why": "签块写进 `manuscripts/B/b-proof-000104.md` 第 3 行（连续 3/3）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 3,
+                    "need": 3,
+                    "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                    "at": "2026-12-20T15:24:50+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000003.jsonl#v-000013",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473；时间=2026-12-20T15:24:50+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000013；手稿号=000104",
+                    "problem": "",
+                    "manuscript_id": "000104",
+                    "manuscript_key": "000104",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000104 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "signed_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000104.md",
+                    "sha256": "fea30b95c3c4a74fc34611dd882ce694060050a11a97fff1cb55d92420c1d747",
+                    "bytes": 3809,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=fea30b95c3c4… bytes=3809"
+                  }
+                },
+                "ledger_bit": "not_attempted",
+                "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                "sign_recorded": true,
+                "anchor": {
+                  "checked": true,
+                  "found": true,
+                  "ledger": "verifications/000003.jsonl#v-000013",
+                  "verification_id": "v-000013",
+                  "at": "2026-12-20T15:24:50+08:00",
+                  "verdict": "成立",
+                  "clean": true,
+                  "defect_steps": [],
+                  "why": "台账上最后一行盖着这个 sha 的是 v-000013（成立，2026-12-20T15:24:50+08:00）"
+                },
+                "anchor_source": "ledger",
+                "reason": "签块落进 `manuscripts/B/b-proof-000104.md` 第 3 行（手稿号 000104）"
+              },
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000104.md",
+                "line": 3,
+                "why": "签块写进 `manuscripts/B/b-proof-000104.md` 第 3 行（连续 3/3）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 3,
+                  "need": 3,
+                  "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "at": "2026-12-20T15:24:50+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000003.jsonl#v-000013",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473；时间=2026-12-20T15:24:50+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000013；手稿号=000104",
+                  "problem": "",
+                  "manuscript_id": "000104",
+                  "manuscript_key": "000104",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000104 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "signed_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000104.md",
+                  "sha256": "fea30b95c3c4a74fc34611dd882ce694060050a11a97fff1cb55d92420c1d747",
+                  "bytes": 3809,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=fea30b95c3c4… bytes=3809"
+                }
+              },
+              "submission": {
+                "checked": false,
+                "written": false,
+                "already": false,
+                "via": "",
+                "why": "调用方没给可写的 `store`（要 `rows` + `tx`）⇒ 签触发提交这一格没查（不是「没签」，也不是「已提交」）"
+              },
+              "refused_below_need": false,
+              "code": ""
+            },
+            "land": {
+              "checked": true,
+              "landed": true,
+              "state": "landed",
+              "code": "",
+              "by": "secretary:B",
+              "artifact_sha": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+              "manuscript_id": "000104",
+              "body_mismatch": false,
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000104.md",
+                "line": 3,
+                "why": "签块写进 `manuscripts/B/b-proof-000104.md` 第 3 行（连续 3/3）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 3,
+                  "need": 3,
+                  "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "at": "2026-12-20T15:24:50+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000003.jsonl#v-000013",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473；时间=2026-12-20T15:24:50+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000013；手稿号=000104",
+                  "problem": "",
+                  "manuscript_id": "000104",
+                  "manuscript_key": "000104",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000104 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "signed_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000104.md",
+                  "sha256": "fea30b95c3c4a74fc34611dd882ce694060050a11a97fff1cb55d92420c1d747",
+                  "bytes": 3809,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=fea30b95c3c4… bytes=3809"
+                }
+              },
+              "ledger_bit": "not_attempted",
+              "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+              "sign_recorded": true,
+              "anchor": {
+                "checked": true,
+                "found": true,
+                "ledger": "verifications/000003.jsonl#v-000013",
+                "verification_id": "v-000013",
+                "at": "2026-12-20T15:24:50+08:00",
+                "verdict": "成立",
+                "clean": true,
+                "defect_steps": [],
+                "why": "台账上最后一行盖着这个 sha 的是 v-000013（成立，2026-12-20T15:24:50+08:00）"
+              },
+              "anchor_source": "ledger",
+              "reason": "签块落进 `manuscripts/B/b-proof-000104.md` 第 3 行（手稿号 000104）"
+            },
+            "manuscript_write": {
+              "state": "written",
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "path": "manuscripts/B/b-proof-000104.md",
+              "line": 3,
+              "why": "签块写进 `manuscripts/B/b-proof-000104.md` 第 3 行（连续 3/3）",
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 3,
+                "need": 3,
+                "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "at": "2026-12-20T15:24:50+08:00",
+                "signer": "secretary:B",
+                "ledger": "verifications/000003.jsonl#v-000013",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473；时间=2026-12-20T15:24:50+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000013；手稿号=000104",
+                "problem": "",
+                "manuscript_id": "000104",
+                "manuscript_key": "000104",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000104 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+              "signed_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+              "artifact": {
+                "checked": true,
+                "registered": true,
+                "path": "manuscripts/B/b-proof-000104.md",
+                "sha256": "fea30b95c3c4a74fc34611dd882ce694060050a11a97fff1cb55d92420c1d747",
+                "bytes": 3809,
+                "producer": "agentflow.vsigns",
+                "why": "签块落盘后重登记：sha256=fea30b95c3c4… bytes=3809"
+              }
+            },
+            "registration": {
+              "checked": true,
+              "state": "opened",
+              "key": "b-register@000003@4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+              "item_id": "t-000062",
+              "owner": "t-000004",
+              "owner_known": true,
+              "code": "",
+              "reason": "新开「必须收录」义务 t-000062（收件实例 V1，在飞台账号 t-000004）",
+              "wake": {
+                "checked": true,
+                "state": "running",
+                "task_id": "t-000004",
+                "at": "2026-12-20T15:24:51+08:00",
+                "key": "b-awake@000003@4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "instance": "V1",
+                "instance_code": "t-000091",
+                "reason": "板项开在 t-000004 名下（收件实例 V1）；唤醒判定：t-000004 还在跑（status=running）⇒ 板项它下一拍自己读到"
+              },
+              "owner_instance": "V1",
+              "owner_source": "statements.created_by",
+              "owner_instance_code": "t-000091",
+              "recipient_address": "V1",
+              "recipient_state": "addressed",
+              "owner_why": "收件实例 V1（实例码 t-000091，来源 statements.created_by），此刻在飞 t-000004",
+              "problems": [],
+              "statement_id": "000003"
+            },
+            "statement_id": "000003",
+            "proof_no": 6,
+            "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+            "grade": "",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 3,
+            "need": 3,
+            "streak_ok": true,
+            "reason": "签已颁发并落回手稿；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）",
+            "manuscript_signed": true,
+            "filed": "not_read_by_v",
+            "v_review": {},
+            "signed_delivery": {
+              "checked": true,
+              "state": "dispatched",
+              "receipt": "delivered",
+              "item_id": "t-000063",
+              "key": "v-signed@02045e93570b",
+              "role": "B",
+              "parent_task_id": "t-000004",
+              "reason": "已投给 t-000004 的板项 t-000063",
+              "detail_path": "V 已经把签签进稿里：`manuscripts/B/b-proof-000104.md`\n- 稿路径：`manuscripts/B/b-proof-000104.md`\n- 正文 sha256：`4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473`\n- 签 id：`out/vsigns/4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473.json`\n- 签于：2026-12-20T15:24:51+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:B；台账：`verifications/000003.jsonl#v-000013`\n- 门槛：3/3（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。\n",
+              "existing": false
+            }
+          },
+          "ledger": "verifications/000003.jsonl#v-000013",
+          "reason": "v-000013：成立（签在稿上；命题行由 B 收录时认领）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "没问题",
+            "axis": "clean",
+            "unwired": false,
+            "reason": "该回复逐关重读了块构造、8-正则与δ(G)=8、K_3-因子及δ(G−T)=5等关键步骤，并明确未找到要改处，没有指出这份证明的任何缺陷。",
+            "basis": [
+              "逐关重读后未找到要改处：块构造与补图非边描述一致，8-正则及δ(G)=8推导成立，四块给出K_3-因子，任一三角形落入四个K_6窗口之一且逐分布构造出与T全相邻的剩余顶点，故δ(G−T)=5",
+              "无在册依赖可引，实验段仅为对照且不支撑主结论。"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000336",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 327,
+              "prompt_sha256": "1bac8b0a1e0bd3eb1a480fa6e52dd435a613dea4ca6fb77416b76b1933cd6204",
+              "tokens": 2309,
+              "usd": 0.000542
+            },
+            "verdict": "成立",
+            "defect_step": null,
+            "fault_kind": "",
+            "fault_cause": "report_gap",
+            "report_gap": "未记录反例尝试的具体构造或失败位置，仅写“逐关重读后未找到要改处”。",
+            "advisory_kind": "",
+            "statement_id": "000003",
+            "proof_no": 6,
+            "material": {
+              "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"逐关重读后未找到要改处：块构造与补图非边描述一致，8-正则及δ(G)=8推导成立，四块给出K_3-因子，任一三角形落入四个K_6窗口之一且逐分布构造出与T全相邻的剩余顶点，故δ(G−T)=5；无在册依赖可引，实验段仅为对照且不支撑主结论。\", \"findings\": [], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "成立",
+                "defect_step": null
+              }
+            },
+            "defect_scope": "",
+            "defect_step_basis": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": true,
+            "issued": true,
+            "decision": "签发",
+            "landed": true,
+            "writeback": {
+              "written": false,
+              "rolled_back": false,
+              "deferred_to": "filing:B",
+              "sign_issued": true,
+              "append_state": "appended_by_caller",
+              "vsign": {
+                "written": true,
+                "idempotent": false,
+                "conflict": false,
+                "path": "out/vsigns/4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473.json",
+                "archive_error": "",
+                "reason": "签已落盘",
+                "sign": {
+                  "schema": "vsign/1",
+                  "artifact_sha": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "artifact_path": "manuscripts/B/b-proof-000104.md",
+                  "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+                  "ledger": "verifications/000003.jsonl#v-000013",
+                  "verdict": "成立",
+                  "streak": 3,
+                  "need": 3,
+                  "counted_by": "sign_counting",
+                  "decided_by": "secretary_judge",
+                  "count_unit": "manuscript+proof_sha256",
+                  "crossed_calls": 1,
+                  "count": 3,
+                  "legacy": false,
+                  "passes": [
+                    {
+                      "verification_id": "v-000011",
+                      "at": "2026-12-20T15:24:18+08:00",
+                      "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                      "review_call": "02045e93570b",
+                      "review_pass": 1,
+                      "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                      "object_path": "manuscripts/B/b-proof-000104.md",
+                      "round": 11,
+                      "verdict": "成立",
+                      "axis": "clean"
+                    },
+                    {
+                      "verification_id": "v-000012",
+                      "at": "2026-12-20T15:24:34+08:00",
+                      "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                      "review_call": "02045e93570b",
+                      "review_pass": 2,
+                      "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                      "object_path": "manuscripts/B/b-proof-000104.md",
+                      "round": 12,
+                      "verdict": "成立",
+                      "axis": "clean"
+                    },
+                    {
+                      "verification_id": "v-000013",
+                      "at": "2026-12-20T15:24:50+08:00",
+                      "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                      "review_call": "02045e93570b",
+                      "review_pass": 3,
+                      "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                      "object_path": "manuscripts/B/b-proof-000104.md",
+                      "round": 13,
+                      "verdict": "成立",
+                      "axis": "clean"
+                    }
+                  ],
+                  "objections": [],
+                  "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+                  "at": "2026-12-20T15:24:51+08:00",
+                  "written_by": "secretary:B",
+                  "envelope": {
+                    "kind": "v-sign-issued",
+                    "to": "secretary:B",
+                    "at": "2026-12-20T15:24:51+08:00",
+                    "issued_by": "agent-V-V1"
+                  },
+                  "proof_no": 6
+                },
+                "payload_problem": "",
+                "envelope": {
+                  "kind": "v-sign-issued",
+                  "to": "secretary:B",
+                  "at": "2026-12-20T15:24:51+08:00",
+                  "issued_by": "agent-V-V1"
+                },
+                "land": {
+                  "checked": true,
+                  "landed": true,
+                  "state": "landed",
+                  "code": "",
+                  "by": "secretary:B",
+                  "artifact_sha": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "manuscript_id": "000104",
+                  "body_mismatch": false,
+                  "manuscript_write": {
+                    "state": "written",
+                    "written": true,
+                    "idempotent": false,
+                    "missing": false,
+                    "path": "manuscripts/B/b-proof-000104.md",
+                    "line": 3,
+                    "why": "签块写进 `manuscripts/B/b-proof-000104.md` 第 3 行（连续 3/3）",
+                    "reading": {
+                      "found": true,
+                      "signed": true,
+                      "verdict": "成立",
+                      "streak": 3,
+                      "need": 3,
+                      "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                      "at": "2026-12-20T15:24:50+08:00",
+                      "signer": "secretary:B",
+                      "ledger": "verifications/000003.jsonl#v-000013",
+                      "statement_id": "",
+                      "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473；时间=2026-12-20T15:24:50+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000013；手稿号=000104",
+                      "problem": "",
+                      "manuscript_id": "000104",
+                      "manuscript_key": "000104",
+                      "identity_state": "resolved",
+                      "identity_why": "签块的手稿号 000104 与这一份稿相同"
+                    },
+                    "code": "",
+                    "body_mismatch": false,
+                    "body_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                    "signed_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                    "artifact": {
+                      "checked": true,
+                      "registered": true,
+                      "path": "manuscripts/B/b-proof-000104.md",
+                      "sha256": "fea30b95c3c4a74fc34611dd882ce694060050a11a97fff1cb55d92420c1d747",
+                      "bytes": 3809,
+                      "producer": "agentflow.vsigns",
+                      "why": "签块落盘后重登记：sha256=fea30b95c3c4… bytes=3809"
+                    }
+                  },
+                  "ledger_bit": "not_attempted",
+                  "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                  "sign_recorded": true,
+                  "anchor": {
+                    "checked": true,
+                    "found": true,
+                    "ledger": "verifications/000003.jsonl#v-000013",
+                    "verification_id": "v-000013",
+                    "at": "2026-12-20T15:24:50+08:00",
+                    "verdict": "成立",
+                    "clean": true,
+                    "defect_steps": [],
+                    "why": "台账上最后一行盖着这个 sha 的是 v-000013（成立，2026-12-20T15:24:50+08:00）"
+                  },
+                  "anchor_source": "ledger",
+                  "reason": "签块落进 `manuscripts/B/b-proof-000104.md` 第 3 行（手稿号 000104）"
+                },
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000104.md",
+                  "line": 3,
+                  "why": "签块写进 `manuscripts/B/b-proof-000104.md` 第 3 行（连续 3/3）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 3,
+                    "need": 3,
+                    "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                    "at": "2026-12-20T15:24:50+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000003.jsonl#v-000013",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473；时间=2026-12-20T15:24:50+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000013；手稿号=000104",
+                    "problem": "",
+                    "manuscript_id": "000104",
+                    "manuscript_key": "000104",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000104 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "signed_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000104.md",
+                    "sha256": "fea30b95c3c4a74fc34611dd882ce694060050a11a97fff1cb55d92420c1d747",
+                    "bytes": 3809,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=fea30b95c3c4… bytes=3809"
+                  }
+                },
+                "submission": {
+                  "checked": false,
+                  "written": false,
+                  "already": false,
+                  "via": "",
+                  "why": "调用方没给可写的 `store`（要 `rows` + `tx`）⇒ 签触发提交这一格没查（不是「没签」，也不是「已提交」）"
+                },
+                "refused_below_need": false,
+                "code": ""
+              },
+              "land": {
+                "checked": true,
+                "landed": true,
+                "state": "landed",
+                "code": "",
+                "by": "secretary:B",
+                "artifact_sha": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "manuscript_id": "000104",
+                "body_mismatch": false,
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000104.md",
+                  "line": 3,
+                  "why": "签块写进 `manuscripts/B/b-proof-000104.md` 第 3 行（连续 3/3）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 3,
+                    "need": 3,
+                    "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                    "at": "2026-12-20T15:24:50+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000003.jsonl#v-000013",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473；时间=2026-12-20T15:24:50+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000013；手稿号=000104",
+                    "problem": "",
+                    "manuscript_id": "000104",
+                    "manuscript_key": "000104",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000104 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "signed_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000104.md",
+                    "sha256": "fea30b95c3c4a74fc34611dd882ce694060050a11a97fff1cb55d92420c1d747",
+                    "bytes": 3809,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=fea30b95c3c4… bytes=3809"
+                  }
+                },
+                "ledger_bit": "not_attempted",
+                "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                "sign_recorded": true,
+                "anchor": {
+                  "checked": true,
+                  "found": true,
+                  "ledger": "verifications/000003.jsonl#v-000013",
+                  "verification_id": "v-000013",
+                  "at": "2026-12-20T15:24:50+08:00",
+                  "verdict": "成立",
+                  "clean": true,
+                  "defect_steps": [],
+                  "why": "台账上最后一行盖着这个 sha 的是 v-000013（成立，2026-12-20T15:24:50+08:00）"
+                },
+                "anchor_source": "ledger",
+                "reason": "签块落进 `manuscripts/B/b-proof-000104.md` 第 3 行（手稿号 000104）"
+              },
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000104.md",
+                "line": 3,
+                "why": "签块写进 `manuscripts/B/b-proof-000104.md` 第 3 行（连续 3/3）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 3,
+                  "need": 3,
+                  "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "at": "2026-12-20T15:24:50+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000003.jsonl#v-000013",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473；时间=2026-12-20T15:24:50+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000013；手稿号=000104",
+                  "problem": "",
+                  "manuscript_id": "000104",
+                  "manuscript_key": "000104",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000104 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "signed_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000104.md",
+                  "sha256": "fea30b95c3c4a74fc34611dd882ce694060050a11a97fff1cb55d92420c1d747",
+                  "bytes": 3809,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=fea30b95c3c4… bytes=3809"
+                }
+              },
+              "registration": {
+                "checked": true,
+                "state": "opened",
+                "key": "b-register@000003@4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "item_id": "t-000062",
+                "owner": "t-000004",
+                "owner_known": true,
+                "code": "",
+                "reason": "新开「必须收录」义务 t-000062（收件实例 V1，在飞台账号 t-000004）",
+                "wake": {
+                  "checked": true,
+                  "state": "running",
+                  "task_id": "t-000004",
+                  "at": "2026-12-20T15:24:51+08:00",
+                  "key": "b-awake@000003@4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "instance": "V1",
+                  "instance_code": "t-000091",
+                  "reason": "板项开在 t-000004 名下（收件实例 V1）；唤醒判定：t-000004 还在跑（status=running）⇒ 板项它下一拍自己读到"
+                },
+                "owner_instance": "V1",
+                "owner_source": "statements.created_by",
+                "owner_instance_code": "t-000091",
+                "recipient_address": "V1",
+                "recipient_state": "addressed",
+                "owner_why": "收件实例 V1（实例码 t-000091，来源 statements.created_by），此刻在飞 t-000004",
+                "problems": [],
+                "statement_id": "000003"
+              },
+              "statement_id": "000003",
+              "proof_no": 6,
+              "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+              "grade": "",
+              "kind_upgrade": {},
+              "upgrade_note": "",
+              "grade_recomputed": {},
+              "streak": 3,
+              "need": 3,
+              "streak_ok": true,
+              "reason": "签已颁发并落回手稿；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）"
+            },
+            "streak": 3,
+            "need": 3,
+            "streak_ok": true,
+            "projected": 3,
+            "same_sha": true,
+            "state": "signed",
+            "reason": "系统计数 3/3（sign_counting）⇒ 地板已过：由 V 的秘书自动发签（不问模型）；签已颁发并由收方秘书落回手稿（命题行由 B 收录时按正文 sha 认领）",
+            "within_call": 3,
+            "review_call": "02045e93570b",
+            "ledger_streak": 3,
+            "counted_by": "sign_counting",
+            "sign_count": {
+              "checked": true,
+              "ok": true,
+              "count": 3,
+              "need": 3,
+              "review_call": "02045e93570b",
+              "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+              "passes": [
+                {
+                  "verification_id": "v-000011",
+                  "at": "2026-12-20T15:24:18+08:00",
+                  "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "review_call": "02045e93570b",
+                  "review_pass": 1,
+                  "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                  "object_path": "manuscripts/B/b-proof-000104.md",
+                  "round": 11,
+                  "verdict": "成立",
+                  "axis": "clean"
+                },
+                {
+                  "verification_id": "v-000012",
+                  "at": "2026-12-20T15:24:34+08:00",
+                  "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "review_call": "02045e93570b",
+                  "review_pass": 2,
+                  "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                  "object_path": "manuscripts/B/b-proof-000104.md",
+                  "round": 12,
+                  "verdict": "成立",
+                  "axis": "clean"
+                },
+                {
+                  "verification_id": "v-000013",
+                  "at": "2026-12-20T15:24:50+08:00",
+                  "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "review_call": "02045e93570b",
+                  "review_pass": 3,
+                  "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                  "object_path": "manuscripts/B/b-proof-000104.md",
+                  "round": 13,
+                  "verdict": "成立",
+                  "axis": "clean"
+                }
+              ],
+              "legacy": false,
+              "counted_by": "sign_counting",
+              "legacy_rows": 0,
+              "decided_by": "secretary_judge",
+              "count_unit": "manuscript+proof_sha256",
+              "unit_manuscript": "manuscripts/B/b-proof-000104.md",
+              "crossed_calls": 1,
+              "calls": [
+                "02045e93570b"
+              ],
+              "anchor_is_last": true,
+              "fault": {},
+              "faults": 0,
+              "non_standing_faults": 0,
+              "mechanical_rows": 0,
+              "replayed": 0,
+              "terminated": "",
+              "why": "秘书断言累计：同一份正文（`manuscripts/B/b-proof-000104.md` / 4f8bff1a87d8…）按时间跨送审连续 clean 3/3 轮（跨 1 个 review_call；同号重放 0 条不计；老行 0 条不进这一组），已达门槛",
+              "review_call_count": {
+                "checked": true,
+                "ok": true,
+                "count": 3,
+                "need": 3,
+                "review_call": "02045e93570b",
+                "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "passes": [
+                  {
+                    "verification_id": "v-000011",
+                    "at": "2026-12-20T15:24:18+08:00",
+                    "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                    "review_call": "02045e93570b",
+                    "review_pass": 1,
+                    "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                    "object_path": "manuscripts/B/b-proof-000104.md",
+                    "round": 11,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  },
+                  {
+                    "verification_id": "v-000012",
+                    "at": "2026-12-20T15:24:34+08:00",
+                    "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                    "review_call": "02045e93570b",
+                    "review_pass": 2,
+                    "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                    "object_path": "manuscripts/B/b-proof-000104.md",
+                    "round": 12,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  },
+                  {
+                    "verification_id": "v-000013",
+                    "at": "2026-12-20T15:24:50+08:00",
+                    "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                    "review_call": "02045e93570b",
+                    "review_pass": 3,
+                    "object_sha256": "f951af8118479739c34eb1eda42273589f9feff7e0acb3b23aa6a744a3e27800",
+                    "object_path": "manuscripts/B/b-proof-000104.md",
+                    "round": 13,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  }
+                ],
+                "legacy": false,
+                "counted_by": "sign_counting",
+                "legacy_rows": 0,
+                "decided_by": "",
+                "count_unit": "",
+                "unit_manuscript": "",
+                "crossed_calls": 0,
+                "calls": [],
+                "anchor_is_last": true,
+                "fault": {},
+                "faults": 0,
+                "non_standing_faults": 0,
+                "mechanical_rows": 0,
+                "replayed": 0,
+                "terminated": "",
+                "why": "系统计数：`02045e93570b` 这一趟连续 clean 3/3 轮（同号重放 0 条不计；老行 0 条不进这一组）"
+              },
+              "anchor_pass": 3,
+              "anchor_call": "02045e93570b",
+              "rounds_planned": 3,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "plan_source": "row"
+            },
+            "decided_by": "secretary_judge",
+            "count_unit": "manuscript+proof_sha256",
+            "crossed_calls": 1,
+            "blocked_by_fault": {},
+            "fault": false,
+            "basis": [
+              "system_count=3",
+              "need=3",
+              "decided_by=secretary_judge",
+              "count_unit=manuscript+proof_sha256",
+              "crossed_calls=1",
+              "within_call=3（调用方自称，只作读数）",
+              "counted_by=sign_counting",
+              "auto_issue:floor_passed"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "signed",
+              "ok": true,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000003",
+              "proof_no": 6,
+              "sha": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+              "verification_id": "v-000013",
+              "verdict": "成立",
+              "round": 13,
+              "unresolved_errors": 0,
+              "rows": 13,
+              "proof_rows": 3,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000011",
+                  "verdict": "成立",
+                  "round": 11,
+                  "at": "2026-12-20T15:24:18+08:00",
+                  "proof_no": 6,
+                  "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "逐关核对未发现要改处：假设与记号中 A、B、C、D 定义清楚，补图的非边恰为 A–B 与 C–D；最小度 8、K_3-因子 {A,B,C,D}、三角形只能落在四个窗口之一及四种分布下的外部邻接点构造均成立；由此 G−T 中所有顶点度至少 5 且存在度为 5 的顶点，故 δ(G−T)=5<6；末句实验对照不影响证明链。"
+                },
+                {
+                  "verification_id": "v-000012",
+                  "verdict": "成立",
+                  "round": 12,
+                  "at": "2026-12-20T15:24:34+08:00",
+                  "proof_no": 6,
+                  "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "沿假设、推导、记号、条件性措辞与依赖面逐关核对，未发现需改处：三角形分类穷尽四种分布，替换对称窗口的映射已明确，删点后的度计算与数值对照均一致。"
+                }
+              ],
+              "superseded_total": 2,
+              "streak": 3,
+              "need": 3,
+              "streak_ok": true,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000003.jsonl",
+              "why": "000003#p6 的现行正文（sha 4f8bff1a87d8…）连续 3/3 签「成立」（这一签计划的 3 趟已达成，计划来路 row），最近一签是 v-000013（`verifications/000003.jsonl`）；更早的 2 签已降为历史（见 superseded，不参与判定）",
+              "need_source": "row",
+              "rounds_planned": 3,
+              "rounds_actual": 3,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "clean",
+              "secretary_fault": false,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {
+              "statement_id": "000003",
+              "proof_no": 6,
+              "within_call": 3,
+              "counted_by": "sign_counting",
+              "count": 3,
+              "streak": 3,
+              "need": 3,
+              "projected": 3,
+              "streak_ok": true,
+              "same_sha": true,
+              "candidate_verdict": "成立",
+              "candidate_axis": "clean",
+              "candidate_defect_step": null,
+              "reading_why": "这一签的门槛由框架按同一份正文的秘书断言现数（按时间跨送审累计、同号重放不增加、fault 立即终止并打回、读不到不算 clean）；调用方递进来的轮数只作读数"
+            },
+            "statement_id": "000003",
+            "manuscript_write": {
+              "state": "written",
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "path": "manuscripts/B/b-proof-000104.md",
+              "line": 3,
+              "why": "签块写进 `manuscripts/B/b-proof-000104.md` 第 3 行（连续 3/3）",
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 3,
+                "need": 3,
+                "proof_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+                "at": "2026-12-20T15:24:50+08:00",
+                "signer": "secretary:B",
+                "ledger": "verifications/000003.jsonl#v-000013",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473；时间=2026-12-20T15:24:50+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000013；手稿号=000104",
+                "problem": "",
+                "manuscript_id": "000104",
+                "manuscript_key": "000104",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000104 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+              "signed_sha256": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+              "artifact": {
+                "checked": true,
+                "registered": true,
+                "path": "manuscripts/B/b-proof-000104.md",
+                "sha256": "fea30b95c3c4a74fc34611dd882ce694060050a11a97fff1cb55d92420c1d747",
+                "bytes": 3809,
+                "producer": "agentflow.vsigns",
+                "why": "签块落盘后重登记：sha256=fea30b95c3c4… bytes=3809"
+              }
+            }
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "decision": "不签发",
+              "streak": 1,
+              "need": 3,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "成立",
+              "verification_id": "v-000011",
+              "review_call": "02045e93570b",
+              "terminal": ""
+            },
+            {
+              "pass": 2,
+              "axis": "clean",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "decision": "不签发",
+              "streak": 2,
+              "need": 3,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "成立",
+              "verification_id": "v-000012",
+              "review_call": "02045e93570b",
+              "terminal": ""
+            },
+            {
+              "pass": 3,
+              "axis": "clean",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "decision": "签发",
+              "streak": 3,
+              "need": 3,
+              "streak_ok": true,
+              "issue": true,
+              "issued": true,
+              "verdict": "成立",
+              "verification_id": "v-000013",
+              "review_call": "02045e93570b",
+              "terminal": "signed"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000003",
+            "manuscript_id": "000104",
+            "row_manuscript_id": "000040",
+            "matched_by": "path_manuscript",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 6,
+            "path_group": 6,
+            "path_problem": "",
+            "why": "稿号 000104 在第 6 条逐路径记录上（`manuscripts/B/b-proof-000104.md`） ⇒ 这是 stmt:000003 的稿（行上那一格是 000040，不影响逐路径记录）"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000003",
+            "rows": 10,
+            "problems": [],
+            "incoming_scope": "",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          }
+        },
+        "error": "",
+        "meta": {},
+        "新消息": [
+          {
+            "板": "- （新）[t-000062] notice·要一件活 来自 V：这是一条必须收录的义务，不是通知：`manuscripts/B/b-proof-000104.md` 上有成立的 V 签（命题 000003#p6，被签正文 sha 4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473，签于 2026-12-20T15:24:51+08:00），而 `statements` 那一行仍然没有正文 / 未 reviewed。\n收件实例（实例级绝对编码）：t-000091\n收件地址（当前 bind）：V1\n收口条件只有一条：那一行出现正文 且 reviewed=true（逐份口径，`#p2` 不借 `#p1` 的光） —— 届时这一项由框架自动收口（completed），不靠 ack；退回一句「知道了」不会让它消失。\n两条路：① 从稿上把正文收进 `statements`（B 的 `own.register_statement`；稿上的签块会被认成第 3 位）；② 确实不收录就明确放弃原命题（`status=abandoned` + 可解析的放"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000062] notice·要一件活 来自 V：这是一条必须收录的义务，不是通知：`manuscripts/B/b-proof-000104.md` 上有成立的 V 签（命题 000003#p6，被签正文 sha 4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473，签于 2026-12-20T15:24:51+08:00），而 `statements` 那一行仍然没有正文 / 未 reviewed。\n收件实例（实例级绝对编码）：t-000091\n收件地址（当前 bind）：V1\n收口条件只有一条：那一行出现正文 且 reviewed=true（逐份口径，`#p2` 不借 `#p1` 的光） —— 届时这一项由框架自动收口（completed），不靠 ack；退回一句「知道了」不会让它消失。\n两条路：① 从稿上把正文收进 `statements`（B 的 `own.register_statement`；稿上的签块会被认成第 3 位）；② 确实不收录就明确放弃原命题（`status=abandoned` + 可解析的放"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：送审方（F / E / B）+ 收方 B（收录时读这一行与稿上的签）；形态：`verifications/<命题号>.jsonl` 的一行 + 未在册档的签发信封 `out/vsigns/<被审正文的 sha>.json` + 稿上的签块；可核字段：`v-NNNN` / `verdict`（成立 / 有毛病）/ `statement_id` / `proof_sha256` / `findings[].step` / `findings[].defect_step`；算做完：两态结论已落、`成立` 时 findings 必须为空（零 finding 才是成立）、`有毛病` 时每条 findings 都带步号且 `defect_step` 非空。\n我在本条线上的位置：证明级验证：把交进来的证明按写成后的样子整体重读，逐条查硬禁令与同段依据，给两态结论；**发签的判定与写盘是两件事**：**签只由你（V 这一侧）颁发**（未在册档写 `out/vsigns/<被审正文的 sha>.json`，把信封交给收方秘书）；**在册档够不够门槛由框架按这一趟的台账现数，落签由收方秘书**（手稿签块与五元位第 3 位都不在你手上）",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000000 M→G：派 G 从在册 28 条 statements 成文四极值论文（main.tex + main.pdf + MAPPING + H 审）\n- 000001 V→B：V 复核 b-proof-000022（命题 000021）：有毛病（defect_step=4，依赖表缺 stmt:000013 一行），不签发；数学链本身成立\n- 000002 V→B：V 复核 manuscripts/B/b-proof-000094.md（命题 000009 优化副本，path_group=4）：成立（findings 为空），但与 statements 000009 行登记的稿不一致，已落未在册台账 u-000139，待 B 收录\n- 000003 M→G：派活：G（派活：继续成文收口（第 2 轮）。上一轮你（G1）把论文包成形并送 H，H 第 1 轮回了 5 条 open findings（2 warning + 3 info），documents 000000 停在 in_review、未 accepted。本轮请一次做完并把读数交回：\n(1) 读 data/review_findings.json 里 doc_id=000000 的全部 open 行（finding 000000… 共 5 条），逐条处置：属实的就改（已知两条：① out/package/sec3b.tex 第 127–130 行那 4 行以 % 开头的内部编号注释块（stmt:×5、lit:×8）落在 \\appendix 之前，删掉它，编号清单已在附录 Ledger identifiers 里；② main.tex 第 76 行括注里提到 'Some of the underlying statements write \\mathcal K_n' —— 按题面口径记号统一用 F_n，去掉混用 \\mathcal K_n 的表述，claims 文本里若有同款也同步改），其余 3 条按 H 的 suggestion 改或给出不改的依据；改完把每条 finding 在 H 那一侧收口（H 的复审动作会处理 status）。\n(2) 任何正文/ MAPPING 改动之后：重编 doc.paper_compile（让 out/package/COMPILE-RECEIPT.json 的 tex_sha256 对上盘上这份 main.tex）；doc.sync_markdown 并重渲染 mapping-appendix，使 File 列与 MAPPING.json 一致、md 不 drifted；MAPPING 一律用 doc.write_mapping 从台账现读，不许手填 reviewed / v_signature。\n(3) 再派 H 复核这一版（H.verify_fixes 或 H.review，按它的 round_no 口径走），目标是 documents 000000 的 status 变成 accepted，且审校记录钉的是**当前** out/package/main.tex 的 sha（不是旧 sha）。\n(4) 回来时逐条报告：5 条 finding 各自改了什么/依据什么、新的 COMPILE-RECEIPT 的 tex_sha256 与 pages、documents.status 与 review_rounds、H 复审结论、MAPPING/appendix 是否同版。\n约束：不要重新证明、不要重跑 E 的实验、不要改 statements / verifications / vsigns；摘要/正文/结论口径与四极值汇总表保持一致（T_强 / T_弱 / K_min^强 / K_min^弱，含 n 范围与空值边界），000057 / RT26 只作 related work 且明确声明不使用不依赖。）\n- 000004 V→B：V 复核 b-proof-000098（命题 000002，path_group=6）：成立（findings 为空），已落 v-000012 且签落稿上；待 B 把新正文收进 statements 000002 行（通知 t-000056）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 54400,
+        "prompt_cache_miss_tokens": 2348,
+        "tokens_in": 56748,
+        "tokens_out": 415,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    },
+    {
+      "index": 9,
+      "shape": "final",
+      "payload": {
+        "final": "复核 manuscripts/B/b-proof-000104.md（命题 000003 的 B 号优化副本，path_group=6）：**成立**，findings 为空；已落台账 verifications/000003.jsonl#v-000013（verified, verdict=成立, proof_sha256=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473, proof_chars=1211）。\n\n核对记录（六条角度逐条过）：\n①前提：非边刻画对（A–B 与 C–D 两类，共 18 条边），G 为 8-正则，δ(G)=11−3=8=2n/3；条件写全且被用到。\n②计算：C(12,3)=220；三角形 4（块内）+ 4窗口×(C(3,2)·3 + 3·C(3,2)) = 4+4×18 = 76，与 exp:000002 的 triangle_type_hist{within_part:4, two_in_one_part:72} 一致；δ(G−T)=8−3=5<6=2(n−3)/3，逐项复算一致。\n③逻辑：三角形不能同含 A、B 或同含 C、D ⇒ 必落 A∪C、A∪D、B∪C、B∪D 之一；A∪C 下四种分布 (3,0)/(2,1)/(1,2)/(0,3) 逐一给出 v∉T 且 |N_G(v)∩T|=3；其余三窗口的替换（C→D、A→B、A→B 且 C→D）逐项验过结构同构、成立；再由任一 v∉T 有 |N_G(v)∩T|≤3 得 deg_{G−T}(v)≥5 并有取等号的 v ⇒ δ(G−T)=5。无循环、无量词换序。\n④强度：结论与 statements.000003 的 statement_full 逐字一致，未加强。\n⑤台账一致：## 命题 与 statements.statement_full 逐字相同；exp:000002 的 220/76/5 与实验行 observations 一致。\n⑥依赖面：verify.cited_surface 读回 surface_n=0（稿的 ## 依赖 段为空表，正文无 stmt: 引用）⇒ 无引文轴阻断。\n\n与源稿 b-proof-000040.md 的差异核对：数学内容一字未改；对照组一句按任务说明改写为「作为对照……与上面的手写论证一致」；另发现对称性那一段由「把 A 换成 B、C 换成 D 逐字照搬即可」扩写为三个窗口分别列出——这与「只改了一处措辞」的描述不合，但两版数学内容等价、扩写后更精确，不构成缺陷（故不写 finding，仅在此说明）。\n\n过程说明：首两次 verify.verify_proof 因 proof_no 取 1 / 3 触发 statement_manuscript_mismatch 早退（未写任何字节）；按 statements.000003 的 manuscripts[6]=manuscripts/B/b-proof-000104.md 以 proof_no=6 重送即通过。工具返回读数：v-000013 成立、秘书判 axis=clean、sign_issuance decision=签发 issued=true landed=true（streak 3/3）。",
+        "evidence": [
+          "manuscripts/B/b-proof-000104.md",
+          "manuscripts/B/b-proof-000040.md",
+          "stmt:000003",
+          "exp:000002",
+          "verifications/000003.jsonl#v-000013"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "V 复核 manuscripts/B/b-proof-000104.md（命题 000003，path_group=6）：成立，findings 为空，v-000013 已落、签已落位",
+          "body": "## 结论\n复核对象：`manuscripts/B/b-proof-000104.md`（命题 000003 的 B 号优化副本，path_group=6，来源稿 `manuscripts/B/b-proof-000040.md`）。\n判定：**成立**，`findings` 为空；台账 `verifications/000003.jsonl#v-000013`，proof_sha256=`4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473`（proof_chars=1211）。工具返回读数：secretary judge axis=clean/没问题；sign_issuance decision=签发、issued=true、landed=true、streak 3/3。\n\n## 核对依据\n- 非边刻画（A–B、C–D）与 8-正则 ⇒ δ(G)=11−3=8=2n/3 ✓\n- 四块各为三角形、两两不交覆盖 12 点 ⇒ K_3-因子 ✓\n- 任一三角形不能同含 A、B 或同含 C、D ⇒ 落 A∪C / A∪D / B∪C / B∪D；四窗口内四种分布 (3,0)/(2,1)/(1,2)/(0,3) 均给出 v∉T 且 |N_G(v)∩T|=3 ⇒ δ(G−T)=8−3=5<6=2(n−3)/3 ✓\n- 数值自洽：C(12,3)=220、三角形 4+4×18=76、δ=5，与 `exp:000002` 的 observations（triangles=76, delta_after_hist={5:76}, within_part 4 + two_in_one_part 72）一致 ✓\n- 依赖面：`verify.cited_surface` 读回 surface_n=0（空依赖表），无引文轴阻断 ✓\n\n## 与源稿对照\n数学内容一字未改。除对照组那句改写外，还有一处与任务描述「只改了一处措辞」不合的差异：对称性段由「把 A 换成 B、C 换成 D 逐字照搬即可」扩写为三个窗口分列。两版等价、扩写更精确，不是缺陷，故未写成 finding，仅供你收稿时知悉。\n\n## 需要你做的\n本次无需改稿。台账与签已到位（v-000013），收录义务见 v 侧发给 t-000091 的 t-000062。",
+          "refs": [
+            "stmt:000003",
+            "exp:000002"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000005",
+          "ok": true,
+          "id": "000005",
+          "path": "work/handoffs.jsonl#000005",
+          "to": "B",
+          "brief": "V 复核 manuscripts/B/b-proof-000104.md（命题 000003，path_group=6）：成立，findings 为空，v-000013 已落、签已落位",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "B",
+            "kind": "parent",
+            "name": "",
+            "task_id": "t-000004",
+            "role": "B",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 （无名）（t-000004）",
+            "why": "名册成员（parent）⇒ 手稿写角色 B，通知投实例 B",
+            "delivery": "roster",
+            "manuscript_to": "B",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000064",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 55936,
+        "prompt_cache_miss_tokens": 4676,
+        "tokens_in": 60612,
+        "tokens_out": 3074,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    }
+  ],
+  "final": "复核 manuscripts/B/b-proof-000104.md（命题 000003 的 B 号优化副本，path_group=6）：**成立**，findings 为空；已落台账 verifications/000003.jsonl#v-000013（verified, verdict=成立, proof_sha256=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473, proof_chars=1211）。\n\n核对记录（六条角度逐条过）：\n①前提：非边刻画对（A–B 与 C–D 两类，共 18 条边），G 为 8-正则，δ(G)=11−3=8=2n/3；条件写全且被用到。\n②计算：C(12,3)=220；三角形 4（块内）+ 4窗口×(C(3,2)·3 + 3·C(3,2)) = 4+4×18 = 76，与 exp:000002 的 triangle_type_hist{within_part:4, two_in_one_part:72} 一致；δ(G−T)=8−3=5<6=2(n−3)/3，逐项复算一致。\n③逻辑：三角形不能同含 A、B 或同含 C、D ⇒ 必落 A∪C、A∪D、B∪C、B∪D 之一；A∪C 下四种分布 (3,0)/(2,1)/(1,2)/(0,3) 逐一给出 v∉T 且 |N_G(v)∩T|=3；其余三窗口的替换（C→D、A→B、A→B 且 C→D）逐项验过结构同构、成立；再由任一 v∉T 有 |N_G(v)∩T|≤3 得 deg_{G−T}(v)≥5 并有取等号的 v ⇒ δ(G−T)=5。无循环、无量词换序。\n④强度：结论与 statements.000003 的 statement_full 逐字一致，未加强。\n⑤台账一致：## 命题 与 statements.statement_full 逐字相同；exp:000002 的 220/76/5 与实验行 observations 一致。\n⑥依赖面：verify.cited_surface 读回 surface_n=0（稿的 ## 依赖 段为空表，正文无 stmt: 引用）⇒ 无引文轴阻断。\n\n与源稿 b-proof-000040.md 的差异核对：数学内容一字未改；对照组一句按任务说明改写为「作为对照……与上面的手写论证一致」；另发现对称性那一段由「把 A 换成 B、C 换成 D 逐字照搬即可」扩写为三个窗口分别列出——这与「只改了一处措辞」的描述不合，但两版数学内容等价、扩写后更精确，不构成缺陷（故不写 finding，仅在此说明）。\n\n过程说明：首两次 verify.verify_proof 因 proof_no 取 1 / 3 触发 statement_manuscript_mismatch 早退（未写任何字节）；按 statements.000003 的 manuscripts[6]=manuscripts/B/b-proof-000104.md 以 proof_no=6 重送即通过。工具返回读数：v-000013 成立、秘书判 axis=clean、sign_issuance decision=签发 issued=true landed=true（streak 3/3）。",
+  "evidence": [
+    "manuscripts/B/b-proof-000104.md",
+    "manuscripts/B/b-proof-000040.md",
+    "stmt:000003",
+    "exp:000002",
+    "verifications/000003.jsonl#v-000013"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 10,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000062"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 1,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 15,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000005"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p400",
+    "role": "V",
+    "prompt_sha256": "651924f4aed0dda40b1e880ececef513a989f90442888092f357a4d7a750104e",
+    "prompt_chars": 47450,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 6,
+    "tokens_in": 307549,
+    "tokens_out": 20469,
+    "usd": 0.01715,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 6,
+    "no_request_calls": 0,
+    "hit": 280704,
+    "miss": 26845,
+    "unknown_calls": 0,
+    "tokens_in": 307549,
+    "hit_rate": 0.9127,
+    "mismatched_calls": 0,
+    "saved_usd": 0.041264,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 134.859,
+  "end_ts": "2026-12-20T15:25:04+08:00",
+  "notes": [
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000001：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "缓存读数：命中 280704 / 未命中 26845 token，命中率 91.3%（6 次调用）；按 modelcost 口径估算可省 约 0.041264 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "复核 manuscripts/B/b-proof-000104.md（命题 000003 的 B 号优化副本，path_group=6）：**成立**，findings 为空；已落台账 verifications/000003.jsonl#v-000013（verified, verdict=成立, proof_sha256=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473, proof_chars=1211）。\n\n核对记录（六条角度逐条过）：\n①前提：非边刻画对（A–B 与 C–D 两类，共 18 条边），G 为 8-正则，δ(G)=11−3=8=2n/3；条件写全且被用到。\n②计算：C(12,3)=220；三角形 4（块内）+ 4窗口×(C(3,2)·3 + 3·C(3,2)) = 4+4×18 = 76，与 exp:000002 的 triangle_type_hist{within_part:4, two_in_one_part:72} 一致；δ(G−T)=8−3=5<6=2(n−3)/3，逐项复算一致。\n③逻辑：三角形不能同含 A、B 或同含 C、D ⇒ 必落 A∪C、A∪D、B∪C、B∪D 之一；A∪C 下四种分布 (3,0)/(2,1)/(1,2)/(0,3) 逐一给出 v∉T 且 |N_G(v)∩T|=3；其余三窗口的替换（C→D、A→B、A→B 且 C→D）逐项验过结构同构、成立；再由任一 v∉T 有 |N_G(v)∩T|≤3 得 deg_{G−T}(v)≥5 并有取等号的 v ⇒ δ(G−T)=5。无循环、无量词换序。\n④强度：结论与 statements.000003 的 statement_full 逐字一致，未加强。\n⑤台账一致：## 命题 与 statements.statement_full 逐字相同；exp:000002 的 220/76/5 与实验行 observations 一致。\n⑥依赖面：verify.cited_surface 读回 surface_n=0（稿的 ## 依赖 段为空表，正文无 stmt: 引用）⇒ 无引文轴阻断。\n\n与源稿 b-proof-000040.md 的差异核对：数学内容一字未改；对照组一句按任务说明改写为「作为对照……与上面的手写论证一致」；另发现对称性那一段由「把 A 换成 B、C 换成 D 逐字照搬即可」扩写为三个窗口分别列出——这与「只改了一处措辞」的描述不合，但两版数学内容等价、扩写后更精确，不构成缺陷（故不写 finding，仅在此说明）。\n\n过程说明：首两次 verify.verify_proof 因 proof_no 取 1 / 3 触发 statement_manuscript_mismatch 早退（未写任何字节）；按 statements.000003 的 manuscripts[6]=manuscripts/B/b-proof-000104.md 以 proof_no=6 重送即通过。工具返回读数：v-000013 成立、秘书判 axis=clean、sign_issuance decision=签发 issued=true landed=true（streak 3/3）。",
+    "evidence": [
+      "manuscripts/B/b-proof-000104.md",
+      "manuscripts/B/b-proof-000040.md",
+      "stmt:000003",
+      "exp:000002",
+      "verifications/000003.jsonl#v-000013"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "V 复核 manuscripts/B/b-proof-000104.md（命题 000003，path_group=6）：成立，findings 为空，v-000013 已落、签已落位",
+      "body": "## 结论\n复核对象：`manuscripts/B/b-proof-000104.md`（命题 000003 的 B 号优化副本，path_group=6，来源稿 `manuscripts/B/b-proof-000040.md`）。\n判定：**成立**，`findings` 为空；台账 `verifications/000003.jsonl#v-000013`，proof_sha256=`4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473`（proof_chars=1211）。工具返回读数：secretary judge axis=clean/没问题；sign_issuance decision=签发、issued=true、landed=true、streak 3/3。\n\n## 核对依据\n- 非边刻画（A–B、C–D）与 8-正则 ⇒ δ(G)=11−3=8=2n/3 ✓\n- 四块各为三角形、两两不交覆盖 12 点 ⇒ K_3-因子 ✓\n- 任一三角形不能同含 A、B 或同含 C、D ⇒ 落 A∪C / A∪D / B∪C / B∪D；四窗口内四种分布 (3,0)/(2,1)/(1,2)/(0,3) 均给出 v∉T 且 |N_G(v)∩T|=3 ⇒ δ(G−T)=8−3=5<6=2(n−3)/3 ✓\n- 数值自洽：C(12,3)=220、三角形 4+4×18=76、δ=5，与 `exp:000002` 的 observations（triangles=76, delta_after_hist={5:76}, within_part 4 + two_in_one_part 72）一致 ✓\n- 依赖面：`verify.cited_surface` 读回 surface_n=0（空依赖表），无引文轴阻断 ✓\n\n## 与源稿对照\n数学内容一字未改。除对照组那句改写外，还有一处与任务描述「只改了一处措辞」不合的差异：对称性段由「把 A 换成 B、C 换成 D 逐字照搬即可」扩写为三个窗口分列。两版等价、扩写更精确，不是缺陷，故未写成 finding，仅供你收稿时知悉。\n\n## 需要你做的\n本次无需改稿。台账与签已到位（v-000013），收录义务见 v 侧发给 t-000091 的 t-000062。",
+      "refs": [
+        "stmt:000003",
+        "exp:000002"
+      ]
+    }
+  },
+  "task_id": "t-000060"
+}
