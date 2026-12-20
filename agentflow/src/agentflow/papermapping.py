@@ -5305,6 +5305,10 @@ def write_appendix(project_root: str | Path) -> Path:
     return frag
 
 
+class DefinitionCoverageError(OSError):
+    """对应表的台账定义覆盖有缺口（G 的 proof 引用了台账概念/定义，但表里没有 definition 行）。"""
+
+
 def write_package(project_root: str | Path, rows: Iterable[Row], *,
                   workspace_root: str | Path | None = None,
                   tex: str | None = None,
@@ -5326,6 +5330,19 @@ def write_package(project_root: str | Path, rows: Iterable[Row], *,
     """
     items = synthesize_experiment_rows(project_root, list(rows),
                                        workspace_root=workspace_root, tex=tex)
+    # 2026-12-20（O7 G 成文取证）：对应表里每条定理/引理的现行证明若引用了台账
+    # kind=concept/definition 的条目（`stmt:<号>`），rows 必须有 kind="definition" 且
+    # ledger_id 指向它的行。缺 ⇒ 在任何字节落盘前受控拒绝（`DefinitionCoverageError`
+    # 继承 OSError，工具层按"写论文包失败"回 fail；拒信里有逐条怎么补）。
+    try:
+        from . import definitioncoverage as _DC
+        from .store import Store as _Store
+
+        _cov = _DC.ledger_definition_coverage(store=_Store(workspace_root or project_root), rows=items)
+    except Exception:  # noqa: BLE001 —— 台账读不成不在这里假装"没有缺口"（mapping_reading 另有读数）
+        _cov = {"checked": False, "uncovered": []}
+    if _cov.get("checked") and _cov.get("uncovered"):
+        raise DefinitionCoverageError(_DC.uncovered_message(_cov))
     json_path, md_path = write_mapping(project_root, items, workspace_root=workspace_root,
                                        path_order=path_order)
     frag = write_appendix(project_root)

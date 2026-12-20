@@ -16,6 +16,7 @@ from __future__ import annotations
 import pathlib
 
 from agentflow import clock as CLK
+from agentflow import obligations as OBL
 from agentflow import conductor as CND
 from agentflow.store import Store
 from agentflow.tools.conductor_tools import conductor_for, reset_cache
@@ -59,8 +60,8 @@ def test_closed_fix_obligation_cancels_its_stale_waiters_but_not_other_timers(
                               reason="别的研究事项的例行检查")
     assert all(t.state == "pending" for t in (t_reason, t_wait, t_other))
 
-    state, why = cond.close_item_by_evidence(item, close="completed",
-                                             why="缺陷已修：更新的干净成立")
+    state, why = OBL._close_by_evidence(cond, item, close="completed",
+                                           why="缺陷已修：更新的干净成立")
     assert state == "done" and not why, (state, why)
     by_id = {t.timer_id: t for t in CLK.book(str(st.root)).all()}
     assert by_id[t_reason.timer_id].state == "cancelled", by_id[t_reason.timer_id]
@@ -75,7 +76,7 @@ def test_closed_fix_obligation_cancels_its_stale_waiters_but_not_other_timers(
     assert SC.read_interrupt(str(st.root), d) is None, "祖先 D 的整趟被误停（应只停 seen_by 的当前轮）"
 
     # 幂等：已 done 的项再收一次不报错、不再动别的计时器。
-    state2, why2 = cond.close_item_by_evidence(item, close="completed", why="重复")
+    state2, why2 = OBL._close_by_evidence(cond, item, close="completed", why="重复")
     assert state2 == "done" and not why2, (state2, why2)
     by_id2 = {t.timer_id: t for t in CLK.book(str(st.root)).all()}
     assert by_id2[t_other.timer_id].state == "pending", by_id2[t_other.timer_id]

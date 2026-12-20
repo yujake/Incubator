@@ -548,7 +548,7 @@ def ensure_resubmit(*, store: Any, root: str | Path, label: str,
         # 已经清了：板上若还开着那一条（历史遗留），顺手收口；没有就什么都不开。
         row = _resubmit_item_by_key(conductor, key)
         if row and conductor is not None:
-            _state, why = conductor.close_item_by_evidence(
+            _state, why = _close_by_evidence(conductor, 
                 str(row.get("task_id") or ""), close="completed",
                 why=f"义务已清：{cleared.get('why')}")
             if why:
@@ -665,7 +665,7 @@ def settle_resubmitted(*, store: Any, root: str | Path,
         cleared = resubmit_cleared(root=root, label=f"{sid}#p1", proof_sha=sha)
         if cleared.get("checked") and cleared.get("cleared"):
             task_id = str(item.get("task_id") or "")
-            _state, why = conductor.close_item_by_evidence(
+            _state, why = _close_by_evidence(conductor, 
                 task_id, close="completed",
                 why=f"义务已清：{cleared.get('why')}")
             if why:
@@ -685,7 +685,7 @@ def settle_resubmitted(*, store: Any, root: str | Path,
         if item_no != no:
             continue
         task_id = str(item.get("task_id") or "")
-        _state, why = conductor.close_item_by_evidence(
+        _state, why = _close_by_evidence(conductor, 
             task_id, close="completed",
             why=(f"同一份证明（#p{no}）出现了干净的「成立」："
                  f"{row.get('verification_id') or '（没读到编号）'}"))
@@ -714,7 +714,7 @@ def close_resubmits_for(store: Any, *, statement_id: str, why: str) -> dict[str,
     out["checked"] = True
     for item in _resubmit_items(conductor, statement_id):
         task_id = str(item.get("task_id") or "")
-        _state, problem = conductor.close_item_by_evidence(
+        _state, problem = _close_by_evidence(conductor, 
             task_id, close="expired", why=str(why or "命题被明确放弃"))
         if problem:
             out["problems"].append(f"{task_id}：{problem}")
@@ -858,7 +858,7 @@ def settle_h_resubmitted(*, store: Any, doc_id: str, verdict: str = "成立",
     out["checked"] = True
     for item in _h_resubmit_items(conductor, str(doc_id or "")):
         tid = str(item.get("task_id") or "")
-        _state, problem = conductor.close_item_by_evidence(
+        _state, problem = _close_by_evidence(conductor, 
             tid, close="completed",
             why=(f"H 对同一论文当前版判「成立」"
                  + (f"（正文 sha={str(paper_sha or '')[:12]}…）" if paper_sha else "")
@@ -905,7 +905,7 @@ def reconcile_h_resubmits(*, store: Any, root: str | Path = "") -> dict[str, Any
         if str(standing.get("state") or "") == "current" \
                 and str(standing.get("verdict") or "") == "成立":
             tid = str(item.get("task_id") or "")
-            _s, problem = conductor.close_item_by_evidence(
+            _s, problem = _close_by_evidence(conductor, 
                 tid, close="completed",
                 why=f"对账：现行论文正文已被 H 判「成立」（{standing.get('reason') or ''}）")
             if problem:
@@ -2709,7 +2709,7 @@ def ensure_registration(*, store: Any, root: str | Path, label: str, proof_sha: 
         row = _register_item_by_key(conductor, key)
         if row and conductor is not None and str(row.get("item_state") or "") != "done":
             close = "expired" if gap.get("abandoned") else "completed"
-            _state, why = conductor.close_item_by_evidence(
+            _state, why = _close_by_evidence(conductor, 
                 str(row.get("task_id") or ""), close=close,
                 why=f"义务已清：{gap.get('reason')}")
             if why:
@@ -3010,7 +3010,7 @@ def settle_registration(*, store: Any, root: str | Path, stmt_id: str,
             continue
         close = "expired" if gap.get("abandoned") else "completed"
         adopted = register_key(f"{sid}#p1", sha)
-        _state, problem = conductor.close_item_by_evidence(
+        _state, problem = _close_by_evidence(conductor, 
             str(row.get("task_id") or ""), close=close,
             why=(f"收录落成：{gap.get('reason')}"
                  + (f"；键 {key} → {adopted}（迁到收录后的命题号）"
@@ -3064,7 +3064,7 @@ def reconcile_registrations(*, store: Any, root: str | Path) -> dict[str, Any]:
                                 "why": f"义务还在（{gap.get('reason')}）"})
             continue
         close = "expired" if gap.get("abandoned") else "completed"
-        _state, problem = conductor.close_item_by_evidence(
+        _state, problem = _close_by_evidence(conductor, 
             task_id, close=close, why=f"义务已清：{gap.get('reason')}")
         if problem:
             out["problems"].append(f"{task_id}：{problem}")
@@ -3766,7 +3766,7 @@ def ensure_handoff(*, store: Any, row: Mapping[str, Any], at: str = "") -> dict[
     if not gap.get("gap"):
         if item and conductor is not None and str(item.get("item_state") or "") != "done":
             close = "expired" if (gap.get("refuted") or gap.get("abandoned")) else "completed"
-            _state, why = conductor.close_item_by_evidence(
+            _state, why = _close_by_evidence(conductor, 
                 str(item.get("task_id") or ""), close=close,
                 why=f"义务已清：{gap.get('reason')}")
             if why:
@@ -3869,7 +3869,7 @@ def settle_handoff(*, store: Any, stmt_id: str = "") -> dict[str, Any]:
                                 "why": f"义务还在（{gap.get('reason')}）"})
             continue
         close = "expired" if (gap.get("refuted") or gap.get("abandoned")) else "completed"
-        _state, problem = conductor.close_item_by_evidence(
+        _state, problem = _close_by_evidence(conductor, 
             str(item.get("task_id") or ""), close=close,
             why=f"义务已清：{gap.get('reason')}")
         if problem:
@@ -4052,6 +4052,26 @@ def _conductor(store: Any) -> Any:
     except Exception:  # noqa: BLE001 —— 读不到主控是"投不了"，不是崩溃
         return None
 
+
+
+def _close_by_evidence(conductor: Any, task_id: str, *, close: str,
+                       why: str = "") -> tuple[str, str]:
+    """`conductor.close_item_by_evidence` + 收口后的旁支清理（`fixreap`）。
+
+    FC-27 里 `conductor.py` 按整文件登记；计时器/旧 F 的清理只依赖收口结果与
+    台账，不必改授权判据本体。所有 `obligations` 的凭证据收口都经这一处，行为与
+    直接调 `close_item_by_evidence` 逐字相同，落成 done 后再调 `fixreap`（旁支失败
+    不反悔收口；它自己的读数带 why）。
+    """
+    state, problem = conductor.close_item_by_evidence(task_id, close=close, why=why)
+    if state == "done" and not problem:
+        try:
+            from . import fixreap as _FR
+
+            _FR.reap_closed_obligation(conductor, task_id)
+        except Exception:  # noqa: BLE001 —— 收口已落盘；清理是旁支
+            pass
+    return state, problem
 
 def _task_row(store: Any, task_id: str) -> dict[str, Any]:
     """台账里的一行（读不到 ⇒ `{}`）。"""
@@ -4408,7 +4428,7 @@ def reconcile_resubmits(*, store: Any, root: str | Path) -> dict[str, Any]:
                     " ⇒ 义务不按放弃处理（它仍然是未签）")
                 out["left"].append({"key": key, "why": "放弃标记读不出来"})
                 continue
-            _state, problem = conductor.close_item_by_evidence(
+            _state, problem = _close_by_evidence(conductor, 
                 task_id, close="expired",
                 why=f"命题 {sid} 已被明确放弃（{parsed.get('at')}）")
             if problem:
@@ -4424,7 +4444,7 @@ def reconcile_resubmits(*, store: Any, root: str | Path) -> dict[str, Any]:
         if not cleared.get("cleared"):
             out["left"].append({"key": key, "why": "义务还在（还没有更新的干净成立）"})
             continue
-        _state, problem = conductor.close_item_by_evidence(
+        _state, problem = _close_by_evidence(conductor, 
             task_id, close="completed",
             why=f"义务已清：{cleared.get('why')}")
         if problem:
@@ -4630,7 +4650,7 @@ def ensure_tier_judgement(*, store: Any, root: str | Path, statement_id: str,
     row = _board_item_by_key(conductor, out["key"])
     if not gap.get("gap"):
         if row and str(row.get("item_state") or "") != "done" and conductor is not None:
-            _state, why = conductor.close_item_by_evidence(
+            _state, why = _close_by_evidence(conductor, 
                 str(row.get("task_id") or ""), close="completed",
                 why=f"档位已可沿用：{gap.get('reason')}")
             if why:
@@ -5164,6 +5184,95 @@ def _fix_body(*, label: str, detail: Mapping[str, Any], role: str,
     return summary, body[:int(BOARD_DETAIL_CHARS)]
 
 
+def _wake_fixer_via_dispatcher(*, store: Any, conductor: Any, key: str,
+                               text: str, item_id: str = "", at: str = "",
+                               direct_why: str = "") -> dict[str, Any]:
+    """M 不能直接召 F ⇒ 经 D 派 F（O7 t-000002 从 11:50 挂到 15:28 的根因）。
+
+    `specs/m.py` 的边表：M 的出边有 D、B，**没有 F**（`M→D→F` 才是 F 的入口；
+    `tests/test_v_signing_belongs_to_b_e_f.py` 守着 M→F 是 forbidden_edge）。
+    旧 `_wake_for_role(role="F")` 直接 `summon_begin("F", …)`：在 O7 startup selfheal
+    (14:42:18) 被 capability 拒，`wake` 只落 error/skipped，selfheal 不读它 → 板项 t2
+    开在板上、F 一个都没有，直到 15:28 用户插话 M 才召 D。B 的 fix 能直接 wake
+    （M→B 有边），所以 O7 的 t3 有 `fix-awake` 行、t2 没有。
+
+    修法：F 直召失败时找/召一个 D 来接这一条：
+      - 有活 D：按角色地址给 D 开一条 message（`expects=ack`），正文带义务号/键/
+        原修复正文，由它召 F；
+      - 没有活 D 且执行侧跑得动空动作召唤：召一趟 D（键与 fix-wake 同键，幂等），
+        把同一份正文交给它。
+    `state` 为 `dispatch_notified` / `summoned_dispatch` / `skipped` / `error`；
+    `via="dispatcher"` 标明这不是直召 F。
+    """
+    out: dict[str, Any] = {"checked": True, "state": "", "task_id": "",
+                           "at": str(at or ""), "key": str(key or ""), "role": "D",
+                           "via": "dispatcher", "reason": ""}
+    d_text = ("M 不能直接召 F（capability：M→F 没有直接边；F 只能由 D 派）。这一条修复义务"
+              "要经你派 F 去改：\n"
+              f"- 义务板项：{item_id or '（编号没读到）'}，键 {key}\n"
+              f"- 原修复正文：\n{text}\n"
+              "请按 F 的规则召一趟 F 改稿（把义务号/正文带过去），由 F 改后再送 V；"
+              "拿到干净成立后义务自动收口。")
+    rows, why = _role_rows(store, "D")
+    live = [r for r in rows if _task_running(store, str(r.get("task_id") or ""))]
+    if live:
+        d_id = str(live[0].get("task_id") or "")
+        try:
+            from .agent_loop import BOARD_DETAIL_CHARS
+
+            mid = conductor.open_item(
+                kind="message", role="D", expects="ack", action="message",
+                summary=("修复义务待派 F：" + (item_id or key)), called_by="M",
+                parent_task_id=d_id,
+                depth=max(1, int(_task_row(store, d_id).get("depth") or 1)) + 1,
+                input_key=str(key))
+            if mid:
+                conductor.set_item_detail(mid, d_text[:int(BOARD_DETAIL_CHARS)])
+            out.update(state="dispatch_notified", task_id=d_id,
+                       reason=(f"M→F 无直接边（{direct_why or '直召被拒'}）⇒ 已向活 D "
+                               f"{d_id} 投递派 F 的通知 {mid or '（板项没开成）'}"))
+        except Exception as exc:  # noqa: BLE001 —— 投递失败照实报（板项仍在）
+            out.update(state="error",
+                       reason=f"给活 D 的派 F 通知没开成（{type(exc).__name__}: {exc}）")
+        return out
+    can_d, why_not_d = _executor_can_run(conductor, "D")
+    if not can_d:
+        out.update(state="skipped",
+                   reason=(f"M→F 无直接边（{direct_why or '直召被拒'}）；也没有活 D，"
+                           f"且执行侧跑不了空动作召 D（{why_not_d}）⇒ 义务仍留在板上"
+                           f"（现场：{why or '没有 D 的台账号'}）"))
+        return out
+    try:
+        started = conductor.summon_begin(
+            "D", "", {"task": d_text}, by="M", parent_task_id=None,
+            input_key=str(key), roster={"task": d_text})
+    except Exception as exc:  # noqa: BLE001
+        out.update(state="error",
+                   reason=f"召 D 的那一笔抛了（{type(exc).__name__}: {exc}）")
+        return out
+    refusal = getattr(started, "refusal", None)
+    if refusal is not None:
+        out.update(state="error",
+                   reason=(f"M→F 无直接边（{direct_why or '直召被拒'}），召 D 也被拒"
+                           f"（{getattr(refusal, 'status', '')}/"
+                           f"{getattr(refusal, 'refusal_reason', '')}）："
+                           f"{getattr(refusal, 'detail', '') or '没有理由'}"))
+        return out
+    d_id = str(getattr(started, "task_id", "") or "")
+    try:
+        conductor.start_summon(started)
+    except Exception as exc:  # noqa: BLE001
+        out.update(state="error", task_id=d_id,
+                   reason=(f"D 的台账行已派出（{d_id}），但执行侧没起来"
+                           f"（{type(exc).__name__}: {exc}）"))
+        return out
+    out.update(state="summoned_dispatch", task_id=d_id,
+               at=str(_wake_row(store, key).get("started_at") or ""),
+               reason=(f"M→F 无直接边（{direct_why or '直召被拒'}）⇒ 已召 D {d_id}"
+                       f"（键 {key}）经它派 F"))
+    return out
+
+
 def _wake_for_role(*, store: Any, conductor: Any, role: str, key: str,
                    text: str, item_id: str = "", at: str = "") -> dict[str, Any]:
     """把这一条修复义务真的叫醒收件角色（幂等；永不抛）。
@@ -5197,6 +5306,10 @@ def _wake_for_role(*, store: Any, conductor: Any, role: str, key: str,
         return out
     can, why_not = _executor_can_run(conductor, role)
     if not can:
+        if str(role) == "F":
+            return _wake_fixer_via_dispatcher(store=store, conductor=conductor,
+                                              key=key, text=text, item_id=item_id,
+                                              at=at, direct_why=why_not)
         out.update(state="skipped",
                    reason=(f"{why_not} ⇒ 这一键没有召唤（板项仍在板上，由收工读数看得见）；"
                            f"现场：{why or f'没有 {role} 的台账号'}"))
@@ -5208,11 +5321,21 @@ def _wake_for_role(*, store: Any, conductor: Any, role: str, key: str,
             role, "", {"task": text}, by=_S.CONDUCTOR_ROLE,
             parent_task_id=None, input_key=str(key), roster={"task": text})
     except Exception as exc:  # noqa: BLE001 —— 召唤抛了不许带走这一条义务
+        if str(role) == "F":
+            return _wake_fixer_via_dispatcher(store=store, conductor=conductor,
+                                              key=key, text=text, item_id=item_id,
+                                              at=at, direct_why=f"{type(exc).__name__}: {exc}")
         out.update(state="error",
                    reason=f"召唤那一笔抛了（{type(exc).__name__}: {exc}）")
         return out
     refusal = getattr(started, "refusal", None)
     if refusal is not None:
+        if str(role) == "F":
+            return _wake_fixer_via_dispatcher(
+                store=store, conductor=conductor, key=key, text=text,
+                item_id=item_id, at=at,
+                direct_why=(f"{getattr(refusal, 'status', '')}/"
+                            f"{getattr(refusal, 'refusal_reason', '')}"))
         out.update(state="error", task_id="",
                    reason=(f"召唤被拒（{getattr(refusal, 'status', '')}/"
                            f"{getattr(refusal, 'refusal_reason', '')}）："
@@ -5300,7 +5423,7 @@ def ensure_fix_defect(*, store: Any, root: str | Path, label: str,
     if cleared.get("cleared"):
         row = _fix_item_by_key(conductor, key)
         if row and conductor is not None:
-            _state, why = conductor.close_item_by_evidence(
+            _state, why = _close_by_evidence(conductor, 
                 str(row.get("task_id") or ""), close="completed",
                 why=f"义务已清：{cleared.get('why')}")
             if why:
@@ -5434,7 +5557,7 @@ def settle_fix_defect(*, store: Any, root: str | Path,
                                    "why": "还没有更新的干净「成立」⇒ 修复义务仍开着"})
             continue
         task_id = str(item.get("task_id") or "")
-        _state, why = conductor.close_item_by_evidence(
+        _state, why = _close_by_evidence(conductor, 
             task_id, close="completed",
             why=(f"缺陷已修：{cleared.get('why')}；重签那一行是 "
                  f"{cleared.get('later_verification_id') or '（编号没读到）'}"))
@@ -5463,7 +5586,7 @@ def close_fixes_for(store: Any, *, statement_id: str, why: str) -> dict[str, Any
         if fix_sid_of(str(item.get("input_key") or "")) != str(statement_id or ""):
             continue
         task_id = str(item.get("task_id") or "")
-        _state, problem = conductor.close_item_by_evidence(
+        _state, problem = _close_by_evidence(conductor, 
             task_id, close="expired", why=str(why or "命题被明确放弃"))
         if problem:
             out["problems"].append(f"{task_id}：{problem}")
@@ -5649,7 +5772,7 @@ def reconcile_fixes(*, store: Any, root: str | Path) -> dict[str, Any]:
         if not cleared.get("cleared"):
             out["left"].append({"key": key, "why": str(cleared.get("why") or "还没修完")})
             continue
-        _state, why = conductor.close_item_by_evidence(
+        _state, why = _close_by_evidence(conductor, 
             str(item.get("task_id") or ""), close="completed",
             why=f"缺陷已修：{cleared.get('why')}")
         if why:
@@ -6101,7 +6224,7 @@ def ensure_exhaustion_resubmit(*, store: Any, root: str | Path, experiment_id: A
     if cleared.get("cleared"):
         row = _exhaustion_resubmit_item_by_key(conductor, key)
         if row and conductor is not None:
-            _state, why = conductor.close_item_by_evidence(
+            _state, why = _close_by_evidence(conductor, 
                 str(row.get("task_id") or ""), close="completed",
                 why=f"义务已清：{cleared.get('why')}")
             if why:
@@ -6208,7 +6331,7 @@ def settle_exhaustion_resubmitted(*, store: Any, root: str | Path,
         return out
     for item in _exhaustion_resubmit_items(conductor, eid):
         task_id = str(item.get("task_id") or "")
-        _state, why = conductor.close_item_by_evidence(
+        _state, why = _close_by_evidence(conductor, 
             task_id, close="completed",
             why=(f"同一条实验的当前报告出现了干净的「成立」签："
                  f"{row.get('verification_id') or '（没读到编号）'}"))
@@ -6325,7 +6448,7 @@ def sweep_exhaustion_resubmits(*, store: Any, root: str | Path = "",
             out["left"].append({"key": key, "why": f"实验台账里没有 exp:{eid}（义务留着，不猜）"})
             continue
         if _S.experiment_is_voided(row):
-            _s, why = conductor.close_item_by_evidence(
+            _s, why = _close_by_evidence(conductor, 
                 str(item.get("task_id") or ""), close="expired",
                 why=f"实验 exp:{eid} 已作废 ⇒ 这份报告不再是证据，改稿义务随之结束")
             out["closed"].append({"key": key, "task_id": item.get("task_id"),
@@ -6339,7 +6462,7 @@ def sweep_exhaustion_resubmits(*, store: Any, root: str | Path = "",
                                 "why": str(cleared.get("why") or "台账读不成")})
             continue
         if cleared.get("cleared"):
-            _s, why = conductor.close_item_by_evidence(
+            _s, why = _close_by_evidence(conductor, 
                 str(item.get("task_id") or ""), close="completed",
                 why=f"义务已清：{cleared.get('why')}")
             out["closed"].append({"key": key, "task_id": item.get("task_id"),
@@ -6538,7 +6661,7 @@ def ensure_exhaustion_review(*, store: Any, root: str | Path,
     if state == _NP.EXHAUSTION_BACKING_SIGNED:
         item = _exhaustion_review_item_by_key(conductor, key)
         if item and conductor is not None:
-            _state, why = conductor.close_item_by_evidence(
+            _state, why = _close_by_evidence(conductor, 
                 str(item.get("task_id") or ""), close="completed",
                 why=f"义务已清：{got.get('ledger') or '盘上已有盖住这一份的成立签'}")
             if why:
@@ -6638,7 +6761,7 @@ def settle_exhaustion_reviews(*, store: Any, root: str | Path = "") -> dict[str,
             out["left"].append({"key": key, "why": f"台账里没有 exp:{eid}（义务留着，不猜）"})
             continue
         if str(row.get("voided_by") or "") or str(row.get("status") or "") == "voided":
-            _s, why = conductor.close_item_by_evidence(
+            _s, why = _close_by_evidence(conductor, 
                 str(item.get("task_id") or ""), close="expired",
                 why=f"实验 exp:{eid} 已作废 ⇒ 这份报告不再是证据，会审义务随之结束")
             out["closed"].append({"key": key, "task_id": item.get("task_id"),
@@ -6647,7 +6770,7 @@ def settle_exhaustion_reviews(*, store: Any, root: str | Path = "") -> dict[str,
         got = _NP.exhaustion_backing(row, root=root_text, statements=stmt_rows)
         if str(got.get("state") or "") == _NP.EXHAUSTION_BACKING_SIGNED \
                 and str(got.get("report_sha256") or "").lower() == sha.lower():
-            _s, why = conductor.close_item_by_evidence(
+            _s, why = _close_by_evidence(conductor, 
                 str(item.get("task_id") or ""), close="completed",
                 why=f"义务已清：{got.get('ledger') or '盘上已有盖住这一份的成立签'}")
             out["closed"].append({"key": key, "task_id": item.get("task_id"),
