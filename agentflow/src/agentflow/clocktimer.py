@@ -177,9 +177,9 @@ class Timer:
             raise ValueError(f"state 必须是 {TIMER_STATES} 之一，收到 {self.state!r}")
         if self.wait_state and self.wait_state not in TARGET_STATES:
             raise ValueError(f"wait_state 必须是 {TARGET_STATES} 之一，收到 {self.wait_state!r}")
-        if self.triggered_by and self.triggered_by not in DUE_TRIGGERS:
+        if self.triggered_by and any(p not in DUE_TRIGGERS for p in self.triggered_by.split(",")):
             raise ValueError(
-                f"triggered_by 必须是 {DUE_TRIGGERS} 之一，收到 {self.triggered_by!r}")
+                f"triggered_by 必须是 {DUE_TRIGGERS} 的逗号分隔组合，收到 {self.triggered_by!r}")
         if self.woke_reason and self.woke_reason not in WOKE_REASONS:
             raise ValueError(
                 f"woke_reason 必须是 {WOKE_REASONS} 之一，收到 {self.woke_reason!r}")
