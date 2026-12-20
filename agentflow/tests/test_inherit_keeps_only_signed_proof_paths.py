@@ -203,6 +203,9 @@ def test_e_credential_proof_no_prefers_the_same_slot_and_never_guesses() -> None
     assert credential_proof_no(rows, statement_id="000020",
                                manuscript="manuscripts/B/b1.md",
                                old_proof_no="5") == "1"
+    # 签文件没有 statement_id，只有 artifact_path：按稿路径唯一反查目标命题行。
+    assert credential_proof_no(rows, manuscript="manuscripts/B/b3.md",
+                               old_proof_no="7") == "3"
     # 找不到就不猜。
     assert credential_proof_no(rows, statement_id="000020",
                                manuscript="manuscripts/B/nope.md") == ""

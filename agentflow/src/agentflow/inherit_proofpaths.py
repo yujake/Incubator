@@ -154,6 +154,14 @@ def credential_proof_no(statements: Mapping[str, Mapping[str, Any]], *,
     ``proof_no``，否则取最小槽。找不到返回空串（调用方按"未继承/不动"处置）。
     """
     row = statements.get(str(statement_id)) if isinstance(statements, Mapping) else None
+    if not isinstance(row, Mapping) and isinstance(statements, Mapping) and manuscript:
+        # 签文件（out/vsigns）没有 statement_id，只有 artifact_path：按稿路径在目标
+        # 命题行里唯一反查（多行同稿则不猜，留给调用方保持原值）。
+        matches = [r for r in statements.values()
+                   if isinstance(r, Mapping)
+                   and manuscript in (r.get("manuscripts") or {}).values()]
+        if len(matches) == 1:
+            row = matches[0]
     if not isinstance(row, Mapping):
         return ""
     mss = row.get("manuscripts") if isinstance(row.get("manuscripts"), Mapping) else {}
