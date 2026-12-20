@@ -6997,7 +6997,11 @@ def mapping_cells(project_root: str | Path, *,
                     "同一份正文的 sha + V 的判决（`fill_evidence_cells` 落盘时也写这一份）",
             }
             for field_name, source in where.items():
-                put(field_name, own[field_name],
+                # 自有证明的稿在、但这一版尚未签时，`evidence_cells_for_row`
+                # 只交回 kind/path/sha 三格（`v_signature` 这一格按“真签才填”
+                # 的纪律根本不出现）。这里以前用 `own[field_name]` 硬取 ⇒
+                # KeyError 把整个工具调用打崩；缺格就是空串（未签），不是崩溃。
+                put(field_name, own.get(field_name, ""),
                     f"{OWN_PROOF_CELLS_NOTE}；来源：{source}")
         else:
             for field_name in (NP.INDEX_KIND_FIELD, NP.INDEX_PATH_FIELD, NP.INDEX_SHA_FIELD,

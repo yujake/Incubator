@@ -308,3 +308,26 @@ def test_a_body_only_proof_file_is_also_accepted(tmp_path: pathlib.Path) -> None
     row = _by_label(root)["thm:sylow1"]
     assert row["evidence_path"] == rel
     assert row["evidence_sha256"] == _proof_sha()
+
+
+# ============================================================ g：自有稿在、未签时 mapping_cells 不崩
+def test_mapping_cells_on_unsigned_own_proof_row_does_not_crash(
+        tmp_path: pathlib.Path) -> None:
+    """自有证明的稿在、但未签：evidence_cells 只有 kind/path/sha 三格。
+
+    旧实现 `own[field_name]` 硬取 `v_signature` ⇒ KeyError，把只读工具整次打崩；
+    G 因此拿不到格、只能手填（真机 orientation-4 的 9 行「未读到」背景之一）。
+    未签时这一格就是空，不是崩溃。
+    """
+    root = _workspace(tmp_path / "ws",
+                      statements=[_statement(SID, signed=False, source="own")])
+    PM.write_mapping(root, _rows()[:1], workspace_root=root)
+    row = _by_label(root)["thm:sylow1"]
+    assert not row.get("v_signature"), row
+    mc = PM.mapping_cells(root, workspace_root=root, statement_id=SID)
+    assert mc.get("checked") is True, mc
+    cells = mc.get("cells") or {}
+    assert cells.get("evidence_kind") == "proof", cells
+    assert cells.get("evidence_path") == MANUSCRIPT_PATH, cells
+    assert cells.get("evidence_sha256") == _proof_sha(), cells
+    assert not cells.get("v_signature"), cells
