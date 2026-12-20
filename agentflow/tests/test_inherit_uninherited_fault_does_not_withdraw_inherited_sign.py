@@ -2,7 +2,7 @@
 """O7 根因回归：未继承稿上的旧 fault 不许把继承后的签判成 sign_then_fault。
 
 现场（orientation-7）：O3 的旧签 15a5d19e… 盖在 `b-proof-000037.md`，之后同正文
-在**另一份稿** `b-proof-000039.md` 上落过一条站得住的 fault（O3 自己的配对判为
+在另一份稿 `b-proof-000039.md` 上落过一条站得住的 fault（O3 自己的配对判为
 different，不是病态）。O7 继承时把签的稿重编号为 `b-proof-000028.md`（在拷贝集里），
 而 fault 的稿 `b-proof-000039.md` 不在拷贝集：`_rewrite_verification` 把后者指针
 置空、只留 `inherit_source_path`。旧 `v_carrier.pairing` 见 pointer 为空就按

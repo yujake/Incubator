@@ -1188,6 +1188,22 @@ def _proof_body_present(row: Mapping[str, Any], proof_no: int) -> bool:
     return False
 
 
+def _resolved_proof_no(row: Mapping[str, Any], *, rel: str,
+                       proof_sha: str, no: int, sign_no: int,
+                       out: dict[str, Any]) -> int:
+    """registration_gap 收尾的号：按稿路径认槽，其次题号表反查给的 sign_no。"""
+    if rel:
+        _slot = _manuscript_slot_of(row, rel, proof_sha)
+        if _slot and _slot != int(no):
+            out["proof_no_label"] = int(no)
+            no = int(_slot)
+    if sign_no and sign_no != int(no):
+        out["proof_no_label"] = int(no)
+        no = int(sign_no)
+    out["proof_no"] = int(no)
+    return int(no)
+
+
 def _manuscript_slot_of(row: Mapping[str, Any], rel: str,
                         proof_sha: str = "") -> int:
     """这一份稿在 `statements.manuscripts` 里占第几号槽（认不出 ⇒ 0，不猜）。
@@ -1667,15 +1683,8 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
                    reason=(f"命题 {resolved} 写着 status=abandoned，而放弃标记读不出来"
                            f"（{parsed.get('why')}）⇒ 不算明确不收录（义务仍在）"))
         return out
-    if rel:
-        _slot = _manuscript_slot_of(row, rel, proof_sha)
-        if _slot and _slot != int(no):
-            out["proof_no_label"] = int(no)
-            no = int(_slot)
-    if sign_no and sign_no != int(no):
-        out["proof_no_label"] = int(no)
-        no = int(sign_no)
-    out["proof_no"] = int(no)
+    no = _resolved_proof_no(row, rel=rel, proof_sha=proof_sha,
+                            no=int(no), sign_no=sign_no, out=out)
     out["body"] = _proof_body_present(row, no)
     out["reviewed"] = _proof_reviewed(row, no)
     if out["body"] and out["reviewed"]:

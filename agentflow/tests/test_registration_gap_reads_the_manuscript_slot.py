@@ -3,7 +3,7 @@
 
 现场（orientation-7，t-000008 / `b-register@000046@…`）：
 `sweep_registrations` 的 label 是「稿号#p1」；`b-proof-000046.md` 被收在 `stmt:000019`
-的 **第 3 号槽**（`manuscripts[3]`），`reviewed_by_proof[3]=true` 且
+的 第 3 号槽（`manuscripts[3]`），`reviewed_by_proof[3]=true` 且
 `reviewed_sha_by_proof[3]` 就是这版正文 sha。旧 `registration_gap` 按稿认到 000019
 之后仍拿 label 的 `#p1` 去查 `reviewed_by_proof[1]` ⇒ 读成「还没入库」⇒ 反复开
 b-register，closing 的 `obligations.sweep` 甚至在收尾时新唤醒一个 B（t-000008）。

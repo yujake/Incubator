@@ -119,6 +119,12 @@ _RESIDUE_REGISTER: dict[str, int] = {
     "demo/my-research-6/sessions/2026-12-17-perfect.jsonl": 1,
     "demo/my-research-6/sessions/2026-12-17-perfect2.jsonl": 1,
     "demo/my-research-6/sessions/2026-12-17-perfect3.jsonl": 1,
+    # 2026-12-20：新增系统升级后的真机导出 demo/orientation-7（完整复制，不改写历史运行态）。
+    # 这 3 份 O7 历史文件同样原样带着当时机器的 settings 路径：计时器快照、B 的运行记录与
+    # 会话事件流；逐条登记、写明是历史证据，不是新的配置散落。
+    "demo/orientation-7/out/clock/state.json": 1,
+    "demo/orientation-7/runs/B-20261220-165010-001.json": 1,
+    "demo/orientation-7/sessions/orientation-7.jsonl": 1,
     # 2026-12-17：业主裁定 pictures/ 不提交（根目录最终 PPT/PDF 仍在版本库）；pictures 移出索引后
     # 这一面按 `git ls-files` 取不到它，原先钉着的 pictures/cli_logs/ 两条登记随之减掉（同上 temp/、tests/ 之例）。
 }

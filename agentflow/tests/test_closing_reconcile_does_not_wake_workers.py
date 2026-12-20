@@ -23,7 +23,7 @@ def test_reconcile_sweeps_registrations_without_waking(
     conductor_for(st)  # 这一趟有 M（closing 的形态）
     calls: list[dict] = []
 
-    def _fake(**kw):
+    def _fake(kw):
         calls.append(dict(kw))
         return {"checked": True, "scanned": 0, "signed": 0, "opened": [],
                 "existing": [], "closed": [], "cleared": [], "expired": [],
