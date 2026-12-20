@@ -5189,7 +5189,7 @@ def _wake_fixer_via_dispatcher(*, store: Any, conductor: Any, key: str,
                                direct_why: str = "") -> dict[str, Any]:
     """M 不能直接召 F ⇒ 经 D 派 F（O7 t-000002 从 11:50 挂到 15:28 的根因）。
 
-    `specs/m.py` 的边表：M 的出边有 D、B，**没有 F**（`M→D→F` 才是 F 的入口；
+    `specs/m.py` 的边表：M 的出边有 D、B，没有 F（`M→D→F` 才是 F 的入口；
     `tests/test_v_signing_belongs_to_b_e_f.py` 守着 M→F 是 forbidden_edge）。
     旧 `_wake_for_role(role="F")` 直接 `summon_begin("F", …)`：在 O7 startup selfheal
     (14:42:18) 被 capability 拒，`wake` 只落 error/skipped，selfheal 不读它 → 板项 t2

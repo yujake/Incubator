@@ -692,7 +692,13 @@ what it produces. The following are stated rather than hidden:
   also had root fixes after the export (`d201f58b` proof-slot + closing `wake=False`; `26eeddd1`
   role-addressed orphan notice), and `3e5d90dc` cancels stale timers / interrupts the old `seen_by`
   F when an obligation closes by evidence. Those fixes are not retroactive to the exported O7 data;
-  the content-acceptance `triage_branch_recorded` input gap is disclosed. Full details and the re-derive command (needs
+  the content-acceptance `triage_branch_recorded` input gap is disclosed. Follow-up `04e3cefc` also closes
+  the F fix-defect wake gap (F wake now falls back to D when M cannot summon F directly) and adds a
+  `write_mapping` definition-coverage gate after the O7 investigation into why G used no ledger
+  definitions (0 definition envs in `sec:def`; 12 MAPPING rows all theorem/lemma; 3 active concepts
+  never cited, K3-factor concept 000004 abandoned yet cited by the proof behind `stmt:000027#p2`).
+  M `patrol` refusal in a monitored turn remains open: `agent_loop.py` is FC-27 auth-audit and needs
+  a human edit + 2 reviewers. Full details and the re-derive command (needs
   `AGENTFLOW_LEAN_ENABLED=1`) are in [`demo/README.md`](demo/README.md#post-upgrade-demo-orientation-7-2026-12-20).
 - **Lean is off by default.** Without a usable toolchain, formal experiments are refused in a
   controlled way (`lean_disabled` and `no_backend` are different fixes), and no row may claim

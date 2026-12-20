@@ -11,7 +11,7 @@ G 在 `sec:def` 里自己写了一整节定义（`K_3-factor`、强/弱三角定
 - 其中 `000006 color class`、`000007 maximal independent set`、`000008 C3-tiling`
   在 27 条在册证明里一次也没被 `stmt:` 引用；
 - `000004 K3-factor` 被 `f-proof-000010` / `f-proof-000016` 与现行 B 稿
-  `b-proof-000066`（对应表那行 `stmt:000027#p2`）引用，但它在 O7 是 **abandoned**
+  `b-proof-000066`（对应表那行 `stmt:000027#p2`）引用，但它在 O7 是 abandoned
   （p23 有毛病被放弃）—— G 没有为它写定义行，也没有说明为何不用；
 - 旧 `doc.write_mapping` 只核"正文里出现的定理类环境 ↔ 表里的一行"，定义写成散文
   就不存在环境、也就不存在要核的缺口；`mapping` 报 pass，10 条 warnings 里也没有
@@ -19,13 +19,13 @@ G 在 `sec:def` 里自己写了一整节定义（`K_3-factor`、强/弱三角定
 
 ## 这个模块只做两件事（纯读）
 
-1. **used-and-unmapped = 拦门**：对应表里每条非定义行（`ledger_id=stmt:<号>`）的
+1. used-and-unmapped = 拦门：对应表里每条非定义行（`ledger_id=stmt:<号>`）的
    现行证明文本里若出现 `stmt:<概念号>`（台账 `kind in concept/definition`），
    那么 rows 里必须有一条 `kind="definition"` 且 `ledger_id` 指向该概念的行。
    缺 ⇒ `uncovered`；`doc.write_mapping` 受控拒绝、一个字节不写，并在拒信里点名
    "哪条命题的证明引用了哪条台账定义、它的 status、该怎么补（definition 环境 +
    kind=definition 行，无 file）"。
-2. **unused-active / abandoned-mapped = 读数（不拦）**：其余 active 概念未被引用时
+2. unused-active / abandoned-mapped = 读数（不拦）：其余 active 概念未被引用时
    列进 `unused_active`，写成功后进 `warnings`（G/M 必须看见"台账有定义没被用"）；
    被引用的概念是 abandoned 时，即使 G 补了定义行，也进 `abandoned_mapped` 提醒
    （定义行只能追到一条已放弃的台账行）。

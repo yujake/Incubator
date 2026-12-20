@@ -230,11 +230,20 @@ inheritance, the mapping/evidence-cell fixes, and the closing gate on a real run
 - The old 000005 fix chain, tier obligations and handover notices are disclosed here instead of being
   silently erased; see the session trace and [root README](../README.md#project-status-and-limitations).
 - **Follow-up code fixes are not retroactive**: commits `9036cfe1` (carrier pairing), `d201f58b`
-  (proof-slot + closing wake), `3e5d90dc` (timer cancel + seen_by interrupt), `26eeddd1` (orphan
-  notice ownership) were made after the O7 export and are covered by regression tests. Remaining
-  operational gap, stated honestly: a V `fix-defect` notice with no live F instance still has no
-  automatic dispatch/wake (O7's t-000002 waited 11:50→15:28), and M `patrol` refusal in a monitored
-  turn was not changed. See the O7 final report's root-cause correction section.
+  (proof-slot + closing wake), `3e5d90dc` (timer cancel + seen_by interrupt; cleanup later moved out
+  of `conductor.py` into `fixreap.py` so net diff of `conductor.py` is zero), `26eeddd1` (orphan
+  notice ownership) and `04e3cefc` (ledger-definition coverage gate + F→D dispatcher fallback) were
+  made after the O7 export and are covered by regression tests. **G's definitions**: O7's 12-row
+  MAPPING was all theorem/lemma and `sec:def` was all prose (zero `definition` environments); 3 of
+  the 4 ledger concepts (`000006/7/8`) were never cited by any proof, while `000004 K3-factor` was
+  cited by the proof behind `stmt:000027#p2` but is abandoned. `04e3cefc` now refuses `write_mapping`
+  when a mapped proof cites a ledger concept not covered by a `kind="definition"` row (and names
+  unused active concepts in its coverage reading). **V fix-defect routing** is fixed in `04e3cefc`
+  (M cannot summon F directly; F wake now falls back to summoning/notifying D, `M→D→F`). Remaining
+  operational gap, stated honestly: M `patrol` refusal in a monitored turn was **not changed** —
+  `agent_loop.py` is in the FC-27 auth-audit protected list and needs a human edit + 2 reviewers.
+  Noai gate (`--git --since 4b94adda`) is clean for these commits. See the O7 final report's
+  root-cause correction section and the G definitions root-cause report.
 
 ### Re-derive the gate
 

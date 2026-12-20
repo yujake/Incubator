@@ -24,7 +24,7 @@ def reap_closed_obligation(conductor: Any, item_id: str) -> dict[str, Any]:
     判「成立」⇒ 义务 t-000002 按证据 completed；但 D 的 tm-000072/077 还在等旧稿
     的 F t-000076（tm-000077 wait_for=t-000076，而 t-000002.seen_by=t-000076），
     15:32 起的旧链一直跑到 17:05，D 又开 F t-000188 / V t-000198。
-    这里在**板项凭证据收口的那一刻**把与它相关的 pending 计时器取消：
+    这里在板项凭证据收口的那一刻把与它相关的 pending 计时器取消：
       - 计时器的 reason 点名了这个义务（tm-000072 的 reason 写着 板项 t-000002）；
       - 计时器 wait_for 指向义务的 seen_by 任务（t-000076）或它的子任务
         （tm-000077 等的就是 t-000076）；
