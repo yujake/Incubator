@@ -1188,6 +1188,55 @@ def _proof_body_present(row: Mapping[str, Any], proof_no: int) -> bool:
     return False
 
 
+def _manuscript_slot_of(row: Mapping[str, Any], rel: str,
+                        proof_sha: str = "") -> int:
+    """这一份稿在 `statements.manuscripts` 里占第几号槽（认不出 ⇒ 0，不猜）。
+
+    为什么需要它（2026-12-20，O7 真机 t-000008 / b-register@000046）：
+    `sweep_registrations` 的 label 是「稿号#p1」——稿号是产出侧的号，不是命题行的
+    证明槽；同一份稿可能被收在第 3 号槽（`manuscripts[3]`、`reviewed_by_proof[3]`），
+    而 label 里的 `#p1` 只是稿名读出来的默认号。`registration_gap` 按稿认到命题行
+    之后若继续拿 `#p1` 去查 `reviewed_by_proof[1]`，就会把一份已签已收的稿读成
+    「还没入库」并反复开 b-register。
+    号只在台账里：按稿路径找槽，优先 reviewed_sha_by_proof 与这份正文 sha 对上的槽，
+    其次现行 `proof_no`，最后取最小槽。
+    """
+    from . import evidencebits as _EB
+
+    mss = row.get("manuscripts") if isinstance(row.get("manuscripts"), Mapping) else {}
+    if not isinstance(mss, Mapping) or not mss:
+        return 0
+    want = str(rel or "").strip().replace("\\", "/")
+    if not want:
+        return 0
+    slots: list[int] = []
+    for k, v in mss.items():
+        got = str(v or "").strip().replace("\\", "/")
+        if got != want:
+            continue
+        try:
+            n = int(str(k).strip())
+        except (TypeError, ValueError):
+            n = int(_label_parts(f"{k}#p1")[1] or 0)
+        if n > 0:
+            slots.append(n)
+    if not slots:
+        return 0
+    sha = str(proof_sha or "").strip().lower()
+    if sha:
+        per = _EB.reviewed_sha_by_proof(row)
+        hit = [n for n in slots if str(per.get(n) or "").lower() == sha]
+        if len(hit) == 1:
+            return int(hit[0])
+    try:
+        cur = int(row.get("proof_no") or 0)
+    except (TypeError, ValueError):
+        cur = 0
+    if cur in slots:
+        return cur
+    return min(slots)
+
+
 def _proof_reviewed(row: Mapping[str, Any], proof_no: int) -> bool:
     """那一行的第 `proof_no` 份证明有没有被 reviewed（逐份表优先，`#p2` 不借 `#p1` 的光）。"""
     from . import evidencebits as _EB
@@ -1618,9 +1667,15 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
                    reason=(f"命题 {resolved} 写着 status=abandoned，而放弃标记读不出来"
                            f"（{parsed.get('why')}）⇒ 不算明确不收录（义务仍在）"))
         return out
+    if rel:
+        _slot = _manuscript_slot_of(row, rel, proof_sha)
+        if _slot and _slot != int(no):
+            out["proof_no_label"] = int(no)
+            no = int(_slot)
     if sign_no and sign_no != int(no):
         out["proof_no_label"] = int(no)
         no = int(sign_no)
+    out["proof_no"] = int(no)
     out["body"] = _proof_body_present(row, no)
     out["reviewed"] = _proof_reviewed(row, no)
     if out["body"] and out["reviewed"]:
@@ -4788,7 +4843,12 @@ def reconcile(*, store: Any, root: str | Path = "", caller: str = "conductor.clo
                              "left": [], "problems": [],
                              "reason": f"对账没跑成（{type(exc).__name__}: {exc}）"}
     try:
-        out["registration"] = sweep_registrations(store=store, root=root)
+        # 收工对账只补开/对账，不唤醒新 worker：closing 的 retire/roster 读数
+        # 在这一格之前/同时算；若 wake=True，会在收尾时新召 B（O7 t-000008：
+        # b-register@000046 在 closing 17:08:45 被唤醒、run 结束后留下 running 行）。
+        # "签落地叫醒 B" 是 ensure_registration(wake=True) 那一支；收工这里只让义务
+        # 可见（无主/待派由 M 或下一次开跑处置），不制造在飞实例。
+        out["registration"] = sweep_registrations(store=store, root=root, wake=False)
     except Exception as exc:  # noqa: BLE001 —— 扫盘没跑成不许带走收工读数
         out["registration"] = {"checked": False, "scanned": 0, "signed": 0,
                                "opened": [], "existing": [], "closed": [], "cleared": [],
