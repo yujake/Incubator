@@ -5338,10 +5338,19 @@ def write_package(project_root: str | Path, rows: Iterable[Row], *,
         from . import definitioncoverage as _DC
         from .store import Store as _Store
 
-        _cov = _DC.ledger_definition_coverage(store=_Store(workspace_root or project_root), rows=items)
+        _paper_text = str(tex) if tex is not None else ""
+        if tex is None:
+            try:
+                _paper_text = (package_dir(project_root) / "main.tex").read_text(encoding="utf-8")
+            except OSError:
+                _paper_text = ""
+        _cov = _DC.ledger_definition_coverage(
+            store=_Store(workspace_root or project_root), rows=items,
+            paper_text=_paper_text)
     except Exception:  # noqa: BLE001 —— 台账读不成不在这里假装"没有缺口"（mapping_reading 另有读数）
-        _cov = {"checked": False, "uncovered": []}
-    if _cov.get("checked") and _cov.get("uncovered"):
+        _cov = {"checked": False, "uncovered": [], "blocked_referenced": [],
+                "invalid_definition_rows": [], "definitions_not_envs": []}
+    if _DC.blocking(_cov):
         raise DefinitionCoverageError(_DC.uncovered_message(_cov))
     json_path, md_path = write_mapping(project_root, items, workspace_root=workspace_root,
                                        path_order=path_order)
