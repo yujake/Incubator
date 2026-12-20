@@ -460,7 +460,11 @@ class _BookIndexMixin:
         800 行内（见模块头）。三条动作与它们的顺序就是修法本身：
         变了 ⇒ `_forget_loaded()`；没变且读过 ⇒ 直接复用；否则就是首次读。
         """
-        if self.disk_changed():
+        # 上一次读盘失败（load_error 非空）时不能复用缓存：坏行可能已在盘上被
+        # 修好而 (mtime_ns, size) 没变（原地改写/恢复时间戳/大小恰好相同），
+        # 继续吃缓存会把一次可恢复的读失败永久钉成 ClockStateError，收工门的
+        # programs 格就再也转不了绿。失败不缓存；盘没变也重试一次。
+        if self.disk_changed() or self.load_error:
             self._forget_loaded()
         elif self._loaded:
             return False

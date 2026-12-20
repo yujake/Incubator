@@ -278,16 +278,27 @@ def resubmit_cleared(*, root: str | Path, label: str, proof_sha: str) -> dict[st
                    why=(f"作废行读不出来（{type(exc).__name__}: {exc}）"
                         " ⇒ 判不了这条义务清没清（不许当成「已清」）"))
         return out
+    # 以这份 sha 的最后一次非「成立」为界：同一 sha 可能先后挂在多个
+    # proof_no / 载体下（例如 p2 成立、p3 又打回、p4 再成立）；只按
+    # `_proof_no_of_sha` 的第一次出现去圈定，会把更晚的打回漏掉，也会把
+    # 后续换稿（不同 proof_no / 不同 manuscript）的干净「成立」读成没清。
+    want_sha = sha.strip().lower()
     last_fault = -1
     for i, row in enumerate(rows):
-        if int(VR.as_proof_no(row.get("proof_no")) or 1) != no:
+        if str(row.get("proof_sha256") or "").strip().lower() != want_sha:
             continue
-        if str(row.get("proof_sha256") or "") == sha:
+        if VR.read_verdict(row) != "成立":
             last_fault = i
+    if last_fault < 0:
+        # 老台账里找不到非「成立」行（例如那一行被重写/删过）：退回旧的
+        # 同 proof_no 匹配，不凭空说已清。
+        for i, row in enumerate(rows):
+            if int(VR.as_proof_no(row.get("proof_no")) or 1) != no:
+                continue
+            if str(row.get("proof_sha256") or "").strip().lower() == want_sha:
+                last_fault = i
     for i in range(last_fault + 1, len(rows)):
         row = rows[i]
-        if int(VR.as_proof_no(row.get("proof_no")) or 1) != no:
-            continue
         if i < len(void) and void[i]:
             # 打回之后又起转的那一行：不作数（不许拿它把义务清掉）。
             continue
@@ -298,7 +309,9 @@ def resubmit_cleared(*, root: str | Path, label: str, proof_sha: str) -> dict[st
         out.update(cleared=True, later_at=str(row.get("at") or ""),
                    later_verification_id=str(row.get("verification_id") or ""),
                    why=(f"{label} 在那次打回之后又有一次干净的「成立」"
-                        f"（{row.get('verification_id')}，{row.get('at')}）⇒ 义务已清"))
+                        f"（{row.get('verification_id')}，{row.get('at')}；"
+                        f"p{VR.as_proof_no(row.get('proof_no')) or '?'}，"
+                        f"sha {str(row.get('proof_sha256') or '')[:12]}…）⇒ 义务已清"))
         return out
     # ---- ② 同一份稿的后续版本（2026-12-13）--------------------------------
     carrier = _carrier_of_sha(rows, sha)
@@ -649,6 +662,17 @@ def settle_resubmitted(*, store: Any, root: str | Path,
     for item in _resubmit_items(conductor, sid):
         key = str(item.get("input_key") or "")
         sha = resubmit_sha_of(key)
+        cleared = resubmit_cleared(root=root, label=f"{sid}#p1", proof_sha=sha)
+        if cleared.get("checked") and cleared.get("cleared"):
+            task_id = str(item.get("task_id") or "")
+            _state, why = conductor.close_item_by_evidence(
+                task_id, close="completed",
+                why=f"义务已清：{cleared.get('why')}")
+            if why:
+                out["problems"].append(f"{task_id}：{why}")
+                continue
+            out["closed"].append(task_id)
+            continue
         item_no = _proof_no_of_sha(rows, sha)
         if item_no is None:
             # 认不出属于第几份证明 ⇒ 不猜；只在 sha 完全相同时收口。
