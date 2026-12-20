@@ -15,6 +15,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from . import inherit_signers as SIGNS   # 签者格写成源工作区（业主 2026-12-12 裁定）
 from . import inherit_vsigns as VSIGNS   # 签文件的改写与「源盘已判 fault」标记
+from .inherit_proofpaths import credential_proof_no
 # 门面兼容：`_rewrite_sign` 的实现在 `inherit_vsigns.rewrite_sign`（2026-12-13 拆出去），
 # 但 `inherit.py` 的出口表与既有判据按老名字取它 —— 这里保留同一个名字，不另写一份实现。
 from .inherit_vsigns import rewrite_sign as _rewrite_sign  # noqa: F401
@@ -312,7 +313,9 @@ def _rewrite_statement_ids(row: Mapping[str, Any],
 def _rewrite_pending(path: Path, rel_map: Mapping[str, str],
                      id_maps: Mapping[str, Mapping[str, str]],
                      copied: Mapping[str, str],
-                     audits: list[dict[str, str]]) -> list[dict[str, Any]]:
+                     audits: list[dict[str, str]],
+                     proof_rows: Mapping[str, Mapping[str, Any]] | None = None,
+                     statement_hint: str = "") -> list[dict[str, Any]]:
     """`verifications/pending/<sha>.jsonl`：改 `object_path` / `manuscript` 与字节 sha。"""
     rows: list[dict[str, Any]] = []
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -334,6 +337,18 @@ def _rewrite_pending(path: Path, rel_map: Mapping[str, str],
                                    "field": key, "from": str(row.get(key) or ""),
                                    "to": "", "why": "这一份稿未被台账引用 ⇒ 不继承"})
                     got[key] = ""
+        if proof_rows:
+            sid = str(got.get("statement_id") or got.get("stmt_id") or statement_hint)
+            rel = str(got.get("manuscript") or got.get("object_path") or "")
+            raw_sha = str(got.get("proof_sha256") or got.get("object_sha256") or "")
+            pnew = credential_proof_no(
+                proof_rows, statement_id=sid, manuscript=rel, sha=raw_sha,
+                old_proof_no=str(row.get("proof_no") or ""))
+            if pnew:
+                got["proof_no"] = pnew
+            elif not rel and got.get("proof_no") is not None:
+                got["inherit_proof_no_was"] = got.get("proof_no")
+                got["proof_no"] = None
         rows.append(got)
     return rows
 
@@ -341,7 +356,9 @@ def _rewrite_pending(path: Path, rel_map: Mapping[str, str],
 def _rewrite_verification(path: Path, rel_map: Mapping[str, str],
                           id_maps: Mapping[str, Mapping[str, str]],
                           copied_source: Mapping[str, str],
-                          audits: list[dict[str, str]]) -> list[dict[str, Any]]:
+                          audits: list[dict[str, str]],
+                          proof_rows: Mapping[str, Mapping[str, Any]] | None = None,
+                          statement_hint: str = "") -> list[dict[str, Any]]:
     """`verifications/<命题号>.jsonl`：指向"未继承稿"的那一行改写为"未继承"，不静默留空指针。"""
     rows: list[dict[str, Any]] = []
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -363,6 +380,18 @@ def _rewrite_verification(path: Path, rel_map: Mapping[str, str],
                 audits.append({"table": "verifications", "id": path.name, "field": key,
                                "from": raw, "to": "",
                                "why": "这一份稿未被台账引用 ⇒ 不继承（凭据留档，指针置空）"})
+        if proof_rows:
+            sid = str(got.get("statement_id") or got.get("stmt_id") or statement_hint)
+            rel = str(got.get("manuscript") or got.get("object_path") or "")
+            raw_sha = str(got.get("proof_sha256") or got.get("object_sha256") or "")
+            pnew = credential_proof_no(
+                proof_rows, statement_id=sid, manuscript=rel, sha=raw_sha,
+                old_proof_no=str(row.get("proof_no") or ""))
+            if pnew:
+                got["proof_no"] = pnew
+            elif not rel and got.get("proof_no") is not None:
+                got["inherit_proof_no_was"] = got.get("proof_no")
+                got["proof_no"] = None
         rows.append(got)
     return rows
 
@@ -457,7 +486,8 @@ def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any
                             audits: list[dict[str, str]],
                             staged: dict[str, bytes],
                             signer_reading: dict[str, Any],
-                            at: str) -> None:
+                            at: str,
+                            statement_rows: Sequence[Mapping[str, Any]] = ()) -> None:
     """把签凭据 / 复核台账 / 签文件的字节算好放进 `staged`（只算，不写盘）。
 
     三类文件各自的改写都在这里收口：pending 台账（`_rewrite_pending`）、在册复核
@@ -466,13 +496,16 @@ def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any
     `inherit_origin`，签绑定的正文 sha 与票数一个字节都不动。`signer_reading` 就地
     累加这一趟封了几份签 / 几行 / 几格（进继承读数）。
     """
+    proof_rows = {str(r.get("stmt_id") or ""): r for r in statement_rows
+                  if isinstance(r, Mapping) and str(r.get("stmt_id") or "")}
     for rel in files:
         if rel in prior:
             continue
         source_path = source / rel
         dest_rel = copied_source.get(rel, rel)
         if rel.startswith("verifications/pending/"):
-            rows = _rewrite_pending(source_path, rel_map, id_maps, copied_sha, audits)
+            rows = _rewrite_pending(source_path, rel_map, id_maps, copied_sha, audits,
+                                    proof_rows=proof_rows)
             rows, changed_rows, changed_cells = SIGNS.seal_rows(
                 rows, source=source, at=at, table="verifications/pending",
                 ident=dest_rel, audits=audits)
@@ -484,7 +517,9 @@ def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any
         elif rel.startswith("verifications/") and rel.endswith(".jsonl") \
                 and "/pending/" not in rel:
             rows = _rewrite_verification(source_path, rel_map, id_maps,
-                                         copied_source, audits)
+                                         copied_source, audits,
+                                         proof_rows=proof_rows,
+                                         statement_hint=Path(dest_rel).stem)
             rows, changed_rows, changed_cells = SIGNS.seal_rows(
                 rows, source=source, at=at, table="verifications",
                 ident=dest_rel, audits=audits)
@@ -502,6 +537,14 @@ def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any
                 rel_map=rel_map, id_maps=id_maps, copied_sha=copied_sha,
                 copied_sizes=copied_sizes, audits=audits,
                 signer_reading=signer_reading, at=at)
+            if proof_rows:
+                pnew = credential_proof_no(
+                    proof_rows,
+                    manuscript=str(got.get("artifact_path") or ""),
+                    sha=str(got.get("artifact_sha") or ""),
+                    old_proof_no=str(got.get("proof_no") or ""))
+                if pnew:
+                    got["proof_no"] = int(pnew) if pnew.isdigit() else pnew
             staged[dest_rel] = _dump_json(got).encode("utf-8")
 
 
@@ -607,7 +650,8 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                 files=files, prior=prior_files, source=source,
                 copied_source=copied_source, rel_map=rel_map, id_maps=id_maps,
                 copied_sha=copied_sha, copied_sizes=copied_sizes, audits=audits,
-                staged=staged, signer_reading=signer_reading, at=inherit_at)
+                staged=staged, signer_reading=signer_reading, at=inherit_at,
+                statement_rows=new_rows.get("statements") or [])
             # 回滚只许删"本趟新建"的文件：先把落盘前就存在的落点记下来（撞车检查也靠它，
             # 且必须记在抛 `InheritFileCollision` 之前 —— 否则回滚会把别人的既有文件删掉）。
             preexisting = {rel for rel in staged if (work / rel).is_file()}

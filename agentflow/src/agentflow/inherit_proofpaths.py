@@ -116,4 +116,62 @@ def keep_signed_proof_paths(root: str | Path, row: Mapping[str, Any]) -> tuple[d
                     {"list": list_key, "proof_no": str(pn)})
         new_row[list_key] = kept_items
     _remap_proof_nos(new_row)
+    # 证明号重编不只影响带 "proof_no" 键的标量格：证据位里还有三张“按证明号做键”
+    # 的字典（reviewed_by_proof / reviewed_sha_by_proof / optimized_by_proof）。
+    # 旧实现只递归改 "proof_no" 标量 ⇒ 这三张表的键仍是旧号：轻则现行号查不到
+    # V 签（mapping 写「未读到」、v_signature 空），重则旧号与新号相撞（旧键 3
+    # 的表项被当成新 3 的签）。跟着同一份 remap 重排键；被剔除路径的旧键丢弃。
+    bits = new_row.get("bits") if isinstance(new_row.get("bits"), Mapping) else None
+    holders: list[Any] = []
+    if isinstance(bits, Mapping):
+        holders.append(bits)
+        if isinstance(bits.get("evidence"), Mapping):
+            holders.append(bits.get("evidence"))
+    for holder in holders:
+        for map_key in ("reviewed_by_proof", "reviewed_sha_by_proof",
+                        "optimized_by_proof"):
+            table = holder.get(map_key)
+            if isinstance(table, Mapping):
+                holder[map_key] = {
+                    remap[str(k)]: v for k, v in table.items()
+                    if str(k) in remap
+                }
     return new_row, report
+
+
+def credential_proof_no(statements: Mapping[str, Mapping[str, Any]], *,
+                        statement_id: str = "", manuscript: str = "",
+                        sha: str = "", old_proof_no: str = "") -> str:
+    """给复核台账 / 签文件里的一行找目标行上的新 proof_no（纯读，不猜）。
+
+    继承会按 ``keep_signed_proof_paths`` 重排命题的 proof_no，但复核台账
+    （``verifications/<sid>.jsonl`` / ``pending/*.jsonl``）与 ``out/vsigns`` 是
+    按正文 sha 命名的侧文件，旧实现只改了路径、没改 ``proof_no``。于是现行号的
+    V 签按号读不到，被剔除稿的旧号还会与新号相撞。
+
+    这里只按「同一命题行上的 manuscripts[新号] == 这份稿」找；同路径重号（同一
+    正文挂多个槽）时优先保留 ``old_proof_no`` 若它仍是该路径的槽，其次现行
+    ``proof_no``，否则取最小槽。找不到返回空串（调用方按"未继承/不动"处置）。
+    """
+    row = statements.get(str(statement_id)) if isinstance(statements, Mapping) else None
+    if not isinstance(row, Mapping):
+        return ""
+    mss = row.get("manuscripts") if isinstance(row.get("manuscripts"), Mapping) else {}
+    rel = str(manuscript or "")
+    sha_low = str(sha or "").strip().lower()
+    cands: list[str] = []
+    if rel:
+        cands = [str(k) for k, v in mss.items() if str(v) == rel]
+    if not cands and sha_low:
+        # 路径对不上时按台账的 manuscript_sha256（继承后写入的正文 sha）兜底
+        recorded = row.get("manuscript_sha256") if isinstance(row.get("manuscript_sha256"), Mapping) else {}
+        cands = [str(k) for k in mss if str(recorded.get(k) or "").strip().lower() == sha_low]
+    if not cands:
+        return ""
+    old = str(old_proof_no or "")
+    cur = str(row.get("proof_no") or "")
+    if old in cands:
+        return old
+    if cur in cands:
+        return cur
+    return sorted(cands, key=lambda x: (0, int(x)) if x.isdigit() else (1, x))[0]
