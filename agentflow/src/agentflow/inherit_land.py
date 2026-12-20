@@ -332,11 +332,15 @@ def _rewrite_pending(path: Path, rel_map: Mapping[str, str],
                     got[key] = copied[target]
         else:
             for key in ("object_path", "manuscript"):
-                if key in got:
-                    audits.append({"table": "verifications/pending", "id": path.name,
-                                   "field": key, "from": str(row.get(key) or ""),
-                                   "to": "", "why": "这一份稿未被台账引用 ⇒ 不继承"})
-                    got[key] = ""
+                raw = _as_rel(row.get(key))
+                if not raw:
+                    continue
+                got[key] = ""
+                got.setdefault("inherit_reading", "manuscript_not_inherited")
+                got["inherit_source_path"] = raw
+                audits.append({"table": "verifications/pending", "id": path.name,
+                               "field": key, "from": raw,
+                               "to": "", "why": "这一份稿未被台账引用 ⇒ 不继承"})
         if proof_rows:
             sid = str(got.get("statement_id") or got.get("stmt_id") or statement_hint)
             rel = str(got.get("manuscript") or got.get("object_path") or "")

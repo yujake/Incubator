@@ -85,6 +85,25 @@ def pairing(*, sign: Mapping[str, Any] | None = None,
     """
     left = norm_rel(sign_path) or sign_carrier(sign)
     right = norm_rel(row_path) or row_carrier(row)
+    # 2026-12-20（O7 的 5 份继承旧签被假判 sign_then_fault）：台账行如果写明
+    # 「这一份稿未被继承」（`inherit_reading=manuscript_not_inherited`，指针置空、
+    # 源路径留在 `inherit_source_path`），它原本的稿就不在目标的拷贝集里。
+    # 而签文件的载体来自拷贝集（那一份稿被继承了，只是重编号）。路径在拷贝集里
+    # 与否互斥 ⇒ 两者不可能是同一份稿 —— 不能因为指针被置空就退回「unknown 按
+    # 同 sha 配对」。否则同一份正文的旧 fault（另一份未继承稿）会把被继承的新签
+    # 盖成病态、在 closing 被自动撤掉（O7 的 15a5d19e… 等 5 份）。
+    if (not right and left
+            and str((row or {}).get("inherit_reading") or "") == "manuscript_not_inherited"
+            and str((row or {}).get("inherit_source_path") or "").strip()):
+        _src = str((row or {}).get("inherit_source_path") or "").strip()
+        return {
+            "state": CARRIER_DIFFERENT, "sign": left, "row": _src,
+            "paired": False,
+            "why": (f"签盖在继承后的 `{left}` 上，而那条判定审的是未被继承的 `{_src}`"
+                    "（manuscript 指针已按继承口径置空，源路径留在 inherit_source_path）"
+                    " —— 未被继承的稿不在拷贝集里，与继承后的签不可能是同一份稿；"
+                    "它不是这一签的病态对（签钉的是文件）"),
+        }
     if left and right and left != right:
         return {
             "state": CARRIER_DIFFERENT, "sign": left, "row": right, "paired": False,
