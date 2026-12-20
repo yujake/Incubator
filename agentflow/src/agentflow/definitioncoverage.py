@@ -158,13 +158,17 @@ def ledger_definition_coverage(*, store: Any, rows: Sequence[Any],
         if cid not in concept_ids and str(by_id[cid].get("kind") or "") in _CONCEPT_KINDS:
             concept_rows.append(by_id[cid])
             concept_ids.add(cid)
-    active = {str(r.get("stmt_id") or "") for r in concept_rows
-              if str(r.get("status") or "") == "active"}
+    # 旧夹具/旧行常常不写 status 格（只写 kind=concept）；缺省按 active 读（待办行才写
+    # abandoned/superseded/refuted）。不把"没写"折成"不是 active"。
+    def _active(row: Mapping[str, Any]) -> bool:
+        return str(row.get("status") or "") in ("", "active")
+
+    active = {str(r.get("stmt_id") or "") for r in concept_rows if _active(r)}
 
     concepts: list[dict[str, Any]] = []
     for c in concept_rows:
         cid = str(c.get("stmt_id") or "")
-        status = str(c.get("status") or "")
+        status = str(c.get("status") or "active")
         label = str(c.get("label") or "")
         refs = list(referenced.get(cid, []))
         mapped = list(mapped_defs.get(cid, []))
@@ -177,7 +181,7 @@ def ledger_definition_coverage(*, store: Any, rows: Sequence[Any],
             out["uncovered"].append(one)
         if one["blocked_referenced"]:
             out["blocked_referenced"].append(one)
-        if status == "active" and not refs and not mapped:
+        if status in ("", "active") and not refs and not mapped:
             out["unused_active"].append(one)
         if mapped and status in ("abandoned", "superseded", "refuted"):
             out["abandoned_mapped"].append(one)
@@ -197,7 +201,7 @@ def ledger_definition_coverage(*, store: Any, rows: Sequence[Any],
         elif str(lrow.get("kind") or "") not in _CONCEPT_KINDS:
             why = (f"stmt:{sid} 的 kind={lrow.get('kind')!r} 不是 concept/definition"
                    " ⇒ 定义不能挂到定理上")
-        elif str(lrow.get("status") or "") != "active":
+        elif str(lrow.get("status") or "") not in ("", "active"):
             why = (f"stmt:{sid}（{lrow.get('label') or '?'}）status="
                    f"{lrow.get('status') or '?'}，不是 active 定义"
                    " ⇒ 已放弃/被取代的定义不能当本文定义，须由 D 重新生产 active 概念")

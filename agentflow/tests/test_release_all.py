@@ -2985,6 +2985,14 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # my-research-4 把 F 稿的签配成 B 稿 fault 的成因）。判据
     # `test_the_carrier_decides_the_pathology_pair`。
     "v_carrier.py": ("载体配对的唯一判据（三态 same/different/unknown）：签钉的是文件，同一份正文不是同一份稿"),
+    # 2026-12-20（O7 成文根因）：G 的定义必须来自台账 active 概念/定义行。
+    # 为什么是顶层模块：它同时读 statements 台账、对应表 rows 与 main.tex 定义节，
+    # 是 `papermapping.write_package` 的写前判据（不经过工具面；G 的 doc.write_mapping 读它）。
+    "definitioncoverage.py": ("台账定义覆盖判据：definition 行须指向 active 的 concept/definition 行；证明引用的概念须有 definition 行；定义节须用 definition 环境（缺定义拒信让 G 召 D 生产）"),
+    # 2026-12-20（O7 根因）：义务凭证据收口后的旁支清理（旧 timer / 旧 seen_by 停手）。
+    # 为什么是顶层模块：`obligations._close_by_evidence`（25+ 收口点）都调它；拆出是为了
+    # 不改 FC-27 禁改区的 `conductor.py`（原 close 路径里那一笔已还原，净 diff 0）。
+    "fixreap.py": ("义务收口后的旁支清理：取消旧等待计时器 + interrupt 旧 seen_by 当前轮（不递归/不碰无关 timer）；由 obligations._close_by_evidence 调"),
     # 2026-12-13（第二波治本：继承不许把 fault 洗成有效签）：搬签这一支。
     # 为什么必须是顶层模块而不是留在 `inherit_land.py` 里：那一份已经贴到 800 行软
     # 基线（业主口径：线一格不许抬），而这三件事（载体路径重写 / 签者格盖章 / 源盘
