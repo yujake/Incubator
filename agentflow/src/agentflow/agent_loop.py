@@ -11548,6 +11548,14 @@ class AgentLoop:
                                                            step=step)
                 if not state:
                     heard.append({"板项没标成 seen": f"{item_id}：{why}"})
+                else:
+                    # 与 mailbox 渲染点同一条规则：停止通知（kind=notice, expects=ack）
+                    # 读到即框架代 ack 并落 stop-acked / edge-ack 痕。step-tail 这一路
+                    # 原先只标 seen 不 ack；若这一趟随即收工，通知停在 seen、父行无痕，
+                    # 收尾的 note_edge_release 就永远判不到"已确认"（2026-12-21 真机现场）。
+                    ack_note = self._ack_stop_notice(item_id, step)
+                    if ack_note and run is not None:
+                        run.notes.append(ack_note)
         heard.extend({"板读取问题": p} for p in board_problems)
         # 投递记录（append-only）：`step_tail` 那一档在续跑重放时不另加消息
         # （这段文字已经在下面那条 tool 消息里了，另加会让重建多一条）。

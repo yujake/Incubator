@@ -7273,6 +7273,15 @@ class Conductor:
                 out["refused"].append({"item_id": tid, "code": code,
                                        "reason": f"{tid} 没推到 done（{why}）"})
                 continue
+            if close == "acked" and str(row.get("input_key") or "").startswith("stop-notice@"):
+                # 停止通知的 ack 除了把板项推到 done，还须在父行留下边落痕：
+                # 否则 note_edge_release / 销号级联 / 结构完整性闸都判成
+                # "item_close=acked 而父行没有 ack 落痕"，整棵树永远清不完。
+                # 两个分支（本次 ack / 幂等 already_done）都走这里；后者同时
+                # 修复旧版本只写了 done、没写落痕的停止通知（重试 ack 即补齐）。
+                _mark, _why = self._record_stop_ack_for_item(row, by_id)
+                if _why and _why != "已经记过（幂等：不写第二份）":
+                    out["trace_warning"] = f"{tid}: {_why}"
             if not changed:
                 # 幂等命中：它本来就在 `done`（`item_move` 的 `same` 那一列）。不追加事件、
                 # 不动计数 —— `_set_item` 一个字节都没写，读数仍报"已经收口"。
@@ -8656,8 +8665,10 @@ class Conductor:
                 if parent is None:
                     return "", f"没有这一行（parent_task_id={parent_task_id!r}）"
                 marks = [str(x) for x in (parent.get("inputs") or [])]
-                if any(m.startswith(f"{self._STOP_ACKED_PREFIX}{child_task_id}@")
-                       for m in marks):
+                already = any(m.startswith(f"{self._STOP_ACKED_PREFIX}{child_task_id}@")
+                              for m in marks)
+                has_trace = any(_trace_fields(m, EDGE_ACK_TRACE_PREFIX) for m in marks)
+                if already and has_trace:
                     return "", "已经记过（幂等：不写第二份）"
                 # 落痕（TRACEFIX）：`stop-acked:` 只说"这条边被 ack 了"，不说"谁读到的、
                 # 哪条通知"。通知项自己的 `seen_by` 就是读它那个台账号 —— 写进一条
@@ -8669,9 +8680,15 @@ class Conductor:
                 if item_id:
                     item = tx.find("tasks", task_id=item_id) or {}
                     acked_by = str(item.get("seen_by") or "")
+                trace_at = str(at or "").strip()
+                if already and not trace_at:
+                    for m in marks:
+                        if m.startswith(f"{self._STOP_ACKED_PREFIX}{child_task_id}@"):
+                            trace_at = m[len(self._STOP_ACKED_PREFIX):].partition("@")[2]
+                            break
                 trace = _trace_line(EDGE_ACK_TRACE_PREFIX, {
                     "parent": parent_task_id, "child": child_task_id,
-                    "at": str(at or ""), "by": acked_by, "item": item_id})
+                    "at": trace_at, "by": acked_by, "item": item_id})
                 parent["inputs"] = sorted(set(marks) | {mark, trace})
                 task = S.Task(**{k: v for k, v in parent.items()
                                  if k in S.Task.__dataclass_fields__})
@@ -8679,7 +8696,28 @@ class Conductor:
                 tx.upsert("tasks", task.to_dict(), note="edge:stop-acked")
         except Exception as exc:  # noqa: BLE001 —— 落痕失败不该让 ack 这件事失效
             return "", f"{type(exc).__name__}: {exc}"
+        if already:
+            return "", "已补写 edge-ack 落痕（幂等：不重复 stop-acked）"
         return mark, ""
+
+    def _record_stop_ack_for_item(self, row: Mapping[str, Any],
+                                  by_id: Mapping[str, Mapping[str, Any]],
+                                  *, at: str = "") -> tuple[str, str]:
+        """为一条停止通知补齐边上的 `stop-acked` / `edge-ack` 落痕。
+
+        `conductor.ack` 是模型收件项的正路，`_ack_stop_notice` 是自动读通知那一拍；
+        两条路必须写同一份落痕。此前只有后者调 `note_stop_ack`，模型手动 ack 后
+        item_close 是 acked、父行却没有 ack 落痕，`note_edge_release` / 销号级联永远
+        判不到了结（详见 ack_items 调用点）。非停止通知直接跳过，不写边落痕。
+        """
+        if not str(row.get("input_key") or "").startswith("stop-notice@"):
+            return "", ""
+        recipient = str(row.get("parent_task_id") or "")
+        recipient_row = by_id.get(recipient) or {}
+        parent = str(recipient_row.get("parent_task_id") or "")
+        if not recipient or not parent:
+            return "", "停止通知的收件人或其父行读不到，ack 落痕没补"
+        return self.note_stop_ack(parent, recipient, at=at or S.now_iso())
 
     def stop_edge_readings(self, parent_task_id: str) -> dict[str, Any]:
         """每条开着的边一行：`{edge, notified_at, acked_at, settled_at, timeout}`（三态）。
