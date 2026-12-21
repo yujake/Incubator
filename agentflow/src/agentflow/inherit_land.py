@@ -16,7 +16,7 @@ from typing import Any, Iterable, Mapping, Sequence
 from . import inherit_signers as SIGNS   # 签者格写成源工作区（业主 2026-12-12 裁定）
 from . import inherit_vsigns as VSIGNS   # 签文件的改写与「源盘已判 fault」标记
 from .inherit_preserve import (InheritStaleReferences,
-                               stale_stmt_ref_collisions as _stale_stmt_ref_collisions)
+                               _stale_stmt_ref_collisions)
 from .inherit_proofpaths import credential_proof_no
 # 门面兼容：`_rewrite_sign` 的实现在 `inherit_vsigns.rewrite_sign`（2026-12-13 拆出去），
 # 但 `inherit.py` 的出口表与既有判据按老名字取它 —— 这里保留同一个名字，不另写一份实现。

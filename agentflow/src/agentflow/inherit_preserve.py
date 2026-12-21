@@ -69,8 +69,8 @@ class InheritStaleReferences(Exception):
         self.collisions = collisions
 
 
-def stale_stmt_ref_collisions(tables: Mapping[str, Any],
-                              by_table: Mapping[str, Mapping[str, str]]) -> list[dict[str, str]]:
+def _stale_stmt_ref_collisions(tables: Mapping[str, Any],
+                               by_table: Mapping[str, Mapping[str, str]]) -> list[dict[str, str]]:
     """当前证明正文里引用的旧 stmt 号：未继承、却恰好被别的源行领到同一个新号。"""
     stmt_map = dict(by_table.get("statements") or {})
     new_ids = set(stmt_map.values())
