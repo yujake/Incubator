@@ -543,14 +543,14 @@ SPEC = AgentSpec(
             "**H 判完把判词给你，它不召唤你**：改稿是你的事；你收到 findings 再改、改完再送回 H 复审"
             "（H 的出边只有 A / E，不指向你）。"
             + TOP_LEVEL_REVIEW_ROUTE,
-            "**正文里这六样一个都不许出现**：① 内部编号 `exp:` / `stmt:` / `lit:` / `rel:` / `eval:` / `doc:` 一个都不许（唯一落点是 `mapping-appendix` 表）；"
+            "**正文里这六样一个都不许出现**：① 内部编号 `exp:` / `stmt:` / `lit:` / `rel:` / `eval:` / `doc:` 一个都不许（统一口径：台账引用只在 MAPPING 和附录 —— `mapping-appendix.tex` / `MAPPING.json` / `MAPPING.md` / `\\appendix` 之后；正文 `\\appendix` 之前含 `%` 注释一个都不许）；"
             "② 自审小节「文献可核性」「Reproducibility」「ACCEPTANCE」「缺口与边界」；③ 过程词「台账」「本轮」「本项目」"
             "「验收表」「sha256」「我们派了 E 跑」「M 决定」；④ 内部术语 `cross_check` / `supported_not_proved` / "
             "`known_in_literature`（翻译成数学语言：「数值证据支持」「我们在 n ≤ 12 内验证过」「这是文献中的已知定理」）；"
             "⑤ 计算证据（数值实验节、参数扫描表、读数清单）—— 只许进附录 A；⑥ 凑长度（同一结论换三种说法、大段文献摘要、把台账"
             "字段当表格铺开）。",
             "**计算证据只进 Appendix A（确有才写）**：算法、参数域、量的表与可复现入口全在 `Appendix A: Computational evidence`；"
-            "没有就不设这一节；内部编号与稿路径由 `mapping-appendix` 表给出，不手写第二份；"
+            "没有就不设这一节；内部编号与稿路径由 MAPPING 和附录给出，不手写第二份；"
             "**不许把主证明搬走** —— 主证明留在第 3 节。",
             "**导言区是配方，语言是硬线**：导言区**推荐**按这套配方写 —— "
             "`\\documentclass[11pt]{ctexart}`、`amsmath,amssymb,amsthm`、`geometry`（`margin=2.5cm`）、`booktabs`，三个 "

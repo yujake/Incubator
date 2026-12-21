@@ -151,13 +151,13 @@ def test_a_the_frameworks_own_appendix_input_is_not_refused(
     assert (root / "out" / "package" / PM.MAPPING_JSON_NAME).is_file()
     assert (root / "out" / "package" / PM.AI_DISCLOSURE_FILE_NAME).is_file()
 
-    # 同一道闸、同一份字节，按「手写」问 ⇒ 反真空那一问必须拒（红是那一问给的）
+    # 同一道闸、同一份字节，按「手写」问：2026-12-21 口径下正文零台账引用才是对的，
+    # 不再拒；读数记 mapping_only（MAPPING 是引用落点）。
     hand = DT.paper_body_gate(st.rows, root=root, tex=text,
                               rel="out/package/main.tex",
                               package_dir=root / "out" / "package", mapping_rows=1)
-    assert hand["checked"] is True and hand["refuse"] is True, hand
-    assert hand["kind"] == "body_citations_missing", hand
-    assert hand["anti_vacuum"] == "missing", hand
+    assert hand["checked"] is True and hand["refuse"] is False, hand
+    assert hand["anti_vacuum"] == "mapping_only", hand
     # 按「框架补插」问 ⇒ 不拒，且读数说清为什么（不是悄悄放过）
     fw = DT.paper_body_gate(st.rows, root=root, tex=text,
                             rel="out/package/main.tex",
@@ -172,23 +172,24 @@ def test_a_the_frameworks_own_appendix_input_is_not_refused(
 # ================================================================ b 反真空（摘掉区分）
 
 
-def test_b_removing_the_framework_handwritten_distinction_makes_a_red(
+def test_b_mapping_only_needs_no_framework_handwritten_distinction(
         tmp_path: pathlib.Path, monkeypatch) -> None:
-    """b 反真空：把「框架补插 vs 手写」的区分摘掉 ⇒ a 的那一笔变红、一个字节不写。"""
+    """b（新口径）：摘掉「框架补插 vs 手写」的区分，零引用正文仍放行。
+
+    旧反真空 `body_citations_missing` 已废；这里量的是它不再误伤正常成文。
+    """
     st, root, reg = _ws(tmp_path, kind="definition")
     body = _tex(root)
     body.write_text(DEF_BODY, encoding="utf-8")
-    before = body.read_bytes()
 
     monkeypatch.setattr(DT, "_framework_appendix_insertion", lambda *a, **k: False)
     res = _call(reg, "G", "doc.write_mapping", project=".", rows=[DEF_ROW])
-    assert res.ok is False, ("摘掉区分之后这一笔仍放行 ⇒ a 的绿不是这道闸给的",
-                             res.data, res.meta)
-    assert res.meta.get("kind") == "body_citations_missing", res.meta
-    assert res.meta.get("anti_vacuum") == "missing", res.meta
-    assert str(res.meta.get("path")) == "out/package/main.tex", res.meta
-    assert body.read_bytes() == before, "被拒的那一笔改了正文的字节"
-    _three_absent(root)
+    assert res.ok is True, (res.error, res.meta)
+    assert body.read_text(encoding="utf-8").count(APPENDIX_INPUT) == 1
+    gate = DT.paper_body_gate(st.rows, root=root, tex=body.read_text(encoding="utf-8"),
+                              rel="out/package/main.tex",
+                              package_dir=root / "out" / "package", mapping_rows=1)
+    assert gate["refuse"] is False and gate["anti_vacuum"] == "mapping_only", gate
 
 
 # ================================================================ c 手写坏引用经这条口
@@ -287,9 +288,9 @@ def test_e_a_text_with_a_bad_citation_is_still_refused_on_move(
 # ================================================================ f 反真空（摘掉豁免）
 
 
-def test_f_removing_the_binary_exemption_makes_d_red(
+def test_f_binary_move_is_allowed_even_without_the_old_anti_vacuum_exemption(
         tmp_path: pathlib.Path, monkeypatch) -> None:
-    """f 反真空：把二进制的豁免摘掉（源一律按文本返回）⇒ d 的那一笔变红。"""
+    """f（新口径）：正文零台账引用不再拒 ⇒ 二进制 move 不受旧反真空影响。"""
     st, root, reg = _ws(tmp_path)
     _put_mapping(root)
     src = root / "notes" / "main.pdf"
@@ -300,10 +301,8 @@ def test_f_removing_the_binary_exemption_makes_d_red(
         FT, "_moved_paper_text",
         lambda p: (p.read_bytes().decode("utf-8", errors="replace"), ""))
     res = _call(reg, "G", "fs.move", src="notes/main.pdf", dst="out/package/main.pdf")
-    assert res.ok is False, ("摘掉豁免之后这一笔仍放行 ⇒ d 的绿不是那一刀给的",
-                             res.data, res.meta)
-    assert res.meta.get("kind") == "body_citations_missing", res.meta
-    assert not dst.exists(), "被拒了却仍落盘"
+    assert res.ok is True, (res.error, res.meta)
+    assert dst.is_file() and dst.read_bytes() == PDF_BYTES
 
 
 # ================================================================ g 门照旧

@@ -2944,12 +2944,15 @@ def _write_article(root: pathlib.Path, *, bibitems: int, cite_in: str) -> pathli
 
     `looks_like_article` 的口径是"含 `\\documentclass` 或 `\\begin{document}`"，
     所以这里必须真的像一篇论文（不是占位稿）：
-    `cite_in="result"` ⇒ `exp:0001` 落在 `Results` 节（正控那一侧）；
-    `cite_in="check"` ⇒ 只落在 `Evidence and status` 节（真机 T5 第 7 趟 `p6r` 的形态）。
+    `cite_in="mapping"` ⇒ 正文干净，`exp:0001` 只在 `mapping-appendix.tex`（2026-12-21 统一口径）；
+    `cite_in="check"` / `"result"` ⇒ 正文（含核查章节）出现 `exp:0001`，应判红。
     """
     lines = ["\\documentclass{article}", "\\begin{document}",
              "\\section{Introduction}", "本轮研究周期算子的谱隙与围长的关系。"]
-    if cite_in == "result":
+    if cite_in == "mapping":
+        lines += ["\\section{Results}", "本轮数值结果给出了界 B 内的结论（台账引用见 MAPPING）。",
+                  "\\appendix", "\\input{mapping-appendix}"]
+    elif cite_in == "result":
         lines += ["\\section{Results}", "本轮数值结果 exp:0001 给出了界 B 内的结论。"]
     else:
         lines += ["\\section{Evidence and status}", "核查读数：exp:0001 已登记，逐条见台账。"]
@@ -2958,6 +2961,10 @@ def _write_article(root: pathlib.Path, *, bibitems: int, cite_in: str) -> pathli
     lines += ["\\end{thebibliography}", "\\end{document}"]
     p = root / "out" / "package" / "main.tex"
     p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if cite_in == "mapping":
+        (root / "out" / "package" / "mapping-appendix.tex").write_text(
+            "% MAPPING appendix\n\\section{Mapping}\nstmt:0001 exp:0001\n",
+            encoding="utf-8")
     return p
 
 
@@ -3370,17 +3377,14 @@ def test_unretrieved_quotes_alone_do_not_satisfy_the_citation_leg(tmp_path: path
 def test_the_paper_must_carry_this_rounds_results(tmp_path: pathlib.Path):
     """T3 口径（`draft/39` §6.49 八 第五条）：论文要承载本轮结果。
 
-    判定的谓词是「本轮有没有自己的结果」（台账里有没有 `origin=own_result` 的命题）——
-    2026-12-01（C7）改的正是这一格：改前它按"盘上有没有 `source/main.tex`"给某一类工作区
-    整档开豁免（那是用文件存在性代替类型判据）。现在与盘上有哪个文件无关。
+    2026-12-21 业主裁定「统一口径：台账引用只在 MAPPING」：正文（含 `%` 注释与
+    核查章节）出现任何 `stmt:/exp:/rel:/lit:/eval:/doc:` 判红；MAPPING 之外不允许；
+    正文只写结果散文。旧口径要求"结果章节就地引台账"，与 H 的 B①「正文内部编号
+    数 == 0」冲突，已废。
 
-    只判真的像论文的稿子（`looks_like_article`：含 `\\documentclass` / `\\begin{document}`）。
-    两条判据：① `\\bibitem` ≥ 2；② 正文里 `stmt:` / `exp:` / `rel:` 引用不能只出现在核查
-    章节里（真机 `p6r`：那一篇 5 节里 `exp:0008` 只出现在 `Evidence and status` 节）。
-
-    两侧：红：1 条 `\\bibitem` + `exp:0001` 只写在 `Evidence and status` 节 ⇒ blocker 同时含
-    「论文的参考文献只有」与「核查章节」；绿：2 条 `\\bibitem` + `exp:0001` 写在 `Results` 节 ⇒
-    两句话都消失，整格 `pass`。
+    两侧：红：1 条 `\\bibitem` + `exp:0001` 落在 `Evidence and status` 节 ⇒ blocker 同时含
+    「论文的参考文献只有」与「台账引用只在 MAPPING」；绿：2 条 `\\bibitem` + 正文无编号 +
+    `exp:0001` 只在 `mapping-appendix.tex` ⇒ 两句话都消失，整格 `pass`。
 
     反真空（D3d 的换谓词那一半）：盘上放一份 `source/main.tex` 之后读数一个字不变 ——
     改前它会让整档跳过（`has_baseline`），现在它什么也不影响。
@@ -3392,20 +3396,24 @@ def test_the_paper_must_carry_this_rounds_results(tmp_path: pathlib.Path):
 
     detail = _acc_detail(red)
     assert red.status["acceptance"] == "fail", red.to_dict()
-    assert "参考文献只有" in detail and "核查章节" in detail, detail
+    assert "参考文献只有" in detail and "台账引用只在 MAPPING" in detail, detail
     paper = red.readings["acceptance"]["content_branches"]["paper_leg"]
     assert paper["looks_like_article"] is True and paper["bibitems"] == 1, paper
     assert paper["result_sections"] == [], paper
     assert paper["check_citations"] == ["exp:0001"], paper
+    body_leg = red.readings["acceptance"]["content_branches"]["paper_body_ledger"]
+    assert body_leg["body_citations"] == ["exp:0001"], body_leg
 
-    _write_article(ws, bibitems=2, cite_in="result")
+    _write_article(ws, bibitems=2, cite_in="mapping")
     _seal(ws, st)
     green = _gate(st, report)
     assert green.status["acceptance"] == "pass", green.to_dict()
     detail2 = _acc_detail(green)
-    assert "参考文献只有" not in detail2 and "核查章节" not in detail2, detail2
-    paper2 = green.readings["acceptance"]["content_branches"]["paper_leg"]
-    assert paper2["bibitems"] == 2 and paper2["result_citations"] == ["exp:0001"], paper2
+    assert "参考文献只有" not in detail2 and "MAPPING" not in detail2, detail2
+    body2 = green.readings["acceptance"]["content_branches"]["paper_body_ledger"]
+    assert body2["body_citations"] == [], body2
+    assert body2["mapping_citations"] == ["stmt:0001", "exp:0001"], body2
+    assert "mapping-appendix.tex" in body2["mapping_files"], body2
 
     # 反真空：盘上有 `source/main.tex` 也不许让这一档跳过（改前它会）
     (ws / "source").mkdir(parents=True, exist_ok=True)

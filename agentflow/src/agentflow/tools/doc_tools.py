@@ -1249,15 +1249,18 @@ def paper_body_gate(
     """`out/package/**` 写口的前置判据：正文引用存在性 + 证据锚 + 反真空。
 
     返回 `{checked, refuse, kind, reason, citations, missing, problems,
-    anti_vacuum, mapping_rows, framework_insert, details}`。`refuse=True` 的三档：
+    anti_vacuum, mapping_rows, framework_insert, details}`。2026-12-21 口径统一
+    （业主裁定「台账引用只在 MAPPING 和附录」）：正文零台账引用不再拒 ——
+    旧反真空 `body_citations_missing` 已废（它逼 G 往正文/注释塞台账锚点，与 H 的
+    B①「正文内部编号数 == 0」直接冲突）。`refuse=True` 的两档：
 
     1. `kind="dangling_citation"`：正文里有指向不存在行的记号（`missing` 逐条给出，
        措辞就是 `check_citations` 的原话）；
     2. `kind="proof_evidence_not_found"`：`documents` 里 `kind=paper` 那几行的 claims
        过不了 `check_proofs`（证据锚落到盘外 / 引的实验被降档 / 缺 `proof_location`）——
        防的是"成文之后台账变了，正文还挂着旧锚"；
-    3. `kind="body_citations_missing"`（反真空）：`MAPPING.json` 已经有行，而正文一条
-       台账记号都没有 ⇒ 不许把"一条引用都没有"读成"引用都对"。
+    （正文里的台账记号仍要存在性核对：`dangling_citation` 照旧；合法记号本身由
+    H 的 B① 与收工门查「只在 MAPPING 和附录」。）
 
     三态：`rows_of is None` ⇒ `checked=False`（没查成；与 `_paper_writing_refusal` 的
     no-store 边界同一条：没有台账就不叫"核对过"）。`package_dir` 下读不到
@@ -1269,8 +1272,8 @@ def paper_body_gate(
     与 GHV8-8 落地时的行为逐字相同。`doc.write_mapping` 补插 `\\input{mapping-appendix}`
     那一趟给的是"原文 + 那一行"：`prior` 是补插前的正文，`origin` 是
     :data:`BODY_ORIGIN_FRAMEWORK_APPENDIX`。两件事同时成立时记 `framework_insert=True`，
-    只免掉反真空那一问（`body_citations_missing`）—— 框架补的那一行正是"正文能指回
-    台账"的入口（附录由它 `\\input` 进来），所以不能反过来判它"一条引用都没有"。
+    框架补的那一行正是"MAPPING 能进正文"的入口（附录由它 `\\input` 进来）；
+    新口径下正文零台账引用本就不拒。
     引用存在性与证据锚照旧核：正文里手写的坏引用不能借这一趟溜过去
     （`tests/test_ghv8edge_mapping_and_move.py` 的 c 就是这一格）。
 
@@ -1324,22 +1327,6 @@ def paper_body_gate(
         except (OSError, ValueError):
             # 表在盘上但读不懂：这是"没查成"，不是"没有表" —— 不拒，读数说清。
             mapping_rows = None
-    if mapping_rows and not cites and not framework_insert:
-        return {
-            "checked": True, "refuse": True, "kind": "body_citations_missing",
-            "reason": (
-                f"`{rel}` 里一条台账引用（`stmt:` / `lit:` / `rel:` / `exp:`）都没有，"
-                f"而 `out/package/MAPPING.json` 已经有 {mapping_rows} 行 ⇒ 这份正文"
-                "没有任何一处能指回台账，读者无法从稿件追溯到「每条断言 → 证据 → 签」。"
-                "这不是「引用都对」，是「一条都没有」—— 反真空下限。"
-                "处置：① 正文的证据段与附录要写出该行的 `stmt:` / `exp:` 记号（附录那份"
-                "由 `doc.write_mapping` 渲染，别手写）；② 若这一趟本来就还没有对应表，"
-                "按四步动作序列走（`doc.build_document` → 写正文 → `doc.write_mapping`）。"),
-            "citations": cites, "missing": [], "problems": [],
-            "anti_vacuum": "missing", "mapping_rows": mapping_rows,
-            "framework_insert": framework_insert,
-            "details": {"mapping_rows": mapping_rows},
-        }
     if got["missing"]:
         bad = "；".join(
             f"[{m['claim_id']}] {m['citation']!r}：{m['why']}" for m in got["missing"])
@@ -1397,7 +1384,7 @@ def paper_body_gate(
         "citations": cites, "missing": [], "problems": [],
         "anti_vacuum": ("framework_appendix_input" if (framework_insert and not cites)
                         else "ok" if cites
-                        else ("no_mapping_yet" if not mapping_rows else "missing")),
+                        else ("mapping_only" if mapping_rows else "no_mapping_yet")),
         "mapping_rows": mapping_rows,
         "framework_insert": framework_insert,
         "details": {"resolved": got["resolved"], "paper_rows": paper_rows,
@@ -3613,7 +3600,7 @@ def _mapping_declaration_texts(
             "与 next_steps（人话清单，含「扩大研究面」与「不许杜撰」）；"
             # GHV8-EDGE-1（2026-11-28）：补插 `\input` 之前核正文那一档 —— 与 `fs.write` /
             # `fs.edit` / `fs.move` 同一个判据、同一份拒信形状（`paper_body_refusal_result`）。
-            "dangling_citation / proof_evidence_not_found / body_citations_missing"
+            "dangling_citation / proof_evidence_not_found"
             "（补插附录那一行之前核正文：引用存不存在、证据锚、反真空；**三份与正文"
             "一个字节都没写**，另带 citations / missing / problems / anti_vacuum）"
         ),
@@ -3750,7 +3737,7 @@ def _mapping_body_refusal(store: Any, workspace: Path | None, root: Path,
     `tex.write_bytes`（补一行 `\\input{mapping-appendix}`）与 `fs.write` / `fs.edit` /
     `fs.move` 落的是同一个文件。此前它不经 `fs_tools`，所以那道闸对它真空
     （复算：`temp/fixghv8edge/before-probe.txt` E1 / E2 —— 同一个工作区里 `fs.write`
-    拒 `body_citations_missing` / `dangling_citation`，这条写口照样改掉正文的字节）。
+    拒 `dangling_citation` 等，这条写口照样改掉正文的字节）。
 
     位置在 `write_package` 之前：拒的时候一个字节都没写（`MAPPING.json` / `MAPPING.md` /
     附录 / 正文都还没落）。判据不在这里重写 —— 交 `paper_body_gate`，与那三条 `fs.*`
@@ -4089,5 +4076,3 @@ def _register_paper_tools(registry: ToolRegistry, *, workspace: Path | None,
             tags=("document", "paper", "write"),
         )
     )
-
-

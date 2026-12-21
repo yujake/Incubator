@@ -2713,7 +2713,7 @@
     ],
     "type": "object"
    },
-   "returns": "{'project','json','md','appendix','rows','state','md_state','appendix_state','lean_state','lean','warnings','problems','reason','order'}；state ∈ pass（三份与正文逐一对上）/ fail（写出了，但逐条 problems）/ unknown（没有正文，表没有可对的东西）；order = 顺序那一轴（2026-11-26）：checked / dag（依赖 DAG 拓扑序：看过几条边）/ path（编号按 C 的路径：哪一份报告、几个节点、几章、编号覆盖几行）/ why；`checked=False` 是**没查成**（C 的报告没读成、或表里没给 `path_order`）—— 不是「顺序没问题」；只定理类行（theorem / lemma / proposition / corollary，且证明栏是程序）另写 `numeric_evidence` / `exhaustion_note` 与索引四格：缺程序路径 / 缺 E 的读数编号 / 缺两块读数 / 正文那一段指不回 E，都会进 problems 并让 state 落到 fail（工具随之 ok=False）；lean_state ∈ off（没开 Lean；凭据格仍按这条命题的证明通道判 —— 通道为空（证明栏 ① 段既没有程序也没有 Lean 源码）时两格必须留空，填了受控拒绝，numeric 通道仍要证明栏第 ① 段那份 `.py`）/ on（开关开着且有 Lean 产物 —— 这只是读数，不是「必须填」的理由：凭据格仍按通道判）/ on_no_artifact（开关开着而一个 Lean 产物都没有，见 warnings）；json / md / appendix 是三个落点的绝对路径；失败：ok=False + kind=mapping_unresolvable（行读不懂，一行都没写）/ mapping_empty（给了一张空表）/ mapping_not_clean（写了，但现读判不过）/ io_error（写盘失败）/ bad_project（项目根不在工作区里）/ no_evidence_chain（研究成果不足，**一个字节都没写**）/ ledger_unreadable（台账读不到 ⇒ 没查成）—— 后两档另带 research_base（那份读数的全文：三态 state、逐格计数、缺哪一格，字段名只有一处真身，见 researchbase.research_base）与 next_steps（人话清单，含「扩大研究面」与「不许杜撰」）；dangling_citation / proof_evidence_not_found / body_citations_missing（补插附录那一行之前核正文：引用存不存在、证据锚、反真空；**三份与正文一个字节都没写**，另带 citations / missing / problems / anti_vacuum）",
+   "returns": "{'project','json','md','appendix','rows','state','md_state','appendix_state','lean_state','lean','warnings','problems','reason','order'}；state ∈ pass（三份与正文逐一对上）/ fail（写出了，但逐条 problems）/ unknown（没有正文，表没有可对的东西）；order = 顺序那一轴（2026-11-26）：checked / dag（依赖 DAG 拓扑序：看过几条边）/ path（编号按 C 的路径：哪一份报告、几个节点、几章、编号覆盖几行）/ why；`checked=False` 是**没查成**（C 的报告没读成、或表里没给 `path_order`）—— 不是「顺序没问题」；只定理类行（theorem / lemma / proposition / corollary，且证明栏是程序）另写 `numeric_evidence` / `exhaustion_note` 与索引四格：缺程序路径 / 缺 E 的读数编号 / 缺两块读数 / 正文那一段指不回 E，都会进 problems 并让 state 落到 fail（工具随之 ok=False）；lean_state ∈ off（没开 Lean；凭据格仍按这条命题的证明通道判 —— 通道为空（证明栏 ① 段既没有程序也没有 Lean 源码）时两格必须留空，填了受控拒绝，numeric 通道仍要证明栏第 ① 段那份 `.py`）/ on（开关开着且有 Lean 产物 —— 这只是读数，不是「必须填」的理由：凭据格仍按通道判）/ on_no_artifact（开关开着而一个 Lean 产物都没有，见 warnings）；json / md / appendix 是三个落点的绝对路径；失败：ok=False + kind=mapping_unresolvable（行读不懂，一行都没写）/ mapping_empty（给了一张空表）/ mapping_not_clean（写了，但现读判不过）/ io_error（写盘失败）/ bad_project（项目根不在工作区里）/ no_evidence_chain（研究成果不足，**一个字节都没写**）/ ledger_unreadable（台账读不到 ⇒ 没查成）—— 后两档另带 research_base（那份读数的全文：三态 state、逐格计数、缺哪一格，字段名只有一处真身，见 researchbase.research_base）与 next_steps（人话清单，含「扩大研究面」与「不许杜撰」）；dangling_citation / proof_evidence_not_found（补插附录那一行之前核正文：引用存不存在、证据锚、反真空；**三份与正文一个字节都没写**，另带 citations / missing / problems / anti_vacuum）",
    "roles": [
     "G"
    ],
@@ -3037,7 +3037,7 @@
     ],
     "type": "object"
    },
-   "returns": "{'path','sha256_before','sha256_after','replacements','bytes_before','bytes_after','note'}；失败：ok=False + kind(reserved_framework_artifact/reserved_framework_ledger/path_denied/not_found/too_large/not_utf8/empty_old_string/not_found_old_string/ambiguous/sha_mismatch/not_observed/stale_version/standalone_appendix/dangling_citation/proof_evidence_not_found/body_citations_missing) + data=None",
+   "returns": "{'path','sha256_before','sha256_after','replacements','bytes_before','bytes_after','note'}；失败：ok=False + kind(reserved_framework_artifact/reserved_framework_ledger/path_denied/not_found/too_large/not_utf8/empty_old_string/not_found_old_string/ambiguous/sha_mismatch/not_observed/stale_version/standalone_appendix/dangling_citation/proof_evidence_not_found) + data=None",
    "roles": [
     "A",
     "B",
@@ -3345,7 +3345,7 @@
     ],
     "type": "object"
    },
-   "returns": "{'path','bytes','sha256','created'}；失败：ok=False + kind(reserved_framework_artifact/reserved_framework_ledger/path_denied/exists/too_large/not_observed/stale_version/standalone_appendix/dangling_citation/proof_evidence_not_found/body_citations_missing) + data=None",
+   "returns": "{'path','bytes','sha256','created'}；失败：ok=False + kind(reserved_framework_artifact/reserved_framework_ledger/path_denied/exists/too_large/not_observed/stale_version/standalone_appendix/dangling_citation/proof_evidence_not_found) + data=None",
    "roles": [
     "A",
     "B",

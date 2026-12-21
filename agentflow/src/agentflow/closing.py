@@ -1203,6 +1203,103 @@ def paper_ledger_reading(project_root: Path) -> dict[str, Any]:
     }
 
 
+#: 正文（MAPPING/附录之外）一律不许出现的内部台账前缀（2026-12-21 口径统一）。
+PAPER_BODY_LEDGER_PREFIXES: tuple[str, ...] = ("stmt:", "exp:", "rel:", "lit:", "eval:", "doc:")
+
+
+def _paper_internal_ids(text: str) -> list[str]:
+    """正文里的内部台账编号（含 `%` 注释；按出现次序去重）。"""
+    pat = r"\b(?:" + "|".join(p.rstrip(":") for p in PAPER_BODY_LEDGER_PREFIXES) + r"):[0-9]+"
+    return list(dict.fromkeys(re.findall(pat, text or "")))
+
+
+def paper_body_ledger_reading(project_root: Path) -> dict[str, Any]:
+    """台账引用只在 MAPPING 和附录（2026-12-21 口径统一）。
+
+    正文（`main.tex` 在 `\\appendix` 之前的部分，以及它 `\\input` 的可达分节）
+    出现任何内部编号 `stmt:/exp:/rel:/lit:/eval:/doc:`（含 `%` 注释）⇒
+    `body_citations` 非空（closing 判红）。`\\appendix` 之后的部分（含
+    `mapping-appendix.tex`、附录 A）与 `MAPPING.json` / `MAPPING.md` 是允许落点，
+    分别记在 `appendix_citations` / `mapping_citations`（读数）。
+    """
+    pkg = PC.package_dir(project_root)
+    main_path = pkg / PC.TEX_NAME
+    if not main_path.is_file():
+        return {"checked": False, "body_files": [], "appendix_files": [],
+                "mapping_files": [], "missing_inputs": [],
+                "body_citations": [], "appendix_citations": [],
+                "mapping_citations": []}
+    try:
+        main_text = main_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        main_text = ""
+    am = re.search(r"\\appendix\b", main_text)
+    body_main = main_text[:am.start()] if am else main_text
+    app_main = main_text[am.end():] if am else ""
+    seen = {PC.TEX_NAME}
+    missing: list[str] = []
+    body_texts: list[tuple[str, str]] = [(PC.TEX_NAME, body_main)]
+    app_texts: list[tuple[str, str]] = []
+    if am:
+        app_texts.append((PC.TEX_NAME, app_main))
+
+    def walk(rel: str, text: str, bucket: list[tuple[str, str]]) -> None:
+        for mm in re.finditer(r"\\input\s*\{([^{}]+)\}", text):
+            name = str(mm.group(1)).strip().replace("\\", "/")
+            if not name:
+                continue
+            if not name.endswith(".tex"):
+                name += ".tex"
+            if name in seen:
+                continue
+            seen.add(name)
+            path = pkg / name
+            if not path.is_file():
+                missing.append(name)
+                continue
+            try:
+                child = path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                missing.append(name)
+                continue
+            bucket.append((name, child))
+            walk(name, child, bucket)
+
+    walk(PC.TEX_NAME, body_main, body_texts)
+    for name, text in list(app_texts):
+        walk(name, text, app_texts)
+
+    def cites_of(items: list[tuple[str, str]]) -> list[str]:
+        out: list[str] = []
+        for _name, text in items:
+            for c in _paper_internal_ids(text):
+                if c not in out:
+                    out.append(c)
+        return out
+
+    body_cites = cites_of(body_texts)
+    app_cites = cites_of(app_texts)
+    body_files = [n for n, _ in body_texts]
+    app_files = [n for n, _ in app_texts if n != PC.TEX_NAME]
+    map_files = [n for n in app_files if n == "mapping-appendix.tex"]
+    map_cites = list(app_cites) if map_files else []
+    for name in ("MAPPING.json", "MAPPING.md"):
+        p = pkg / name
+        if not p.is_file():
+            continue
+        map_files.append(name)
+        try:
+            for c in _paper_internal_ids(p.read_text(encoding="utf-8", errors="replace")):
+                if c not in map_cites:
+                    map_cites.append(c)
+        except OSError:
+            continue
+    return {"checked": True, "body_files": body_files,
+            "appendix_files": app_files, "mapping_files": map_files,
+            "missing_inputs": missing, "body_citations": body_cites,
+            "appendix_citations": app_cites, "mapping_citations": map_cites}
+
+
 def _c_task_rows(store: Any) -> tuple[list[dict], list[dict]]:
     """C 的任务行，以及其中「跑过」的那些（`tasks` 里 role=C）。
 
@@ -1874,13 +1971,21 @@ def content_leg_unmet(store: Any, project_root: Path, *,
                 f"论文的参考文献只有 {paper['bibitems']} 条（`out/package/main.tex` 里 "
                 f"`\\bibitem` 的条数）—— 一篇承载研究结果的论文不会只引 1 条文献："
                 "把本轮实际用到的文献（`literature` 里取回的那些）写进参考文献")
-        if not paper["result_sections"]:
-            only = ("；只出现在核查章节里：" + "、".join(paper["check_citations"])
-                    if paper["check_citations"] else "")
+        # 2026-12-21 口径统一（业主裁定）：台账引用只在 MAPPING 和附录。
+        # 旧口径要求正文结果章节里就地引 stmt:/exp:/rel:，与 H 的 B①「正文内部
+        # 编号数 == 0」直接冲突，真机 O9 因此把注释改成可见 Ledger rows 又被 H
+        # 判 error。这里改为：正文（`\appendix` 之前，含 `%` 注释）出现内部编号
+        # ⇒ 判红；MAPPING / 附录是允许落点，正文只写结果散文。
+        body_leg = paper_body_ledger_reading(project_root)
+        readings["paper_body_ledger"] = body_leg
+        if body_leg.get("checked") and body_leg.get("body_citations"):
             unmet.append(
-                "论文没有在**正文结果章节**里引本轮台账（`stmt:` / `exp:` / `rel:`）"
-                f"{only} —— 核查章节（节名带 evidence / status / 核查 / 证据 那一类）"
-                "不能替代结果章节：把本轮的结果（命题 / 实验 / 关系）写进结果章节并就地引用")
+                "论文正文（MAPPING/附录之外）出现了内部台账编号："
+                + "、".join(body_leg["body_citations"][:8])
+                + " —— 统一口径：台账引用只在 MAPPING 和附录"
+                  "（`out/package/MAPPING.json` / `MAPPING.md` / `mapping-appendix.tex` / 附录）；"
+                  "正文（含 `%` 注释）不得出现 stmt:/exp:/rel:/lit:/eval:/doc:。"
+                  "把结果写成正文散文，台账引用只留在 MAPPING 与附录")
 
     return unmet, readings
 
@@ -15811,4 +15916,3 @@ def t4_ladder_problems(root: str | Path, *,
             "但 research_questions 与 attack_plans 里都没有一次\"造梯子\"的尝试记录 —— "
             "T4 的价值是逼研究侧去造工具把它降下来，不是直接写进论文就完事")
     return problems
-

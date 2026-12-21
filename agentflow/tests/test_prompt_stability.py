@@ -2217,10 +2217,15 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
                    "用户说停后 M 只走 closing/final ⇒ final_refused/exit 5；新增"
                    "『叫停-用户说停先走优雅停通道』并在收工手册先排除用户叫停。只动 agent_skills.py "
                    "的 M 手册正文，facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
-             {"version": "p401", "count": 15,
-              "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
-              "note": "抬版本 p401（2026-12-20，V 审稿 proof_no 完全退场 + R009 注释收口）：V 段/M 段与 "
-                      "agent_skills 手册改口径；facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
+              {"version": "p401", "count": 15,
+               "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+               "note": "抬版本 p401（2026-12-20，V 审稿 proof_no 完全退场 + R009 注释收口）：V 段/M 段与 "
+                       "agent_skills 手册改口径；facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+              {"version": "p402", "count": 15,
+               "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+               "note": "抬版本 p402（2026-12-21，统一口径「台账引用只在 MAPPING 和附录」）：G 段/H 段与 "
+                       "tool returns（fs.write / fs.edit / doc.write_mapping）改口径；facts 落点一格未动 ⇒ "
+                       "facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
       )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

@@ -62,7 +62,7 @@ VERDICT_FAIL = {
     "blockers": [{
         "check": "acceptance", "code": "acceptance_unmet",
         "why": ("documents 000000 的 5 条 open findings 未复核；"
-                "000000/claim-1 引 lit:000002 实词无交集；正文结果章节没引台账"),
+                "000000/claim-1 引 lit:000002 实词无交集；正文出现台账引用（只在 MAPPING）"),
     }],
     "counts": {"pass": 7, "fail": 1, "unknown": 0, "na": 0},
     "m_says_done": True, "retire": {}, "programs": {},
@@ -120,7 +120,7 @@ def _final_problems(loop: AL.AgentLoop) -> list[str]:
         problems.append("拒信没有点名 `machine_pass=false`")
     if "acceptance" not in why:
         problems.append("拒信没有点名 false 的那一格（acceptance）")
-    for needle in ("open findings", "实词", "正文结果章节"):
+    for needle in ("open findings", "实词", "只在 MAPPING"):
         if needle not in why:
             problems.append(f"拒信没有带上门给的理由（缺 {needle!r}）")
     machine = dict(reading.get("closing_machine") or {})

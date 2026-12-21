@@ -3081,7 +3081,7 @@ def _refresh_acceptance_table(ctx: FsContext, rel: str) -> None:
         "{'path','bytes','sha256','created'}"
         "；失败：ok=False + kind(reserved_framework_artifact/reserved_framework_ledger/"
         "path_denied/exists/too_large/not_observed/stale_version/standalone_appendix/"
-        "dangling_citation/proof_evidence_not_found/body_citations_missing) + data=None"
+        "dangling_citation/proof_evidence_not_found) + data=None"
     ),
     tags=("fs", "write"),
 
@@ -3229,7 +3229,7 @@ def fs_write(ctx: FsContext, *, path: str, content: str, overwrite: bool = False
         "；失败：ok=False + kind(reserved_framework_artifact/reserved_framework_ledger/"
         "path_denied/not_found/too_large/not_utf8/empty_old_string/not_found_old_string/"
         "ambiguous/sha_mismatch/not_observed/stale_version/standalone_appendix/"
-        "dangling_citation/proof_evidence_not_found/body_citations_missing) + data=None"
+        "dangling_citation/proof_evidence_not_found) + data=None"
     ),
     tags=("fs", "write", "edit"),
 

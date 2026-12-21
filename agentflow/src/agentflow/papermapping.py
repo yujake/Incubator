@@ -2408,20 +2408,16 @@ def paper_citations(project_root: str | Path, *,
                     tex: str | None = None) -> list[dict[str, str]]:
     """论文写到的全部 `stmt:` / `exp:` / `lit:` / `rel:`（两处取并集，按出现次序去重）。
 
-    两处来源，缺一不可：
+    2026-12-21 口径统一（业主裁定「台账引用只在 MAPPING 和附录」）后，来源是：
 
-    - 正文源：`main.tex`（以及它 `\\input` 进来的分节）的原文，用
-      `textutil.find_citations` 扫 —— 论文在正文/注释里真写了什么，这是唯一能回答的地方；
-    - 注记：`documents.claims[].citations` —— `doc.build_document` 要求每条 claim
-      至少一条引用，于是它记的是"论文自己声明写了哪些号"。同一篇论文重新登记会留下
-      多行（`documents` 是版本账），这里只读现行那一行
-      （`current_paper_documents`）；旧行里已经删掉的断言若也并进来，会把它重新算成
-      "论文声明写了"的号。
+    - MAPPING 本身（`out/package/MAPPING.json` 的 `ledger_id`）：台账引用
+      的唯一正式落点；每一行就是"这篇论文引了这条台账"的声明（source=`mapping`）；
+    - 注记：`documents.claims[].citations`（历史声明面，保留兼容）；
+    - 正文源：`main.tex`（以及它 `\\input` 的文本）—— 只用于发现"正文里偷偷写了
+      的号"（H 的 B① 与收工门会判红）；不再要求正文里出现台账引用。
 
-    为什么取并集而不是二选一：只读注记，会漏掉"正文写了、claim 没记"的号（那正是要抓的
-    "表里不全"）；只读正文，会漏掉注释掉的/结构化注记里的号（那同样是论文侧的事实）。
-    并集只多不少，而"多"的那一侧由 `_paper_citation_problems` 的双向判据管
-    （表里没有 ⇒ 红；表里有而两处都没写 ⇒ 红）。
+    取并集而不是二选一：表里有的行由 MAPPING 自己覆盖；正文/claim 里多出来的号仍要
+    在表里有行（`_paper_citation_problems` 的 `mapping_orphan` 方向）。
     """
     workspace = Path(workspace_root) if workspace_root is not None else Path(project_root)
     out: list[dict[str, str]] = []
@@ -2437,6 +2433,19 @@ def paper_citations(project_root: str | Path, *,
 
     for item in citations_of_documents(current_paper_documents(read_document_rows(workspace))):
         take(item["prefix"], item["code"], item["raw"], item["source"])
+    try:
+        mp = package_dir(project_root) / MAPPING_JSON_NAME
+        if mp.is_file():
+            payload = json.loads(mp.read_text(encoding="utf-8"))
+            mapped_rows, _bad = parse_rows(payload)
+            for mrow in mapped_rows:
+                raw = str(getattr(mrow, "ledger_id", "") or "").strip()
+                if not raw:
+                    continue
+                prefix, code = T.citation_ref_parts(raw)
+                take(str(prefix or "").strip(), str(code or "").strip(), raw, "mapping")
+    except (OSError, ValueError, TypeError):  # noqa: BLE001 —— 读不到表/读不懂 JSON 不把正文引用判没
+        pass
     text = tex
     if text is None:
         tex_path = package_dir(project_root) / PC.TEX_NAME
@@ -7729,7 +7738,8 @@ def load_bearing_gaps(project_root: str | Path, *,
         one = _one(str(resolved["row_id"]))
         one["envs"].append({"kind": env.kind, "label": env.label, "env_no": int(env.env_no),
                             "file": env.file, "line": int(env.line)})
-        one["cited_at"].append({"where": "paper", "file": env.file, "line": int(env.line),
+        one["cited_at"].append({"where": "paper", "raw": "", "source": "paper source",
+                                "file": env.file, "line": int(env.line),
                                 "env": env.kind, "env_no": int(env.env_no)})
     # 第 2 处输入：论文自己声明的 `stmt:`（claims）与正文里写到的 `stmt:`。
     for item in paper_citations(project, workspace_root=workspace, tex=text):
@@ -7739,10 +7749,13 @@ def load_bearing_gaps(project_root: str | Path, *,
         one = _one(sid)
         where = str(item.get("source") or "")
         if where == "paper source":
-            one["cited_at"].append({"where": "paper", "raw": str(item.get("raw") or "")})
+            one["cited_at"].append({"where": "paper", "raw": str(item.get("raw") or ""),
+                                    "source": "paper source", "file": "", "line": 0,
+                                    "env": "", "env_no": 0})
         else:
             one["cited_at"].append({"where": "claims", "source": where,
-                                    "raw": str(item.get("raw") or "")})
+                                    "raw": str(item.get("raw") or ""), "file": "",
+                                    "line": 0, "env": "", "env_no": 0})
     # 2026-11-28（缺陷 ④「不传 workspace_root 会假绿」）：正文与台账两处都读不到时
     # 不许给 `checked=True` + `rows=0` —— 那一对读数读起来就是"没有缺口"，而实际是
     # "这份工作区根本没读到"。判据：正文空 ∧ 台账四表全空 ⇒ `checked=False` + why。

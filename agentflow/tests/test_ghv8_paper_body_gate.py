@@ -168,24 +168,32 @@ def test_a2_a_clean_manuscript_passes_in_both_spellings(tmp_path: pathlib.Path) 
 # ================================================================ a3 反真空：表有行、正文零记号
 
 
-def test_a3_mapping_without_body_citations_is_refused(tmp_path: pathlib.Path) -> None:
-    """a3 反真空：`MAPPING.json` 有行而正文一条记号都没有 ⇒ 拒；没有 MAPPING ⇒ 放行。"""
+def test_a3_mapping_without_body_citations_is_allowed(tmp_path: pathlib.Path) -> None:
+    """a3（2026-12-21 口径）：台账引用只在 MAPPING 和附录 —— 正文零记号是正确的。
+
+    旧反真空 `body_citations_missing` 已废（它逼 G 把台账锚点塞进正文/注释，与 H
+    的 B① 冲突）。现在 MAPPING 有行 + 正文零记号 ⇒ 放行，anti_vacuum 记
+    `mapping_only`；没有 MAPPING 时记 `no_mapping_yet`。
+    """
     st, root, reg = _ws(tmp_path)
     _put_mapping(root)
     res = _call(reg, "G", "fs.write", path="out/package/main.tex", content=EMPTY_BODY)
-    assert res.ok is False, ("表已经有行，正文却一条台账引用都没有 —— 不许读成「引用都对」",
-                             res.data, res.meta)
-    assert res.meta.get("kind") == "body_citations_missing", res.meta
-    assert res.meta.get("anti_vacuum") == "missing", res.meta
-    error = str(res.error or "")
-    assert "MAPPING.json" in error and "一条都没有" in error, error
-    assert not (root / "out" / "package" / "main.tex").exists()
+    assert res.ok is True, ("新口径：正文零台账引用 + MAPPING 有行 ⇒ 应该放行",
+                            res.error, res.meta)
+    assert (root / "out" / "package" / "main.tex").is_file()
+    gate = DT.paper_body_gate(st.rows, root=root, tex=EMPTY_BODY,
+                              package_dir=root / "out" / "package", mapping_rows=1)
+    assert gate["checked"] is True and gate["refuse"] is False, gate
+    assert gate["anti_vacuum"] == "mapping_only", gate
 
-    # 负控：同一份正文，表还不在盘上 ⇒ 放行（首写成文不受影响）
+    # 没有 MAPPING 时同一份正文照旧放行，读数记 no_mapping_yet。
     st2, root2, reg2 = _ws(tmp_path / "no_mapping")
     res2 = _call(reg2, "G", "fs.write", path="out/package/main.tex", content=EMPTY_BODY)
     assert res2.ok is True, ("把「还没到写表那一步」判红 = 误伤早期成文",
                              res2.error, res2.meta)
+    gate2 = DT.paper_body_gate(st2.rows, root=root2, tex=EMPTY_BODY,
+                               package_dir=root2 / "out" / "package")
+    assert gate2["anti_vacuum"] == "no_mapping_yet", gate2
 
 
 # ================================================================ a4 反真空的读数那一格
