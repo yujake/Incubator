@@ -2776,7 +2776,7 @@ _VERSION_LINE = re.compile(r"(?m)^- 提示词版本：.*$")
 #   十一格是 `temp/fixbatch/digest2.py` 现算（导入本文件的 `_surface_digest`，先钉
 #   `AGENTFLOW_LEAN_ENABLED=1`，一次算全十一格、不跳段），不是手抄。
 #   另一笔（`lit.stage_list` 的 `note` 加「`done=True` ≠ 清表」）是运行时返回值，不进任何段。
-_FROZEN_PROMPT_VERSION: str = "p402"
+_FROZEN_PROMPT_VERSION: str = "p403"
 # 2026-10-24（D-66）：D 与 M 的 policy 各加了一条「收口 ≠ 销号，再派同类子代理要新建」
 # （业主裁：收口可再接活、销号不可用；用过的名字顺延成 G2/G3，绝不回收）。这一段
 # 改的是段文本，而当时那一轮的边界把 `PROMPT_VERSION` 钉在 p200（不许抬）⇒ 只重算了
@@ -3112,8 +3112,8 @@ _FROZEN_PROMPT_DIGESTS: dict[str, str] = {
     "D": "7e0776da3eff9fd046914d1505088d354db86f4ed0dd0db180bcc0201dddc032",
     "E": "07978a16fcde077a20f27a2e4f2a98b5b660300a5c33b3efae8140518b7bf3a3",
     "F": "a4baa4b7ec5159597d2ac7d1de1674ae7d425ed38763d6215f3cec09fc1067b4",
-        "G": "187eb9d542c2109cf189c8ee0fb89cf7d0d9daba97d051027bf23dde590e1e59",
-        "H": "df3ac75faa96f99a4769ffe10dbc3c661d92dc9ea31b4edde96f5f31319de338",
+        "G": "c2a4180c033b996a401090372df3ca315bf4b9899c4df0b12b51f7601a2a36a7",
+        "H": "052252354eedcce69ba9e39def9673b79053eb47de70bf8f9848107eaad2447c",
     "V": "710ca849cbc0114011bd8549db4ebaf09a2865369f23bdf710c3139f08da7e28",
     "L": "e600a8a4566b457c82480f693c273a8d139508a01a8b057119564c6b06c78b3a",
     "M": "94cc9a28f7e7b455b301eaa616a60e5fa105cbb1066520ebbb45cc27786ab5a4",

@@ -68,7 +68,7 @@ def test_paper_citations_take_mapping_rows_as_the_ledger_site(tmp_path):
            "citation_loc_reason": "internal definition; ledger row is a registered concept"}
     (tmp_path / "out" / "package" / "MAPPING.json").write_text(
         json.dumps({"rows": [row]}), encoding="utf-8")
-    cites = PM.paper_citations(root)
+    cites = PM.paper_citations(root, include_mapping=True)
     got = [(c["prefix"], c["code"], c["source"]) for c in cites]
     assert ("stmt", "000028", "mapping") in got, got
     rows, bad = PM.parse_rows(json.loads(

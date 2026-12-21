@@ -5573,3 +5573,39 @@ b2-full15（HEAD 59d01eca，16,391 条）9 红归因：
 未变（15 格）。
 
 本笔 = p401
+
+#: p401 → p402（2026-12-21，台账引用只在 MAPPING 和附录；G 侧反真空/写口 returns 对齐）
+
+- 业主 2026-12-21 统一口径：台账引用只在 MAPPING 和附录。`specs/g.py` 的
+  「唯一落点是 `mapping-appendix` 表」压缩成「只在 MAPPING 和附录」；H 的 B①
+  不变（`\appendix` 之前零内部编号，附录 A 不计）。`specs/h.py` 未改。
+- `closing` 废旧 T3「正文结果章节必须就地引台账」，新增 `paper_body_ledger_reading`；
+  `doc_tools.paper_body_gate` 废 `body_citations_missing` 反真空；`papermapping`
+  的 MAPPING 引用落点只用于 mapping 对账（`include_mapping=True`），不改承重/覆盖读侧。
+- 工具面 returns 文案（`doc.write_mapping` / `fs.write` / `fs.edit`）去掉已废
+  `body_citations_missing`；`tool_declaration_baseline` 契约 amendments 按现值重记。
+- 孤儿稿根因修（`manuscripthandover` / `manuscriptresponsibility` / `staleboard`）
+  只改代码与测试，不动提示词。
+- 按规抬 p402：G 摘要重算；H 段回原样；agent golden / tool golden 重冻；
+  `f_prompt_literals.json` 重冻（version_bumped）；warm 两档按 p402 重落；
+  `FROZEN_PINS` / `_VERSION_ARTIFACTS` 同步。
+
+## 键集
+
+未变（15 格）。
+
+本笔 = p402
+
+#: p402 → p403（2026-12-21，定稿：G/H 提示词口径收敛）
+
+- G 段「唯一落点是 `mapping-appendix` 表」压成「只在 MAPPING 和附录」；H 段回到
+  「`\appendix` 之前出现几次记几次，附录 A 不计」（MAPPING 即附录的一部分，H 口径
+  本就一致，不再另加字）。
+- 本笔只定稿提示词文本；`f_prompt_literals.json`、agent golden、warm 两档按 p403 重冻/重落。
+  工具面 returns、closing/papermapping/孤儿稿代码与 p402 那一笔相同。
+
+## 键集
+
+未变（15 格）。
+
+本笔 = p403

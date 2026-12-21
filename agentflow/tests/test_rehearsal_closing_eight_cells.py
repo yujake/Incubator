@@ -90,8 +90,8 @@ MAIN_TEX = "\n".join((
     "\\documentclass{article}",
     "\\begin{document}",
     "\\section{结果}",
-    "定理 1.5 已由形式化检查器核对（见 exp:0001）；"
-    "n=4 的枚举到界 1000 未见反例（见 exp:0002）。",
+    "定理 1.5 已由形式化检查器核对；"
+    "n=4 的枚举到界 1000 未见反例（读数与台账引用见 MAPPING 与附录 A）。",
     "",
     "\\begin{thebibliography}{9}",
     "\\bibitem{a} Leroy, J. 图论导引. 1930.",

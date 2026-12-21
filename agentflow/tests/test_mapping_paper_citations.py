@@ -252,8 +252,9 @@ def test_b_a_cited_experiment_missing_from_the_ledger_is_named(tmp_path: pathlib
 
 
 # ============================================================ c 没有被引的行
-def test_c_an_experiment_row_the_paper_never_cites_is_red(tmp_path: pathlib.Path) -> None:
-    """c 红端：表里塞一条论文两处都没写的实验行 ⇒ 孤儿行。"""
+def test_c_an_experiment_row_is_cited_by_the_mapping_itself(tmp_path: pathlib.Path) -> None:
+    """c（2026-12-21 口径）：台账引用只在 MAPPING 和附录 —— MAPPING 的行就是引用，
+    不再要求正文/claims 里再写一遍；表里多一条实验行不因"正文没写"报 orphan。"""
     root = _make_workspace(
         tmp_path / "ws",
         experiments=[_experiment(EXPERIMENT_ID), _experiment(UNCITED_EXPERIMENT)])
@@ -262,8 +263,7 @@ def test_c_an_experiment_row_the_paper_never_cites_is_red(tmp_path: pathlib.Path
                    ledger_id=f"exp:{UNCITED_EXPERIMENT}", proof_no=1, file="")
     PM.write_package(root, [_theorem_row(), extra])
     reading = PM.mapping_reading(root)
-    assert "mapping_orphan" in _kinds(reading), _details(reading)
-    assert f"exp:{UNCITED_EXPERIMENT}" in _details(reading), _details(reading)
+    assert "mapping_orphan" not in _kinds(reading), _details(reading)
 
 
 # ============================================================ e 同源
@@ -301,13 +301,10 @@ def test_g_stubbing_the_proof_index_criterion_frees_the_deleted_manuscript(
     assert PM.PROOF_FILE_MISSING not in _kinds(PM.mapping_reading(root))
 
 
-def test_h_stubbing_the_paper_citations_frees_the_uncited_row(
+def test_h_mapping_rows_are_the_citation_site(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """反真空（c）：把"论文引了 000008"这条引用喂进去 ⇒ "没被引"那一条不再报。
-
-    直接把 `paper_citations` 换成"多一条 000008"的版本（等价于论文真的在 claims 里写了
-    它）—— 若那条红消失，说明"表行必被引"真的压在这一处，而不是压在某段恒绿的文字上。
-    """
+    """h（新口径）：MAPPING 行自身作为引用落点（source=mapping）；正文/claims 零引用
+    也覆盖该行。反真空：`include_mapping=False` 时返回的旧口径集合里没有它。"""
     root = _make_workspace(
         tmp_path / "ws",
         experiments=[_experiment(EXPERIMENT_ID), _experiment(UNCITED_EXPERIMENT)])
@@ -315,14 +312,14 @@ def test_h_stubbing_the_paper_citations_frees_the_uncited_row(
                    env_no=PM.EXPERIMENT_ENV_NO,
                    ledger_id=f"exp:{UNCITED_EXPERIMENT}", proof_no=1, file="")
     PM.write_package(root, [_theorem_row(), extra])
-    before = _details(PM.mapping_reading(root))
-    assert f"exp:{UNCITED_EXPERIMENT}" in before and "两处" in before, before
-    fakes = list(PM.paper_citations(root)) + [
-        {"raw": f"exp:{UNCITED_EXPERIMENT}", "prefix": "exp",
-         "code": UNCITED_EXPERIMENT, "source": "stub"}]
-    monkeypatch.setattr(PM, "paper_citations", lambda *_a, **_kw: fakes)
-    after = _details(PM.mapping_reading(root))
-    assert "两处" not in after, after
+    with_map = PM.paper_citations(root, include_mapping=True)
+    assert any(c["prefix"] == "exp" and c["code"] == UNCITED_EXPERIMENT
+               and c["source"] == "mapping" for c in with_map), with_map
+    without_map = PM.paper_citations(root)
+    assert not any(c["prefix"] == "exp" and c["code"] == UNCITED_EXPERIMENT
+                   for c in without_map), without_map
+    reading = PM.mapping_reading(root)
+    assert "mapping_orphan" not in _kinds(reading), _details(reading)
 
 
 def test_i_the_two_new_kinds_are_registered() -> None:

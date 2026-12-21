@@ -1262,8 +1262,11 @@ def paper_body_ledger_reading(project_root: Path) -> dict[str, Any]:
             except OSError:
                 missing.append(name)
                 continue
-            bucket.append((name, child))
-            walk(name, child, bucket)
+            base = name.rsplit("/", 1)[-1]
+            target = (app_texts if (base.startswith("appendix") or base == "mapping-appendix.tex")
+                      else bucket)
+            target.append((name, child))
+            walk(name, child, target)
 
     walk(PC.TEX_NAME, body_main, body_texts)
     for name, text in list(app_texts):

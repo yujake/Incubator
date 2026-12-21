@@ -61,7 +61,7 @@ def _dump(path: pathlib.Path, payload) -> None:
 #: 补的，所以回执仍然对得上盘上这份正文（先封后改 = 那一格会报 PDF 过期）。
 _BIB = ("\\begin{thebibliography}{9}\n"
         "\\bibitem{r34} Radziszowski, Small Ramsey Numbers.\n"
-        "\\bibitem{exh} E, exhaustion reading exp:000000.\n"
+        "\\bibitem{exh} E, exhaustion reading (Appendix A).\n"
         "\\end{thebibliography}\n\n")
 
 
@@ -91,6 +91,9 @@ def _numeric_paper(tmp_path: pathlib.Path, *, patch: dict | None = None) -> path
     tex = root / "out" / "package" / PC.TEX_NAME
     text = tex.read_text(encoding="utf-8")
     assert "\\end{document}" in text, text[:200]
+    # 2026-12-21 口径：台账引用只在 MAPPING 和附录；数值定理的正文指附录 A，
+    # 不把 `exp:000000` 印在正文（正文零内部编号）。
+    text = text.replace("\\texttt{exp:000000}", "Appendix~A")
     tex.write_bytes(text.replace("\\end{document}", _BIB + "\\end{document}", 1).encode("utf-8"))
     engine = FX.fake_engine(root / "_engine")
     with FX.use_engine(engine):

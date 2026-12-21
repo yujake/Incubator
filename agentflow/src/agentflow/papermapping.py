@@ -2404,8 +2404,9 @@ def citations_of_documents(rows: Iterable[Mapping[str, Any]] | None) -> list[dic
 
 
 def paper_citations(project_root: str | Path, *,
-                    workspace_root: str | Path | None = None,
-                    tex: str | None = None) -> list[dict[str, str]]:
+                     workspace_root: str | Path | None = None,
+                     tex: str | None = None,
+                     include_mapping: bool = False) -> list[dict[str, str]]:
     """论文写到的全部 `stmt:` / `exp:` / `lit:` / `rel:`（两处取并集，按出现次序去重）。
 
     2026-12-21 口径统一（业主裁定「台账引用只在 MAPPING 和附录」）后，来源是：
@@ -2433,19 +2434,22 @@ def paper_citations(project_root: str | Path, *,
 
     for item in citations_of_documents(current_paper_documents(read_document_rows(workspace))):
         take(item["prefix"], item["code"], item["raw"], item["source"])
-    try:
-        mp = package_dir(project_root) / MAPPING_JSON_NAME
-        if mp.is_file():
-            payload = json.loads(mp.read_text(encoding="utf-8"))
-            mapped_rows, _bad = parse_rows(payload)
-            for mrow in mapped_rows:
-                raw = str(getattr(mrow, "ledger_id", "") or "").strip()
-                if not raw:
-                    continue
-                prefix, code = T.citation_ref_parts(raw)
-                take(str(prefix or "").strip(), str(code or "").strip(), raw, "mapping")
-    except (OSError, ValueError, TypeError):  # noqa: BLE001 —— 读不到表/读不懂 JSON 不把正文引用判没
-        pass
+    if include_mapping:
+        # 只有 mapping 对账（`_paper_citation_problems`）把 MAPPING 行当引用落点；
+        # 承重/覆盖/正文这些调用面仍按正文+claims 读，不因"表里有行"就当成被引。
+        try:
+            mp = package_dir(project_root) / MAPPING_JSON_NAME
+            if mp.is_file():
+                payload = json.loads(mp.read_text(encoding="utf-8"))
+                mapped_rows, _bad = parse_rows(payload)
+                for mrow in mapped_rows:
+                    raw = str(getattr(mrow, "ledger_id", "") or "").strip()
+                    if not raw:
+                        continue
+                    prefix, code = T.citation_ref_parts(raw)
+                    take(str(prefix or "").strip(), str(code or "").strip(), raw, "mapping")
+        except (OSError, ValueError, TypeError):  # noqa: BLE001 —— 读不到表/读不懂 JSON 不把正文引用判没
+            pass
     text = tex
     if text is None:
         tex_path = package_dir(project_root) / PC.TEX_NAME
@@ -8756,7 +8760,8 @@ def mapping_reading(project_root: str | Path, *,
     #     环境而表是 0 行，那一条照样红。
     paper_rows = paper_documents(read_document_rows(workspace))
     active = bool(paper_rows) and bool(rows)
-    citations = paper_citations(project, workspace_root=workspace, tex=tex_text)
+    citations = paper_citations(project, workspace_root=workspace, tex=tex_text,
+                                include_mapping=True)
     counts: dict[str, int] = {}
     for item in citations:
         counts[item["prefix"]] = counts.get(item["prefix"], 0) + 1
