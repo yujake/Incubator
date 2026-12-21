@@ -692,6 +692,30 @@ def reserved_manuscript_id(root: Any, manuscript_id: Any, *,
     return _occupied(root, str(manuscript_id or "").strip(), family=family)
 
 
+def raise_manuscript_counter(root: Any, *, family: Any = FAMILY_F,
+                              used_id: Any = "") -> int:
+    """把这一族的稿件计数器抬到已用号 + 1（只抬不降，不发号、不烧号）。
+
+    用于"保留源号"的继承/修复：稿已经占着这个号，计数器必须追上去，否则下一次
+    `next_manuscript_id` 会从旧位置发号并撞上它。返回值是抬起后的计数器值。
+    """
+    key = counter_key(family)
+    text = str(used_id or "").strip()
+    with _LOCK:
+        doc = _read_doc(root)
+        counters = doc.setdefault("counters", {})
+        try:
+            current = int(counters.get(key, 0))
+        except (TypeError, ValueError):
+            current = 0
+        target = int(text) + 1 if text.isdigit() else current
+        if target > current:
+            counters[key] = target
+            _write_doc(root, doc)
+            return target
+        return current
+
+
 def next_manuscript_id(root: Any, *, family: Any = FAMILY_F, owner: Any = "",
                        role: Any = "", task_id: Any = "",
                        instance_code: Any = "", store: Any = None,

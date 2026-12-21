@@ -600,7 +600,8 @@ def cmd_init(args) -> int:
             if code != 0:
                 return code
         got = INHERIT.inherit_workspace(source, root, dry_run=dry_run,
-                                        force=bool(args.force))
+                                        force=bool(args.force),
+                                        preserve_ids=bool(getattr(args, "preserve_ids", False)))
         if bool(getattr(args, "json", False)):
             print(json.dumps(got, ensure_ascii=False, indent=2, default=str))
         else:
@@ -7095,8 +7096,12 @@ def build_parser() -> argparse.ArgumentParser:
                          "（只放文件，不写台账；默认关。已有 data/ 的热启动不投）")
     sp.add_argument("--inherit-from", default=None, metavar="源工作区",
                     help="经验继承：把这个既有工作区里被台账引用的资产复制进新工作区"
-                         "（文献库 / 命题台账 / 所引手稿 / 程序与实验产物；未引稿与其它文件"
-                         "剔除），手稿按族压实重编号并同步台账。源的缺表/缺文件会逐条点名")
+                    "（文献库 / 命题台账 / 所引手稿 / 程序与实验产物；未引稿与其它文件"
+                    "剔除），手稿按族压实重编号并同步台账。源的缺表/缺文件会逐条点名")
+    sp.add_argument("--preserve-ids", action="store_true",
+                    help="与 --inherit-from 连用（仅空目标单源首次继承）：保留源实体号与稿号，"
+                    "新实体从现有最大号之后续发；避免签绑定正文里的旧引用因重编号错位。"
+                    "默认仍走编号申领（按族压实重编号）")
     sp.add_argument("--dry-run", action="store_true",
                     help="与 --inherit-from 连用：只算引用闭包、映射与读数，一个字节都不写")
     sp.add_argument("--json", action="store_true",

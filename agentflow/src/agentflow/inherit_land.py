@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -440,6 +441,37 @@ class InheritFileCollision(Exception):
         self.collisions = collisions
 
 
+class InheritStaleReferences(Exception):
+    """重编号后旧引用会撞到语义不同的新行（受控失败；一个字节都不写）。
+
+    2026-12-21：O7→O8 把未继承的旧 000004（K3-factor）删掉后重编号，旧 000006
+    color class 变成新 000004；签绑定证明正文不重写，正文里的 `stmt:000004`
+    仍指旧 K3-factor，却撞上新 color class。静默保留就是语义错位。默认继承
+    遇到这种碰撞应受控拒绝；需要保留源号时用 `--preserve-ids`。
+    """
+
+    def __init__(self, collisions: list[dict[str, Any]]) -> None:
+        super().__init__("inherit_stale_references")
+        self.collisions = collisions
+
+
+def _stale_stmt_ref_collisions(tables: Mapping[str, Any],
+                               by_table: Mapping[str, Mapping[str, str]]) -> list[dict[str, str]]:
+    """当前证明正文里引用的旧 stmt 号：未继承、却恰好被别的源行领到同一个新号。"""
+    stmt_map = dict(by_table.get("statements") or {})
+    new_ids = set(stmt_map.values())
+    out: list[dict[str, str]] = []
+    for row in (tables.get("statements") or []):
+        text = str(row.get("proof_text") or "")
+        for old in sorted(set(re.findall(r"stmt:(\d{6})", text))):
+            if old in stmt_map or old not in new_ids:
+                continue
+            owner = next((o for o, n in stmt_map.items() if n == old), "")
+            out.append({"stmt_id": str(row.get("stmt_id") or ""), "ref": f"stmt:{old}",
+                        "new_owner": owner})
+    return out
+
+
 def _drop_uninherited_ledgers(files: dict[str, str],
                               statements: Mapping[str, str],
                               audits: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -574,7 +606,8 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                ms_alloc: Mapping[str, Any],
                audits: list[dict[str, str]],
                ledger_write: Any = None,
-               ledger_rel: str = "data/inherit-ledger.json") -> dict[str, Any]:
+               ledger_rel: str = "data/inherit-ledger.json",
+               preserve_ids: bool = False) -> dict[str, Any]:
     """领七类台账号 ⇒ 算映射 ⇒ 重写行与稿头 ⇒ 一笔事务把「表 + 文件 + 旁支 + 锚点」一起落地。
 
     手稿号已在入口那一半领好；这一半领七张表的台账号并写 `data/counters.json`。
@@ -602,8 +635,12 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
     try:
         with store.tx(*INHERIT_TABLES, actor="inherit",
                       note=f"inherit:{source.name}") as tx:
-            table_alloc = allocate_tables(tx, order, known=known)
+            table_alloc = allocate_tables(tx, order, known=known,
+                                          preserve_ids=preserve_ids)
             by_table = merge_nested(known.get("tables") or {}, table_alloc)
+            stale = _stale_stmt_ref_collisions(tables, by_table)
+            if stale:
+                raise InheritStaleReferences(stale)
             id_maps = {prefix: by_table[table]
                        for prefix, table in S.CITATION_PREFIXES.items()
                        if table in by_table}

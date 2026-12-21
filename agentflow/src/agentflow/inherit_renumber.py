@@ -198,7 +198,8 @@ def _known(known: Mapping[str, Any], *keys: str) -> Mapping[str, Any]:
 
 
 def allocate_manuscripts(order: Mapping[str, Any], *, root: Any,
-                         known: Mapping[str, Any]) -> dict[str, dict[str, str]]:
+                         known: Mapping[str, Any],
+                         preserve_ids: bool = False) -> dict[str, dict[str, str]]:
     """逐族逐份调 :func:`manuscriptids.next_manuscript_id` 领新号。
 
     `known` 是"这个源以前继承过哪些稿"（目标台账里的 `manuscripts`）：已经继承过的
@@ -211,13 +212,18 @@ def allocate_manuscripts(order: Mapping[str, Any], *, root: Any,
         for old in held:
             if old in already:
                 continue
+            if preserve_ids:
+                MIDS.raise_manuscript_counter(root, family=family, used_id=old)
+                out.setdefault(family, {})[old] = old
+                continue
             new = MIDS.next_manuscript_id(root, family=family)
             out.setdefault(family, {})[old] = new
     return out
 
 
 def allocate_tables(tx: Any, order: Mapping[str, Any], *,
-                    known: Mapping[str, Any]) -> dict[str, dict[str, str]]:
+                    known: Mapping[str, Any],
+                    preserve_ids: bool = False) -> dict[str, dict[str, str]]:
     """逐表逐行调 `tx.alloc_id` 领新号（七类号各走自己那条计数器）。
 
     `alloc_id` 自己会跳过目标里已占用的号、自己把 `counters` 推到最终号 + 1 ——
@@ -229,6 +235,10 @@ def allocate_tables(tx: Any, order: Mapping[str, Any], *,
         already = _known(known, "tables", table)
         for old, _row in (order.get("tables") or {}).get(table) or []:
             if old in already:
+                continue
+            if preserve_ids:
+                tx.raise_counter_to(kind, old)
+                out.setdefault(table, {})[old] = old
                 continue
             new = tx.alloc_id(kind, segment=_segment_for(kind, old))
             out.setdefault(table, {})[old] = new
