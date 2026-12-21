@@ -538,7 +538,7 @@ def test_g_an_unclaimed_pending_still_gets_its_number_from_the_carrier_record(
     assert reading["paths"][0]["manuscript"] == REL1, reading
 
     with monkeypatch.context() as mp:
-        mp.setattr(MP, "_apply_per_path", lambda by_group, per_path, root=None: None)
+        mp.setattr(MP, "_apply_per_path", lambda by_group, per_path, root=None, **kw: None)
         cut = MP.path_reading(st, st.root, statement_id=sid)
     assert cut["paths"] and cut["paths"][0]["manuscript"] == "", (
         "把窄门（`manuscripts` 补稿这一路）整段切断之后稿还在 ⇒ 稿不是它给的：", cut)

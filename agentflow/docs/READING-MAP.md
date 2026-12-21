@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **525 个 `.py`、415,103 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,982 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **525 个 `.py`、415,208 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,982 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1354,7 +1354,7 @@
 | `inherit_experiment_filter.py` | 387 | 实验行筛选：非 formal 的 proof 只认 `exhaustion_backing.state == signed`，formal 按 `verifier_output` 非空，cross_check / heuristic 照旧；V 凭据显式随行；悬空 `exp:` 引用裁剪与 `dangling_exp_refs` 读数 | 第 1 层 · 数据面（2026-12-15 新建；判据 `tests/test_inherit_proof_experiments_need_backing.py`） |
 | `litrefs.py` | 176 | 依赖闭包里实际用到的在册文献（`cited_by` / `via`）：参考文献的唯一机器来源 |
 | `signcarrier.py` | 107 | V 拿正文审出来的签：按 `## 证明` 正文在 `manuscripts/` 里现算载体（三态）|
-| `inherit_land.py` | 781 | 落盘半：七张表的行重写、稿头签块改写、签凭据 / 复核台账的路径同步、签索引从侧文件重建、`counters` 写口与文件两阶段落盘；②③ 报告目录随实验重编号改路径 | 第 1 层 · 数据面（`inherit` 的实现半） |
+| `inherit_land.py` | 789 | 落盘半：七张表的行重写、稿头签块改写、签凭据 / 复核台账的路径同步、签索引从侧文件重建、`counters` 写口与文件两阶段落盘；②③ 报告目录随实验重编号改路径 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inheritbaseline.py` | 549 | 继承基线（决策 11/12）：`inherit_baseline` 锚点落盘辅助（五表主键集 / 提交前旁支 / 失败回滚 / 已提交判定）+ 旧继承工作区一次性补录（`repair --backfill-inherit-baseline`，与重放共用预演） | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_renumber.py` | 774 | 族内压实重编号：先算 `{族: {旧号: 新号}}` 与 `rel_map`，文本 / 行的重写帮手（单趟替换，避免重编号链被连改两次）；`relations.concept_ids[]` 与组键 / 去重键同源重算 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_preserve.py` | 119 | 继承的源号保护与旧引用审计：`preserve_manuscripts` / `preserve_tables` 保留源号并抬计数器、`stale_stmt_ref_collisions` 重编号碰撞受控拒、`proof_dep_text` 概念/定义只扫证明正文 | 第 1 层 · 数据面（`inherit` 的实现半） |
@@ -1660,7 +1660,7 @@
 | `verify.py` | 2625 | 全局不变量审计（`verify_all` 已按 `T-5` 拆成 14 个 `_check_*` + 30 行编排层；批 R19 在 `_check_2` 里加了 I7 在途上限的两条读数；2026-12-02 把「使用点在不在册」那段抽成 `_check_dependency_use_points`，`_check_5` 回到 200 行内） | 40 多条不变量平铺（禁改区，见 T-5） |
 | `tools/text_tools.py` | 566 | 文字层抽取 `text.extract`（2026-10-17 新增；业主口径：**A 负责搜索/下载/转纯文字稿入库**，其它角色只读那份纯文字稿；**原 PDF 原样保留**）—— 读 PDF 自带文字层、页间插 `===== page N =====`、写 `library/<编号>.txt`；**写盘前核质量**（NUL/替换字符/控制字符占比超标 ⇒ `garbled_text`，不写盘） | 不读写任何表 |
 | `startup.py` | 498 | 唯一入口 `speak`（用户对 M 说话） | 2026-11-25 新建：CLI 与网页共用同一条投递/起跑路径，两侧差异收在 `launch` 参数里 |
-| `manuscriptpaths_sign.py` | 154 | 「这一签盖的是不是这一份稿」与「逐路径记录只补组、不造组」两条判据（从 `manuscriptpaths` 搬出，为守住 800 行软基线） | 第 1 层 · 数据面 |
+| `manuscriptpaths_sign.py` | 251 | 「这一签盖的是不是这一份稿」与「逐路径记录只补组、不造组」两条判据（从 `manuscriptpaths` 搬出，为守住 800 行软基线） | 第 1 层 · 数据面 |
 
 ---
 

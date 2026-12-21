@@ -45,12 +45,9 @@ PER_PATH_KEY = "manuscripts"
 #: 路径读侧十几处一个字节不用改，读写由 :func:`recorded_manuscript` 一处归一。
 #: 兼容：值也接受 `{"path": …, "sha256": …}`；老盘没 sha ⇒ `sha_known=False`（不当"对得上"）。
 MANUSCRIPT_SHA_KEY = "manuscript_sha256"
-
-
 def _norm_rel(value: Any) -> str:
     """稿路径的归一（反斜杠 ⇒ `/`，去首尾空白）；读不出 ⇒ 空串。"""
     return str(value or "").strip().replace("\\", "/")
-
 
 def manuscript_byte_sha(root: Any, rel: Any) -> str:
     """盘上那份稿的字节 sha256（读不到 ⇒ 空串，不编一个）。
@@ -274,6 +271,7 @@ def path_reading(store: Any, root: Any, *, statement_id: str) -> dict[str, Any]:
     #: 2026-12-10：路径 = 有证明事实的组（正文 / 签行 / 逐路径稿记录带事实）。
     #: 只靠依赖行不算：先立命题后补证明那一档会让首次收录被排成 #p2。
     _evidence: set[int] = set()
+    proof_groups: set[int] = set()
     row_self = None
     try:
         rows_self = store.rows("statements") if store is not None else []
@@ -298,6 +296,7 @@ def path_reading(store: Any, root: Any, *, statement_id: str) -> dict[str, Any]:
                                               "body_sha": "", "manuscript": "",
                                               "sources": []})
             _evidence.add(int(group))
+            proof_groups.add(int(group))
             if not one["body_sha"]:
                 one["body_sha"] = str(_VRself.text_sha(str(body)) or "")
     try:
@@ -371,7 +370,8 @@ def path_reading(store: Any, root: Any, *, statement_id: str) -> dict[str, Any]:
     # 那条路径只剩正文 sha、没有稿号 —— 靠这一格才认得出它是第几条路径的稿。
     _per_path, _per_bad = _per_path_manuscripts(row_self)
     problems.extend(_per_bad)
-    per_path_groups = _apply_per_path(by_group, _per_path, root)
+    per_path_groups = (_apply_per_path(by_group, _per_path, root, canonical=proof_groups)
+                       if proof_groups else _apply_per_path(by_group, _per_path, root))
     for group, rel in objects_only.items():
         one = by_group.get(int(group))
         if one is not None and not one["manuscript"]:

@@ -96,8 +96,77 @@ def _manuscript_has_sign_fact(root: Any, rel: Any) -> bool:
     return False
 
 
+def _proof_sha_of_path(root: Any, rel: Any) -> str:
+    """盘上这份稿的 `## 证明` 正文 sha（读不到 / 算不出 ⇒ 空串，不猜）。"""
+    if not root or not str(rel or "").strip():
+        return ""
+    try:
+        text = (Path(str(root)) / str(rel)).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+    try:
+        from . import proofregistry as _PR
+
+        return str(_PR.proof_sha(text) or "").strip().lower()
+    except Exception:  # noqa: BLE001 —— 读不成只当认不出旧别名，不造组
+        return ""
+
+
+def _merge_legacy_groups(by_group: dict[int, dict[str, Any]],
+                         canonical: Any) -> set[int]:
+    """把不在 canonical 的遗留高号组按正文 sha / 稿路径并回 canonical 组。
+
+    O7 的继承现场：000019 的 `proofs` 已压成 1..3，但继承来的 verifications
+    path_group 仍是 58/60（同一份正文），`manuscripts` 还带一个 61 的副本 alias；
+    `assign_path_group` 取 max+1 就把新证明排成 p62。只并"正文同 sha 或同稿路径"
+    的高号 alias；canonical 组（proof_list 的真实路径号）彼此不合并。
+    """
+    canon = {int(g) for g in (canonical or ()) if str(g).strip().lstrip("-").isdigit()
+             and int(g) >= 1}
+    removed: set[int] = set()
+    if not canon:
+        return removed
+    near_max = max(canon)
+    chain: set[int] = set()
+    cur = near_max
+    while (cur + 1) in {int(k) for k in by_group if int(k) not in canon}:
+        cur += 1
+        chain.add(cur)
+    # 连续的下一个自由号（open_polish 副本 2、3…）是正常新路径，不能并；
+    # canonical 内、或不在 canonical 也不在连续链上的组才是遗留高号 alias。
+    legacy = [g for g in sorted(int(k) for k in by_group)
+              if g not in canon and g not in chain]
+    for g in reversed(legacy):
+        one = by_group.get(g) or {}
+        sha = str(one.get("body_sha") or "").strip().lower()
+        man = str(one.get("manuscript") or "").strip()
+        target = None
+        for h in sorted(canon):
+            two = by_group.get(h) or {}
+            if sha and str(two.get("body_sha") or "").strip().lower() == sha:
+                target = h
+                break
+            if man and str(two.get("manuscript") or "").strip() == man:
+                target = h
+                break
+        if target is None:
+            continue
+        two = by_group[target]
+        if not two.get("manuscript") and man:
+            two["manuscript"] = man
+            two["manuscript_id"] = two.get("manuscript_id") or _manuscript_id_of(man)
+        if not two.get("body_sha") and sha:
+            two["body_sha"] = sha
+        if not two.get("sources"):
+            two["sources"] = list(one.get("sources") or [])
+        del by_group[g]
+        removed.add(g)
+    return removed
+
+
 def _apply_per_path(by_group: dict[int, dict[str, Any]],
-                    per_path: Mapping[Any, str], root: Any = None) -> set[int]:
+                    per_path: Mapping[Any, str], root: Any = None,
+                    canonical: Any = None) -> set[int]:
     """把逐路径稿记录并进 `path_reading` 的组表。
 
     逐路径稿记录（`statements.manuscripts`）回答的是"这一条路径的载体是哪份稿"，
@@ -129,10 +198,37 @@ def _apply_per_path(by_group: dict[int, dict[str, Any]],
     `by_group.setdefault` 形态，新号必须当场变成 #2。
     """
     created: set[int] = set()
-    for group, path_rel in (per_path or {}).items():
+    canon = {int(x) for x in (canonical or ()) if str(x).strip().isdigit()
+             and int(x) >= 1}
+    near_max = max(canon) if canon else 0
+    for group, path_rel in sorted((per_path or {}).items(),
+                                  key=lambda kv: (0, int(kv[0])) if str(kv[0]).isdigit()
+                                  else (1, str(kv[0]))):
         key = int(group)
         one = by_group.get(key)
         if one is None:
+            # 旧 alias：只有「高号断档」（比当前最大真实路径还大 1 以上）且正文
+            # sha / 稿路径与已有路径相同，才当 alias 跳过；连续下一个号是正常优化
+            # 副本（即使正文暂时相同）必须保留。
+            if canon and (key not in canon) and (
+                    key <= near_max or key > near_max + 1):
+                psha = _proof_sha_of_path(root, path_rel)
+                dup = None
+                for g, other in by_group.items():
+                    if int(g) < 1:
+                        continue
+                    if (psha and str(other.get("body_sha") or "").strip().lower() == psha) or (
+                            path_rel and str(other.get("manuscript") or "") == path_rel):
+                        dup = g
+                        break
+                if dup is not None:
+                    other = by_group[dup]
+                    if not other.get("manuscript"):
+                        other["manuscript"] = path_rel
+                        other["manuscript_id"] = _manuscript_id_of(path_rel)
+                    continue
+            if canon and key > near_max:
+                near_max = key
             # 2026-12-10：「已经有正文」只算 >=1 的组 —— `by_group` 里可能只有一个
             # 0 号（未归组的签行），那不代表这一行有证明；拿它当「已有正文」会让
             # 首次收录的 B 改写载体抢到 #p1，真证明被排成 #p2。
@@ -148,7 +244,8 @@ def _apply_per_path(by_group: dict[int, dict[str, Any]],
         if not one["manuscript"]:
             one["manuscript"] = path_rel
             one["manuscript_id"] = _manuscript_id_of(path_rel)
-    return created
+    removed = _merge_legacy_groups(by_group, canonical)
+    return created - removed
 
 
 __all__ = ["_apply_per_path", "_manuscript_has_sign_fact"]

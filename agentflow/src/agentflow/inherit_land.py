@@ -339,6 +339,10 @@ def _rewrite_pending(path: Path, rel_map: Mapping[str, str],
                 old_proof_no=str(row.get("proof_no") or ""))
             if pnew:
                 got["proof_no"] = pnew
+                # 继承重编证明号时，verifications 的 path_group 一并重排；否则旧高号
+                # （O7 000019 的 58/60）留在组表里，assign_path_group 取 max+1 会跳成 p62。
+                if str(got.get("path_group") or "").strip():
+                    got["path_group"] = int(pnew)
             elif not rel and got.get("proof_no") is not None:
                 got["inherit_proof_no_was"] = got.get("proof_no")
                 got["proof_no"] = None
@@ -381,6 +385,10 @@ def _rewrite_verification(path: Path, rel_map: Mapping[str, str],
                 old_proof_no=str(row.get("proof_no") or ""))
             if pnew:
                 got["proof_no"] = pnew
+                # 继承重编证明号时，verifications 的 path_group 一并重排；否则旧高号
+                # （O7 000019 的 58/60）留在组表里，assign_path_group 取 max+1 会跳成 p62。
+                if str(got.get("path_group") or "").strip():
+                    got["path_group"] = int(pnew)
             elif not rel and got.get("proof_no") is not None:
                 got["inherit_proof_no_was"] = got.get("proof_no")
                 got["proof_no"] = None
