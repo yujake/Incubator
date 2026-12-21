@@ -5328,8 +5328,13 @@ def paper_quality_problems(tex: str) -> list[str]:
     envs = body_envs(clean)
     out: list[str] = []
     statementish = ("theorem", "lemma", "proposition", "corollary")
+    # 只在"是一篇有证明的完整论文"的正文上查体例红线：环境/顺序判据的小夹具常放
+    # 两三条孤立环境或故意把定义挪后测旧轴，那不是在交付论文，不能被写前门抢先拦。
+    has_paper_shape = (sum(1 for e in envs if e.kind in statementish) >= 3
+                       and any(e.kind == "theorem" for e in envs)
+                       and "\\begin{proof}" in clean)
     first_thm = min((e.start for e in envs if e.kind in statementish), default=-1)
-    if first_thm >= 0:
+    if has_paper_shape and first_thm >= 0:
         for e in envs:
             if e.kind == "definition" and e.start > first_thm:
                 out.append(
@@ -5337,10 +5342,6 @@ def paper_quality_problems(tex: str) -> list[str]:
                     "全部定义必须放在 Definitions and notation 一节、先于任何定理/引理/命题/推论。")
     ref_labels = [m.group(1).strip() for m in re.finditer(
         r"\\(?:ref|autoref|cref|Cref)\{([^}]+)\}", clean)]
-    # 只在"是一篇完整论文"的正文上查未使用引理：环境来源判据的小夹具常只放一条
-    # 孤立引理测"首次给出"字样，那不是在交付论文，不能被这条写前门拦住。
-    has_paper_shape = (sum(1 for e in envs if e.kind in statementish) >= 3
-                       and any(e.kind == "theorem" for e in envs))
     if has_paper_shape:
         for e in envs:
             if e.kind == "lemma" and e.label:
