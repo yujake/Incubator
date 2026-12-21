@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-21T17:40:30+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2919,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复审 manuscripts/B/b-proof-000186.md（stmt:000027 的 path_group 7 副本，正文 sha 851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46）已做完，结论：成立（零 finding）。\\n\\n【上一轮 v-000004 的 finding 的修复核对】第 1 步已把当时不在 statements 台账的 stmt:000004 换成在册定义 stmt:000028（K_3-因子），依据行改为（stmt:000025、stmt:000000、stmt:000028），依赖表那一行改为 | stmt:000028 | 第 1 步 |。verify.cited_surface 现回 6 条引用（000025 pre_theorem、000000 pre_theorem、000028 定义 not_applicable、000013 pre_theorem、000001 pre_theorem、000012 pre_theorem），not_in_ledger 为空、problems 为空 —— 悬空引用已消。以 not_applicable 等级引定义（K_3-因子）只用于术语立名、不充当定理，不是 inadmissible。\\n\\n【六条角度逐条过，无一处要改】① 前提：第 3、4 步对 stmt:000013(2) 与 stmt:000001 的前提（n≥6、3|n；k∈K_n ⇒ 2≤k≤n−1 且 nk 偶；k≥2n/3 与 k<2n/3）逐条对上，没有暗中加强条件；第 11 步 n=3 退化情形单独处理。② 计算：第 5 步两种情形（n≡0 / n≡3 mod 6）的显式值 2n/3−1 与 2n/3−2、以及 t*(n)∈K_n 的界（≥2、≤n−1）逐个代入核对无误；第 12 步 t_cand(n)=2 与 k_min(n)=3/4 的分情形一致。③ 逻辑：第 6、7 步把 (a)(b) 推向全称/存在两边，第 8、9 步双向唯一性（t<t* 用 stmt:000001 造反例、t>t* 用 stmt:000013(2) 加 (b) 的存在性）划分穷尽、量词顺序正确，无循环依赖。④ 强度：结论与命题 ## 命题 逐句比对一致，没有多出更强的部分，t*(n) 的显式值与唯一性都落在命题要求的范围内。⑤ 台账一致：手稿 ## 命题 与 statements 000027 的 statement_full 字面一致（仅取段截断观测，不是差异）。⑥ 依赖面：正文点名到的 stmt:000025 / 000000 / 000028 / 000013 / 000001 / 000012 全部写进 ## 依赖 表，且各步依据行与依赖表步号对得上，没有该引而未引的。\\n\\n【硬禁令】无条件前提、无依据的步骤、「易证/显然/trivial」类缝、引用到不干净命题：逐条查过，均未出现。\\n\\n台账已落：verifications/000027.jsonl#v-000006（verdict=成立，findings=[]，defect_step=null，proof_sha256=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46）。签的落位由收方秘书按台账现数决定、不由我宣布；我这侧只给判断。另：板上 t-000040 那条（把该 sha 的正文收进 statements、置 reviewed=true）是收方 B 的收录义务，不属于我这一侧的活，我没有对它做 ack。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\V-20261221-174030-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 7, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "c7438e8191f207458850bd468c7a50bb066c97ec77717d90dace184a00af4fad",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000034"
+}

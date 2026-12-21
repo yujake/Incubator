@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T15:56:26+08:00",
+ "at": "2026-12-21T18:19:41+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 1824,
+ "payload_bytes": 2986,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,8 +15,8 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核 manuscripts/F/f-proof-000017.md（正文 sha ce4b7386…，在册命题 stmt:000005）：判「有毛病」, 有毛病·defect_step=4（已落台账 verifications/pending/ce4b7386….jsonl#u-000144, 秘书语义判定 axis=fault）。\\n\\n已核通过的部分：第1步 kk=min(k,n−1−k)/补图/闭式判据与 code/exp/exp-000000.py 第 47–49 行逐字一致（exp:000001 挂的 code/exp/exp-000001.py 是加载该 driver 的薄包装）；第5、6 步与 out/experiments/000001/exhaustion.md 三块、out/exp-logs/exp-000001.log 的 17 对逐对读数一致（(12,7) 1547 类、(12,3) 94/81、(15,12) 17、(15,14) 1，各对 disagree=0，result=supports，pairs_run=17）；第7步把结论限定到连通无桥代表类与命题假设一致，is_connected/is_bridgeless 过滤确实在 one() 第 60–62 行；被引面 surface_n=0（无 stmt: 引用，空表合法）；v-000020 的 kk 记号修正保持。\\n\\n唯一 finding（level=error, step=4）：第4步括号论证『（n−1−k 与 k 之和为 n−1，若 n 为奇数则 kk 与 n−1−k 一奇一偶、乘积仍偶；若 n 为偶数则 n·kk 自动为偶）』写反了奇偶性 —— n 为奇数时 n−1 为偶数，故 k 与 n−1−k 同奇偶，kk=min(k,n−1−k) 取二者之一亦与 n−1−k 同奇偶，不会出现「一奇一偶」。结论 n·kk 为偶数仍成立。改法：由已知 k-正则图存在得 nk 偶，n 为奇数时 k 为偶数且 kk 与 k 同奇偶，故 n·kk 偶；n 为偶数时 n·kk 自偶。其余 6 步这一轮无要改之处。按政策负判不写手稿签块、不发签。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-155626-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 21, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "d73cfb8eac3bdcd4bdc01db67d0a780f78c250a960f01266e40995d6af271cac",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"重送未在册档 manuscripts/B/b-proof-000192.md（`## 证明` 正文 sha256=cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a）整体重读结论：**有毛病**，defect_step=1，defect_ref=verifications/pending/cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a.jsonl#u-000161。\\n\\n【上一轮判词的修复核对】u-000160 指的第 4 步已改好：第 4 步现写「|T| = 1 时称那个唯一的元为 T_弱(n)；|T| = 0 时称 T_弱(n) 取空值；|T| ≥ 2 时定义句未作约定」，并把良定性四件限定在 |T|=0 / |T|=1 两支，与第 1、3 步的三分处置逐字一致；第 2 步（与选择无关）、第 3 步（范围与类型）我逐句核过，无循环、量词域明确、|T|≥2 如实记为未约定。\\n\\n【本轮缺陷 — 第 1 步】原文逐字：「取 G 为 3 顶点完全图，把它的三条边循环定向时每个顶点恰落在一个有向 3-圈中，c_D(v)=1 ≥ 1，故「存在 u 使 c_D(u)=0」不成立，于是 2 ∉ T，T = ∅。」条件 (b) 的形状是 ∃G ∀D ∃u（c_D(u)=0），否定它是 ∀G ∃D ∀u（c_D(u)≥1）——对量词 ∃G 的否定必须对**所有**候选 G 各给一个定向；稿上只举了一个 G 与一个定向就跳到「(b) 不成立」，缺一句全称说明。最小补法（一处一句）：在该句前或后补「n=3 时简单连通无桥 2-正则图只有 K_3（3 个顶点上每点度为 2 必满边），故 (b) 的存在量词下只有这一个候选 G；对它取循环定向即 c_D(v)=1 对每个 v 成立，于是 (b) 不成立」。补上这一句后，第 1 步其余（K_n 有限、t=2 使 (a) 空真、2∉T、T=∅）与第 2/3/4 步我均未见要改的，这一份可望过。\\n\\n【其余五条角度】前提轴：(a)(b) 的量化域与「弱三角定向」定义在稿内自足，无需偷偷补假设；计算轴：K_n 至多 n−2 元、n≤2 时为空、2k−n 一类无计算，无式子；逻辑轴：见上第 1 步一条；(a) 方向、量词顺序在其余各步未被换序；强度轴：良定性结论只落在 |T|=0/|T|=1 两支，未比命题原文更强；台账一致轴：稿 `## 命题` 与 statements 000034 的 statement_full 逐字一致，括注「据 stmt:000024…」与 000024（grade=pre_theorem）的 (1)(2)(3) 结论一致；依赖面：verify.cited_surface 读数 checked=true、surface_n=0、problems=[]，`## 依赖` 空表与证明里确实无 stmt: 引用相符（命题段那处括注不进入证明的依赖链，列为备注、不作 finding）。\\n\\n【流程读数】本轮判词已落 pending 台账 u-000161；负判不写稿上的签块、不落第 3 位；秘书已落 V 稿 verifications/reviews/v-review-000008.md 并投给 t-000022 的板项 t-000103。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\V-20261221-181941-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 8, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "9d3fbea79f2f76239517a32a7d81aa85d46f80d5f45777af352f2764db9fe32d",
  "readings": {},
  "role": "V",
  "status": "done",

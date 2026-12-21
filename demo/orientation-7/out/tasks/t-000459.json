@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T00:03:51+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3019,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"G 本趟活交回：正文内部台账编号已清零，重编与对应表重落都通过，H 第 10 轮判词为 accepted_with_warnings（2 条 open warning，现行版未钉住）。\\n\\n① 去除 — 共删 9 处 `%` 行首台账锚（main.tex:2；sec2/sec3a/sec3b/sec3c/sec3d/sec3e/sec3f/sec4 各 1 处；refs.tex 本来就没有）。改后 fs.search(`stmt:|exp:|rel:|lit:|eval:|doc:`) 读数：main.tex total=0、sec*.tex total=0、refs.tex total=0；全包 *.tex total=23 且**全在 mapping-appendix.tex**（附录，允许）。正文里没有 \\\\label{stmt:...} / \\\\ref{stmt:...} 需要改动（原件用的是 \\\\label{thm:main}、\\\\ref{thm:...} 这套自己的编号，未动）。\\n\\n② 对应表 — doc.write_mapping 重落：state=pass、rows=23、problems=[]（21 行 theorem/lemma/definition 与正文 22 个环境逐一对上，附录逐字一致）；MAPPING.json / MAPPING.md / mapping-appendix.tex 三份已随盘更新（写口只走 doc.write_mapping，未手写）。\\n\\n③ 编译 — doc.paper_compile 2 次（23:52:11 与 23:54:48，第二次在 write_mapping 重落附录之后）。回执：tex_sha256=c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef（与盘上 main.tex 现值一致）、pdf_sha256=81adb85560bfd6ce31fb4d19a47d68fd4f84be3b2ceeb207e707b4cfa9bd823e、pages=12、exit_codes=[0,0]、pdf_fresh=true、compiled_at 2026-12-21T23:54:48+08:00。只有 7 处 underfull 读数，无 overfull。\\n\\n④ \\\\bibitem 条数 — 18（main.tex:53-70，lit0..lit17，fs.search total=18）。\\n\\n⑤ H 判词（t-000462 / 手稿 000030，第 10 轮）— **有 findings**：2 条 open warning、0 error ⇒ accepted_with_warnings；**现行版未被签名钉住**。H 独立复核属实：全包 *.tex 的 token 共 23 处全在 mapping-appendix.tex、sec*.tex total=0；回执 tex_sha256 与盘上一致；review.scan 七类 cites 18/18、refs 0、proofs 13↔13 配对 0 缺、duplicates 0。两条 warning：finding 000015（sec3f:2 与 sec3f:18 句尾「This lemma is first stated here.」仍在，上一轮 000007 已按 fixed 收但文本还在）；finding 000016（sec3e:12 thm:kstrong 证明第 (2) 步的 multigraph/fibre 构造在正文里没有定义或写出）。\\n\\n**卡在哪 / 请 M 定**：这两条 warning 都要改正文文字（sec3f 两处句尾、sec3e 第 (2) 步补一句构造说明或改成正文已有的说法），而本回合是监控回合（可用动作只有 补派 / final / note，fs.edit 不在面内）⇒ 请 M 下一趟派一个 G 子代理改这两处 → doc.paper_compile 重编 → doc.write_mapping 重落 → H.verify_fixes 钉住现行版。本趟不做任何未做成的宣称：正文的 stmt:/exp: 三态已由 H 复核为 0，但「H 已把现行版钉住」这件事**没有做到**。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\G-20261222-000351-001.json\", \"messages\": [], \"out",
+ "payload_sha256": "f87124004a93b62c8dad75d36ec8b79d5a48dcad5a246cfdf802729b314d1b27",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000459"
+}

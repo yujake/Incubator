@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T01:09:04+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3075,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"收工门 review_verdict blocker 核查回执（t-000492，只读审校；未碰 main.tex）：\\n\\n【1】我用了哪个动作：review.review_document(doc_id=\\\"000000\\\", round_no=15)。读数：verdict=accepted、status=\\\"accepted\\\"（status_updated=true）、review_rounds 14→15、error_count=0 / warning_count=0 / info_count=0、new_findings 0、open_findings 0（blocks_accept=false）、dep_check checked=true（检查 14 条依赖，open=[]）、coverage 17/17（claims_decided 17，claims_semantically_judged=0 = 语义级判据没接线，属「没查」不折成通过）、被审正文 out/package/main.tex sha256=c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef（与现行一致）、新签名 doc-signatures/000000-dcea9d6faf2a4232-004.json（at 2026-12-22T01:05:47+08:00，verdict=accepted）。\\n\\n【2】documents.review_verdict 现在是什么值：仍为「有毛病」（未变）。同一次重读还显示 reviewed_at 仍 2026-12-22T00:00:40、reviewed_paper_sha256 仍 c331c137…，只有 review_rounds 变成 15。⇒ 结论：我的审校写口（review.review_document / review.verify_fixes / review.record_finding / review.report）都不写 review_verdict 这个字段；该字段不在 H 的写面上。\\n\\n【3】该由谁改：review_verdict 是 documents 表 000000 行的字段（schema 里是自由 str，非受控词表），documents 行由 G（owner_instance=g-paper，created_by=agent-G-g-paper）通过 doc.build_document / G.revise 写。events.jsonl 的旁证指向同一结论：该字段最后一次真的被改成「有毛病」是 2026-12-22T00:03:15（seq 14143，旧轮 open_findings 路径），此后 00:45:38（round 12）、00:59:14（round 14）、01:05:47（round 15，seq 15196）的 documents upsert 都是把旧值原样携带（read-modify-write），当前 review_document 不再写它。⇒ 应派 G 用它写 documents 行的那个口，把 review_verdict 改成与现行签名一致的判词；H 改不了，也不该为了改这一格去登记新 finding（那会把 status 打回 in_review）。\\n\\n【4】blocker 能不能清掉：我这趟清不掉（字段未变，仍是「有毛病」）。要清必须由 G 写该字段。另：给 G 的 message 被受控拒绝（not_in_roster：G 不在我的名册里，只有父与子能通话），所以只能经你转达。\\n\\n【5】正文未动：out/package/COMPILE-RECEIPT.json 的 tex_sha256=c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef 与现行 main.tex 一致（pages=12、exit_codes [0,0]、pdf_fresh=true），本轮未重编、未作废回执。\\n\\n【6】附注（供裁量）：review_rounds 现为 15（我这一轮实测落的一轮），签名文件新增 -004.json；除此之外 documents 行其余字段未变，原第 14 轮报告 out/report/000000-review.md 原样保留。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\H-20261222",
+ "payload_sha256": "d32cd0887b4d0b54c2e8a0c0eee147677b23ace2a244983be3080d156dfc9947",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000492"
+}

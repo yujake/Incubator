@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-21T18:51:55+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3829,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"两态结论：这一次没有新判 —— verify.verify_proof 早退（kind=proof_manuscript_signed, reason=already_signed），未落新台账行、未发新签。可引用的记录判定是台账上 verifications/000019.jsonl#v-000003 的「成立」（findings=[]，正文 sha cf3dfa84…，连续 3/3）；我通读了 ## 命题 与 ## 证明 第 1–8 步，沿前提/计算/逻辑/强度/台账一致/依赖面六条角度未见需改之处（唯一读数异常在依赖面：## 依赖 引的 stmt:000004 现在查不到，见下）。\\n\\n入口读数（原样带回，未按稿号/归属被拒）：\\n- verify.verify_proof(statement_id=\\\"000019\\\", proof_manuscript=\\\"manuscripts/F/f-proof-000010.md\\\") → kind=\\\"proof_manuscript_signed\\\", reason=\\\"already_signed\\\", verdict=\\\"成立\\\", findings=[], defect_step=null, ledger=\\\"verifications/000019.jsonl#v-000003\\\"。\\n  detail 原文：「命题 000019 的 000019#p1 在稿`manuscripts/F/f-proof-000010.md` 上已经签过（连续 3/3 成立，正文 sha cf3dfa84e1ca…）⇒ 这一趟没有可做的审校：不再重复审、不落新台账行、不问模型。上面那些引用核实与 findings 是那一签留下的读数，不是这一趟新判的（台账那一行：verifications/000019.jsonl#v-000003）。这一份签已经落在稿上；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）。要重新审这一份已经签过的证明，先改稿（正文 sha 变了就不短接）。」\\n  review_write.written=false；sign_issuance.checked=false / issued=false / landed=false，reason 原文：「这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档」。\\n- manuscript_identity：checked=true, matched_by=manuscript_id, row_manuscript_id=\\\"000010\\\", 稿号 000010，path_checked=true（8 条逐路径）。注意：任务里写「行上 manuscript_id=000046」，这次读数给的是 row_manuscript_id=000010，两者不一致，请 B 核。\\n\\nblocker 诊断（B 的 sign_reading_unreadable 来源）：\\n- out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json 在盘（5585 B，mtime 2026-12-21T13:30:14），但其 \\\"ledger\\\" = \\\"verifications/000004.jsonl#v-000004\\\"（artifact_path=manuscripts/B/b-proof-000038.md）；verifications/000004.jsonl 不在盘（fs.stat exists=false；fs.list verifications/ 无 000004.jsonl）⇒ 锚点悬空。\\n- 该 vsign 的 superseded_carriers 里 manuscripts/F/f-proof-000010.md → verifications/pending/cf3dfa84….jsonl#u-000088，那份 pending 在盘（10293 B）；verifications/000019.jsonl 在盘（13 行，v-000001/2/3 皆成立）；verify.list_verifications(000019) 报 total=16（含 u- 前缀行）。\\n\\n依赖面读数（如实报，不当新判）：verify.cited_surface → not_in_ledger [\\\"000004\\\"]（grade=\\\"\\\"",
+ "payload_sha256": "edad9d9f945da3af6cb266978d6bd67e819c3e9b4eb3981dc9abbefb4aab5d52",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000175"
+}

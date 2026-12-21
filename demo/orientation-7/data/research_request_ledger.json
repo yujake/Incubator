@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "rows": [
+    {
+      "question_id": "000001",
+      "origin": "agent-D-d-gap",
+      "requests": [
+        {
+          "request_id": "r-000004",
+          "topic": "strong triangle orientation regular graph threshold 2n/3",
+          "mode": "topical",
+          "at": "2026-12-21T18:59:27+08:00"
+        }
+      ]
+    }
+  ]
+}

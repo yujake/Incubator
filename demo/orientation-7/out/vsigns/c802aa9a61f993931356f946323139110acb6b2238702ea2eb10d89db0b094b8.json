@@ -23,7 +23,7 @@
       "path": "manuscripts/B/b-proof-000035.md",
       "producer": "source-workspace:orientation-3",
       "registered": true,
-      "sha256": "bc494598eb44ed6d8592ae5bcee1b18b25cb94da9fa9283c08f074be1c35fa38",
+      "sha256": "05144d9a22bfdc74766e014f999f15ff0abd71264c453ac0abf8d1fb71da7a8d",
       "why": "签块落盘后重登记：sha256=d78986c8d5d8… bytes=7003"
     },
     "body_mismatch": false,
@@ -121,6 +121,12 @@
     },
     "producer": {
       "producer": "agentflow.vsigns"
-    }
+    },
+    "relayed": [
+      {
+        "workspace": "D:\\Incubator\\projects\\orientation-7",
+        "at": "2026-12-21T13:30:12+08:00"
+      }
+    ]
   }
 }

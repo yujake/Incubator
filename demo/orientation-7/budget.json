@@ -1,12 +1,33 @@
 {
   "total_usd": 30.0,
-  "updated_at": "2026-12-20T14:42:17+08:00",
+  "updated_at": "2026-12-21T23:00:39+08:00",
   "added": [
     {
       "kind": "set",
       "usd": 30.0,
       "by": "cli",
-      "at": "2026-12-20T14:42:17+08:00",
+      "at": "2026-12-21T17:24:39+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 30.0,
+      "by": "cli",
+      "at": "2026-12-21T22:58:00+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 30.0,
+      "by": "cli",
+      "at": "2026-12-21T22:58:52+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 30.0,
+      "by": "cli",
+      "at": "2026-12-21T23:00:39+08:00",
       "note": "agentflow run-agent --budget-usd"
     }
   ]

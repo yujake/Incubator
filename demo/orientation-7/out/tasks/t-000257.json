@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-21T20:03:19+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2710,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审 manuscripts/B/b-proof-000274.md（稿号 000274，正文 sha 5c7a06e8f1db1c3b1e78ead81938229814820a07dbdae6367561a4002f122d36）：有毛病（defect_step=3，未签发）。\\n\\n已落：verifications/000021.jsonl#v-000018（verdict=有毛病，proof_sha256=5c7a06e8…，defect_step=3，unresolved_errors=1）；sign_issuance=不签发（秘书判定 axis=fault / fault_kind=contract，continuous 0/2）；稿上签块未落。\\n\\n核对到的事实：\\n- 命题、证明全文读过；verify.cited_surface checked=true，surface_n=0（依赖段空表，合法）。\\n- 这一版按 v-000017 的改正建议办了两件事，均已核到：三条数（total_classes / connected_bridgeless / has_K3_factor）逐对写进正文，与 out/exp-logs/exp-000016.log 的 PROGRESS 八行逐字一致；所引会审报告 out/experiments/000016/exhaustion.md 在盘，sha256=22f71298b7d7aac481846962f0baabd21c9ad03f31d1fb7b2afb33b625190875 与正文所写一致，三块（程序设计思路 / 穷举论证 / 运行环境）齐；台账行 exp:000016 在册（method=exhaustive_search，result=supports，exit_code=0，runtime=55.64s，code_hash 与 code/exp/exp-000006.py 的 sha256 8931fc9e… 一致）。穷尽性三支点（2-switch 连通性、canonical() 的 1-WL+个体化最小邻接码为严格不变量、补图对称 kk=min(k,n-1-k) 与 kk≤2 闭式）在正文里是写清楚的，边界（n=6,9,12 含 k=n-1）也点到了。\\n\\n唯一但承重的缺陷（第 3 段）：该段以 exp:000016 的穷举读数与报告为据，而程序 code/exp/exp-000006.py 第 18 行 import rtlib，code/exp/rtlib.py 在盘不存在（fs.stat exists=false；fs.list code 递归只见 exp-*.py 共 22 个，无 rtlib；fs.search 全工作区 *.py 找 def regular_classes|def canonical(|def is_bridgeless 零命中）。核心的 regular_classes / canonical / is_connected / is_bridgeless / k3_factor / complement 都委托给这个不可见模块 ⇒ 穷举型会审的第①项（程序地址存在且可读）不过，枚举是否穷尽、canonical 是否单射、逐类判定是否正确均无法核；这正是前判 v-000016 指出的同一缺口，本版未补（正文只是不再显式写 code 路径，依赖本身没变）。\\n\\n下一步（最小补法）：补齐可读的 code/exp/rtlib.py，或把核心实现纳入可审程序、改引一个可运行可复现的穷举实验行，再重送；届时本版已写对的八对三数可直接沿用，不必重写全文。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\V-20261221-200317-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 24, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "2a8698656c81fd5862aeb6988199a47436de65ef9d64ce152212c95d88085006",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000257"
+}

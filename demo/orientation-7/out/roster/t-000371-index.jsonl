@@ -1,0 +1,2 @@
+{"at": "2026-12-21T22:33:58+08:00", "first": true, "kind": "bind", "name": "H2", "owner": "t-000371", "role": "H", "seq": 1, "task_id": "t-000374", "task_text": "复审 doc:000000 论文包修订后的现行版并钉住（verify_fixes）：请逐条复核第 5 轮复审里 open 的 findings 000013（error：正文 7 行可见 Ledger rows 把 18 个 stmt:/exp: 编印进 PDF，属体例 B①）、000012（sec2.tex:1 等处的台账注释锚）、000002（sec3f.tex:1 注释锚）是否已按你的落点改"}
+{"at": "2026-12-21T22:41:54+08:00", "kind": "retire", "name": "H2", "owner": "t-000371", "reason": "销号退场：waiting_no_children（发起 t-000371）", "seq": 2, "task_id": "t-000374", "task_ids": ["t-000374"]}

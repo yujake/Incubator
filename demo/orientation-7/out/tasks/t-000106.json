@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T15:58:01+08:00",
+ "at": "2026-12-21T18:23:36+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 4424,
+ "payload_bytes": 3154,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,10 +15,10 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"documents 000000 第 2 轮复审完成：5 条 open findings 全部核为 fixed，documents.status 现为 accepted，签名钉在当前 main.tex（sha256=f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9）。\\n\\n一、逐条复核（都用同一去重键 + evidence 以「复核 fixed：」开头重新登记，verify_fixes 第 2 轮读数 resolved=5 / 仍复现=0 / still_open=[]）：\\n- 000000 fetches fixed：fs.list out/package 17 条、无 sec3b.tex；fs.search(include='*.tex', pattern='sec3b') 0 命中；review.scan inputs 档 scanned=[main.tex, mapping-appendix.tex, ai-disclosure.tex]；全正文内部编号搜索只命中 main.tex:419，而 \\\\appendix 在 413 行 —— 附录之前内部编号数 = 0（B①）。\\n- 000001 fixed：fs.search(pattern='underlying statements|mathcal K_n') 0 命中；§2 第 82 行现为 'The feasible set is $\\\\Fn=…$; it is empty for $n\\\\le 2$.'。\\n- 000002 fixed：fs.search('it is void for') 0 命中；§1 第 60 行 bullet 以 '…and $4$ for $n\\\\equiv3\\\\pmod 6$.' 收尾（3∤n 那一档仍由 Table 1 与 thm:strong-not-div / thm:upward(3) 承载）。\\n- 000003 fixed：main.tex:413 \\\\appendix → :415 '\\\\noindent\\\\textbf{Computational evidence.} None is used in this paper…' → :417 \\\\section{Ledger identifiers} → :421 \\\\input{mapping-appendix} → :422 \\\\input{ai-disclosure}；与 §4 同调，未新增实验、未设空 Appendix A。\\n- 000004 fixed：fs.search('first stated here') 0 命中；main.tex:111 现为 'This lemma records steps (1)--(3) of the proof of Theorem~\\\\ref{thm:equivalence}.'。\\n\\n二、本轮机械读数（review.scan, project=\\\".\\\"）：七类 checked=true、findings=0；facts：statement_envs=12 / proof_envs=12 / ledger_propositions=24 / ledger_theorem_kinds=22 / mapping_rows=12 / mapping_state=pass / labels=20 / duplicate_labels=0 / cite_keys=8 / bibitem_keys=8 / ref_keys=16 / files_read=3。B 组禁项另核：B② 无自审小节；B③ 过程词只命中附录里的章节标题 Ledger identifiers（417 行，在附录内）；B④ 历史列名 0 命中；B⑤ 数值证据只出现在附录短语里；C① 顺序 Abstract 33–41 → §1 42 → §2 68 → §3 86 → §4 360 → 参考文献 393 → \\\\appendix 413；C③ 各定理 proof 分 (1)(2)(3) 步；C⑤ 通篇只写 'no machine verification is claimed'，未出现「Lean 已验证」类措辞（等级 pre_theorem）。\\n\\n三、对应表逐行核：MAPPING.json 12 行，label/env_no 与正文 11 theorem + 1 lemma 一一对齐；ledger_id 全部能在 statements 表解析到（stmt:000000/000001/000012/",
- "payload_sha256": "4ed3876b9ff4851a6dbaefbcbf6d854a54db5feeb017e10af3ab476ac55d4426",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核结论：成立（findings 为空）。被审：manuscripts/B/b-proof-000192.md（未在册档，稿号 000192；文件 sha256=3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16；`## 证明` 正文 sha256=8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d）——这是 stmt:000034（T_弱(n)，kind=concept，grade=not_applicable）的良定义证明副本，本次送审不传 statement_id。\\n\\n上一轮判词 u-000161 指出第 1 步缺少「n=3 的候选图只有这一张」的全称说明，该缺陷已补齐：第 1 步现在写明，n=3 的简单、连通、无桥的 2-正则图在同构意义下只有一张，即 3 顶点完全图（因为每个顶点的度数为 2，在 3 个顶点上必与其余两点都相邻，所以边集被唯一确定；并且每条边都在圈上，因此图无桥、连通）；随后写明 (b) 是对所有候选 G 的存在性断言；对这张唯一候选图取三条弧循环定向的 D，此时 c_D(v)=1≥1 对每个 v 成立，故「存在 u 使 c_D(u)=0」为假；既然候选图只有这一张，就不存在满足 (b) 的 G，所以 (b) 不成立，2∉T，K_3={2} ⇒ T=∅。量词否定方向正确（¬∃G∀D∃u ⇔ ∀G∃D∀u 的见证给出）。\\n\\n逐条角度：① 前提——K_n 显式有限（≤n−2 个元素，n≤2 时为空），T 是确定子集；n 为正整数这一范围与命题一致，没有隐藏前提。② 计算——n=3 时 K_3={2}；对 t=2，K_3 中没有 k>2，因此 (a) 空真（vacuously true）；k=2 时 (b) 唯一条款的否定由循环定向见证；c_D(v)=1 逐点核对无误；边界 n=1、n=2 时 K_n=∅ 已写明。③ 逻辑——|T|=1 取唯一元素，|T|=0 取空值，|T|≥2 如实记为未约定（第 1、3、4 步三处一致）；第 2 步的 |T|=1 唯一性论证成立；第 4 步定义的右侧不出现被定义项，因此无循环。④ 强度——结论强度与命题字面一致，没有偷偷加强或削弱。⑤ 台账一致——与 statements 000034 的 statement_full 字面逐项对上（K_n 定义、(a)(b) 量词、空值句、n≥4 由 stmt:000024）。⑥ 依赖面——verify.cited_surface 返回 surface_n=0、not_in_ledger=[]、problems=[]；`## 依赖` 空表与正文「不引用任何别的在册条目」一致，没有该引未引。没有引用到不干净的命题（本稿不引用任何在册命题）。\\n\\n签发情况（由框架与收方秘书执行，不在我手上）：verify_proof 落台账 verifications/pending/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.jsonl#u-000163；收方秘书 secretary:B 已把签块写进 manuscripts/B/b-proof-000192.md 第 3 行（连续 2/2 成立，正文sha=8b5a4a24 …）；收编义务 t-000107 已开在 B（t-000022）名下，B 收录时按正文 sha 认领。报告质量读数 report_gap 是未记录逐关明细的反例尝试，不是缺陷，不写 finding。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\V-20261221-182336-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 7, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "14aa50c437247a658715ef8b9288a0bffbf26ca4700429de883a3c37f37f521d",
  "readings": {},
- "role": "H",
+ "role": "V",
  "status": "done",
  "task_id": "t-000106"
 }

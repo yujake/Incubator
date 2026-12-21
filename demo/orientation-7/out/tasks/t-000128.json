@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-21T18:38:47+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2882,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"活已达成（经 F1/t-000130 完成）：manuscripts/F/f-proof-000011.md 按 v-000004 的两条缺陷改净后重送 V，V 判「成立」、零 finding。回执四格已齐；一条未消事项：板项 t-000147/t-000148/t-000150 因本回合是监控回合（`monitor_turn_restricted`）未能 ack，需下一趟或由 M 重派时消项。▌回执（按派活四问）\\n1) 稿 sha：正文（proof）sha256 = 334c3c028c626440a60ef0c96a1688c42b0fd32151d562b404a726f7721afec0（改前为 c1ae10a1…，v-000004 的缺陷就落在那一版上）；整份文件 sha256 两处读数不一致，如实并列：我本趟 fs.stat（18:37:03，改净后）读到 e90d65904e24eab86e08b8fdb6df8b2fb0e5cbe9f36e885855577275bdb72b9f，F1 回执写的是 c27ffb4ef99484af9e71005b3b53163d704e819650fa4…——差的应是签块落进稿头之后的那次改写，**以盘上现行 fs.stat 为准**（F1 回执的 c27ffb4e 需下一趟复核一次）。\\n2) V 判词：**成立**（findings=[]，unresolved_errors=0，defect_step=null，citation_gate.ok=true，签号 u-000172）。\\n3) 签落在哪：**out/vsigns/pending/<正文sha>.jsonl**（正文 sha=334c3c02…，未传 statement_id 那一档）。台账在 verifications/000020.jsonl（v-000001…v-000004 已记；v-000004 = 有毛病，缺陷为「第1步引用 stmt:000020 的 (A)(B) 编号不存在」＋「第1–8步重复自引 stmt:000020」，且该行 sign_withdrawal 判 carrier_mismatch —— 它审的是 manuscripts/B/b-proof-000055.md、签盖在 F 稿上，故未撤签）。\\n4) 是否对应在册命题 stmt:000011：**不对应**。这份稿对应的在册命题是 **stmt:000020**（kind=lemma，label「每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子」，manuscript_id 000062，原 proof_sha256=c1ae10a1…，与 V 台账的 stmt_id 一致）；而 stmt:000011 是另一条命题（「连通无桥 k-正则图的 K_3-因子与全局三角定向等价性」，theorem，manuscript_id 000117 / manuscripts/B/b-proof-000117.md，proof_no 5）——派活文本里写的 stmt:000011 与这份 F 稿不是同一条，请以 stmt:000020 记账。\\n▌还没走的一步（交给下一趟）：① 板项 t-000147/t-000148/t-000150 三张回执型 notice 未 ack（监控回合禁用 conductor.ack）；② 我的 fs.stat 读数（e90d6590…）与 F1 回执（c27ffb4e…）的文件 sha 差一格，下一趟重读一次 fs.stat + manuscripts.submission_reading 把现行 sha 钉死；③ stmt:000020 行上的 manuscript_sha/proof_sha256 仍是改前那一版（c1ae10a1…），是否要 B 按新稿 sha 更新该行，由下一趟决定（不属本趟可动）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\D-20261221-183847-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 14, \"stop_reason\": \"final\", \"summons\": [\"F\"]}",
+ "payload_sha256": "6be1ae9d013202aea52b4b780f7f1fb0a12d29d4a27cd2a84b0bba0055d3919b",
+ "readings": {},
+ "role": "D",
+ "status": "done",
+ "task_id": "t-000128"
+}

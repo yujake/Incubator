@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-21T20:30:27+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2159,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"按 M 手稿 000018 的派活办完三步。① 台账里与 stmt:000021（manuscripts/E/e-proof-000008.md）相关的那一行是 exp:000016：method=exhaustive_search、evidence_kind=proof、result=supports、exit_code=0、code_path=code/exp/exp-000006.py、code_hash=8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b、search_bound={n:[6,9,12], pairs=8: (6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}、certificate.kind=enumeration_bound、runtime 55.64s、log out/exp-logs/exp-000016.log；它 import 的支撑库 code/exp/rtlib.py 在盘上缺失。台账记录的 rtlib 指纹：重建版 v2 c11e3b9c263e457d68d0da971b5548acc2355d6ec154575173d269b98f86b30a（exp:000018 params.restored_code、exp:000020/22/23 RT_ENV）、原始版 3b2ef2a45d15980635a6f97a59ea2d27483cbabc53489902d4d693ee3719079d（out/exp-logs/exp-000001.log RT_ENV）、v1 c2c09e73…（exp:000015 void_reason）。② 该库原版与两次重建的完整正文不在盘上、也不在 sessions/orientation-9.jsonl 与 runs/*.json（exp:000024 结果 inconclusive、exp:000025 hit=false，候选最长者是我自己的脚本）⇒ 不可逐字复原。已按全部调用方脚本的 API 面重建并落盘 code/exp/rtlib.py（13335 字节，sha256 616e2a3bfb3704c8f84a8fce14552adeed008e69ec0a51b6e2716b27ed9d2bc6）—— 这个 sha 与台账里的 c11e3b9c… 不一致，如实报。③ 重跑：exp:000026（method=numeric、exit_code=0、result=supports、code_hash=757f1c528b66bd3d6a8e1712b7f28b754a2b791fe50a0e6e9a75c164c5307987）自检 9 个 (n,k) 对 + H2 候选图全部 match；exp:000027（method=numeric、exit_code=0、result=supports、code_hash=8931fc9e… 与 exp:000016 一致）用同一份 code/exp/exp-000006.py 重跑 exp:000016 的 8 对：total_classes 112、connected_bridgeless 112、has_K3_factor 112，逐对与 exp:000016 读数一致，REPRO_RESULT result=supports。未改命题、未改手稿。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\E-20261221-203027-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 51, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "ca489d953ac1421d1f8e3d35f2c11ac39c1a91e6b0e6e6ef80695ad8f901eb2f",
+ "readings": {},
+ "role": "E",
+ "status": "done",
+ "task_id": "t-000284"
+}

@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T16:32:14+08:00",
+ "at": "2026-12-21T18:52:48+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 2501,
+ "payload_bytes": 2932,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,8 +15,8 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：有毛病（defect_step=2；台账 u-000150，正文 sha 9400eb41…3d263f51，未在册路径的判词落在 verifications/pending/，V 稿 verifications/reviews/v-review-000012.md 已投给 F 的板项 t-000181）。\\n\\n重读结果：上一轮 u-000149 点名的第 8 步缺陷（k3_factor / has_global_tri_orientation 的正确性未列为前提）已修：第 8 步新增前提四并披露实现位于不在盘上的 code/exp/rtlib.py，第 9 步写成「条件于前提一、二、三、四」。其余各步（第 1 步 kk/k 记号与 driver 判据、第 2/3 步前提一/二、第 5 步 kk 与奇偶论证及循环图种子 S={±1,…,±⌊kk/2⌋}（kk 奇时并入 n/2）的 |S|=kk 与无重边、第 6 步 kk≤2 闭式与补图对称、第 7 步 17 对边界（kk=0 的四对、(15,12)/(15,14)、(12,7) 的 1547 类））我逐条核过代码与日志（code/exp/exp-000000.py sha b926b924…、exp-000001.py sha cf28b5ed…、out/exp-logs/exp-000001.log sha 8841c6fe…、out/experiments/000001/exhaustion.md）都成立。\\n\\n之所以仍判有毛病：第 2 步自陈 code/exp/rtlib.py 不在本工作区盘上（我 fs.list code/exp 只看到 exp-*.py，fs.search \\\"def regular_classes\\\" 0 命中，只有 exp-000003.py / exp-000004.py 里有别的 k3_factor 实现）；而第 3、4、8 步的前提二/三/四全部依赖该不可读文件，故穷举型证据会审的①程序地址与可读性、④剪枝理由（2-switch BFS、canonical 去重）、⑥穷尽而非抽样都无从核对；前提结论只在「rtlib 的行为就是前提所述」之下成立，本稿把它作为显式假设披露了，但穷举这一档的凭据（E 的程序本体 + ②③）缺 rtlib 本体这一块 —— 缺材料不能发第三位签，需补齐可读的 rtlib 后重送。\\n\\n另附一条给改稿的建议（不作为本次新的 defect_step，仅供下一稿一并补）：第 9 步写「先按连通性与无桥性筛选（is_connected 与 is_bridgeless）」，第 1 步与 driver 的 one(n,k) 还用到 rtlib.complement；这三个函数的正确性同样在盘外、且未被前提一至四覆盖（若 is_connected/is_bridgeless 判错，连通无桥类会被筛掉，agree 计数就不覆盖它们），建议一并列成显式前提。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-163214-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 13, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "1195d97fd13b5d56332a16223b432b13b72def6aa9624a936de21e22f26eea34",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核完成（verify.verify_proof，verifications/pending/91b1d4f4440c5b540067e6c71ec52ca37d79e2509ccb763fea24e3a519a0b2a2.jsonl#u-000176，verdict=成立，findings=[]）。被审：manuscripts/F/f-proof-000018.md（稿号 000018），正文 sha 91b1d4f4440c5b540067e6c71ec52ca37d79e2509ccb763fea24e3a519a0b2a2。\\n\\n逐条角度核对（1–8 步，无一处要改）：\\n① 前提：第 1 步把 K_n、c_D(v)、强三角定向、stmt:000033 的 (a)(b) 与 T_强(n) 定义、stmt:000035 的 K_min^强(n) 定义原话写出，并明确 (a′) 不在 stmt:000033 之内、按本稿命题段定义 —— 前两轮的批评（把 (a′) 归到 stmt:000033、定义未逐字写出）已改正；n≥3、3∤n 总设在第 1 步写明。\\n② 计算/退化：第 3 步 K_n ⊆ {2,…,n−1} ⇒ {k∈K_n: k>n−1}=∅，(a) 在 t=n−1 真空真，展开正确；第 5 步取 k:=n−1∈K_n、k>t，反例图 G 由 stmt:000023(1) 存在、(2) 保证其无强三角定向，(a) 在该 k 上失败，正确。\\n③ 逻辑：第 4 步从 stmt:000023(2)「不存在 D 使每点 c_D(v)=1」推出任一 D 有 c_D(v)≠1，再由 c_D(v) 为非负整数得 =0 或 ≥2，正是 (b) 要求，量词（任取 t、k≤t，取 G）方向无误；第 7 步 (a′) 前半给 k₀>t，后半要求每张 k₀-正则图有强三角定向，与 stmt:000023(1)+(2) 矛盾，故 K_n 中无 t 满足 (a′)，更无兼满足 (b) 者。\\n④ 强度：结论三款与命题段逐字一致，未增强；第 6 步按 stmt:000033 定义（唯一时取该 t）收口 T_强(n)=n−1，第 8 步按 stmt:000025(3) 与 stmt:000035 得 K_min^强(n) 取空值，无溢出结论。\\n⑤ 台账一致：第 2/4/5/7 步引 stmt:000023 (1)(2)(4) 原话、第 8 步引 stmt:000025 (3) 原话、第 1 步引 stmt:000033/000035 原话，与 statements 行及 verify.cited_surface 读数逐字吻合；stmt:000023、000025 等级 pre_theorem（既定事实），stmt:000033、000035 等级 not_applicable（concept 类定义，作定义引用②，无引用夸大/无关/inadmissible 三档。\\n⑥ 依赖面：## 依赖 4 行覆盖 stmt:000023 / 000025 / 000033 / 000035，与正文 `（依据：stmt:…）` 标签一一对得上，无该引未引。\\n\\n报告质量读数（不构成 finding）：正文 `（依据：…）` 标签呈双份重复渲染（全仓手稿同形，非本稿缺陷）；未记录反例尝试位置（report_gap，按政策不写作 finding）。\\n\\n签：本条属未在册档，由本侧颁发签信封；稿上签块与五元位第 3 位的落签在收方秘书（读数 review_write 示 manuscript_signed=true、连续 2/2、signer=secretary:F，registration 项 t-000187 已开），不在我这一侧。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\V-20261221-185248-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 8, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "64facc48699e471fbb38a4234900416db0754185ce52a2b41f31368d426db331",
  "readings": {},
  "role": "V",
  "status": "done",

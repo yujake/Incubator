@@ -1,0 +1,1431 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 重送未在册档审签 manuscripts/B/b-proof-000192.md：上一轮判词（u-000160，defect_step=4）指第 4 步把定义句改写成二分支，与第 1、3 步「|T|≥2 未作约定」的三分处置对不上。已按判词改稿：第 4 步现改写成三分处置——「令 T := {t ∈ K_n : t 满足上述条件}。定义按 |T| 分支：|T| = 1 时称那个唯一的元为 T_弱(n)；|T| = 0 时称 T_弱(n) 取空值；|T| ≥ 2 时定义句未作约定（该情形不产生 T_弱(n) 的取值，与第 1、3 步所记一致）」，并把良定性结论限定在 |T|=0 与 |T|=1 这两支上（|T|≥2 如实记为未约定）。**不传 statement_id**（前六份 000185/000187/000188/000189/000190/000191 走未在册档各拿到成立签；本稿稿号 000192≠命题号 000034）。请按写成后的样子整体重读，逐条查硬禁令与同段依据，给两态结论；成立请签在这份正文上，有毛病请指到步号并给 defect_ref。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000192.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：设 n 为正整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。设 G=(V…\n\n- 标签：T_弱(n)（弱三角定向全称阈值）\n\n## 命题\n\n设 n 为正整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。设 G=(V,E) 为 n 顶点简单图，D 为 G 的一个定向；记 c_D(v) 为 v 所落在的有向 3-圈的个数；若 c_D(v) ≥ 1 对每个 v∈V 成立，称 D 为 G 的弱三角定向。称 t ∈ K_n 满足弱版本全称阈值条件，若 (a) 对每个 k∈K_n 且 k > t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向；(b) 对每个 k∈K_n 且 k ≤ t，存在 n 顶点简单连通无桥 k-正则图 G，使得 G 的每个定向 D 都存在顶点 u∈V 满足 c_D(u)=0。若 K_n 中存在唯一的这样的 t，记该 t 为 T_弱(n)；若 K_n 中没有这样的 t，则称 T_弱(n) 取空值（据 stmt:000024，n≥4 时该 t 唯一且等于 max{k∈K_n : k ≤ n/2}；n=3 与 n≤2 时取空值）。\n\n## 证明\n\n1. 存在。设 n 为正整数。K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数} 是有限集（至多 n−2 个元素；n ≤ 2 时为空集）。对 t ∈ K_n，「t 满足弱版本全称阈值条件 (a)(b)」是关于 t 的判定：量化的 k 取遍有限集 K_n，量化的图取遍 n 顶点简单、连通、无桥的 k-正则图（固定 n 元顶点集时这样的图只有有限多个），故 T := {t ∈ K_n : t 满足 (a)(b)} 是 K_n 的一个确定子集。定义按 T 的大小分支：|T| = 1 时记该唯一元素为 T_弱(n)；|T| = 0 时称 T_弱(n) 取空值。两支都给出确定的处置；|T| ≥ 2 的情形定义句未作约定，如实记为「未约定」。空值支确有实例：n=3 时 K_3 = {2}，t=2 满足 (a)（K_3 中没有 k > 2，全称条件空真），但 (b) 不成立 —— 取 G 为 3 顶点完全图，把它的三条边循环定向时每个顶点恰落在一个有向 3-圈中，c_D(v)=1 ≥ 1，故「存在 u 使 c_D(u)=0」不成立，于是 2 ∉ T，T = ∅。\n\n2. 与选择无关。对给定 t，条件 (a) 是「对每个 k∈K_n 且 k > t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向」，(b) 是「对每个 k∈K_n 且 k ≤ t，存在 n 顶点简单连通无桥 k-正则图 G，使 G 的每个定向 D 都存在顶点 u∈V 满足 c_D(u)=0」；两者都是全称 / 存在性断言，t 是否满足它们只取决于 t、n 与图类的定义，与用哪一张见证图、哪一种定向去陈述无关。集合 T := {t ∈ K_n : t 满足 (a)(b)} 由此被唯一确定。定义取「|T| = 1 时把那个唯一的元记作 T_弱(n)」：唯一性由基数 |T| = 1 本身保证（若 t₁、t₂ 都满足「属于 T 且 T 只有它一个」，则 t₁, t₂ ∈ T 且 |T| = 1 ⇒ t₁ = t₂）。故定义的取值不依赖任何选择或命名。\n\n3. 范围与类型。n 是正整数（n ≥ 1）；K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数} 是有限集（至多 n−2 个元素；n ≤ 2 时 K_n = ∅）；t 的量词域是 K_n；T := {t ∈ K_n : t 满足 (a)(b)} ⊆ K_n 是有限集。T_弱(n) 的类型是整数或空值：|T| = 1 时 T_弱(n) ∈ K_n ⊂ Z，故 2 ≤ T_弱(n) ≤ n−1；|T| = 0 时取空值（定义显式声明）；|T| ≥ 2 时定义句未作约定。量词域明确：k 取遍 K_n；G 取 n 顶点的简单、连通、无桥的 k-正则图；D 是 E(G) 的一个定向；c_D(v) 是非负整数；「弱三角定向」指 c_D(v) ≥ 1 对每个 v∈V 成立。定义只用到有限简单图、k-正则、连通、无桥、定向与有向 3-圈这些已立概念，不引用任何别的在册条目。\n\n4. 无循环。把定义句写全以便逐项核对：设 n 为正整数，K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G 的定向 D，记 c_D(v) 为 v 所落在的有向 3-圈的个数，若 c_D(v) ≥ 1 对每个 v∈V 成立，称 D 为 G 的弱三角定向。称 t ∈ K_n 满足弱版本全称阈值条件，若 (a) 对每…（落档截断，原 2546 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000192.md",
+          "encoding": "utf-8",
+          "bytes_read": 5218,
+          "total_bytes": 5218,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 2546,
+          "shown_chars": 2546,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "7ec763328adbe57323a53ca752b14bcf500bbe5c30e3f9677437b62125e1fe4e"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1487,
+        "tokens_in": 39247,
+        "tokens_out": 121,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000101"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000192.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000192.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000101"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000034",
+          "limit": 20
+        },
+        "why": "查 000034 的历次审校记录，看上一轮判词与先前成立签的分布"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 0,
+          "items": [],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 0 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 2
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 3376,
+        "tokens_in": 41776,
+        "tokens_out": 9218,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000101"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "verifications/pending",
+          "limit": 50
+        },
+        "why": "看未在册档 pending 下的记录（按正文 sha 命名）"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "verifications/pending",
+          "entries": [
+            {
+              "name": "06a97572c658226103d14f13882aab021ffd1e51059ecb0855db6f985558ce4b.jsonl",
+              "path": "verifications/pending/06a97572c658226103d14f13882aab021ffd1e51059ecb0855db6f985558ce4b.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5347,
+              "mtime": "2026-12-21T17:38:37+08:00"
+            },
+            {
+              "name": "08017de433594fd7d7271c67a1fc54dff1c055d8040f7bac008d5edc492959f5.jsonl",
+              "path": "verifications/pending/08017de433594fd7d7271c67a1fc54dff1c055d8040f7bac008d5edc492959f5.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4094,
+              "mtime": "2026-12-21T18:08:57+08:00"
+            },
+            {
+              "name": "0e9487957945f89ca22c60e5347ad3e6e02141acda06abc45490ee0d8d4446c9.jsonl",
+              "path": "verifications/pending/0e9487957945f89ca22c60e5347ad3e6e02141acda06abc45490ee0d8d4446c9.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2458,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "124af19776909c10b25374099e890ae7150ee6eaebb7c669c896037ad6834ef0.jsonl",
+              "path": "verifications/pending/124af19776909c10b25374099e890ae7150ee6eaebb7c669c896037ad6834ef0.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10146,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "12dec1b8b012492d93b1c0e56e135a377524362db5c5c7d94bfd792fb9e7a5ec.jsonl",
+              "path": "verifications/pending/12dec1b8b012492d93b1c0e56e135a377524362db5c5c7d94bfd792fb9e7a5ec.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14973,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "171986ffc46d7f56c48107bacab7d091d0bc72f800ff423271f598ac306c9b80.jsonl",
+              "path": "verifications/pending/171986ffc46d7f56c48107bacab7d091d0bc72f800ff423271f598ac306c9b80.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10771,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "272978c5c1736353e09dfc978846b48259ab8b75b6aaaf3c94bd5b31fe594595.jsonl",
+              "path": "verifications/pending/272978c5c1736353e09dfc978846b48259ab8b75b6aaaf3c94bd5b31fe594595.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10824,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "3f1d51bae6b9e2b142f166282521ce8894adc6d3af50d90db68da402595dae77.jsonl",
+              "path": "verifications/pending/3f1d51bae6b9e2b142f166282521ce8894adc6d3af50d90db68da402595dae77.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10727,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "4582d4b4d0fd28e35dfea8430f256e1d0030bb9bd7336524a96864df5e4f851b.jsonl",
+              "path": "verifications/pending/4582d4b4d0fd28e35dfea8430f256e1d0030bb9bd7336524a96864df5e4f851b.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10514,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "517d45ceb05269d4b311ed55cadaa47099315fd10534b0e5d097951731a59062.jsonl",
+              "path": "verifications/pending/517d45ceb05269d4b311ed55cadaa47099315fd10534b0e5d097951731a59062.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4137,
+              "mtime": "2026-12-21T17:52:56+08:00"
+            },
+            {
+              "name": "5e35f3371dad0837c740a436fb0d846f255e4de07ae616570ae871d551baa474.jsonl",
+              "path": "verifications/pending/5e35f3371dad0837c740a436fb0d846f255e4de07ae616570ae871d551baa474.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11727,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "69f28c89bede19f8e9e9bd6a74b0c67616ff6e0a16fd7d8a1f896c7b2218207b.jsonl",
+              "path": "verifications/pending/69f28c89bede19f8e9e9bd6a74b0c67616ff6e0a16fd7d8a1f896c7b2218207b.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10058,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "6b5a7362d98911918f3a6066310e7569c785de1db696c6b7e5201d40ecaea76d.jsonl",
+              "path": "verifications/pending/6b5a7362d98911918f3a6066310e7569c785de1db696c6b7e5201d40ecaea76d.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2369,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "7e68147cc2c1e3a162f44543170c1caaf94bda1402cb88590b1773bf4e89f184.jsonl",
+              "path": "verifications/pending/7e68147cc2c1e3a162f44543170c1caaf94bda1402cb88590b1773bf4e89f184.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2369,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a.jsonl",
+              "path": "verifications/pending/83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11331,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "8536ad276a6680a88f1f35d8fb93901c3236c788114da6c8ca0682dcebdc15df.jsonl",
+              "path": "verifications/pending/8536ad276a6680a88f1f35d8fb93901c3236c788114da6c8ca0682dcebdc15df.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3802,
+              "mtime": "2026-12-21T18:08:57+08:00"
+            },
+            {
+              "name": "88aeea0b4b2e57124c6e78362162c914545491645b5e27a95a4387e58b6cbe6e.jsonl",
+              "path": "verifications/pending/88aeea0b4b2e57124c6e78362162c914545491645b5e27a95a4387e58b6cbe6e.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10126,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "895e4bc3585f80278944501c1712815409b87af3193bb1bb9a765944564b3eb3.jsonl",
+              "path": "verifications/pending/895e4bc3585f80278944501c1712815409b87af3193bb1bb9a765944564b3eb3.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9829,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "8b94e4bcf531439b7f113a003207890640cfcb759760f44c2018fbd60a9e1281.jsonl",
+              "path": "verifications/pending/8b94e4bcf531439b7f113a003207890640cfcb759760f44c2018fbd60a9e1281.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10423,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "8dfcb9481994c87ba8dc500343825a9ba03b7817c81ef9ae11c36db3b6e22911.jsonl",
+              "path": "verifications/pending/8dfcb9481994c87ba8dc500343825a9ba03b7817c81ef9ae11c36db3b6e22911.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2466,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "8f1ab9d0242d973c235383120cb03b2e29629daf96fac10114ea01f67188704b.jsonl",
+              "path": "verifications/pending/8f1ab9d0242d973c235383120cb03b2e29629daf96fac10114ea01f67188704b.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11213,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "922969cc540546d3d6f9cfdc2c0ee4016fff4b12bd2a9cce9650283cc0b8cdef.jsonl",
+              "path": "verifications/pending/922969cc540546d3d6f9cfdc2c0ee4016fff4b12bd2a9cce9650283cc0b8cdef.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6074,
+              "mtime": "2026-12-21T17:42:28+08:00"
+            },
+            {
+              "name": "94f73d39883f8d4b936b428104a7b4537b1a27e1d43d3e836a0914788f6b3729.jsonl",
+              "path": "verifications/pending/94f73d39883f8d4b936b428104a7b4537b1a27e1d43d3e836a0914788f6b3729.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5369,
+              "mtime": "2026-12-21T18:08:57+08:00"
+            },
+            {
+              "name": "98b481674a6aefe43b924697b71bb391cdcd1dc90d42fd958d6cc974003fcfb0.jsonl",
+              "path": "verifications/pending/98b481674a6aefe43b924697b71bb391cdcd1dc90d42fd958d6cc974003fcfb0.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2376,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "99ff9813eed4e2783891fbaee4c16d134d838343c75726d6df4458bd56a2fcd1.jsonl",
+              "path": "verifications/pending/99ff9813eed4e2783891fbaee4c16d134d838343c75726d6df4458bd56a2fcd1.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14079,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "9e32834137b847f24a45c16666a9895560aba2c929ceaae129b006b08a61bcd1.jsonl",
+              "path": "verifications/pending/9e32834137b847f24a45c16666a9895560aba2c929ceaae129b006b08a61bcd1.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4580,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "a5ee93370e449b085e3c11a1d8fdfbd2d5fb3d95d47d2d5004c6dd6dad422623.jsonl",
+              "path": "verifications/pending/a5ee93370e449b085e3c11a1d8fdfbd2d5fb3d95d47d2d5004c6dd6dad422623.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9808,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "a64079f9d93e63193a4a94d783af40e3b2339be8acebf260945d443daef81fd7.jsonl",
+              "path": "verifications/pending/a64079f9d93e63193a4a94d783af40e3b2339be8acebf260945d443daef81fd7.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 12763,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "a738db4c1d31bb69b24af61918ddeb2a42c3318ac0f1c18e218defc70aad8f92.jsonl",
+              "path": "verifications/pending/a738db4c1d31bb69b24af61918ddeb2a42c3318ac0f1c18e218defc70aad8f92.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5699,
+              "mtime": "2026-12-21T17:47:05+08:00"
+            },
+            {
+              "name": "a7643cc7c74582c2982fd269d94f05f0ef1bfa4c3532863d1443dc876e4b198d.jsonl",
+              "path": "verifications/pending/a7643cc7c74582c2982fd269d94f05f0ef1bfa4c3532863d1443dc876e4b198d.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6203,
+              "mtime": "2026-12-21T18:11:58+08:00"
+            },
+            {
+              "name": "abfe6fd7ac5525a4a4c0a161e3e1f713cd4b288e765d39e5d5840f74921a3bc5.jsonl",
+              "path": "verifications/pending/abfe6fd7ac5525a4a4c0a161e3e1f713cd4b288e765d39e5d5840f74921a3bc5.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4913,
+              "mtime": "2026-12-21T18:08:57+08:00"
+            },
+            {
+              "name": "ad9892539fe7a0459bd146ee1a9c0544afb83564b5c828e1d60c890d8003ce67.jsonl",
+              "path": "verifications/pending/ad9892539fe7a0459bd146ee1a9c0544afb83564b5c828e1d60c890d8003ce67.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10896,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "bc411f80bc1e8ef9ae726660f605389dfc3891dba85da5547fd62ce221c5af97.jsonl",
+              "path": "verifications/pending/bc411f80bc1e8ef9ae726660f605389dfc3891dba85da5547fd62ce221c5af97.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 12549,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430.jsonl",
+              "path": "verifications/pending/c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11221,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "c8be00184c1027ceb4a00d0740ed1b4c0f0fa3f552c15b22da6148e31b96f682.jsonl",
+              "path": "verifications/pending/c8be00184c1027ceb4a00d0740ed1b4c0f0fa3f552c15b22da6148e31b96f682.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11247,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "ce07769850a0413b77960ff7e3bd2b06847a77608c1d19d99642bcaa9d4c820b.jsonl",
+              "path": "verifications/pending/ce07769850a0413b77960ff7e3bd2b06847a77608c1d19d99642bcaa9d4c820b.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 12016,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.jsonl",
+              "path": "verifications/pending/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10293,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "de119ed2dcb72e5ad12b92f86feceea686f0e0d7bf33d6bfe047ba80f7863c79.jsonl",
+              "path": "verifications/pending/de119ed2dcb72e5ad12b92f86feceea686f0e0d7bf33d6bfe047ba80f7863c79.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10097,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "e4f2d5c313c9c512f7afc8936d45b2e631aa7889fb149e6b8a3ef8c673fb08ec.jsonl",
+              "path": "verifications/pending/e4f2d5c313c9c512f7afc8936d45b2e631aa7889fb149e6b8a3ef8c673fb08ec.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6339,
+              "mtime": "2026-12-21T18:16:27+08:00"
+            },
+            {
+              "name": "e93b6b234a0e1cf61bdeee64e59f18e1bbe27b243820198d544a0741c876349f.jsonl",
+              "path": "verifications/pending/e93b6b234a0e1cf61bdeee64e59f18e1bbe27b243820198d544a0741c876349f.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6649,
+              "mtime": "2026-12-21T17:47:05+08:00"
+            },
+            {
+              "name": "ec3fd1a67a48297584bab45a043261532dc3d225413404f4b58efff7c7c450bf.jsonl",
+              "path": "verifications/pending/ec3fd1a67a48297584bab45a043261532dc3d225413404f4b58efff7c7c450bf.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2195,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "f119d96acb151d311d72075d169a6c16bbbaa4b4cb25d71a83b868838f58e851.jsonl",
+              "path": "verifications/pending/f119d96acb151d311d72075d169a6c16bbbaa4b4cb25d71a83b868838f58e851.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2458,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "f300b5791a717f6e84b32f09bc6fa79af8dd4b1aa18179c1f9a442680f1cbde9.jsonl",
+              "path": "verifications/pending/f300b5791a717f6e84b32f09bc6fa79af8dd4b1aa18179c1f9a442680f1cbde9.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 40476,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "fc940d8a29eb1525e38aaac2bd8abe0585ef596ed02b67a6fd3543687a7e74fb.jsonl",
+              "path": "verifications/pending/fc940d8a29eb1525e38aaac2bd8abe0585ef596ed02b67a6fd3543687a7e74fb.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2377,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de.jsonl",
+              "path": "verifications/pending/fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5831,
+              "mtime": "2026-12-21T17:52:56+08:00"
+            }
+          ],
+          "total": 45,
+          "returned": 45,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 45,
+          "returned": 45,
+          "truncated": false
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功；第 2 条 fs.list 成功：45。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 3,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功；第 2 条 fs.list 成功：45。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 2,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              2,
+              3
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000101"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000034"
+        },
+        "why": "核对命题 000034 的台账字面与等级（台账一致角度）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000034",
+          "origin": "own_result",
+          "kind": "concept",
+          "label": "T_弱(n)（弱三角定向全称阈值）",
+          "statement_text": "设 n 为正整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。设 G=(V,E) 为 n 顶点简单图，D 为 G 的一个定向；记 c_D(v) 为 v 所落在的有向 3-圈的个数；若 c_D(v) ≥ 1 对每个 v∈V 成立，称 D 为 G 的弱三角定向。称 t ∈ K_n 满足弱版本全称阈值条件，若 (a) 对每个 k∈K_n 且 k > t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向；(b) 对每个 k∈K_n 且 k ≤ t，存在 n 顶点简单连通无桥 k-正则图 G，使得 G 的每个定向 D 都存在顶点 u∈V 满足 c_D(u)=0。若 K_n 中存在唯一的这样的 t，记该 t 为 T_弱(n)；若 K_n 中没有这样的 t，则称 T_弱(n) 取空值（据 stmt:000024，n≥4 时该 t 唯一且等于 max{k∈K_n : k ≤ n/2}；n=3 与 n≤2 时取空值）。",
+          "statement_full": "设 n 为正整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。设 G=(V,E) 为 n 顶点简单图，D 为 G 的一个定向；记 c_D(v) 为 v 所落在的有向 3-圈的个数；若 c_D(v) ≥ 1 对每个 v∈V 成立，称 D 为 G 的弱三角定向。称 t ∈ K_n 满足弱版本全称阈值条件，若 (a) 对每个 k∈K_n 且 k > t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向；(b) 对每个 k∈K_n 且 k ≤ t，存在 n 顶点简单连通无桥 k-正则图 G，使得 G 的每个定向 D 都存在顶点 u∈V 满足 c_D(u)=0。若 K_n 中存在唯一的这样的 t，记该 t 为 T_弱(n)；若 K_n 中没有这样的 t，则称 T_弱(n) 取空值（据 stmt:000024，n≥4 时该 t 唯一且等于 max{k∈K_n : k ≤ n/2}；n=3 与 n≤2 时取空值）。",
+          "proof_text": "",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "自产概念（origin=own_result）：定义正文由在册命题 stmt:000024 的原话反推改写（非文献引文）⇒ 引文回验不适用，未设 quote_verified",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [
+            "000016",
+            "000017",
+            "000024"
+          ],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "manuscripts/F/f-proof-000013.md"
+          },
+          "created_at": "2026-12-21T17:28:57+08:00",
+          "created_by": "t-000022",
+          "_proposition_adjudication": {
+            "checked": false,
+            "attempted": true,
+            "verdict": "",
+            "canonical_name": "",
+            "same_as": "",
+            "basis": "",
+            "reason": "kind='concept' 不在命题性的那几档 ['theorem', 'lemma', 'proposition', 'corollary', 'conjecture', 'example'] 里 ⇒ 不是命题，不参与同一性判定（也不洗它的名字）",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-21T17:28:57+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "F"
+          ],
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000182.md",
+            "2": "manuscripts/B/b-proof-000192.md"
+          },
+          "manuscript_sha256": {
+            "1": "d2ff4dae15b57dc276474908c2b09d0ab22c12001239979ad1957723c657f893",
+            "2": "d2ff4dae15b57dc276474908c2b09d0ab22c12001239979ad1957723c657f893"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000034",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 4
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40960,
+        "prompt_cache_miss_tokens": 4928,
+        "tokens_in": 45888,
+        "tokens_out": 6982,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000101"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000024"
+        },
+        "why": "核对命题 000024 的正文与等级（命题段里「据 stmt:000024」那条）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000024",
+          "origin": "own_result",
+          "kind": "theorem",
+          "label": "正则图弱三角定向阈值定理",
+          "statement_text": "设 n 为正整数，K_n = {k ∈ Z : 2 ≤ k ≤ n−1，nk 为偶数}。设 G=(V,E) 为 n 顶点简单图，D 为 G 的一个定向（给每条边 {u,v} 指定 u→v 或 v→u 之一）；若三个互异顶点 a,b,c 使 D 含弧 a→b、b→c、c→a，则称它们构成 D 的一个有向 3-圈，称 a,b,c 各落在该有向 3-圈中；记 c_D(v) 为 v 所落在的有向 3-圈的个数；若 c_D(v)≥1 对每个 v∈V 成立，称 D 为 G 的弱三角定向。称 t∈K_n 满足弱版本全称阈值条件，若 (a) 对每个 k∈K_n 且 k>t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向；(b) 对每个 k∈K_n 且 k≤t，存在 n 顶点简单连通无桥 k-正则图 G，使得 G 的每个定向 D 都存在顶点 u∈V 满足 c_D(u)=0。则：(1) 若 n≥4，则 {k∈K_n : k ≤ n/2} 非空，记其最大元为 t*，则 t* 是 K_n 中唯一满足 (a)(b) 的整数，且 n 为偶数时 t* = n/2，n ≡ 1 (mod 4) 时 t* = (n−1)/2，n ≡ 3 (mod 4) 时 t* = (n−3)/2；(2) 若 n = 3，则 K_3 = {2}，K_3 中没有满足 (a)(b) 的整数，故 T_弱(3) 取空值；(3) 若 n ≤ 2，则 K_n = ∅，故 T_弱(n) 取空值。",
+          "statement_full": "设 n 为正整数，K_n = {k ∈ Z : 2 ≤ k ≤ n−1，nk 为偶数}。设 G=(V,E) 为 n 顶点简单图，D 为 G 的一个定向（给每条边 {u,v} 指定 u→v 或 v→u 之一）；若三个互异顶点 a,b,c 使 D 含弧 a→b、b→c、c→a，则称它们构成 D 的一个有向 3-圈，称 a,b,c 各落在该有向 3-圈中；记 c_D(v) 为 v 所落在的有向 3-圈的个数；若 c_D(v)≥1 对每个 v∈V 成立，称 D 为 G 的弱三角定向。称 t∈K_n 满足弱版本全称阈值条件，若 (a) 对每个 k∈K_n 且 k>t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向；(b) 对每个 k∈K_n 且 k≤t，存在 n 顶点简单连通无桥 k-正则图 G，使得 G 的每个定向 D 都存在顶点 u∈V 满足 c_D(u)=0。则：(1) 若 n≥4，则 {k∈K_n : k ≤ n/2} 非空，记其最大元为 t*，则 t* 是 K_n 中唯一满足 (a)(b) 的整数，且 n 为偶数时 t* = n/2，n ≡ 1 (mod 4) 时 t* = (n−1)/2，n ≡ 3 (mod 4) 时 t* = (n−3)/2；(2) 若 n = 3，则 K_3 = {2}，K_3 中没有满足 (a)(b) 的整数，故 T_弱(3) 取空值；(3) 若 n ≤ 2，则 K_n = ∅，故 T_弱(n) 取空值。",
+          "proof_text": "1. 1. 约定与定义（本稿自足）：G=(V,E) 为 n 顶点简单图（无自环、无重边），对 v∈V 记 N(v)={u∈V: uv∈E}、d(v)=|N(v)|；G 是 k-正则指 d(v)=k 对一切 v∈V 成立；G 连通指任意两顶点间有路径；边 e 称为 G 的桥，若 G−e（删去 e、顶点集不变）不连通；G 无桥指 G 不含桥。G 的定向 D 指给每条边 {u,v} 恰指定 u→v 或 v→u 之一；互异顶点 a,b,c 使 D 含弧 a→b、b→c、c→a 时称它们构成 D 的一个有向 3-圈；v 落在其中指 v∈{a,b,c}；c_D(v) 为含 v 的有向 3-圈个数；D 为弱三角定向指 c_D(v)≥1 对一切 v∈V。记 K_n={k∈Z: 2≤k≤n−1, nk 为偶数}。称 t∈K_n 满足弱版本全称阈值条件，若 (a) 对每个 k∈K_n 且 k>t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向；(b) 对每个 k∈K_n 且 k≤t，存在 n 顶点简单连通无桥 k-正则图 G，使 G 的每个定向 D 都存在 u∈V 满足 c_D(u)=0。若 K_n 中没有这样的 t，则称 T_弱(n) 取空值。记 δ(C) 为恰有一个端点在 C⊆V 的边集；度数和公式 Σ_{x∈C} d(x) = 2|E(G[C])| + |δ(C)|。（前提）\n2. 2. 共同邻点计数：设 G 是 n 顶点 k-正则简单图，u,v∈V 且 u≠v。由 N(u),N(v)⊆V 得 |N(u)∪N(v)|≤n；容斥给出 |N(u)∩N(v)|=|N(u)|+|N(v)|−|N(u)∪N(v)|=2k−|N(u)∪N(v)|≥2k−n。若 k>n/2 则 2k−n≥1（整数）；又 k>n/2≥0 且 k 为整数给出 k≥1，故 N(v) 非空。（前提）\n3. 3. 每个顶点落在某个三角形中（k>n/2 情形）：设 G 为 n 顶点 k-正则简单图且 k>n/2。任取 v∈V；由第 2 步 N(v) 非空，取 u∈N(v)；由第 2 步（u≠v）存在 w∈N(u)∩N(v)。因 G 简单，w≠u、w≠v，且 vu、uw、wv 均为边，故 {v,u,w} 是含 v 的三角形。（前提）\n4. 4. 相容有向三角形族与扩张引理：称一族有向三角形 F 相容，若每个成员是一个三角形连同其三条边的一个循环定向，且任意两个成员对同一条公共边指定相同的方向（等价地没有一条边在 F 中以两个相反方向出现）；称 F 覆盖 v，若 v 是某成员三角形的顶点。扩张引理：若 F 相容、v 不被 F 的任何成员覆盖、且 T0={v,x,y} 是 G 的三角形（x,y∈N(v), xy∈E），则存在 T0 的一个循环定向使 F∪{(T0,该定向)} 仍相容。证明：因 v 不被覆盖，边 vx 与 vy 不被 F 的任何成员使用；边 xy 若未被 F 使用，取 T0 任一循环定向即可；若被 F 使用，它只能以一个方向出现，取与之相容的循环定向（F 用 x→y 则取 x→y→v→x；F 用 y→x 则取 y→x→v→y）。于是新成员与 F 中每一成员在公共边上方向一致。（前提）\n5. 5. 由相容族造弱定向：设 G 为 n 顶点简单图且每个顶点落在某个三角形中。取 F0=∅；只要当前相容族 F 有未覆盖顶点 v，任选含 v 的三角形 T0={v,x,y}，由第 4 步可把 T0 的一个循环定向加入而保持相容。每步至少使 v 被覆盖，未覆盖顶点数严格减少，故至多 n 步后得到覆盖全部顶点的相容族 F。保留 F 中各成员指定的弧，把 E 中其余边任意定向，得 G 的定向 D；每个顶点是 F 中某成员三角形的顶点，该成员的三条弧构成 D 的有向 3-圈，故 c_D(v)≥1 对一切 v∈V，D 是弱三角定向。（前提）\n6. 6. 推论（k>n/2 的存在性）：设 G 是 n 顶点 k-正则简单图且 k>n/2（不需要连通或无桥）。由第 3 步每顶点落在某三角形中，由第 5 步 G 有弱三角定向。因此若 n 顶点简单连通无桥 k-正则图满足 k>n/2，则它具有弱三角定向。（前提）\n7. 7. 引理 1（无三角形的顶点在任何定向下都不落在有向 3-圈中）：若 v∈V 不落在 G 的任何三角形中，则对 G 的任意定向 D，v 不落在 D 的任何有向 3-圈中。证明：反设 D 的有向 3-圈 (a,b,c) 含 v，由对称性设 v=a；则 D 含弧 v→b、b→c、c→v，故 vb、bc、cv 均为边，b,c 互异且 ≠v，于是 {v,b,c} 是含 v 的三角形，矛盾。（前提）\n8. 8. 引理 2（连通且 k 为偶数的 k-正则图无桥）：设 G 是连通、k-正则简单图且 k 为偶数，则 G 没有桥。证明：反设 e∈E 是 G 的桥；由桥的定义 G−e 不连通。因 G 连通而 G−e 不连通，恰有一条边连接 G−e 的不同连通分支，且该边就是 e；取 G−e 的一个连通分支，其顶点集 C 满足 ∅≠C⊊V 且 δ(C)={e}，于是 |δ(C)|=1。由度数和公式：k|C| = Σ_{x∈C} d(x) = 2|E(G[C])| + |δ(C)| = 2|E(G[C])| + 1 为奇数；但 k 为偶数故 k|C| 为偶数，矛盾。故 G 无桥。（前提）\n9. 9. 引理 3（连通 k-正则二部图在 k≥2 时无桥）：设 G 连通、k-正则、二部（二部划分为 A∪B）且 k≥2，则 G 无桥。证明：反设 e=ab 为桥，a∈A、b∈B。取 C 为 G−e 中含 a 的连通分支的顶点集，则 δ(C)={e} 且 b∉C。G[C] 内 a 的度为 k−1（边 ab 不在 G[C] 中），其余 x∈C∖{a} 的度为 k。对 G[C] 的边数按 A 侧与 B 侧分别求和得 Σ_{x∈C∩A} d_{G[C]}(x) = |E(G[C])| = Σ_{y∈C∩B} d_{G[C]}(y)，即 k|C∩A| − 1 = k|C∩B|，于是 k(|C∩A|−|C∩B|)=1；但 k≥2 为整数，k 不整除 1，矛盾。故 G 无桥。（前提）\n10. 10. 情形一（n 为偶数）：写 n=2m（由 k≥2、k≤n/2 得 m≥2），假设给出 2≤k≤m。构造 G_1：顶点集 X∪Y，X={x_0,…,x_{m−1}}、Y={y_0,…,y_{m−1}}，下标一律模 m；边集为 {x_i y_j : i,j∈Z_m 且 (j−i) mod m ∈ {0,1,…,k−1}}。验证：(i) 简单：边只连 X 与 Y，无自环；(ii) k-正则：固定 i，x_i 的邻点恰为 y_i,…,y_{i+k−1}（模 m），因 1≤k≤m 这 k 个下标互异，故 d(x_i)=k；同理 d(y_j)=k；(iii) 二部 ⇒ 无三角形：若 {u,v,w} 两两相邻，不妨 u∈X、v∈Y，则 w 与 u 相邻给 w∈Y，而 w 与 v∈Y 相邻与二部性矛盾；(iv) 连通：x_i y_{i+1}∈E（偏移 1∈{0,…,k−1}，需 k≥2）且 x_{i+1}y_{i+1}∈E（偏移 0），故 x_i 与 x_{i+1} 在同一分支，连锁得全部 x_i 同分支；又 y_j 与 x_j 相邻，故 G_1 连通；(v) 无桥：由引理 3（k≥2、连通、k-正则、二部）。由 (iii) 任一顶点都不落在任何三角形中，故由引理 1，对 G_1 的任意定向 D 与任意顶点 v，v 不落在 D 的任何有向 3-圈中；按第 1 步定义，G_1 的任意定向都不是弱三角定向。（前提）\n11. 11. 情形二（n 为奇数）：由 nk 为偶数与 n 为奇数得 k 为偶数；写 n=2m+1，由 k≤n/2 与 k 为整数得 k≤m，故 2≤k≤m 且 k 偶（从而 n≥5、m≥2）。构造 G_2：顶点集 X∪{x_*}∪Y，X={x_0,…,x_{m−1}}、Y={y_0,…,y_{m−1}}（下标模 m）。边集三类：(a) x_* y_j ∈ E 对 0≤j≤k−1；(b) x_i y_j ∈ E 当 (j−i) mod m ∈ {1,…,k−1}，或当 j=i 且 i≥k；(c) x_{2t}x_{2t+1} ∈ E 对 t=0,…,k/2−1。验证：(i) 对 i<k：x_i 的邻点恰为 y_{i+1},…,y_{i+k−1}（k−1 个互异下标，偏移 0 的 x_i y_i 不取）加 (c) 中唯一配对，故 d(x_i)=k；(ii) 对 k≤i≤m−1：x_i 的邻点恰为 y_i,…,y_{i+k−1}（k 个互异下标）且不在 (c) 中，故 d(x_i)=k；(iii) d(x_*)=k（邻点 y_0,…,y_{k−1} 互异，k≤m）；(iv) 对 j<k：y_j 的邻点为 x_* 与 x_{j−a}（a=1,…,k−1）共 k 个互异下标；(v) 对 j≥k：y_j 的邻点为 x_j 与 x_{j−a}（a=1,…,k−1）共 k 个，且 j≥k 故不与 x_* 相邻。三类边互不相交且无重边，故 G_2 简单且 k-正则。（前提）\n12. 12. 情形二（续）：G_2 的三角形、连通性与无桥性。(i) x_* 不落在任何三角形中：N(x_*)={y_0,…,y_{k−1}}⊆Y，而 Y 是独立集（(a)(b) 连 X∪{x_*} 与 Y，(c) 落在 X 内部），故 N(x_*) 中任两点不相邻。(ii) 连通性：若 k<m，对 t∈{k,…,m−1} 有 x_t y_t、x_t y_{t+1}∈E（偏移 0、1），又 x_{m−1} y_0∈E（0−(m−1)≡1 mod m）、x_* y_0∈E，故链 x_*—y_0—x_{m−1}—y_{m−1}—…—x_k—y_k—x_{k−1} 同分支 C；k 偶故 (c) 中 x_{k−1} 与 x_{k−2} 配对，x_{k−2}∈C；对 0≤i≤k−2 有 y_{k−1} x_i∈E（偏移 (k−1)−i∈{1,…,k−1}），故 y_{k−1}∈C 进而 x_0,…,x_{k−2}∈C；对 1≤j≤k−2 有 y_j x_{j−1}∈E（偏移 1），故 y_1,…,y_{k−2}∈C；于是 C 含全部顶点，G_2 连通。若 k=m（k 偶）：每个 y_j 与 x_* 相邻，每个 x_i 与 y_{i+1} 相邻（偏移 1，k≥2），故 G_2 连通。(iii) 无桥：k 偶且 G_2 连通、k-正则，由引理 2 得 G_2 无桥。故由 (i) 与引理 1，对 G_2 的任意定向 D，x_* 不落在 D 的任何有向 3-圈中；按第 1 步定义，G_2 的任意定向都不是弱三角定向。（前提）\n13. 13. 条件 (b) 的存在性（汇总）：设 k∈K_n 且 k≤n/2，即 2≤k≤n−1、nk 偶；由 k≥2、k≤n/2 得 n≥4。若 n 偶：写 n=2m 得 2≤k≤m，取 G=G_1（第 10 步）；若 n 奇：得 k 偶、2≤k≤m，取 G=G_2（第 11、12 步）。两情形下 G 均为 n 顶点简单、连通、无桥 k-正则图，且存在不含于任何三角形的顶点（G_1 任一顶点，G_2 的 x_*）；由引理 1，其任意定向 D 都有 c_D(u)=0 的顶点。故 (b) 所要求的图对每个 k≤n/2 存在。（前提）\n14. 14. t* 的存在与显式值：设 n≥4。由定义 2∈K_n（2≤n−1 且 2n 偶）且 2≤n/2，故 A_n={k∈K_n: k≤n/2} 非空有限，最大元 t* 存在。若 n 为偶数，则 nk 恒偶，K_n={2,…,n−1}，故 t*=n/2（n≥4 ⇒ 2≤n/2≤n−1）。若 n 为奇数，则 nk 偶 ⇔ k 偶，K_n={k∈Z: 2≤k≤n−1, k 偶}；n≡1 (mod 4) 时 (n−1)/2 为偶且 ≤n/2，故 t*=(n−1)/2；n≡3 (mod 4) 且 n≥4 偶得 n≥7，最大偶数为 (n−3)/2。（前提）\n15. 15. t* 满足 (a)：设 k∈K_n 且 k>t*。若 k≤n/2，则 k∈A_n，与 t* 是 A_n 最大元矛盾；故 k>n/2。由第 6 步，任何 n 顶点简单连通无桥 k-正则图都有弱三角定向。故 (a) 对 t* 成立。（前提）\n16. 16. t* 满足 (b)：设 k∈K_n 且 k≤t*。因 t*≤n/2，得 k≤n/2，由第 13 步存在 n 顶点简单连通无桥 k-正则图使任意定向都有 c_D(u)=0 的顶点。故 (b) 对 t* 成立。（前提）\n17. 17. 唯一性：设 t'∈K_n 也满足 (a)(b)。若 t'>t*：因 t* 是 A_n 最大元，t'>n/2；取 k=t'∈K_n，由第 6 步任何 n 顶点简单连通无桥 k-正则图都有弱三角定向，而 (b) 要求存在这样的图使任何定向都有未被覆盖顶点；若此图存在则与第 6 步矛盾，若不存在则 (b) 的存在断言失败，两种情形都与 (b) 矛盾。若 t'<t*：取 k=t*∈K_n，有 t'<k≤n/2，由第 13 步存在 n 顶点简单连通无桥 k-正则图 G 使任意定向有顶点不被覆盖（特别地 G 没有弱三角定向）；但 (a) 对 t' 要求所有这样的图都有弱三角定向，矛盾。故 t'=t*，满足 (a)(b) 的 t 唯一。（前提）\n18. 18. n=3 的空值：K_3={k∈Z: 2≤k≤2, 3k 偶}={2}。t=2 时 (a) 空真（K_3 中无 k>2）；(b) 在 k=2 要求存在 3 顶点简单连通无桥 2-正则图使任意定向都有顶点不落在任何有向 3-圈中。任何 3 顶点简单连通 2-正则图必为 K_3（三顶点度数均为 2，故两两相邻）；把 K_3 的三条边按循环 1→2→3→1 定向得到一个含全部三个顶点的有向 3-圈，故该图不满足 (b)。K_3 中唯一候选 t=2 不满足 (b)，故无 t 满足 (a)(b)，即 T_弱(3) 取空值。（前提）\n19. 19. n≤2 的空值：n=1 时 K_1={k∈Z: 2≤k≤0}=∅；n=2 时 K_2={k∈Z: 2≤k≤1}=∅。因 T_弱(n) 要求 t∈K_n，此时无 t 可取，故 T_弱(n) 取空值。第 14–19 步合起来完成结论 (1)(2)(3) 的全部断言。（前提）",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000013.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 1. 约定与定义（本稿自足）：G=(V,E) 为 n 顶点简单图（无自环、无重边），对 v∈V 记 N(v)={u∈V: uv∈E}、d(v)=|N(v)|；G 是 k-正则指 d(v)=k 对一切 v∈V 成立；G 连通指任意两顶点间有路径；边 e 称为 G 的桥，若 G−e（删去 e、顶点集不变）不连通；G 无桥指 G 不含桥。G 的定向 D 指给每条边 {u,v} 恰指定 u→v 或 v→u 之一；互异顶点 a,b,c 使 D 含弧 a→b、b→c、c→a 时称它们构成 D 的一个有向 3-圈；v 落在其中指 v∈{a,b,c}；c_D(v) 为含 v 的有向 3-圈个数；D 为弱三角定向指 c_D(v)≥1 对一切 v∈V。记 K_n={k∈Z: 2≤k≤n−1, nk 为偶数}。称 t∈K_n 满足弱版本全称阈值条件，若 (a) 对每个 k∈K_n 且 k>t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向；(b) 对每个 k∈K_n 且 k≤t，存在 n 顶点简单连通无桥 k-正则图 G，使 G 的每个定向 D 都存在 u∈V 满足 c_D(u)=0。若 K_n 中没有这样的 t，则称 T_弱(n) 取空值。记 δ(C) 为恰有一个端点在 C⊆V 的边集；度数和公式 Σ_{x∈C} d(x) = 2|E(G[C])| + |δ(C)|。（前提）\n2. 2. 共同邻点计数：设 G 是 n 顶点 k-正则简单图，u,v∈V 且 u≠v。由 N(u),N(v)⊆V 得 |N(u)∪N(v)|≤n；容斥给出 |N(u)∩N(v)|=|N(u)|+|N(v)|−|N(u)∪N(v)|=2k−|N(u)∪N(v)|≥2k−n。若 k>n/2 则 2k−n≥1（整数）；又 k>n/2≥0 且 k 为整数给出 k≥1，故 N(v) 非空。（前提）\n3. 3. 每个顶点落在某个三角形中（k>n/2 情形）：设 G 为 n 顶点 k-正则简单图且 k>n/2。任取 v∈V；由第 2 步 N(v) 非空，取 u∈N(v)；由第 2 步（u≠v）存在 w∈N(u)∩N(v)。因 G 简单，w≠u、w≠v，且 vu、uw、wv 均为边，故 {v,u,w} 是含 v 的三角形。（前提）\n4. 4. 相容有向三角形族与扩张引理：称一族有向三角形 F 相容，若每个成员是一个三角形连同其三条边的一个循环定向，且任意两个成员对同一条公共边指定相同的方向（等价地没有一条边在 F 中以两个相反方向出现）；称 F 覆盖 v，若 v 是某成员三角形的顶点。扩张引理：若 F 相容、v 不被 F 的任何成员覆盖、且 T0={v,x,y} 是 G 的三角形（x,y∈N(v), xy∈E），则存在 T0 的一个循环定向使 F∪{(T0,该定向)} 仍相容。证明：因 v 不被覆盖，边 vx 与 vy 不被 F 的任何成员使用；边 xy 若未被 F 使用，取 T0 任一循环定向即可；若被 F 使用，它只能以一个方向出现，取与之相容的循环定向（F 用 x→y 则取 x→y→v→x；F 用 y→x 则取 y→x→v→y）。于是新成员与 F 中每一成员在公共边上方向一致。（前提）\n5. 5. 由相容族造弱定向：设 G 为 n 顶点简单图且每个顶点落在某个三角形中。取 F0=∅；只要当前相容族 F 有未覆盖顶点 v，任选含 v 的三角形 T0={v,x,y}，由第 4 步可把 T0 的一个循环定向加入而保持相容。每步至少使 v 被覆盖，未覆盖顶点数严格减少，故至多 n 步后得到覆盖全部顶点的相容族 F。保留 F 中各成员指定的弧，把 E 中其余边任意定向，得 G 的定向 D；每个顶点是 F 中某成员三角形的顶点，该成员的三条弧构成 D 的有向 3-圈，故 c_D(v)≥1 对一切 v∈V，D 是弱三角定向。（前提）\n6. 6. 推论（k>n/2 的存在性）：设 G 是 n 顶点 k-正则简单图且 k>n/2（不需要连通或无桥）。由第 3 步每顶点落在某三角形中，由第 5 步 G 有弱三角定向。因此若 n 顶点简单连通无桥 k-正则图满足 k>n/2，则它具有弱三角定向。（前提）\n7. 7. 引理 1（无三角形的顶点在任何定向下都不落在有向 3-圈中）：若 v∈V 不落在 G 的任何三角形中，则对 G 的任意定向 D，v 不落在 D 的任何有向 3-圈中。证明：反设 D 的有向 3-圈 (a,b,c) 含 v，由对称性设 v=a；则 D 含弧 v→b、b→c、c→v，故 vb、bc、cv 均为边，b,c 互异且 ≠v，于是 {v,b,c} 是含 v 的三角形，矛盾。（前提）\n8. 8. 引理 2（连通且 k 为偶数的 k-正则图无桥）：设 G 是连通、k-正则简单图且 k 为偶数，则 G 没有桥。证明：反设 e∈E 是 G 的桥；由桥的定义 G−e 不连通。因 G 连通而 G−e 不连通，恰有一条边连接 G−e 的不同连通分支，且该边就是 e；取 G−e 的一个连通分支，其顶点集 C 满足 ∅≠C⊊V 且 δ(C)={e}，于是 |δ(C)|=1。由度数和公式：k|C| = Σ_{x∈C} d(x) = 2|E(G[C])| + |δ(C)| = 2|E(G[C])| + 1 为奇数；但 k 为偶数故 k|C| 为偶数，矛盾。故 G 无桥。（前提）\n9. 9. 引理 3（连通 k-正则二部图在 k≥2 时无桥）：设 G 连通、k-正则、二部（二部划分为 A∪B）且 k≥2，则 G 无桥。证明：反设 e=ab 为桥，a∈A、b∈B。取 C 为 G−e 中含 a 的连通分支的顶点集，则 δ(C)={e} 且 b∉C。G[C] 内 a 的度为 k−1（边 ab 不在 G[C] 中），其余 x∈C∖{a} 的度为 k。对 G[C] 的边数按 A 侧与 B 侧分别求和得 Σ_{x∈C∩A} d_{G[C]}(x) = |E(G[C])| = Σ_{y∈C∩B} d_{G[C]}(y)，即 k|C∩A| − 1 = k|C∩B|，于是 k(|C∩A|−|C∩B|)=1；但 k≥2 为整数，k 不整除 1，矛盾。故 G 无桥。（前提）\n10. 10. 情形一（n 为偶数）：写 n=2m（由 k≥2、k≤n/2 得 m≥2），假设给出 2≤k≤m。构造 G_1：顶点集 X∪Y，X={x_0,…,x_{m−1}}、Y={y_0,…,y_{m−1}}，下标一律模 m；边集为 {x_i y_j : i,j∈Z_m 且 (j−i) mod m ∈ {0,1,…,k−1}}。验证：(i) 简单：边只连 X 与 Y，无自环；(ii) k-正则：固定 i，x_i 的邻点恰为 y_i,…,y_{i+k−1}（模 m），因 1≤k≤m 这 k 个下标互异，故 d(x_i)=k；同理 d(y_j)=k；(iii) 二部 ⇒ 无三角形：若 {u,v,w} 两两相邻，不妨 u∈X、v∈Y，则 w 与 u 相邻给 w∈Y，而 w 与 v∈Y 相邻与二部性矛盾；(iv) 连通：x_i y_{i+1}∈E（偏移 1∈{0,…,k−1}，需 k≥2）且 x_{i+1}y_{i+1}∈E（偏移 0），故 x_i 与 x_{i+1} 在同一分支，连锁得全部 x_i 同分支；又 y_j 与 x_j 相邻，故 G_1 连通；(v) 无桥：由引理 3（k≥2、连通、k-正则、二部）。由 (iii) 任一顶点都不落在任何三角形中，故由引理 1，对 G_1 的任意定向 D 与任意顶点 v，v 不落在 D 的任何有向 3-圈中；按第 1 步定义，G_1 的任意定向都不是弱三角定向。（前提）\n11. 11. 情形二（n 为奇数）：由 nk 为偶数与 n 为奇数得 k 为偶数；写 n=2m+1，由 k≤n/2 与 k 为整数得 k≤m，故 2≤k≤m 且 k 偶（从而 n≥5、m≥2）。构造 G_2：顶点集 X∪{x_*}∪Y，X={x_0,…,x_{m−1}}、Y={y_0,…,y_{m−1}}（下标模 m）。边集三类：(a) x_* y_j ∈ E 对 0≤j≤k−1；(b) x_i y_j ∈ E 当 (j−i) mod m ∈ {1,…,k−1}，或当 j=i 且 i≥k；(c) x_{2t}x_{2t+1} ∈ E 对 t=0,…,k/2−1。验证：(i) 对 i<k：x_i 的邻点恰为 y_{i+1},…,y_{i+k−1}（k−1 个互异下标，偏移 0 的 x_i y_i 不取）加 (c) 中唯一配对，故 d(x_i)=k；(ii) 对 k≤i≤m−1：x_i 的邻点恰为 y_i,…,y_{i+k−1}（k 个互异下标）且不在 (c) 中，故 d(x_i)=k；(iii) d(x_*)=k（邻点 y_0,…,y_{k−1} 互异，k≤m）；(iv) 对 j<k：y_j 的邻点为 x_* 与 x_{j−a}（a=1,…,k−1）共 k 个互异下标；(v) 对 j≥k：y_j 的邻点为 x_j 与 x_{j−a}（a=1,…,k−1）共 k 个，且 j≥k 故不与 x_* 相邻。三类边互不相交且无重边，故 G_2 简单且 k-正则。（前提）\n12. 12. 情形二（续）：G_2 的三角形、连通性与无桥性。(i) x_* 不落在任何三角形中：N(x_*)={y_0,…,y_{k−1}}⊆Y，而 Y 是独立集（(a)(b) 连 X∪{x_*} 与 Y，(c) 落在 X 内部），故 N(x_*) 中任两点不相邻。(ii) 连通性：若 k<m，对 t∈{k,…,m−1} 有 x_t y_t、x_t y_{t+1}∈E（偏移 0、1），又 x_{m−1} y_0∈E（0−(m−1)≡1 mod m）、x_* y_0∈E，故链 x_*—y_0—x_{m−1}—y_{m−1}—…—x_k—y_k—x_{k−1} 同分支 C；k 偶故 (c) 中 x_{k−1} 与 x_{k−2} 配对，x_{k−2}∈C；对 0≤i≤k−2 有 y_{k−1} x_i∈E（偏移 (k−1)−i∈{1,…,k−1}），故 y_{k−1}∈C 进而 x_0,…,x_{k−2}∈C；对 1≤j≤k−2 有 y_j x_{j−1}∈E（偏移 1），故 y_1,…,y_{k−2}∈C；于是 C 含全部顶点，G_2 连通。若 k=m（k 偶）：每个 y_j 与 x_* 相邻，每个 x_i 与 y_{i+1} 相邻（偏移 1，k≥2），故 G_2 连通。(iii) 无桥：k 偶且 G_2 连通、k-正则，由引理 2 得 G_2 无桥。故由 (i) 与引理 1，对 G_2 的任意定向 D，x_* 不落在 D 的任何有向 3-圈中；按第 1 步定义，G_2 的任意定向都不是弱三角定向。（前提）\n13. 13. 条件 (b) 的存在性（汇总）：设 k∈K_n 且 k≤n/2，即 2≤k≤n−1、nk 偶；由 k≥2、k≤n/2 得 n≥4。若 n 偶：写 n=2m 得 2≤k≤m，取 G=G_1（第 10 步）；若 n 奇：得 k 偶、2≤k≤m，取 G=G_2（第 11、12 步）。两情形下 G 均为 n 顶点简单、连通、无桥 k-正则图，且存在不含于任何三角形的顶点（G_1 任一顶点，G_2 的 x_*）；由引理 1，其任意定向 D 都有 c_D(u)=0 的顶点。故 (b) 所要求的图对每个 k≤n/2 存在。（前提）\n14. 14. t* 的存在与显式值：设 n≥4。由定义 2∈K_n（2≤n−1 且 2n 偶）且 2≤n/2，故 A_n={k∈K_n: k≤n/2} 非空有限，最大元 t* 存在。若 n 为偶数，则 nk 恒偶，K_n={2,…,n−1}，故 t*=n/2（n≥4 ⇒ 2≤n/2≤n−1）。若 n 为奇数，则 nk 偶 ⇔ k 偶，K_n={k∈Z: 2≤k≤n−1, k 偶}；n≡1 (mod 4) 时 (n−1)/2 为偶且 ≤n/2，故 t*=(n−1)/2；n≡3 (mod 4) 且 n≥4 偶得 n≥7，最大偶数为 (n−3)/2。（前提）\n15. 15. t* 满足 (a)：设 k∈K_n 且 k>t*。若 k≤n/2，则 k∈A_n，与 t* 是 A_n 最大元矛盾；故 k>n/2。由第 6 步，任何 n 顶点简单连通无桥 k-正则图都有弱三角定向。故 (a) 对 t* 成立。（前提）\n16. 16. t* 满足 (b)：设 k∈K_n 且 k≤t*。因 t*≤n/2，得 k≤n/2，由第 13 步存在 n 顶点简单连通无桥 k-正则图使任意定向都有 c_D(u)=0 的顶点。故 (b) 对 t* 成立。（前提）\n17. 17. 唯一性：设 t'∈K_n 也满足 (a)(b)。若 t'>t*：因 t* 是 A_n 最大元，t'>n/2；取 k=t'∈K_n，由第 6 步任何 n 顶点简单连通无桥 k-正则图都有弱三角定向，而 (b) 要求存在这样的图使任何定向都有未被覆盖顶点；若此图存在则与第 6 步矛盾，若不存在则 (b) 的存在断言失败，两种情形都与 (b) 矛盾。若 t'<t*：取 k=t*∈K_n，有 t'<k≤n/2，由第 13 步存在 n 顶点简单连通无桥 k-正则图 G 使任意定向有顶点不被覆盖（特别地 G 没有弱三角定向）；但 (a) 对 t' 要求所有这样的图都有弱三角定向，矛盾。故 t'=t*，满足 (a)(b) 的 t 唯一。（前提）\n18. 18. n=3 的空值：K_3={k∈Z: 2≤k≤2, 3k 偶}={2}。t=2 时 (a) 空真（K_3 中无 k>2）；(b) 在 k=2 要求存在 3 顶点简单连通无桥 2-正则图使任意定向都有顶点不落在任何有向 3-圈中。任何 3 顶点简单连通 2-正则图必为 K_3（三顶点度数均为 2，故两两相邻）；把 K_3 的三条边按循环 1→2→3→1 定向得到一个含全部三个顶点的有向 3-圈，故该图不满足 (b)。K_3 中唯一候选 t=2 不满足 (b)，故无 t 满足 (a)(b)，即 T_弱(3) 取空值。（前提）\n19. 19. n≤2 的空值：n=1 时 K_1={k∈Z: 2≤k≤0}=∅；n=2 时 K_2={k∈Z: 2≤k≤1}=∅。因 T_弱(n) 要求 t∈K_n，此时无 t 可取，故 T_弱(n) 取空值。第 14–19 步合起来完成结论 (1)(2)(3) 的全部断言。（前提）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "u-000121",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/pending/c8be00184c1027ceb4a00d0740ed1b4c0f0fa3f552c15b22da6148e31b96f682.jsonl#u-000121",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "c8be00184c1027ceb4a00d0740ed1b4c0f0fa3f552c15b22da6148e31b96f682",
+                "manuscript": "manuscripts/F/f-proof-000013.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "1": false
+              },
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "c8be00184c1027ceb4a00d0740ed1b4c0f0fa3f552c15b22da6148e31b96f682"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "manuscripts/F/f-proof-000013.md"
+          },
+          "created_at": "2026-12-20T04:55:54+08:00",
+          "created_by": "t-000263",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "正则图弱三角定向阈值定理",
+            "same_as": "",
+            "basis": "条件：本条条件是 n 顶点简单连通无桥 k-正则图（k∈K_n）的定向及弱三角定向定义；候选 000022 的条件是 ℓ≥3、C⃗ 为 ℓ-圈的非有向圈定向、μ>0、n≥n0、ℓ|n，且定向图 D 满足 δ⁰(D)≥(1/4+μ)n 与 α(D)≤γn，条件组不同。；结论：本条结论是弱版本全称阈值 t* 的存在唯一性及 n≥4、n=3、n≤2 时的取值或空值；候选 000022 的结论是 D 含有 C⃗-factor，结论不同。；本条讨论正则图的弱三角定向全称阈值，候选 000022 讨论高最小半度、低独立数定向图中的 C⃗-factor，条件组与结论组均不一致。",
+            "reason": "本条讨论正则图的弱三角定向全称阈值，候选 000022 讨论高最小半度、低独立数定向图中的 C⃗-factor，条件组与结论组均不一致。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-20T04:55:54+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "F"
+          ],
+          "proof_author_codes": [
+            "t-000045"
+          ],
+          "proof_no": 1,
+          "proof_sha256": "c8be00184c1027ceb4a00d0740ed1b4c0f0fa3f552c15b22da6148e31b96f682",
+          "manuscript_id": "000013",
+          "manuscript_family": "f-proof",
+          "manuscripts": {
+            "1": "manuscripts/F/f-proof-000013.md",
+            "2": "manuscripts/B/b-proof-000167.md",
+            "3": "manuscripts/B/b-proof-000170.md"
+          },
+          "manuscript_sha256": {
+            "1": "3286e1f97cd0339aa49ae2062025d9c49f1dc05b5f30edade5eb8404e555ea98",
+            "2": "179d76d5ceb8de6893eff955081b260a89d833d23982962cdb072be065e86d84",
+            "3": "179d76d5ceb8de6893eff955081b260a89d833d23982962cdb072be065e86d84"
+          },
+          "_grade_recomputed": {
+            "checked": true,
+            "from": "conjecture",
+            "to": "pre_theorem",
+            "from_kind": "heuristic",
+            "to_kind": "proof_review",
+            "channel": "text",
+            "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+            "basis": "verifications/pending/c8be00184c1027ceb4a00d0740ed1b4c0f0fa3f552c15b22da6148e31b96f682.jsonl#u-000121",
+            "proof_no": 1,
+            "at": "2026-12-20T04:55:54+08:00"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000024",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 5,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 4,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              4,
+              5
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000101"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000192.md",
+          "readonly_facts": "稿 manuscripts/B/b-proof-000192.md，sha256=7ec763328adbe57323a53ca752b14bcf500bbe5c30e3f9677437b62125e1fe4e；未在册档（不传 statement_id）。命题=概念 000034（kind=concept，grade=not_applicable），statement_full 与稿的 ## 命题 逐字一致，其括号内「据 stmt:000024…」与 stmt:000024（grade=pre_theorem）结论 (1)(2)(3) 一致。verify.cited_surface 读数：checked=true, surface_n=0, not_in_ledger=[], problems=[]；## 依赖 段为空表（框架注：正文无 stmt: 引用）。证明四步：1 存在（K_n 有限、T 确定、按 |T|=1/0 两支定义、|T|≥2 记未约定；n=3 例：K_3={2}，(a) 空真，(b) 因三角形循环定向 c_D(v)=1 全不成立 ⇒ T=∅）；2 与选择无关；3 范围与类型（|T|=1/0/≥2 三分）；4 无循环（定义句写全，三分处置与 1、3 一致，|T|≥2 如实记未约定）。上一轮 u-000160 的 defect_step=4（第 4 步两分支与 1、3 不一致）已消除。逐条六角度：前提/计算/逻辑/强度/台账一致/依赖面均未见要改之处，无「显然/易证/trivial」缝，无循环、无隐藏假设，被引 stmt:000024 等级 pre_theorem 够格且用法一致。"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_unregistered_rejected",
+          "statement_id": "",
+          "verification_id": "u-000161",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "level": "error",
+              "step": 1,
+              "kind": "无依据的步骤（缺少唯一性说明）",
+              "detail": "条件 (b) 是存在某个图 G 使每个定向都有顶点 u 满足 c_D(u)=0；要否定它，必须对所有候选 G 说明都不满足。第1步仅取 3 顶点完全图并给出一个循环定向，未补写“n=3 的简单连通无桥 2-正则图只有该图”或等价的全称说明，因此从该反例定向直接跳到 (b) 不成立、T=∅，逻辑依据不足。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "manuscript_signed": false,
+            "manuscript_write": {
+              "written": false,
+              "idempotent": false,
+              "missing": false,
+              "state": "not_attempted",
+              "path": "manuscripts/B/b-proof-000192.md",
+              "line": 0,
+              "reading": {},
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "",
+              "signed_sha256": "",
+              "why": "负判不写手稿块（甲：V 只颁发；块只由收方秘书落）"
+            },
+            "sign_issued": false,
+            "written": false,
+            "filed": "not_read_by_v",
+            "already_signed": false,
+            "reason": "负判不写手稿块（甲：V 只颁发；块只由收方秘书落）",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000008",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000008.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000103",
+                "key": "v-review@v-review-000008",
+                "role": "B",
+                "parent_task_id": "t-000022",
+                "reason": "已投给 t-000022 的板项 t-000103",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000008.md`\n- 被审稿：`manuscripts/B/b-proof-000192.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/pending/cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a.jsonl#u-000161`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000008.md"
+            },
+            "registration": {},
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/pending/cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a.jsonl#u-000161",
+          "reason": "（未在册）判「有毛病」：负判不写手稿块，判词落 `verifications/pending/`（u-000161）",
+          "detail": "这一份判「有毛病」：负判不写手稿块（甲口径：`draft/178`「V 不写手稿里的签块」，块只由收方秘书落；负判不是签）。判词已落 `verifications/pending/cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a.jsonl#u-000161`，F 的读数是「未通过」；按缺陷改稿后再送，不签第 3 位、也不写重复块。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "回复明确指出第1步由单个3顶点完全图及其循环定向直接否定存在性条件 (b) 缺少全称说明，属于证明链上的依据缺口。",
+            "basis": [
+              "第1步只给出一个图及其一个定向没有 c=0，就否定存在性条件 (b)，缺少“n=3 的简单连通无桥 2-正则图只有三角形 K3”这一全称说明。",
+              "第1步仅取 3 顶点完全图并给出一个循环定向，未补写“n=3 的简单连通无桥 2-正则图只有该图”或等价的全称说明，因此从该反例定向直接跳到 (b) 不成立、T=∅，逻辑依据不足。"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000415",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 398,
+              "prompt_sha256": "abb7fbcb00e7c7897a1a10058c3bc3d0d3bc3dfe5ec8dbc7124562912c6c6fd9",
+              "tokens": 1929,
+              "usd": 0.000255
+            },
+            "verdict": "有毛病",
+            "defect_step": 1,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"取 G 为 3 顶点完全图，把它的三条边循环定向时每个顶点恰落在一个有向 3-圈中，c_D(v)=1 ≥ 1，故「存在 u 使 c_D(u)=0」不成立，于是 2 ∉ T，T = ∅。\", \"why\": \"第1步只给出一个图及其一个定向没有 c=0，就否定存在性条件 (b)，缺少“n=3 的简单连通无桥 2-正则图只有三角形 K3”这一全称说明。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"无依据的步骤（缺少唯一性说明）\", \"detail\": \"条件 (b) 是存在某个图 G 使每个定向都有顶点 u 满足 c_D(u)=0；要否定它，必须对所有候选 G 说明都不满足。第1步仅取 3 顶点完全图并给出一个循环定向，未补写“n=3 的简单连通无桥 2-正则图只有该图”或等价的全称说明，因此从该反例定向直接跳到 (b) 不成立、T=∅，逻辑依据不足。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              }
+            },
+            "defect_scope": "proof",
+            "defect_step_basis": "",
+            "source": "secretary:v_reply_defect"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "verdict": "有毛病",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "unresolved_errors": 1,
+              "defect_step": 1,
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45056,
+        "prompt_cache_miss_tokens": 7426,
+        "tokens_in": 52482,
+        "tokens_out": 5646,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000101"
+    },
+    {
+      "index": 7,
+      "shape": "final",
+      "payload": {
+        "final": "重送未在册档 manuscripts/B/b-proof-000192.md（`## 证明` 正文 sha256=cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a）整体重读结论：**有毛病**，defect_step=1，defect_ref=verifications/pending/cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a.jsonl#u-000161。\n\n【上一轮判词的修复核对】u-000160 指的第 4 步已改好：第 4 步现写「|T| = 1 时称那个唯一的元为 T_弱(n)；|T| = 0 时称 T_弱(n) 取空值；|T| ≥ 2 时定义句未作约定」，并把良定性四件限定在 |T|=0 / |T|=1 两支，与第 1、3 步的三分处置逐字一致；第 2 步（与选择无关）、第 3 步（范围与类型）我逐句核过，无循环、量词域明确、|T|≥2 如实记为未约定。\n\n【本轮缺陷 — 第 1 步】原文逐字：「取 G 为 3 顶点完全图，把它的三条边循环定向时每个顶点恰落在一个有向 3-圈中，c_D(v)=1 ≥ 1，故「存在 u 使 c_D(u)=0」不成立，于是 2 ∉ T，T = ∅。」条件 (b) 的形状是 ∃G ∀D ∃u（c_D(u)=0），否定它是 ∀G ∃D ∀u（c_D(u)≥1）——对量词 ∃G 的否定必须对**所有**候选 G 各给一个定向；稿上只举了一个 G 与一个定向就跳到「(b) 不成立」，缺一句全称说明。最小补法（一处一句）：在该句前或后补「n=3 时简单连通无桥 2-正则图只有 K_3（3 个顶点上每点度为 2 必满边），故 (b) 的存在量词下只有这一个候选 G；对它取循环定向即 c_D(v)=1 对每个 v 成立，于是 (b) 不成立」。补上这一句后，第 1 步其余（K_n 有限、t=2 使 (a) 空真、2∉T、T=∅）与第 2/3/4 步我均未见要改的，这一份可望过。\n\n【其余五条角度】前提轴：(a)(b) 的量化域与「弱三角定向」定义在稿内自足，无需偷偷补假设；计算轴：K_n 至多 n−2 元、n≤2 时为空、2k−n 一类无计算，无式子；逻辑轴：见上第 1 步一条；(a) 方向、量词顺序在其余各步未被换序；强度轴：良定性结论只落在 |T|=0/|T|=1 两支，未比命题原文更强；台账一致轴：稿 `## 命题` 与 statements 000034 的 statement_full 逐字一致，括注「据 stmt:000024…」与 000024（grade=pre_theorem）的 (1)(2)(3) 结论一致；依赖面：verify.cited_surface 读数 checked=true、surface_n=0、problems=[]，`## 依赖` 空表与证明里确实无 stmt: 引用相符（命题段那处括注不进入证明的依赖链，列为备注、不作 finding）。\n\n【流程读数】本轮判词已落 pending 台账 u-000161；负判不写稿上的签块、不落第 3 位；秘书已落 V 稿 verifications/reviews/v-review-000008.md 并投给 t-000022 的板项 t-000103。",
+        "evidence": [
+          "u-000161",
+          "manuscripts/B/b-proof-000192.md",
+          "verifications/pending/cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a.jsonl",
+          "v-review-000008",
+          "stmt:000034",
+          "stmt:000024"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 51712,
+        "prompt_cache_miss_tokens": 4229,
+        "tokens_in": 55941,
+        "tokens_out": 4627,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000101"
+    }
+  ],
+  "final": "重送未在册档 manuscripts/B/b-proof-000192.md（`## 证明` 正文 sha256=cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a）整体重读结论：**有毛病**，defect_step=1，defect_ref=verifications/pending/cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a.jsonl#u-000161。\n\n【上一轮判词的修复核对】u-000160 指的第 4 步已改好：第 4 步现写「|T| = 1 时称那个唯一的元为 T_弱(n)；|T| = 0 时称 T_弱(n) 取空值；|T| ≥ 2 时定义句未作约定」，并把良定性四件限定在 |T|=0 / |T|=1 两支，与第 1、3 步的三分处置逐字一致；第 2 步（与选择无关）、第 3 步（范围与类型）我逐句核过，无循环、量词域明确、|T|≥2 如实记为未约定。\n\n【本轮缺陷 — 第 1 步】原文逐字：「取 G 为 3 顶点完全图，把它的三条边循环定向时每个顶点恰落在一个有向 3-圈中，c_D(v)=1 ≥ 1，故「存在 u 使 c_D(u)=0」不成立，于是 2 ∉ T，T = ∅。」条件 (b) 的形状是 ∃G ∀D ∃u（c_D(u)=0），否定它是 ∀G ∃D ∀u（c_D(u)≥1）——对量词 ∃G 的否定必须对**所有**候选 G 各给一个定向；稿上只举了一个 G 与一个定向就跳到「(b) 不成立」，缺一句全称说明。最小补法（一处一句）：在该句前或后补「n=3 时简单连通无桥 2-正则图只有 K_3（3 个顶点上每点度为 2 必满边），故 (b) 的存在量词下只有这一个候选 G；对它取循环定向即 c_D(v)=1 对每个 v 成立，于是 (b) 不成立」。补上这一句后，第 1 步其余（K_n 有限、t=2 使 (a) 空真、2∉T、T=∅）与第 2/3/4 步我均未见要改的，这一份可望过。\n\n【其余五条角度】前提轴：(a)(b) 的量化域与「弱三角定向」定义在稿内自足，无需偷偷补假设；计算轴：K_n 至多 n−2 元、n≤2 时为空、2k−n 一类无计算，无式子；逻辑轴：见上第 1 步一条；(a) 方向、量词顺序在其余各步未被换序；强度轴：良定性结论只落在 |T|=0/|T|=1 两支，未比命题原文更强；台账一致轴：稿 `## 命题` 与 statements 000034 的 statement_full 逐字一致，括注「据 stmt:000024…」与 000024（grade=pre_theorem）的 (1)(2)(3) 结论一致；依赖面：verify.cited_surface 读数 checked=true、surface_n=0、problems=[]，`## 依赖` 空表与证明里确实无 stmt: 引用相符（命题段那处括注不进入证明的依赖链，列为备注、不作 finding）。\n\n【流程读数】本轮判词已落 pending 台账 u-000161；负判不写稿上的签块、不落第 3 位；秘书已落 V 稿 verifications/reviews/v-review-000008.md 并投给 t-000022 的板项 t-000103。",
+  "evidence": [
+    "u-000161",
+    "manuscripts/B/b-proof-000192.md",
+    "verifications/pending/cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a.jsonl",
+    "v-review-000008",
+    "stmt:000034",
+    "stmt:000024"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 8,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 12,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p401",
+    "role": "V",
+    "prompt_sha256": "7f512fa9dfa1317d6a8871fb0717d18ee8cbf70ab06d0484bd26268b689b098b",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 5,
+    "tokens_in": 235334,
+    "tokens_out": 26594,
+    "usd": 0.019815,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 5,
+    "no_request_calls": 0,
+    "hit": 213888,
+    "miss": 21446,
+    "unknown_calls": 0,
+    "tokens_in": 235334,
+    "hit_rate": 0.9089,
+    "mismatched_calls": 0,
+    "saved_usd": 0.031441,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 164.703,
+  "end_ts": "2026-12-21T18:19:41+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 213888 / 未命中 21446 token，命中率 90.9%（5 次调用）；按 modelcost 口径估算可省 约 0.031441 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000104（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "重送未在册档 manuscripts/B/b-proof-000192.md（`## 证明` 正文 sha256=cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a）整体重读结论：**有毛病**，defect_step=1，defect_ref=verifications/pending/cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a.jsonl#u-000161。\n\n【上一轮判词的修复核对】u-000160 指的第 4 步已改好：第 4 步现写「|T| = 1 时称那个唯一的元为 T_弱(n)；|T| = 0 时称 T_弱(n) 取空值；|T| ≥ 2 时定义句未作约定」，并把良定性四件限定在 |T|=0 / |T|=1 两支，与第 1、3 步的三分处置逐字一致；第 2 步（与选择无关）、第 3 步（范围与类型）我逐句核过，无循环、量词域明确、|T|≥2 如实记为未约定。\n\n【本轮缺陷 — 第 1 步】原文逐字：「取 G 为 3 顶点完全图，把它的三条边循环定向时每个顶点恰落在一个有向 3-圈中，c_D(v)=1 ≥ 1，故「存在 u 使 c_D(u)=0」不成立，于是 2 ∉ T，T = ∅。」条件 (b) 的形状是 ∃G ∀D ∃u（c_D(u)=0），否定它是 ∀G ∃D ∀u（c_D(u)≥1）——对量词 ∃G 的否定必须对**所有**候选 G 各给一个定向；稿上只举了一个 G 与一个定向就跳到「(b) 不成立」，缺一句全称说明。最小补法（一处一句）：在该句前或后补「n=3 时简单连通无桥 2-正则图只有 K_3（3 个顶点上每点度为 2 必满边），故 (b) 的存在量词下只有这一个候选 G；对它取循环定向即 c_D(v)=1 对每个 v 成立，于是 (b) 不成立」。补上这一句后，第 1 步其余（K_n 有限、t=2 使 (a) 空真、2∉T、T=∅）与第 2/3/4 步我均未见要改的，这一份可望过。\n\n【其余五条角度】前提轴：(a)(b) 的量化域与「弱三角定向」定义在稿内自足，无需偷偷补假设；计算轴：K_n 至多 n−2 元、n≤2 时为空、2k−n 一类无计算，无式子；逻辑轴：见上第 1 步一条；(a) 方向、量词顺序在其余各步未被换序；强度轴：良定性结论只落在 |T|=0/|T|=1 两支，未比命题原文更强；台账一致轴：稿 `## 命题` 与 statements 000034 的 statement_full 逐字一致，括注「据 stmt:000024…」与 000024（grade=pre_theorem）的 (1)(2)(3) 结论一致；依赖面：verify.cited_surface 读数 checked=true、surface_n=0、problems=[]，`## 依赖` 空表与证明里确实无 stmt: 引用相符（命题段那处括注不进入证明的依赖链，列为备注、不作 finding）。\n\n【流程读数】本轮判词已落 pending 台账 u-000161；负判不写稿上的签块、不落第 3 位；秘书已落 V 稿 verifications/reviews/v-review-000008.md 并投给 t-000022 的板项 t-000103。",
+    "evidence": [
+      "u-000161",
+      "manuscripts/B/b-proof-000192.md",
+      "verifications/pending/cf9a90850b920c626d0af048070e95800ebcf8923b874a503044a447683e407a.jsonl",
+      "v-review-000008",
+      "stmt:000034",
+      "stmt:000024"
+    ]
+  },
+  "task_id": "t-000101"
+}

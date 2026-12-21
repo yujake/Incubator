@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T00:59:59+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2252,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"doc_id=000000 第 14 轮复审完成：裁决 accepted（已把签名钉到现行 main.tex），状态 documents.status=accepted；本轮新增 0 条 finding，无 open finding。四点逐条只读核过：① sec3f.tex:2 的 lem:mantel 陈述末尾确有「…in the sense of Definition~\\\\ref{def:k3factor}.」；fs.search(pattern=\\\"first stated|stated here\\\") 命中 0 次，旧的「This lemma is first stated here.」占位句已删净（finding 000015 复核为 fixed）；② out/package/*.tex 的 (stmt|exp|rel|lit|eval|doc):[0-9] 共 23 次命中，全部落在附录 mapping-appendix.tex 的 23 条 % MAPPING-ROW 注释中（附录允许）；正文分节片段 sec*.tex 0 命中，main.tex 0 命中；fs.search(\\\"Ledger rows\\\") = 0，因此 B① 成立；③ review.scan(ledger_match) 返回 mapping_rows=23、mapping_state=pass、findings=0，与 mapping-appendix.tex 的 23 行逐条对得上；MAPPING.md 的 23 行表也在；④ COMPILE-RECEIPT.json 的 tex_sha256=c331c137…dbef 等于 fs.read(main.tex) 的 sha256，pages=12，pdf_sha256=6f2c24b6…229e 等于 fs.stat(main.pdf) 的 sha256（286121 字节，mtime 00:56:26，与回执 compiled_at 一致）。review.review_document(round_no=14) 返回 verdict=accepted、error=0/warning=0/info=0、dep_check 检查了 14 条依赖且 open=[]、签名 at 2026-12-22T00:59:14+08:00（content_sha256 dcea9d6f…）；review.report(round_no=14, observed_hash=3381c276d9e5423a) 落到 out/report/000000-review.md，G11 版本冻结 pass（hash 未变），G1–G15 pass=12/fail=0/unknown=0/not_applicable=3。如实记两处缺口（不折成通过）：(a) semantic_check checked=false，即语义级判据「结论是否强于引文」未接线，这一格是没查；(b) documents.review_verdict 字段仍是上一轮遗留的「有毛病」，本轮签名 verdict 是 accepted，我没有该字段的写口。旧 findings 台账 17 条：14 fixed / 3 wontfix（000002、000012、000014，均为纯 LaTeX 注释锚的框架写盘闸冲突），0 open。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\H-20261222-005959-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 31, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "fa1b13eebdaba2e6d7f16d97ddc62914cb5ab296abf01f68eff8d9fd0f58e40b",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000486"
+}

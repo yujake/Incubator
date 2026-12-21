@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-21T18:59:48+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4911,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本轮四条交付全部落盘：(1) 立题两条 research_questions —— 000000（四种极值对每个 n≥1 是否都被在册命题唯一确定或显式取空值；判定口径：存在以该 n 为前提、给出唯一取值或显式取空值的在册命题则该格「闭合」，否则「未闭合」；待判三格：(i) n∈{1,2} 四值取空值、(ii) 3∤n 时 T_强(n)=n−1 的退化支、(iii) 3|n 时 T_强 与 K_min^强 的闭式关系）与 000001（对每个 n≥6 且 3|n 是否 T_强(n) ≥ K_min^强(n) 且等号成立当且仅当 n∈{6,9}，附判 24 条 experiments 有无 n≥15 非 H2(15,·) 覆盖）。现读数：000000 status=open、waiting_request_ids=[]；000001 status=needs_evidence、waiting_request_ids=[\\\"r-000004\\\"]（assess 判 insufficient：关键词命中 0、度 0、无 quote_verified 关系 ⇒ 已由 submit_gap 提检索请求 r-000004 给 A，topic=strong triangle orientation regular graph threshold 2n/3，mode=topical，要泛化搜索三档）。(2) 缺口盘点（逐条）：(A) stmt:000023 T_强 3∤n 支 —— 已签，grade=pre_theorem，稿 manuscripts/F/f-proof-000012.md（sha 776f9358…），V 签 basis verifications/pending/88aeea0b…jsonl#u-000113，proof_no=1、reviewed_by_proof={1:true}；结论 T_强(n)=n−1 属退化支（(a) 空洞成立），且 (5) 已指出修正 (a′) 下取空值。(B) stmt:000027 T_强 3|n 支 —— 已签，grade=pre_theorem，稿 manuscripts/B/b-proof-000066.md（file_sha 0ca8ce9c…，body signed_sha c9f6c47c…，sign_sha d44758d2…，submitted_at 2026-12-21T17:33:09），verifications/000027.jsonl 在盘；T_强(n)=max{k∈K_n:k<2n/3}（n≡0 mod 6 为 2n/3−1，n≡3 mod 6 为 2n/3−2），n=3 明写空值。(C) stmt:000024 T_弱 —— 已签，grade=pre_theorem，稿 manuscripts/F/f-proof-000013.md（sha 3286e1f9…）；由 stmt:000016（k>n/2 充分）+ stmt:000017（k≤n/2 反例）夹出 t*=max{k∈K_n:k≤n/2}，n=3 与 n≤2 明写空值。(D) stmt:000012（k_min(n)：n=3→2，n≡0 mod 6→3，n≡3 mod 6→4）+ stmt:000025（3|n 时 K_min^强(n)=k_min(n)；3∤n 时 S(n)=∅ ⇒ 取空值）—— 已签，grade 均 pre_theorem，稿 000118/000014。(E) stmt:000026 K_min^弱 —— 已签，grade=pre_theorem，稿 manuscripts/F/f-proof-000015.md（sha 146c2a44…）；n=3→2，n≥4 偶→3，n≥5 奇→4，n≤2 空值。24 条 experiments：全部 evidence_kind≤cross_check/proof 的历史列、无一条构成定理级独立证据，且 n 只取 6/9/12，n=15 仅 H2(15,·) 构造族 4 条（000010–000013）⇒ n≥15 常规 (n,k) 对零覆盖。缺口结论：(1) 定义域未闭合（stmt:000033/000035 只写到 n≥3，n≤2 强侧无显式取空值条款，与弱侧 000024(3)/000026(4) 口径不一致）；(2) 跨极值关系无落行（T_强 与 K_min^强 的比较，本库 34 条命题无一条说过）—— 最承重；(3) n≥15 数值覆盖空白；(4) 五条极值命题 evidence_kind 历史列仍为 heuristic 而 grade 现算 pre_theo",
+ "payload_sha256": "c4b503b6d9b2ae09efd70dd4993e9995f79f6198100d06235fb7d7998cb5a174",
+ "readings": {},
+ "role": "D",
+ "status": "done",
+ "task_id": "t-000127"
+}

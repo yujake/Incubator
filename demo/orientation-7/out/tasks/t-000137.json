@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T16:10:05+08:00",
+ "at": "2026-12-21T18:37:23+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 2900,
+ "payload_bytes": 4158,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,8 +15,8 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核 manuscripts/B/b-proof-000129.md（命题 000014，path_group=3）完成：成立，findings 为空（零 finding），verdict=成立，verification_id=v-000006，签落在该稿正文 sha 60374038a17b2a154bf071865e991d26d3da483f2a87cd238476a1c92ffff078 上（vsigns 已落盘，land.landed=true）。\\n\\n逐条核对结果：\\n1. 第 1 步：记号与 d_G+d_{\\\\bar G}=n−1 成立（对每个顶点恰在 G 或 \\\\bar G 之一与其余 n−1 点相邻）。\\n2. 第 2 步 n=3：δ≥2，任取 v，d_G(v)=2，故 G=K_3，{V} 是 K_3-因子；成立。\\n3. 第 3 步 n=6：d_{\\\\bar G}(v)=5−d_G(v)≤1；成立。\\n4. 第 4 步：若两条 \\\\bar G 边共端点，则该点 d_{\\\\bar G}≥2，矛盾；故匹配 r 条、2r≤6⇒r≤3，余 6−2r 个孤立点；含 r=0 的空匹配情形的记号说明充分。\\n5. 第 5 步（本版改动处）：r≤3⇒3−r≥0、6−2r=2(3−r)，孤立点可分成各 3−r 个的 R_X、R_Y；|X|=r+(3−r)=3=|Y|、X∩Y=∅（a_i,b_j 端点互异、孤立点互异且不在 {a_i,b_i} 中）、X∪Y=V，三点逐项成立；r=0 与 r=3 两端（R_X=R_Y=∅）成立；{X,Y} 是 V 的划分。措辞改写未引入任何数学缺口。\\n6. 第 6 步：u,w∈X 且 uw∈E(\\\\bar G) ⇒ uw=a_i b_i，其中 b_i∈Y 与 w∈X、X∩Y=∅ 矛盾；孤立点无 \\\\bar G 边；故 G[X]≅K_3，X、Y 互换同理得 G[Y]≅K_3。\\n7. 第 7 步：合并 n=3 与 n=6，结论与被审命题逐字一致（已对 statements 000014 的 statement_full，逐字相同）；依赖面为空（verify.cited_surface：surface_n=0、problems=[]）。\\n\\n两点交代（不是证明缺陷、未写成 finding）：\\n(a) 任务背景写的「来源稿 b-proof-000004.md」对不上：这一命题的逐路径记录是 p1=manuscripts/F/f-proof-000004.md、p2=manuscripts/B/b-proof-000082.md、p3=manuscripts/B/b-proof-000129.md；而 manuscripts/B/b-proof-000004.md 是 exp:000001 的另一条（穷举类）稿。我改对 p2（b-proof-000082.md）逐段比对：除第 5 步措辞（「三个数各对上：…」改为「逐项核对这三条：…因此 {X,Y} 是 V 的一个划分」）外其余 6 步与命题逐字一致。\\n(b) 手稿头部那行「正文sha/版本」仍写着旧措辞那一版的 ad9892539fe7a0459bd146ee1a9c0544afb83564b5c828e1d60c890d8003ce67（等于 statements 000014 行内 proof_text 的 sha，也就是 path 1 的正文）；本版 `## 证明` 实际 sha 是 60374038a17b2a154bf071865e991d26d3da483f2a87cd238476a1c92ffff078，签钉在后者。这是 B 侧元数据/收录面的读数（t-000138 已在 B 板上：statements 行还没有 path 3 的正文与 reviewed），不是证明本身要改的地方。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-161005-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 8, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "497bb6b950ba3367b79ead8e1824ac16c92820a9e7da91237efa63c4f7580170",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"两态判词：成立（findings 为空，零 finding）。\\n\\n审的对象：manuscripts/F/f-proof-000011.md（未在册那一档，未传 statement_id）；正文 sha=334c3c028c626440a60ef0c96a1688c42b0fd32151d562b404a726f7721afec0（与送审读数一致）；文件 sha=c27ffb4ef99484af9e71005b3b53163d704e819650fa4042320d47c9fa9874e9（含签块与元数据，故与正文 sha 不同）。\\n\\nverify.verify_proof 完成读数：\\n- verdict：成立\\n- verification_id：u-000172（同一调用的两转：u-000171 = 第 1 转成立、u-000172 = 第 2 转成立，连续 2/2）\\n- defect_step：null；findings：[]；unresolved_errors：0；citation_gate.ok=true（blocking=[]、weaker=[]）\\n- kind：proof_unregistered_signed；ledger：verifications/pending/334c3c028c626440a60ef0c96a1688c42b0fd32151d562b404a726f7721afec0.jsonl#u-000172\\n- 签落点：签块由收方秘书 secretary:F 落进 manuscripts/F/f-proof-000011.md 第 4 行，签名者=secretary:F、正文sha=334c3c…afec0、连续=2/2、时间=2026-12-21T18:36:59+08:00、手稿号=000011（未在册那一档，块上命题号=未在册）。signed_bit3=False 是这一档的常态（无命题行可翻）；另开了收编义务 t-000142 给 B 按角色地址领取。\\n\\n逐条核对（你点名的两问）：\\n(1) v-000004 指出的三处失实编号已改净：第 1 步原「stmt:000020 的陈述 (A)(B)」已换成对现行 statement_full 的字面重述（c_D(v) 的定义、三角形与 K_3-因子的定义均在本步逐字写出，并注明「与在册概念……stmt:000029/000028 的定义同义/一致」）；第 6 步原「stmt:000020 陈述 (B) 的对象」已改为稿内定位「按第 1 步的定义（与在册概念「K_3-因子」stmt:000028 一致）」，并补一句「作为因子成员的是顶点集 V(T_i)；有向 3-圈 T_i 本身不是三角形」，把对象讲清了；第 7 步原「stmt:000020 的结论 (2)」已改为稿内定位（第 6 步的因子 + K_3-因子定义），结论重述为 n=3m、3|n。全稿不再出现 stmt:000020。\\n(2) 第 1–8 步重复的「（依据：stmt:000020）」与自引已删净：各步依据现为第 1 步 stmt:000029+stmt:000028；第 2、3、4、5 步 stmt:000029；第 6、7 步 stmt:000028；第 8 步 stmt:000028、stmt:000029，其余都是稿内前序步骤的定位（「由第 3 步」「第 1 步的定义」等）。verify.cited_surface 现回 surface_n=2（只 000028、000029），not_in_ledger=[]、problems=[]；台账核实 000028（K_3-因子）与 000029（全局三角定向）均 kind=concept、grade=not_applicable、status=active —— 是术语概念条目，本稿只作术语对齐而把定义全部在稿内自带，不构成够不够格被引的问题（不是 conjecture/strong_conjecture 那一档）。\\n\\n审查角度（六条逐条过）：①前提——c_D(v)=1 在第 3、4 步真正用到，无偷偷加强（有限简单图、定向定义在第 1 步写全）；②计算——第 5 步 |𝒯|≤C(n,3)（T↦V(T) 由第 3 步单射，每个 V(T) 是 3 元集）、第 7 步 n=Σ|V(T_i)|=3m 与 m=0 的退化情形 n=0 均已处理；③逻辑——第 3 步由 c_D(v)=1 得含 v 的有向 3-圈唯一故 T=T'，第 4 步覆盖 V（n=0 空并空），第 5 步有限可枚举，第 2–7 步推出第 8 步结论与逆否（3∤n ⇒ 不存在",
+ "payload_sha256": "b66b52c78bdfefcf2eb1e73d9698fe86740713c10a05b325a0d9d7fcdd168c8d",
  "readings": {},
  "role": "V",
  "status": "done",

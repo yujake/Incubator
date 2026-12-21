@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T00:30:59+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2874,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"dependency_face 剩下的那 1 条说不一致已定位并清掉。\\n\\n【是哪一条】stmt:000019（K_3-因子（三角形分解）等价表述及计数定理）；稿路径 manuscripts/B/b-proof-000027.md（该命题 proof 路径 #2，b-proof 族，归 B 自己，不是 f-proof/e-proof）。\\n\\n【不一致的具体读数】data/dependencies.json 原 45 行，used_by 里带 stmt: 的只有 10 条（000013/000020/000021/000022/000023/000024/000025/000027/000062/000064），**没有一条 used_by=stmt:000019**；而 b-proof-000027.md 的 `## 依赖` 表（第 41 行）写的是 `| … | stmt:000004 | 第 3、4、5、6、7、8 步 |`，正文第 3–8 步也各写「（依据：stmt:000004）」。stmt:000004 在 statements（93 条）里**不在册**（table.get 000004 → found:false）—— K_3-因子 概念后来重登记为 stmt:000028。直接用 ingest 落这条边被受控拒 dependency_source_not_registered，即「引了一个不在册的号」，两边对不上。\\n\\n【怎么补的】没有硬改源稿（已拿签的稿只读），走的是「开副本 → 改号 → 重拿 V 签 → 精准替换」：① own.open_polish_copy(statement_id=000019, source_manuscript=manuscripts/B/b-proof-000027.md) → 副本 manuscripts/B/b-proof-000300.md（path_group 72，源稿一个字节未动）；② fs.edit 把副本里 8 处 stmt:000004 统一改成在册概念 stmt:000028（K_3-因子，kind=concept）；③ 派 V 审这份副本（t-000471）→ V 判「成立」、零 finding、签发（verifications/000019.jsonl#v-000017，被签正文 sha 040fb4ded3ef5a0ada4151d97a7220a26f95ea941c4b1228a29d623086fc4fea，签于 2026-12-22T00:28:36+08:00，门槛 2/2）；④ own.ingest_manuscript(mode=apply, target_stmt_id=000019, manuscript=manuscripts/B/b-proof-000300.md, cells=[proof_text, dependencies], path_group=72, conflict=overwrite) → 成功：proof_text 换成这一版（V 签认的是这一版），dependencies 落成台账边 **dep_id 000047：used_by=stmt:000019#p72，source_stmt_id=000028，kind=definition，path_group=72**；b-register 义务 t-000472 由框架自动 completed（000019#p72 已入库、reviewed=true）。\\n\\n【补完 dependencies 表行数】**46 行**（45 → 46）；table.list(dependencies, offset=41) 回读确认新行就是 000047。\\n\\n【附注】stmt:000013 的 proof_text 副本里还留着一处 `（依据：stmt:000097）`（000097 也不在册），但它现行稿 manuscripts/B/b-proof-000123.md 的 `## 依赖` 是空表，不在这次 dependency_face 那条读数里 —— 留给下一轮再核。收工门读数请 M 重跑一次确认 说不一致 0。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\B-20261222-003059-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 61, \"stop_reason\": \"final\", \"summons\"",
+ "payload_sha256": "c8eef94f481596cbc7df4577ac0372b8370f4ac7236ff35c19362e0e60507503",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000467"
+}

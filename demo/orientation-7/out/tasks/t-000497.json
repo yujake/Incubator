@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T01:16:36+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3152,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"任务第 ① 步无法由这一趟的 G 完成：doc:000000 的 review_verdict 在 G 的两条写口上都被结构闸挡回，H 第 15 轮实测也证明其审校口不写该字段。正文一字未动（main.tex sha256=c331c137…，回执同 sha、pages=12），未新增任何内部编号。\\n\\n【改前/改后】review_verdict：改前=「有毛病」；改后=仍「有毛病」（未改成功，如实报）。\\n【status】accepted（未变）。\\n【review_rounds】15（未变）。\\n【H 判词】accepted —— DOC-SIGNATURES.jsonl 第 4 行 round=15 / at=2026-12-22T01:05:47+08:00 / verdict=accepted / evidence_path=doc-signatures/000000-dcea9d6faf2a4232-004.json；同文件 content_sha256=dcea9d6f…（现行 claims 哈希）、inputs.doc_sha256=dcea9d6f…；documents.reviewed_paper_sha256=c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef = 现行 out/package/main.tex 的 sha256（fs.stat 现读，mtime 2026-12-21T23:15:32）。\\n\\n【试过的口与拒因（逐条原话）】\\n1) table.update(table=\\\"documents\\\", id=\\\"000000\\\", patch={\\\"review_verdict\\\":\\\"accepted\\\"}) → direct_write_refused：「documents 不由通用写口直写…审校状态（status / review_rounds / review_verdict）⇒ H 的 review.review_document / review.verify_fixes，不在这里改。」\\n2) own.revise(doc_id=\\\"000000\\\") → DocumentError: row_not_yours：「这份稿（doc:000000）归 instance_code='t-000081' 那一支笔，你这一趟是 't-000459' ⇒ 不能改。」（同一原因：table.get documents 000000 → row_not_visible）\\n3) doc.build_document 只能新开一行 documents（新 doc_id），改不到 000000，且会造出同一篇论文的第二行，未做。\\n4) H（t-000492）已在 01:05:47 对现行版跑过 review_document(round_no=15)：status=accepted、review_rounds 15 → 15，review_verdict 不动（其 notes/H.md 原话：写口 review_document / verify_fixes / record_finding / report 都不写该字段）。\\n\\n【收工门还缺什么】仍缺唯一那一格：documents 000000.review_verdict 与现行 H 签名 verdict 不一致（字段值「有毛病」vs 签名 accepted）。框架的拒信把该字段判给 H 的审校口，H 实测又证明其不写它 —— 这是字段层的接线缺口。两条可行路（都超出本趟 G 的面，请 M 定）：(a) 框架/主控侧的字段修复写入 review_verdict=\\\"accepted\\\"；或 (b) 由归该支笔的 G 实例（instance_code=t-000081，即 g-paper）来试写 —— 但我这一趟能看到的 G 写口参数里没有 review_verdict 一格（own.revise 只有 doc_id/fixed_findings/new_claims/note），故 (b) 也未必走得通，需先核其写口语义。其余收工门读数这一趟没动过任何数据行：论文侧 receipt_matches_tex=True（tex_sha256=c331c137…、pages=12、exit [0,0]）、mapping 未动、acceptance 未动、open findings 0（17 条全 fixed/wontfix）。\", \"llm_run_path\": \"D:\\\\Incubator",
+ "payload_sha256": "9c22e2cd043592de5431e4f57b7433ca26c6f363c78fa75960ced69ce5156d10",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000497"
+}

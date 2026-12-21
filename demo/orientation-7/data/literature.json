@@ -578,6 +578,82 @@
         "title:ramsey turán factors of non directed oriented cycles in oriented graphs|2026",
         "title:ramsey turán factors of non directed oriented cycles in oriented graphs|*"
       ]
+    },
+    {
+      "lit_id": "000016",
+      "title": "Waiter–Client triangle-factor game on the edges of the complete graph",
+      "type": "J",
+      "summary": "",
+      "path": "000016/waiter-client-triangle-factor-game.pdf",
+      "processed": true,
+      "source_request_ids": [
+        "r-000003"
+      ],
+      "dedup_key": "doi:10.1016/j.ejc.2021.103356",
+      "doi": "10.1016/j.ejc.2021.103356",
+      "year": 2021,
+      "authors": [],
+      "venue": null,
+      "language": null,
+      "added_at": "2026-12-21T18:33:16+08:00",
+      "download": {
+        "status": "ok",
+        "http_status": null,
+        "bytes": 158007,
+        "sha256": "ba4a11e7b8039fe144c5fe4f0dfa15dfb7fc9318e649df4b4e0aae40444aa5ab",
+        "error": null,
+        "fulltext": "ok",
+        "note": "候选期已抽读：22417 字（指纹 7d139fab35ab）"
+      },
+      "pages": "",
+      "matched": "",
+      "claimed_by": null,
+      "lease_until": null,
+      "mine_attempts": 1,
+      "last_mine_error": null,
+      "_keys": [
+        "doi:10.1016/j.ejc.2021.103356",
+        "title:waiter client triangle factor game on the edges of the complete graph|2021",
+        "title:waiter client triangle factor game on the edges of the complete graph|*"
+      ]
+    },
+    {
+      "lit_id": "000017",
+      "title": "Corradi and Hajnal's Theorem for Sparse Random Graphs",
+      "type": "J",
+      "summary": "Extends Corradi-Hajnal to sparse random graphs: min degree >= (2/3+o(1))np gives a triangle packing covering all but O(p^-2) vertices.",
+      "path": "000017/corradi-hajnal-sparse-random-graphs.pdf",
+      "processed": true,
+      "source_request_ids": [
+        "r-000004"
+      ],
+      "dedup_key": "doi:10.1017/s0963548311000642",
+      "doi": "10.1017/s0963548311000642",
+      "year": 2012,
+      "authors": [],
+      "venue": null,
+      "language": null,
+      "added_at": "2026-12-21T19:33:05+08:00",
+      "download": {
+        "status": "ok",
+        "http_status": null,
+        "bytes": 374477,
+        "sha256": "daec164ead01afddbc0c518ebf28ae6c320608e659e3d02a757918207b52ba17",
+        "error": null,
+        "fulltext": "ok",
+        "note": "候选期已抽读：89587 字（指纹 d903961255c5）"
+      },
+      "pages": "",
+      "matched": "",
+      "claimed_by": null,
+      "lease_until": null,
+      "mine_attempts": 1,
+      "last_mine_error": null,
+      "_keys": [
+        "doi:10.1017/s0963548311000642",
+        "title:corradi and hajnal s theorem for sparse random graphs|2012",
+        "title:corradi and hajnal s theorem for sparse random graphs|*"
+      ]
     }
   ]
 }

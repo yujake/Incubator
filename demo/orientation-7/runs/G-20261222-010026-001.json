@@ -1,0 +1,4681 @@
+{
+  "role": "G",
+  "task": "G：这一趟派给你的活是 —— 收工门 00:47 读数：八格 7/8 pass（acceptance=pass、retire 干净、programs 已停），blocker 只剩 mapping 与 review_verdict。\n\nmapping 这一条是 `mapping_env_basis_missing`：Lemma lem:mantel 没有来源 —— 陈述或紧随的证明里既没有 \\ref 到更早的环境。（你上一趟删掉「This lemma is first stated here.」占位句之后，这个环境的 basis 就没了。）\n\n请做：① 在 lem:mantel（以及任何一个被 write_mapping 点名的环境）的陈述或紧随的证明里加 \\ref 到更早的环境（例如 Definition~\\ref{def:k3factor} 或更早的 lemma），让每个环境都有来源；② 注意 acceptance 现在是 pass —— 正文（含 % 注释）不得再出现 stmt:/exp:/rel:/lit:/eval:/doc: 任何内部编号，也不要加可见的「Ledger rows」；③ 改完 doc.write_mapping 重落（要 pass、0 问题）→ doc.paper_compile 重编 → H.verify_fixes 钉住现行版；④ 回执给：改了哪几处、write_mapping 的问题数（应 0）、编译回执 tex_sha256 与 pages、H 判词。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "out/package"
+        },
+        "why": "看论文包当前有哪些文件"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "out/package",
+          "entries": [
+            {
+              "name": "ACCEPTANCE-TARGETS.json",
+              "path": "out/package/ACCEPTANCE-TARGETS.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3380,
+              "mtime": "2026-12-21T18:57:12+08:00"
+            },
+            {
+              "name": "ACCEPTANCE.md",
+              "path": "out/package/ACCEPTANCE.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3179,
+              "mtime": "2026-12-21T20:34:24+08:00"
+            },
+            {
+              "name": "ai-disclosure.tex",
+              "path": "out/package/ai-disclosure.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 373,
+              "mtime": "2026-12-21T23:54:13+08:00"
+            },
+            {
+              "name": "compile-20261221-183540.log",
+              "path": "out/package/compile-20261221-183540.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11520,
+              "mtime": "2026-12-21T18:35:40+08:00"
+            },
+            {
+              "name": "compile-20261221-184405.log",
+              "path": "out/package/compile-20261221-184405.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6171,
+              "mtime": "2026-12-21T18:44:05+08:00"
+            },
+            {
+              "name": "compile-20261221-185540.log",
+              "path": "out/package/compile-20261221-185540.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6473,
+              "mtime": "2026-12-21T18:55:40+08:00"
+            },
+            {
+              "name": "compile-20261221-203424.log",
+              "path": "out/package/compile-20261221-203424.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10400,
+              "mtime": "2026-12-21T20:34:24+08:00"
+            },
+            {
+              "name": "compile-20261221-203851.log",
+              "path": "out/package/compile-20261221-203851.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6387,
+              "mtime": "2026-12-21T20:38:51+08:00"
+            },
+            {
+              "name": "compile-20261221-214341.log",
+              "path": "out/package/compile-20261221-214341.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11463,
+              "mtime": "2026-12-21T21:43:41+08:00"
+            },
+            {
+              "name": "compile-20261221-223338.log",
+              "path": "out/package/compile-20261221-223338.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8475,
+              "mtime": "2026-12-21T22:33:38+08:00"
+            },
+            {
+              "name": "compile-20261221-235211.log",
+              "path": "out/package/compile-20261221-235211.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8389,
+              "mtime": "2026-12-21T23:52:11+08:00"
+            },
+            {
+              "name": "compile-20261221-235448.log",
+              "path": "out/package/compile-20261221-235448.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8389,
+              "mtime": "2026-12-21T23:54:48+08:00"
+            },
+            {
+              "name": "compile-20261222-004258.log",
+              "path": "out/package/compile-20261222-004258.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8389,
+              "mtime": "2026-12-22T00:42:58+08:00"
+            },
+            {
+              "name": "COMPILE-RECEIPT.json",
+              "path": "out/package/COMPILE-RECEIPT.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 512,
+              "mtime": "2026-12-22T00:42:58+08:00"
+            },
+            {
+              "name": "LIT.md",
+              "path": "out/package/LIT.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5691,
+              "mtime": "2026-12-21T21:36:20+08:00"
+            },
+            {
+              "name": "main.aux",
+              "path": "out/package/main.aux",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2819,
+              "mtime": "2026-12-22T00:42:58+08:00"
+            },
+            {
+              "name": "main.log",
+              "path": "out/package/main.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10603,
+              "mtime": "2026-12-22T00:42:58+08:00"
+            },
+            {
+              "name": "main.pdf",
+              "path": "out/package/main.pdf",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 286236,
+              "mtime": "2026-12-22T00:42:58+08:00"
+            },
+            {
+              "name": "main.tex",
+              "path": "out/package/main.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7995,
+              "mtime": "2026-12-21T23:15:32+08:00"
+            },
+            {
+              "name": "mapping-appendix.tex",
+              "path": "out/package/mapping-appendix.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9667,
+              "mtime": "2026-12-21T23:54:13+08:00"
+            },
+            {
+              "name": "MAPPING.json",
+              "path": "out/package/MAPPING.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 15763,
+              "mtime": "2026-12-21T23:54:13+08:00"
+            },
+            {
+              "name": "MAPPING.md",
+              "path": "out/package/MAPPING.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11262,
+              "mtime": "2026-12-21T23:54:13+08:00"
+            },
+            {
+              "name": "refs.tex",
+              "path": "out/package/refs.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 481,
+              "mtime": "2026-12-21T18:34:11+08:00"
+            },
+            {
+              "name": "sec2.tex",
+              "path": "out/package/sec2.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4313,
+              "mtime": "2026-12-21T23:21:38+08:00"
+            },
+            {
+              "name": "sec3a.tex",
+              "path": "out/package/sec3a.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4093,
+              "mtime": "2026-12-21T23:26:09+08:00"
+            },
+            {
+              "name": "sec3b.tex",
+              "path": "out/package/sec3b.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6551,
+              "mtime": "2026-12-21T23:30:27+08:00"
+            },
+            {
+              "name": "sec3c.tex",
+              "path": "out/package/sec3c.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2570,
+              "mtime": "2026-12-21T23:34:52+08:00"
+            },
+            {
+              "name": "sec3d.tex",
+              "path": "out/package/sec3d.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6321,
+              "mtime": "2026-12-21T23:39:20+08:00"
+            },
+            {
+              "name": "sec3e.tex",
+              "path": "out/package/sec3e.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4186,
+              "mtime": "2026-12-22T00:38:37+08:00"
+            },
+            {
+              "name": "sec3f.tex",
+              "path": "out/package/sec3f.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7155,
+              "mtime": "2026-12-22T00:34:24+08:00"
+            },
+            {
+              "name": "sec4.tex",
+              "path": "out/package/sec4.tex",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2491,
+              "mtime": "2026-12-21T23:51:32+08:00"
+            }
+          ],
+          "total": 31,
+          "returned": 31,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 31,
+          "returned": 31,
+          "truncated": false
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 69632,
+        "prompt_cache_miss_tokens": 1796,
+        "tokens_in": 71428,
+        "tokens_out": 158,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex"
+        },
+        "why": "读正文，定位 lem:mantel 的陈述与证明"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "\\documentclass[11pt]{article}\n\\usepackage{amsmath,amssymb,amsthm}\n\\usepackage[margin=2.5cm]{geometry}\n\\usepackage{booktabs}\n\n\\theoremstyle{plain}\n\\newtheorem{theorem}{Theorem}[section]\n\\newtheorem{lemma}{Lemma}[section]\n\\newtheorem{proposition}{Proposition}[section]\n\\newtheorem{corollary}{Corollary}[section]\n\\newtheorem{conjecture}{Conjecture}[section]\n\\theoremstyle{definition}\n\\newtheorem{definition}{Definition}[section]\n\\newtheorem{example}{Example}[section]\n\\newtheorem{openproblem}{Open problem}[section]\n\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}[section]\n\n\\newcommand{\\Kn}{K_n}\n\\newcommand{\\cD}{c_D}\n\n\\title{Four Extremal Problems for Triangle Orientations and $K_3$-Factors of Regular Graphs}\n\\author{G}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nA global triangle orientation of a finite simple graph $G$ is an orientation of the edges of $G$ in which every vertex lies on exactly one directed triangle; a $K_3$-factor of $G$ is a partition of the vertex set into triangles. We first characterize when a finite simple graph admits a global triangle orientation: this happens if and only if the graph admits a $K_3$-factor. Building on this equivalence we determine four extremal quantities attached to triangle orientations of regular graphs: the threshold $T_{\\mathrm{strong}}(n)$ for global triangle orientations, the threshold $T_{\\mathrm{weak}}(n)$ for weak triangle orientations, and the minimal feasible degrees $K_{\\min}^{\\mathrm{strong}}(n)$ and $K_{\\min}^{\\mathrm{weak}}(n)$. For $3\\mid n$ and $n\\ge 6$ the strong threshold equals $2n/3-1$ when $n\\equiv 0\\pmod 6$ and $2n/3-2$ when $n\\equiv 3\\pmod 6$; for $n\\ge 4$ the weak threshold is the largest feasible degree not exceeding $n/2$; the minimal feasible weak degree is determined for all $n$, while the minimal feasible strong degree is expressed through a parameter $k_{\\min}(n)$ whose explicit values are not established here. All proofs are conventional line-by-line arguments; the only computer evidence…（落档截断，原 7995 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 7995,
+          "total_bytes": 7995,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 80,
+          "total_lines": 80,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 80 行",
+          "file_chars": 7995,
+          "shown_chars": 7995,
+          "line_range": [
+            1,
+            80
+          ],
+          "sha256": "c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.list 成功：31；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.list 成功：31；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000485"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "mantel",
+          "path": "out/package",
+          "limit": 50
+        },
+        "why": "定位 lem:mantel 在哪个分节文件里"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "mantel",
+          "path": "out/package",
+          "matches": [
+            {
+              "path": "out/package/main.aux",
+              "line": 35,
+              "text": "\\newlabel{lem:mantel}{{3.2}{4}{}{lemma.3.2}{}}"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 35,
+              "text": "% MAPPING-ROW lemma|2|lem:mantel|stmt:000002#p3|3|sec3f.tex|||||||||||lemma|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 36,
+              "text": "{\\raggedright lemma 2\\par} & {\\raggedright \\texttt{lem:\\allowbreak{}mantel}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000002\\#p3}\\par} & {\\raggedright signed (verdict\\-:\\allowbreak{} holds)\\par} & 3 & {\\raggedright \\texttt{manuscr\\-ipts/\\allowbreak{}B/\\allowbreak{}b-proof-000098.\\allowbreak{}md}\\par} \\\\"
+            },
+            {
+              "path": "out/package/MAPPING.json",
+              "line": 175,
+              "text": "\"label\": \"lem:mantel\","
+            },
+            {
+              "path": "out/package/MAPPING.md",
+              "line": 30,
+              "text": "| 12 | lemma | lem:mantel | 2 | stmt:000002#p3 | lemma | 已签（判决：成立） | 未优化 | 我方证明 | 3 | sec3f.tex | （没填） | （没填） |  | internal statement; proof manuscript is the ledger entry cited by ledger_id |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |"
+            },
+            {
+              "path": "out/package/sec3f.tex",
+              "line": 1,
+              "text": "\\begin{lemma}[Triangle-free graphs and minimum degree]\\label{lem:mantel}"
+            }
+          ],
+          "lines": [
+            "out/package/main.aux:35: \\newlabel{lem:mantel}{{3.2}{4}{}{lemma.3.2}{}}",
+            "out/package/mapping-appendix.tex:35: % MAPPING-ROW lemma|2|lem:mantel|stmt:000002#p3|3|sec3f.tex|||||||||||lemma|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:36: {\\raggedright lemma 2\\par} & {\\raggedright \\texttt{lem:\\allowbreak{}mantel}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000002\\#p3}\\par} & {\\raggedright signed (verdict\\-:\\allowbreak{} holds)\\par} & 3 & {\\raggedright \\texttt{manuscr\\-ipts/\\allowbreak{}B/\\allowbreak{}b-proof-000098.\\allowbreak{}md}\\par} \\\\",
+            "out/package/MAPPING.json:175: \"label\": \"lem:mantel\",",
+            "out/package/MAPPING.md:30: | 12 | lemma | lem:mantel | 2 | stmt:000002#p3 | lemma | 已签（判决：成立） | 未优化 | 我方证明 | 3 | sec3f.tex | （没填） | （没填） |  | internal statement; proof manuscript is the ledger entry cited by ledger_id |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |",
+            "out/package/sec3f.tex:1: \\begin{lemma}[Triangle-free graphs and minimum degree]\\label{lem:mantel}"
+          ],
+          "total": 6,
+          "truncated": false,
+          "scanned": 30,
+          "skipped": {
+            "binary": 1,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 6,
+          "truncated": false,
+          "scanned": 30,
+          "skipped": {
+            "binary": 1,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 70656,
+        "prompt_cache_miss_tokens": 5500,
+        "tokens_in": 76156,
+        "tokens_out": 156,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/sec3f.tex"
+        },
+        "why": "读 lem:mantel 所在分节，看陈述与证明里有没有 \\ref 来源"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "\\begin{lemma}[Triangle-free graphs and minimum degree]\\label{lem:mantel}\nLet $G=(V,E)$ be a simple graph with $n\\ge 1$ vertices, $m=|E|$ edges and minimum degree $\\delta(G)$. Then: (i) if $G$ contains no triangle then $m\\le\\lfloor n^2/4\\rfloor$; (ii) if $n=2s$ ($s\\ge 1$), $G$ is triangle-free and $m=s^2$, then $G\\cong K_{s,s}$; (iii) if $\\delta(G)\\ge 2n/3$ then $G$ contains a triangle.\n\\end{lemma}\n\n\\begin{proof}\n(1) If $xy\\in E$ and $G$ is triangle-free, then $N(x)\\cap N(y)=\\emptyset$, because a common neighbour $w$ would make $x,y,w$ a triangle. Hence $d(x)+d(y)=|N(x)\\cup N(y)|\\le n$ for every edge $xy$.\n\n(2) Summing over the edges gives $\\sum_{xy\\in E}(d(x)+d(y))=\\sum_{v\\in V}d(v)^2\\le nm$. By Cauchy--Schwarz, $\\sum_v d(v)^2\\ge(2m)^2/n$. Hence $4m^2/n\\le nm$, i.e.\\ $4m^2\\le n^2m$; for $m>0$ this yields $m\\le n^2/4$, and since $m$ is an integer, $m\\le\\lfloor n^2/4\\rfloor$. This proves (i).\n\n(3) For (ii) assume $n=2s$, $m=s^2$ and that $G$ is triangle-free. Then equality holds throughout (2). Equality in Cauchy--Schwarz forces all degrees to be equal, so $d(v)=2m/n=s$ for every $v\\in V$; and equality in (1) gives $d(x)+d(y)=n$ for every edge $xy$, so $N(x)\\cup N(y)=V$.\n\n(4) Fix a vertex $v$, put $A=N(v)$ and $B=V\\setminus A$. Then $|A|=s=|B|$ and $v\\in B$. For $u\\in A$ we have $N(u)\\cap N(v)=\\emptyset$ and $N(u)\\cup N(v)=V$, hence $N(u)=B$. Thus $A$ is independent and all edges between $A$ and $B$ are present; every $b\\in B$ has degree $s$ and is adjacent to all of $A$, so $B$ is independent too. Therefore $G\\cong K_{s,s}$.\n\n(5) For (iii) assume $\\delta(G)\\ge 2n/3$. Then $2m=\\sum_v d(v)\\ge n\\delta(G)\\ge 2n^2/3$, so $m\\ge n^2/3$. If $G$ were triangle-free, (i) would give $m\\le n^2/4<n^2/3$, a contradiction. Hence $G$ contains a triangle.\n\\end{proof}\n\n\\begin{lemma}[Minimum degree $2n/3$ for $n\\in\\{3,6\\}$]\\label{lem:base}\nLet $n\\in\\{3,6\\}$ and let $G$ be an $n$-vertex simple graph with $\\delta(G)\\ge 2n/3$. Then $G$ has a $K_3$-factor in the sense of Definition~\\ref{def…（落档截断，原 7155 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/sec3f.tex",
+          "encoding": "utf-8",
+          "bytes_read": 7155,
+          "total_bytes": 7155,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 57,
+          "total_lines": 57,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 57 行",
+          "file_chars": 7155,
+          "shown_chars": 7155,
+          "line_range": [
+            1,
+            57
+          ],
+          "sha256": "68e6ddb5e95fe29c0a05d22b57a846811b407698fe7407af17fa08772a89e0c7"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 75392,
+        "prompt_cache_miss_tokens": 1912,
+        "tokens_in": 77304,
+        "tokens_out": 126,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/sec2.tex"
+        },
+        "why": "读第 2 节定义，找可被 lem:mantel 引用的更早环境 label"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "\\section{Definitions and notation}\n\nThroughout this paper $G=(V,E)$ is a finite simple graph (no loops, no multiple edges) with $n=|V|$ vertices. For $v\\in V$ we write $N(v)=\\{u\\in V: uv\\in E\\}$, $d(v)=|N(v)|$ and $\\delta(G)=\\min\\{d(v): v\\in V\\}$. The graph $G$ is $k$-regular if $d(v)=k$ for every $v\\in V$. It is connected if any two of its vertices are joined by a path. An edge $e\\in E$ is a bridge if $G-e$ is disconnected; $G$ is bridgeless if it is connected and has no bridge.\n\n\\begin{definition}[$K_3$-factor]\\label{def:k3factor}\nLet $G$ be a finite simple graph. A family $\\{T_1,\\dots,T_m\\}$ of triangles of $G$ is a $K_3$-factor of $G$ if the vertex sets $V(T_1),\\dots,V(T_m)$ are pairwise disjoint and $\\bigcup_{i=1}^{m} V(T_i)=V(G)$.\n\\end{definition}\n\n\\begin{definition}[Global triangle orientation]\\label{def:global}\nAn orientation $D$ of $G$ assigns to every edge $\\{u,v\\}\\in E$ exactly one of the arcs $u\\to v$ or $v\\to u$. Three distinct vertices $x,y,z$ on which $D$ contains the arcs $x\\to y$, $y\\to z$, $z\\to x$ form a directed $3$-cycle of $D$, and $x,y,z$ lie on it. For $v\\in V(G)$ let $c_D(v)$ denote the number of directed $3$-cycles of $D$ that contain $v$. The orientation $D$ is a global triangle orientation of $G$ if $c_D(v)=1$ for every $v\\in V(G)$.\n\\end{definition}\n\n\\begin{definition}[Weak triangle orientation]\\label{def:weak}\nAn orientation $D$ of $G$ is a weak triangle orientation of $G$ if $c_D(v)\\ge 1$ for every $v\\in V(G)$.\n\\end{definition}\n\n\\begin{definition}[Feasible degree set]\\label{def:Kn}\nFor an integer $n\\ge 1$ put\n\\[ K_n := \\{k\\in\\mathbb{Z} : 2\\le k\\le n-1,\\ nk \\text{ is even}\\}. \\]\nEquivalently, $K_n$ is the set of integers $k$ for which an $n$-vertex simple $k$-regular graph can exist.\n\\end{definition}\n\n\\begin{definition}[Minimal feasible degree]\\label{def:kmin}\nLet $n\\ge 3$. Let $S(n)$ be the set of all $k\\in K_n$ such that some $n$-vertex simple, connected, bridgeless $k$-regular graph has a global triangle orientation, and set $k_{\\min}…（落档截断，原 4313 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/sec2.tex",
+          "encoding": "utf-8",
+          "bytes_read": 4313,
+          "total_bytes": 4313,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 47,
+          "total_lines": 47,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 47 行",
+          "file_chars": 4313,
+          "shown_chars": 4313,
+          "line_range": [
+            1,
+            47
+          ],
+          "sha256": "016c46397b891e8a10c774a2c5ba102315aeb077f15c0f65c692fc93b01c2a85"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 76544,
+        "prompt_cache_miss_tokens": 3604,
+        "tokens_in": 80148,
+        "tokens_out": 810,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/sec3a.tex"
+        },
+        "why": "看 sec3f 之前（按 \\input 次序）有哪些更早的环境可用作 \\ref 来源"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "\\section{Main results}\n\n\n\nIn this section we state and prove the results in the order in which they depend on one another. For an orientation $D$ of $G$ and a vertex $v$ we write $c_D(v)$ for the number of directed $3$-cycles of $D$ containing $v$.\n\n\\begin{theorem}[Global triangle orientations and $K_3$-factors]\\label{thm:main}\nLet $G=(V,E)$ be a finite simple graph with $n\\ge 1$ vertices. Then $G$ admits a global triangle orientation if and only if $G$ admits a $K_3$-factor. Consequently, if $3\\nmid n$ then $G$ admits no global triangle orientation.\n\\end{theorem}\n\n\\begin{proof}\n(1) Necessity: disjointness. Suppose $D$ is a global triangle orientation and let $\\mathcal{C}$ be the set of all directed $3$-cycles of $D$. If $C,C'\\in\\mathcal{C}$ share a vertex $v$, then $v$ lies on both $C$ and $C'$, whereas every vertex lies on exactly one directed $3$-cycle; hence $C=C'$. So the vertex sets of distinct members of $\\mathcal{C}$ are pairwise disjoint.\n\n(2) Necessity: covering and counting. Every vertex lies on a member of $\\mathcal{C}$, so $V$ is the union of the sets $V(C)$, $C\\in\\mathcal{C}$, and this union is disjoint by (1). The three edges of $V(C)$ all belong to $E$, so $V(C)$ spans a triangle of $G$. Hence $\\{V(C):C\\in\\mathcal{C}\\}$ is a $K_3$-factor of $G$, and $n=\\sum_{C\\in\\mathcal{C}}|V(C)|=3|\\mathcal{C}|$, so $3\\mid n$. In particular no global triangle orientation exists when $3\\nmid n$.\n\n(3) Sufficiency: construction. Suppose $G$ has a $K_3$-factor $\\{T_1,\\dots,T_m\\}$. Write $V(T_i)=\\{a_i,b_i,c_i\\}$ and let $\\sigma(x)=i$ for $x\\in V(T_i)$; this is well defined because the sets $V(T_i)$ partition $V$. Orient the edges of $T_i$ cyclically as $a_i\\to b_i\\to c_i\\to a_i$. If an edge joins $V(T_i)$ to $V(T_j)$ with $i<j$, orient it from $V(T_i)$ to $V(T_j)$. Every edge of $G$ is of exactly one of these two kinds, so this is an orientation $D$ of $G$.\n\n(4) Monotonicity. By construction every arc $u\\to v$ satisfies $\\sigma(u)\\le\\sigma(v)$, with strict inequality whe…（落档截断，原 4093 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/sec3a.tex",
+          "encoding": "utf-8",
+          "bytes_read": 4093,
+          "total_bytes": 4093,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 35,
+          "total_lines": 35,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 35 行",
+          "file_chars": 4093,
+          "shown_chars": 4093,
+          "line_range": [
+            1,
+            35
+          ],
+          "sha256": "ff70b91de0ae6f5e5d4f320c350666c41ed17d767dc9c1ec94a07cbad45d2796"
+        },
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 5
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 79360,
+        "prompt_cache_miss_tokens": 3168,
+        "tokens_in": 82528,
+        "tokens_out": 925,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.md"
+        },
+        "why": "看对应表逐行 kind，定位所有承重（lemma/proposition/corollary）环境"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# 论文对应表（`MAPPING.json` 的人读版）\n\n这一份由 `MAPPING.json` 生成，不许手写第二份 —— 两份不一致时，读 md 的人与读 json 的机器会得出两个结论，而没有东西会报错。\n\n重生成：`sync_markdown(项目根)`（`agentflow.papermapping`）。\n正文附录里印的就是这张表（「附录：产出对应表」，由 `render_appendix` 渲染）。\n`env_no` 的口径：正文里第几个该环境，1 起，按正文出现顺序按类计数（theorem 单独数、lemma 单独数）。\n`proof_no` 的口径：1 = canonical（台账行上的 `proof_text`）；2 及以上 = 该行 `proofs` 清单里那一份。多证明时每一条证明各占一行。\n`file` 与 `citation_loc.file` 都是论文包内的相对路径：绝对路径在别人的机器上等于不存在，指到包外的相对路径同样过不了复核。\n`file` 的指向：`proof_no` = 1 指台账行本身或附录里那一段正文；2 及以上指那一份证明自己的文件。\n`lean_file` 那一格是「机器核验凭据（Lean 程序 / 数值证明程序）」：它说的是「这条命题有机器核验过的凭据（百分百为真）」，填的类别要与这条命题的证明通道一致 —— 形式化通道填 `.lean`（另带 `lean_target`：那份源码里字面出现的声明名）；数值证明通道填证明栏第 ① 段那份数值程序（`.py`，与证明栏指同一份）；没有通道时这一格允许为空（不适用）。开关关或没填时这两列印「（未开 Lean）」/「（没填）」—— 空不等于验过。\n`numeric_evidence` 与 `exhaustion_note`：数值实验定理那一行（证明栏是程序）多这两格 ——E 的那条穷举读数编号（`exp:NNNNNN`）与 E 写的那两块（程序设计思路 / 穷举论证）落在哪一份读数里；那一行的 `file` 写的是那份程序的相对路径（相对仓库根），不是论文包内的 tex。\n被引实验行（`kind=experiment`、`ledger_id=exp:NNNNNN`、`env_no=0`）：论文写到、但没印成 `experiment` 环境的那些实验由框架从 `experiments` 台账现读现造 —— `file` 是`experiments.code_path`（程序，相对仓库根），`experiment_logs` 是同一行`artifact_paths` 的原样（读数日志，多份逐份列），`experiment_code_hash` / `experiment_result` / `experiment_negation_kind` / `experiment_params` / `experiment_exit_code` 同样是台账原值；这几格 G 不写、写侧会按台账盖掉，读侧逐格核。`env_no=0` 只表示「被引、未印成环境」，不是「第 0 个环境」。\n`ledger_kind` 与 `reviewed`（D-69）：台账那一行自己的 `kind`，以及 V 拿这一份怎么办（四档：「已签（判决：…）」/「未通过」/「未审」/「未读到」）。两格由写侧按台账现读现填（`fill_ledger_cells`），读不到就写 `未读到` —— 那一档既不折成「未通过」也不折成「未审」。它们让「论文里排成定理、台账里还是猜想」与「论文里排成定理、V 没签」这两件事在表上自己可见。\n`optimized` 与 `proof_source`（业主 2026-11-02 的两阶段录入）：这一份证明洗过没有、以及它是哪条路交上来的。前者三档 ——「已优化」（换过正文且拿到覆盖新正文的 V 签）/「未优化」（机械录入那一版，还等着洗）/「未记录」（这一行还没有那一格，存量行）—— 第二阶段只读这一格（「洗过的肯定能保证V签」）。后者两档：own（我们自己的证明）/ citation（文献侧录入：V 签位填的是文献编号 = 占位签，它不算已签）；读不出来就是空。\n\n| # | kind | label | env_no | ledger_id | ledger_kind | reviewed | optimized | proof_source | proof_no | file | lean_file | lean_target | citation_loc | citation_loc_reason | page_or_section | numeric_evidence | exhaustion_note | experiment_l…（落档截断，原 7586 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.md",
+          "encoding": "utf-8",
+          "bytes_read": 11262,
+          "total_bytes": 11262,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 43,
+          "total_lines": 43,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 43 行",
+          "file_chars": 7586,
+          "shown_chars": 7586,
+          "line_range": [
+            1,
+            43
+          ],
+          "sha256": "6ac93c38eeb5f4b0efaa8b7bf28fc978bdbf627f482043620c84ae7344919f53"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 6,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 5,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              5,
+              6
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000485"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.md",
+          "start_line": 34,
+          "max_lines": 20
+        },
+        "why": "读完对应表其余行，确认还有没有别的 lemma/proposition/corollary 需要 basis"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "| 16 | theorem | thm:avoid | 4 | stmt:000017#p3 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 3 | sec3b.tex | （没填） | （没填） |  | internal statement; proof manuscript is the ledger entry cited by ledger_id |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |\n| 17 | theorem | thm:weakabove | 5 | stmt:000016#p5 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 5 | sec3b.tex | （没填） | （没填） |  | internal statement; proof manuscript is the ledger entry cited by ledger_id |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |\n| 18 | theorem | thm:tstrong-div | 6 | stmt:000027#p4 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 4 | sec3c.tex | （没填） | （没填） |  | internal statement; proof manuscript is the ledger entry cited by ledger_id |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |\n| 19 | theorem | thm:tstrong-nondiv | 7 | stmt:000023 | theorem | 已签（判决：成立） | 已优化 | 我方证明 | 1 | sec3d.tex | （没填） | （没填） |  | internal statement; proof manuscript is the ledger entry cited by ledger_id |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |\n| 20 | theorem | thm:tweak | 8 | stmt:000024 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 1 | sec3d.tex | （没填） | （没填） |  | internal statement; proof manuscript is the ledger entry cited by ledger_id |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |\n| 21 | theorem | thm:kweak | 9 | stmt:000026 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 1 | sec3d.tex | （没填） | （没填） |  | internal statement; proof manuscript is the ledger entry cited by ledger_id |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |\n| 22 | theorem | thm:kstrong | 10 | stmt:000025 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 1 | sec3e.tex | （没填） | （没填） |  | internal statement; proof manuscript is the ledger entry cited by ledger_id |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |\n| 23 | experiment | exp:000001 | — | exp:000001 | 不适用（实验行） | 不适用（实验行） | 不适用（实验行） | 不适用（实验行） | 1 | code/exp/exp-000001.py | （没填） | （没填） |  |  |  | （非数值证明） | （非数值证明） | out/exp-logs/exp-000001.log | cf28b5ed9c5efebb83aa34342cb975c20a10566d0ae60e817e89f6de6c533c81 | supports | not_proved | 未记录（台账 params 为空）；strategy：iso-rejection: 2-…（落档截断，原 2116 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.md",
+          "encoding": "utf-8",
+          "bytes_read": 11262,
+          "total_bytes": 11262,
+          "truncated": false,
+          "start_line": 34,
+          "lines_read": 10,
+          "total_lines": 43,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 34–43 行（共 43 行）",
+          "file_chars": 7586,
+          "shown_chars": 2116,
+          "line_range": [
+            34,
+            43
+          ],
+          "sha256": "6ac93c38eeb5f4b0efaa8b7bf28fc978bdbf627f482043620c84ae7344919f53"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 81664,
+        "prompt_cache_miss_tokens": 6352,
+        "tokens_in": 88016,
+        "tokens_out": 2760,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.json",
+          "start_line": 1,
+          "max_lines": 200
+        },
+        "why": "读回现行对应表的行与 path_order，改完正文后要原样重落"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"rows\": [\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:k3factor\",\n      \"env_no\": 1,\n      \"ledger_id\": \"stmt:000028\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"internal definition; ledger row is a registered concept\",\n      \"stmt_id\": \"000028\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:global\",\n      \"env_no\": 2,\n      \"ledger_id\": \"stmt:000029\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"internal definition; ledger row is a registered concept\",\n      \"stmt_id\": \"000029\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:weak\",\n      \"env_no\": 3,\n      \"ledger_id\": \"stmt:000030\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"internal definition; ledger row is a registered concept\",\n      \"stmt_id\": \"000030\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:Kn\",\n      \"env_no\": 4,\n      \"ledger_id\": \"stmt:000031\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"internal definition; ledger row is a registered concept\",\n      \"stmt_id\": \"000031\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:kmin\",\n      \"env_no\": 5,\n      \"ledger_id\": \"stmt:000032\",\n      \"proof_no\": 1,\n      \"file\": \"\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"未审\",\n      \"optimized\": \"未记录\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"internal definition; ledger row is a registered concept\",\n      \"stmt_id\": \"000032\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:tst…（落档截断，原 6154 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "encoding": "utf-8",
+          "bytes_read": 15763,
+          "total_bytes": 15763,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 200,
+          "total_lines": 436,
+          "next_line": 201,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–200 行（共 436 行）；续读 start_line=201",
+          "file_chars": 15223,
+          "shown_chars": 6154,
+          "line_range": [
+            1,
+            200
+          ],
+          "sha256": "862bab5790cae7c21487bdfedc3c133683072d8a110e4118f1e38b4faffc8057"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 87168,
+        "prompt_cache_miss_tokens": 2664,
+        "tokens_in": 89832,
+        "tokens_out": 1971,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/sec3f.tex",
+          "old_string": "(iii) if $\\delta(G)\\ge 2n/3$ then $G$ contains a triangle.\n\\end{lemma}",
+          "new_string": "(iii) if $\\delta(G)\\ge 2n/3$ then $G$ contains a triangle. Throughout, a triangle means a set of three pairwise adjacent vertices; thus a $K_3$-factor is a partition of $V(G)$ into triangles, in the sense of Definition~\\ref{def:k3factor}.\n\\end{lemma}",
+          "note": "给 lem:mantel 补上对更早环境 Definition~\\ref{def:k3factor} 的引用（术语来源，非虚构依赖）——修复 mapping_env_basis_missing"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/sec3f.tex",
+          "sha256_before": "68e6ddb5e95fe29c0a05d22b57a846811b407698fe7407af17fa08772a89e0c7",
+          "sha256_after": "2c8285ad9bf79ed7e2d9dea63ebba5cce65850d832cc53e0fe663298c27c8c51",
+          "replacements": 1,
+          "bytes_before": 7155,
+          "bytes_after": 7335,
+          "note": "给 lem:mantel 补上对更早环境 Definition~\\ref{def:k3factor} 的引用（术语来源，非虚构依赖）——修复 mapping_env_basis_missing"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/sec3f.tex",
+          "replacements": 1,
+          "note": "给 lem:mantel 补上对更早环境 Definition~\\ref{def:k3factor} 的引用（术语来源，非虚构依赖）——修复 mapping_env_basis_missing"
+        },
+        "新消息": [
+          {
+            "id": "m000068",
+            "from": "M",
+            "channel": "private",
+            "subject": "手稿 000034：派 G 修 mapping_env_basis_missing（lem:mantel 加 \\ref 到更早环境）→ 重落映射 → 重编 → H.verify_fixes",
+            "body": "[手稿 000034] 派 G 修 mapping_env_basis_missing（lem:mantel 加 \\ref 到更早环境）→ 重落映射 → 重编 → H.verify_fixes\n全文：`manuscripts.read(id=\"000034\")`（盘上 work/handoffs.jsonl#000034）",
+            "source": {
+              "kind": "message",
+              "form": "notice",
+              "summary": "手稿 000034：派 G 修 mapping_env_basis_missing（lem:mantel 加 \\ref 到更早环境）→ 重落映射 → 重编 → H.verify_fixes"
+            }
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "id": "m000068",
+                "from": "M",
+                "channel": "private",
+                "subject": "手稿 000034：派 G 修 mapping_env_basis_missing（lem:mantel 加 \\ref 到更早环境）→ 重落映射 → 重编 → H.verify_fixes",
+                "body": "[手稿 000034] 派 G 修 mapping_env_basis_missing（lem:mantel 加 \\ref 到更早环境）→ 重落映射 → 重编 → H.verify_fixes\n全文：`manuscripts.read(id=\"000034\")`（盘上 work/handoffs.jsonl#000034）",
+                "source": {
+                  "kind": "message",
+                  "form": "notice",
+                  "summary": "手稿 000034：派 G 修 mapping_env_basis_missing（lem:mantel 加 \\ref 到更早环境）→ 重落映射 → 重编 → H.verify_fixes"
+                }
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：H（送审）+ 派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ M（打包）；形态：`documents` 行 + `manuscripts/G/<doc_id>.md` + 成文阶段的 `out/package/main.tex` / `out/package/main.pdf` + `out/package/MAPPING.json`；可核字段：`documents.doc_id` / `documents.kind` / `documents.markdown_path` / `documents.content_sha256` / `documents.claims` / `documents.status`；算做完：`build_document` 回了 `doc_id`、每条 claim 的 `citations` 都指得到台账已有的号（`stmt:` / `lit:` / `exp:`），且 H 审到 `documents.status=accepted`（不通过就按 findings 改）。\n我在本条线上的位置：论文撰写：把台账里的结论汇编成可审校的稿件，附带每条断言的来路",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000030 H→G：第 10 轮复审：现行版未钉住，另落 2 条 open warning（sec3f 「This lemma is first stated here.」仍存在；sec3e:12 multigraph/fibre 构造未定义）\n- 000031 G→M：G 交回：正文内部台账编号已清零（sec*.tex/main.tex/refs.tex 计数 0）、bibitem 18 条、回执 tex_sha256=c331c137… pages=12、write_mapping pass(23 行)；H 第 10 轮为 accepted_with_warnings（2 条 open warning，现行版未钉住），需下一轮改 sec3f/sec3e\n- 000032 M→G：派 G 清 H 第 10 轮 2 条 open warning 并重编、送 H.verify_fixes 钉住现行版\n- 000033 V→B：V 对 manuscripts/B/b-proof-000300.md（stmt:000019）判「成立」，零 finding；v-000017 已落台账，签已签发并写回该稿签块。\n- 000034 M→G：派 G 修 mapping_env_basis_missing（lem:mantel 加 \\ref 到更早环境）→ 重落映射 → 重编 → H.verify_fixes"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 88960,
+        "prompt_cache_miss_tokens": 4103,
+        "tokens_in": 93063,
+        "tokens_out": 3016,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.json",
+          "start_line": 200,
+          "max_lines": 240
+        },
+        "why": "读 MAPPING.json 余下部分，取 rows 与 path_order 以便重落"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "      \"proof_no\": 2,\n      \"file\": \"sec3f.tex\",\n      \"ledger_kind\": \"lemma\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"internal statement; proof manuscript is the ledger entry cited by ledger_id\",\n      \"evidence_kind\": \"proof\",\n      \"evidence_path\": \"manuscripts/B/b-proof-000129.md\",\n      \"evidence_sha256\": \"60374038a17b2a154bf071865e991d26d3da483f2a87cd238476a1c92ffff078\",\n      \"evidence_file_sha256\": \"85bf3e984e6b77438327cf1f13503bff36937c5a309e375404003c49b2ed9339\",\n      \"v_signature\": {\n        \"verdict\": \"成立\",\n        \"sha256\": \"60374038a17b2a154bf071865e991d26d3da483f2a87cd238476a1c92ffff078\"\n      },\n      \"stmt_id\": \"000014\"\n    },\n    {\n      \"kind\": \"theorem\",\n      \"label\": \"thm:supthreshold\",\n      \"env_no\": 2,\n      \"ledger_id\": \"stmt:000013#p3\",\n      \"proof_no\": 3,\n      \"file\": \"sec3f.tex\",\n      \"ledger_kind\": \"theorem\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"internal statement; proof manuscript is the ledger entry cited by ledger_id\",\n      \"evidence_kind\": \"proof\",\n      \"evidence_path\": \"manuscripts/B/b-proof-000123.md\",\n      \"evidence_sha256\": \"07be6e29fb65fa0a22a907746bf08147d9133523a3765e3544f57648ee1d90f9\",\n      \"evidence_file_sha256\": \"661c87e34952e619cab4ed9a613ab76a184b2735500a0b5ae355312ed97d47a5\",\n      \"v_signature\": {\n        \"verdict\": \"成立\",\n        \"sha256\": \"07be6e29fb65fa0a22a907746bf08147d9133523a3765e3544f57648ee1d90f9\"\n      },\n      \"stmt_id\": \"000013\"\n    },\n    {\n      \"kind\": \"theorem\",\n      \"label\": \"thm:nok3below\",\n      \"env_no\": 3,\n      \"ledger_id\": \"stmt:000001#p4\",\n      \"proof_no\": 4,\n      \"file\": \"sec3b.tex\",\n      \"ledger_kind\": \"theorem\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"internal statement; proof manuscript is the ledger entry cited by ledger_id\",\n      \"evidence_kind\": \"pro…（落档截断，原 9090 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "encoding": "utf-8",
+          "bytes_read": 15763,
+          "total_bytes": 15763,
+          "truncated": false,
+          "start_line": 200,
+          "lines_read": 237,
+          "total_lines": 436,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 200–436 行（共 436 行）",
+          "file_chars": 15223,
+          "shown_chars": 9090,
+          "line_range": [
+            200,
+            436
+          ],
+          "sha256": "862bab5790cae7c21487bdfedc3c133683072d8a110e4118f1e38b4faffc8057"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 92288,
+        "prompt_cache_miss_tokens": 2831,
+        "tokens_in": 95119,
+        "tokens_out": 433,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.json",
+          "start_line": 347,
+          "max_lines": 120
+        },
+        "why": "读 MAPPING.json 末段，取余下 rows 与 path_order 以便原样重落"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "      \"stmt_id\": \"000023\"\n    },\n    {\n      \"kind\": \"theorem\",\n      \"label\": \"thm:tweak\",\n      \"env_no\": 8,\n      \"ledger_id\": \"stmt:000024\",\n      \"proof_no\": 1,\n      \"file\": \"sec3d.tex\",\n      \"ledger_kind\": \"theorem\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"internal statement; proof manuscript is the ledger entry cited by ledger_id\",\n      \"evidence_kind\": \"proof\",\n      \"evidence_path\": \"manuscripts/F/f-proof-000013.md\",\n      \"evidence_sha256\": \"c8be00184c1027ceb4a00d0740ed1b4c0f0fa3f552c15b22da6148e31b96f682\",\n      \"evidence_file_sha256\": \"3286e1f97cd0339aa49ae2062025d9c49f1dc05b5f30edade5eb8404e555ea98\",\n      \"v_signature\": {\n        \"verdict\": \"成立\",\n        \"sha256\": \"c8be00184c1027ceb4a00d0740ed1b4c0f0fa3f552c15b22da6148e31b96f682\"\n      },\n      \"stmt_id\": \"000024\"\n    },\n    {\n      \"kind\": \"theorem\",\n      \"label\": \"thm:kweak\",\n      \"env_no\": 9,\n      \"ledger_id\": \"stmt:000026\",\n      \"proof_no\": 1,\n      \"file\": \"sec3d.tex\",\n      \"ledger_kind\": \"theorem\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"internal statement; proof manuscript is the ledger entry cited by ledger_id\",\n      \"evidence_kind\": \"proof\",\n      \"evidence_path\": \"manuscripts/F/f-proof-000015.md\",\n      \"evidence_sha256\": \"83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a\",\n      \"evidence_file_sha256\": \"146c2a446462d9f3b114de4547a34efeb3d080cd2f0300b9b8e4b870f92d4655\",\n      \"v_signature\": {\n        \"verdict\": \"成立\",\n        \"sha256\": \"83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a\"\n      },\n      \"stmt_id\": \"000026\"\n    },\n    {\n      \"kind\": \"theorem\",\n      \"label\": \"thm:kstrong\",\n      \"env_no\": 10,\n      \"ledger_id\": \"stmt:000025\",\n      \"proof_no\": 1,\n      \"file\": \"sec3e.tex\",\n      \"ledger_kind\": \"theorem\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\",\n  …（落档截断，原 3298 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "encoding": "utf-8",
+          "bytes_read": 15763,
+          "total_bytes": 15763,
+          "truncated": false,
+          "start_line": 347,
+          "lines_read": 90,
+          "total_lines": 436,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 347–436 行（共 436 行）",
+          "file_chars": 15223,
+          "shown_chars": 3298,
+          "line_range": [
+            347,
+            436
+          ],
+          "sha256": "862bab5790cae7c21487bdfedc3c133683072d8a110e4118f1e38b4faffc8057"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 94336,
+        "prompt_cache_miss_tokens": 4009,
+        "tokens_in": 98345,
+        "tokens_out": 331,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "analysis_reports",
+          "limit": 10,
+          "fields": [
+            "report_id",
+            "kind",
+            "payload"
+          ],
+          "why": "取 C 的 proof_chain 报告里的 order，供 doc.write_mapping 的 path_order 原样使用"
+        },
+        "why": "重落对应表前先取 C 的路径顺序"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "analysis_reports",
+          "rows": [
+            {
+              "report_id": "000000",
+              "kind": "proof_chain",
+              "payload": {
+                "checked": true,
+                "target": "stmt:000000",
+                "matched_by": "stmt_id",
+                "groups": [],
+                "best_group": null,
+                "groups_total": 0,
+                "best_proof_no": null,
+                "proof_nos": [],
+                "closed": true,
+                "roots": [
+                  "000000"
+                ],
+                "bad_used_by": [],
+                "path_shapes": [
+                  {
+                    "path_id": "target-is-root",
+                    "proof_no": 0,
+                    "path_group": 0,
+                    "hops": 0,
+                    "steps": 0,
+                    "gaps": 1,
+                    "gap_nodes": [
+                      "stmt:000000"
+                    ],
+                    "detour_nodes": [],
+                    "off_path_ratio": 0.0,
+                    "support_edges": [],
+                    "alternatives": 0,
+                    "reached": true,
+                    "spine_found": true,
+                    "spine_nodes": [],
+                    "walked_nodes": [
+                      "stmt:000000"
+                    ],
+                    "walked_edges": [],
+                    "frontier": [],
+                    "why": ""
+                  }
+                ],
+                "path_shapes_checked": true,
+                "path_shapes_note": "",
+                "frontier": [],
+                "frontier_checked": true,
+                "frontier_note": "",
+                "node": {
+                  "stmt_id": "000000",
+                  "kind": "theorem",
+                  "label": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图"
+                }
+              }
+            },
+            {
+              "report_id": "000001",
+              "kind": "proof_chain",
+              "payload": {
+                "checked": true,
+                "target": "stmt:000023",
+                "matched_by": "stmt_id",
+                "node": {
+                  "stmt_id": "000023",
+                  "kind": "theorem",
+                  "label": "强三角定向与无桥 k-正则图的阈值定理"
+                },
+                "groups": [
+                  {
+                    "group": 1,
+                    "proof_no": 1,
+                    "hops": [
+                      {
+                        "node": "stmt:000020",
+                        "via_dep_id": "000005",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000001",
+                        "via_dep_id": "000006",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000017",
+                        "via_dep_id": "000007",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000000",
+                        "via_dep_id": "000015",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      }
+                    ],
+                    "length": 1,
+                    "reached": true,
+                    "truncated": false,
+                    "cycle": false,
+                    "unwritten": [],
+                    "failures": [],
+                    "why": "",
+                    "leaves": [
+                      "stmt:000000",
+                      "stmt:000001",
+                      "stmt:000017",
+                      "stmt:000020"
+                    ],
+                    "new_roots": 0,
+                    "new_root_nodes": []
+                  }
+                ],
+                "groups_total": 1,
+                "literature_citations": {
+                  "checked": true,
+                  "targets": [
+                    "000023"
+                  ],
+                  "rows": [],
+                  "missing_lit": [],
+                  "experiments": [],
+                  "definitions": [],
+                  "propositions": [
+                    {
+                      "stmt_id": "000023",
+                      "kind": "theorem",
+                      "label": "强三角定向与无桥 k-正则图的阈值定理",
+                      "cited_by": [],
+                      "via": [
+                        [
+                          "000023"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000020",
+                      "kind": "lemma",
+                      "label": "每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子",
+                      "cited_by": [
+                        "000023"
+                      ],
+                      "via": [
+                        [
+                          "000023",
+                          "000020"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000001",
+                      "kind": "theorem",
+                      "label": "存在不含 K_3-因子的连通无桥 k-正则图",
+                      "cited_by": [
+                        "000023"
+                      ],
+                      "via": [
+                        [
+                          "000023",
+                          "000001"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000017",
+                      "kind": "theorem",
+                      "label": "无桥 k-正则图定向的有向 3-圈避点存在定理",
+                      "cited_by": [
+                        "000023"
+                      ],
+                      "via": [
+                        [
+                          "000023",
+                          "000017"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000000",
+                      "kind": "theorem",
+                      "label": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图",
+                      "cited_by": [
+                        "000023"
+                      ],
+                      "via": [
+                        [
+                          "000023",
+                          "000000"
+                        ]
+                      ]
+                    }
+                  ],
+                  "problems": [],
+                  "why": ""
+                },
+                "dependency_provenance": {
+                  "checked": true,
+                  "targets": [
+                    "000023"
+                  ],
+                  "rows": [],
+                  "missing_lit": [],
+                  "experiments": [],
+                  "definitions": [],
+                  "propositions": [
+                    {
+                      "stmt_id": "000023",
+                      "kind": "theorem",
+                      "label": "强三角定向与无桥 k-正则图的阈值定理",
+                      "cited_by": [],
+                      "via": [
+                        [
+                          "000023"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000020",
+                      "kind": "lemma",
+                      "label": "每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子",
+                      "cited_by": [
+                        "000023"
+                      ],
+                      "via": [
+                        [
+                          "000023",
+                          "000020"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000001",
+                      "kind": "theorem",
+                      "label": "存在不含 K_3-因子的连通无桥 k-正则图",
+                      "cited_by": [
+                        "000023"
+                      ],
+                      "via": [
+                        [
+                          "000023",
+                          "000001"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000017",
+                      "kind": "theorem",
+                      "label": "无桥 k-正则图定向的有向 3-圈避点存在定理",
+                      "cited_by": [
+                        "000023"
+                      ],
+                      "via": [
+                        [
+                          "000023",
+                          "000017"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000000",
+                      "kind": "theorem",
+                      "label": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图",
+                      "cited_by": [
+                        "000023"
+                      ],
+                      "via": [
+                        [
+                          "000023",
+                          "000000"
+                        ]
+                      ]
+                    }
+                  ],
+                  "problems": [],
+                  "why": ""
+                },
+                "best_group": 1,
+                "best_proof_no": 1,
+                "closed": true,
+                "unknown": false,
+                "proof_nos": [
+                  1
+                ],
+                "bad_used_by": [],
+                "unique_nodes": 4,
+                "truncated": false,
+                "path_shapes": [
+                  {
+                    "path_id": "p1g1",
+                    "proof_no": 1,
+                    "path_group": 1,
+                    "hops": 4,
+                    "steps": 4,
+                    "gaps": 4,
+                    "gap_nodes": [
+                      "stmt:000020",
+                      "stmt:000001",
+                      "stmt:000017",
+                      "stmt:000000"
+                    ],
+                    "detour_nodes": [],
+                    "off_path_ratio": 0.0,
+                    "support_edges": [
+                      {
+                        "dep_id": "000005",
+                        "from": "stmt:000023",
+                        "to": "stmt:000020"
+                      },
+                      {
+                        "dep_id": "000006",
+                        "from": "stmt:000023",
+                        "to": "stmt:000001"
+                      },
+                      {
+                        "dep_id": "000007",
+                        "from": "stmt:000023",
+                        "to": "stmt:000017"
+                      },
+                      {
+                        "dep_id": "000015",
+                        "from": "stmt:000023",
+                        "to": "stmt:000000"
+                      }
+                    ],
+                    "alternatives": 0,
+                    "reached": true,
+                    "spine_found": true,
+                    "spine_nodes": [
+                      "stmt:000020",
+                      "stmt:000001",
+                      "stmt:000017",
+                      "stmt:000000"
+                    ],
+                    "walked_nodes": [
+                      "stmt:000023",
+                      "stmt:000020",
+                      "stmt:000001",
+                      "stmt:000017",
+                      "stmt:000000"
+                    ],
+                    "walked_edges": [
+                      {
+                        "dep_id": "000005",
+                        "from": "stmt:000023",
+                        "to": "stmt:000020"
+                      },
+                      {
+                        "dep_id": "000006",
+                        "from": "stmt:000023",
+                        "to": "stmt:000001"
+                      },
+                      {
+                        "dep_id": "000007",
+                        "from": "stmt:000023",
+                        "to": "stmt:000017"
+                      },
+                      {
+                        "dep_id": "000015",
+                        "from": "stmt:000023",
+                        "to": "stmt:000000"
+                      }
+                    ],
+                    "frontier": [],
+                    "why": ""
+                  }
+                ],
+                "path_shapes_checked": true,
+                "path_shapes_note": "",
+                "frontier": [],
+                "frontier_checked": true,
+                "frontier_note": ""
+              }
+            },
+            {
+              "report_id": "000002",
+              "kind": "proof_chain",
+              "payload": {
+                "checked": true,
+                "target": "stmt:000025",
+                "matched_by": "stmt_id",
+                "node": {
+                  "stmt_id": "000025",
+                  "kind": "theorem",
+                  "label": "全局三角定向的正则图可行度集与强最小度刻画"
+                },
+                "groups": [
+                  {
+                    "group": 1,
+                    "proof_no": 1,
+                    "hops": [
+                      {
+                        "node": "stmt:000000",
+                        "via_dep_id": "000008",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000017",
+                        "via_dep_id": "000009",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000001",
+                        "via_dep_id": "000010",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000020",
+                        "via_dep_id": "000011",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000012",
+                        "via_dep_id": "000012",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000014",
+                        "via_dep_id": "000013",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000013",
+                        "via_dep_id": "000014",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000002",
+                        "via_dep_id": "000002",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      }
+                    ],
+                    "length": 2,
+                    "reached": true,
+                    "truncated": false,
+                    "cycle": false,
+                    "unwritten": [],
+                    "failures": [],
+                    "why": "",
+                    "leaves": [
+                      "stmt:000000",
+                      "stmt:000001",
+                      "stmt:000002",
+                      "stmt:000012",
+                      "stmt:000013",
+                      "stmt:000014",
+                      "stmt:000017",
+                      "stmt:000020"
+                    ],
+                    "new_roots": 2,
+                    "new_root_nodes": [
+                      "stmt:000002",
+                      "stmt:000014"
+                    ]
+                  }
+                ],
+                "groups_total": 1,
+                "literature_citations": {
+                  "checked": true,
+                  "targets": [
+                    "000025"
+                  ],
+                  "rows": [],
+                  "missing_lit": [],
+                  "experiments": [],
+                  "definitions": [],
+                  "propositions": [
+                    {
+                      "stmt_id": "000025",
+                      "kind": "theorem",
+                      "label": "全局三角定向的正则图可行度集与强最小度刻画",
+                      "cited_by": [],
+                      "via": [
+                        [
+                          "000025"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000000",
+                      "kind": "theorem",
+                      "label": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000000"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000017",
+                      "kind": "theorem",
+                      "label": "无桥 k-正则图定向的有向 3-圈避点存在定理",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000017"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000001",
+                      "kind": "theorem",
+                      "label": "存在不含 K_3-因子的连通无桥 k-正则图",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000001"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000020",
+                      "kind": "lemma",
+                      "label": "每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000020"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000012",
+                      "kind": "theorem",
+                      "label": "全局三角定向的 k_min(n) 取值定理",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000012"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000014",
+                      "kind": "lemma",
+                      "label": "δ(G)≥2n/3 的 n∈{3,6} 简单图含 K_3-因子",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000014"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000013",
+                      "kind": "theorem",
+                      "label": "K_3-因子存在定理（δ(G) ≥ 2n/3 与 d-正则情形）",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000013"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000002",
+                      "kind": "lemma",
+                      "label": "无三角形图边数上界与最小度三角形存在性",
+                      "cited_by": [
+                        "000013"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000013",
+                          "000002"
+                        ]
+                      ]
+                    }
+                  ],
+                  "problems": [],
+                  "why": ""
+                },
+                "dependency_provenance": {
+                  "checked": true,
+                  "targets": [
+                    "000025"
+                  ],
+                  "rows": [],
+                  "missing_lit": [],
+                  "experiments": [],
+                  "definitions": [],
+                  "propositions": [
+                    {
+                      "stmt_id": "000025",
+                      "kind": "theorem",
+                      "label": "全局三角定向的正则图可行度集与强最小度刻画",
+                      "cited_by": [],
+                      "via": [
+                        [
+                          "000025"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000000",
+                      "kind": "theorem",
+                      "label": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000000"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000017",
+                      "kind": "theorem",
+                      "label": "无桥 k-正则图定向的有向 3-圈避点存在定理",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000017"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000001",
+                      "kind": "theorem",
+                      "label": "存在不含 K_3-因子的连通无桥 k-正则图",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000001"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000020",
+                      "kind": "lemma",
+                      "label": "每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000020"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000012",
+                      "kind": "theorem",
+                      "label": "全局三角定向的 k_min(n) 取值定理",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000012"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000014",
+                      "kind": "lemma",
+                      "label": "δ(G)≥2n/3 的 n∈{3,6} 简单图含 K_3-因子",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000014"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000013",
+                      "kind": "theorem",
+                      "label": "K_3-因子存在定理（δ(G) ≥ 2n/3 与 d-正则情形）",
+                      "cited_by": [
+                        "000025"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000013"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000002",
+                      "kind": "lemma",
+                      "label": "无三角形图边数上界与最小度三角形存在性",
+                      "cited_by": [
+                        "000013"
+                      ],
+                      "via": [
+                        [
+                          "000025",
+                          "000013",
+                          "000002"
+                        ]
+                      ]
+                    }
+                  ],
+                  "problems": [],
+                  "why": ""
+                },
+                "best_group": 1,
+                "best_proof_no": 1,
+                "closed": true,
+                "unknown": false,
+                "proof_nos": [
+                  1
+                ],
+                "bad_used_by": [],
+                "unique_nodes": 8,
+                "truncated": false,
+                "path_shapes": [
+                  {
+                    "path_id": "p1g1",
+                    "proof_no": 1,
+                    "path_group": 1,
+                    "hops": 8,
+                    "steps": 8,
+                    "gaps": 7,
+                    "gap_nodes": [
+                      "stmt:000000",
+                      "stmt:000017",
+                      "stmt:000001",
+                      "stmt:000020",
+                      "stmt:000012",
+                      "stmt:000014",
+                      "stmt:000002"
+                    ],
+                    "detour_nodes": [],
+                    "off_path_ratio": 0.0,
+                    "support_edges": [
+                      {
+                        "dep_id": "000008",
+                        "from": "stmt:000025",
+                        "to": "stmt:000000"
+                      },
+                      {
+                        "dep_id": "000009",
+                        "from": "stmt:000025",
+                        "to": "stmt:000017"
+                      },
+                      {
+                        "dep_id": "000010",
+                        "from": "stmt:000025",
+                        "to": "stmt:000001"
+                      },
+                      {
+                        "dep_id": "000011",
+                        "from": "stmt:000025",
+                        "to": "stmt:000020"
+                      },
+                      {
+                        "dep_id": "000012",
+                        "from": "stmt:000025",
+                        "to": "stmt:000012"
+                      },
+                      {
+                        "dep_id": "000013",
+                        "from": "stmt:000025",
+                        "to": "stmt:000014"
+                      },
+                      {
+                        "dep_id": "000014",
+                        "from": "stmt:000025",
+                        "to": "stmt:000013"
+                      },
+                      {
+                        "dep_id": "000002",
+                        "from": "stmt:000013",
+                        "to": "stmt:000002"
+                      }
+                    ],
+                    "alternatives": 0,
+                    "reached": true,
+                    "spine_found": true,
+                    "spine_nodes": [
+                      "stmt:000000",
+                      "stmt:000017",
+                      "stmt:000001",
+                      "stmt:000020",
+                      "stmt:000012",
+                      "stmt:000014",
+                      "stmt:000013",
+                      "stmt:000002"
+                    ],
+                    "walked_nodes": [
+                      "stmt:000025",
+                      "stmt:000000",
+                      "stmt:000017",
+                      "stmt:000001",
+                      "stmt:000020",
+                      "stmt:000012",
+                      "stmt:000014",
+                      "stmt:000013",
+                      "stmt:000002"
+                    ],
+                    "walked_edges": [
+                      {
+                        "dep_id": "000008",
+                        "from": "stmt:000025",
+                        "to": "stmt:000000"
+                      },
+                      {
+                        "dep_id": "000009",
+                        "from": "stmt:000025",
+                        "to": "stmt:000017"
+                      },
+                      {
+                        "dep_id": "000010",
+                        "from": "stmt:000025",
+                        "to": "stmt:000001"
+                      },
+                      {
+                        "dep_id": "000011",
+                        "from": "stmt:000025",
+                        "to": "stmt:000020"
+                      },
+                      {
+                        "dep_id": "000012",
+                        "from": "stmt:000025",
+                        "to": "stmt:000012"
+                      },
+                      {
+                        "dep_id": "000013",
+                        "from": "stmt:000025",
+                        "to": "stmt:000014"
+                      },
+                      {
+                        "dep_id": "000014",
+                        "from": "stmt:000025",
+                        "to": "stmt:000013"
+                      },
+                      {
+                        "dep_id": "000002",
+                        "from": "stmt:000013",
+                        "to": "stmt:000002"
+                      }
+                    ],
+                    "frontier": [],
+                    "why": ""
+                  }
+                ],
+                "path_shapes_checked": true,
+                "path_shapes_note": "",
+                "frontier": [],
+                "frontier_checked": true,
+                "frontier_note": ""
+              }
+            },
+            {
+              "report_id": "000003",
+              "kind": "proof_chain",
+              "payload": {
+                "checked": true,
+                "target": "stmt:000027",
+                "matched_by": "stmt_id",
+                "node": {
+                  "stmt_id": "000027",
+                  "kind": "theorem",
+                  "label": "正则图强三角定向阈值定理"
+                },
+                "groups": [
+                  {
+                    "group": 1,
+                    "proof_no": 1,
+                    "hops": [
+                      {
+                        "node": "stmt:000013",
+                        "via_dep_id": "000016",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000002",
+                        "via_dep_id": "000002",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000001",
+                        "via_dep_id": "000017",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      },
+                      {
+                        "node": "stmt:000012",
+                        "via_dep_id": "000018",
+                        "path_group": 1,
+                        "proof_no": 1,
+                        "kind": "stmt",
+                        "status": "closed",
+                        "why": ""
+                      }
+                    ],
+                    "length": 2,
+                    "reached": true,
+                    "truncated": false,
+                    "cycle": false,
+                    "unwritten": [],
+                    "failures": [],
+                    "why": "",
+                    "leaves": [
+                      "stmt:000001",
+                      "stmt:000002",
+                      "stmt:000012",
+                      "stmt:000013"
+                    ],
+                    "new_roots": 1,
+                    "new_root_nodes": [
+                      "stmt:000002"
+                    ]
+                  }
+                ],
+                "groups_total": 1,
+                "literature_citations": {
+                  "checked": true,
+                  "targets": [
+                    "000027"
+                  ],
+                  "rows": [],
+                  "missing_lit": [],
+                  "experiments": [],
+                  "definitions": [],
+                  "propositions": [
+                    {
+                      "stmt_id": "000027",
+                      "kind": "theorem",
+                      "label": "正则图强三角定向阈值定理",
+                      "cited_by": [],
+                      "via": [
+                        [
+                          "000027"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000013",
+                      "kind": "theorem",
+                      "label": "K_3-因子存在定理（δ(G) ≥ 2n/3 与 d-正则情形）",
+                      "cited_by": [
+                        "000027"
+                      ],
+                      "via": [
+                        [
+                          "000027",
+                          "000013"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000001",
+                      "kind": "theorem",
+                      "label": "存在不含 K_3-因子的连通无桥 k-正则图",
+                      "cited_by": [
+                        "000027"
+                      ],
+                      "via": [
+                        [
+                          "000027",
+                          "000001"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000012",
+                      "kind": "theorem",
+                      "label": "全局三角定向的 k_min(n) 取值定理",
+                      "cited_by": [
+                        "000027"
+                      ],
+                      "via": [
+                        [
+                          "000027",
+                          "000012"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000002",
+                      "kind": "lemma",
+                      "label": "无三角形图边数上界与最小度三角形存在性",
+                      "cited_by": [
+                        "000013"
+                      ],
+                      "via": [
+                        [
+                          "000027",
+                          "000013",
+                          "000002"
+                        ]
+                      ]
+                    }
+                  ],
+                  "problems": [],
+                  "why": ""
+                },
+                "dependency_provenance": {
+                  "checked": true,
+                  "targets": [
+                    "000027"
+                  ],
+                  "rows": [],
+                  "missing_lit": [],
+                  "experiments": [],
+                  "definitions": [],
+                  "propositions": [
+                    {
+                      "stmt_id": "000027",
+                      "kind": "theorem",
+                      "label": "正则图强三角定向阈值定理",
+                      "cited_by": [],
+                      "via": [
+                        [
+                          "000027"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000013",
+                      "kind": "theorem",
+                      "label": "K_3-因子存在定理（δ(G) ≥ 2n/3 与 d-正则情形）",
+                      "cited_by": [
+                        "000027"
+                      ],
+                      "via": [
+                        [
+                          "000027",
+                          "000013"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000001",
+                      "kind": "theorem",
+                      "label": "存在不含 K_3-因子的连通无桥 k-正则图",
+                      "cited_by": [
+                        "000027"
+                      ],
+                      "via": [
+                        [
+                          "000027",
+                          "000001"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000012",
+                      "kind": "theorem",
+                      "label": "全局三角定向的 k_min(n) 取值定理",
+                      "cited_by": [
+                        "000027"
+                      ],
+                      "via": [
+                        [
+                          "000027",
+                          "000012"
+                        ]
+                      ]
+                    },
+                    {
+                      "stmt_id": "000002",
+                      "kind": "lemma",
+                      "label": "无三角形图边数上界与最小度三角形存在性",
+                      "cited_by": [
+                        "000013"
+                      ],
+                      "via": [
+                        [
+                          "000027",
+                          "000013",
+                          "000002"
+                        ]
+                      ]
+                    }
+                  ],
+                  "problems": [],
+                  "why": ""
+                },
+                "best_group": 1,
+                "best_proof_no": 1,
+                "closed": true,
+                "unknown": false,
+                "proof_nos": [
+                  1
+                ],
+                "bad_used_by": [],
+                "unique_nodes": 4,
+                "truncated": false,
+                "path_shapes": [
+                  {
+                    "path_id": "p1g1",
+                    "proof_no": 1,
+                    "path_group": 1,
+                    "hops": 4,
+                    "steps": 4,
+                    "gaps": 3,
+                    "gap_nodes": [
+                      "stmt:000002",
+                      "stmt:000001",
+                      "stmt:000012"
+                    ],
+                    "detour_nodes": [],
+                    "off_path_ratio": 0.0,
+                    "support_edges": [
+                      {
+                        "dep_id": "000016",
+                        "from": "stmt:000027",
+                        "to": "stmt:000013"
+                      },
+                      {
+                        "dep_id": "000002",
+                        "from": "stmt:000013",
+                        "to": "stmt:000002"
+                      },
+                      {
+                        "dep_id": "000017",
+                        "from": "stmt:000027",
+                        "to": "stmt:000001"
+                      },
+                      {
+                        "dep_id": "000018",
+                        "from": "stmt:000027",
+                        "to": "stmt:000012"
+                      }
+                    ],
+                    "alternatives": 0,
+                    "reached": true,
+                    "spine_found": true,
+                    "spine_nodes": [
+                      "stmt:000013",
+                      "stmt:000002",
+                      "stmt:000001",
+                      "stmt:000012"
+                    ],
+                    "walked_nodes": [
+                      "stmt:000027",
+                      "stmt:000013",
+                      "stmt:000002",
+                      "stmt:000001",
+                      "stmt:000012"
+                    ],
+                    "walked_edges": [
+                      {
+                        "dep_id": "000016",
+                        "from": "stmt:000027",
+                        "to": "stmt:000013"
+                      },
+                      {
+                        "dep_id": "000002",
+                        "from": "stmt:000013",
+                        "to": "stmt:000002"
+                      },
+                      {
+                        "dep_id": "000017",
+                        "from": "stmt:000027",
+                        "to": "stmt:000001"
+                      },
+                      {
+                        "dep_id": "000018",
+                        "from": "stmt:000027",
+                        "to": "stmt:000012"
+                      }
+                    ],
+                    "frontier": [],
+                    "why": ""
+                  }
+                ],
+                "path_shapes_checked": true,
+                "path_shapes_note": "",
+                "frontier": [],
+                "frontier_checked": true,
+                "frontier_note": ""
+              }
+            },
+            {
+              "report_id": "000004",
+              "kind": "proof_chain",
+              "payload": {
+                "targets": [
+                  "000000",
+                  "000023",
+                  "000027",
+                  "000012",
+                  "000025",
+                  "000024",
+                  "000026"
+                ],
+                "closure": {
+                  "nodes": [
+                    "000000",
+                    "000001",
+                    "000002",
+                    "000012",
+                    "000013",
+                    "000014",
+                    "000017",
+                    "000020",
+                    "000023",
+                    "000025",
+                    "000027"
+                  ],
+                  "node_count": 11,
+                  "edge_count": 15,
+                  "roots": [
+                    "000000",
+                    "000001",
+                    "000002",
+                    "000012",
+                    "000014",
+                    "000017",
+                    "000020"
+                  ],
+                  "root_count": 7
+                },
+                "edges": [
+                  {
+                    "dep_id": "000005",
+                    "from": "stmt:000023",
+                    "to": "stmt:000020"
+                  },
+                  {
+                    "dep_id": "000006",
+                    "from": "stmt:000023",
+                    "to": "stmt:000001"
+                  },
+                  {
+                    "dep_id": "000007",
+                    "from": "stmt:000023",
+                    "to": "stmt:000017"
+                  },
+                  {
+                    "dep_id": "000015",
+                    "from": "stmt:000023",
+                    "to": "stmt:000000"
+                  },
+                  {
+                    "dep_id": "000008",
+                    "from": "stmt:000025",
+                    "to": "stmt:000000"
+                  },
+                  {
+                    "dep_id": "000009",
+                    "from": "stmt:000025",
+                    "to": "stmt:000017"
+                  },
+                  {
+                    "dep_id": "000010",
+                    "from": "stmt:000025",
+                    "to": "stmt:000001"
+                  },
+                  {
+                    "dep_id": "000011",
+                    "from": "stmt:000025",
+                    "to": "stmt:000020"
+                  },
+                  {
+                    "dep_id": "000012",
+                    "from": "stmt:000025",
+                    "to": "stmt:000012"
+                  },
+                  {
+                    "dep_id": "000013",
+                    "from": "stmt:000025",
+                    "to": "stmt:000014"
+                  },
+                  {
+                    "dep_id": "000014",
+                    "from": "stmt:000025",
+                    "to": "stmt:000013"
+                  },
+                  {
+                    "dep_id": "000016",
+                    "from": "stmt:000027",
+                    "to": "stmt:000013"
+                  },
+                  {
+                    "dep_id": "000017",
+                    "from": "stmt:000027",
+                    "to": "stmt:000001"
+                  },
+                  {
+                    "dep_id": "000018",
+                    "from": "stmt:000027",
+                    "to": "stmt:000012"
+                  },
+                  {
+                    "dep_id": "000002",
+                    "from": "stmt:000013",
+                    "to": "stmt:000002"
+                  }
+                ],
+                "shapes": [
+                  {
+                    "target": "000000",
+                    "closed": true,
+                    "hops": 0,
+                    "gaps": 1,
+                    "detour_nodes": [],
+                    "alternatives": 0,
+                    "report_id": "000000"
+                  },
+                  {
+                    "target": "000023",
+                    "closed": true,
+                    "hops": 4,
+                    "steps": 4,
+                    "gaps": 4,
+                    "gap_nodes": [
+                      "000020",
+                      "000001",
+                      "000017",
+                      "000000"
+                    ],
+                    "detour_nodes": [],
+                    "alternatives": 0,
+                    "off_path_ratio": 0.0,
+                    "report_id": "000001"
+                  },
+                  {
+                    "target": "000025",
+                    "closed": true,
+                    "hops": 8,
+                    "steps": 8,
+                    "gaps": 7,
+                    "gap_nodes": [
+                      "000000",
+                      "000017",
+                      "000001",
+                      "000020",
+                      "000012",
+                      "000014",
+                      "000002"
+                    ],
+                    "detour_nodes": [],
+                    "alternatives": 0,
+                    "off_path_ratio": 0.0,
+                    "report_id": "000002"
+                  },
+                  {
+                    "target": "000027",
+                    "closed": true,
+                    "hops": 4,
+                    "steps": 4,
+                    "gaps": 3,
+                    "gap_nodes": [
+                      "000002",
+                      "000001",
+                      "000012"
+                    ],
+                    "detour_nodes": [],
+                    "alternatives": 0,
+                    "off_path_ratio": 0.0,
+                    "report_id": "000003"
+                  },
+                  {
+                    "target": "000012",
+                    "closed": true,
+                    "note": "无入边；多目标 order/roots 里 root_tier=self_contained_proof（未单独跑 proof_chain）",
+                    "report_id": null
+                  },
+                  {
+                    "target": "000024",
+                    "closed": false,
+                    "unwritten": [
+                      "000024"
+                    ],
+                    "why": "依赖没写（没有边，也没有 proof 证据；也不是经审核的自证定理）",
+                    "report_id": null
+                  },
+                  {
+                    "target": "000026",
+                    "closed": false,
+                    "unwritten": [
+                      "000026"
+                    ],
+                    "why": "依赖没写（没有边，也没有 proof 证据；也不是经审核的自证定理）",
+                    "report_id": null
+                  }
+                ],
+                "multi_target_run": {
+                  "checked": false,
+                  "missing": [
+                    {
+                      "node": "stmt:000024",
+                      "why": "依赖没写（没有依赖边，也没有 proof 证据；也不是经审核的自证定理）"
+                    },
+                    {
+                      "node": "stmt:000026",
+                      "why": "依赖没写（没有依赖边，也没有 proof 证据；也不是经审核的自证定理）"
+                    }
+                  ],
+                  "stats": {
+                    "targets": 7,
+                    "nodes": 11,
+                    "roots": 7,
+                    "excluded": 2
+                  }
+                },
+                "gaps": [
+                  {
+                    "stmt": "000024",
+                    "what": "dependencies 0 条入边 + 无 verifications/000024.jsonl（签未落位）；proof_sha256=c8be0018…，verifications/pending/c8be0018….jsonl 在盘（landed=pending, verdict=成立）",
+                    "worth": "high",
+                    "confidence": "high",
+                    "why": "四种极值之一（T_弱(n)）的链不闭合：不是没证，而是依赖边缺 + 签未落位，补两样即可闭合"
+                  },
+                  {
+                    "stmt": "000026",
+                    "what": "dependencies 0 条入边 + 无 verifications/000026.jsonl；proof_sha256=83c70a0b…，verifications/pending/83c70a0b….jsonl 在盘（内容未读）",
+                    "worth": "high",
+                    "confidence": "high",
+                    "why": "四种极值之一（K_min^弱(n)）的链不闭合，同上"
+                  },
+                  {
+                    "stmt": "000025",
+                    "what": "链闭合（7 条入边）但无 verifications/000025.jsonl；pending a64079f9….jsonl 存在（内容未读）",
+                    "worth": "medium",
+                    "confidence": "high",
+                    "why": "闭环但签未落位：报告读者会把它当已签根，需补签或注明"
+                  },
+                  {
+                    "stmt": "000016",
+                    "what": "不在任何目标的依赖边上（dependencies 中 0 条 source 或 used_by = 000016）",
+                    "worth": "medium",
+                    "confidence": "high",
+                    "why": "派活原文把它当依赖节点，说明台账与人的预期不一致（可能漏登记一条边）"
+                  },
+                  {
+                    "concept_layer": "graph",
+                    "what": "concept_count=4 / relation_count=0 / isolated_count=4；强三角定向、弱三角定向、可行度集 K_n、k_min 无 concept 行",
+                    "worth": "high",
+                    "confidence": "high",
+                    "why": "定义只内联在定理里，图上取不到邻域；关系表 0 行意味着概念间任何关系都未登记"
+                  },
+                  {
+                    "notation": "F_n",
+                    "what": "statements 中 search(\"F_n\")=0 命中；台账一律写 K_n（搜索 \"可行度集\" 命中 3 条）",
+                    "worth": "low",
+                    "confidence": "high",
+                    "why": "派活原文与台账记号不一致，登记时须以 K_n 为准"
+                  }
+                ],
+                "suggestions": [],
+                "definitions": {
+                  "K3_factor": "concept 行 000028（孤立）+ 000000 内联",
+                  "strong_triangle": "内联于 000023、000027；无 concept 行",
+                  "weak_triangle": "内联于 000024、000026；无 concept 行",
+                  "feasible_degree_set": "记号为 K_n（非 F_n），内联于 000023/000025/000027；无 concept 行",
+                  "k_min": "内联于 000012、000025；无 concept 行",
+                  "four_extremes": [
+                    "000023",
+                    "000027",
+                    "000024",
+                    "000026"
+                  ],
+                  "all_in_ledger": true,
+                  "concept_relations": 0
+                },
+                "graph": {
+                  "concept_count": 4,
+                  "relation_count": 0,
+                  "pair_count": 0,
+                  "isolated_count": 4,
+                  "isolated_concepts": [
+                    "000006",
+                    "000007",
+                    "000008",
+                    "000028"
+                  ],
+                  "relations_table_rows": 0
+                },
+                "verification_status": {
+                  "signed_ledger_present": [
+                    "000000",
+                    "000001",
+                    "000002",
+                    "000005",
+                    "000007",
+                    "000008",
+                    "000009",
+                    "000011",
+                    "000012",
+                    "000013",
+                    "000014",
+                    "000015",
+                    "000016",
+                    "000017",
+                    "000018",
+                    "000019",
+                    "000020",
+                    "000021",
+                    "000022",
+                    "000023",
+                    "000027"
+                  ],
+                  "pending_only": [
+                    "000024",
+                    "000025",
+                    "000026"
+                  ]
+                },
+                "not_checked": [
+                  "未逐字读 statement_full: 000001, 000002, 000014, 000020, 000016",
+                  "未跑 ledger.expand => nontriviality 未读",
+                  "proof_text 全文被观测层截断（前 742 字）",
+                  "pending a64079f9 / 83c70a0b 文件内容未读"
+                ]
+              }
+            }
+          ],
+          "total": 5,
+          "returned": 5,
+          "limit": 10,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "analysis_reports",
+          "total": 5,
+          "returned": 5,
+          "offset": 0,
+          "limit": 10,
+          "fields": [
+            "report_id",
+            "kind",
+            "payload"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 97536,
+        "prompt_cache_miss_tokens": 2822,
+        "tokens_in": 100358,
+        "tokens_out": 358,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "\"order\"",
+          "path": "data",
+          "include": "analysis_reports.json",
+          "limit": 20
+        },
+        "why": "确认 C 的 proof_chain 报告里有没有 order 字段，以决定 write_mapping 的 path_order 怎么给"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "\"order\"",
+          "path": "data",
+          "matches": [],
+          "lines": [],
+          "total": 0,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 36
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 0,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 36
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 99584,
+        "prompt_cache_miss_tokens": 3756,
+        "tokens_in": 103340,
+        "tokens_out": 839,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 14,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.write_mapping",
+        "args": {
+          "project": "D:\\Incubator\\projects\\orientation-9",
+          "rows": [
+            {
+              "kind": "definition",
+              "label": "def:k3factor",
+              "env_no": 1,
+              "ledger_id": "stmt:000028",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:global",
+              "env_no": 2,
+              "ledger_id": "stmt:000029",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:weak",
+              "env_no": 3,
+              "ledger_id": "stmt:000030",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:Kn",
+              "env_no": 4,
+              "ledger_id": "stmt:000031",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:kmin",
+              "env_no": 5,
+              "ledger_id": "stmt:000032",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:tstrong",
+              "env_no": 6,
+              "ledger_id": "stmt:000033",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:tweak",
+              "env_no": 7,
+              "ledger_id": "stmt:000034",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:kminstrong",
+              "env_no": 8,
+              "ledger_id": "stmt:000035",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:kminweak",
+              "env_no": 9,
+              "ledger_id": "stmt:000036",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:main",
+              "env_no": 1,
+              "ledger_id": "stmt:000000#p11",
+              "proof_no": 11,
+              "file": "sec3a.tex"
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:cyc",
+              "env_no": 1,
+              "ledger_id": "stmt:000020",
+              "proof_no": 1,
+              "file": "sec3a.tex"
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:mantel",
+              "env_no": 2,
+              "ledger_id": "stmt:000002#p3",
+              "proof_no": 3,
+              "file": "sec3f.tex"
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:base",
+              "env_no": 3,
+              "ledger_id": "stmt:000014#p2",
+              "proof_no": 2,
+              "file": "sec3f.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:supthreshold",
+              "env_no": 2,
+              "ledger_id": "stmt:000013#p3",
+              "proof_no": 3,
+              "file": "sec3f.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:nok3below",
+              "env_no": 3,
+              "ledger_id": "stmt:000001#p4",
+              "proof_no": 4,
+              "file": "sec3b.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:avoid",
+              "env_no": 4,
+              "ledger_id": "stmt:000017#p3",
+              "proof_no": 3,
+              "file": "sec3b.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:weakabove",
+              "env_no": 5,
+              "ledger_id": "stmt:000016#p5",
+              "proof_no": 5,
+              "file": "sec3b.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:tstrong-div",
+              "env_no": 6,
+              "ledger_id": "stmt:000027#p4",
+              "proof_no": 4,
+              "file": "sec3c.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:tstrong-nondiv",
+              "env_no": 7,
+              "ledger_id": "stmt:000023",
+              "proof_no": 1,
+              "file": "sec3d.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:tweak",
+              "env_no": 8,
+              "ledger_id": "stmt:000024",
+              "proof_no": 1,
+              "file": "sec3d.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:kweak",
+              "env_no": 9,
+              "ledger_id": "stmt:000026",
+              "proof_no": 1,
+              "file": "sec3d.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:kstrong",
+              "env_no": 10,
+              "ledger_id": "stmt:000025",
+              "proof_no": 1,
+              "file": "sec3e.tex"
+            },
+            {
+              "kind": "experiment",
+              "label": "exp:000001",
+              "env_no": 0,
+              "ledger_id": "exp:000001",
+              "proof_no": 1,
+              "file": "code/exp/exp-000001.py"
+            }
+          ],
+          "why": "修好 lem:mantel 的 basis 后重落对应表（同一批 23 行），看 state 与 problems"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "doc.write_mapping",
+        "ok": false,
+        "data": null,
+        "error": "论文包：project 必须是工作区内的相对路径（收到绝对路径 D:\\Incubator\\projects\\orientation-9）",
+        "meta": {
+          "kind": "bad_project",
+          "project": "D:\\Incubator\\projects\\orientation-9"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 102528,
+        "prompt_cache_miss_tokens": 1616,
+        "tokens_in": 104144,
+        "tokens_out": 2635,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 15,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/COMPILE-RECEIPT.json"
+        },
+        "why": "看回执里 project 字段怎么写（上一轮回执的 project 口径）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"tex_sha256\": \"c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef\",\n  \"pdf_sha256\": \"7dd5c168e2528f0cc28ac33f93059334f339272f1bb8cc6279edadb25ed6bdc8\",\n  \"engine\": \"pdflatex\",\n  \"runs\": 2,\n  \"exit_codes\": [\n    0,\n    0\n  ],\n  \"pages\": 12,\n  \"pdf_bytes\": 286236,\n  \"pdf_fresh\": true,\n  \"compiled_at\": \"2026-12-22T00:42:58+08:00\",\n  \"written_by\": \"agentflow.papercompile（框架内置编译）\",\n  \"stderr_tail\": \"\",\n  \"compile_log\": \"compile-20261222-004258.log\",\n  \"compile_stderr_log\": \"\"\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/COMPILE-RECEIPT.json",
+          "encoding": "utf-8",
+          "bytes_read": 512,
+          "total_bytes": 512,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 18,
+          "total_lines": 18,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 18 行",
+          "file_chars": 496,
+          "shown_chars": 496,
+          "line_range": [
+            1,
+            18
+          ],
+          "sha256": "91abc7ecf8955cba67dcdba3bd484cc5aae6afcb3e8e6b99e1e296054a6ddb7e"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 103296,
+        "prompt_cache_miss_tokens": 1940,
+        "tokens_in": 105236,
+        "tokens_out": 231,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 16,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.write_mapping",
+        "args": {
+          "project": ".",
+          "rows": [
+            {
+              "kind": "definition",
+              "label": "def:k3factor",
+              "env_no": 1,
+              "ledger_id": "stmt:000028",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:global",
+              "env_no": 2,
+              "ledger_id": "stmt:000029",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:weak",
+              "env_no": 3,
+              "ledger_id": "stmt:000030",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:Kn",
+              "env_no": 4,
+              "ledger_id": "stmt:000031",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:kmin",
+              "env_no": 5,
+              "ledger_id": "stmt:000032",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:tstrong",
+              "env_no": 6,
+              "ledger_id": "stmt:000033",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:tweak",
+              "env_no": 7,
+              "ledger_id": "stmt:000034",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:kminstrong",
+              "env_no": 8,
+              "ledger_id": "stmt:000035",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "definition",
+              "label": "def:kminweak",
+              "env_no": 9,
+              "ledger_id": "stmt:000036",
+              "proof_no": 1,
+              "file": ""
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:main",
+              "env_no": 1,
+              "ledger_id": "stmt:000000#p11",
+              "proof_no": 11,
+              "file": "sec3a.tex"
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:cyc",
+              "env_no": 1,
+              "ledger_id": "stmt:000020",
+              "proof_no": 1,
+              "file": "sec3a.tex"
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:mantel",
+              "env_no": 2,
+              "ledger_id": "stmt:000002#p3",
+              "proof_no": 3,
+              "file": "sec3f.tex"
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:base",
+              "env_no": 3,
+              "ledger_id": "stmt:000014#p2",
+              "proof_no": 2,
+              "file": "sec3f.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:supthreshold",
+              "env_no": 2,
+              "ledger_id": "stmt:000013#p3",
+              "proof_no": 3,
+              "file": "sec3f.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:nok3below",
+              "env_no": 3,
+              "ledger_id": "stmt:000001#p4",
+              "proof_no": 4,
+              "file": "sec3b.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:avoid",
+              "env_no": 4,
+              "ledger_id": "stmt:000017#p3",
+              "proof_no": 3,
+              "file": "sec3b.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:weakabove",
+              "env_no": 5,
+              "ledger_id": "stmt:000016#p5",
+              "proof_no": 5,
+              "file": "sec3b.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:tstrong-div",
+              "env_no": 6,
+              "ledger_id": "stmt:000027#p4",
+              "proof_no": 4,
+              "file": "sec3c.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:tstrong-nondiv",
+              "env_no": 7,
+              "ledger_id": "stmt:000023",
+              "proof_no": 1,
+              "file": "sec3d.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:tweak",
+              "env_no": 8,
+              "ledger_id": "stmt:000024",
+              "proof_no": 1,
+              "file": "sec3d.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:kweak",
+              "env_no": 9,
+              "ledger_id": "stmt:000026",
+              "proof_no": 1,
+              "file": "sec3d.tex"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:kstrong",
+              "env_no": 10,
+              "ledger_id": "stmt:000025",
+              "proof_no": 1,
+              "file": "sec3e.tex"
+            },
+            {
+              "kind": "experiment",
+              "label": "exp:000001",
+              "env_no": 0,
+              "ledger_id": "exp:000001",
+              "proof_no": 1,
+              "file": "code/exp/exp-000001.py"
+            }
+          ]
+        },
+        "why": "lem:mantel 已补 \\\\ref{def:k3factor}，用相对工作区根的 project 重落对应表"
+      },
+      "result": {
+        "tool": "doc.write_mapping",
+        "ok": false,
+        "data": null,
+        "error": "三份写出了，但这张表现在读不过（fail）：表在包里、但有 22 处问题（mapping_citation_loc_missing 22）—— 逐条见 problems；Lean：Lean 开关开着，但盘上一个 Lean 产物都没有（找过论文包内的 `.lean` 与 `<项目根>/out/formal`, `<项目根>/code/formal`）⇒ 这一趟一个形式化文件都没落：说它是「没开 Lean」不真，说它是「验过了」更不真；另有警告 lean_on_but_no_artifact；承重缺口读数：这篇论文的承重命题 22 条：0 条缺稿或签（22 条齐）；覆盖读数（只读，不进收工门八格）：正文里印成定理而台账上没有对应行 3 条；台账里有而正文没印 25 条；台账有行而缺稿或缺签 0 条；顺序轴**没查成**（checked=False，不是「顺序没问题」）：台账里没有带路径的 C 报告（`analysis_reports` 里没有 `kind=\"proof_chain\"` 且 `payload.order` 非空的登记）⇒ 编号是否按 C 的路径**没查成**；环境来源（已判）：正文 3 个 corollary / proposition / lemma 环境的来源已查；LIT.md：查过了：盘上那份已经是台账现渲染（一个字节没改）",
+        "meta": {
+          "kind": "mapping_not_clean",
+          "written": true,
+          "project": "D:\\Incubator\\projects\\orientation-9",
+          "json": "D:\\Incubator\\projects\\orientation-9\\out\\package\\MAPPING.json",
+          "md": "D:\\Incubator\\projects\\orientation-9\\out\\package\\MAPPING.md",
+          "appendix": "D:\\Incubator\\projects\\orientation-9\\out\\package\\mapping-appendix.tex",
+          "rows": 23,
+          "state": "fail",
+          "md_state": "present",
+          "appendix_state": "present",
+          "lean_state": "on_no_artifact",
+          "lean": {
+            "enabled": true,
+            "source": "env",
+            "state": "on_no_artifact",
+            "artifacts": [],
+            "artifact_count": 0,
+            "target_kinds": [
+              "theorem",
+              "lemma",
+              "proposition",
+              "corollary"
+            ],
+            "reason": "Lean 开关开着，但盘上一个 Lean 产物都没有（找过论文包内的 `.lean` 与 `<项目根>/out/formal`, `<项目根>/code/formal`）⇒ 这一趟一个形式化文件都没落：说它是「没开 Lean」不真，说它是「验过了」更不真"
+          },
+          "warnings": [
+            {
+              "kind": "lean_on_but_no_artifact",
+              "detail": "Lean 开关开着（来源：env），而盘上一个 Lean 产物都没有（找过论文包内的 `.lean` 与 `<项目根>/out/formal`, `<项目根>/code/formal`）—— 这一档不拦门（它说的不是「表与正文对不上」，而是「这一趟的形式化一个文件都没落」），但它必须看得见：否则两格空白会被读成「验过了」",
+              "label": "",
+              "where": ""
+            },
+            "LIT.md（框架从 `literature` 现算）：查过了：盘上那份已经是台账现渲染（一个字节没改）"
+          ],
+          "problems": [
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='def:k3factor' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "def:k3factor",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='def:global' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "def:global",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='def:weak' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "def:weak",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='def:Kn' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "def:Kn",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='def:kmin' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "def:kmin",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='def:tstrong' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "def:tstrong",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='def:tweak' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "def:tweak",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='def:kminstrong' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "def:kminstrong",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='def:kminweak' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "def:kminweak",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='thm:main' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "thm:main",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='lem:cyc' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "lem:cyc",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='lem:mantel' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "lem:mantel",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='lem:base' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "lem:base",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='thm:supthreshold' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "thm:supthreshold",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='thm:nok3below' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "thm:nok3below",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='thm:avoid' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "thm:avoid",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='thm:weakabove' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "thm:weakabove",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='thm:tstrong-div' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "thm:tstrong-div",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='thm:tstrong-nondiv' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "thm:tstrong-nondiv",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='thm:tweak' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "thm:tweak",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='thm:kweak' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "thm:kweak",
+              "where": "MAPPING.json"
+            },
+            {
+              "kind": "mapping_citation_loc_missing",
+              "detail": "表里 label='thm:kstrong' 没有 `citation_loc`，也没有 `citation_loc_reason` —— 我们自己得的命题允许无引文位置，但那句理由必须写出来",
+              "label": "thm:kstrong",
+              "where": "MAPPING.json"
+            }
+          ],
+          "reason": "表在包里、但有 22 处问题（mapping_citation_loc_missing 22）—— 逐条见 problems；Lean：Lean 开关开着，但盘上一个 Lean 产物都没有（找过论文包内的 `.lean` 与 `<项目根>/out/formal`, `<项目根>/code/formal`）⇒ 这一趟一个形式化文件都没落：说它是「没开 Lean」不真，说它是「验过了」更不真；另有警告 lean_on_but_no_artifact；承重缺口读数：这篇论文的承重命题 22 条：0 条缺稿或签（22 条齐）；覆盖读数（只读，不进收工门八格）：正文里印成定理而台账上没有对应行 3 条；台账里有而正文没印 25 条；台账有行而缺稿或缺签 0 条；顺序轴**没查成**（checked=False，不是「顺序没问题」）：台账里没有带路径的 C 报告（`analysis_reports` 里没有 `kind=\"proof_chain\"` 且 `payload.order` 非空的登记）⇒ 编号是否按 C 的路径**没查成**；环境来源（已判）：正文 3 个 corollary / proposition / lemma 环境的来源已查；LIT.md：查过了：盘上那份已经是台账现渲染（一个字节没改）",
+          "order": {
+            "checked": false,
+            "dag": {
+              "checked": true,
+              "edges": 46,
+              "checked_edges": 17,
+              "unpositioned": [],
+              "why": ""
+            },
+            "path": {
+              "checked": false,
+              "source_report": "",
+              "declared": 0,
+              "reports": 0,
+              "nodes": 0,
+              "rows": 0,
+              "chapters": 0,
+              "numbering": {
+                "checked": false,
+                "numbered": 0,
+                "missing": []
+              },
+              "why": "台账里没有带路径的 C 报告（`analysis_reports` 里没有 `kind=\"proof_chain\"` 且 `payload.order` 非空的登记）⇒ 编号是否按 C 的路径**没查成**"
+            },
+            "problems": [],
+            "why": "台账里没有带路径的 C 报告（`analysis_reports` 里没有 `kind=\"proof_chain\"` 且 `payload.order` 非空的登记）⇒ 编号是否按 C 的路径**没查成**"
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 104448,
+        "prompt_cache_miss_tokens": 1517,
+        "tokens_in": 105965,
+        "tokens_out": 2084,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 17,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.write_mapping",
+        "args": {
+          "project": ".",
+          "rows": [
+            {
+              "kind": "definition",
+              "label": "def:k3factor",
+              "env_no": 1,
+              "ledger_id": "stmt:000028",
+              "proof_no": 1,
+              "file": "",
+              "citation_loc_reason": "internal definition; ledger row is a registered concept"
+            },
+            {
+              "kind": "definition",
+              "label": "def:global",
+              "env_no": 2,
+              "ledger_id": "stmt:000029",
+              "proof_no": 1,
+              "file": "",
+              "citation_loc_reason": "internal definition; ledger row is a registered concept"
+            },
+            {
+              "kind": "definition",
+              "label": "def:weak",
+              "env_no": 3,
+              "ledger_id": "stmt:000030",
+              "proof_no": 1,
+              "file": "",
+              "citation_loc_reason": "internal definition; ledger row is a registered concept"
+            },
+            {
+              "kind": "definition",
+              "label": "def:Kn",
+              "env_no": 4,
+              "ledger_id": "stmt:000031",
+              "proof_no": 1,
+              "file": "",
+              "citation_loc_reason": "internal definition; ledger row is a registered concept"
+            },
+            {
+              "kind": "definition",
+              "label": "def:kmin",
+              "env_no": 5,
+              "ledger_id": "stmt:000032",
+              "proof_no": 1,
+              "file": "",
+              "citation_loc_reason": "internal definition; ledger row is a registered concept"
+            },
+            {
+              "kind": "definition",
+              "label": "def:tstrong",
+              "env_no": 6,
+              "ledger_id": "stmt:000033",
+              "proof_no": 1,
+              "file": "",
+              "citation_loc_reason": "internal definition; ledger row is a registered concept"
+            },
+            {
+              "kind": "definition",
+              "label": "def:tweak",
+              "env_no": 7,
+              "ledger_id": "stmt:000034",
+              "proof_no": 1,
+              "file": "",
+              "citation_loc_reason": "internal definition; ledger row is a registered concept"
+            },
+            {
+              "kind": "definition",
+              "label": "def:kminstrong",
+              "env_no": 8,
+              "ledger_id": "stmt:000035",
+              "proof_no": 1,
+              "file": "",
+              "citation_loc_reason": "internal definition; ledger row is a registered concept"
+            },
+            {
+              "kind": "definition",
+              "label": "def:kminweak",
+              "env_no": 9,
+              "ledger_id": "stmt:000036",
+              "proof_no": 1,
+              "file": "",
+              "citation_loc_reason": "internal definition; ledger row is a registered concept"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:main",
+              "env_no": 1,
+              "ledger_id": "stmt:000000#p11",
+              "proof_no": 11,
+              "file": "sec3a.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:cyc",
+              "env_no": 1,
+              "ledger_id": "stmt:000020",
+              "proof_no": 1,
+              "file": "sec3a.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:mantel",
+              "env_no": 2,
+              "ledger_id": "stmt:000002#p3",
+              "proof_no": 3,
+              "file": "sec3f.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:base",
+              "env_no": 3,
+              "ledger_id": "stmt:000014#p2",
+              "proof_no": 2,
+              "file": "sec3f.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:supthreshold",
+              "env_no": 2,
+              "ledger_id": "stmt:000013#p3",
+              "proof_no": 3,
+              "file": "sec3f.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:nok3below",
+              "env_no": 3,
+              "ledger_id": "stmt:000001#p4",
+              "proof_no": 4,
+              "file": "sec3b.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:avoid",
+              "env_no": 4,
+              "ledger_id": "stmt:000017#p3",
+              "proof_no": 3,
+              "file": "sec3b.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:weakabove",
+              "env_no": 5,
+              "ledger_id": "stmt:000016#p5",
+              "proof_no": 5,
+              "file": "sec3b.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:tstrong-div",
+              "env_no": 6,
+              "ledger_id": "stmt:000027#p4",
+              "proof_no": 4,
+              "file": "sec3c.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:tstrong-nondiv",
+              "env_no": 7,
+              "ledger_id": "stmt:000023",
+              "proof_no": 1,
+              "file": "sec3d.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:tweak",
+              "env_no": 8,
+              "ledger_id": "stmt:000024",
+              "proof_no": 1,
+              "file": "sec3d.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:kweak",
+              "env_no": 9,
+              "ledger_id": "stmt:000026",
+              "proof_no": 1,
+              "file": "sec3d.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:kstrong",
+              "env_no": 10,
+              "ledger_id": "stmt:000025",
+              "proof_no": 1,
+              "file": "sec3e.tex",
+              "citation_loc_reason": "internal statement; proof manuscript is the ledger entry cited by ledger_id"
+            },
+            {
+              "kind": "experiment",
+              "label": "exp:000001",
+              "env_no": 0,
+              "ledger_id": "exp:000001",
+              "proof_no": 1,
+              "file": "code/exp/exp-000001.py"
+            }
+          ]
+        },
+        "why": "重落对应表，补齐上一版漏掉的 citation_loc_reason（22 处 mapping_citation_loc_missing），同时已修 lem:mantel 的环境来源"
+      },
+      "result": {
+        "tool": "doc.write_mapping",
+        "ok": true,
+        "data": {
+          "project": "D:\\Incubator\\projects\\orientation-9",
+          "json": "D:\\Incubator\\projects\\orientation-9\\out\\package\\MAPPING.json",
+          "md": "D:\\Incubator\\projects\\orientation-9\\out\\package\\MAPPING.md",
+          "appendix": "D:\\Incubator\\projects\\orientation-9\\out\\package\\mapping-appendix.tex",
+          "rows": 23,
+          "state": "pass",
+          "md_state": "present",
+          "appendix_state": "present",
+          "lean_state": "on_no_artifact",
+          "lean": {
+            "enabled": true,
+            "source": "env",
+            "state": "on_no_artifact",
+            "artifacts": [],
+            "artifact_count": 0,
+            "target_kinds": [
+              "theorem",
+              "lemma",
+              "proposition",
+              "corollary"
+            ],
+            "reason": "Lean 开关开着，但盘上一个 Lean 产物都没有（找过论文包内的 `.lean` 与 `<项目根>/out/formal`, `<项目根>/code/formal`）⇒ 这一趟一个形式化文件都没落：说它是「没开 Lean」不真，说它是「验过了」更不真"
+          },
+          "warnings": [
+            {
+              "kind": "lean_on_but_no_artifact",
+              "detail": "Lean 开关开着（来源：env），而盘上一个 Lean 产物都没有（找过论文包内的 `.lean` 与 `<项目根>/out/formal`, `<项目根>/code/formal`）—— 这一档不拦门（它说的不是「表与正文对不上」，而是「这一趟的形式化一个文件都没落」），但它必须看得见：否则两格空白会被读成「验过了」",
+              "label": "",
+              "where": ""
+            },
+            "LIT.md（框架从 `literature` 现算）：查过了：盘上那份已经是台账现渲染（一个字节没改）"
+          ],
+          "problems": [],
+          "reason": "23 行与正文 22 个环境逐一对上，附录逐字一致，`ledger_id` 与 `proof_no` 都能在台账里解析到，`file` 都在包里；正文 13 个定理类环境对着 25 条台账命题，一条命题对一个环境；Lean：Lean 开关开着，但盘上一个 Lean 产物都没有（找过论文包内的 `.lean` 与 `<项目根>/out/formal`, `<项目根>/code/formal`）⇒ 这一趟一个形式化文件都没落：说它是「没开 Lean」不真，说它是「验过了」更不真；另有警告 lean_on_but_no_artifact；承重缺口读数：这篇论文的承重命题 22 条：0 条缺稿或签（22 条齐）；覆盖读数（只读，不进收工门八格）：正文里印成定理而台账上没有对应行 3 条；台账里有而正文没印 25 条；台账有行而缺稿或缺签 0 条；顺序轴**没查成**（checked=False，不是「顺序没问题」）：台账里没有带路径的 C 报告（`analysis_reports` 里没有 `kind=\"proof_chain\"` 且 `payload.order` 非空的登记）⇒ 编号是否按 C 的路径**没查成**；环境来源（已判）：正文 3 个 corollary / proposition / lemma 环境的来源已查；LIT.md：查过了：盘上那份已经是台账现渲染（一个字节没改）",
+          "order": {
+            "checked": false,
+            "dag": {
+              "checked": true,
+              "edges": 46,
+              "checked_edges": 17,
+              "unpositioned": [],
+              "why": ""
+            },
+            "path": {
+              "checked": false,
+              "source_report": "",
+              "declared": 0,
+              "reports": 0,
+              "nodes": 0,
+              "rows": 0,
+              "chapters": 0,
+              "numbering": {
+                "checked": false,
+                "numbered": 0,
+                "missing": []
+              },
+              "why": "台账里没有带路径的 C 报告（`analysis_reports` 里没有 `kind=\"proof_chain\"` 且 `payload.order` 非空的登记）⇒ 编号是否按 C 的路径**没查成**"
+            },
+            "problems": [],
+            "why": "台账里没有带路径的 C 报告（`analysis_reports` 里没有 `kind=\"proof_chain\"` 且 `payload.order` 非空的登记）⇒ 编号是否按 C 的路径**没查成**"
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 105216,
+        "prompt_cache_miss_tokens": 4303,
+        "tokens_in": 109519,
+        "tokens_out": 2735,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 18,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.paper_compile",
+        "args": {
+          "project": "."
+        },
+        "why": "sec3f.tex 已改（lem:mantel 补 \\ref 到 def:k3factor），重编 main.pdf 让回执对上现行正文"
+      },
+      "result": {
+        "tool": "doc.paper_compile",
+        "ok": true,
+        "data": {
+          "tri": "computed",
+          "ok": true,
+          "reason": "由本次源码编出（pdflatex，12 页）",
+          "tex": "D:\\Incubator\\projects\\orientation-9\\out\\package\\main.tex",
+          "pdf": "D:\\Incubator\\projects\\orientation-9\\out\\package\\main.pdf",
+          "engine": "pdflatex",
+          "exit_codes": [
+            0,
+            0
+          ],
+          "runs": 2,
+          "pages": 12,
+          "pdf_bytes": 286121,
+          "receipt_path": "D:\\Incubator\\projects\\orientation-9\\out\\package\\COMPILE-RECEIPT.json",
+          "pdf_fresh": true,
+          "engine_stderr_tail": "",
+          "engine_stdout_tail": "at lines 69--70\r\n[]\\OT1/cmr/m/n/10.95 Waiter--Client triangle-factor game on the edges of the co\r\nm-plete graph. 2021. DOI:\r\n\r\nUnderfull \\hbox (badness 10000) in paragraph at lines 70--71\r\n[]\\OT1/cmr/m/n/10.95 Corr^^Sadi and Ha-j-nal's the-o-rem for sparse ran-dom gra\r\nphs. 2012. DOI:\r\n(mapping-appendix.tex [11]) (ai-disclosure.tex) [12] (main.aux) )\r\n(see the transcript file for additional information)<C:/CTEX/MiKTeX/fonts/type1\r\n/public/amsfonts/cm/cmbx10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/c\r\nmbx12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/CTEX/Mi\r\nKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/CTEX/MiKTeX/fonts/type1/publ\r\nic/amsfonts/cm/cmmi12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.\r\npfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/CTEX/MiKTeX/fo\r\nnts/type1/public/amsfonts/cm/cmr12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfo\r\nnts/cm/cmr17.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/CT\r\nEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/CTEX/MiKTeX/fonts/type1/p\r\nublic/amsfonts/cm/cmsy10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cms\r\ny6.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/CTEX/MiKTeX\r\n/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/a\r\nmsfonts/cm/cmtt10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm1\r\n0.pfb>\r\nOutput written on main.pdf (12 pages, 286121 bytes).\r\nTranscript written on main.log.",
+          "problems": [
+            "另有 7 处 underfull（松排，盒子没出版心；只作读数，不逐条列）"
+          ],
+          "compile_log": "D:\\Incubator\\projects\\orientation-9\\out\\package\\compile-20261222-005626.log",
+          "compile_stderr_log": "."
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 108672,
+        "prompt_cache_miss_tokens": 2693,
+        "tokens_in": 111365,
+        "tokens_out": 288,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 19,
+      "shape": "tool",
+      "payload": {
+        "name": "review.list_findings",
+        "args": {
+          "status": "open"
+        },
+        "why": "看 H 上一轮还剩哪些 open finding，决定送 H 复审时要点名哪一份 doc_id"
+      },
+      "result": {
+        "tool": "review.list_findings",
+        "ok": true,
+        "data": {
+          "count": 0,
+          "findings": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 110592,
+        "prompt_cache_miss_tokens": 1994,
+        "tokens_in": 112586,
+        "tokens_out": 524,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 20,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.list_documents",
+        "args": {},
+        "why": "找现行稿件 doc_id 与状态，送 H 复审要指名"
+      },
+      "result": {
+        "tool": "doc.list_documents",
+        "ok": true,
+        "data": {
+          "count": 2,
+          "documents": [
+            {
+              "doc_id": "000000",
+              "kind": "paper",
+              "title": "Four Extremal Problems for Triangle Orientations and K_3-Factors in Regular Graphs",
+              "status": "accepted",
+              "review_rounds": 13,
+              "claim_count": 17,
+              "markdown_path": "manuscripts/G/000000.md"
+            },
+            {
+              "doc_id": "000001",
+              "kind": "research",
+              "title": "D 初步研究报告（2 个研究问题）",
+              "status": "draft",
+              "review_rounds": 0,
+              "claim_count": 0,
+              "markdown_path": "manuscripts/D/d-research-000000.md"
+            }
+          ]
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 111744,
+        "prompt_cache_miss_tokens": 1397,
+        "tokens_in": 113141,
+        "tokens_out": 104,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 21,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/COMPILE-RECEIPT.json"
+        },
+        "why": "取重编回执的 tex_sha256 与 pages，写进送 H 的派活说明与回执"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"tex_sha256\": \"c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef\",\n  \"pdf_sha256\": \"6f2c24b6d21740e0765431477e69dac18a477c1356e710281c7c125f8574229e\",\n  \"engine\": \"pdflatex\",\n  \"runs\": 2,\n  \"exit_codes\": [\n    0,\n    0\n  ],\n  \"pages\": 12,\n  \"pdf_bytes\": 286121,\n  \"pdf_fresh\": true,\n  \"compiled_at\": \"2026-12-22T00:56:26+08:00\",\n  \"written_by\": \"agentflow.papercompile（框架内置编译）\",\n  \"stderr_tail\": \"\",\n  \"compile_log\": \"compile-20261222-005626.log\",\n  \"compile_stderr_log\": \"\"\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/COMPILE-RECEIPT.json",
+          "encoding": "utf-8",
+          "bytes_read": 512,
+          "total_bytes": 512,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 18,
+          "total_lines": 18,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 18 行",
+          "file_chars": 496,
+          "shown_chars": 496,
+          "line_range": [
+            1,
+            18
+          ],
+          "sha256": "7d565c7cfc0bd0814851493f539c1baf80b4e71a313de257a765b6240858cf1f"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 112384,
+        "prompt_cache_miss_tokens": 1048,
+        "tokens_in": 113432,
+        "tokens_out": 645,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 22,
+      "shape": "summon",
+      "payload": {
+        "role": "H",
+        "action": "",
+        "params": {
+          "doc_id": "000000",
+          "manuscript": "manuscripts/G/000000.md",
+          "paper_tex": "out/package/main.tex",
+          "paper_pdf": "out/package/main.pdf",
+          "compile_receipt": "out/package/COMPILE-RECEIPT.json",
+          "mapping_json": "out/package/MAPPING.json",
+          "changed_files": [
+            "out/package/sec3f.tex"
+          ],
+          "tex_sha256": "c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef",
+          "pdf_sha256": "6f2c24b6d21740e0765431477e69dac18a477c1356e710281c7c125f8574229e",
+          "pages": 12,
+          "write_mapping_state": "pass",
+          "write_mapping_problems": 0
+        },
+        "why": "修改正文后必须送回 H 复审，把签名钉到现行版（收工门 reviewed_current_rows 与 review_verdict blocker）",
+        "brief": "H 复审 G 稿 doc:000000 现行版并钉签",
+        "name": "H1",
+        "task": "对稿件 doc_id=000000 做复审（verify_fixes / review）：把签名钉到现行版上，并确认本轮对 out/package/sec3f.tex 的改动已落进现行正文。请只读复核以下四点并给出判词：① lem:mantel 的陈述末尾现在有 `in the sense of Definition~\\ref{def:k3factor}`（新加的一句，见 sec3f.tex 第 2 行附近），它补上了先前被删掉的「first stated here」占位句，因此该 lemma 环境重新有了更早环境的来源；② 正文（含 % 注释）里没有 stmt:/exp:/rel:/lit:/eval:/doc: 任何内部编号，也没有可见的 Ledger rows 段落；③ out/package/MAPPING.json / MAPPING.md / mapping-appendix.tex 已由 doc.write_mapping 重落，state=pass、0 problems、23 行；④ out/package/COMPILE-RECEIPT.json 的 tex_sha256=c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef 与盘上 main.tex 一致、pages=12、pdf_sha256=6f2c24b6d21740e0765431477e69dac18a477c1356e710281c7c125f8574229e。请把判词与 findngs 落台账（documents.status 与 review_rounds 走你那一侧的动作），并回复我：是否已 accepted、有无新 open finding。"
+      },
+      "result": {
+        "summoned": "H",
+        "action": "",
+        "ok": true,
+        "task_id": "t-000486",
+        "status": "running",
+        "outcome": null,
+        "refusal_reason": null,
+        "preemptible": true,
+        "dispatched": [
+          "t-000486"
+        ],
+        "running": [
+          "t-000486"
+        ],
+        "detail": "还在跑：本步先不等（可抢占）。它回来之后结论会在你下一次被问之前以【子代理返场】投给你 —— 不要因为 status=running 就重派；收工会被拒到它回齐",
+        "roster_considered": true,
+        "roster_name": "H1",
+        "秘书": {
+          "alarms": [],
+          "fail_open": false,
+          "wash": {
+            "checked": true,
+            "washed": false,
+            "refused": "",
+            "reason": ""
+          },
+          "changes": [],
+          "surface_fit": {
+            "checked": false,
+            "fits": null,
+            "paths": [],
+            "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+            "shape": "summon",
+            "reach": {
+              "checked": true,
+              "verdict": "unknown",
+              "hops": [],
+              "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+            }
+          },
+          "reach_fit": {
+            "checked": true,
+            "verdict": "unknown",
+            "hops": [],
+            "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+          },
+          "assessment": {
+            "decision": "可派",
+            "reason": "这一条没点名具体动作（role 级派活）⇒ 不拿动作表去卡它；角色存在性由预筛管",
+            "basis": [
+              "specs/<role>.py 的动作表",
+              "tasks: 同 key 的既有终态行",
+              "没点名动作 ⇒ 动作表那一格不适用"
+            ],
+            "duplicates": [],
+            "alarms": [],
+            "novel": false,
+            "surface": {
+              "checked": false,
+              "fits": null,
+              "paths": [],
+              "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+              "shape": "summon",
+              "reach": {
+                "checked": true,
+                "verdict": "unknown",
+                "hops": [],
+                "reason": "角色 '' 不在能力表里（['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'L', 'M', 'V']）⇒ 判不了"
+              }
+            },
+            "judge": {
+              "checked": false,
+              "reason": "预筛没有报警、也没有重复候选 ⇒ 不必判断"
+            },
+            "engaged": false,
+            "seq": 3
+          }
+        },
+        "可退役": [
+          {
+            "task_id": "t-000486",
+            "role": "H",
+            "branch": "active",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "id": "m000069",
+            "from": "H",
+            "channel": "private",
+            "subject": "步数报告：H 已用 30 步（不是上限）",
+            "body": "步数报告（第 1 次，仅上报）：已用 30 步（阈值 30，不是上限）；最近三步：工具 fs.search；工具 review.review_document；工具 fs.read；预算：余额 24.157043 美元（上限 30.000000，已用 5.842957，读数来自 ledger）；到这一步为止没有 final。",
+            "source": {
+              "kind": "message",
+              "form": "notice",
+              "summary": "步数报告：H 已用 30 步（不是上限）"
+            }
+          },
+          {
+            "板": "- （新）[t-000487] notice·要一个回执 来自 agent-H：H 的审校判词：`doc:000000` → **成立**（第 14 轮）\n- 被审论文正文：`out/package/main.tex`（sha256=c331c137c53931b8…）\n- findings：（这一轮没有条目号）\n- 下一步：H 已审过这一版；G 可以按收工门读数发 final（有 open findings 时由收工门另拦）。"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "id": "m000069",
+                "from": "H",
+                "channel": "private",
+                "subject": "步数报告：H 已用 30 步（不是上限）",
+                "body": "步数报告（第 1 次，仅上报）：已用 30 步（阈值 30，不是上限）；最近三步：工具 fs.search；工具 review.review_document；工具 fs.read；预算：余额 24.157043 美元（上限 30.000000，已用 5.842957，读数来自 ledger）；到这一步为止没有 final。",
+                "source": {
+                  "kind": "message",
+                  "form": "notice",
+                  "summary": "步数报告：H 已用 30 步（不是上限）"
+                }
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：H（送审）+ 派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ M（打包）；形态：`documents` 行 + `manuscripts/G/<doc_id>.md` + 成文阶段的 `out/package/main.tex` / `out/package/main.pdf` + `out/package/MAPPING.json`；可核字段：`documents.doc_id` / `documents.kind` / `documents.markdown_path` / `documents.content_sha256` / `documents.claims` / `documents.status`；算做完：`build_document` 回了 `doc_id`、每条 claim 的 `citations` 都指得到台账已有的号（`stmt:` / `lit:` / `exp:`），且 H 审到 `documents.status=accepted`（不通过就按 findings 改）。\n我在本条线上的位置：论文撰写：把台账里的结论汇编成可审校的稿件，附带每条断言的来路",
+              "problem": "",
+              "fail_open": false
+            },
+            {
+              "item": {
+                "板": "- （新）[t-000487] notice·要一个回执 来自 agent-H：H 的审校判词：`doc:000000` → **成立**（第 14 轮）\n- 被审论文正文：`out/package/main.tex`（sha256=c331c137c53931b8…）\n- findings：（这一轮没有条目号）\n- 下一步：H 已审过这一版；G 可以按收工门读数发 final（有 open findings 时由收工门另拦）。"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：H（送审）+ 派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ M（打包）；形态：`documents` 行 + `manuscripts/G/<doc_id>.md` + 成文阶段的 `out/package/main.tex` / `out/package/main.pdf` + `out/package/MAPPING.json`；可核字段：`documents.doc_id` / `documents.kind` / `documents.markdown_path` / `documents.content_sha256` / `documents.claims` / `documents.status`；算做完：`build_document` 回了 `doc_id`、每条 claim 的 `citations` 都指得到台账已有的号（`stmt:` / `lit:` / `exp:`），且 H 审到 `documents.status=accepted`（不通过就按 findings 改）。\n我在本条线上的位置：论文撰写：把台账里的结论汇编成可审校的稿件，附带每条断言的来路",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000030 H→G：第 10 轮复审：现行版未钉住，另落 2 条 open warning（sec3f 「This lemma is first stated here.」仍存在；sec3e:12 multigraph/fibre 构造未定义）\n- 000031 G→M：G 交回：正文内部台账编号已清零（sec*.tex/main.tex/refs.tex 计数 0）、bibitem 18 条、回执 tex_sha256=c331c137… pages=12、write_mapping pass(23 行)；H 第 10 轮为 accepted_with_warnings（2 条 open warning，现行版未钉住），需下一轮改 sec3f/sec3e\n- 000032 M→G：派 G 清 H 第 10 轮 2 条 open warning 并重编、送 H.verify_fixes 钉住现行版\n- 000033 V→B：V 对 manuscripts/B/b-proof-000300.md（stmt:000019）判「成立」，零 finding；v-000017 已落台账，签已签发并写回该稿签块。\n- 000034 M→G：派 G 修 mapping_env_basis_missing（lem:mantel 加 \\ref 到更早环境）→ 重落映射 → 重编 → H.verify_fixes"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 112640,
+        "prompt_cache_miss_tokens": 1929,
+        "tokens_in": 114569,
+        "tokens_out": 671,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 23,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.list_documents",
+        "args": {},
+        "why": "确认 H 第 14 轮复审已把现行版钉住（status / review_rounds）"
+      },
+      "result": {
+        "tool": "doc.list_documents",
+        "ok": true,
+        "data": {
+          "count": 2,
+          "documents": [
+            {
+              "doc_id": "000000",
+              "kind": "paper",
+              "title": "Four Extremal Problems for Triangle Orientations and K_3-Factors in Regular Graphs",
+              "status": "accepted",
+              "review_rounds": 14,
+              "claim_count": 17,
+              "markdown_path": "manuscripts/G/000000.md"
+            },
+            {
+              "doc_id": "000001",
+              "kind": "research",
+              "title": "D 初步研究报告（2 个研究问题）",
+              "status": "draft",
+              "review_rounds": 0,
+              "claim_count": 0,
+              "markdown_path": "manuscripts/D/d-research-000000.md"
+            }
+          ]
+        },
+        "error": "",
+        "meta": {},
+        "可退役": [
+          {
+            "task_id": "t-000486",
+            "role": "H",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "板": "- （新）[t-000489] notice·要一个回执 来自 clock：时间到：对稿件 doc_id=000000 做复审（verify_fixes / review）：把签名钉到现行版上，并确认本轮对 out/package/sec3f.tex 的改动已落进现行正文。请只读复核以下四点并给出判词：① lem:mantel 的陈述末尾现在有 `in the sense of Definition~\\ref{def:k3factor}`（新加的一句，见 sec3f.tex 第｜等了 3 分钟 11 秒（起于 00:56:52，到于 01:00:03）。它交的是：ok：执行完成"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000489] notice·要一个回执 来自 clock：时间到：对稿件 doc_id=000000 做复审（verify_fixes / review）：把签名钉到现行版上，并确认本轮对 out/package/sec3f.tex 的改动已落进现行正文。请只读复核以下四点并给出判词：① lem:mantel 的陈述末尾现在有 `in the sense of Definition~\\ref{def:k3factor}`（新加的一句，见 sec3f.tex 第｜等了 3 分钟 11 秒（起于 00:56:52，到于 01:00:03）。它交的是：ok：执行完成"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：H（送审）+ 派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ M（打包）；形态：`documents` 行 + `manuscripts/G/<doc_id>.md` + 成文阶段的 `out/package/main.tex` / `out/package/main.pdf` + `out/package/MAPPING.json`；可核字段：`documents.doc_id` / `documents.kind` / `documents.markdown_path` / `documents.content_sha256` / `documents.claims` / `documents.status`；算做完：`build_document` 回了 `doc_id`、每条 claim 的 `citations` 都指得到台账已有的号（`stmt:` / `lit:` / `exp:`），且 H 审到 `documents.status=accepted`（不通过就按 findings 改）。\n我在本条线上的位置：论文撰写：把台账里的结论汇编成可审校的稿件，附带每条断言的来路",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000030 H→G：第 10 轮复审：现行版未钉住，另落 2 条 open warning（sec3f 「This lemma is first stated here.」仍存在；sec3e:12 multigraph/fibre 构造未定义）\n- 000031 G→M：G 交回：正文内部台账编号已清零（sec*.tex/main.tex/refs.tex 计数 0）、bibitem 18 条、回执 tex_sha256=c331c137… pages=12、write_mapping pass(23 行)；H 第 10 轮为 accepted_with_warnings（2 条 open warning，现行版未钉住），需下一轮改 sec3f/sec3e\n- 000032 M→G：派 G 清 H 第 10 轮 2 条 open warning 并重编、送 H.verify_fixes 钉住现行版\n- 000033 V→B：V 对 manuscripts/B/b-proof-000300.md（stmt:000019）判「成立」，零 finding；v-000017 已落台账，签已签发并写回该稿签块。\n- 000034 M→G：派 G 修 mapping_env_basis_missing（lem:mantel 加 \\ref 到更早环境）→ 重落映射 → 重编 → H.verify_fixes"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 113792,
+        "prompt_cache_miss_tokens": 3370,
+        "tokens_in": 117162,
+        "tokens_out": 576,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    },
+    {
+      "index": 25,
+      "shape": "final",
+      "payload": {
+        "final": "收工：blocker 两项（mapping_env_basis_missing / review_verdict）已修并钉住。\n\n① 正文改动（1 处）：`out/package/sec3f.tex` 的 `lem:mantel`（Lemma 3.2）陈述末尾加上「Throughout, a triangle means a set of three pairwise adjacent vertices; thus a $K_3$-factor is a partition of $V(G)$ into triangles, in the sense of Definition~\\ref{def:k3factor}.」—— 给该环境补上对更早环境 Definition 2.1（`def:k3factor`，sec2.tex，先于 sec3f.tex 被 \\input）的 \\ref，修掉 mapping_env_basis_missing。这是术语来源引用，不虚构数学依赖，不改证明实质；未引入任何内部台账编号（stmt:/exp:/lit:/rel:/eval:/doc: 一个都没有），未加可见 Ledger rows。sec3f.tex sha256: 68e6ddb5… → 2c8285ad9bf79ed7e2d9dea63ebba5cce65850d832cc53e0fe663298c27c8c51。其余 2 个 lemma（lem:cyc 引 Theorem~\\ref{thm:main}、lem:base 引 Definition~\\ref{def:k3factor}）原标题已有来源；对应表共 23 行（theorem 10 / lemma 3 / experiment 1 / definition 9），无额外被点名的环境。\n\n② doc.write_mapping（project=\".\"，23 行、citation_loc_reason 齐）：state=pass，problems=[]（0 问题），rows=23，rows 与正文 22 个环境逐一对上，附录逐字一致，环境来源已查（3 个 corollary/proposition/lemma 全部有来源）；非拦门读数：order 轴 checked=False（台账无带 payload.order 的 proof_chain 报告）、lean_on_but_no_artifact 警告。\n\n③ doc.paper_compile 重编回执：tex_sha256=c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef（main.tex 未改，仍与回执一致），pdf_sha256=6f2c24b6d21740e0765431477e69dac18a477c1356e710281c7c125f8574229e，pages=12，pdf_bytes=286121，exit_codes=[0,0]，compiled_at=2026-12-22T00:56:26+08:00，pdf_fresh=true，problems 仅 7 处 underfull（读数，非 overfull）。\n\n④ H 判词（doc_id=000000，第 14 轮复审，t-000486 done/ok）：verdict=accepted，documents.status=accepted，review_rounds=14，本轮新增 0 finding、open finding 0（review.list_findings open count=0）；H 只读核过 sec3f.tex:2 的 \\ref{def:k3factor} 已落进现行正文、旧占位句「This lemma is first stated here.」搜索命中 0 次、被审 main.tex sha256=c331c137… 与回执一致 ⇒ 签名已钉在现行版上。",
+        "evidence": [
+          "doc:000000",
+          "out/package/sec3f.tex",
+          "out/package/MAPPING.json",
+          "out/package/COMPILE-RECEIPT.json",
+          "t-000486"
+        ],
+        "notify": {
+          "to": "M",
+          "summary": "G 交回：lem:mantel 补 \\ref{def:k3factor} 修 mapping_env_basis_missing；write_mapping pass 0 问题、重编 pages=12、H 第 14 轮 accepted 已钉现行版",
+          "body": "## 做了什么\n\n### ① 正文改动（1 处，`out/package/sec3f.tex`）\n`lem:mantel`（Lemma 3.2）陈述末尾加一句：\n> Throughout, a triangle means a set of three pairwise adjacent vertices; thus a $K_3$-factor is a partition of $V(G)$ into triangles, in the sense of Definition~\\ref{def:k3factor}.\n\n- 依据：收工门读数的 `mapping_env_basis_missing`（上一趟删掉占位句「This lemma is first stated here.」后该环境无来源）。`def:k3factor` 在 `sec2.tex`，按 `\\input` 次序先于 `sec3f.tex` ⇒ 满足「\\ref 到更早环境」。\n- 性质：术语来源引用，不虚构数学依赖，不改证明实质（proof 正文未动）。\n- 正文（含 `%` 注释）无任何 `stmt:` / `exp:` / `lit:` / `rel:` / `eval:` / `doc:` 编号，无可见「Ledger rows」。\n- sec3f.tex sha256：`68e6ddb5…` → `2c8285ad9bf79ed7e2d9dea63ebba5cce65850d832cc53e0fe663298c27c8c51`。\n- 另两个 lemma 原标题已有来源（lem:cyc → Theorem~\\ref{thm:main}；lem:base → Definition~\\ref{def:k3factor}）；对应表 23 行，无其他被点名的环境。\n\n### ② 对应表重落（`doc.write_mapping`，project=\".\"）\n- state=**pass**，**problems=[]（0 问题）**，rows=23（theorem 10 / lemma 3 / experiment 1 / definition 9），23 行与正文 22 个环境逐一对上，附录逐字一致，ledger_id / proof_no 均可解析，file 都在包里；环境来源已判（3 个 lemma/corollary/proposition 环境都有来源）。\n- 非拦门读数：`order.check=False`（台账无带 `payload.order` 的 proof_chain 报告）；`lean_on_but_no_artifact` 警告；覆盖读数：正文印成定理而台账无对应行 3 条、台账有而正文未印 25 条（不进收工门八格）。\n\n### ③ 重编（`doc.paper_compile`）\n- `tex_sha256=c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef`（main.tex 未改，仍与回执一致）\n- `pdf_sha256=6f2c24b6d21740e0765431477e69dac18a477c1356e710281c7c125f8574229e`，`pages=12`，`pdf_bytes=286121`，exit_codes=[0,0]，compiled_at=2026-12-22T00:56:26+08:00，pdf_fresh=true；problems 只报 7 处 underfull（非 overfull）。\n\n### ④ H 复审（doc_id=000000，第 14 轮，t-000486 done/ok）\n- 判词 **accepted**，`documents.status=accepted`，`review_rounds=14`，本轮新增 0 finding、open finding 0（`review.list_findings status=open` count=0）。\n- H 只读核过：sec3f.tex:2 的 `\\ref{def:k3factor}` 确在现行正文；搜索「first stated / stated here」命中 0 次；被审 main.tex sha256=c331c137… 与编译回执一致 ⇒ 签名已钉在现行版上。\n\n## 还需你做的\n- t-000487 / t-000488 / t-000489 三条 notice 板项未 ack（本回合是监控回合，除 summon / final / note 外的动作会被 `monitor_turn_restricted` 拒），请下一趟或由你代收口。\n- 子代理 H1（t-000486）已交差、状态 waiting_no_children，未退役（同样是监控回合不许 retire 形）。\n- 收工门 `mapping_written` 与 `review_verdict` 两格现应可过，请你跑 `conductor.closing` 复核。",
+          "refs": [
+            "stmt:000002",
+            "stmt:000028"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000035",
+          "ok": true,
+          "id": "000035",
+          "path": "work/handoffs.jsonl#000035",
+          "to": "M",
+          "brief": "G 交回：lem:mantel 补 \\ref{def:k3factor} 修 mapping_env_basis_missing；write_mapping pass 0 问题、重编 pages=12、H 第 14 轮 accepted 已钉现行版",
+          "addressing": {
+            "checked": true,
+            "how": "outside_roster",
+            "to": "M",
+            "kind": "",
+            "name": "",
+            "task_id": "",
+            "role": "",
+            "brief": "",
+            "candidates": [],
+            "callable": "",
+            "refused": "",
+            "error": "",
+            "why": "角色级/公告栏/频道外的收件人面（手稿台账按它建键）",
+            "delivery": "role",
+            "manuscript_to": "M"
+          },
+          "notify_channel": "role",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "m000070",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 116352,
+        "prompt_cache_miss_tokens": 3182,
+        "tokens_in": 119534,
+        "tokens_out": 2229,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000485"
+    }
+  ],
+  "final": "收工：blocker 两项（mapping_env_basis_missing / review_verdict）已修并钉住。\n\n① 正文改动（1 处）：`out/package/sec3f.tex` 的 `lem:mantel`（Lemma 3.2）陈述末尾加上「Throughout, a triangle means a set of three pairwise adjacent vertices; thus a $K_3$-factor is a partition of $V(G)$ into triangles, in the sense of Definition~\\ref{def:k3factor}.」—— 给该环境补上对更早环境 Definition 2.1（`def:k3factor`，sec2.tex，先于 sec3f.tex 被 \\input）的 \\ref，修掉 mapping_env_basis_missing。这是术语来源引用，不虚构数学依赖，不改证明实质；未引入任何内部台账编号（stmt:/exp:/lit:/rel:/eval:/doc: 一个都没有），未加可见 Ledger rows。sec3f.tex sha256: 68e6ddb5… → 2c8285ad9bf79ed7e2d9dea63ebba5cce65850d832cc53e0fe663298c27c8c51。其余 2 个 lemma（lem:cyc 引 Theorem~\\ref{thm:main}、lem:base 引 Definition~\\ref{def:k3factor}）原标题已有来源；对应表共 23 行（theorem 10 / lemma 3 / experiment 1 / definition 9），无额外被点名的环境。\n\n② doc.write_mapping（project=\".\"，23 行、citation_loc_reason 齐）：state=pass，problems=[]（0 问题），rows=23，rows 与正文 22 个环境逐一对上，附录逐字一致，环境来源已查（3 个 corollary/proposition/lemma 全部有来源）；非拦门读数：order 轴 checked=False（台账无带 payload.order 的 proof_chain 报告）、lean_on_but_no_artifact 警告。\n\n③ doc.paper_compile 重编回执：tex_sha256=c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef（main.tex 未改，仍与回执一致），pdf_sha256=6f2c24b6d21740e0765431477e69dac18a477c1356e710281c7c125f8574229e，pages=12，pdf_bytes=286121，exit_codes=[0,0]，compiled_at=2026-12-22T00:56:26+08:00，pdf_fresh=true，problems 仅 7 处 underfull（读数，非 overfull）。\n\n④ H 判词（doc_id=000000，第 14 轮复审，t-000486 done/ok）：verdict=accepted，documents.status=accepted，review_rounds=14，本轮新增 0 finding、open finding 0（review.list_findings open count=0）；H 只读核过 sec3f.tex:2 的 \\ref{def:k3factor} 已落进现行正文、旧占位句「This lemma is first stated here.」搜索命中 0 次、被审 main.tex sha256=c331c137… 与回执一致 ⇒ 签名已钉在现行版上。",
+  "evidence": [
+    "doc:000000",
+    "out/package/sec3f.tex",
+    "out/package/MAPPING.json",
+    "out/package/COMPILE-RECEIPT.json",
+    "t-000486"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 1,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 25,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000487",
+    "t-000488",
+    "t-000489"
+  ],
+  "mailbox_msgs": [
+    "m000068",
+    "m000069"
+  ],
+  "mailbox_delivered": 5,
+  "monitor_turns": 1,
+  "wakes": 1,
+  "wake_ids": [
+    "wk-000109"
+  ],
+  "wake_events": [
+    {
+      "wake_id": "wk-000109",
+      "task_id": "t-000485",
+      "role": "G",
+      "timer_id": "tm-000340",
+      "kind": "timer",
+      "reason": "对稿件 doc_id=000000 做复审（verify_fixes / review）：把签名钉到现行版上，并确认本轮对 out/package/sec3f.tex 的改动已落进现行正文。请只读复核以下四点并给出判词：① lem:mantel 的陈述末尾现在有 `in the sense of Definition~\\ref{def:k3factor}`（新加的一句，见 sec3f.tex 第",
+      "purpose": "对稿件 doc_id=000000 做复审（verify_fixes / review）：把签名钉到现行版上，并确认本轮对 out/package/sec3f.tex 的改动已落进现行正文。请只读复核以下四点并给出判词：① lem:mantel 的陈述末尾现在有 `in the sense of Definition~\\ref{def:k3factor}`（新加的一句，见 sec3f.tex 第",
+      "purpose_missing": false,
+      "message": "时间到：对稿件 doc_id=000000 做复审（verify_fixes / review）：把签名钉到现行版上，并确认本轮对 out/package/sec3f.tex 的改动已落进现行正文。请只读复核以下四点并给出判词：① lem:mantel 的陈述末尾现在有 `in the sense of Definition~\\ref{def:k3factor}`（新加的一句，见 sec3f.tex 第｜等了 3 分钟 11 秒（起于 00:56:52，到于 01:00:03）。它交的是：ok：执行完成",
+      "waited_sec": 191.607507,
+      "triggered_by": "target_event",
+      "wait_for": "task:t-000486",
+      "due_at": "",
+      "fired_at": "2026-12-21T17:00:04.314624+00:00",
+      "mailbox_item_id": "t-000489",
+      "state": "pending"
+    }
+  ],
+  "clock_pumps": 48,
+  "clock_fired": 2,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "G 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "G",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    },
+    "own_children": [
+      "t-000486"
+    ],
+    "return_given": [
+      "t-000486"
+    ],
+    "reentry_turns": 2,
+    "reentry_reasons": [
+      "派活之后还没给过模型回合：这一批 1 项还在跑（t-000486），这一拍的 waiter 全是在等它们 ⇒ 这一拍返场问模型一次，下一拍起才按挂机口径走",
+      "上一拍是等谁的唤醒（t-000486 回来）—— 那一拍按 ③ 跳过，那一批的产出现在就在上下文里 ⇒ 这一拍返场问模型（不许再睡一拍）"
+    ],
+    "woke_turns": 1,
+    "skip_calls": 1,
+    "woke_reasons": [
+      "event"
+    ]
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000035"
+  ],
+  "summons": [
+    "H"
+  ],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [
+    {
+      "kind": "summon",
+      "counted": true,
+      "task_id": "t-000486",
+      "role": "H",
+      "step": 22,
+      "status": "running",
+      "outcome": "",
+      "handoff_id": "",
+      "outputs": [
+        "t-000486"
+      ],
+      "disposition": ""
+    }
+  ],
+  "summons_total": 1,
+  "summons_consumed": 1,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 1,
+    "summons_consumed": 1,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [
+      {
+        "kind": "summon",
+        "counted": true,
+        "task_id": "t-000486",
+        "role": "H",
+        "step": 22,
+        "status": "running",
+        "outcome": "",
+        "handoff_id": "",
+        "outputs": [
+          "t-000486"
+        ],
+        "disposition": "consumed",
+        "evidence": {
+          "step": 25,
+          "shape": "final",
+          "effect": "收工结论里的具体产物指涉",
+          "refs": [
+            "t-000486"
+          ]
+        }
+      }
+    ],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p402",
+    "role": "G",
+    "prompt_sha256": "b77ca7a2f0dd785491b8711a67a8d6daf9710fa5679f834ac25a9abba3c0b0dc",
+    "prompt_chars": 87395,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "TOOL_55",
+      "TOOL_56",
+      "TOOL_57",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "PAPER_PACK",
+      "PAPER_01",
+      "PAPER_02",
+      "PAPER_03",
+      "PAPER_04",
+      "PAPER_05",
+      "PAPER_06",
+      "PAPER_07",
+      "PAPER_07_BODY",
+      "PAPER_08",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 23,
+    "tokens_in": 2282290,
+    "tokens_out": 24605,
+    "usd": 0.031533,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 23,
+    "no_request_calls": 0,
+    "hit": 2214784,
+    "miss": 67506,
+    "unknown_calls": 0,
+    "tokens_in": 2282290,
+    "hit_rate": 0.9704,
+    "mismatched_calls": 0,
+    "saved_usd": 0.325572,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 632.719,
+  "end_ts": "2026-12-22T01:00:26+08:00",
+  "notes": [
+    "第 23 步返场：子代理回来 0 条，还在跑 1 条（这一拍为了返场没等子：返场判据给过之后才等）",
+    "第 24 步返场：子代理回来 1 条，还在跑 0 条（等待 0.0s，原因 wake）",
+    "返场（Q22）：上一拍是等谁的唤醒（t-000486 回来）—— 那一拍按 ③ 跳过，那一批的产出现在就在上下文里 ⇒ 这一拍返场问模型（不许再睡一拍）",
+    "收工时名下还有 1 条证明没有 V 的签字（读数，不拦收工；明细：000063）",
+    "缓存读数：命中 2214784 / 未命中 67506 token，命中率 97.0%（23 次调用）；按 modelcost 口径估算可省 约 0.325572 美元",
+    "子产出处理读数：summons_total=1，consumed=1，waived=0，unknown=0，unconsumed=0"
+  ],
+  "final_payload": {
+    "final": "收工：blocker 两项（mapping_env_basis_missing / review_verdict）已修并钉住。\n\n① 正文改动（1 处）：`out/package/sec3f.tex` 的 `lem:mantel`（Lemma 3.2）陈述末尾加上「Throughout, a triangle means a set of three pairwise adjacent vertices; thus a $K_3$-factor is a partition of $V(G)$ into triangles, in the sense of Definition~\\ref{def:k3factor}.」—— 给该环境补上对更早环境 Definition 2.1（`def:k3factor`，sec2.tex，先于 sec3f.tex 被 \\input）的 \\ref，修掉 mapping_env_basis_missing。这是术语来源引用，不虚构数学依赖，不改证明实质；未引入任何内部台账编号（stmt:/exp:/lit:/rel:/eval:/doc: 一个都没有），未加可见 Ledger rows。sec3f.tex sha256: 68e6ddb5… → 2c8285ad9bf79ed7e2d9dea63ebba5cce65850d832cc53e0fe663298c27c8c51。其余 2 个 lemma（lem:cyc 引 Theorem~\\ref{thm:main}、lem:base 引 Definition~\\ref{def:k3factor}）原标题已有来源；对应表共 23 行（theorem 10 / lemma 3 / experiment 1 / definition 9），无额外被点名的环境。\n\n② doc.write_mapping（project=\".\"，23 行、citation_loc_reason 齐）：state=pass，problems=[]（0 问题），rows=23，rows 与正文 22 个环境逐一对上，附录逐字一致，环境来源已查（3 个 corollary/proposition/lemma 全部有来源）；非拦门读数：order 轴 checked=False（台账无带 payload.order 的 proof_chain 报告）、lean_on_but_no_artifact 警告。\n\n③ doc.paper_compile 重编回执：tex_sha256=c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef（main.tex 未改，仍与回执一致），pdf_sha256=6f2c24b6d21740e0765431477e69dac18a477c1356e710281c7c125f8574229e，pages=12，pdf_bytes=286121，exit_codes=[0,0]，compiled_at=2026-12-22T00:56:26+08:00，pdf_fresh=true，problems 仅 7 处 underfull（读数，非 overfull）。\n\n④ H 判词（doc_id=000000，第 14 轮复审，t-000486 done/ok）：verdict=accepted，documents.status=accepted，review_rounds=14，本轮新增 0 finding、open finding 0（review.list_findings open count=0）；H 只读核过 sec3f.tex:2 的 \\ref{def:k3factor} 已落进现行正文、旧占位句「This lemma is first stated here.」搜索命中 0 次、被审 main.tex sha256=c331c137… 与回执一致 ⇒ 签名已钉在现行版上。",
+    "evidence": [
+      "doc:000000",
+      "out/package/sec3f.tex",
+      "out/package/MAPPING.json",
+      "out/package/COMPILE-RECEIPT.json",
+      "t-000486"
+    ],
+    "notify": {
+      "to": "M",
+      "summary": "G 交回：lem:mantel 补 \\ref{def:k3factor} 修 mapping_env_basis_missing；write_mapping pass 0 问题、重编 pages=12、H 第 14 轮 accepted 已钉现行版",
+      "body": "## 做了什么\n\n### ① 正文改动（1 处，`out/package/sec3f.tex`）\n`lem:mantel`（Lemma 3.2）陈述末尾加一句：\n> Throughout, a triangle means a set of three pairwise adjacent vertices; thus a $K_3$-factor is a partition of $V(G)$ into triangles, in the sense of Definition~\\ref{def:k3factor}.\n\n- 依据：收工门读数的 `mapping_env_basis_missing`（上一趟删掉占位句「This lemma is first stated here.」后该环境无来源）。`def:k3factor` 在 `sec2.tex`，按 `\\input` 次序先于 `sec3f.tex` ⇒ 满足「\\ref 到更早环境」。\n- 性质：术语来源引用，不虚构数学依赖，不改证明实质（proof 正文未动）。\n- 正文（含 `%` 注释）无任何 `stmt:` / `exp:` / `lit:` / `rel:` / `eval:` / `doc:` 编号，无可见「Ledger rows」。\n- sec3f.tex sha256：`68e6ddb5…` → `2c8285ad9bf79ed7e2d9dea63ebba5cce65850d832cc53e0fe663298c27c8c51`。\n- 另两个 lemma 原标题已有来源（lem:cyc → Theorem~\\ref{thm:main}；lem:base → Definition~\\ref{def:k3factor}）；对应表 23 行，无其他被点名的环境。\n\n### ② 对应表重落（`doc.write_mapping`，project=\".\"）\n- state=**pass**，**problems=[]（0 问题）**，rows=23（theorem 10 / lemma 3 / experiment 1 / definition 9），23 行与正文 22 个环境逐一对上，附录逐字一致，ledger_id / proof_no 均可解析，file 都在包里；环境来源已判（3 个 lemma/corollary/proposition 环境都有来源）。\n- 非拦门读数：`order.check=False`（台账无带 `payload.order` 的 proof_chain 报告）；`lean_on_but_no_artifact` 警告；覆盖读数：正文印成定理而台账无对应行 3 条、台账有而正文未印 25 条（不进收工门八格）。\n\n### ③ 重编（`doc.paper_compile`）\n- `tex_sha256=c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef`（main.tex 未改，仍与回执一致）\n- `pdf_sha256=6f2c24b6d21740e0765431477e69dac18a477c1356e710281c7c125f8574229e`，`pages=12`，`pdf_bytes=286121`，exit_codes=[0,0]，compiled_at=2026-12-22T00:56:26+08:00，pdf_fresh=true；problems 只报 7 处 underfull（非 overfull）。\n\n### ④ H 复审（doc_id=000000，第 14 轮，t-000486 done/ok）\n- 判词 **accepted**，`documents.status=accepted`，`review_rounds=14`，本轮新增 0 finding、open finding 0（`review.list_findings status=open` count=0）。\n- H 只读核过：sec3f.tex:2 的 `\\ref{def:k3factor}` 确在现行正文；搜索「first stated / stated here」命中 0 次；被审 main.tex sha256=c331c137… 与编译回执一致 ⇒ 签名已钉在现行版上。\n\n## 还需你做的\n- t-000487 / t-000488 / t-000489 三条 notice 板项未 ack（本回合是监控回合，除 summon / final / note 外的动作会被 `monitor_turn_restricted` 拒），请下一趟或由你代收口。\n- 子代理 H1（t-000486）已交差、状态 waiting_no_children，未退役（同样是监控回合不许 retire 形）。\n- 收工门 `mapping_written` 与 `review_verdict` 两格现应可过，请你跑 `conductor.closing` 复核。",
+      "refs": [
+        "stmt:000002",
+        "stmt:000028"
+      ]
+    }
+  },
+  "task_id": "t-000485"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-21T20:31:02+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2709,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"对 manuscripts/B/b-proof-000294.md（stmt:000095，H-packing，kind=concept）的证明级审签已完成：结论为「有毛病」，台账 v-000001、verdict=有毛病、defect_step=1；由于有毛病，这一版不签发。依据如下。\\n\\n【1. 缺陷（命题层，step 1）】稿的 `## 命题` 段逐字为「An arbitrary collection of vertex-disjoint copies of H in G.」。这是一个名词性片段，没有把 H-packing 的含义、两条条件、𝒫 是集合（无序、无重）与 m:=|𝒫| 的类型写出来，因此不是可判断真假的定义正文，也与台账 statement_full「设 H 为固定的有限简单图，G 为有限简单图。G 的一个 H-packing 指 G 的一个有限子图集合 𝒫…记 m:=|𝒫| 为其元素个数。」不一致。证明第 1 步自行重述了完整定义，第 2 至 4 步的四件良定性论证都围绕该重述定义展开，所以缺陷在命题层，只改证明不能消除：把 `## 命题` 改成与在册 statement_full 一致、自足的完整定义正文再重送（重送时 defect_scope 给 proof/style 即可过闸）。\\n\\n【2. `## 证明` 四步本身的核查（均通过）】第 1 步 存在：与 H 同构的子图有限（V(H)→V 的单射有限多个，每个单射至多确定一个子图），故候选族有限，∅ 恒为候选且两条条件真空成立，存在性与判定真值都成立；第 2 步 与选择无关：定义只涉「同构存在」与「不同成员顶点集不交」，𝒫 本身是集合、无序无重，同构映射的选取不改变 S 与判定值，成立；第 3 步 范围与类型：G、H 为有限简单图（V 可为空），m∈ℕ₀，退化情形分列正确——V(H)=∅ 时同构子图恰为空子图、H-packing 恰有 ∅ 与 {空子图} 两个，m≥2 不可能；V(H)≠∅ 且 |V|<|V(H)| 时唯一 H-packing 是 ∅；第 4 步 无循环：被定义项只出现在被定义的一侧，条件只用到有限简单图、子图、同构、顶点集、两两不交与集合，无循环依赖。\\n\\n【3. 被引面】verify.cited_surface 回 surface_n=0，`## 依赖` 为空表（扫过、确实是空），符合规定。\\n\\n【4. 四件良定性论证不需要修改；}有毛病」只由第 1 条命题层缺陷支撑（defect_step=1）。**关于签**：这一版不签发（签发判定与落盘由框架从台账现数、由收方秘书落）；改完 `## 命题` 后再送一次，四步证明文本本身不动时可以直接过。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\V-20261221-203102-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 7, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "ce815c982c8c7c10d999cb28f34bf6c58310a0bba408564ee369e6d3ceb697c4",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000321"
+}

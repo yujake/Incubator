@@ -1,0 +1,162 @@
+# agentflow.papercompile 单次编译日志（一次编译一份；不追加、不拼接）
+# engine: pdflatex
+# tex_sha256: c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef
+===== pdflatex pass 1 =====
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(C:\CTEX\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\CTEX\MiKTeX\tex/latex/base\size11.clo))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\CTEX\MiKTeX\tex/latex/amscls\amsthm.sty)
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\CTEX\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\CTEX\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\CTEX\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\CTEX\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\CTEX\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def) (main.aux)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsb.fd) [1{D:/Incubator/projects/orientatio
+n-9/.miktex/data/fonts/map/pdftex/pdftex.map{Unicode.sfd}{UGBK.sfd}}] (sec2.tex
+ [2]) (sec3a.tex [3]) (sec3f.tex [4]) (sec3b.tex [5] [6]) (sec3c.tex)
+(sec3d.tex [7] [8]) (sec3e.tex [9]) (sec4.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 53--54
+[]\OT1/cmr/m/n/10.95 A dis-crep-ancy ver-sion of the Hajnal--Szemer^^Sedi the-o
+-rem. 2020. DOI:
+[10]
+Underfull \hbox (badness 10000) in paragraph at lines 54--55
+[]\OT1/cmr/m/n/10.95 On di-rected ver-sions of the Hajnal--Szemer^^Sedi the-o-r
+em. 2015. DOI:
+
+Underfull \hbox (badness 10000) in paragraph at lines 55--56
+[]\OT1/cmr/m/n/10.95 On a Ramsey--Tur^^San vari-ant of the Hajnal--Szemer^^Sedi
+ the-o-rem. 2020. DOI:
+
+Underfull \hbox (badness 10000) in paragraph at lines 60--61
+[]\OT1/cmr/m/n/10.95 A step to-wards a gen-eral den-sity Corr^^Sadi--Hajnal the
+-o-rem. 2025. DOI:
+
+Underfull \hbox (badness 1281) in paragraph at lines 68--69
+[]\OT1/cmr/m/n/10.95 Ramsey--Tur^^San fac-tors of non-directed ori-ented cy-cle
+s in ori-ented graphs. 2026. DOI:
+
+Underfull \hbox (badness 1701) in paragraph at lines 69--70
+[]\OT1/cmr/m/n/10.95 Waiter--Client triangle-factor game on the edges of the co
+m-plete graph. 2021. DOI:
+
+Underfull \hbox (badness 10000) in paragraph at lines 70--71
+[]\OT1/cmr/m/n/10.95 Corr^^Sadi and Ha-j-nal's the-o-rem for sparse ran-dom gra
+phs. 2012. DOI:
+(mapping-appendix.tex [11]) (ai-disclosure.tex) [12] (main.aux)
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+ )
+(see the transcript file for additional information)<C:/CTEX/MiKTeX/fonts/type1
+/public/amsfonts/cm/cmbx10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/c
+mbx12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/CTEX/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/CTEX/MiKTeX/fonts/type1/publ
+ic/amsfonts/cm/cmmi12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.
+pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/CTEX/MiKTeX/fo
+nts/type1/public/amsfonts/cm/cmr12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfo
+nts/cm/cmr17.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/CT
+EX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/CTEX/MiKTeX/fonts/type1/p
+ublic/amsfonts/cm/cmsy10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cms
+y6.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/CTEX/MiKTeX
+/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/a
+msfonts/cm/cmtt10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm1
+0.pfb>
+Output written on main.pdf (12 pages, 286121 bytes).
+Transcript written on main.log.
+===== pdflatex pass 2 =====
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(C:\CTEX\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\CTEX\MiKTeX\tex/latex/base\size11.clo))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\CTEX\MiKTeX\tex/latex/amscls\amsthm.sty)
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\CTEX\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\CTEX\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\CTEX\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\CTEX\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\CTEX\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def) (main.aux)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsb.fd) [1{D:/Incubator/projects/orientatio
+n-9/.miktex/data/fonts/map/pdftex/pdftex.map{Unicode.sfd}{UGBK.sfd}}] (sec2.tex
+ [2]) (sec3a.tex [3]) (sec3f.tex [4]) (sec3b.tex [5] [6]) (sec3c.tex)
+(sec3d.tex [7] [8]) (sec3e.tex [9]) (sec4.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 53--54
+[]\OT1/cmr/m/n/10.95 A dis-crep-ancy ver-sion of the Hajnal--Szemer^^Sedi the-o
+-rem. 2020. DOI:
+[10]
+Underfull \hbox (badness 10000) in paragraph at lines 54--55
+[]\OT1/cmr/m/n/10.95 On di-rected ver-sions of the Hajnal--Szemer^^Sedi the-o-r
+em. 2015. DOI:
+
+Underfull \hbox (badness 10000) in paragraph at lines 55--56
+[]\OT1/cmr/m/n/10.95 On a Ramsey--Tur^^San vari-ant of the Hajnal--Szemer^^Sedi
+ the-o-rem. 2020. DOI:
+
+Underfull \hbox (badness 10000) in paragraph at lines 60--61
+[]\OT1/cmr/m/n/10.95 A step to-wards a gen-eral den-sity Corr^^Sadi--Hajnal the
+-o-rem. 2025. DOI:
+
+Underfull \hbox (badness 1281) in paragraph at lines 68--69
+[]\OT1/cmr/m/n/10.95 Ramsey--Tur^^San fac-tors of non-directed ori-ented cy-cle
+s in ori-ented graphs. 2026. DOI:
+
+Underfull \hbox (badness 1701) in paragraph at lines 69--70
+[]\OT1/cmr/m/n/10.95 Waiter--Client triangle-factor game on the edges of the co
+m-plete graph. 2021. DOI:
+
+Underfull \hbox (badness 10000) in paragraph at lines 70--71
+[]\OT1/cmr/m/n/10.95 Corr^^Sadi and Ha-j-nal's the-o-rem for sparse ran-dom gra
+phs. 2012. DOI:
+(mapping-appendix.tex [11]) (ai-disclosure.tex) [12] (main.aux) )
+(see the transcript file for additional information)<C:/CTEX/MiKTeX/fonts/type1
+/public/amsfonts/cm/cmbx10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/c
+mbx12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/CTEX/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/CTEX/MiKTeX/fonts/type1/publ
+ic/amsfonts/cm/cmmi12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.
+pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/CTEX/MiKTeX/fo
+nts/type1/public/amsfonts/cm/cmr12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfo
+nts/cm/cmr17.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/CT
+EX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/CTEX/MiKTeX/fonts/type1/p
+ublic/amsfonts/cm/cmsy10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cms
+y6.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/CTEX/MiKTeX
+/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/a
+msfonts/cm/cmtt10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm1
+0.pfb>
+Output written on main.pdf (12 pages, 286121 bytes).
+Transcript written on main.log.
+result: {"engine": "pdflatex", "exit_codes": [0, 0], "pages": 12, "pdf": "main.pdf", "pdf_bytes": 286121, "pdf_fresh": true, "reason": "由本次源码编出（pdflatex，12 页）", "runs": 2, "tri": "computed"}

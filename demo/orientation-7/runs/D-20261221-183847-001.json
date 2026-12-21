@@ -1,0 +1,1503 @@
+{
+  "role": "D",
+  "task": "D：这一趟派给你的活是 —— 有稿无签 1 份：manuscripts/F/f-proof-000011.md（V 未签，台账读数 manuscript_unsigned×1）。请你经 F 让产出方把这一份送 V 审（proof_manuscript=manuscripts/F/f-proof-000011.md，不传 statement_id），拿到干净的「成立」签或如实报卡在哪一步。回执给：该稿 sha、V 判词、签落在哪（verifications/<命题号>.jsonl 或 out/vsigns/）、是否对应在册命题 stmt:000011；签不了就说清缺什么、要补哪一步。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "manuscripts/F/f-proof-000011.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/F/f-proof-000011.md",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 5157,
+          "mtime": "2026-12-21T13:30:14+08:00",
+          "mtime_epoch": 1797831014.468,
+          "link_target": null,
+          "sha256": "145b2c12fafa399a7b9300ef37711c66bc7bb9b186ba231cbe9c5507d1367fb3"
+        },
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000011.md",
+          "size": 5157,
+          "sha256": "145b2c12fafa399a7b9300ef37711c66bc7bb9b186ba231cbe9c5507d1367fb3"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 67200,
+        "prompt_cache_miss_tokens": 2457,
+        "tokens_in": 69657,
+        "tokens_out": 325,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000011"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000011",
+          "origin": "own_result",
+          "kind": "theorem",
+          "label": "连通无桥 k-正则图的 K_3-因子与全局三角定向等价性",
+          "statement_text": "global-tri-orientation-k3factor-n6n9n12hi",
+          "statement_full": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}；则 G 存在 K_3-因子（顶点不交三角形覆盖全部顶点）当且仅当 G 存在全局三角定向（对每条边定向，使每个顶点恰在一个有向 3-圈中）。",
+          "proof_text": "穷举论证：搜索空间 = 所列 (n,k) 的全部 n 顶点 k-正则简单图同构类，逐类判定（非抽样）。完备性：(i) 任一简单度序列的全部实现由 2-switch 互相连通 ⇒ 单种子 BFS 不剪枝覆盖全部标号实现；(ii) canonical() 是严格同构不变量（最小邻接编码，个体化细化搜遍所有分支）⇒ seen 表按规范形去重既不漏也不重；(iii) 补图是 k-正则 ↔ (n-1-k)-正则的保同构双射 ⇒ kk=min(k,n-1-k) 降维不丢解；(iv) k<=2 闭式枚举圈分拆全体。边界：n=6,9 取全部可行 k（含 k=5、k=8 等）；n=12 只取 k>=8（k=8 补图 3-正则 94 类、k=9 补图 2-正则 9 类、k=10 补图 1-正则 1 类、k=11 补图 0-正则 1 类），n=12 的 k<=7 不在本 claim 内、不给读数。连通无桥过滤只是丢弃不满足命题前提的类，不丢解。",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/E/e-proof-000003.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "proof",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "本证明是一条穷举论证。对命题所列的每一对参数 (n,k)，我们枚举全部 n 顶点 k-正则简单图的同构类，并在每一个代表类上逐一判定「存在 K_3-因子」与「存在全局三角定向」是否同为真。这是逐类判定，不是抽样。下面四步说明这一枚举是完备的：第一步证 2-switch 连通性，第二步证规范形判等，第三步把枚举约化到补图，第四步处理低次的闭式情形。\n\n第一步：先证 2-switch 连通性，即固定度序列 (n,k) 之后，任意两个 k-正则简单图都可以通过有限次 2-switch 互相变换。证明要点如下：把 G 与 G'（同度序列的两个实现）的边集对称差分成两种颜色，绿边是 E(G)∖E(G')、红边是 E(G')∖E(G)；在任一点 v 上，因 deg_G(v)=deg_G'(v)，绿边数与红边数相等，故对称差可分解为若干条绿红交替的闭路。若其中有一条交替 4-圈 x-y-u-v-x（xy、uv 绿，yu、xv 红），就用一次 2-switch 删去 xy 与 uv、添上 yu 与 xv：删去两条绿边使绿边减 2，而 yu、xv 原本属于 E(G')∖E(G)（红边），添入后与 G' 重合、成为公共边而不再是红边，所以红边也减 2，这四条差异消失、总对称差减少 4（严格变小）；若没有交替 4-圈，则改用文末「补记二」的 Havel–Hakimi 型论证（对顶点数归纳）得到同一结论：任一实现都可用 2-switch 化成同一个规范实现，故任意两个实现可经有限次 2-switch 互相变换。BFS 的生成规则是：起点取循环图种子，即顶点集取 Z_n、连接集取 {±1, …, ±⌊k/2⌋}（k 为奇数时再加上 n/2；因 nk 为偶数，k 为奇数时 n 必为偶数，故 n/2 是整数）所成的 k-正则循环图，这样的种子对每个可行的 (n,k) 都存在；然后对队列里每个图的每一对互不相交的边做所有合法的 2-switch（取边 ab 与 cd，当 ac、bd 都不是边时以 ac、bd 取代 ab、cd），得到的图按 canonical() 判重后入队，全程不做任何剪枝；又因 2-switch 与同构协变（把一次 2-switch 经任一图同构送到另一张图上，得到的仍是该图的一次合法 2-switch），标号实现空间在 2-switch 下连通就蕴含同构类商图连通；因此这一过程遍历该度序列的全部同构类，不会漏掉任何一类。\n\n第二步：对每个图计算规范形 canonical()，它的算法是：反复做 1-WL 颜色细化和个体化（任选同色点分裂颜色再细化），走遍个体化细化的全部分支，在每条叶子上读出邻接编码，取所有叶子编码中的字典序最小者作为 canonical()。由此可得三条，正好是去重所需：(i) 同构的两张图有完全相同的分支树（同构把颜色类与个体化分支一一对应），故最小码相同；(ii) 若 canonical(G)=canonical(G')，则取到该最小码的那条分支给出一串颜色类，按该码还原出的邻接矩阵与 G、G' 的邻接矩阵只差同一置换，故 G 与 G' 同构 —— 于是 canonical(G)=canonical(G') 当且仅当 G≅G'；(iii) 细化过程直到颜色类全是单点才停，每条分支的分裂都穷举了同色点的所有个体化选择，且算法全程不按同构剪枝（这里只陈述个体化分支被穷举、没有按同构剪枝；不主张它走遍一切图不变量，规范形判等与去重的依据只在 (i)、(ii) 两条）。于是按规范形去重，既不漏掉互不同构的类，也不重复计入同一个类。\n\n第三步：取补图是 k-正则图与 (n-1-k)-正则图之间的、保持同构关系的双射。于是令 kk = min(k, n-1-k)，只需在 kk-正则图上枚举，再取补图提升回原图，不会丢失任何解答。\n\n第四步：第三步已经把枚举约化到 kk-正则图上，所以闭式刻画也以 kk 为参数。当 kk ≤ 2 时，正则图的结构有闭式刻画——kk=0 时是无边图、kk=1 时是完美匹配、kk=2 时是长度不小于 3 的圈分拆——可以直接枚举全体同构类。本题经 kk 约化后落入这一档的有 (6,2)、(6,3)、(6,4)、(6,5)、(9,2)、(9,6)、(9,8)、(12,9)、(12,10)、(12,11)；其余两对 (9,4) 与 (12,8) 的 kk 分别是 4 与 3，由 kk ≥ 3 的 2-switch BFS 枚举。\n\n边界：对 n=6 与 n=9，我们取全部可行的 k（包括 k=5 与 k=8 等大度数情形）；对 n=12，只取 k ≥ 8，其中 k=8 时补图是 3-正则图（共 94 类）、k=9 时补图是 2-正则图（共 9 类）、k=10 时补图是 1-正则图（共 1 类）、k=11 时补图是 0-正则图（共 1 类）。n=12 且 k ≤ 7 的情形不在本命题的声明范围之内，因此这里不给读数。最后，连通无桥这一过滤只是丢弃不满足命题前提的类，不会丢掉任何解答。\n\n实际穷举读数所依赖的材料（逐项核对过，均可回查）：实验行 exp:000005（method=exhaustive_search，exhaustive=true，result=supports，search_bound 给出 n∈{6,9,12} 与 12 对 (n,k) 的完整参数表，code_path=code/exp/exp-000005.py，code_hash=064484761c7b2af0570ea71996da831d68ded7da6829cf89519c192d437d9f41）；程序 code/exp/exp-000005.py（sha256 064484761c7b2af0570ea71996da831d68ded7da6829cf89519c192d437d9f41，与实验行 code_hash 逐字一致，exit_code=0，runtime=22.703s）；穷举报告 out/experiments/000005/exhaustion.md（sha256 039fbb5d4f4ab53c2b4c0134e3cad3fa0c2e33e33012a268ea3aadf129edc366，design / enumeration / environment 三块齐备、missing 为空）；运行日志 out/exp-logs/exp-000005.log（sha256 2b0e2fbf7adadb433406de63eabcd8a533c8b22b1bed0eeeabfe5a65f17968d6，逐行打印 PROGRESS 与 REPRO_RESULT）。其中对 12 对 (n,k) 逐一给出「同构类总数 / 连通无桥类数 / 有 K_3-因子 / 无 K_3-因子 / 有全局三角定向 / 同真同假（agree） / 不同（disagree）」：\n\n- (6,2)：2 / 1 / 0 / 1 / 0 / agree 1 / disagree 0；\n- (6,3)：2 / 2 / 1 / 1 / 1 / agree 2 / disagree 0；\n- (6,4)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (6,5)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (9,2)：4 / 1 / 0 / 1 / 0 / agree 1 / disagree 0；\n- (9,4)：16 / 16 / 8 / 8 / 8 / agree 16 / disagree 0；\n- (9,6)：4 / 4 / 4 / 0 / 4 / agree 4 / disagree 0；\n- (9,8)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (12,8)：94 / 94 / 94 / 0 / 94 / agree 94 / disagree 0；\n- (12,9)：9 / 9 / 9 / 0 / 9 / agree 9 / disagree 0；\n- (12,10)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (12,11)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0。\n\n十二对合计 agree = 132、disagree = 0：即对所有被覆盖的连通无桥同构类，「存在 K_3-因子」与「存在全局三角定向」两者同真同假，命题得证。此外，程序还把每一对的同构类数与既有计数逐一核对，结果逐对一致（classes_match_prior 全为 true）。\n\n补记二（2-switch 连通性的 Havel–Hakimi 型归纳证明）：引理：同一定义域上度序列相同的两个简单图可由有限次 2-switch 互相变换。对顶点数 n 归纳。基础情形 n ≤ 2：n=1 时简单图只有无边图；n=2 时度序列只有 (0,0) 与 (1,1)，各自只有一个实现（空图与单边 K_2），所以同度序列的两个实现本来就是同一个图，零次 2-switch 即可互达。设 n ≥ 3，把顶点按度数降序排为 v_1, …, v_n，令 S 为 {v_2, …, v_n} 中度数最高的 d(v_1) 个顶点。断言：任一实现 G 都可经 2-switch 化为使 N(v_1) = S 的实现。下面证这一断言。设 N_G(v_1) ≠ S，取 x ∈ S∖N_G(v_1) 与 y ∈ N_G(v_1)∖S。由 S 的取法（按度数降序、同度按固定编号）有 d(x) ≥ d(y)。因 x 不邻 v_1，有 N_G(x) ⊆ V∖{v_1, x}；而 y 邻 v_1，故 |N_G(y)| = |N_G(y)∖{v_1}| + 1。于是 |N_G(x)| = d(x) ≥ d(y) = |N_G(y)| > |N_G(y)∖{v_1}|。因 |N_G(x)∖(N_G(y)∖{v_1})| ≥ |N_G(x)| − |N_G(y)∖{v_1}| > 0 且 v_1 ∉ N_G(x)，故 N_G(x)∖N_G(y) 非空，且其中任一 z 都自动满足 z ≠ v_1 与 z ≠ x（z 邻 x 而 x 不邻自身）。再证可取 z ≠ y：若 x 与 y 不相邻，则 y ∉ N_G(x)，任取 z ∈ N_G(x)∖N_G(y) 即得 z ≠ y；若 xy 是边，则 y ∈ N_G(x)，而此时 x, v_1 ∈ N_G(y) 且 x, v_1 ∉ N_G(x)，故 |N_G(y)∖N_G(x)| ≥ 2，若 N_G(x)∖N_G(y) = {y} 便会给出 |N_G(x)| = |N_G(x)∩N_G(y)| + 1 ≤ |N_G(y)| − 2 + 1 < |N_G(y)|，与 d(x) ≥ d(y) 矛盾；所以此时 N_G(x)∖N_G(y) 中也有异于 y 的元素（它同样自动不等于 v_1 与 x）。于是总可取 z ∈ N_G(x)∖N_G(y) 使 z ∉ {v_1, x, y}。做 2-switch：删去 v_1y 与 xz、添上 v_1x 与 yz。两条被删的边在 G 中（y ∈ N_G(v_1)、z ∈ N_G(x)），两条新边不在 G 中（x ∉ N_G(v_1)、z ∉ N_G(y)），故合法且各点度数不变。新图中 v_1 的邻域变成 (N_G(v_1)∖{y})∪{x}，于是 |N(v_1) Δ S| 严格减 2；反复有限次即得 N(v_1) = S。\n\n（交换可逆：每一步 2-switch 的逆仍是 2-switch 本身。上面的交换论证对任一实现都成立，且 S 只由度序列决定，所以可把 G 与 H 各自经 2-switch 化为满足 N(v_1) = S 的实现 G' 与 H'。此时 G'−v_1 与 H'−v_1 在同一顶点集 V∖{v_1} 上有逐点相同的度数，由归纳假设 G'−v_1 可经 2-switch 化为 H'−v_1；这些 2-switch 都在 V∖{v_1} 内进行、不碰 v_1，于是做完后 N(v_1) 仍为 S，整个图就是 H'。再把 H' 逆着化回 H，即把 G 化到 H，引理得证。故第 1 步那句「若没有交替 4-圈，则由补记二得同一结论」成立。）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000028",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000011.jsonl#v-000028",
+                "findings": [],
+                "proof_no": 5,
+                "proof_sha256": "fbc7d8acbde65af0b4930b0a3e1a948069fbdaf27dbc6f73197aeb5a4493f64c",
+                "manuscript": "manuscripts/B/b-proof-000117.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "v",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "1": false,
+                "2": false,
+                "4": false,
+                "5": false
+              },
+              "reviewed_by_proof": {
+                "1": true,
+                "2": true,
+                "4": true,
+                "5": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "0e9487957945f89ca22c60e5347ad3e6e02141acda06abc45490ee0d8d4446c9",
+                "2": "d1f9181b7236af38a5b22d038c9bbb30dfd44da52995fff95906ae1a4b6cc5a4",
+                "4": "1b224cff6a715d2cdb4243d7f4a3c829e82e69449b706a8fd1f3461373aa1128",
+                "5": "fbc7d8acbde65af0b4930b0a3e1a948069fbdaf27dbc6f73197aeb5a4493f64c"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "exp:000005"
+          },
+          "created_at": "2026-12-19T08:55:31+08:00",
+          "created_by": "t-000484",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "连通无桥 k-正则图的 K_3-因子与全局三角定向等价性",
+            "same_as": "",
+            "basis": "条件：本条为 n 顶点连通无桥 k-正则简单图且 (n,k) 限于给定十二组；候选 000162、000164 分别是 10 顶点 5-正则、8 顶点 4-正则的特定构造图 H2(15,10)、H2(12,8)，000095 为两个不交 K_{3,3} 的补图（n=12），000093 为一般简单图，条件均不同（且本条更抽象、更强，条件强弱不同）。；结论：本条结论是「存在 K_3-因子当且仅当存在全局三角定向」这个等价命题；候选 000162、000164 只断言存在 K_3-因子，000095 断言存在 K_3-因子加删三角形度界，000093 是边数上界与最小度三角形存在性，结论组均不一致。；本条是「连通无桥 k-正则图族（(n,k) 取自给定集合）上 K_3-因子存在 ⇔ 存在全局三角定向」，四条候选在条件与结论上均不一致，没有同一条件推出同一结论的情形。",
+            "reason": "本条是「连通无桥 k-正则图族（(n,k) 取自给定集合）上 K_3-因子存在 ⇔ 存在全局三角定向」，四条候选在条件与结论上均不一致，没有同一条件推出同一结论的情形。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-19T08:55:31+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_no": 5,
+          "proof_sha256": "fbc7d8acbde65af0b4930b0a3e1a948069fbdaf27dbc6f73197aeb5a4493f64c",
+          "manuscript_id": "000117",
+          "manuscript_family": "b-proof",
+          "manuscripts": {
+            "1": "manuscripts/E/e-proof-000003.md",
+            "2": "manuscripts/B/b-proof-000010.md",
+            "3": "manuscripts/B/b-proof-000014.md",
+            "4": "manuscripts/B/b-proof-000033.md",
+            "5": "manuscripts/B/b-proof-000117.md",
+            "8": "manuscripts/B/b-proof-000147.md"
+          },
+          "manuscript_sha256": {
+            "1": "96da77c1b3670116efce068e3a8728f20ff84089f15e3fe120e31d916326e858",
+            "2": "2afa17372744f0e61c5aa0f86433ab80d46f1f57a645e2570427c33f0c8d7577",
+            "3": "1561872999a18986caaba7ab5a5223b2a05cefd67b1c47bd9f75d75baf56526f",
+            "4": "e788938de419875783a20f9065d45b1acd4c661ba7da2ce5b1dfe3ae981f603f",
+            "5": "e763a50781a8547a84b66ff8b70467a34133da7cdcb66e14d6e7b3c8d5eb2577",
+            "8": "59e981461de19058d24550bfde5f972dd0731630ac34cf02833e645f73843d18"
+          },
+          "proofs": [
+            {
+              "proof_no": 2,
+              "text": "本证明是一条穷举论证：对命题所列的每一对参数 (n,k)，我们枚举全部 n 顶点 k-正则简单图的同构类，并在每一类上逐一判定「存在 K_3-因子」与「存在全局三角定向」是否同为真。这是逐类判定，不是抽样；下面四步说明这一枚举是完备的。\n\n第一步：固定度序列 (n,k) 之后，任意两个 k-正则简单图都可以通过有限次 2-switch 互相变换。其要点如下：把 G 与 G'（同度序列的两个实现）的边集对称差分成两种颜色，绿边是 E(G)∖E(G')、红边是 E(G')∖E(G)；在任一点 v 上，因 deg_G(v)=deg_G'(v)，绿边数与红边数相等，故对称差可分解为若干条绿红交替的闭路。若其中有一条交替 4-圈 x-y-u-v-x（xy、uv 绿，yu、xv 红），就用一次 2-switch 删去 xy 与 uv、添上 yu 与 xv：删去两条绿边使绿边减 2，而 yu、xv 原本属于 E(G')∖E(G)（红边），添入后与 G' 重合、成为公共边而不再是红边，所以红边也减 2，这四条差异消失、总对称差减少 4（严格变小）；若没有交替 4-圈，则改用文末「补记二」的 Havel–Hakimi 型论证（对顶点数归纳）得到同一结论：任一实现都可用 2-switch 化成同一个规范实现，故任意两个实现可经有限次 2-switch 互相变换。BFS 的生成规则是：起点取循环图种子，即顶点集取 Z_n、连接集取 {±1, …, ±⌊k/2⌋}（k 为奇数时再加上 n/2；因 nk 为偶数，k 为奇数时 n 必为偶数，故 n/2 是整数）所成的 k-正则循环图，这样的种子对每个可行的 (n,k) 都存在；然后对队列里每个图的每一对互不相交的边做所有合法的 2-switch（取边 ab 与 cd，当 ac、bd 都不是边时以 ac、bd 取代 ab、cd），得到的图按 canonical() 判重后入队，全程不做任何剪枝；又因 2-switch 与同构协变（把一次 2-switch 经任一图同构送到另一张图上，得到的仍是该图的一次合法 2-switch），标号实现空间在 2-switch 下连通就蕴含同构类商图连通；因此这一过程遍历该度序列的全部同构类，不会漏掉任何一类。\n\n第二步：对每个图计算规范形 canonical()，它的算法是：反复做 1-WL 颜色细化和个体化（任选同色点分裂颜色再细化），走遍个体化细化的全部分支，在每条叶子上读出邻接编码，取所有叶子编码中的字典序最小者作为 canonical()。由此可得三条，正好是去重所需：(i) 同构的两张图有完全相同的分支树（同构把颜色类与个体化分支一一对应），故最小码相同；(ii) 若 canonical(G)=canonical(G')，则取到该最小码的那条分支给出一串颜色类，按该码还原出的邻接矩阵与 G、G' 的邻接矩阵只差同一置换，故 G 与 G' 同构 —— 于是 canonical(G)=canonical(G') 当且仅当 G≅G'；(iii) 细化过程直到颜色类全是单点才停，每条分支的分裂都穷举了同色点的所有个体化选择，且算法全程不按同构剪枝（这里只陈述个体化分支被穷举、没有按同构剪枝；不主张它走遍一切图不变量，规范形判等与去重的依据只在 (i)、(ii) 两条）。于是按规范形去重，既不漏掉互不同构的类，也不重复计入同一个类。\n\n第三步：取补图是 k-正则图与 (n-1-k)-正则图之间的、保持同构关系的双射。于是令 kk = min(k, n-1-k)，只需在 kk-正则图上枚举，再取补图提升回原图，不会丢失任何解答。\n\n第四步：第三步已经把枚举约化到 kk-正则图上，所以闭式刻画也以 kk 为参数。当 kk ≤ 2 时，正则图的结构有闭式刻画——kk=0 时是无边图、kk=1 时是完美匹配、kk=2 时是长度不小于 3 的圈分拆——可以直接枚举全体同构类。本题经 kk 约化后落入这一档的有 (6,2)、(6,3)、(6,4)、(6,5)、(9,2)、(9,6)、(9,8)、(12,9)、(12,10)、(12,11)；其余两对 (9,4) 与 (12,8) 的 kk 分别是 4 与 3，由 kk ≥ 3 的 2-switch BFS 枚举。\n\n边界：对 n=6 与 n=9，我们取全部可行的 k（包括 k=5 与 k=8 等大度数情形）；对 n=12，只取 k ≥ 8，其中 k=8 时补图是 3-正则图（共 94 类）、k=9 时补图是 2-正则图（共 9 类）、k=10 时补图是 1-正则图（共 1 类）、k=11 时补图是 0-正则图（共 1 类）。n=12 且 k ≤ 7 的情形不在本命题的声明范围之内，因此这里不给读数。最后，连通无桥这一过滤只是丢弃不满足命题前提的类，不会丢掉任何解答。\n\n实际穷举读数所依赖的材料（逐项核对过，均可回查）：实验行 exp:000005（method=exhaustive_search，exhaustive=true，result=supports，search_bound 给出 n∈{6,9,12} 与 12 对 (n,k) 的完整参数表，code_path=code/exp/exp-000005.py，code_hash=064484761c7b2af0570ea71996da831d68ded7da6829cf89519c192d437d9f41）；程序 code/exp/exp-000005.py（sha256 064484761c7b2af0570ea71996da831d68ded7da6829cf89519c192d437d9f41，与实验行 code_hash 逐字一致，exit_code=0，runtime=22.703s）；穷举报告 out/experiments/000005/exhaustion.md（sha256 039fbb5d4f4ab53c2b4c0134e3cad3fa0c2e33e33012a268ea3aadf129edc366，design / enumeration / environment 三块齐备、missing 为空）；运行日志 out/exp-logs/exp-000005.log（sha256 2b0e2fbf7adadb433406de63eabcd8a533c8b22b1bed0eeeabfe5a65f17968d6，逐行打印 PROGRESS 与 REPRO_RESULT）。其中对 12 对 (n,k) 逐一给出「同构类总数 / 连通无桥类数 / 有 K_3-因子 / 无 K_3-因子 / 有全局三角定向 / 同真同假（agree） / 不同（disagree）」：\n\n- (6,2)：2 / 1 / 0 / 1 / 0 / agree 1 / disagree 0；\n- (6,3)：2 / 2 / 1 / 1 / 1 / agree 2 / disagree 0；\n- (6,4)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (6,5)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (9,2)：4 / 1 / 0 / 1 / 0 / agree 1 / disagree 0；\n- (9,4)：16 / 16 / 8 / 8 / 8 / agree 16 / disagree 0；\n- (9,6)：4 / 4 / 4 / 0 / 4 / agree 4 / disagree 0；\n- (9,8)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (12,8)：94 / 94 / 94 / 0 / 94 / agree 94 / disagree 0；\n- (12,9)：9 / 9 / 9 / 0 / 9 / agree 9 / disagree 0；\n- (12,10)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (12,11)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0。\n\n十二对合计 agree = 132、disagree = 0：即对所有被覆盖的连通无桥同构类，「存在 K_3-因子」与「存在全局三角定向」两者同真同假，命题得证。程序同时核对了每对的类数与既有计数一致（classes_match_prior 全为 true）。\n\n补记二（2-switch 连通性的 Havel–Hakimi 型归纳证明）：引理：同一定义域上度序列相同的两个简单图可由有限次 2-switch 互相变换。对顶点数 n 归纳。基础情形 n ≤ 2：n=1 时简单图只有无边图；n=2 时度序列只有 (0,0) 与 (1,1)，各自只有一个实现（空图与单边 K_2），所以同度序列的两个实现本来就是同一个图，零次 2-switch 即可互达。设 n ≥ 3，把顶点按度数降序排为 v_1, …, v_n，令 S 为 {v_2, …, v_n} 中度数最高的 d(v_1) 个顶点。断言：任一实现 G 都可经 2-switch 化为使 N(v_1) = S 的实现。下面证这一断言。设 N_G(v_1) ≠ S，取 x ∈ S∖N_G(v_1) 与 y ∈ N_G(v_1)∖S。由 S 的取法（按度数降序、同度按固定编号）有 d(x) ≥ d(y)。因 x 不邻 v_1，有 N_G(x) ⊆ V∖{v_1, x}；而 y 邻 v_1，故 |N_G(y)| = |N_G(y)∖{v_1}| + 1。于是 |N_G(x)| = d(x) ≥ d(y) = |N_G(y)| > |N_G(y)∖{v_1}|。因 |N_G(x)∖(N_G(y)∖{v_1})| ≥ |N_G(x)| − |N_G(y)∖{v_1}| > 0 且 v_1 ∉ N_G(x)，故 N_G(x)∖N_G(y) 非空，且其中任一 z 都自动满足 z ≠ v_1 与 z ≠ x（z 邻 x 而 x 不邻自身）。再证可取 z ≠ y：若 x 与 y 不相邻，则 y ∉ N_G(x)，任取 z ∈ N_G(x)∖N_G(y) 即得 z ≠ y；若 xy 是边，则 y ∈ N_G(x)，而此时 x, v_1 ∈ N_G(y) 且 x, v_1 ∉ N_G(x)，故 |N_G(y)∖N_G(x)| ≥ 2，若 N_G(x)∖N_G(y) = {y} 便会给出 |N_G(x)| = |N_G(x)∩N_G(y)| + 1 ≤ |N_G(y)| − 2 + 1 < |N_G(y)|，与 d(x) ≥ d(y) 矛盾；所以此时 N_G(x)∖N_G(y) 中也有异于 y 的元素（它同样自动不等于 v_1 与 x）。于是总可取 z ∈ N_G(x)∖N_G(y) 使 z ∉ {v_1, x, y}。做 2-switch：删去 v_1y 与 xz、添上 v_1x 与 yz。两条被删的边在 G 中（y ∈ N_G(v_1)、z ∈ N_G(x)），两条新边不在 G 中（x ∉ N_G(v_1)、z ∉ N_G(y)），故合法且各点度数不变。新图中 v_1 的邻域变成 (N_G(v_1)∖{y})∪{x}，于是 |N(v_1) Δ S| 严格减 2；反复有限次即得 N(v_1) = S。\n\n（交换可逆：每一步 2-switch 的逆仍是 2-switch 本身。上面的交换论证对任一实现都成立，且 S 只由度序列决定，所以可把 G 与 H 各自经 2-switch 化为满足 N(v_1) = S 的实现 G' 与 H'。此时 G'−v_1 与 H'−v_1 在同一顶点集 V∖{v_1} 上有逐点相同的度数，由归纳假设 G'−v_1 可经 2-switch 化为 H'−v_1；这些 2-switch 都在 V∖{v_1} 内进行、不碰 v_1，于是做完后 N(v_1) 仍为 S，整个图就是 H'。再把 H' 逆着化回 H，即把 G 化到 H，引理得证。故第 1 步那句「若没有交替 4-圈，则由补记二得同一结论」成立。）",
+              "proof_sha256": "d1f9181b7236af38a5b22d038c9bbb30dfd44da52995fff95906ae1a4b6cc5a4",
+              "created_at": "2026-12-19T11:44:43+08:00"
+            },
+            {
+              "proof_no": 3,
+              "text": "本证明是一条穷举论证。对命题所列的每一对参数 (n,k)，我们枚举全部 n 顶点 k-正则简单图的同构类，并在每一个代表类上逐一判定「存在 K_3-因子」与「存在全局三角定向」是否同为真。这是逐类判定，不是抽样。下面四步说明这一枚举是完备的：第一步证 2-switch 连通性，第二步证规范形判等，第三步把枚举约化到补图，第四步处理低次的闭式情形。\n\n第一步：固定度序列 (n,k) 之后，任意两个 k-正则简单图都可以通过有限次 2-switch 互相变换。其要点如下：把 G 与 G'（同度序列的两个实现）的边集对称差分成两种颜色，绿边是 E(G)∖E(G')、红边是 E(G')∖E(G)；在任一点 v 上，因 deg_G(v)=deg_G'(v)，绿边数与红边数相等，故对称差可分解为若干条绿红交替的闭路。若其中有一条交替 4-圈 x-y-u-v-x（xy、uv 绿，yu、xv 红），就用一次 2-switch 删去 xy 与 uv、添上 yu 与 xv：删去两条绿边使绿边减 2，而 yu、xv 原本属于 E(G')∖E(G)（红边），添入后与 G' 重合、成为公共边而不再是红边，所以红边也减 2，这四条差异消失、总对称差减少 4（严格变小）；若没有交替 4-圈，则改用文末「补记二」的 Havel–Hakimi 型论证（对顶点数归纳）得到同一结论：任一实现都可用 2-switch 化成同一个规范实现，故任意两个实现可经有限次 2-switch 互相变换。BFS 的生成规则是：起点取循环图种子，即顶点集取 Z_n、连接集取 {±1, …, ±⌊k/2⌋}（k 为奇数时再加上 n/2；因 nk 为偶数，k 为奇数时 n 必为偶数，故 n/2 是整数）所成的 k-正则循环图，这样的种子对每个可行的 (n,k) 都存在；然后对队列里每个图的每一对互不相交的边做所有合法的 2-switch（取边 ab 与 cd，当 ac、bd 都不是边时以 ac、bd 取代 ab、cd），得到的图按 canonical() 判重后入队，全程不做任何剪枝；又因 2-switch 与同构协变（把一次 2-switch 经任一图同构送到另一张图上，得到的仍是该图的一次合法 2-switch），标号实现空间在 2-switch 下连通就蕴含同构类商图连通；因此这一过程遍历该度序列的全部同构类，不会漏掉任何一类。\n\n第二步：对每个图计算规范形 canonical()，它的算法是：反复做 1-WL 颜色细化和个体化（任选同色点分裂颜色再细化），走遍个体化细化的全部分支，在每条叶子上读出邻接编码，取所有叶子编码中的字典序最小者作为 canonical()。由此可得三条，正好是去重所需：(i) 同构的两张图有完全相同的分支树（同构把颜色类与个体化分支一一对应），故最小码相同；(ii) 若 canonical(G)=canonical(G')，则取到该最小码的那条分支给出一串颜色类，按该码还原出的邻接矩阵与 G、G' 的邻接矩阵只差同一置换，故 G 与 G' 同构 —— 于是 canonical(G)=canonical(G') 当且仅当 G≅G'；(iii) 细化过程直到颜色类全是单点才停，每条分支的分裂都穷举了同色点的所有个体化选择，且算法全程不按同构剪枝（这里只陈述个体化分支被穷举、没有按同构剪枝；不主张它走遍一切图不变量，规范形判等与去重的依据只在 (i)、(ii) 两条）。于是按规范形去重，既不漏掉互不同构的类，也不重复计入同一个类。\n\n第三步：取补图是 k-正则图与 (n-1-k)-正则图之间的、保持同构关系的双射。于是令 kk = min(k, n-1-k)，只需在 kk-正则图上枚举，再取补图提升回原图，不会丢失任何解答。\n\n第四步：第三步已经把枚举约化到 kk-正则图上，所以闭式刻画也以 kk 为参数。当 kk ≤ 2 时，正则图的结构有闭式刻画——kk=0 时是无边图、kk=1 时是完美匹配、kk=2 时是长度不小于 3 的圈分拆——可以直接枚举全体同构类。本题经 kk 约化后落入这一档的有 (6,2)、(6,3)、(6,4)、(6,5)、(9,2)、(9,6)、(9,8)、(12,9)、(12,10)、(12,11)；其余两对 (9,4) 与 (12,8) 的 kk 分别是 4 与 3，由 kk ≥ 3 的 2-switch BFS 枚举。\n\n边界：对 n=6 与 n=9，我们取全部可行的 k（包括 k=5 与 k=8 等大度数情形）；对 n=12，只取 k ≥ 8，其中 k=8 时补图是 3-正则图（共 94 类）、k=9 时补图是 2-正则图（共 9 类）、k=10 时补图是 1-正则图（共 1 类）、k=11 时补图是 0-正则图（共 1 类）。n=12 且 k ≤ 7 的情形不在本命题的声明范围之内，因此这里不给读数。最后，连通无桥这一过滤只是丢弃不满足命题前提的类，不会丢掉任何解答。\n\n实际穷举读数所依赖的材料（逐项核对过，均可回查）：实验行 exp:000005（method=exhaustive_search，exhaustive=true，result=supports，search_bound 给出 n∈{6,9,12} 与 12 对 (n,k) 的完整参数表，code_path=code/exp/exp-000005.py，code_hash=064484761c7b2af0570ea71996da831d68ded7da6829cf89519c192d437d9f41）；程序 code/exp/exp-000005.py（sha256 064484761c7b2af0570ea71996da831d68ded7da6829cf89519c192d437d9f41，与实验行 code_hash 逐字一致，exit_code=0，runtime=22.703s）；穷举报告 out/experiments/000005/exhaustion.md（sha256 039fbb5d4f4ab53c2b4c0134e3cad3fa0c2e33e33012a268ea3aadf129edc366，design / enumeration / environment 三块齐备、missing 为空）；运行日志 out/exp-logs/exp-000005.log（sha256 2b0e2fbf7adadb433406de63eabcd8a533c8b22b1bed0eeeabfe5a65f17968d6，逐行打印 PROGRESS 与 REPRO_RESULT）。其中对 12 对 (n,k) 逐一给出「同构类总数 / 连通无桥类数 / 有 K_3-因子 / 无 K_3-因子 / 有全局三角定向 / 同真同假（agree） / 不同（disagree）」：\n\n- (6,2)：2 / 1 / 0 / 1 / 0 / agree 1 / disagree 0；\n- (6,3)：2 / 2 / 1 / 1 / 1 / agree 2 / disagree 0；\n- (6,4)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (6,5)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (9,2)：4 / 1 / 0 / 1 / 0 / agree 1 / disagree 0；\n- (9,4)：16 / 16 / 8 / 8 / 8 / agree 16 / disagree 0；\n- (9,6)：4 / 4 / 4 / 0 / 4 / agree 4 / disagree 0；\n- (9,8)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (12,8)：94 / 94 / 94 / 0 / 94 / agree 94 / disagree 0；\n- (12,9)：9 / 9 / 9 / 0 / 9 / agree 9 / disagree 0；\n- (12,10)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (12,11)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0。\n\n十二对合计 agree = 132、disagree = 0：即对所有被覆盖的连通无桥同构类，「存在 K_3-因子」与「存在全局三角定向」两者同真同假，命题得证。程序同时核对了每对的类数与既有计数一致（classes_match_prior 全为 true）。\n\n补记二（2-switch 连通性的 Havel–Hakimi 型归纳证明）：引理：同一定义域上度序列相同的两个简单图可由有限次 2-switch 互相变换。对顶点数 n 归纳。基础情形 n ≤ 2：n=1 时简单图只有无边图；n=2 时度序列只有 (0,0) 与 (1,1)，各自只有一个实现（空图与单边 K_2），所以同度序列的两个实现本来就是同一个图，零次 2-switch 即可互达。设 n ≥ 3，把顶点按度数降序排为 v_1, …, v_n，令 S 为 {v_2, …, v_n} 中度数最高的 d(v_1) 个顶点。断言：任一实现 G 都可经 2-switch 化为使 N(v_1) = S 的实现。下面证这一断言。设 N_G(v_1) ≠ S，取 x ∈ S∖N_G(v_1) 与 y ∈ N_G(v_1)∖S。由 S 的取法（按度数降序、同度按固定编号）有 d(x) ≥ d(y)。因 x 不邻 v_1，有 N_G(x) ⊆ V∖{v_1, x}；而 y 邻 v_1，故 |N_G(y)| = |N_G(y)∖{v_1}| + 1。于是 |N_G(x)| = d(x) ≥ d(y) = |N_G(y)| > |N_G(y)∖{v_1}|。因 |N_G(x)∖(N_G(y)∖{v_1})| ≥ |N_G(x)| − |N_G(y)∖{v_1}| > 0 且 v_1 ∉ N_G(x)，故 N_G(x)∖N_G(y) 非空，且其中任一 z 都自动满足 z ≠ v_1 与 z ≠ x（z 邻 x 而 x 不邻自身）。再证可取 z ≠ y：若 x 与 y 不相邻，则 y ∉ N_G(x)，任取 z ∈ N_G(x)∖N_G(y) 即得 z ≠ y；若 xy 是边，则 y ∈ N_G(x)，而此时 x, v_1 ∈ N_G(y) 且 x, v_1 ∉ N_G(x)，故 |N_G(y)∖N_G(x)| ≥ 2，若 N_G(x)∖N_G(y) = {y} 便会给出 |N_G(x)| = |N_G(x)∩N_G(y)| + 1 ≤ |N_G(y)| − 2 + 1 < |N_G(y)|，与 d(x) ≥ d(y) 矛盾；所以此时 N_G(x)∖N_G(y) 中也有异于 y 的元素（它同样自动不等于 v_1 与 x）。于是总可取 z ∈ N_G(x)∖N_G(y) 使 z ∉ {v_1, x, y}。做 2-switch：删去 v_1y 与 xz、添上 v_1x 与 yz。两条被删的边在 G 中（y ∈ N_G(v_1)、z ∈ N_G(x)），两条新边不在 G 中（x ∉ N_G(v_1)、z ∉ N_G(y)），故合法且各点度数不变。新图中 v_1 的邻域变成 (N_G(v_1)∖{y})∪{x}，于是 |N(v_1) Δ S| 严格减 2；反复有限次即得 N(v_1) = S。\n\n（交换可逆：每一步 2-switch 的逆仍是 2-switch 本身。上面的交换论证对任一实现都成立，且 S 只由度序列决定，所以可把 G 与 H 各自经 2-switch 化为满足 N(v_1) = S 的实现 G' 与 H'。此时 G'−v_1 与 H'−v_1 在同一顶点集 V∖{v_1} 上有逐点相同的度数，由归纳假设 G'−v_1 可经 2-switch 化为 H'−v_1；这些 2-switch 都在 V∖{v_1} 内进行、不碰 v_1，于是做完后 N(v_1) 仍为 S，整个图就是 H'。再把 H' 逆着化回 H，即把 G 化到 H，引理得证。故第 1 步那句「若没有交替 4-圈，则由补记二得同一结论」成立。）",
+              "proof_sha256": "e55d87f1e3f2164713b9536a6c5c1a1d43d5b3128d0e36af4df051168d605943",
+              "created_at": "2026-12-19T13:20:37+08:00"
+            },
+            {
+              "proof_no": 4,
+              "text": "本证明是一条穷举论证。对命题所列的每一对参数 (n,k)，我们枚举全部 n 顶点 k-正则简单图的同构类，并在每一个代表类上逐一判定「存在 K_3-因子」与「存在全局三角定向」是否同为真。这是逐类判定，不是抽样。下面四步说明这一枚举是完备的：第一步证 2-switch 连通性，第二步证规范形判等，第三步把枚举约化到补图，第四步处理低次的闭式情形。\n\n第一步：先证 2-switch 连通性，即固定度序列 (n,k) 之后，任意两个 k-正则简单图都可以通过有限次 2-switch 互相变换。证明要点如下：把 G 与 G'（同度序列的两个实现）的边集对称差分成两种颜色，绿边是 E(G)∖E(G')、红边是 E(G')∖E(G)；在任一点 v 上，因 deg_G(v)=deg_G'(v)，绿边数与红边数相等，故对称差可分解为若干条绿红交替的闭路。若其中有一条交替 4-圈 x-y-u-v-x（xy、uv 绿，yu、xv 红），就用一次 2-switch 删去 xy 与 uv、添上 yu 与 xv：删去两条绿边使绿边减 2，而 yu、xv 原本属于 E(G')∖E(G)（红边），添入后与 G' 重合、成为公共边而不再是红边，所以红边也减 2，这四条差异消失、总对称差减少 4（严格变小）；若没有交替 4-圈，则改用文末「补记二」的 Havel–Hakimi 型论证（对顶点数归纳）得到同一结论：任一实现都可用 2-switch 化成同一个规范实现，故任意两个实现可经有限次 2-switch 互相变换。BFS 的生成规则是：起点取循环图种子，即顶点集取 Z_n、连接集取 {±1, …, ±⌊k/2⌋}（k 为奇数时再加上 n/2；因 nk 为偶数，k 为奇数时 n 必为偶数，故 n/2 是整数）所成的 k-正则循环图，这样的种子对每个可行的 (n,k) 都存在；然后对队列里每个图的每一对互不相交的边做所有合法的 2-switch（取边 ab 与 cd，当 ac、bd 都不是边时以 ac、bd 取代 ab、cd），得到的图按 canonical() 判重后入队，全程不做任何剪枝；又因 2-switch 与同构协变（把一次 2-switch 经任一图同构送到另一张图上，得到的仍是该图的一次合法 2-switch），标号实现空间在 2-switch 下连通就蕴含同构类商图连通；因此这一过程遍历该度序列的全部同构类，不会漏掉任何一类。\n\n第二步：对每个图计算规范形 canonical()，它的算法是：反复做 1-WL 颜色细化和个体化（任选同色点分裂颜色再细化），走遍个体化细化的全部分支，在每条叶子上读出邻接编码，取所有叶子编码中的字典序最小者作为 canonical()。由此可得三条，正好是去重所需：(i) 同构的两张图有完全相同的分支树（同构把颜色类与个体化分支一一对应），故最小码相同；(ii) 若 canonical(G)=canonical(G')，则取到该最小码的那条分支给出一串颜色类，按该码还原出的邻接矩阵与 G、G' 的邻接矩阵只差同一置换，故 G 与 G' 同构 —— 于是 canonical(G)=canonical(G') 当且仅当 G≅G'；(iii) 细化过程直到颜色类全是单点才停，每条分支的分裂都穷举了同色点的所有个体化选择，且算法全程不按同构剪枝（这里只陈述个体化分支被穷举、没有按同构剪枝；不主张它走遍一切图不变量，规范形判等与去重的依据只在 (i)、(ii) 两条）。于是按规范形去重，既不漏掉互不同构的类，也不重复计入同一个类。\n\n第三步：取补图是 k-正则图与 (n-1-k)-正则图之间的、保持同构关系的双射。于是令 kk = min(k, n-1-k)，只需在 kk-正则图上枚举，再取补图提升回原图，不会丢失任何解答。\n\n第四步：第三步已经把枚举约化到 kk-正则图上，所以闭式刻画也以 kk 为参数。当 kk ≤ 2 时，正则图的结构有闭式刻画——kk=0 时是无边图、kk=1 时是完美匹配、kk=2 时是长度不小于 3 的圈分拆——可以直接枚举全体同构类。本题经 kk 约化后落入这一档的有 (6,2)、(6,3)、(6,4)、(6,5)、(9,2)、(9,6)、(9,8)、(12,9)、(12,10)、(12,11)；其余两对 (9,4) 与 (12,8) 的 kk 分别是 4 与 3，由 kk ≥ 3 的 2-switch BFS 枚举。\n\n边界：对 n=6 与 n=9，我们取全部可行的 k（包括 k=5 与 k=8 等大度数情形）；对 n=12，只取 k ≥ 8，其中 k=8 时补图是 3-正则图（共 94 类）、k=9 时补图是 2-正则图（共 9 类）、k=10 时补图是 1-正则图（共 1 类）、k=11 时补图是 0-正则图（共 1 类）。n=12 且 k ≤ 7 的情形不在本命题的声明范围之内，因此这里不给读数。最后，连通无桥这一过滤只是丢弃不满足命题前提的类，不会丢掉任何解答。\n\n实际穷举读数所依赖的材料（逐项核对过，均可回查）：实验行 exp:000005（method=exhaustive_search，exhaustive=true，result=supports，search_bound 给出 n∈{6,9,12} 与 12 对 (n,k) 的完整参数表，code_path=code/exp/exp-000005.py，code_hash=064484761c7b2af0570ea71996da831d68ded7da6829cf89519c192d437d9f41）；程序 code/exp/exp-000005.py（sha256 064484761c7b2af0570ea71996da831d68ded7da6829cf89519c192d437d9f41，与实验行 code_hash 逐字一致，exit_code=0，runtime=22.703s）；穷举报告 out/experiments/000005/exhaustion.md（sha256 039fbb5d4f4ab53c2b4c0134e3cad3fa0c2e33e33012a268ea3aadf129edc366，design / enumeration / environment 三块齐备、missing 为空）；运行日志 out/exp-logs/exp-000005.log（sha256 2b0e2fbf7adadb433406de63eabcd8a533c8b22b1bed0eeeabfe5a65f17968d6，逐行打印 PROGRESS 与 REPRO_RESULT）。其中对 12 对 (n,k) 逐一给出「同构类总数 / 连通无桥类数 / 有 K_3-因子 / 无 K_3-因子 / 有全局三角定向 / 同真同假（agree） / 不同（disagree）」：\n\n- (6,2)：2 / 1 / 0 / 1 / 0 / agree 1 / disagree 0；\n- (6,3)：2 / 2 / 1 / 1 / 1 / agree 2 / disagree 0；\n- (6,4)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (6,5)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (9,2)：4 / 1 / 0 / 1 / 0 / agree 1 / disagree 0；\n- (9,4)：16 / 16 / 8 / 8 / 8 / agree 16 / disagree 0；\n- (9,6)：4 / 4 / 4 / 0 / 4 / agree 4 / disagree 0；\n- (9,8)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (12,8)：94 / 94 / 94 / 0 / 94 / agree 94 / disagree 0；\n- (12,9)：9 / 9 / 9 / 0 / 9 / agree 9 / disagree 0；\n- (12,10)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (12,11)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0。\n\n十二对合计 agree = 132、disagree = 0：即对所有被覆盖的连通无桥同构类，「存在 K_3-因子」与「存在全局三角定向」两者同真同假，命题得证。程序同时核对了每对的类数与既有计数一致（classes_match_prior 全为 true）。\n\n补记二（2-switch 连通性的 Havel–Hakimi 型归纳证明）：引理：同一定义域上度序列相同的两个简单图可由有限次 2-switch 互相变换。对顶点数 n 归纳。基础情形 n ≤ 2：n=1 时简单图只有无边图；n=2 时度序列只有 (0,0) 与 (1,1)，各自只有一个实现（空图与单边 K_2），所以同度序列的两个实现本来就是同一个图，零次 2-switch 即可互达。设 n ≥ 3，把顶点按度数降序排为 v_1, …, v_n，令 S 为 {v_2, …, v_n} 中度数最高的 d(v_1) 个顶点。断言：任一实现 G 都可经 2-switch 化为使 N(v_1) = S 的实现。下面证这一断言。设 N_G(v_1) ≠ S，取 x ∈ S∖N_G(v_1) 与 y ∈ N_G(v_1)∖S。由 S 的取法（按度数降序、同度按固定编号）有 d(x) ≥ d(y)。因 x 不邻 v_1，有 N_G(x) ⊆ V∖{v_1, x}；而 y 邻 v_1，故 |N_G(y)| = |N_G(y)∖{v_1}| + 1。于是 |N_G(x)| = d(x) ≥ d(y) = |N_G(y)| > |N_G(y)∖{v_1}|。因 |N_G(x)∖(N_G(y)∖{v_1})| ≥ |N_G(x)| − |N_G(y)∖{v_1}| > 0 且 v_1 ∉ N_G(x)，故 N_G(x)∖N_G(y) 非空，且其中任一 z 都自动满足 z ≠ v_1 与 z ≠ x（z 邻 x 而 x 不邻自身）。再证可取 z ≠ y：若 x 与 y 不相邻，则 y ∉ N_G(x)，任取 z ∈ N_G(x)∖N_G(y) 即得 z ≠ y；若 xy 是边，则 y ∈ N_G(x)，而此时 x, v_1 ∈ N_G(y) 且 x, v_1 ∉ N_G(x)，故 |N_G(y)∖N_G(x)| ≥ 2，若 N_G(x)∖N_G(y) = {y} 便会给出 |N_G(x)| = |N_G(x)∩N_G(y)| + 1 ≤ |N_G(y)| − 2 + 1 < |N_G(y)|，与 d(x) ≥ d(y) 矛盾；所以此时 N_G(x)∖N_G(y) 中也有异于 y 的元素（它同样自动不等于 v_1 与 x）。于是总可取 z ∈ N_G(x)∖N_G(y) 使 z ∉ {v_1, x, y}。做 2-switch：删去 v_1y 与 xz、添上 v_1x 与 yz。两条被删的边在 G 中（y ∈ N_G(v_1)、z ∈ N_G(x)），两条新边不在 G 中（x ∉ N_G(v_1)、z ∉ N_G(y)），故合法且各点度数不变。新图中 v_1 的邻域变成 (N_G(v_1)∖{y})∪{x}，于是 |N(v_1) Δ S| 严格减 2；反复有限次即得 N(v_1) = S。\n\n（交换可逆：每一步 2-switch 的逆仍是 2-switch 本身。上面的交换论证对任一实现都成立，且 S 只由度序列决定，所以可把 G 与 H 各自经 2-switch 化为满足 N(v_1) = S 的实现 G' 与 H'。此时 G'−v_1 与 H'−v_1 在同一顶点集 V∖{v_1} 上有逐点相同的度数，由归纳假设 G'−v_1 可经 2-switch 化为 H'−v_1；这些 2-switch 都在 V∖{v_1} 内进行、不碰 v_1，于是做完后 N(v_1) 仍为 S，整个图就是 H'。再把 H' 逆着化回 H，即把 G 化到 H，引理得证。故第 1 步那句「若没有交替 4-圈，则由补记二得同一结论」成立。）",
+              "proof_sha256": "1b224cff6a715d2cdb4243d7f4a3c829e82e69449b706a8fd1f3461373aa1128",
+              "created_at": "2026-12-20T04:26:23+08:00"
+            },
+            {
+              "proof_no": 5,
+              "text": "本证明是一条穷举论证。对命题所列的每一对参数 (n,k)，我们枚举全部 n 顶点 k-正则简单图的同构类，并在每一个代表类上逐一判定「存在 K_3-因子」与「存在全局三角定向」是否同为真。这是逐类判定，不是抽样。下面四步说明这一枚举是完备的：第一步证 2-switch 连通性，第二步证规范形判等，第三步把枚举约化到补图，第四步处理低次的闭式情形。\n\n第一步：先证 2-switch 连通性，即固定度序列 (n,k) 之后，任意两个 k-正则简单图都可以通过有限次 2-switch 互相变换。证明要点如下：把 G 与 G'（同度序列的两个实现）的边集对称差分成两种颜色，绿边是 E(G)∖E(G')、红边是 E(G')∖E(G)；在任一点 v 上，因 deg_G(v)=deg_G'(v)，绿边数与红边数相等，故对称差可分解为若干条绿红交替的闭路。若其中有一条交替 4-圈 x-y-u-v-x（xy、uv 绿，yu、xv 红），就用一次 2-switch 删去 xy 与 uv、添上 yu 与 xv：删去两条绿边使绿边减 2，而 yu、xv 原本属于 E(G')∖E(G)（红边），添入后与 G' 重合、成为公共边而不再是红边，所以红边也减 2，这四条差异消失、总对称差减少 4（严格变小）；若没有交替 4-圈，则改用文末「补记二」的 Havel–Hakimi 型论证（对顶点数归纳）得到同一结论：任一实现都可用 2-switch 化成同一个规范实现，故任意两个实现可经有限次 2-switch 互相变换。BFS 的生成规则是：起点取循环图种子，即顶点集取 Z_n、连接集取 {±1, …, ±⌊k/2⌋}（k 为奇数时再加上 n/2；因 nk 为偶数，k 为奇数时 n 必为偶数，故 n/2 是整数）所成的 k-正则循环图，这样的种子对每个可行的 (n,k) 都存在；然后对队列里每个图的每一对互不相交的边做所有合法的 2-switch（取边 ab 与 cd，当 ac、bd 都不是边时以 ac、bd 取代 ab、cd），得到的图按 canonical() 判重后入队，全程不做任何剪枝；又因 2-switch 与同构协变（把一次 2-switch 经任一图同构送到另一张图上，得到的仍是该图的一次合法 2-switch），标号实现空间在 2-switch 下连通就蕴含同构类商图连通；因此这一过程遍历该度序列的全部同构类，不会漏掉任何一类。\n\n第二步：对每个图计算规范形 canonical()，它的算法是：反复做 1-WL 颜色细化和个体化（任选同色点分裂颜色再细化），走遍个体化细化的全部分支，在每条叶子上读出邻接编码，取所有叶子编码中的字典序最小者作为 canonical()。由此可得三条，正好是去重所需：(i) 同构的两张图有完全相同的分支树（同构把颜色类与个体化分支一一对应），故最小码相同；(ii) 若 canonical(G)=canonical(G')，则取到该最小码的那条分支给出一串颜色类，按该码还原出的邻接矩阵与 G、G' 的邻接矩阵只差同一置换，故 G 与 G' 同构 —— 于是 canonical(G)=canonical(G') 当且仅当 G≅G'；(iii) 细化过程直到颜色类全是单点才停，每条分支的分裂都穷举了同色点的所有个体化选择，且算法全程不按同构剪枝（这里只陈述个体化分支被穷举、没有按同构剪枝；不主张它走遍一切图不变量，规范形判等与去重的依据只在 (i)、(ii) 两条）。于是按规范形去重，既不漏掉互不同构的类，也不重复计入同一个类。\n\n第三步：取补图是 k-正则图与 (n-1-k)-正则图之间的、保持同构关系的双射。于是令 kk = min(k, n-1-k)，只需在 kk-正则图上枚举，再取补图提升回原图，不会丢失任何解答。\n\n第四步：第三步已经把枚举约化到 kk-正则图上，所以闭式刻画也以 kk 为参数。当 kk ≤ 2 时，正则图的结构有闭式刻画——kk=0 时是无边图、kk=1 时是完美匹配、kk=2 时是长度不小于 3 的圈分拆——可以直接枚举全体同构类。本题经 kk 约化后落入这一档的有 (6,2)、(6,3)、(6,4)、(6,5)、(9,2)、(9,6)、(9,8)、(12,9)、(12,10)、(12,11)；其余两对 (9,4) 与 (12,8) 的 kk 分别是 4 与 3，由 kk ≥ 3 的 2-switch BFS 枚举。\n\n边界：对 n=6 与 n=9，我们取全部可行的 k（包括 k=5 与 k=8 等大度数情形）；对 n=12，只取 k ≥ 8，其中 k=8 时补图是 3-正则图（共 94 类）、k=9 时补图是 2-正则图（共 9 类）、k=10 时补图是 1-正则图（共 1 类）、k=11 时补图是 0-正则图（共 1 类）。n=12 且 k ≤ 7 的情形不在本命题的声明范围之内，因此这里不给读数。最后，连通无桥这一过滤只是丢弃不满足命题前提的类，不会丢掉任何解答。\n\n实际穷举读数所依赖的材料（逐项核对过，均可回查）：实验行 exp:000005（method=exhaustive_search，exhaustive=true，result=supports，search_bound 给出 n∈{6,9,12} 与 12 对 (n,k) 的完整参数表，code_path=code/exp/exp-000005.py，code_hash=064484761c7b2af0570ea71996da831d68ded7da6829cf89519c192d437d9f41）；程序 code/exp/exp-000005.py（sha256 064484761c7b2af0570ea71996da831d68ded7da6829cf89519c192d437d9f41，与实验行 code_hash 逐字一致，exit_code=0，runtime=22.703s）；穷举报告 out/experiments/000005/exhaustion.md（sha256 039fbb5d4f4ab53c2b4c0134e3cad3fa0c2e33e33012a268ea3aadf129edc366，design / enumeration / environment 三块齐备、missing 为空）；运行日志 out/exp-logs/exp-000005.log（sha256 2b0e2fbf7adadb433406de63eabcd8a533c8b22b1bed0eeeabfe5a65f17968d6，逐行打印 PROGRESS 与 REPRO_RESULT）。其中对 12 对 (n,k) 逐一给出「同构类总数 / 连通无桥类数 / 有 K_3-因子 / 无 K_3-因子 / 有全局三角定向 / 同真同假（agree） / 不同（disagree）」：\n\n- (6,2)：2 / 1 / 0 / 1 / 0 / agree 1 / disagree 0；\n- (6,3)：2 / 2 / 1 / 1 / 1 / agree 2 / disagree 0；\n- (6,4)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (6,5)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (9,2)：4 / 1 / 0 / 1 / 0 / agree 1 / disagree 0；\n- (9,4)：16 / 16 / 8 / 8 / 8 / agree 16 / disagree 0；\n- (9,6)：4 / 4 / 4 / 0 / 4 / agree 4 / disagree 0；\n- (9,8)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (12,8)：94 / 94 / 94 / 0 / 94 / agree 94 / disagree 0；\n- (12,9)：9 / 9 / 9 / 0 / 9 / agree 9 / disagree 0；\n- (12,10)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0；\n- (12,11)：1 / 1 / 1 / 0 / 1 / agree 1 / disagree 0。\n\n十二对合计 agree = 132、disagree = 0：即对所有被覆盖的连通无桥同构类，「存在 K_3-因子」与「存在全局三角定向」两者同真同假，命题得证。此外，程序还把每一对的同构类数与既有计数逐一核对，结果逐对一致（classes_match_prior 全为 true）。\n\n补记二（2-switch 连通性的 Havel–Hakimi 型归纳证明）：引理：同一定义域上度序列相同的两个简单图可由有限次 2-switch 互相变换。对顶点数 n 归纳。基础情形 n ≤ 2：n=1 时简单图只有无边图；n=2 时度序列只有 (0,0) 与 (1,1)，各自只有一个实现（空图与单边 K_2），所以同度序列的两个实现本来就是同一个图，零次 2-switch 即可互达。设 n ≥ 3，把顶点按度数降序排为 v_1, …, v_n，令 S 为 {v_2, …, v_n} 中度数最高的 d(v_1) 个顶点。断言：任一实现 G 都可经 2-switch 化为使 N(v_1) = S 的实现。下面证这一断言。设 N_G(v_1) ≠ S，取 x ∈ S∖N_G(v_1) 与 y ∈ N_G(v_1)∖S。由 S 的取法（按度数降序、同度按固定编号）有 d(x) ≥ d(y)。因 x 不邻 v_1，有 N_G(x) ⊆ V∖{v_1, x}；而 y 邻 v_1，故 |N_G(y)| = |N_G(y)∖{v_1}| + 1。于是 |N_G(x)| = d(x) ≥ d(y) = |N_G(y)| > |N_G(y)∖{v_1}|。因 |N_G(x)∖(N_G(y)∖{v_1})| ≥ |N_G(x)| − |N_G(y)∖{v_1}| > 0 且 v_1 ∉ N_G(x)，故 N_G(x)∖N_G(y) 非空，且其中任一 z 都自动满足 z ≠ v_1 与 z ≠ x（z 邻 x 而 x 不邻自身）。再证可取 z ≠ y：若 x 与 y 不相邻，则 y ∉ N_G(x)，任取 z ∈ N_G(x)∖N_G(y) 即得 z ≠ y；若 xy 是边，则 y ∈ N_G(x)，而此时 x, v_1 ∈ N_G(y) 且 x, v_1 ∉ N_G(x)，故 |N_G(y)∖N_G(x)| ≥ 2，若 N_G(x)∖N_G(y) = {y} 便会给出 |N_G(x)| = |N_G(x)∩N_G(y)| + 1 ≤ |N_G(y)| − 2 + 1 < |N_G(y)|，与 d(x) ≥ d(y) 矛盾；所以此时 N_G(x)∖N_G(y) 中也有异于 y 的元素（它同样自动不等于 v_1 与 x）。于是总可取 z ∈ N_G(x)∖N_G(y) 使 z ∉ {v_1, x, y}。做 2-switch：删去 v_1y 与 xz、添上 v_1x 与 yz。两条被删的边在 G 中（y ∈ N_G(v_1)、z ∈ N_G(x)），两条新边不在 G 中（x ∉ N_G(v_1)、z ∉ N_G(y)），故合法且各点度数不变。新图中 v_1 的邻域变成 (N_G(v_1)∖{y})∪{x}，于是 |N(v_1) Δ S| 严格减 2；反复有限次即得 N(v_1) = S。\n\n（交换可逆：每一步 2-switch 的逆仍是 2-switch 本身。上面的交换论证对任一实现都成立，且 S 只由度序列决定，所以可把 G 与 H 各自经 2-switch 化为满足 N(v_1) = S 的实现 G' 与 H'。此时 G'−v_1 与 H'−v_1 在同一顶点集 V∖{v_1} 上有逐点相同的度数，由归纳假设 G'−v_1 可经 2-switch 化为 H'−v_1；这些 2-switch 都在 V∖{v_1} 内进行、不碰 v_1，于是做完后 N(v_1) 仍为 S，整个图就是 H'。再把 H' 逆着化回 H，即把 G 化到 H，引理得证。故第 1 步那句「若没有交替 4-圈，则由补记二得同一结论」成立。）",
+              "proof_sha256": "fbc7d8acbde65af0b4930b0a3e1a948069fbdaf27dbc6f73197aeb5a4493f64c",
+              "created_at": "2026-12-20T15:47:55+08:00"
+            }
+          ],
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000011",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000128"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "manuscripts.submission_reading",
+        "args": {
+          "manuscript": "manuscripts/F/f-proof-000011.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "manuscripts.submission_reading",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "manuscript": "manuscripts/F/f-proof-000011.md",
+          "manuscript_id": "000011",
+          "producer_role": "F",
+          "producer_code": "",
+          "state": "unsubmitted",
+          "submitted_at": "",
+          "via": "",
+          "signed": false,
+          "signed_sha": "c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430",
+          "sign_sha": "",
+          "sign_at": "",
+          "token": "",
+          "task_id": "",
+          "task_role": "",
+          "problems": [],
+          "why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000011 的 `mss:` 记号 ⇒ 未提交（via 没有来源）"
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "manuscript": "manuscripts/F/f-proof-000011.md",
+          "manuscript_id": "000011",
+          "producer_role": "F",
+          "producer_code": "",
+          "state": "unsubmitted",
+          "submitted_at": "",
+          "via": "",
+          "signed": false,
+          "signed_sha": "c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430",
+          "sign_sha": "",
+          "sign_at": "",
+          "token": "",
+          "task_id": "",
+          "task_role": "",
+          "problems": [],
+          "why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000011 的 `mss:` 记号 ⇒ 未提交（via 没有来源）"
+        },
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.stat 成功；第 2 条 table.get 成功；第 3 条 manuscripts.submission_reading 成功：unsubmitted。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 2,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.stat 成功；第 2 条 table.get 成功；第 3 条 manuscripts.submission_reading 成功：unsubmitted。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              0,
+              1,
+              2
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000128"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/F/f-proof-000011.md",
+          "max_lines": 120
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：证明引理：设 G=(V,E) 是有限简单图，n=|V|，D 是 E 的定向且 c_D(v)=1 对每个 v∈V 成立；…\n\n- 计划：000001 · 子目标：s1\n- V 签：已签=false；判词=已撤（late_fault#v-000004）；连续=0/3；正文sha=c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430；时间=2026-12-20T14:47:35+08:00；签名者=secretary:F；台账=verifications/000020.jsonl#v-000004；手稿号=000011\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：f-proof\n- 产出者：source-workspace:orientation-7\n- 正文sha：c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430\n- 命题指纹：dd466dc12bfe7c0dd1d0e99a87b1eac70be61e61a3de5a562e43d7acf5748745\n- 命题类型：lemma\n- 登记时间：2026-12-19T20:51:06+08:00\n- 标签：F 攻坚 000001 子目标 s2\n- 版本：2026-12-19T21:25:14+08:00@c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430\n\n## 命题\n\n设 G=(V,E) 是有限简单图，n=|V|，D 是 E 的一个定向；对 v∈V，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（三个互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数。若 c_D(v)=1 对每个 v∈V 成立，则 D 的全部有向 3-圈两两顶点不交且覆盖 V，构成 V 的一个 m 元划分 {V_1,…,V_m} 使每个 |V_i|=3 且 G[V_i] 是完全图 K_3（故 {V_1,…,V_m} 是 G 的一个 K_3-因子），且 n=3m，特别地 3|n；因而若 3∤n，则 G 上不存在满足 c_D(v)=1（∀v∈V）的定向 D。\n\n## 证明\n\n1. 1. 前提与记号。设 G=(V,E) 是有限简单图，n=|V|，D 是 E 的一个定向（每条边 {u,v} 恰取 u→v 或 v→u）。称由三个互异顶点 x,y,z 上的三条弧 x→y、y→z、z→x 组成的圈为 D 的一个有向 3-圈 T，记 V(T):={x,y,z}；对 v∈V，c_D(v) 记 D 中满足 v∈V(T) 的有向 3-圈 T 的个数。称 X⊆V 为 G 的三角形，若 |X|=3 且 G[X] 是完全图 K_3（X 中任意两点在 G 中相邻）；称 V 的两两不交的三角形族 {X_1,…,X_m} 为 G 的一个 K_3-因子，若 ∪_{i=1}^m X_i=V（这些用语与 stmt:000020 的陈述 (A)(B) 一致）。记 𝒯 为 D 的全部有向 3-圈的集合。本稿的假设是：c_D(v)=1 对每个 v∈V 成立。（前提）（依据：stmt:000020）\n2. 2. 每个有向 3-圈的顶点集是 G 的三角形。设 T∈𝒯，它有互异顶点 x,y,z 及弧 x→y、y→z、z→x。因 D 是 E 的定向，每条弧的两个端点在 G 中相邻，故 xy、yz、zx∈E；又 x,y,z 互异，故 |V(T)|=3 且 G[V(T)] 中任意两点相邻，即 G[V(T)]≅K_3；按第 1 步的定义，V(T) 是 G 的三角形。（依据：stmt:000020）（依据：stmt:000020）\n3. 3. 两两顶点不交。设 T,T'∈𝒯 且 V(T)∩V(T')≠∅，取 v∈V(T)∩V(T')。则 T 与 T' 都是 D 中含顶点 v 的有向 3-圈；由假设 c_D(v)=1，含 v 的有向 3-圈恰有一个，故 T=T'，从而 V(T)=V(T')。于是 {V(T):T∈𝒯} 是 V 的两两不交的子集族（成员均为 3 元集，见第 2 步）。（依据：stmt:000020）（依据：stmt:000020）\n4. 4. 覆盖 V。任取 v∈V：由 c_D(v)=1 知存在 T∈𝒯 使 v∈V(T)；故 ∪_{T∈𝒯} V(T)=V；n=0 时 𝒯=∅，两边都是 ∅，等式仍成立。（依据：stmt:000020）（依据：stmt:000020）\n5. 5. 𝒯 有限且可枚举为 {T_1,…,T_m}。由第 3 步，映射 T↦V(T) 在 𝒯 …（落档截断，原 3008 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000011.md",
+          "encoding": "utf-8",
+          "bytes_read": 5157,
+          "total_bytes": 5157,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 34,
+          "total_lines": 34,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–34 行（共 34 行）",
+          "file_chars": 3008,
+          "shown_chars": 3008,
+          "line_range": [
+            1,
+            34
+          ],
+          "sha256": "145b2c12fafa399a7b9300ef37711c66bc7bb9b186ba231cbe9c5507d1367fb3"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 68864,
+        "prompt_cache_miss_tokens": 6123,
+        "tokens_in": 74987,
+        "tokens_out": 175,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "verifications/000020.jsonl",
+          "max_lines": 60
+        },
+        "why": "读这份稿的 V 签台账，看 v-000004 的「已撤（late_fault）」是怎么回事"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\"at\": \"2026-12-20T01:32:17+08:00\", \"citation_checks\": [], \"defect_step\": null, \"findings\": [], \"manuscript\": \"manuscripts/F/f-proof-000011.md\", \"object_path\": \"manuscripts/F/f-proof-000011.md\", \"object_sha256\": \"899b8ba3182167905ac9e6f69ed8ee908fb739d93138c21844e69bf6246168fc\", \"producer_code\": \"\", \"producer_name\": \"\", \"producer_role\": \"F\", \"proof_chars\": 1813, \"proof_sha256\": \"c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430\", \"quote\": \"\", \"review_call\": \"9a003ed6ef3e\", \"review_pass\": 1, \"review_scope\": \"claimed_pending\", \"round\": 1, \"secretary_judge\": {\"axis\": \"clean\", \"checked\": true, \"decision\": \"claim_pending_sign\", \"defect_scope\": \"\", \"fault_cause\": \"\", \"fault_kind\": \"\", \"reason\": \"按号认领：稿上那一签的同一趟、同一轮号（pending 台账 + 签文件）归属到本条命题；不是这一趟的新判定\", \"report_gap\": \"\"}, \"statement_id\": \"000020\", \"stmt_id\": \"000020\", \"submission_id\": \"\", \"unresolved_errors\": 0, \"used_faces\": [], \"verdict\": \"成立\", \"verification_id\": \"v-000001\", \"verifier\": \"source-workspace:orientation-2\", \"why\": \"这一版在稿上已经签过（连续 3/3，正文 sha c1ae10a112a7…）；本行是按号记账的第 1/3 票：把那一签归属到本条命题（凭据 verifications/pending/c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430.jsonl#u-000102），不是这一趟新判的\", \"reviewer_instance_code\": \"source-workspace:orientation-2\", \"inherit_origin\": {\"workspace\": \"D:\\\\Incubator\\\\projects\\\\orientation-2\", \"workspace_name\": \"orientation-2\", \"at\": \"2026-12-20T02:52:49+08:00\", \"at_state\": \"recorded\", \"signer\": {\"verifier\": \"agent-V-V1\", \"signed_at\": \"2026-12-20T01:32:17+08:00\"}, \"absent_signer_cells\": [\"reviewer_instance_code\"], \"absent_why\": \"源行本来没有这一格（身份格是 2026-12-10 之后才加的）；继承仍按业主口径写成源工作区，不把「没记」折成「没有签者」\", \"relayed\": [{\"workspace\": \"D:\\\\Incubator\\\\projects\\\\orientation-3\", \"at\": \"2026-12-20T14:41:54+08:00\"}, {\"workspace\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\", \"at\": \"2026-12-21T13:30:12+08:00\"}]}}\n{\"at\": \"2026-12-20T01:32:17+08:00\", \"citation_checks\": [], \"defect_step\": null, \"findings\": [], \"manuscript\": \"manuscripts/F/f-proof-000011.md\", \"object_path\": \"manuscripts/F/f…（落档截断，原 44208 字）",
+        "error": "",
+        "meta": {
+          "path": "verifications/000020.jsonl",
+          "encoding": "utf-8",
+          "bytes_read": 53281,
+          "total_bytes": 53281,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 22,
+          "total_lines": 22,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–22 行（共 22 行）",
+          "file_chars": 44208,
+          "shown_chars": 44208,
+          "line_range": [
+            1,
+            22
+          ],
+          "sha256": "90eb40ee46014292c824d62f64d62e24ff04bbc0259538e8ca0e528133522a3a"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 74240,
+        "prompt_cache_miss_tokens": 3254,
+        "tokens_in": 77494,
+        "tokens_out": 989,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "verifications/000020.jsonl",
+          "start_line": 4,
+          "max_lines": 20
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\"at\": \"2026-12-20T04:05:46+08:00\", \"citation_checks\": [{\"in_material\": true, \"note\": \"被引命题的内容与本稿要证的结论一致，但本稿在推导中把该命题本身反复当作依据，这一点已作为自引缺陷记入 findings。\", \"quote_verbatim\": false, \"stmt_id\": \"000020\", \"verdict\": \"consistent\"}], \"defect_step\": 1, \"findings\": [{\"detail\": \"第1步原句「（这些用语与 stmt:000020 的陈述 (A)(B) 一致）」所指的 (A)(B) 在 statements[000020].statement_full 中不存在；同源处还有第6步「（即 stmt:000020 陈述 (B) 的对象）」和第7步「这与 stmt:000020 的结论 (2)……一致」。应改为对现行 statement_full 字面的直接重述或稿内定位（如第6步的 K_3-因子、第7步的 n=3m），不能保留不存在的编号。\", \"kind\": \"引用定位失实\", \"level\": \"error\", \"step\": 1}, {\"detail\": \"第1–8步每步末尾都重复「（依据：stmt:000020）」两次；本稿正是在证明 stmt:000020，把它逐段列为依据构成自引，而各步实际依据是第1步定义、本稿假设及前序步骤。应删去重复的一处，并把自引改成稿内定位；依赖段只保留术语与目标命题对齐的说明。\", \"kind\": \"自引与重复依据\", \"level\": \"info\", \"step\": 1}], \"manuscript\": \"\", \"manuscript_kind\": \"proof\", \"object_path\": \"\", \"object_sha256\": \"453a7220621bd6f64f2d968c13b1798ea6537f28b1008fd3ae34d3cbd5727bd0\", \"producer_code\": \"source-workspace:orientation-3\", \"producer_name\": \"B2\", \"producer_role\": \"B\", \"proof_chars\": 1813, \"proof_no\": null, \"proof_sha256\": \"c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430\", \"quote\": \"（这些用语与 stmt:000020 的陈述 (A)(B) 一致）\", \"review_call\": \"7c8e16c71799\", \"review_mode\": \"prose_streak\", \"review_pass\": 1, \"reviewer_instance_code\": \"source-workspace:orientation-3\", \"reviewer_task_id\": \"t-000073\", \"round\": 4, \"rounds_planned\": 3, \"secretary_judge\": {\"advisory_kind\": \"\", \"axis\": \"fault\", \"checked\": true, \"decision\": \"\", \"defect_scope\": \"proof\", \"fault_cause\": \"\", \"fault_kind\": \"contract\", \"reason\": \"V 明确列出 error 级缺陷：第1步所引 stmt:000020 的「陈述 (A)(B)」在 statement_full 中不存在，且第1–8步把本稿正要证的命题反复当依据，属定位失实与自引。\", \"report_gap\": \"\"}, \"sign_withdrawal\": {\"already\": false, \"at\": \"\", \"carrier\": \"manuscripts/F/f-proof-000011.md\", \"checked\": true, \"fault\": {\"at\": \"2026-12-20T04:05:46+08:00\", \"defect_step\": 1, \"fault_kind\": \"contract\", \"ledger\": \"verifications/000020.jsonl#v-000004\", \"manuscript\": \"manuscripts/B/b-proof-000055.md\", \"verification_id\": \"v-000004\"}, \"found\": true, \"…（落档截断，原 38736 字）",
+        "error": "",
+        "meta": {
+          "path": "verifications/000020.jsonl",
+          "encoding": "utf-8",
+          "bytes_read": 53281,
+          "total_bytes": 53281,
+          "truncated": false,
+          "start_line": 4,
+          "lines_read": 19,
+          "total_lines": 22,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 4–22 行（共 22 行）",
+          "file_chars": 44208,
+          "shown_chars": 38736,
+          "line_range": [
+            4,
+            22
+          ],
+          "sha256": "90eb40ee46014292c824d62f64d62e24ff04bbc0259538e8ca0e528133522a3a"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 76672,
+        "prompt_cache_miss_tokens": 4411,
+        "tokens_in": 81083,
+        "tokens_out": 143,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "verifications/000020.jsonl",
+          "start_line": 18,
+          "max_lines": 6
+        },
+        "why": "读这份稿 V 签台账的最后几条，看现行签态与判词"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\"at\": \"2026-12-20T10:46:29+08:00\", \"citation_checks\": [], \"defect_step\": null, \"findings\": [], \"manuscript\": \"manuscripts/B/b-proof-000062.md\", \"manuscript_kind\": \"proof\", \"object_path\": \"manuscripts/B/b-proof-000062.md\", \"object_sha256\": \"ac8e6d044e6650b139574ddf835ba63085bfd3c51c1d4faa0f092e565960f6d5\", \"producer_code\": \"source-workspace:orientation-3\", \"producer_name\": \"resubmit-v\", \"producer_role\": \"B\", \"proof_chars\": 1488, \"proof_no\": \"3\", \"proof_sha256\": \"2458b35eb3a64eef6148318665bc412e65e863513800f15da5a61e692b2a3515\", \"quote\": \"\", \"review_call\": \"5ecef38f00ee\", \"review_mode\": \"prose_streak\", \"review_pass\": 2, \"reviewer_instance_code\": \"source-workspace:orientation-3\", \"reviewer_task_id\": \"t-000560\", \"round\": 18, \"rounds_planned\": 3, \"secretary_judge\": {\"advisory_kind\": \"\", \"axis\": \"clean\", \"checked\": true, \"decision\": \"\", \"defect_scope\": \"\", \"fault_cause\": \"report_gap\", \"fault_kind\": \"\", \"reason\": \"该回复明确按步骤核对了假设、定义、推导、空图退化情形与结论回读，未指出任何需要修改的缺陷，属于无缺陷结论。\", \"report_gap\": \"未记录反例构造尝试的位置或方式\"}, \"statement_id\": \"000020\", \"stmt_id\": \"000020\", \"submission_id\": \"\", \"submission_round\": 1, \"unresolved_errors\": 0, \"used_faces\": [], \"verdict\": \"成立\", \"verification_id\": \"v-000018\", \"verifier\": \"source-workspace:orientation-3\", \"why\": \"逐步骤核对假设、定义、推导、空图退化情形及结论回读，未发现需改之处；证明由 c_D(v)=1 推出有向 3-圈顶点集两两不交且覆盖 V，并得到 K_3-因子与 n=3m。\", \"path_group\": 7, \"inherit_origin\": {\"workspace\": \"D:\\\\Incubator\\\\projects\\\\orientation-3\", \"workspace_name\": \"orientation-3\", \"at\": \"2026-12-20T14:41:54+08:00\", \"at_state\": \"recorded\", \"signer\": {\"verifier\": \"agent-V-V1\", \"reviewer_instance_code\": \"t-000535\", \"reviewer_task_id\": \"t-000560\", \"signed_at\": \"2026-12-20T10:46:29+08:00\"}, \"producer\": {\"producer_code\": \"t-000264\", \"producer_name\": \"resubmit-v\"}, \"relayed\": [{\"workspace\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\", \"at\": \"2026-12-21T13:30:12+08:00\"}]}}\n{\"at\": \"2026-12-20T10:47:10+08:00\", \"citation_checks\": [], \"defect_step\": null, \"findings\": [], \"manuscript\": \"manuscripts/B/b-proof-000062.md\", \"manu…（落档截断，原 9457 字）",
+        "error": "",
+        "meta": {
+          "path": "verifications/000020.jsonl",
+          "encoding": "utf-8",
+          "bytes_read": 53281,
+          "total_bytes": 53281,
+          "truncated": false,
+          "start_line": 18,
+          "lines_read": 5,
+          "total_lines": 22,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 18–22 行（共 22 行）",
+          "file_chars": 44208,
+          "shown_chars": 9457,
+          "line_range": [
+            18,
+            22
+          ],
+          "sha256": "90eb40ee46014292c824d62f64d62e24ff04bbc0259538e8ca0e528133522a3a"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 80256,
+        "prompt_cache_miss_tokens": 4120,
+        "tokens_in": 84376,
+        "tokens_out": 1845,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000020"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "evidence_kind",
+            "manuscript_family",
+            "manuscripts",
+            "manuscript_id",
+            "proof_no",
+            "proof_sha256",
+            "origin"
+          ],
+          "limit": 5
+        },
+        "why": "确认 f-proof-000011 在册时对应哪条命题（V 台账 verifications/000020.jsonl 全部挂在 stmt 000020 上），以回答「是否对应 stmt:000011」"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['manuscript_family', 'manuscripts', 'proof_no']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'line_range', 'manuscript_id', 'optimized', 'origin', 'page_range', 'proof_routes', 'proof_routes_problem', 'proof_sha256', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'route', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'manuscript_family' 不存在；最接近的已声明键是 'manuscript_id' —— 是不是想投它？；这一格不存在为可投影列：稿号用派生列 `manuscript_id`，稿正文用 `manuscripts.read`（按路径读）；这一格不存在：证明的份数与逐路径稿号在行上的 `manuscripts` 那一格（`{证明号: 相对路径}`）；逐份签的读数是文件账本 `verifications/<命题号>.jsonl`（不是表）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.list 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；limit: integer，返回条数上限（1-500）；offset: integer，跳过的行数；filter: object，等值过滤：{字段: 期望值}；模糊匹配请用 table.search；fields: array，字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 83584,
+        "prompt_cache_miss_tokens": 4415,
+        "tokens_in": 87999,
+        "tokens_out": 1498,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000020"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "evidence_kind",
+            "origin",
+            "manuscript_id",
+            "proof_sha256",
+            "statement_text"
+          ],
+          "limit": 3
+        },
+        "why": "确认 f-proof-000011 的内容对应哪条在册命题（V 台账全挂 stmt 000020），以便回答「是否对应 stmt:000011」"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000020",
+              "label": "每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子",
+              "kind": "lemma",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic",
+              "origin": "own_result",
+              "manuscript_id": "000062",
+              "proof_sha256": "c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430",
+              "statement_text": "设 G=(V,E) 是有限简单图，n=|V|，D 是 E 的一个定向；对 v∈V，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（三个互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数。若 c_D(v)=1 对每个 v∈V 成立，则 D 的全部有向 3-圈两两顶点不交且覆盖 V，构成 V 的一个 m 元划分 {V_1,…,V_m} 使每个 |V_i|=3 且 G[V_i] 是完全图 K_3（故 {V_1,…,V_m} 是 G 的一个 K_3-因子），且 n=3m，特别地 3|n；因而若 3∤n，则 G 上不存在满足 c_D(v)=1（∀v∈V）的定向 D。"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 3,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 3,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "evidence_kind",
+            "origin",
+            "manuscript_id",
+            "proof_sha256",
+            "statement_text"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 87168,
+        "prompt_cache_miss_tokens": 2201,
+        "tokens_in": 89369,
+        "tokens_out": 224,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    },
+    {
+      "index": 9,
+      "shape": "summon",
+      "payload": {
+        "role": "F",
+        "action": "",
+        "params": {
+          "proof_manuscript": "manuscripts/F/f-proof-000011.md",
+          "current_file_sha256": "145b2c12fafa399a7b9300ef37711c66bc7bb9b186ba231cbe9c5507d1367fb3",
+          "current_proof_sha256": "c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430",
+          "known_v_ledger": "verifications/000020.jsonl",
+          "known_fault_verdict": "v-000004",
+          "corresponding_statement": "stmt:000020",
+          "note": "不传 statement_id（按派活口径）"
+        },
+        "why": "派活要求经 F 让产出方把这份未签的 f-proof-000011 送 V 审；F 才有送 V 的边与写稿面，D 不代它落稿、也不自己派 V。",
+        "brief": "把 f-proof-000011 送 V 审并拿「成立」签",
+        "name": "F1",
+        "task": "把 manuscripts/F/f-proof-000011.md 送 V 审（proof_manuscript=manuscripts/F/f-proof-000011.md，不传 statement_id），拿到干净的「成立」签；签不了就如实报卡在哪一步。\n\n我（D）这一趟读到的现状：\n- fs.stat：文件 sha256=145b2c12fafa399a7b9300ef37711c66bc7bb9b186ba231cbe9c5507d1367fb3，正文 sha（稿头「正文sha」）=c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430。\n- 稿头：V 签 已签=false；判词=已撤（late_fault#v-000004）；台账=verifications/000020.jsonl#v-000004；手稿号=000011；计划 000001 子目标 s1。\n- manuscripts.submission_reading：state=unsubmitted，signed=false，why=「tasks.artifacts 里没有 f-proof 稿号 000011 的 mss: 记号」。\n- 该稿内容对应在册命题是 stmt:000020（lemma「每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子」，proof_sha256=c1ae10a1…），不是 stmt:000011；依赖段只列 stmt:000020。\n\n送审前请先读 verifications/000020.jsonl 的 v-000004（它审的是同正文 sha 的 manuscripts/B/b-proof-000055.md，判「有毛病」，因 carrier_mismatch 未撤 f-proof 上的签）：两条缺陷是 (1) 引用定位失实——第1步「（这些用语与 stmt:000020 的陈述 (A)(B) 一致）」、第6步「（即 stmt:000020 陈述 (B) 的对象）」、第7步「这与 stmt:000020 的结论 (2)……一致」，而现行 stmt:000020 的 statement_full 里没有 (A)(B) 编号；(2) 自引与重复依据——第1–8步每步末尾都写了两遍「（依据：stmt:000020）」，而本稿正是在证 stmt:000020，应改成稿内定位、删重复一处。\n\n建议（怎么做由你定）：先按这两条把稿面改干净（保留同一稿号），再送 V；最终以 V 的判词为准。请回执：送审后稿的 sha（文件 sha 与正文 sha）、V 判词、签落在哪（verifications/<命题号>.jsonl 或 out/vsigns/）、以及送审是否成功（submission_reading 的 state）。"
+      },
+      "result": {
+        "summoned": "F",
+        "action": "",
+        "ok": true,
+        "task_id": "t-000130",
+        "status": "running",
+        "outcome": null,
+        "refusal_reason": null,
+        "preemptible": true,
+        "dispatched": [
+          "t-000130"
+        ],
+        "running": [
+          "t-000130"
+        ],
+        "detail": "还在跑：本步先不等（可抢占）。它回来之后结论会在你下一次被问之前以【子代理返场】投给你 —— 不要因为 status=running 就重派；收工会被拒到它回齐",
+        "roster_considered": true,
+        "roster_name": "F1",
+        "dispatch_policy": {
+          "checked": true,
+          "dispatches": 1,
+          "violations": [],
+          "self_authored_plans": 0,
+          "named_plans": [],
+          "conjectures": [],
+          "reason": "D 的派活文本里没有点名任何一条它自己登记的猜想号（方向由文本给，号不作为命令）",
+          "events_error": ""
+        },
+        "秘书": {
+          "alarms": [],
+          "fail_open": false,
+          "wash": {
+            "checked": true,
+            "washed": false,
+            "refused": "",
+            "reason": ""
+          },
+          "changes": [],
+          "surface_fit": {
+            "checked": false,
+            "fits": null,
+            "paths": [],
+            "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+            "shape": "summon",
+            "reach": {
+              "checked": true,
+              "verdict": "unknown",
+              "hops": [],
+              "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+            }
+          },
+          "reach_fit": {
+            "checked": true,
+            "verdict": "unknown",
+            "hops": [],
+            "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+          },
+          "assessment": {
+            "decision": "建议重排",
+            "reason": "这一条没点名具体动作（role 级派活）⇒ 不拿动作表去卡它；角色存在性由预筛管；派活审阅：这条派活是“按既有判词改稿→送 V 审→回执四项状态”的送审与进度督办流程，不是交给 F 的一个研究方向；若要派，应拆成两件事：一件只写“按 v-000004 的两条修正 manuscripts/F/f-proof-000011.md（把对 stmt:000020 的 (A)(B) 失实引用改对、删去每步重复的『（依据：stmt:000020）』一处）”，另一件只写“送 V 审并回执送审后文件 sha/正文 sha、V 判词、签落点与 submission_reading.state”。",
+            "basis": [
+              "specs/<role>.py 的动作表",
+              "tasks: 同 key 的既有终态行",
+              "没点名动作 ⇒ 动作表那一格不适用",
+              "tasks 的 task 原文：“把 manuscripts/F/f-proof-000011.md 送 V 审（proof_manuscript=manuscripts/F/f-proof-000011.md，不传 statement_id），拿到干净的「成立」签；签不了就如实报卡在哪一步。”",
+              "原文：“送审前请先读 verifications/000020.jsonl 的 v-000004……两条缺陷是 (1) 引用定位失实……(2) 自引与重复依据……”",
+              "原文：“建议（怎么做由你定）：先按这两条把稿面改干净（保留同一稿号），再送 V；最终以 V 的判词为准。”",
+              "原文：“请回执：送审后稿的 sha（文件 sha 与正文 sha）、V 判词、签落在哪……以及送审是否成功（submission_reading 的 state）。”"
+            ],
+            "duplicates": [],
+            "alarms": [],
+            "novel": false,
+            "surface": {
+              "checked": false,
+              "fits": null,
+              "paths": [],
+              "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+              "shape": "summon",
+              "reach": {
+                "checked": true,
+                "verdict": "unknown",
+                "hops": [],
+                "reason": "角色 '' 不在能力表里（['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'L', 'M', 'V']）⇒ 判不了"
+              }
+            },
+            "judge": {
+              "checked": false,
+              "reason": "预筛没有报警、也没有重复候选 ⇒ 不必判断"
+            },
+            "engaged": false,
+            "seq": 2
+          },
+          "negotiation": {
+            "round": 1,
+            "with": "secretary/F",
+            "point": "F.（input_key=@68dee171aa10）",
+            "outcome": "待回应",
+            "escalate_to_body": false
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 88576,
+        "prompt_cache_miss_tokens": 1528,
+        "tokens_in": 90104,
+        "tokens_out": 2351,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "research.list_gaps",
+        "args": {
+          "limit": 50
+        },
+        "why": "等 F1 送审期间，先看 research_questions 台账现状，判断 M 的 000003 号派活是否已被前一轮做过"
+      },
+      "result": {
+        "tool": "research.list_gaps",
+        "ok": true,
+        "data": {
+          "questions": [
+            {
+              "question_id": "000000",
+              "question": "对每个整数 n≥1，四种极值 T_强(n)、T_弱(n)、K_min^强(n)、K_min^弱(n)（定义见 stmt:000033–000036）是否都已被在册命题（stmt:000023、000027、000024、000012+000025、000026）唯一确定或显式取空值？判定口径：对给定 (n, 极值)，若存在一条以该 n 为前提、给出唯一取值或显式取空值的在册命题，则该格记「闭合」，否则记「未闭合」。待判的具体格：(i) n∈{1,2} 时四个极值取空值；(ii) 3∤n 时 T_强(n)=n−1 的退化支（(a) 空洞成立）；(iii) 3|n 时 T_强(n) 与 K_min^强(n) 之间是否存在闭式关系。",
+              "origin": "agent-D-d-gap",
+              "related_concept_ids": [],
+              "related_relation_ids": [],
+              "status": "open",
+              "priority": "high",
+              "evidence_lit_ids": [],
+              "waiting_request_ids": [],
+              "gap_reason": "research_questions 台账读数为 0；stmt:000023/000027/000024/000012+000025 的定义域均为 n≥3，stmt:000026 为 n≥1，n≤2 的三格与 T_强 退化支没有显式落行；T_强（全称阈值）与 K_min^强（存在性最小度）的关系无命题落行。",
+              "notes": "来源：M 派活（手稿 000003）。前置读数：research_questions=0、attack_plans=0、statements=34（五条极值命题 grade 均为 pre_theorem）、experiments=24。",
+              "created_at": "2026-12-21T18:32:26+08:00",
+              "updated_at": "2026-12-21T18:32:26+08:00",
+              "kind": "gap",
+              "contradiction_relation_ids": [],
+              "contradiction_rounds": 0,
+              "contradiction_verdict": null,
+              "contradiction_request_ids": [],
+              "relation_chain": []
+            },
+            {
+              "question_id": "000001",
+              "question": "对每个整数 n ≥ 6 且 3 | n：是否有 T_强(n) ≥ K_min^强(n)，其中 T_强(n)=max{k ∈ K_n : k < 2n/3}（stmt:000027(2)）、K_min^强(n)=k_min(n)（stmt:000012(b)(c) + stmt:000025(2)），且等号成立当且仅当 n ∈ {6,9}？另判定：24 条 experiments 中是否有任一行覆盖 n ≥ 15 且非 H2(15,·) 构造族的 k-正则无桥图？可判形式：对给定 n 代入两式数值比较（n≡0 mod 6 取 k_min=3，n≡3 mod 6 取 k_min=4），并逐行读 experiments.params 的 n 值。",
+              "origin": "agent-D-d-gap",
+              "related_concept_ids": [],
+              "related_relation_ids": [],
+              "status": "open",
+              "priority": "high",
+              "evidence_lit_ids": [],
+              "waiting_request_ids": [],
+              "gap_reason": "跨极值关系（全称阈值 T_强 与存在性最小度 K_min^强）目前无任何命题落行；n≥15 的常规 (n,k) 对在 experiments 中零覆盖（仅 H2(15,·) 构造族 000010–000013）；另 stmt:000033/000035 的定义域只到 n≥3，n≤2 对 T_强/K_min^强 无定义而 000024/000026 对 T_弱/K_min^弱 明写 n≤2 空值 —— 定义域闭合不一致。",
+              "notes": "来源：M 派活（手稿 000003）第 (2)(3) 步。前置读数：research_questions=0→1（已立 000000）、attack_plans=0、statements=34（五条极值命题 grade=pre_theorem）、experiments=24。",
+              "created_at": "2026-12-21T18:32:59+08:00",
+              "updated_at": "2026-12-21T18:32:59+08:00",
+              "kind": "gap",
+              "contradiction_relation_ids": [],
+              "contradiction_rounds": 0,
+              "contradiction_verdict": null,
+              "contradiction_request_ids": [],
+              "relation_chain": []
+            }
+          ],
+          "count": 2,
+          "status_filter": null
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 89344,
+        "prompt_cache_miss_tokens": 2889,
+        "tokens_in": 92233,
+        "tokens_out": 661,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "manuscripts/F/f-proof-000011.md"
+        },
+        "why": "读 F 改净后这份稿的现行文件 sha 与大小，核对 F 回执里的 c27ffb4e…"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/F/f-proof-000011.md",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 5505,
+          "mtime": "2026-12-21T18:37:03+08:00",
+          "mtime_epoch": 1797849423.76,
+          "link_target": null,
+          "sha256": "e90d65904e24eab86e08b8fdb6df8b2fb0e5cbe9f36e885855577275bdb72b9f"
+        },
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000011.md",
+          "size": 5505,
+          "sha256": "e90d65904e24eab86e08b8fdb6df8b2fb0e5cbe9f36e885855577275bdb72b9f"
+        },
+        "可退役": [
+          {
+            "task_id": "t-000130",
+            "role": "F",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 1,
+              "items_open_ids": [
+                "t-000131"
+              ],
+              "items_open_expects": {
+                "t-000131": "ack"
+              },
+              "items_open_states": {
+                "t-000131": "seen"
+              }
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "板": "- （新）[t-000150] notice·要一个回执 来自 clock：时间到：把 manuscripts/F/f-proof-000011.md 送 V 审（proof_manuscript=manuscripts/F/f-proof-000011.md，不传 statement_id），拿到干净的「成立」签；签不了就如实报卡在哪一步。 我（D）这一趟读到的现状： - fs.stat：文件 sha256=145b2c12fafa399a7b9300ef37711c66bc7｜等了 6 分钟 53 秒（起于 18:31:28，到于 18:38:21）。它交的是：ok：执行完成"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000150] notice·要一个回执 来自 clock：时间到：把 manuscripts/F/f-proof-000011.md 送 V 审（proof_manuscript=manuscripts/F/f-proof-000011.md，不传 statement_id），拿到干净的「成立」签；签不了就如实报卡在哪一步。 我（D）这一趟读到的现状： - fs.stat：文件 sha256=145b2c12fafa399a7b9300ef37711c66bc7｜等了 6 分钟 53 秒（起于 18:31:28，到于 18:38:21）。它交的是：ok：执行完成"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ 收方 B（入库）；形态：`manuscripts/D/RESEARCH.md` + `manuscripts/D/d-research-<号>.md` 工作稿+ `research_questions` / `search_requests` 行（报告本体落成盘上文件；台账那一行 `kind=research` 由 `write_report` 同一笔事务落 —— 见 `policy`，**不是本角色手写的表**）；可核字段：`research_questions.question_id` / `research_questions.status` / `research_questions.waiting_request_ids` / 每个结论目录行上的四格 `evidence_kind` / `evidence_path` / `evidence_sha256` / `v_signature`；算做完：这一趟的每条结论在 `manuscripts/D/RESEARCH.md` 的「已确定的结论」有一行、四格都指得到盘上对象（`report_landing_reading` 可核），且 `research_questions.status` 与现场一致。**跨趟的那一份交付是研究手稿 `manuscripts/D/RESEARCH.md`**（业主 2026-10-14 第 1 条）：成果概述 / 定义与已知 / 已确定的结论 / 尝试与失败 / 例子与反例 / 未解问题 / 下一步七节 —— 下一趟接手的人先读它，而不是去翻这一趟的会话记录。\n我在本条线上的位置：研究循环：把一个研究方向收敛成一个有证据支撑的结论，或如实说证据不足",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000007 V→B：V 复核 manuscripts/B/b-proof-000190.md（未在册档）：判成立、零 finding，签块已由 secretary:B 落进该稿第 3 行\n- 000008 M→G：派 G 成文：四种极值论文（main.tex + main.pdf + MAPPING.json + 送 H 审）\n- 000009 V→B：V 审签：manuscripts/B/b-proof-000193.md（stmt:000035 良定义证明副本）判「成立」（零 finding），连续 2/2 已由收方秘书落签块\n- 000010 B→M：核心定义 9 条 concept 已登记并全部完成良定义证明（V 签 + 优化线收录）\n- 000011 F→D：f-proof-000011 按 v-000004 两条缺陷改净后送 V，判「成立」（u-000172，零 finding）；正文 sha=334c3c02…、文件 sha=c27ffb4e…；签落 pending/<正文sha>.jsonl（未传 statement_id），submission_reading 这一回合因监控回合限制未重读"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 91392,
+        "prompt_cache_miss_tokens": 3204,
+        "tokens_in": 94596,
+        "tokens_out": 744,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "conductor.ack",
+        "args": {
+          "item_ids": [
+            "t-000147",
+            "t-000148",
+            "t-000150"
+          ],
+          "close": "acked",
+          "note": "F1(t-000130) 已按 v-000004 两条缺陷改净 f-proof-000011 并送 V 拿「成立」签（u-000172，零 finding）；回执随 final 交 M"
+        },
+        "why": "F 与 clock 的三条回执型板项已读、已核，收口前消项"
+      },
+      "result": {
+        "ok": false,
+        "refused": "monitor_turn_restricted",
+        "error": "监控回合的出口限定：工具 conductor.ack 不属于本回合可用的动作 —— 这一回合是被时钟/收件箱唤醒开起来的。本回合可用：补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）/ `note`（只写自己的台账）；若你需要 `conductor.ack`，先 finish 再被派 —— 即先发 `final` 收本回合，让 M 把这件重新派给你。（第 1/3 次被拒；到上限之后框架会放开这一限制并留一条读数。）",
+        "detail": "监控回合的出口限定：工具 conductor.ack 不属于本回合可用的动作 —— 这一回合是被时钟/收件箱唤醒开起来的。本回合可用：补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）/ `note`（只写自己的台账）；若你需要 `conductor.ack`，先 finish 再被派 —— 即先发 `final` 收本回合，让 M 把这件重新派给你。（第 1/3 次被拒；到上限之后框架会放开这一限制并留一条读数。）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 93824,
+        "prompt_cache_miss_tokens": 3489,
+        "tokens_in": 97313,
+        "tokens_out": 1893,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    },
+    {
+      "index": 13,
+      "shape": "final",
+      "payload": {
+        "final": "活已达成（经 F1/t-000130 完成）：manuscripts/F/f-proof-000011.md 按 v-000004 的两条缺陷改净后重送 V，V 判「成立」、零 finding。回执四格已齐；一条未消事项：板项 t-000147/t-000148/t-000150 因本回合是监控回合（`monitor_turn_restricted`）未能 ack，需下一趟或由 M 重派时消项。▌回执（按派活四问）\n1) 稿 sha：正文（proof）sha256 = 334c3c028c626440a60ef0c96a1688c42b0fd32151d562b404a726f7721afec0（改前为 c1ae10a1…，v-000004 的缺陷就落在那一版上）；整份文件 sha256 两处读数不一致，如实并列：我本趟 fs.stat（18:37:03，改净后）读到 e90d65904e24eab86e08b8fdb6df8b2fb0e5cbe9f36e885855577275bdb72b9f，F1 回执写的是 c27ffb4ef99484af9e71005b3b53163d704e819650fa4…——差的应是签块落进稿头之后的那次改写，**以盘上现行 fs.stat 为准**（F1 回执的 c27ffb4e 需下一趟复核一次）。\n2) V 判词：**成立**（findings=[]，unresolved_errors=0，defect_step=null，citation_gate.ok=true，签号 u-000172）。\n3) 签落在哪：**out/vsigns/pending/<正文sha>.jsonl**（正文 sha=334c3c02…，未传 statement_id 那一档）。台账在 verifications/000020.jsonl（v-000001…v-000004 已记；v-000004 = 有毛病，缺陷为「第1步引用 stmt:000020 的 (A)(B) 编号不存在」＋「第1–8步重复自引 stmt:000020」，且该行 sign_withdrawal 判 carrier_mismatch —— 它审的是 manuscripts/B/b-proof-000055.md、签盖在 F 稿上，故未撤签）。\n4) 是否对应在册命题 stmt:000011：**不对应**。这份稿对应的在册命题是 **stmt:000020**（kind=lemma，label「每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子」，manuscript_id 000062，原 proof_sha256=c1ae10a1…，与 V 台账的 stmt_id 一致）；而 stmt:000011 是另一条命题（「连通无桥 k-正则图的 K_3-因子与全局三角定向等价性」，theorem，manuscript_id 000117 / manuscripts/B/b-proof-000117.md，proof_no 5）——派活文本里写的 stmt:000011 与这份 F 稿不是同一条，请以 stmt:000020 记账。\n▌还没走的一步（交给下一趟）：① 板项 t-000147/t-000148/t-000150 三张回执型 notice 未 ack（监控回合禁用 conductor.ack）；② 我的 fs.stat 读数（e90d6590…）与 F1 回执（c27ffb4e…）的文件 sha 差一格，下一趟重读一次 fs.stat + manuscripts.submission_reading 把现行 sha 钉死；③ stmt:000020 行上的 manuscript_sha/proof_sha256 仍是改前那一版（c1ae10a1…），是否要 B 按新稿 sha 更新该行，由下一趟决定（不属本趟可动）。",
+        "evidence": [
+          "manuscripts/F/f-proof-000011.md",
+          "stmt:000020",
+          "stmt:000011",
+          "verifications/000020.jsonl#v-000004",
+          "u-000172",
+          "t-000130",
+          "t-000147",
+          "t-000148"
+        ],
+        "notify": {
+          "to": "M",
+          "summary": "f-proof-000011 按 v-000004 改净后送 V 得「成立」签（u-000172）；它对应 stmt:000020 而非 stmt:000011",
+          "body": "## 回执：有稿无签 manuscripts/F/f-proof-000011.md\n\n**结论：达成。** 经 F（名册 F1 / t-000130）按 v-000004 的缺陷改净该稿（保留稿号 000011）后送 V，V 判「成立」、零 finding。\n\n### 四问回执\n- **正文 sha**：`334c3c028c626440a60ef0c96a1688c42b0fd32151d562b404a726f7721afec0`（改前 `c1ae10a1…`）\n- **文件 sha**：我 fs.stat（18:37:03）读到 `e90d65904e24eab86e08b8fdb6df8b2fb0e5cbe9f36e885855577275bdb72b9f`；F1 回执写 `c27ffb4ef99484af9e71005b3b53163d704e819650fa4…`。两者差一次稿头改写（签块入稿头），**以盘上现行 fs.stat 为准**，下一趟请复核。\n- **V 判词**：成立（`findings=[]`、`unresolved_errors=0`、`defect_step=null`、`citation_gate.ok=true`，签号 **u-000172**）\n- **签落点**：`out/vsigns/pending/334c3c02…jsonl`（未传 statement_id 那一档）；命题台账 `verifications/000020.jsonl`\n- **对应关系**：**不是 stmt:000011**，是 **stmt:000020**（lemma「每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子」，manuscript_id 000062，原 proof_sha256=c1ae10a1…）。stmt:000011 是另一条（「连通无桥 k-正则图的 K_3-因子与全局三角定向等价性」，theorem，manuscript_id 000117 / manuscripts/B/b-proof-000117.md）。\n\n### 改了什么（v-000004 两条缺陷）\n1. 去掉不存在的 stmt:000020「陈述 (A)(B)」编号引用；\n2. 删去第 1–8 步每步重复的自引 `（依据：stmt:000020）`，改引在册概念 stmt:000028「K_3-因子」/ stmt:000029「全局三角定向」。\n\n### 未消 / 交下一趟\n- 板项 **t-000147 / t-000148 / t-000150** 三张回执型 notice 未 ack（本回合是监控回合，`ack` 被 `monitor_turn_restricted` 拒：本回合只允许 summon/final/note）——请重派一趟或由收方消项；\n- 两处文件 sha 读数不一致，下一趟重读 fs.stat + manuscripts.submission_reading 钉死现行值；\n- stmt:000020 行上的 manuscript/proof_sha 仍是改前版本，是否让 B 按新稿 sha 更新，请裁。",
+          "refs": [
+            "stmt:000020",
+            "stmt:000011",
+            "t-000130",
+            "u-000172"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 't-000130' 立不住：引用的前序手稿 't-000130' 不在盘上 ⇒ 不许凭空引用（溯源链断了）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 96512,
+        "prompt_cache_miss_tokens": 1929,
+        "tokens_in": 98441,
+        "tokens_out": 2407,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000128"
+    }
+  ],
+  "final": "活已达成（经 F1/t-000130 完成）：manuscripts/F/f-proof-000011.md 按 v-000004 的两条缺陷改净后重送 V，V 判「成立」、零 finding。回执四格已齐；一条未消事项：板项 t-000147/t-000148/t-000150 因本回合是监控回合（`monitor_turn_restricted`）未能 ack，需下一趟或由 M 重派时消项。▌回执（按派活四问）\n1) 稿 sha：正文（proof）sha256 = 334c3c028c626440a60ef0c96a1688c42b0fd32151d562b404a726f7721afec0（改前为 c1ae10a1…，v-000004 的缺陷就落在那一版上）；整份文件 sha256 两处读数不一致，如实并列：我本趟 fs.stat（18:37:03，改净后）读到 e90d65904e24eab86e08b8fdb6df8b2fb0e5cbe9f36e885855577275bdb72b9f，F1 回执写的是 c27ffb4ef99484af9e71005b3b53163d704e819650fa4…——差的应是签块落进稿头之后的那次改写，**以盘上现行 fs.stat 为准**（F1 回执的 c27ffb4e 需下一趟复核一次）。\n2) V 判词：**成立**（findings=[]，unresolved_errors=0，defect_step=null，citation_gate.ok=true，签号 u-000172）。\n3) 签落在哪：**out/vsigns/pending/<正文sha>.jsonl**（正文 sha=334c3c02…，未传 statement_id 那一档）。台账在 verifications/000020.jsonl（v-000001…v-000004 已记；v-000004 = 有毛病，缺陷为「第1步引用 stmt:000020 的 (A)(B) 编号不存在」＋「第1–8步重复自引 stmt:000020」，且该行 sign_withdrawal 判 carrier_mismatch —— 它审的是 manuscripts/B/b-proof-000055.md、签盖在 F 稿上，故未撤签）。\n4) 是否对应在册命题 stmt:000011：**不对应**。这份稿对应的在册命题是 **stmt:000020**（kind=lemma，label「每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子」，manuscript_id 000062，原 proof_sha256=c1ae10a1…，与 V 台账的 stmt_id 一致）；而 stmt:000011 是另一条命题（「连通无桥 k-正则图的 K_3-因子与全局三角定向等价性」，theorem，manuscript_id 000117 / manuscripts/B/b-proof-000117.md，proof_no 5）——派活文本里写的 stmt:000011 与这份 F 稿不是同一条，请以 stmt:000020 记账。\n▌还没走的一步（交给下一趟）：① 板项 t-000147/t-000148/t-000150 三张回执型 notice 未 ack（监控回合禁用 conductor.ack）；② 我的 fs.stat 读数（e90d6590…）与 F1 回执（c27ffb4e…）的文件 sha 差一格，下一趟重读一次 fs.stat + manuscripts.submission_reading 把现行 sha 钉死；③ stmt:000020 行上的 manuscript_sha/proof_sha256 仍是改前那一版（c1ae10a1…），是否要 B 按新稿 sha 更新该行，由下一趟决定（不属本趟可动）。",
+  "evidence": [
+    "manuscripts/F/f-proof-000011.md",
+    "stmt:000020",
+    "stmt:000011",
+    "verifications/000020.jsonl#v-000004",
+    "u-000172",
+    "t-000130",
+    "t-000147",
+    "t-000148"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 1,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "monitor_turn_restricted",
+  "refusal_reading": "{\"detail\": \"监控回合的出口限定：工具 conductor.ack 不属于本回合可用的动作 —— 这一回合是被时钟/收件箱唤醒开起来的。本回合可用：补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）/ `note`（只写自己的台账）；若你需要 `conductor.ack`，先 finish 再被派 —— 即先发 `final` 收本回合，让 M 把这件重新派给你。（第 1/3 次被拒；到上限之后框架会放开这一限制并留一条读数。）\", \"error\": \"监控回合的出口限定：工具 conductor.ack 不属于本回合可用的动作 —— 这一回合是被时钟/收件箱唤醒开起来的。本回合可用：补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）/ `note`（只写自己的台账）；若你需要 `conductor.ack`，先 finish 再被派 —— 即先发 `final` 收本回合，让 M 把这件重新派给你。（第 1/3 次被拒；到上限之后框架会放开这一限制并留一条读数。）\", \"ok\": false, \"refused\": \"monitor_turn_restricted\"}",
+  "refusal_streak": 1,
+  "counters_reset_at": 14,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000147",
+    "t-000148",
+    "t-000150"
+  ],
+  "mailbox_msgs": [
+    "m000005",
+    "m000006"
+  ],
+  "mailbox_delivered": 5,
+  "monitor_turns": 1,
+  "wakes": 2,
+  "wake_ids": [
+    "wk-000027",
+    "wk-000028"
+  ],
+  "wake_events": [
+    {
+      "wake_id": "wk-000027",
+      "task_id": "t-000128",
+      "role": "D",
+      "timer_id": "tm-000085",
+      "kind": "lifeline",
+      "reason": "收件箱里有未读的来信",
+      "purpose": "收件箱里有未读的来信",
+      "purpose_missing": false,
+      "message": "",
+      "waited_sec": 466.038264,
+      "triggered_by": "inbox",
+      "wait_for": "task:t-000128",
+      "due_at": "",
+      "fired_at": "2026-12-21T10:38:15.410242+00:00",
+      "mailbox_item_id": "",
+      "state": "pending"
+    },
+    {
+      "wake_id": "wk-000028",
+      "task_id": "t-000128",
+      "role": "D",
+      "timer_id": "tm-000089",
+      "kind": "timer",
+      "reason": "把 manuscripts/F/f-proof-000011.md 送 V 审（proof_manuscript=manuscripts/F/f-proof-000011.md，不传 statement_id），拿到干净的「成立」签；签不了就如实报卡在哪一步。 我（D）这一趟读到的现状： - fs.stat：文件 sha256=145b2c12fafa399a7b9300ef37711c66bc7",
+      "purpose": "把 manuscripts/F/f-proof-000011.md 送 V 审（proof_manuscript=manuscripts/F/f-proof-000011.md，不传 statement_id），拿到干净的「成立」签；签不了就如实报卡在哪一步。 我（D）这一趟读到的现状： - fs.stat：文件 sha256=145b2c12fafa399a7b9300ef37711c66bc7",
+      "purpose_missing": false,
+      "message": "时间到：把 manuscripts/F/f-proof-000011.md 送 V 审（proof_manuscript=manuscripts/F/f-proof-000011.md，不传 statement_id），拿到干净的「成立」签；签不了就如实报卡在哪一步。 我（D）这一趟读到的现状： - fs.stat：文件 sha256=145b2c12fafa399a7b9300ef37711c66bc7｜等了 6 分钟 53 秒（起于 18:31:28，到于 18:38:21）。它交的是：ok：执行完成",
+      "waited_sec": 413.937371,
+      "triggered_by": "target_event",
+      "wait_for": "task:t-000130",
+      "due_at": "",
+      "fired_at": "2026-12-21T10:38:22.070706+00:00",
+      "mailbox_item_id": "t-000150",
+      "state": "pending"
+    }
+  ],
+  "clock_pumps": 25,
+  "clock_fired": 2,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "D 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "D",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    },
+    "own_children": [
+      "t-000130"
+    ],
+    "return_given": [
+      "t-000130"
+    ],
+    "reentry_turns": 1,
+    "reentry_reasons": [
+      "派活之后还没给过模型回合：这一批 1 项还在跑（t-000130），这一拍的 waiter 全是在等它们 ⇒ 这一拍返场问模型一次，下一拍起才按挂机口径走"
+    ]
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [
+    "F"
+  ],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [
+    {
+      "kind": "summon",
+      "counted": true,
+      "task_id": "t-000130",
+      "role": "F",
+      "step": 9,
+      "status": "running",
+      "outcome": "",
+      "handoff_id": "",
+      "outputs": [
+        "t-000130"
+      ],
+      "disposition": ""
+    }
+  ],
+  "summons_total": 1,
+  "summons_consumed": 1,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 1,
+    "summons_consumed": 1,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [
+      {
+        "kind": "summon",
+        "counted": true,
+        "task_id": "t-000130",
+        "role": "F",
+        "step": 9,
+        "status": "running",
+        "outcome": "",
+        "handoff_id": "",
+        "outputs": [
+          "t-000130"
+        ],
+        "disposition": "consumed",
+        "evidence": {
+          "step": 13,
+          "shape": "final",
+          "effect": "收工结论里的具体产物指涉",
+          "refs": [
+            "t-000130"
+          ]
+        }
+      }
+    ],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p401",
+    "role": "D",
+    "prompt_sha256": "72db2fb9b2313a857f942d7d9ad483f99dde822f21eb450541e710d528ef77a2",
+    "prompt_chars": 85613,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "TOOL_55",
+      "TOOL_56",
+      "TOOL_57",
+      "TOOL_58",
+      "TOOL_59",
+      "TOOL_60",
+      "TOOL_61",
+      "TOOL_62",
+      "TOOL_63",
+      "TOOL_64",
+      "TOOL_65",
+      "TOOL_66",
+      "TOOL_67",
+      "TOOL_68",
+      "TOOL_69",
+      "TOOL_70",
+      "TOOL_71",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "EXPLORATION_MANDATE",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 13,
+    "tokens_in": 1038982,
+    "tokens_out": 14191,
+    "usd": 0.017672,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 12,
+    "no_request_calls": 0,
+    "hit": 997632,
+    "miss": 40020,
+    "unknown_calls": 0,
+    "tokens_in": 1037652,
+    "hit_rate": 0.9614,
+    "mismatched_calls": 0,
+    "saved_usd": 0.146652,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 497.718,
+  "end_ts": "2026-12-21T18:38:47+08:00",
+  "notes": [
+    "第 10 步返场：子代理回来 0 条，还在跑 1 条（这一拍为了返场没等子：返场判据给过之后才等）",
+    "返场（Q22）：派活之后还没给过模型回合：这一批 1 项还在跑（t-000130），这一拍的 waiter 全是在等它们 ⇒ 这一拍返场问模型一次，下一拍起才按挂机口径走",
+    "第 11 步返场：子代理回来 0 条，还在跑 1 条（等待 222.1s，原因 wake）",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）",
+    "兜底表：唤醒标记没写成（ClockStateError: 唤醒标记写不成：PermissionError: [WinError 5] 拒绝访问。: 'D:\\\\Incubator\\\\projects\\\\orientation-9\\\\out\\\\clock\\\\wake.json.27248.41844.c927f4b9.tmp' -> 'D:\\\\Incubator\\\\projects\\\\orientation-9\\\\out\\\\clock\\\\wake.json'）；t-000133：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "第 12 步返场：子代理回来 1 条，还在跑 0 条（等待 0.0s，原因 wake）",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "监控回合出口限定拒了一条：工具 conductor.ack",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "收工没有可用 notify 表（notify.refs 里的 't-000130' 立不住：引用的前序手稿 't-000130' 不在盘上 ⇒ 不许凭空引用（溯源链断了））⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 997632 / 未命中 40020 token，命中率 96.1%（12 次调用）；按 modelcost 口径估算可省 约 0.146652 美元",
+    "子产出处理读数：summons_total=1，consumed=1，waived=0，unknown=0，unconsumed=0",
+    "终态回报已落板：t-000152（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "活已达成（经 F1/t-000130 完成）：manuscripts/F/f-proof-000011.md 按 v-000004 的两条缺陷改净后重送 V，V 判「成立」、零 finding。回执四格已齐；一条未消事项：板项 t-000147/t-000148/t-000150 因本回合是监控回合（`monitor_turn_restricted`）未能 ack，需下一趟或由 M 重派时消项。▌回执（按派活四问）\n1) 稿 sha：正文（proof）sha256 = 334c3c028c626440a60ef0c96a1688c42b0fd32151d562b404a726f7721afec0（改前为 c1ae10a1…，v-000004 的缺陷就落在那一版上）；整份文件 sha256 两处读数不一致，如实并列：我本趟 fs.stat（18:37:03，改净后）读到 e90d65904e24eab86e08b8fdb6df8b2fb0e5cbe9f36e885855577275bdb72b9f，F1 回执写的是 c27ffb4ef99484af9e71005b3b53163d704e819650fa4…——差的应是签块落进稿头之后的那次改写，**以盘上现行 fs.stat 为准**（F1 回执的 c27ffb4e 需下一趟复核一次）。\n2) V 判词：**成立**（findings=[]，unresolved_errors=0，defect_step=null，citation_gate.ok=true，签号 u-000172）。\n3) 签落在哪：**out/vsigns/pending/<正文sha>.jsonl**（正文 sha=334c3c02…，未传 statement_id 那一档）。台账在 verifications/000020.jsonl（v-000001…v-000004 已记；v-000004 = 有毛病，缺陷为「第1步引用 stmt:000020 的 (A)(B) 编号不存在」＋「第1–8步重复自引 stmt:000020」，且该行 sign_withdrawal 判 carrier_mismatch —— 它审的是 manuscripts/B/b-proof-000055.md、签盖在 F 稿上，故未撤签）。\n4) 是否对应在册命题 stmt:000011：**不对应**。这份稿对应的在册命题是 **stmt:000020**（kind=lemma，label「每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子」，manuscript_id 000062，原 proof_sha256=c1ae10a1…，与 V 台账的 stmt_id 一致）；而 stmt:000011 是另一条命题（「连通无桥 k-正则图的 K_3-因子与全局三角定向等价性」，theorem，manuscript_id 000117 / manuscripts/B/b-proof-000117.md，proof_no 5）——派活文本里写的 stmt:000011 与这份 F 稿不是同一条，请以 stmt:000020 记账。\n▌还没走的一步（交给下一趟）：① 板项 t-000147/t-000148/t-000150 三张回执型 notice 未 ack（监控回合禁用 conductor.ack）；② 我的 fs.stat 读数（e90d6590…）与 F1 回执（c27ffb4e…）的文件 sha 差一格，下一趟重读一次 fs.stat + manuscripts.submission_reading 把现行 sha 钉死；③ stmt:000020 行上的 manuscript_sha/proof_sha256 仍是改前那一版（c1ae10a1…），是否要 B 按新稿 sha 更新该行，由下一趟决定（不属本趟可动）。",
+    "evidence": [
+      "manuscripts/F/f-proof-000011.md",
+      "stmt:000020",
+      "stmt:000011",
+      "verifications/000020.jsonl#v-000004",
+      "u-000172",
+      "t-000130",
+      "t-000147",
+      "t-000148"
+    ],
+    "notify": {
+      "to": "M",
+      "summary": "f-proof-000011 按 v-000004 改净后送 V 得「成立」签（u-000172）；它对应 stmt:000020 而非 stmt:000011",
+      "body": "## 回执：有稿无签 manuscripts/F/f-proof-000011.md\n\n**结论：达成。** 经 F（名册 F1 / t-000130）按 v-000004 的缺陷改净该稿（保留稿号 000011）后送 V，V 判「成立」、零 finding。\n\n### 四问回执\n- **正文 sha**：`334c3c028c626440a60ef0c96a1688c42b0fd32151d562b404a726f7721afec0`（改前 `c1ae10a1…`）\n- **文件 sha**：我 fs.stat（18:37:03）读到 `e90d65904e24eab86e08b8fdb6df8b2fb0e5cbe9f36e885855577275bdb72b9f`；F1 回执写 `c27ffb4ef99484af9e71005b3b53163d704e819650fa4…`。两者差一次稿头改写（签块入稿头），**以盘上现行 fs.stat 为准**，下一趟请复核。\n- **V 判词**：成立（`findings=[]`、`unresolved_errors=0`、`defect_step=null`、`citation_gate.ok=true`，签号 **u-000172**）\n- **签落点**：`out/vsigns/pending/334c3c02…jsonl`（未传 statement_id 那一档）；命题台账 `verifications/000020.jsonl`\n- **对应关系**：**不是 stmt:000011**，是 **stmt:000020**（lemma「每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子」，manuscript_id 000062，原 proof_sha256=c1ae10a1…）。stmt:000011 是另一条（「连通无桥 k-正则图的 K_3-因子与全局三角定向等价性」，theorem，manuscript_id 000117 / manuscripts/B/b-proof-000117.md）。\n\n### 改了什么（v-000004 两条缺陷）\n1. 去掉不存在的 stmt:000020「陈述 (A)(B)」编号引用；\n2. 删去第 1–8 步每步重复的自引 `（依据：stmt:000020）`，改引在册概念 stmt:000028「K_3-因子」/ stmt:000029「全局三角定向」。\n\n### 未消 / 交下一趟\n- 板项 **t-000147 / t-000148 / t-000150** 三张回执型 notice 未 ack（本回合是监控回合，`ack` 被 `monitor_turn_restricted` 拒：本回合只允许 summon/final/note）——请重派一趟或由收方消项；\n- 两处文件 sha 读数不一致，下一趟重读 fs.stat + manuscripts.submission_reading 钉死现行值；\n- stmt:000020 行上的 manuscript/proof_sha 仍是改前版本，是否让 B 按新稿 sha 更新，请裁。",
+      "refs": [
+        "stmt:000020",
+        "stmt:000011",
+        "t-000130",
+        "u-000172"
+      ]
+    }
+  },
+  "task_id": "t-000128"
+}

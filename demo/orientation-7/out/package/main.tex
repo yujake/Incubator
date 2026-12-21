@@ -1,9 +1,7 @@
 \documentclass[11pt]{article}
-\usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
 \usepackage{booktabs}
-\usepackage{url}
-\usepackage[hidelinks]{hyperref}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -14,17 +12,14 @@
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
 \newtheorem{example}{Example}[section]
-\newtheorem{openproblem}{Open Problem}[section]
+\newtheorem{openproblem}{Open problem}[section]
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}[section]
 
-\newcommand{\Fn}{\mathcal{F}_n}
-\newcommand{\Tstr}{T_{\mathrm{strong}}}
-\newcommand{\Twk}{T_{\mathrm{weak}}}
-\newcommand{\Ks}{\mathrm{K}^{\mathrm{s}}_{\min}}
-\newcommand{\Kw}{\mathrm{K}^{\mathrm{w}}_{\min}}
+\newcommand{\Kn}{K_n}
+\newcommand{\cD}{c_D}
 
-\title{Four extremal thresholds for triangle orientations of regular graphs}
+\title{Four Extremal Problems for Triangle Orientations and $K_3$-Factors of Regular Graphs}
 \author{G}
 \date{}
 
@@ -32,391 +27,53 @@
 \maketitle
 
 \begin{abstract}
-Let $G$ be a simple, connected, bridgeless $k$-regular graph on $n$ vertices, where $k$ belongs to the feasible set $\Fn=\{k\in\mathbb Z: 2\le k\le n-1,\ nk\ \text{even}\}$. An orientation of $G$ is a \emph{strong} triangle orientation if every vertex lies in exactly one directed $3$-cycle, and a \emph{weak} triangle orientation if every vertex lies in at least one directed $3$-cycle. We determine four extremal functions of $n$: the strong threshold $\Tstr(n)$ above which every such graph has a strong triangle orientation and below which some such graph admits none, the weak threshold $\Twk(n)$ defined analogously, and the minimal degrees $\Ks(n)$, $\Kw(n)$ from which the corresponding orientations exist in all larger feasible degrees.
-
-The weak side is completely determined: $\Twk(n)=n/2$ for even $n\ge 4$, $\Twk(n)=(n-1)/2$ for $n\equiv 1\pmod 4$, $\Twk(n)=(n-3)/2$ for $n\equiv 3\pmod 4$ with $n\ge 7$, and $\Twk(n)$ is void for $n\le 3$; moreover $\Kw(3)=2$, $\Kw(n)=3$ for even $n\ge 4$, $\Kw(n)=4$ for odd $n\ge 5$, and $\Kw(n)$ is void for $n\le 2$.
-
-On the strong side the answers split according to $3\mid n$. For $3\mid n$: $\Tstr(3)$ is void and for $n\ge 6$ one has $\Tstr(n)=2n/3-1$ when $n\equiv 0\pmod 6$ and $\Tstr(n)=2n/3-2$ when $n\equiv 3\pmod 6$, while $\Ks(n)$ equals $2$, $3$ and $4$ for $n=3$, $n\equiv0\pmod 6$ and $n\equiv3\pmod 6$ respectively. For $3\nmid n$ the literal definition of the threshold degenerates: condition (a) is vacuously true and the unique admissible value is $n-1$, whereas under the non-vacuous reading no admissible value exists and the threshold is void. The candidate formula $\max\{k\in\Fn: k<k_{\min}(n)\}$, which always takes the value $2$, is shown to be wrong: already at $n=6$ the strong threshold equals $3$, witnessed by $K_{3,3}$. All proofs are self-contained and rest on the equivalence between strong triangle orientations and $K_3$-factors; every proof has been read line by line by an independent reader, and no machine verification is claimed.
+A global triangle orientation of a finite simple graph $G$ is an orientation of the edges of $G$ in which every vertex lies on exactly one directed triangle; a $K_3$-factor of $G$ is a partition of the vertex set into triangles. We first characterize when a finite simple graph admits a global triangle orientation: this happens if and only if the graph admits a $K_3$-factor. Building on this equivalence we determine four extremal quantities attached to triangle orientations of regular graphs: the threshold $T_{\mathrm{strong}}(n)$ for global triangle orientations, the threshold $T_{\mathrm{weak}}(n)$ for weak triangle orientations, and the minimal feasible degrees $K_{\min}^{\mathrm{strong}}(n)$ and $K_{\min}^{\mathrm{weak}}(n)$. For $3\mid n$ and $n\ge 6$ the strong threshold equals $2n/3-1$ when $n\equiv 0\pmod 6$ and $2n/3-2$ when $n\equiv 3\pmod 6$; for $n\ge 4$ the weak threshold is the largest feasible degree not exceeding $n/2$; the minimal feasible weak degree is determined for all $n$, while the minimal feasible strong degree is expressed through a parameter $k_{\min}(n)$ whose explicit values are not established here. All proofs are conventional line-by-line arguments; the only computer evidence is an exhaustive check in small orders, reported in Appendix~\ref{app:computational}.
 \end{abstract}
 
-\section{Introduction}\label{sec:intro}
+\section{Introduction}
 
-Throughout, $n\ge 1$ is an integer and $G=(V,E)$ is a simple graph (no loops, no multiple edges) on $n$ vertices. A graph is $k$-\emph{regular} if every vertex has degree $k$; it is \emph{bridgeless} if it is connected and has no bridge. By the handshake lemma a $k$-regular graph on $n$ vertices can exist only when $nk$ is even, so we call
-\[
-  \Fn=\{\,k\in\mathbb Z:\ 2\le k\le n-1,\ nk\ \text{is even}\,\}
-\]
-the set of \emph{feasible degrees}. An \emph{orientation} $D$ of $G$ assigns a direction to every edge. For $v\in V$ let $c_D(v)$ be the number of directed $3$-cycles of $D$ containing $v$. The orientation $D$ is \emph{strong} if $c_D(v)=1$ for every $v\in V$, and \emph{weak} if $c_D(v)\ge 1$ for every $v\in V$.
+A classical line of research in extremal graph theory studies minimum degree conditions that force perfect packings. Hajnal and Szemer\'edi proved that every graph on $n$ vertices with minimum degree at least $(r-1)n/r$ contains a perfect $K_r$-packing whenever $r$ divides $n$. Directed analogues, discrepancy versions and Ramsey--Tur\'an variants of this theorem have been developed since then \cite{lit0,lit1,lit2,lit3}. Its case $r=3$ is the Corr\'adi--Hajnal theorem, of which density, tripartite and further strengthened versions are known \cite{lit4,lit5,lit6,lit7}; triangle factors have been studied in pseudorandom graphs \cite{lit8}, in sparse random graphs \cite{lit17}, in regular tournaments \cite{lit9} and in tilings of directed graphs by tournaments \cite{lit10}. Related results concern disjoint cycles and specified subgraphs \cite{lit11,lit12}, maximal sets of triangle factors \cite{lit13}, Ramsey--Tur\'an type tiling problems in oriented graphs \cite{lit14,lit15}, and triangle-factor games on the edges of the complete graph \cite{lit16}.
 
-For $t\in\Fn$ say that $t$ satisfies the \emph{strong threshold condition} if
-\begin{itemize}
-\item[(a)] every $n$-vertex simple connected bridgeless $k$-regular graph has a strong triangle orientation, for each $k\in\Fn$ with $k>t$;
-\item[(b)] for each $k\in\Fn$ with $k\le t$ there is an $n$-vertex simple connected bridgeless $k$-regular graph admitting no strong triangle orientation.
-\end{itemize}
-If exactly one $t\in\Fn$ satisfies (a) and (b) we call it $\Tstr(n)$; if there is none, $\Tstr(n)$ is said to be \emph{void}. Replacing ``strong'' by ``weak'' gives the weak threshold condition and $\Twk(n)$. Finally $\Ks(n)$ is the least $k\in\Fn$ for which a strong triangle orientation exists on some $n$-vertex simple connected bridgeless $k$-regular graph and continues to exist on at least one such graph of every larger feasible degree, and $\Kw(n)$ is defined analogously for weak orientations; both are void when no such $k$ exists.
+In this paper we study a different extremal problem. Instead of forcing triangles by a minimum degree condition, we orient the edges of a graph and ask how many vertices can be covered by directed triangles of the orientation. A vertex $v$ is covered by a triangle of the orientation if it lies on a directed 3-cycle. This leads to two natural requirements. In the strong requirement every vertex must lie on exactly one directed 3-cycle; in the weak requirement every vertex must lie on at least one directed 3-cycle. Both requirements translate into threshold phenomena on the degree of regular graphs, and in the strong case they are equivalent to the existence of a $K_3$-factor.
 
-The main results are the following; Table~\ref{tab:summary} collects them.
-\begin{itemize}
-\item For $3\nmid n$ (Theorem~\ref{thm:strong-not-div}) the literal strong threshold degenerates: condition (a) is vacuously true and the unique admissible value is $t=n-1$. Under the non-vacuous reading, in which (a) is replaced by ``(a$'$) there is $k\in\Fn$ with $k>t$, and every such graph has a strong orientation for each $k\in\Fn$ with $k>t$'', no admissible $t$ exists and the threshold is void.
-\item For $3\mid n$ (Theorems~\ref{thm:kmin}, \ref{thm:upward} and \ref{thm:strong-div}): $\Tstr(3)$ is void, and for $n\ge 6$ one has $\Tstr(n)=\max\{k\in\Fn: k<2n/3\}$, which equals $2n/3-1$ when $n\equiv 0\pmod 6$ and $2n/3-2$ when $n\equiv 3\pmod 6$; the minimal feasible strong degree is $2$ for $n=3$, $3$ for $n\equiv0\pmod 6$ and $4$ for $n\equiv3\pmod 6$. The candidate formula $\max\{k\in\Fn: k<k_{\min}(n)\}$ is wrong: it always equals $2$, while already $\Tstr(6)=3$.
-\item For the weak version (Theorems~\ref{thm:weak-good}, \ref{thm:weak-bad} and \ref{thm:weak-threshold}): for $n\ge 4$, $\Twk(n)=\max\{k\in\Fn: k\le n/2\}$, that is $n/2$ for even $n$, $(n-1)/2$ for $n\equiv 1\pmod 4$ and $(n-3)/2$ for $n\equiv 3\pmod 4$; $\Twk(3)$ and $\Twk(n)$ for $n\le 2$ are void. The minimal weak degree (Theorem~\ref{thm:kw-min}) is $2$ for $n=3$, $3$ for even $n\ge 4$, $4$ for odd $n\ge 5$, and void for $n\le 2$.
-\end{itemize}
+Our results are as follows. Theorem~\ref{thm:main} shows that a finite simple graph admits a global triangle orientation if and only if it admits a $K_3$-factor; in particular no global triangle orientation exists when $3\nmid n$. We then determine four extremal quantities for $n$-vertex regular graphs. The strong threshold $T_{\mathrm{strong}}(n)$ is determined in Theorem~\ref{thm:tstrong-div} (for $3\mid n$) and Theorem~\ref{thm:tstrong-nondiv} (for $3\nmid n$). The weak threshold $T_{\mathrm{weak}}(n)$ is determined in Theorem~\ref{thm:tweak}. The minimal feasible degree $K_{\min}^{\mathrm{strong}}(n)$ is determined in Theorem~\ref{thm:kstrong}, and $K_{\min}^{\mathrm{weak}}(n)$ in Theorem~\ref{thm:kweak}.
 
-\emph{Related work.} The theory of factors of $3$-cycles is mostly concerned with degree or density conditions forcing a $K_3$-factor in a dense host: the Corrádi--Hajnal theorem and its density, tripartite and general forms \cite{DCH,TCH,GenDCH}, the Hajnal--Szemerédi theorem and its Ramsey--Turán variant \cite{RTHS}, triangle factors in pseudorandom hosts \cite{Pseudorandom}, and tiling problems for cyclic triangles in regular tournaments \cite{Tournaments,Tiling}. These results concern different objects: the host is a general or pseudorandom graph, or a tournament, and the hypothesis is a minimum-degree or density bound rather than a regularity constraint coupled with the requirement that the covering cycles be coherently oriented. The paper \cite{RT26} studies a Ramsey--Turán type problem for non-directed oriented cycles in oriented graphs. It is a Ramsey--Turán-type problem about a different object and is quoted for orientation only: nothing in the present paper uses or depends on it, and no statement of \cite{RT26} is claimed here as ours.
+The paper is organized as follows. Section~2 fixes the definitions and notation. Section~3 contains the main results and their proofs, in the order in which they depend on each other. Section~4 discusses the limits of the results and lists the open problems that remain.
 
-\emph{Method.} All proofs are elementary and self-contained: they rest on the equivalence of Theorem~\ref{thm:equivalence}, on the triangle-factor theorem of Theorem~\ref{thm:factor-delta}, on the construction of Theorem~\ref{thm:bad-graph} and on explicit circulant graphs. Every claim is stated in a proof environment of Section~\ref{sec:main}; each proof has been read line by line by an independent reader, and no machine verification is claimed.
-
-\section{Definitions and notation}\label{sec:def}
-
-Let $G=(V,E)$ be a simple graph on $n=|V|$ vertices. For $v\in V$ let $N(v)=\{u\in V: uv\in E\}$ and $d(v)=|N(v)|$, and let $\delta(G)=\min_{v\in V}d(v)$ and $\Delta(G)=\max_{v\in V}d(v)$. $G$ is $k$-regular if $d(v)=k$ for every $v$; it is connected if any two vertices are joined by a path; an edge $e$ is a bridge if $G-e$ is disconnected; $G$ is bridgeless if it is connected and has no bridge (equivalently, every edge lies on a cycle).
-
-An orientation $D$ of $G$ assigns to each edge $\{u,v\}$ exactly one of the two arcs $u\to v$, $v\to u$. Three distinct vertices $a,b,c$ form a directed $3$-cycle of $D$ if $a\to b$, $b\to c$ and $c\to a$ are arcs of $D$; $c_D(v)$ is the number of directed $3$-cycles of $D$ containing $v$. $D$ is a strong triangle orientation of $G$ if $c_D(v)=1$ for all $v\in V$, and a weak triangle orientation if $c_D(v)\ge 1$ for all $v\in V$.
-
-A triangle of $G$ is a set of three pairwise adjacent vertices. A $K_3$-factor of $G$ is a family $\{T_1,\dots,T_m\}$ of triangles of $G$ whose vertex sets are pairwise disjoint and satisfy $\bigcup_i V(T_i)=V$.
-
-The feasible set is $\Fn=\{\,k\in\mathbb Z:\ 2\le k\le n-1,\ nk\ \text{even}\,\}$; it is empty for $n\le 2$.
-
-Let $S(n)$ be the set of $k\in\Fn$ for which some $n$-vertex simple connected bridgeless $k$-regular graph admits a strong triangle orientation, and let $W(n)$ be the analogous set for weak triangle orientations. Put $k_{\min}(n)=\min S(n)$, void if $S(n)=\emptyset$, and
-\[
- \Ks(n)=\min\{\,k\in\Fn:\ k\in S(n)\ \text{and}\ k'\in S(n)\ \text{for every}\ k'\in\Fn\ \text{with}\ k'\ge k\,\},
-\]
-void if this set is empty; $\Kw(n)$ is defined by the same formula with $W(n)$ in place of $S(n)$.
-
-The strong threshold condition for $t\in\Fn$ consists of (a) and (b) as stated in Section~\ref{sec:intro}; condition (a$'$) is obtained from (a) by requiring in addition that there is $k\in\Fn$ with $k>t$. The weak threshold condition and its non-vacuous variant (a$'$) are the same with ``weak'' in place of ``strong''.
-
-\section{Main results}\label{sec:main}
-
-\subsection{The basic equivalence and two graph constructions}
-
-\begin{theorem}[Equivalence of strong orientations and factors]\label{thm:equivalence}
-Let $G=(V,E)$ be a simple graph on $n\ge 1$ vertices. Then $G$ has a strong triangle orientation if and only if $G$ has a $K_3$-factor. Consequently, if $3\nmid n$, then $G$ has no strong triangle orientation. Both assertions hold for every finite simple graph: no connectivity, bridgelessness, regularity or parity assumption is needed.
-\end{theorem}
-\begin{proof}
-(1) \emph{Disjointness.} Let $D$ be a strong triangle orientation and let $\mathcal C$ be the set of all directed $3$-cycles of $D$. If $C,C'\in\mathcal C$ shared a vertex $v$, then $v$ would lie in two directed $3$-cycles, contradicting $c_D(v)=1$. Hence distinct members of $\mathcal C$ have disjoint vertex sets.
-
-(2) \emph{Covering and counting.} By definition each $v\in V$ lies in exactly one $C\in\mathcal C$, so $V$ is the disjoint union of the sets $V(C)$, each of size $3$. Hence $n=3|\mathcal C|$, so $3\mid n$; in particular, if $3\nmid n$, then no such $D$ exists.
-
-(3) \emph{Orientation gives a factor.} For $C\in\mathcal C$ with $V(C)=\{x,y,z\}$ the arcs $x\to y$, $y\to z$, $z\to x$ show that $xy,yz,zx\in E$, so $\{x,y,z\}$ is a triangle of $G$; by (1) and (2) these triangles are pairwise disjoint and cover $V$, i.e. they form a $K_3$-factor.
-
-(4) \emph{Factor gives an orientation.} Let $\{T_1,\dots,T_m\}$ be a $K_3$-factor and fix a linear order $T_1<\dots<T_m$, writing $V(T_i)=\{a_i,b_i,c_i\}$. Orient the three edges inside $T_i$ as $a_i\to b_i\to c_i\to a_i$, and orient an edge $xy$ with $x\in V(T_i)$, $y\in V(T_j)$ and $i<j$ as $x\to y$. Every edge is of exactly one of these two kinds, so $D$ is an orientation.
-
-(5) \emph{Monotonicity of the index.} Let $\sigma(x)=i$ when $x\in V(T_i)$. Then every arc $u\to v$ satisfies $\sigma(u)\le\sigma(v)$, with strict inequality whenever $\sigma(u)\ne\sigma(v)$.
-
-(6) \emph{The directed $3$-cycles of $D$.} Let $(x\to y\to z\to x)$ be a directed $3$-cycle. If $\sigma(x),\sigma(y),\sigma(z)$ were pairwise distinct, (5) would give $\sigma(x)<\sigma(y)<\sigma(z)<\sigma(x)$, impossible. If exactly two of them coincide, a cyclic relabelling makes $\sigma(x)=\sigma(y)=i\ne j=\sigma(z)$; then the arcs $y\to z$ and $z\to x$ give $i<j$ and $j<i$, impossible. Hence $\sigma(x)=\sigma(y)=\sigma(z)=i$, and since $|V(T_i)|=3$ we get $\{x,y,z\}=V(T_i)$ together with the cyclic orientation fixed in (4). Conversely each $T_i$ carries such a cycle. So the directed $3$-cycles of $D$ are exactly the $m$ cycles on the sets $V(T_i)$, and every vertex lies in exactly one of them: $D$ is strong.
-
-(7) \emph{Conclusion.} Steps (1)--(3) give necessity and (4)--(6) sufficiency. None of the arguments uses connectivity, bridgelessness, regularity or the parity of $n$, so the assertions hold for all finite simple graphs.
-\end{proof}
-
-\begin{lemma}\label{lem:cd-one}
-This lemma records steps (1)--(3) of the proof of Theorem~\ref{thm:equivalence}. Let $D$ be an orientation of a finite simple graph $G$ with $c_D(v)=1$ for every $v\in V$. Then the directed $3$-cycles of $D$ are pairwise vertex-disjoint and cover $V$, each of their vertex sets is a triangle of $G$, and $n=3m$ where $m$ is the number of directed $3$-cycles; in particular $3\mid n$. Hence if $3\nmid n$, no orientation $D$ of any $n$-vertex simple graph satisfies $c_D(v)=1$ for all $v\in V$.
-\end{lemma}
-\begin{proof}
-(1) A directed $3$-cycle $(x\to y\to z\to x)$ has three distinct vertices, and the arcs show that $xy,yz,zx$ are edges; so $\{x,y,z\}$ is a triangle of $G$.
-
-(2) If two directed $3$-cycles shared a vertex $v$, then $c_D(v)\ge 2$, contrary to $c_D(v)=1$; hence the vertex sets of the directed $3$-cycles are pairwise disjoint.
-
-(3) Every vertex lies in some directed $3$-cycle, so these vertex sets cover $V$; there are only $\binom{n}{3}$ triples of vertices, so the number $m$ of directed $3$-cycles is finite and $n=3m$.
-
-(4) If $3\nmid n$ the equality $n=3m$ is impossible, so no such orientation exists.
-\end{proof}
-
-\begin{theorem}[Triangle factors under a minimum-degree bound]\label{thm:factor-delta}
-Let $n\ge 6$ be an integer with $3\mid n$ and let $G$ be a simple graph on $n$ vertices. (1) If $\delta(G)\ge 2n/3$, then $G$ contains a $K_3$-factor. (2) If in addition $G$ is $d$-regular with $d\ge 2n/3$ and $nd$ even, then $G$ contains a $K_3$-factor.
-\end{theorem}
-\begin{proof}
-(1) \emph{Reformulation.} Write $n=3k$, $k\ge 2$, and let $H=\overline{G}$ be the complement of $G$. Then $d_H(v)=n-1-d_G(v)\le n-1-2k=k-1$, so $\Delta(H)\le k-1$; and a partition of $V(G)$ into $k$ triangles of $G$ is the same thing as a partition of $V(H)$ into $k$ independent $3$-sets. We prove the claim $(\star_k)$: if $H$ is a simple graph on $3k$ vertices with $\Delta(H)\le k-1$, then $V(H)$ can be partitioned into $k$ pairwise disjoint independent $3$-sets.
-
-(2) \emph{Induction.} Claim $(\star_k)$ is proved by induction on $k$. For $k=1$ the graph $H$ has $3$ vertices and $\Delta(H)\le 0$, so $V(H)$ itself is an independent $3$-set. Let $k\ge 2$ and assume $(\star_j)$ for all $j<k$.
-
-(3) \emph{The maximizing partition.} Among all partitions $\{V_1,V_2\}$ of $V(H)$ into two nonempty parts choose one maximizing $\Phi(V_1,V_2)=3e(V_1,V_2)-|V_1||V_2|$, where $e(V_1,V_2)$ is the number of edges between the two parts. Write $|V_i|=3k_i+r_i$ with $0\le r_i\le 2$ and set $\Delta_i=\Delta(H[V_i])$.
-
-(4) \emph{The potential estimate.} If $U\subseteq V_i$ is nonempty and independent, $U\subsetneq V_i$, and every $u\in U$ has at least $d$ neighbours in $H[V_i]$, then $|U|\le 2(|V_i|-3d)-3$. Indeed, since $U$ is independent each $u\in U$ gains at least $d$ crossing edges and, as $d_H(u)\le k-1$, loses at most $k-1-d$ of them, so the crossing-edge count changes by at least $(2d-k+1)|U|$; moreover $|V_i\setminus U|\cdot|V_{3-i}\cup U|-|V_i||V_{3-i}|=|U|(|V_i|-|V_{3-i}|-|U|)$. Maximality of $\Phi$ gives $0\le -3(2d-k+1)|U|+|U|(2|V_i|-3k-|U|)$, which is the claim.
-
-(5) \emph{Two consequences.} (A1) $\Delta_i\le k_i$: applying (4) with $U=\{v\}$ to a vertex $v$ of maximal degree in $H[V_i]$ gives $1\le 2(|V_i|-3\Delta_i)-3$, i.e. $3\Delta_i\le |V_i|-2\le 3k_i$. (A2) If $U\subseteq V_i$ is independent and each $u\in U$ has degree exactly $k_i$ in $H[V_i]$, then $|U|\le r_i$: for $\emptyset\ne U\subsetneq V_i$ part (4) with $d=k_i$ gives $|U|\le 2r_i-3<r_i$, while $U=V_i$ and $U=\emptyset$ are immediate. Moreover $\Delta_i\le k_i-1$ whenever $|V_i|\ge 2$ and $r_i\le 1$: otherwise $\Delta_i=k_i$ and (4) with $U=\{v\}$, $d=k_i$ gives $1\le 2r_i-3\le -1$.
-
-(6) \emph{Case $r_1=r_2=0$.} Then $|V_i|=3k_i$ with $k_i\ge 1$ and $k_1+k_2=k$; by (5) $\Delta_i\le k_i-1$, so the induction hypothesis partitions $V_1$ and $V_2$ into $k_1$ and $k_2$ independent $3$-sets.
-
-(7) \emph{Case $r_1+r_2=3$.} Then $k_1+k_2=k-1$; after relabelling $r_1=1$, $r_2=2$. Let $T$ be a maximal independent subset of the vertices of degree $k_2$ in $H[V_2]$; by (A2) $|T|\le 2$, and by maximality every vertex of degree $k_2$ in $H[V_2]$ lies in $T$ or has a neighbour in $T$. Extending $T$ greedily inside $V_2$ produces an independent set $I_2\subseteq V_2$ with $T\subseteq I_2$ and $|I_2|=2$ (after $j\le 2$ steps at least $|V_2|-j(k_2+1)\ge 3k_2+2-2(k_2+1)>0$ candidates remain). Each $t\in T$ has at most $k-1-k_2=k_1$ neighbours in $V_1$, so $|V_1\setminus N(T)|\ge |V_1|-k_1|T|\ge 3k_1+1-2k_1=k_1+1$, and a greedy choice inside $V_1\setminus N(T)$ gives an independent $I_1\subseteq V_1\setminus N(T)$ with $|I_1|=1$.
-
-(8) \emph{Selection lemma.} If $H$ is a graph with $\Delta(H)\le k-1$, $\{V_1,V_2\}$ is a partition of $V(H)$, $I_i\subseteq V_i$ are independent, and $|V(H)|\ge k(|I_1|+|I_2|)-1$, then there is an independent $S\subseteq V(H)$ with $|S\cap V_i|=|I_i|$ for $i=1,2$, which may be chosen to contain $I_1\cup I_2$ and all isolated vertices of $H[I_1\cup I_2]$. Indeed, among all sets $S$ with independent parts of sizes $|I_i|$ containing those isolated vertices and leaving them isolated, choose one maximizing the number of isolated vertices of $H[S]$. If $H[S]$ had an edge $xy$, then $|N_H[S]|\le k|S|-2\le |V(H)|-1$, so some $w\notin N_H[S]$ exists; replacing in $S$ the endpoint of $xy$ lying in the part containing $w$ by $w$ preserves the required sizes and creates one more isolated vertex, a contradiction.
-
-(9) \emph{End of case (7).} Applying (8) to the sets $I_1,I_2$ of step (7), whose sizes sum to $r_1+r_2=3$ and which satisfy $|V(H)|=3k=k\cdot 3$, we obtain an independent set $S$ with $|S\cap V_i|=r_i$, hence $|S|=3$. By (5) and the maximality of $T$ every vertex of $V_2\setminus S$ has degree at most $k_2-1$ in $H[V_2\setminus S]$; since $|V_2\setminus S|=3k_2$ and $\Delta(H[V_1\setminus S])\le\Delta_1\le k_1-1$, the induction hypothesis partitions $V_1\setminus S$ and $V_2\setminus S$ into $k_1$ and $k_2$ independent $3$-sets, and together with $S$ this partitions $V(H)$.
-
-(10) \emph{Conclusion.} This proves $(\star_k)$ for all $k\ge 1$. Applying it to $H=\overline{G}$ gives a partition of $V(G)$ into $k$ triangles, which is (1). If $G$ is $d$-regular with $d\ge 2n/3$ then $\delta(G)=d\ge 2n/3$ and (1) applies, giving (2).
-\end{proof}
-
-\begin{theorem}[Graphs without triangle factors below $2n/3$]\label{thm:bad-graph}
-Let $n,k$ be integers with $n\ge 6$, $2\le k\le n-1$ and $nk$ even. If $k<2n/3$, then there is a simple, connected, bridgeless $k$-regular graph on $n$ vertices with no $K_3$-factor.
-\end{theorem}
-\begin{proof}
-(1) \emph{Three cases.} If $n$ is even, then either $k\le n/2$ or $k>n/2$; if $n$ is odd, then either $k\le(n-1)/2$ or $k\ge(n+1)/2>n/2$. Thus every admissible pair is covered by (A) $n$ even and $k\le n/2$; (B) $n$ odd and $k\le(n-1)/2$; (C) $n/2<k<2n/3$.
-
-(2) \emph{Case (A).} Write $n=2m$ and $V=A\sqcup B$ with $A=\{a_0,\dots,a_{m-1}\}$, $B=\{b_0,\dots,b_{m-1}\}$, indices mod $m$, and join $a_i$ to $b_j$ whenever $j-i\in\{0,1,\dots,k-1\}\pmod m$. Since $k\le m$ the $k$ shifts are distinct, so this is a simple $k$-regular bipartite graph. It is triangle-free, hence has no $K_3$-factor. It is connected because $a_i-b_{i+1}-a_{i+1}$ is a path for every $i$ (here $k\ge 2$). It is bridgeless: if $e=xy$ with $x\in A$, $y\in B$ were a bridge and $C$ the component of $x$ in $G-e$, then counting degrees in $G[C]$ from the two sides gives $k|C\cap A|=e(C\cap A,C\cap B)+1$ and $k|C\cap B|=e(C\cap A,C\cap B)$, whence $k(|C\cap A|-|C\cap B|)=1$, impossible for $k\ge 2$.
-
-(3) \emph{Case (B).} Here $n$ is odd, so $nk$ even forces $k$ even, and $n\ge 7$. If $k=2$ take the cycle $C_n$: it is connected, $2$-regular, triangle-free as $n\ge 4$, and bridgeless. If $k\ge 4$, put $m=(n-1)/2$, let $G_0$ be the bipartite circulant of case (A) on $\{a_i\},\{b_i\}$ ($i\in\mathbb Z_m$) with joins $a_ib_j$ for $(j-i)\bmod m\in\{0,\dots,k-1\}$ (this is simple and $k$-regular because $k\le m$), delete the $s=k/2$ edges $a_ib_i$ with $0\le i<s$, and add a new vertex $v$ adjacent to $a_0,\dots,a_{s-1}$ and $b_0,\dots,b_{s-1}$. The resulting graph $G$ is $k$-regular: each of $a_i,b_i$ with $i<s$ lost one edge and gained the edge to $v$, the remaining vertices keep degree $k$, and $d(v)=2s=k$. $G$ is connected: each $a_i$ with $i<s$ meets $v$, and $a_i-b_i-a_{i-1}$ for $i\ge s$ walks down to $a_{s-1}$; each $b_j$ meets $a_j$ or $v$. $G$ has no $K_3$-factor: $G-v$ is bipartite and thus has no triangle, so every triangle of $G$ contains $v$, and any pairwise vertex-disjoint family contains at most one triangle through $v$, covering at most $3<n$ vertices. $G$ is bridgeless because $k$ is even: if $e$ were a bridge and $C$ a component of $G-e$, then $k|C|=2|E(G[C])|+1$ would be odd.
-
-(4) \emph{Case (C).} Put $d=2k-n$ and $r=n-1-k$. Then $d\ge 1$ since $k>n/2$, $d\le k-1$, $r\ge 1$ since $k<2n/3$ and $n\ge 6$, and $kd$ is even. Take a set $N$ of size $k$ carrying a $d$-regular simple graph $H$ (a circulant on $N=\mathbb Z_k$ with the $d$ shifts $\pm1,\dots,\pm d/2$ if $d$ is even, and with the additional shift $k/2$ if $d$ is odd, in which case $k$ is even), a set $R$ of size $r$ disjoint from $N$, a new vertex $v$, and set $E(G)=\{vx:x\in N\}\cup\{xy: x\in N,\ y\in R\}\cup E(H)$. Then $G$ is $k$-regular: $d(v)=k$, each $x\in N$ has the neighbours $v$, the $r$ elements of $R$ and its $d$ neighbours in $H$, totalling $1+r+d=k$, and each $y\in R$ is adjacent to all of $N$. $G$ is connected and bridgeless: each edge $xx'$ of $H$ lies on the triangle $x,x',y$ for any $y\in R$; each edge $xy$ with $x\in N$, $y\in R$ lies on the triangle $x,y,x'$ for a neighbour $x'$ of $x$ in $H$; and each edge $vx$ lies on the triangle $v,x,x'$. Finally $R$ is independent and every neighbour of a vertex of $R$ lies in $N$, so every triangle of $G$ contains at least two vertices of $N$; hence $m$ pairwise disjoint triangles use at least $2m$ vertices of $N$, so $m\le k/2$ and $3m\le 3k/2<3\cdot(2n/3)/2=n$, and there is no $K_3$-factor.
-
-(5) \emph{Conclusion.} Cases (A)--(C) cover all admissible pairs $(n,k)$ with $n\ge 6$, $2\le k\le n-1$, $nk$ even and $k<2n/3$, and in each case the constructed graph has no $K_3$-factor.
-\end{proof}
-
-\subsection{A graph with no weak triangle orientation below $n/2$}
-
-\begin{theorem}[No weak triangle orientation at or below $n/2$]\label{thm:weak-bad}
-Let $n,k$ be integers with $2\le k\le n-1$, $nk$ even and $k\le n/2$. Then there exists an $n$-vertex simple, connected, bridgeless $k$-regular graph $G$ such that for every orientation $D$ of $G$ some vertex lies in no directed $3$-cycle of $D$.
-\end{theorem}
-\begin{proof}
-(1) \emph{Vertices in no triangle.} If $v$ lies in no triangle of $G$, then $v$ lies in no directed $3$-cycle of any orientation of $G$: the three edges of a directed $3$-cycle through $v$ would make $v$ a vertex of a triangle.
-
-(2) \emph{Even degree and bridges.} If $G$ is $k$-regular with $k$ even, then $G$ has no bridge. Indeed, if $e$ were a bridge and $C$ the vertex set of a component of $G-e$, then $|\delta(C)|=1$ and
-\[
-k|C|=\sum_{x\in C}\deg_G(x)=2|E(G[C])|+|\delta(C)|=2|E(G[C])|+1
-\]
-would be odd, whereas $k$ even makes $k|C|$ even.
-
-(3) \emph{The bipartite case.} If $G$ is connected, $k$-regular and bipartite with bipartition $A\cup B$ and $k\ge2$, then $G$ has no bridge: if $e=ab$ were a bridge with $a\in A$, $b\in B$, and $C$ is the component of $G-e$ containing $a$, then counting the edges of $G[C]$ from the two sides gives $k|C\cap A|-1=k|C\cap B|$, that is $k(|C\cap A|-|C\cap B|)=1$, impossible for $k\ge2$.
-
-(4) \emph{$n$ even.} Write $n=2m$; then $2\le k\le m$. Let $G_1$ have vertex set $X\cup Y$ with $X=\{x_0,\dots,x_{m-1}\}$, $Y=\{y_0,\dots,y_{m-1}\}$ and edge set $\{x_iy_j:(j-i)\bmod m\in\{0,1,\dots,k-1\}\}$, indices modulo $m$. Then $G_1$ is simple and $k$-regular; it is bipartite, hence has no triangle; it is connected, because $x_iy_{i+1}$ and $x_{i+1}y_{i+1}$ are edges (as $k\ge2$), so $x_i$ and $x_{i+1}$ lie in a common component; and it is bridgeless by (3). By (1) no vertex of $G_1$ lies in a directed $3$-cycle of any orientation of $G_1$.
-
-(5) \emph{$n$ odd.} Then $nk$ even forces $k$ even. Write $n=2m+1$; from $k\le n/2$ and $k$ integral we get $2\le k\le m$. Let $G_2$ have vertex set $X\cup\{x_*\}\cup Y$ with $X=\{x_0,\dots,x_{m-1}\}$ and $Y=\{y_0,\dots,y_{m-1}\}$, indices modulo $m$, and edges given by (a) $x_*y_j$ for $0\le j\le k-1$; (b) $x_iy_j$ when $(j-i)\bmod m\in\{1,\dots,k-1\}$, or when $j=i$ and $i\ge k$; (c) $x_{2t}x_{2t+1}$ for $t=0,\dots,k/2-1$. One checks that $G_2$ is simple and $k$-regular; moreover $G_2$ is connected and bridgeless by (2), and since $N(x_*)=\{y_0,\dots,y_{k-1}\}\subseteq Y$ with $Y$ independent, the vertex $x_*$ lies in no triangle of $G_2$. By (1), $x_*$ lies in no directed $3$-cycle of any orientation of $G_2$.
-
-(6) In both cases the graph constructed has the required property.
-\end{proof}
-
-\subsection{The strong threshold for $3\nmid n$}
-
-\begin{theorem}[Strong threshold, $3\nmid n$]\label{thm:strong-not-div}
-Let $n\ge 3$ be an integer with $3\nmid n$, and let $\Fn$ be the feasible set. Then:
-(1) for every $k\in\Fn$ there is a simple, connected, bridgeless $k$-regular graph on $n$ vertices;
-(2) no orientation $D$ of any $n$-vertex simple graph satisfies $c_D(v)=1$ for all $v\in V$;
-(3) if $t\in\Fn$ satisfies (a) and (b), then $t=n-1$;
-(4) $n-1\in\Fn$, and $t=n-1$ satisfies (a) and (b); hence under the literal definition the admissible $t$ is unique and equals $n-1$;
-(5) if (a) is replaced by (a$'$), then no $t\in\Fn$ satisfies (a$'$) and (b): under this non-vacuous reading the strong threshold is void.
-\end{theorem}
-\begin{proof}
-(1) \emph{Explicit construction, even degree.} Let $k=2r\ge 2$, so $1\le r\le(n-1)/2$. Take $V=\mathbb Z_n$ and $E=\{\{i,i+j\}: i\in\mathbb Z_n,\ 1\le j\le r\}$ with indices mod $n$. For each $i$ the $2r$ vertices $i\pm1,\dots,i\pm r$ are pairwise distinct: if $j_1\equiv\pm j_2\pmod n$ with $1\le j_1,j_2\le r$, then $j_1=j_2$, since $j_1+j_2\le 2r\le n-1<n$ excludes $j_1+j_2\ge n$ and $j\equiv -j$ would force $2j\ge n$. Hence the graph is simple and $k$-regular. The edges $\{i,i+1\}$ form a Hamiltonian cycle, so it is connected; and every edge lies on a cycle: $\{i,i+1\}$ on the Hamiltonian cycle, and $\{i,i+j\}$ with $2\le j\le r$ on $i\to i+1\to\dots\to i+j\to i$, whose $j+1\le r+1\le n$ vertices are distinct. So the graph is bridgeless.
-
-(2) \emph{Explicit construction, odd degree.} Let $k=2r+1\in\Fn$; then $n$ is even and $1\le r\le(n-2)/2$, so $n/2\notin\{\pm1,\dots,\pm r\}\pmod n$. Take $V=\mathbb Z_n$ and $E=\{\{i,i\pm j\}: i\in\mathbb Z_n,\ 1\le j\le r\}\cup\{\{i,i+n/2\}: i\in\mathbb Z_n\}$. As in (1) the shifts are pairwise distinct, so the graph is simple and $k$-regular; it contains the Hamiltonian cycle of shift $1$, hence is connected; and each edge lies on a cycle, the antipodal edge $\{i,i+n/2\}$ on $i\to i+1\to\dots\to i+n/2\to i$. So it is bridgeless. Steps (1) and (2) cover every $k\in\Fn$ and every $n\ge 3$, which proves (1).
-
-(3) \emph{Proof of (2).} Let $D$ be an orientation of an $n$-vertex simple graph with $c_D(v)=1$ for all $v$. By Lemma~\ref{lem:cd-one} the directed $3$-cycles of $D$ partition $V$ into triples, so $3\mid n$, contradicting $3\nmid n$. Moreover $c_D(v)$ is a non-negative integer, so some vertex satisfies $c_D(v)\ne 1$, i.e. $c_D(u)=0$ or $c_D(w)\ge 2$; this is precisely the bad alternative of condition (b).
-
-(4) \emph{Proof of (3).} Let $t\in\Fn$ satisfy (a) and (b), and suppose that $k\in\Fn$ with $k>t$. By (a) every $n$-vertex simple connected bridgeless $k$-regular graph has a strong triangle orientation; by (1) at least one such graph $G$ exists; by (3) no orientation of $G$ is strong. Contradiction. Hence $t$ is the largest element of $\Fn$; since $2\le n-1$ and $n(n-1)$ is even we have $n-1\in\Fn$, and $n-1$ is the largest element of $\{2,\dots,n-1\}$. So $t=n-1$.
-
-(5) \emph{Proof of (4).} For $t=n-1$ condition (a) is vacuous, because no $k\in\Fn$ satisfies $k>n-1$. Condition (b) asks that for every $k\in\Fn$ there is a graph with the bad alternative; by (1) such a graph exists and by (3) every orientation of it satisfies the bad alternative. Thus $t=n-1$ satisfies (a) and (b), and by (4) it is the only element of $\Fn$ that does.
-
-(6) \emph{Proof of (5).} Suppose $t\in\Fn$ satisfies (a$'$) and (b). By (a$'$) there is $k_0\in\Fn$ with $k_0>t$; by (1) there is a simple connected bridgeless $k_0$-regular graph $G_0$ on $n$ vertices, and by (3) $G_0$ admits no strong triangle orientation, contradicting the second half of (a$'$). Hence no $t\in\Fn$ satisfies (a$'$) and (b).
-\end{proof}
-
-\subsection{The strong threshold for $3\mid n$}
-
-\begin{theorem}[The minimal feasible strong degree]\label{thm:kmin}
-Let $n\ge 3$ with $3\mid n$ and let $k_{\min}(n)=\min S(n)$. Then
-(a) $k_{\min}(3)=2$;
-(b) $k_{\min}(n)=3$ for $n\ge 6$, $n\equiv 0\pmod 6$;
-(c) $k_{\min}(n)=4$ for $n\ge 6$, $n\equiv 3\pmod 6$;
-(d) in particular, for $n\equiv 3\pmod 6$ and $n\ge 9$ there is no $3$-regular simple graph on $n$ vertices, since $3n$ is odd; so the assertion ``$k_{\min}(n)=3$ for all $3\mid n$ with $n\ge 6$'' fails on this residue class.
-\end{theorem}
-\begin{proof}
-(1) \emph{Obstructions $k=0$ and $k=1$.} A $0$-regular graph has no edges and is disconnected for $n\ge 3$. A $1$-regular graph has every component isomorphic to $K_2$, so it is disconnected for $n\ge 3$ (and no $1$-regular graph on odd $n$ exists). Also, for odd $n$ the parity of $nk$ forces $k$ even.
-
-(2) \emph{Obstruction $k=2$ for $n\ge 6$.} A connected $2$-regular graph is a cycle $C_n$: taking a longest path $v_0v_1\dots v_l$, the two neighbours of $v_0$ are $v_1$ and some $v_i$ with $i\ge 2$, giving a cycle whose vertices already use both incident edges, so no edge leaves the cycle. For $n\ge 4$ the cycle $C_n$ has no triangle, hence no $K_3$-factor; by Theorem~\ref{thm:equivalence} it has no strong triangle orientation.
-
-(3) \emph{The residue class $n\equiv 3\pmod 6$, $n\ge 9$.} Here $n$ is odd, so $k$ must be even; thus $k\le 3$ leaves only $k=0$ or $k=2$, both excluded by (1) and (2). Hence $k_{\min}(n)\ge 4$, and since $3n$ is odd no $3$-regular graph exists, which is (d).
-
-(4) \emph{Construction $G_A$ for $n\equiv 0\pmod 6$.} Let $n=6t$ with $t\ge 1$ and $m=n/3=2t$, indices in $\mathbb Z_m$. Put $V=\{a_i,b_i,c_i: i\in\mathbb Z_m\}$ and take as edges the triangles $T_i=\{a_i,b_i,c_i\}$ together with the pairs $a_ib_{i+1}$ ($i\in\mathbb Z_m$) and $c_ic_{i+t}$ ($0\le i\le t-1$). Since $t<m$, every added edge joins two distinct triangles, so the graph is simple; each vertex lies in exactly one triangle and in exactly one added edge (the pairs $a_i\mapsto b_{i+1}$ form a perfect matching between the $a$'s and the $b$'s and the pairs $c_ic_{i+t}$ match the $c$'s), so the graph is $3$-regular and $\{T_i\}$ is a $K_3$-factor. The closed walk $a_0\to b_1\to a_1\to b_2\to\dots\to a_{m-1}\to b_0\to a_0$ visits all $a_i$ and $b_i$ once, and every $c_i$ is adjacent to $a_i$, so the graph is connected. Every edge lies on a cycle: the edges of $T_i$ on $T_i$, the edges $a_ib_{i+1}$ on the closed walk above, and $c_ic_{i+t}$ on the cycle $c_i\to c_{i+t}\to a_{i+t}\to b_{i+t+1}\to\dots\to a_{i-1}\to b_i\to c_i$, whose vertices are pairwise distinct because $t<m=2t$. So $G_A$ is bridgeless, and by Theorem~\ref{thm:equivalence} it has a strong triangle orientation. Hence $3\in S(n)$.
-
-(5) \emph{Construction $G_B$ for $n\equiv 3\pmod 6$.} Let $n=3m$ with $m$ odd and $m\ge 3$, indices in $\mathbb Z_m$. Put $V=\{a_i,b_i,c_i: i\in\mathbb Z_m\}$ and take as edges the triangles $T_i$ together with $a_ia_{i+1}$, $b_ib_{i+1}$, $c_ic_{i+1}$ ($i\in\mathbb Z_m$). Since $m\ge 3$ the added edges join distinct triangles and are pairwise distinct, so the graph is simple; each vertex $x_i$ has the two neighbours inside $T_i$ and $x_{i-1}$, $x_{i+1}$, so it is $4$-regular; the triangles $T_i$ are connected in a cycle by the edges $a_ia_{i+1}$, so it is connected; and every edge lies on a cycle, the edges of $T_i$ on $T_i$ and $a_ia_{i+1}$ on $a_i\to a_{i+1}\to b_{i+1}\to b_i\to a_i$ (similarly for $b_ic_{i+1}$ and $c_ia_{i+1}$). Since $\{T_i\}$ is a $K_3$-factor, Theorem~\ref{thm:equivalence} gives a strong triangle orientation. Hence $4\in S(n)$.
-
-(6) \emph{The case $n=3$.} Here $\Fn=\{2\}$ and $k=0,1$ are impossible by (1), while $K_3$ with the cyclic orientation $a\to b\to c\to a$ is a strong triangle orientation; so $k_{\min}(3)=2$, which is (a).
-
-(7) \emph{Conclusion.} Part (b) follows from (1), (2) and (4); part (c) from (3) and (5); part (d) is (3); part (a) is (6).
-\end{proof}
-
-\begin{theorem}[Upward closure of $S(n)$ and $\Ks(n)$]\label{thm:upward}
-Let $n\ge 3$, let $S(n)$ and $k_{\min}(n)$ be as in Section~\ref{sec:def}, and let $\Ks(n)$ be defined as there. Then
-(1) $\Ks(n)=\min\{k\in S(n): \{k'\in\Fn: k'\ge k\}\subseteq S(n)\}$; hence, when $S(n)\ne\emptyset$, $\Ks(n)=k_{\min}(n)$ if and only if $S(n)$ is upward closed in $\Fn$;
-(2) if $3\mid n$, then $S(n)=\{k\in\Fn: k\ge k_{\min}(n)\}$ is upward closed, and $\Ks(n)=k_{\min}(n)$ equals $2$ for $n=3$, $3$ for $n\equiv0\pmod 6$, $n\ge 6$, and $4$ for $n\equiv3\pmod 6$, $n\ge 6$;
-(3) if $3\nmid n$, then $S(n)=\emptyset$, and $k_{\min}(n)$ and $\Ks(n)$ are both void;
-(4) for $n=3$ one has $S(3)=\{2\}$ and $k_{\min}(3)=\Ks(3)=2$.
-\end{theorem}
-\begin{proof}
-(1) Unfolding the definition, $k\in\Fn$ belongs to the defining set of $\Ks(n)$ exactly when $k\in S(n)$ and $\{k'\in\Fn: k'\ge k\}\subseteq S(n)$; this is the first assertion. If $S(n)$ is upward closed then that set equals $S(n)$ and $\Ks(n)=\min S(n)$. Conversely, if $S(n)\ne\emptyset$ and $\Ks(n)=k_{\min}(n)=k_0$, then every $k'\in\Fn$ with $k'\ge k_0$ lies in $S(n)$, and every $k\in S(n)$ satisfies $k\ge k_0$; hence for $k\in S(n)$ and $k'\in\Fn$ with $k'\ge k$ we have $k'\ge k_0$, so $k'\in S(n)$.
-
-(2) \emph{A lifting lemma.} Let $m\ge 2$ and $q\ge 1$, let $H$ be a loopless multigraph on $B$ with $|B|=m$, every degree equal to $q$, and edge multiplicity at most $3$. Then there is a simple $(q+2)$-regular graph $G$ on $3m$ vertices with a strong triangle orientation; $G$ is connected if $H$ is, and bridgeless if $H$ is. Construction: $V(G)=B\times\mathbb Z_3$; inside each fibre $\{b\}\times\mathbb Z_3$ join the three vertices, and for each of the $\mu\le 3$ parallel edges between $b$ and $b'$ (numbered $t=0,\dots,\mu-1$) join $(b,j)$ to $(b',j+t)$ for all $j\in\mathbb Z_3$. Each vertex then has degree $2+q$, the graph is simple, connectedness and bridgelessness transfer from $H$, and ordering $B$ and orienting cross-fibre edges from the smaller fibre to the larger one makes every directed $3$-cycle equal to a fibre triangle, so $c_D(v)=1$ everywhere.
-
-(3) \emph{Base multigraphs.} For even $m\ge 4$ and $2\le q\le 2m-2$ there is a loopless multigraph $H$ on $\mathbb Z_m$ with all degrees $q$, multiplicities at most $3$, connected and bridgeless: put $c_a\in\{0,1,2,3\}$ parallel edges of each shift $a=1,\dots,m/2-1$ and $c_{m/2}$ edges of the antipodal shift, choosing $c_{m/2}=0$ for even $q$ and $c_{m/2}=1$ for odd $q$ and writing the remaining half of $q$ as a sum of $m/2-1$ terms from $\{0,1,2,3\}$ with $c_1\ge 1$; each edge then lies on a cycle. For odd $m\ge 3$ and even $q$ with $2\le q\le 2m-2$ the same construction with shifts $1,\dots,(m-1)/2$ works. For $q=1$ and even $m\ge 2$ the multiset of edges $\{i,i+1\}$, $\{i,i+m/2\}$ on $\mathbb Z_m$ is a connected bridgeless $3$-regular multigraph of multiplicity $1$ (with three parallel edges when $m=2$), which plugged into (2) gives a $3$-regular graph on $3m$ vertices with a strong triangle orientation.
-
-(4) \emph{The inclusion $\{k\in\Fn: k\ge k_{\min}(n)\}\subseteq S(n)$ for $3\mid n$, $n\ge 6$.} Let $k_{\min}(n)=3$ for $n\equiv0\pmod 6$ and $k_{\min}(n)=4$ for $n\equiv3\pmod 6$ (Theorem~\ref{thm:kmin}). If $k\ge 2n/3$ and $k\in\Fn$, then Theorem~\ref{thm:factor-delta}(2) gives a $K_3$-factor for every $n$-vertex simple connected bridgeless $k$-regular graph, and Theorem~\ref{thm:equivalence} turns it into a strong triangle orientation; hence $k\in S(n)$. If $k_{\min}(n)\le k<2n/3$, write $n=3m$ and $q=k-2$; then $q\ge1$ and the multigraphs of (3) together with the lifting lemma of (2) produce an $n$-vertex simple connected bridgeless $k$-regular graph with a strong triangle orientation, hence $k\in S(n)$. If $k<k_{\min}(n)$ then $k\notin S(n)$ by definition of $k_{\min}$. Therefore $S(n)=\{k\in\Fn: k\ge k_{\min}(n)\}$, which is upward closed, and $\Ks(n)=k_{\min}(n)$ by (1).
-
-(5) \emph{The case $3\nmid n$.} If $3\nmid n$, then by Lemma~\ref{lem:cd-one} no $n$-vertex graph has a strong triangle orientation, so $S(n)=\emptyset$ and both quantities are void: this is (3). For $n=3$ we have $\Fn=\{2\}=\{k_{\min}(3)\}$ and $\{k'\in\Fn: k'\ge 2\}\subseteq S(3)$, so $\Ks(3)=2$, which is (4).
-\end{proof}
-
-\begin{theorem}[Strong threshold, $3\mid n$]\label{thm:strong-div}
-Let $n\ge 3$ with $3\mid n$ and, for $n\ge 6$, put $t^*(n)=\max\{k\in\Fn: k<2n/3\}$. Then
-(1) for $n=3$ we have $\Fn=\{2\}$ and no $t\in\Fn$ satisfies (a) and (b), so $\Tstr(3)$ is void;
-(2) for $n\ge 6$ we have $t^*(n)\in\Fn$, with $t^*(n)=2n/3-1$ for $n\equiv0\pmod 6$ and $t^*(n)=2n/3-2$ for $n\equiv3\pmod 6$, and $t^*(n)$ is the unique $t\in\Fn$ satisfying (a) and (b), so $\Tstr(n)=t^*(n)$;
-(3) for $n\ge 6$, $\max\{k\in\Fn: k<k_{\min}(n)\}=2$ where $k_{\min}(n)=3$ for $n\equiv0\pmod 6$ and $k_{\min}(n)=4$ for $n\equiv3\pmod 6$; so the candidate formula $\max\{k\in\Fn: k<k_{\min}(n)\}$ returns $2\ne\Tstr(n)$ and is wrong. In particular $\Tstr(6)=3$ while the candidate gives $2$, and $t=2$ fails (a) at $k=3$: the graph $K_{3,3}$ is simple, connected, bridgeless and $3$-regular on $6$ vertices, it contains no triangle, hence no $K_3$-factor and no strong triangle orientation.
-\end{theorem}
-\begin{proof}
-(1) \emph{Reduction to factors.} By Theorem~\ref{thm:equivalence}, an $n$-vertex simple graph has a strong triangle orientation if and only if it has a $K_3$-factor; so condition (a) can be read as ``every such graph contains a $K_3$-factor'' and the bad alternative of (b) as ``no orientation is strong''.
-
-(2) \emph{Side (a) for $k\ge 2n/3$.} Let $n\ge 6$, $3\mid n$, $k\in\Fn$ with $k\ge 2n/3$, and let $G$ be any $n$-vertex simple connected bridgeless $k$-regular graph. Then $G$ is $d$-regular with $d=k\ge 2n/3$ and $nd=nk$ even, so Theorem~\ref{thm:factor-delta}(2) gives a $K_3$-factor, and Theorem~\ref{thm:equivalence} a strong triangle orientation.
-
-(3) \emph{Side (b) for $k<2n/3$.} Let $n\ge 6$, $3\mid n$, $k\in\Fn$ with $k<2n/3$. By Theorem~\ref{thm:bad-graph} there is an $n$-vertex simple connected bridgeless $k$-regular graph without a $K_3$-factor; by Theorem~\ref{thm:equivalence} it has no strong triangle orientation, so every orientation $D$ of it has a vertex with $c_D(v)\ne1$, that is $c_D(u)=0$ or $c_D(w)\ge 2$.
-
-(4) \emph{The value of $t^*(n)$.} If $n\equiv0\pmod 6$ then $n$ is even, so $\Fn=\{2,3,\dots,n-1\}$ and $2n/3$ is an integer; hence $t^*(n)=2n/3-1\in\Fn$. If $n\equiv3\pmod 6$ then $n$ is odd, so $\Fn$ consists of the even integers in $\{2,\dots,n-1\}$; writing $n=6s+3$ ($s\ge1$) gives $2n/3=4s+2$ even, so $t^*(n)=4s=2n/3-2\in\Fn$.
-
-(5) \emph{$t^*(n)$ satisfies (a).} Let $k\in\Fn$ with $k>t^*(n)$. By maximality of $t^*(n)$ we cannot have $k<2n/3$, so $k\ge 2n/3$ and (2) applies.
-
-(6) \emph{$t^*(n)$ satisfies (b).} Let $k\in\Fn$ with $k\le t^*(n)$. Then $k<2n/3$ and (3) applies.
-
-(7) \emph{Uniqueness, lower bound.} Let $t\in\Fn$ satisfy (a) and suppose $t<t^*(n)$. Take $k=t^*(n)\in\Fn$; then $k>t$ and $k<2n/3$, so by Theorem~\ref{thm:bad-graph} there is an $n$-vertex simple connected bridgeless $k$-regular graph without a $K_3$-factor, hence without a strong triangle orientation, contradicting (a) at $k$. So $t\ge t^*(n)$.
-
-(8) \emph{Uniqueness, upper bound.} Let $t\in\Fn$ satisfy (b) and suppose $t>t^*(n)$. Since $t^*(n)$ is the largest element of $\Fn$ below $2n/3$, we get $t\ge 2n/3$. Take $k=t$: if an $n$-vertex simple connected bridgeless $t$-regular graph exists, then by (2) it has a strong triangle orientation and so fails the bad alternative required by (b); if no such graph exists, the existential assertion of (b) fails as well. Either way (b) is contradicted, so $t\le t^*(n)$.
-
-(9) \emph{Conclusion for $n\ge 6$.} By (5)--(8), $t^*(n)$ is the unique element of $\Fn$ satisfying (a) and (b), and by (4) it takes the stated values: this is (2).
-
-(10) \emph{The case $n=3$.} Here $\Fn=\{2\}$. Every $3$-vertex simple connected $2$-regular graph is $K_3$, which has a strong triangle orientation; so condition (b) at $k=2$ fails for the only candidate $t=2$, and $\Tstr(3)$ is void: this is (1).
-
-(11) \emph{The wrong candidate.} Let $n\ge 6$ with $3\mid n$. By Theorem~\ref{thm:kmin}, $k_{\min}(n)=3$ for $n\equiv0\pmod 6$ and $k_{\min}(n)=4$ for $n\equiv3\pmod 6$. In the first case $\Fn=\{2,\dots,n-1\}$ gives $\{k\in\Fn: k<3\}=\{2\}$; in the second case $\Fn$ consists of the even integers and $\{k\in\Fn: k<4\}=\{2\}$. So $\max\{k\in\Fn: k<k_{\min}(n)\}=2$ in both cases, while (4) gives $t^*(n)\ge3$. The candidate is therefore wrong, and for $n=6$ it is refuted by $K_{3,3}$ as stated in (3).
-\end{proof}
-
-\subsection{The weak threshold $\Twk(n)$}\label{ssec:weak}
-
-\begin{theorem}[Weak orientations above $n/2$]\label{thm:weak-good}
-Let $G$ be an $n$-vertex simple $k$-regular graph with integer $k>n/2$. Then $G$ admits a weak triangle orientation, that is, an orientation $D$ of $E(G)$ in which every vertex lies in at least one directed $3$-cycle.
-\end{theorem}
-\begin{proof}
-(1) \emph{Common neighbours.} For all $u,v\in V$ the inclusion $N(u)\cup N(v)\subseteq V$ and the fact that $G$ is $k$-regular give
-\[
-|N(u)\cap N(v)|=|N(u)|+|N(v)|-|N(u)\cup N(v)|=2k-|N(u)\cup N(v)|\ge 2k-n.
-\]
-Since $k>n/2$ and $2k-n$ is an integer, $|N(u)\cap N(v)|\ge1$.
-
-(2) \emph{Every vertex lies in a triangle.} Let $v\in V$. As $k>n/2\ge0$ and $k$ is an integer, $N(v)\ne\emptyset$; choose $u\in N(v)$. By (1) there is $w\in N(u)\cap N(v)$. Since $G$ is simple, $w\ne u$ and $w\ne v$, and $vu,uw,wv\in E$, so $\{v,u,w\}$ is a triangle containing $v$.
-
-(3) \emph{Compatible families and the extension lemma.} A family $F$ of oriented triangles is \emph{compatible} if any two of its members give the same direction to a common edge; $F$ \emph{covers} $v$ if $v$ is a vertex of some member of $F$. Extension lemma: if $F$ is compatible, $v$ is covered by no member of $F$, and $T_0=\{v,x,y\}$ is a triangle, then some cyclic orientation $\rho$ of $T_0$ makes $F\cup\{(T_0,\rho)\}$ compatible. Indeed, as $v$ is uncovered, neither $vx$ nor $vy$ is used by a member of $F$; if $xy$ is unused as well, any cyclic orientation of $T_0$ will do; if $xy$ is used by $F$, it carries a single direction and we choose $\rho$ to agree with it, namely $x\to y\to v\to x$ if $F$ uses $x\to y$, and $y\to x\to v\to y$ otherwise.
-
-(4) \emph{A maximal compatible family covers $V$.} There are at most $\binom n3$ triangles and each has two cyclic orientations, so the collection of compatible families is finite; let $F$ be one of maximum size. If some $v$ is not covered by $F$, then (2) supplies a triangle $T_0$ through $v$, and (3) extends $F$ to a compatible family with $|F|+1$ members, contradicting maximality.
-
-(5) \emph{Assembly.} Orient every edge used by a member of $F$ in the common direction of all members using it (well defined by compatibility), and orient every remaining edge in an arbitrary fixed way. Then $D$ is an orientation of $E(G)$. For $v\in V$, (4) gives a member $(T,\rho)\in F$ covering $v$; the three edges of $T$ are oriented as in $\rho$, so $T$ is a directed $3$-cycle of $D$ through $v$. Hence $D$ is a weak triangle orientation.
-\end{proof}
-
-\begin{theorem}[The weak threshold]\label{thm:weak-threshold}
-Let $n$ be a positive integer and $\Fn=\{k\in\mathbb Z:2\le k\le n-1,\ nk\ \text{even}\}$. Call $t\in\Fn$ \emph{weakly admissible} if $(a)$ every $n$-vertex simple connected bridgeless $k$-regular graph with $k\in\Fn$ and $k>t$ has a weak triangle orientation, and $(b)$ for every $k\in\Fn$ with $k\le t$ there is an $n$-vertex simple connected bridgeless $k$-regular graph $G$ such that every orientation $D$ of $G$ has a vertex $u$ with $c_D(u)=0$. Then:
-(1) for $n\ge4$ the set $\{k\in\Fn:k\le n/2\}$ is nonempty; its maximum $t^*$ is the unique weakly admissible element of $\Fn$, and $t^*=n/2$ if $n$ is even, $t^*=(n-1)/2$ if $n\equiv1\pmod4$, and $t^*=(n-3)/2$ if $n\equiv3\pmod4$;
-(2) for $n=3$ we have $\Fn=\{2\}$ and no $t\in\Fn$ is weakly admissible, so $\Twk(3)$ is void;
-(3) for $n\le2$ we have $\Fn=\emptyset$, so $\Twk(n)$ is void.
-\end{theorem}
-
-\begin{proof}
-(1) \emph{Existence and value of $t^*$.} For $n\ge4$ we have $2\in\Fn$ and $2\le n/2$, so $A_n=\{k\in\Fn:k\le n/2\}$ is nonempty and finite, and its maximum $t^*$ exists. If $n$ is even then $\Fn=\{2,\dots,n-1\}$ and $t^*=n/2$. If $n$ is odd then $\Fn$ consists of the even integers of $\{2,\dots,n-1\}$; for $n\equiv1\pmod4$ the number $(n-1)/2$ is even and at most $n/2$, so $t^*=(n-1)/2$, while for $n\equiv3\pmod4$ (hence $n\ge7$) the largest even integer below $n/2$ is $(n-3)/2$.
-
-(2) \emph{$t^*$ satisfies $(a)$.} Let $k\in\Fn$ with $k>t^*$. By maximality of $t^*$ we cannot have $k\le n/2$, so $k>n/2$ and Theorem~\ref{thm:weak-good} applies to every $n$-vertex simple connected bridgeless $k$-regular graph.
-
-(3) \emph{$t^*$ satisfies $(b)$.} Let $k\in\Fn$ with $k\le t^*$. Since $t^*\le n/2$ we get $k\le n/2$, and Theorem~\ref{thm:weak-bad} provides the required graph.
-
-(4) \emph{Uniqueness.} Let $t'\in\Fn$ be weakly admissible. If $t'>t^*$ then $t'>n/2$; taking $k=t'$ in $(b)$, either such a graph exists, and then it has a weak triangle orientation by Theorem~\ref{thm:weak-good} and fails the alternative required by $(b)$, or no such graph exists and the existential assertion of $(b)$ fails; either way we get a contradiction. If $t'<t^*$, take $k=t^*\in\Fn$; then $t'<k\le n/2$, and Theorem~\ref{thm:weak-bad} gives an $n$-vertex simple connected bridgeless $k$-regular graph with no weak triangle orientation, contradicting $(a)$ at $t'$. Hence $t'=t^*$.
-
-(5) \emph{$n=3$.} Here $\Fn=\{2\}$. Every $3$-vertex simple connected $2$-regular graph is $K_3$, and orienting its edges cyclically gives a weak triangle orientation; hence $(b)$ fails at $k=2$ for the only candidate $t=2$, and $\Twk(3)$ is void.
-
-(6) \emph{$n\le2$.} For $n=1$ and $n=2$ the set $\Fn$ is empty, so no $t$ exists and $\Twk(n)$ is void.
-\end{proof}
-
-\subsection{The minimal feasible weak degree $\Kw(n)$}\label{ssec:kw}
-
-Call $k\in\Fn$ \emph{weakly minimal} if (i) there is an $n$-vertex simple connected bridgeless $k$-regular graph with a weak triangle orientation, and (ii) for every $k'\in\Fn$ with $k'\ge k$ there is an $n$-vertex simple connected bridgeless $k'$-regular graph with a weak triangle orientation; we write $\Kw(n)$ for the least such $k\in\Fn$, and say that $\Kw(n)$ is void if none exists.
-
-\begin{theorem}[The minimal feasible weak degree]\label{thm:kw-min}
-Let $n\ge1$ and $\Fn=\{k\in\mathbb Z:2\le k\le n-1,\ nk\ \text{even}\}$, and let $\Kw(n)$ be as just defined. Then:
-(1) $\Kw(3)=2$;
-(2) $\Kw(n)=3$ for even $n\ge4$;
-(3) $\Kw(n)=4$ for odd $n\ge5$;
-(4) $\Kw(n)$ is void for $n\le2$.
-\end{theorem}
-
-\begin{proof}
-(1) \emph{A vertex in no triangle.} If $v\in V$ lies in no triangle of $G$, then $c_D(v)=0$ for every orientation $D$ of $G$: a directed $3$-cycle through $v$ would give a triangle through $v$.
-
-(2) \emph{No weak orientation for $k=2$, $n\ge4$.} Let $n\ge4$ and let $G$ be an $n$-vertex simple connected $2$-regular graph. If $G$ contained a triangle $\{v,x,y\}$, then $N(v)=\{x,y\}$, $N(x)=\{v,y\}$ and $N(y)=\{v,x\}$, so no edge joins $\{v,x,y\}$ to $V\setminus\{v,x,y\}$; as $G$ is connected this forces $V=\{v,x,y\}$ and $n=3$, a contradiction. Hence $G$ has no triangle and, by (1), no weak triangle orientation. Thus $k=2$ violates condition (i) for every $n\ge4$.
-
-(3) \emph{Circulant construction, $k$ even and $k\ge4$.} Let $n\ge5$, let $k\in\Fn$ be even with $4\le k\le n-1$, and put $d=k/2\ge2$. On $\mathbb Z_n$ take the edges $\{i,i\pm j\}$ for $1\le j\le d$. Since $2d=k\le n-1$, the $k$ differences $\pm1,\dots,\pm d$ are pairwise distinct modulo $n$, so the graph is simple and $k$-regular; the edges $\{i,i+1\}$ form a Hamilton cycle, so it is connected; every edge lies on a cycle (the difference-$1$ edges on the Hamilton cycle, the difference-$j$ edges with $2\le j\le d$ on $i\to i+1\to\dots\to i+j\to i$), so it is bridgeless. Orient $i\to i+1$ on the difference-$1$ edges, $i+2\to i$ on the difference-$2$ edges, and the remaining edges arbitrarily. As $n\ge5$, for every $i$ the vertices $i,i+1,i+2$ are distinct and $i\to i+1\to i+2\to i$ is a directed $3$-cycle, so the orientation is weak.
-
-(4) \emph{Circulant construction, $k$ odd and $k\ge5$, $n$ even.} Let $n\ge6$ be even, $k\in\Fn$ odd with $5\le k\le n-1$, and put $d=(k-1)/2\ge2$. On $\mathbb Z_n$ take the edges $\{i,i\pm j\}$ for $1\le j\le d$ together with the antipodal edges $\{i,i+n/2\}$. Since $2d+1=k\le n-1$ we have $d<n/2$, so these differences are distinct and the graph is simple and $k$-regular; it is connected (the difference-$1$ edges form a Hamilton cycle) and bridgeless (the difference-$1$ edges lie on the Hamilton cycle, the difference-$j$ edges on $i\to\dots\to i+j\to i$, the antipodal edges on $i\to i+1\to\dots\to i+n/2\to i$). Orienting the difference-$1$ edges forward and the difference-$2$ edges backward yields the directed $3$-cycle $i\to i+1\to i+2\to i$ through every vertex.
-
-
-(5) \emph{$k=3$, $n\equiv0\pmod4$.} Write $n=4q$. On $\mathbb Z_n$ take the cycle edges $\{i,i+1\}$ and the chords $\{4t,4t+2\}$, $\{4t+1,4t+3\}$ for $0\le t\le q-1$. The chords form a perfect matching of edges that are not cycle edges, so the graph is simple and $3$-regular; it is connected (Hamilton cycle) and bridgeless (each chord lies in a triangle $i,i+1,i+2$). Orienting the cycle edges $i\to i+1$ and the chords $i+2\to i$ gives the directed $3$-cycles $4t\to4t+1\to4t+2\to4t$ and $4t+1\to4t+2\to4t+3\to4t+1$, which together cover all vertices.
-
-(6) \emph{$k=3$, $n\equiv2\pmod4$.} Write $n=4q+2$. On $\mathbb Z_n$ take the cycle edges $\{i,i+1\}$, the chords $\{4t,4t+2\}$ and $\{4t+3,4t+5\}$ for $0\le t\le q-1$ (indices modulo $n$), and the additional chord $\{1,4q\}$. The chords form a perfect matching of non-cycle edges; the graph is simple, $3$-regular and connected (Hamilton cycle); the difference-$2$ chords lie in triangles, and the chord $\{1,4q\}$ lies on the cycle $1\to2\to\dots\to4q\to1$, so the graph is bridgeless. With the same orientation rule the directed $3$-cycles $(4t,4t+1,4t+2)$ and $(4t+3,4t+4,4t+5)$ cover all vertices.
-
-(7) \emph{Even $n\ge4$.} Here $\Fn=\{2,\dots,n-1\}$. By (5) and (6) the value $k=3$ satisfies (i); and (ii) holds because for $k'\in\Fn$ with $k'\ge3$ we have: $k'=3$ handled by (5)--(6); $k'\ge4$ even gives $n\ge k'+1$ and is covered by (3); $k'\ge5$ odd with $n$ even is covered by (4). Since $k=2$ fails (i) by (2), $\Kw(n)=3$.
-
-(8) \emph{Odd $n\ge5$.} Here $k\in\Fn$ if and only if $k$ is even, so $\Fn$ is the set of even integers in $\{2,\dots,n-1\}$. Again $k=2$ fails (i) by (2). The value $k=4$ satisfies (i) by (3) with $d=2$, and (ii) because every $k'\in\Fn$ with $k'\ge4$ is even and at least $4$, hence covered by (3). Thus $\Kw(n)=4$.
-
-(9) \emph{$n=3$.} Here $\Fn=\{2\}$; the graph $K_3$ is simple, connected, bridgeless and $2$-regular, and a cyclic orientation of its edges is a weak triangle orientation, so $k=2$ satisfies (i) and (ii), and $\Kw(3)=2$.
-
-(10) \emph{$n\le2$.} For $n=1$ and $n=2$ the set $\Fn$ is empty, so $\Kw(n)$ is void.
-\end{proof}
-
-\section{Discussion}\label{sec:discussion}
-
-The four extremal functions are collected in Table~\ref{tab:summary}.
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{@{}lllll@{}}
-\toprule
-case & $\Tstr(n)$ & $\Twk(n)$ & $\Ks(n)$ & $\Kw(n)$\\
-\midrule
-$n\le2$ & void & void & void & void\\
-$n=3$ & void & void & $2$ & $2$\\
-$3\nmid n$, $n\ge4$ & $n-1$ (literal), void (non-vacuous) & $t_{\mathrm w}(n)$ & void & $3$ if $n$ even, $4$ if $n$ odd\\
-$n\equiv0\pmod6$, $n\ge6$ & $2n/3-1$ & $n/2$ & $3$ & $3$\\
-$n\equiv3\pmod6$, $n\ge9$ & $2n/3-2$ & $t_{\mathrm w}(n)$ & $4$ & $4$\\
-\bottomrule
-\end{tabular}
-
-\caption{The four extremal functions. Here $t_{\mathrm w}(n)=\max\{k\in\Fn:k\le n/2\}$, which equals $n/2$ for even $n$, $(n-1)/2$ for $n\equiv1\pmod4$, and $(n-3)/2$ for $n\equiv3\pmod4$; ``void'' means that no admissible value exists, and for $3\nmid n$ the strong threshold is void under the non-vacuous reading $(a')$ of condition $(a)$.}
-\label{tab:summary}
-\end{table}
-
-The strong side is governed by the divisibility of $n$ by $3$. If $3\nmid n$, no $n$-vertex graph has a strong triangle orientation at all (Lemma~\ref{lem:cd-one}), so condition $(a)$ of the strong threshold is vacuously true; the unique admissible value is then $n-1$, the largest element of $\Fn$, while under the non-vacuous reading $(a')$ no admissible value exists and the threshold is void. If $3\mid n$ and $n\ge6$, the strong threshold is the largest feasible degree below $2n/3$: $2n/3-1$ for $n\equiv0\pmod6$ and $2n/3-2$ for $n\equiv3\pmod6$. In particular the strong boundary is not governed by the minimal feasible degree: the candidate formula $\max\{k\in\Fn:k<k_{\min}(n)\}$ always returns $2$, while already at $n=6$ the true threshold is $3$, refuted by $K_{3,3}$, which is simple, connected, bridgeless, $3$-regular and triangle-free.
-
-The weak side is completely determined and has a single boundary at $n/2$: by Theorem~\ref{thm:weak-good} every graph with $k>n/2$ admits a weak triangle orientation, while by Theorem~\ref{thm:weak-bad} for every $k\le n/2$ there is a graph with no weak triangle orientation at all. The minimal feasible degrees follow the parity of $n$: $\Kw(n)=3$ for even $n\ge4$ and $\Kw(n)=4$ for odd $n\ge5$, the difference being forced by the parity condition $nk$ even and by the absence of triangles in the bipartite constructions.
-
-The boundary cases $n\le2$ are void throughout because $\Fn$ is empty there; for $n=3$ we have $\Fn=\{2\}$ and $K_3$ admits both a strong and a weak triangle orientation, so both thresholds are void (condition $(b)$ fails), while $\Ks(3)=\Kw(3)=2$.
-
-No computational evidence is used in this paper: every assertion is established by a proof written out in Section~\ref{sec:main}, and no machine verification is claimed. Ramsey--Tur\'an type questions for a different object, namely tilings of oriented graphs by non-directed oriented cycles, are studied in \cite{RT26}; we use none of those results, do not depend on them, and claim none of them as ours.
-
-\emph{Open problems.} (i) The strong threshold is settled here only for triangles; the analogous thresholds for directed $\ell$-cycles with $\ell\ge4$ are not addressed. (ii) We determine the thresholds, not the structure: a characterisation of the graphs that admit a strong triangle orientation in terms of their $K_3$-factor structure is not given. (iii) For $3\nmid n$ the strong condition $(a)$ is vacuous, so the strong threshold degenerates; whether a different non-vacuous formulation yields a non-trivial extremal function there remains open.
+\input{sec2}
+\input{sec3a}
+\input{sec3f}
+\input{sec3b}
+\input{sec3c}
+\input{sec3d}
+\input{sec3e}
+\input{sec4}
 
 \begin{thebibliography}{99}
-
-\bibitem{DCH} \emph{A Density Corr\'adi--Hajnal Theorem}, 2015. DOI: \url{https://doi.org/10.4153/cjm-2014-030-6}.
-
-\bibitem{TCH} \emph{Tripartite version of the Corr\'adi--Hajnal theorem}, 2002. DOI: \url{https://doi.org/10.1016/s0012-365x(01)00373-9}.
-
-\bibitem{GenDCH} \emph{A step towards a general density Corr\'adi--Hajnal theorem}, 2025. DOI: \url{https://doi.org/10.4153/s0008414x25000197}.
-
-\bibitem{RTHS} \emph{On a Ramsey--Tur\'an Variant of the Hajnal--Szemer\'edi Theorem}, 2020. DOI: \url{https://doi.org/10.1137/18m1211970}.
-
-\bibitem{Pseudorandom} \emph{Triangle-factors in pseudorandom graphs}, 2019. DOI: \url{https://doi.org/10.1112/blms.12237}.
-
-\bibitem{Tournaments} \emph{Cyclic Triangle Factors in Regular Tournaments}, 2019. DOI: \url{https://doi.org/10.37236/7759}.
-
-\bibitem{Tiling} \emph{Tiling directed graphs with tournaments}, 2018. DOI: \url{https://doi.org/10.1017/fms.2018.2}.
-
-\bibitem{RT26} \emph{Ramsey--Tur\'an Factors of Non-directed Oriented Cycles in Oriented Graphs}, 2026. arXiv:2608.08591, DOI: \url{https://doi.org/10.48550/arxiv.2608.08591}.
-
+\bibitem{lit0} A discrepancy version of the Hajnal--Szemer\'edi theorem. 2020. DOI: 10.1017/S0963548320000516.
+\bibitem{lit1} On directed versions of the Hajnal--Szemer\'edi theorem. 2015. DOI: 10.1017/S0963548315000036.
+\bibitem{lit2} On a Ramsey--Tur\'an variant of the Hajnal--Szemer\'edi theorem. 2020. DOI: 10.1137/18M1211970.
+\bibitem{lit3} A shortcut to the Hajnal--Szemer\'edi theorem. 2026. DOI: 10.48550/arXiv.2612.15724.
+\bibitem{lit4} A density Corr\'adi--Hajnal theorem. 2015. DOI: 10.4153/CJM-2014-030-6.
+\bibitem{lit5} Tripartite version of the Corr\'adi--Hajnal theorem. 2002. DOI: 10.1016/S0012-365X(01)00373-9.
+\bibitem{lit6} On the Corr\'adi--Hajnal theorem and a question of Dirac. 2016. DOI: 10.1016/j.jctb.2016.05.007.
+\bibitem{lit7} A step towards a general density Corr\'adi--Hajnal theorem. 2025. DOI: 10.4153/S0008414X25000197.
+\bibitem{lit8} Triangle-factors in pseudorandom graphs. 2019. DOI: 10.1112/blms.12237.
+\bibitem{lit9} Cyclic triangle factors in regular tournaments. 2019. DOI: 10.37236/7759.
+\bibitem{lit10} Tiling directed graphs with tournaments. 2018. DOI: 10.1017/fms.2018.2.
+\bibitem{lit11} Strengthening theorems of Dirac and Erd\H{o}s on disjoint cycles. 2016. DOI: 10.1002/jgt.22106.
+\bibitem{lit12} Sufficient conditions for the existence of specified subgraphs in graphs. 2017.
+\bibitem{lit13} Maximal sets of triangle-factors. 1994.
+\bibitem{lit14} Tur\'an-type and tiling problems in oriented graphs. 2026. DOI: 10.48550/arXiv.2603.21971.
+\bibitem{lit15} Ramsey--Tur\'an factors of non-directed oriented cycles in oriented graphs. 2026. DOI: 10.48550/arXiv.2608.08591.
+\bibitem{lit16} Waiter--Client triangle-factor game on the edges of the complete graph. 2021. DOI: 10.1016/j.ejc.2021.103356.
+\bibitem{lit17} Corr\'adi and Hajnal's theorem for sparse random graphs. 2012. DOI: 10.1017/S0963548311000642.
 \end{thebibliography}
 
 \appendix
-\sloppy
-\noindent\textbf{Computational evidence.} None is used in this paper: every assertion is established by a proof written out in Section~\ref{sec:main}, and no machine verification is claimed.
+\section{Computational evidence}\label{app:computational}
 
-\section{Ledger identifiers}\label{app:ledger}
-
-The statements of the record cited in this paper are stmt:000000, stmt:000001, stmt:000012, stmt:000013, stmt:000016, stmt:000017, stmt:000020, stmt:000023, stmt:000024, stmt:000025, stmt:000026, stmt:000027. The literature items are lit:000002, lit:000004, lit:000005, lit:000007, lit:000008, lit:000009, lit:000010, lit:000015. No exp: record is cited.
+For the equivalence of $K_3$-factors and global triangle orientations (Theorem~\ref{thm:main}) we also ran an exhaustive computer search over the connected bridgeless $k$-regular simple graphs on $n$ vertices for the $17$ admissible pairs $(n,k)$ with $n\in\{6,9,12,15\}$, namely $(6,2)$, $(6,3)$, $(6,4)$, $(6,5)$, $(9,2)$, $(9,4)$, $(9,6)$, $(9,8)$, $(12,2)$, $(12,3)$, $(12,7)$, $(12,8)$, $(12,9)$, $(12,10)$, $(12,11)$, $(15,12)$, $(15,14)$. The program is \texttt{code/exp/\allowbreak exp-000001.py}. Isomorphism classes of $k$-regular graphs are generated by a $2$-switch search with canonical-form deduplication; for each representative graph the existence of a $K_3$-factor is decided by exact cover, and the existence of a global triangle orientation is decided by a satisfiability search over the edge orientations. For every one of the $17$ pairs the two properties agreed. This is numerical evidence in small orders only; it is not used in any proof of this paper.
 
 \input{mapping-appendix}
 \input{ai-disclosure}

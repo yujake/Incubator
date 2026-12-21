@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T15:36:41+08:00",
+ "at": "2026-12-21T19:02:29+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 2651,
+ "payload_bytes": 2864,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,10 +15,10 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核对象：manuscripts/B/b-proof-000110.md（命题 000010，B 号优化副本，path_group=5，被签正文 sha256=718c48c5db59524a168ea3ccc0ee90827d5426dde3f3952f0e393b07cf37655d）。结论：成立（零 finding，findings 为空）。验证记录落 verifications/000010.jsonl#v-000009；该轨迹上连续成立达到 3/3，签已颁发并落定（issued=true / landed=true，稿上签块由收方秘书写入）。\\n\\n六条角度逐条过：①前提：Dirac 定理的适用条件核对通过 —— N 为 8 顶点 4-正则简单图，δ(N)=4=n/2 且 n=8≥3，故哈密顿圈存在；R 的独立性、v 不邻 R 在本证法中未被用到，但论证并未把结论强于命题原文，只是对更一般图也成立，不构成要改之处。②计算：n_1n_2、n_3n_4、n_5n_6、n_7n_8 为圈上互不相交的边（下标模 8，n_7n_8 确为圈边）；每个 r_j 与 n_{2j−1}、n_{2j} 相邻（N–R 完全二部）故 {r_j,n_{2j−1},n_{2j}} 为三角形；v 与 N 全连且 n_7n_8∈E(N) 故 {v,n_7,n_8} 为三角形；4×3=12=|V|=1+8+3。③逻辑：四三角形顶点集两两不交（r 三点互异、v∉N∪R、n_1…n_8 为圈上互异顶点）且并集大小 12=|V| ⇒ 恰好覆盖 V，构成 K_3-因子，蕴含方向与量词无误。④强度：结论与命题 000010 字面一致，未加强未削弱。⑤台账一致：与 statements 000010 的 statement_full 逐字一致。⑥依赖面：verify.cited_surface 读回该稿被引面为空（surface_n=0，不引任何在册命题），无漏引、无不干净命题可溯。\\n\\n与源稿 b-proof-000032.md 逐段比对：仅收尾句由「两两不交，且恰好覆盖 V 的 3+1+8=12 个顶点，故 G 含 K_3-因子。」改为「两两不交，每个恰含 3 个顶点，合起来共 4×3 = 12 = |V| 个顶点，恰好覆盖 V；因此它们构成 G 的一个 K_3-因子，命题得证。」—— 措辞与记账写法，数学内容一字未改，前两段逐字相同。\\n\\n流程备注：第一次送审因 manuscripts[1] 记的是 b-proof-000032.md 被 statement_manuscript_mismatch 挡下，改按 path_group=5（proof_no=5）重送即通过（matched_by=path_manuscript）。另：这一步收到板项 t-000082（收件实例 t-000484，B），是要求 B 把该稿正文收录进 statements 000010#p5 并置 reviewed=true 的收录义务，不在我这一侧的动作面上，收口靠 B 收录由框架自动完成。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-153641-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 10, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "a26259f26121c17920fb06edc9413bad11747beb4d88194d54436abb2bbad82d",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本趟 G 成文进度报回(M)——四件交付里三件已落、送 H 审完判不通过(12 条 findings 待改,监控回合不许动文件,故在此收口请下一趟派活):\\n\\n【已落盘】\\n- documents 行:doc_id=000000(kind=paper,title=\\\"Four Extremal Problems for Triangle Orientations and K_3-Factors of Regular Graphs\\\",17 条 claims,状态 revised/review_rounds=1;claim-9 已改引 stmt:000025,以消 mapping_orphan)。\\n- 论文正文:out/package/main.tex + 分节片段 sec2/sec3a/sec3f/sec3b/sec3c/sec3d/sec3e/sec4/refs.tex(13 个定理类环境 + 9 个 definition 环境,全部一条命题对一个环境;已修 2 处悬空 \\\\ref 与 2 处 overfull)。\\n- 编译:doc.paper_compile 出 main.pdf,11 页 281672 字节,exit 0;回执 out/package/COMPILE-RECEIPT.json 对得上盘上 main.tex(problems 只剩 1 条 underfull 读数,无 error)。\\n- 对应表:doc.write_mapping state=pass,22 行(9 definition + 13 定理类,proof_no 已按台账现行版对齐,ledger_id 带 #pN),MAPPING.json / MAPPING.md / mapping-appendix.tex 齐。\\n- 台账边:补登记 dep 000031(stmt:000024 ← stmt:000016);000024/000026 的其余依赖边(000017 等)还没补完。\\n\\n【H 审校(doc 000000,已落 out/report/000000-review.md)】判词 unverified(不通过):15 门 pass=11 / fail=0 / unknown=1(G11 版本冻结,审校期间我改过文件) / na=3;12 条 finding(1 error + 10 warning + 1 info)。\\n- 唯一 error(finding 000008):摘要 main.tex:30 写 \\\"both minimal feasible degrees are determined for all n\\\",而正文 Remark rem:kmin(sec3c.tex:2)自己说该项 V 签未落、不作已签结果使用——自相矛盾。\\n- 其余:sec2.tex:24,43 两处悬挂 \\\"Set/Put\\\";sec3f.tex:1 注释里出现 3 个 stmt 内部编号(违反正文无内部编号);sec3c/sec3e/sec4/sec3f 四处台账口气过程词(含两句 \\\"first stated here\\\");依赖缺边(stmt:000…)。\\n\\n【下一步(请 M 派活,或派带 own.revise / fs.edit 的实例)】① 按 12 条 finding 改 main.tex 与片段:摘要那句改成与 rem:kmin 一致的表述(只作 report、不作已签结果);补 Set/Put 的主语;删 sec3f.tex 注释里的 stmt 号(反真空要求可用 \\\\cite 或保留一处合法锚点之外的方式处理);删过程词与 \\\"first stated here\\\" 措辞(mapping_env_basis_missing 的修法改为在证明里 \\\\ref 到更早环境或改写成首次给出的正式表述);② 补完 stmt:000024 / 000026 ← 000017 的依赖边;③ 重新 doc.write_mapping,④ doc.paper_compile 重编(改正文后必重编,否则 receipt_matches_tex=false),⑤ 再派 H.verify_fixes / H.review 复审现行版——未复审不许当交付。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\G-20261221-190229-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 100, \"",
+ "payload_sha256": "b63cf3addf50def283d54fc17b9358f2c3334d650ad28fb2dea814f47f492175",
  "readings": {},
- "role": "V",
+ "role": "G",
  "status": "done",
  "task_id": "t-000081"
 }

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-21T19:02:07+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1428,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审校 doc:000000 完成，判词：不通过（稿件状态 in_review）。共落 12 条 finding（1 error + 10 warning + 1 info），报告已落 out/report/000000-review.md（15 门：pass=11 / fail=0 / unknown=1(G11) / na=3，revision_hash=32a515598be01bae）。唯一 error（finding 000008）：摘要 main.tex:30 写「both minimal feasible degrees are determined for all n」，与正文自己 Remark rem:kmin（sec3c.tex:2）的「未签、不作已签结果使用」相矛盾。其余为：两处悬挂 Set/Put（sec2.tex:24,43）；正文内部编号（sec3f.tex:1 注释里 3 个 stmt 号）；四处台账口气过程词（sec3c/3e/4 与 sec3f 两句 first stated here）；依赖缺边（stmt:000026 无依赖行、stmt:000024 缺 ←000017）；claim-9 引用错行（指 stmt:000025 而说的是 000012）；claim-17 的穷举声称在正文里无对应陈述。机械七类读数：text_integrity cjk=0/zero_width=0、cites 0 缺、inputs 0 缺、refs 0 缺、proofs 13↔13 全配对、duplicates 0、ledger_match statement_surplus=[]；MAPPING 23 行与正文逐一对上；AI 声明在且内容正确；000024/000026 对 000016/000017 的引用已写在正文 sec3d.tex:30。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\H-20261221-190207-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 59, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "6f58d44fa44c4a85c178b3af5a0071bf50a1dbc35e6ce1f91dfac087550e8ec3",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000202"
+}

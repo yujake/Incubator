@@ -1,0 +1,1 @@
+{"at": "2026-12-22T00:56:52+08:00", "first": true, "kind": "bind", "name": "H1", "owner": "t-000485", "role": "H", "seq": 1, "task_id": "t-000486", "task_text": "对稿件 doc_id=000000 做复审（verify_fixes / review）：把签名钉到现行版上，并确认本轮对 out/package/sec3f.tex 的改动已落进现行正文。请只读复核以下四点并给出判词：① lem:mantel 的陈述末尾现在有 `in the sense of Definition~\\ref{def:k3factor}`（新加的一句，见 sec3f.tex 第 "}

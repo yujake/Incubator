@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T01:00:26+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2569,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"收工：blocker 两项（mapping_env_basis_missing / review_verdict）已修并钉住。\\n\\n① 正文改动（1 处）：`out/package/sec3f.tex` 的 `lem:mantel`（Lemma 3.2）陈述末尾加上「Throughout, a triangle means a set of three pairwise adjacent vertices; thus a $K_3$-factor is a partition of $V(G)$ into triangles, in the sense of Definition~\\\\ref{def:k3factor}.」—— 给该环境补上对更早环境 Definition 2.1（`def:k3factor`，sec2.tex，先于 sec3f.tex 被 \\\\input）的 \\\\ref，修掉 mapping_env_basis_missing。这是术语来源引用，不虚构数学依赖，不改证明实质；未引入任何内部台账编号（stmt:/exp:/lit:/rel:/eval:/doc: 一个都没有），未加可见 Ledger rows。sec3f.tex sha256: 68e6ddb5… → 2c8285ad9bf79ed7e2d9dea63ebba5cce65850d832cc53e0fe663298c27c8c51。其余 2 个 lemma（lem:cyc 引 Theorem~\\\\ref{thm:main}、lem:base 引 Definition~\\\\ref{def:k3factor}）原标题已有来源；对应表共 23 行（theorem 10 / lemma 3 / experiment 1 / definition 9），无额外被点名的环境。\\n\\n② doc.write_mapping（project=\\\".\\\"，23 行、citation_loc_reason 齐）：state=pass，problems=[]（0 问题），rows=23，rows 与正文 22 个环境逐一对上，附录逐字一致，环境来源已查（3 个 corollary/proposition/lemma 全部有来源）；非拦门读数：order 轴 checked=False（台账无带 payload.order 的 proof_chain 报告）、lean_on_but_no_artifact 警告。\\n\\n③ doc.paper_compile 重编回执：tex_sha256=c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef（main.tex 未改，仍与回执一致），pdf_sha256=6f2c24b6d21740e0765431477e69dac18a477c1356e710281c7c125f8574229e，pages=12，pdf_bytes=286121，exit_codes=[0,0]，compiled_at=2026-12-22T00:56:26+08:00，pdf_fresh=true，problems 仅 7 处 underfull（读数，非 overfull）。\\n\\n④ H 判词（doc_id=000000，第 14 轮复审，t-000486 done/ok）：verdict=accepted，documents.status=accepted，review_rounds=14，本轮新增 0 finding、open finding 0（review.list_findings open count=0）；H 只读核过 sec3f.tex:2 的 \\\\ref{def:k3factor} 已落进现行正文、旧占位句「This lemma is first stated here.」搜索命中 0 次、被审 main.tex sha256=c331c137… 与回执一致 ⇒ 签名已钉在现行版上。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\G-20261222-010026-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 25, \"stop_reason\": \"final\", \"summons\": [\"H\"]}",
+ "payload_sha256": "f3e97329a2f7570987fac46c63aea60ebb291165bf0074f4c94da2b4c34d64e9",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000485"
+}

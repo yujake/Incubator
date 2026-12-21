@@ -1,0 +1,1087 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 走未在册档对 manuscripts/B/b-proof-000193.md 做一次证明级审签：**不传 statement_id**（前七份 000185/000187/000188/000189/000190/000191/000192 走未在册档各拿到成立签；本稿稿号 000193≠命题号 000035，stmt:000035 这一行还没有逐路径记录）。这份稿是 stmt:000035（K_min^强(n)（强最小可行度），kind=concept）的良定义证明副本（path_group=2），`## 证明` 写的是良定性四件（1 存在 / 2 与选择无关 / 3 范围与类型 / 4 无循环；第 4 步已显式写出定义句，第 1 步写明 M≠∅ 时 min M 存在、M=∅ 取空值两支）。正文 sha 以 fs.stat 盘上该稿为准。请按写成后的样子整体重读、逐条查硬禁令与同段依据，给两态结论；成立请签在这份正文上，有毛病请指到步号并给 defect_ref。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "manuscripts/B/b-proof-000193.md"
+        },
+        "why": "取被审正文的盘上 sha 与大小"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/B/b-proof-000193.md",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 4422,
+          "mtime": "2026-12-21T18:24:13+08:00",
+          "mtime_epoch": 1797848653.855,
+          "link_target": null,
+          "sha256": "982635a7907c0086fc5e1eb4ea64b393449a747e30e28f0110024c671ab604e3"
+        },
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000193.md",
+          "size": 4422,
+          "sha256": "982635a7907c0086fc5e1eb4ea64b393449a747e30e28f0110024c671ab604e3"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1426,
+        "tokens_in": 39186,
+        "tokens_out": 122,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000111"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000193.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：设 n ≥ 3 为整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}，并记 …\n\n- 标签：K_min^强(n)（强最小可行度）\n\n## 命题\n\n设 n ≥ 3 为整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}，并记 S(n) := {k ∈ K_n : 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向}。称 K_min^强(n) := min{ k ∈ K_n : (i) 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向；(ii) 对每个 k' ∈ K_n 且 k' ≥ k，存在 n 个顶点的简单、连通、无桥的 k'-正则图具有全局三角定向 }（该集为 ∅ 时取空值）；等价地，K_min^强(n) = min{ k ∈ S(n) : {k' ∈ K_n : k' ≥ k} ⊆ S(n) }。\n\n## 证明\n\n1. 存在。设 n ≥ 3 为整数。K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数} 是有限集（至多 n−2 个元素）。记 M := {k ∈ K_n : (i) 与 (ii)}，其中 (i) 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向；(ii) 对每个 k'∈K_n 且 k' ≥ k，存在 n 个顶点的简单、连通、无桥的 k'-正则图具有全局三角定向。对每个 k∈K_n，条件 (i) 与 (ii) 是关于 k 的判定：量化的 k' 取遍有限集 K_n，量化的图取遍 n 顶点简单、连通、无桥的正则图（固定 n 元顶点集时这样的图只有有限多个），故 M 是 K_n 的一个确定子集（因而有限）。按定义：M ≠ ∅ 时 K_min^强(n) := min M —— 有限的非空整数集有最小元，故 min M 存在且唯一；M = ∅ 时按定义取空值。两支都给出确定的处置，故该定义确有对象。\n\n2. 与选择无关。M 是由判定「k ∈ K_n 且 (i)(ii)」确定的子集；(i)(ii) 都是存在性 / 全称性断言，k 是否属于 M 只取决于 k、n 与图类的定义，与用哪一张见证图、哪一种定向去陈述无关（k′ 的量词域 K_n 由 n 唯一确定）。K_min^强(n) 是 M 的最小元，最小元由集合本身决定：若 M ≠ ∅ 且 k₁、k₂ 都满足「k ∈ M 且对一切 k′ ∈ M 有 k ≤ k′」，则 k₁ ≤ k₂ 且 k₂ ≤ k₁，故 k₁ = k₂。等价式也良定：{k ∈ K_n : (i) 且 (ii)} 与 {k ∈ S(n) : {k′ ∈ K_n : k′ ≥ k} ⊆ S(n)} 是同一个集合 —— (i) 恰好说 k ∈ S(n)（S(n) = {k ∈ K_n : 存在这样的图具有全局三角定向}），(ii) 恰好说 {k′ ∈ K_n : k′ ≥ k} ⊆ S(n) —— 故两者同为 M，最小元相同（M = ∅ 时都取空值）。因此定义与叙述方式的选择无关。\n\n3. 范围与类型。n 是整数且 n ≥ 3；K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数} 有限；S(n) ⊆ K_n 有限；M ⊆ K_n 有限。K_min^强(n) 的类型是整数或空值：M ≠ ∅ 时 K_min^强(n) = min M ∈ M ⊂ K_n ⊂ Z，故 2 ≤ K_min^强(n) ≤ n−1；M = ∅ 时取空值（定义显式声明）。量词域明确：k 与 k′ 取遍有限集 K_n；图取 n 顶点的简单、连通、无桥的正则图；「全局三角定向」指 E 的一个定向 D 使每个顶点恰好落在 D 的一个有向 3-圈中。定义只用到有限简单图、正则、连通、无桥、定向与有向 3-圈这些已立概念，不引用任何别的在册条目。\n\n4. 无循环。把定义句写全以便逐项核对：设 n ≥ 3 为整数，K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；记 S(n) := {k ∈ K_n : 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向}（「全局三角定向」指 E 的一个定向 D 使每个顶点恰好落在 D 的一个有向 3-圈中）。称 K_min^强(n) := min{ k ∈ K_n : (i) 存在这样的图具有全局三角定向；(ii) 对每个 k′ ∈ K_n 且 k′ ≥ k，存在这样的 k′-正则图具有全局三角定向 }（该集为 ∅ 时取空值）。核对：条件一侧只用到有限简单图、k-正则、连通、无桥、定向与有向 3-圈这些原始概念，不出现「K_min^强(n)」一词；被定义项只出现在被定义的一侧，也不借用尚未定义…（落档截断，原 2156 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000193.md",
+          "encoding": "utf-8",
+          "bytes_read": 4422,
+          "total_bytes": 4422,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 2156,
+          "shown_chars": 2156,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "982635a7907c0086fc5e1eb4ea64b393449a747e30e28f0110024c671ab604e3"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.stat 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.stat 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000111"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000193.md"
+        },
+        "why": "确认这一份稿的被引面（依赖段是空表，核一下确实没有引用任何在册命题）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000193.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 3096,
+        "tokens_in": 41496,
+        "tokens_out": 2551,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000111"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 2,
+          "filter": {
+            "stmt_id": "000035"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_full"
+          ]
+        },
+        "why": "核对稿上的命题段与在册行字面是否一致（角度⑤台账一致）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000035",
+              "label": "K_min^强(n)（强最小可行度）",
+              "kind": "concept",
+              "status": "active",
+              "statement_full": "设 n ≥ 3 为整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}，并记 S(n) := {k ∈ K_n : 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向}。称 K_min^强(n) := min{ k ∈ K_n : (i) 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向；(ii) 对每个 k' ∈ K_n 且 k' ≥ k，存在 n 个顶点的简单、连通、无桥的 k'-正则图具有全局三角定向 }（该集为 ∅ 时取空值）；等价地，K_min^强(n) = min{ k ∈ S(n) : {k' ∈ K_n : k' ≥ k} ⊆ S(n) }。"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 2,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 2,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_full"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40704,
+        "prompt_cache_miss_tokens": 1657,
+        "tokens_in": 42361,
+        "tokens_out": 5887,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000111"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "全局三角定向",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status"
+          ],
+          "limit": 20
+        },
+        "why": "看「全局三角定向」是否另有在册定义条目（依赖面该不该引）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "全局三角定向",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000000",
+              "label": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图",
+              "kind": "theorem",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000005",
+              "label": "限定 (n,k) 的连通无桥 k-正则简单图的 K_3-因子与全局三角定向等价定理",
+              "kind": "theorem",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000011",
+              "label": "连通无桥 k-正则图的 K_3-因子与全局三角定向等价性",
+              "kind": "theorem",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000012",
+              "label": "全局三角定向的 k_min(n) 取值定理",
+              "kind": "theorem",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000025",
+              "label": "全局三角定向的正则图可行度集与强最小度刻画",
+              "kind": "theorem",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000029",
+              "label": "全局三角定向",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000032",
+              "label": "k_min（最小可行度）",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000033",
+              "label": "T_强(n)（强三角定向全称阈值）",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000035",
+              "label": "K_min^强(n)（强最小可行度）",
+              "kind": "concept",
+              "status": "active"
+            }
+          ],
+          "total": 9,
+          "returned": 9
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 9,
+          "returned": 9,
+          "matched_fields": {
+            "000000": [
+              "statement_full"
+            ],
+            "000005": [
+              "label",
+              "statement_full"
+            ],
+            "000011": [
+              "label",
+              "statement_full"
+            ],
+            "000012": [
+              "label",
+              "statement_full"
+            ],
+            "000025": [
+              "label",
+              "statement_full"
+            ],
+            "000029": [
+              "label",
+              "statement_full"
+            ],
+            "000032": [
+              "statement_full"
+            ],
+            "000033": [
+              "statement_full"
+            ],
+            "000035": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status"
+          ]
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.list 成功：1；第 2 条 table.search 成功：9。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 4,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.list 成功：1；第 2 条 table.search 成功：9。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 3,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              3,
+              4
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000111"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000029"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "statement_full"
+          ],
+          "limit": 2
+        },
+        "why": "核对正文里内联的「全局三角定向」定义与在册概念 000029 的字面是否一致（角度⑤⑥）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000029",
+              "label": "全局三角定向",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "statement_full": "设 G=(V,E) 为简单图，D 为 E 的一个定向（给每条边 {u,v} 指定 u→v 或 v→u 之一）。对 v∈V，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（互异顶点 x,y,z 上的三条弧 x→y、y→z、z→x）的个数。称 D 为 G 的全局三角定向，若每个顶点 v∈V 恰好落在 D 的一个有向 3-圈中，等价地 c_D(v)=1 对每个 v∈V 成立；这一概念在部分在册命题中亦称强三角定向（两个名称同义，指同一概念）。"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 2,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 2,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "statement_full"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41600,
+        "prompt_cache_miss_tokens": 3001,
+        "tokens_in": 44601,
+        "tokens_out": 3322,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000111"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000193.md",
+          "why": "未在册档（不传 statement_id）对 B 稿 000193（stmt:000035 良定义证明副本）整体重读：四步逐一核过，空依赖面与内联「全局三角定向」定义和 stmt:000029 一致，无 finding，给两态结论并落签在正文上"
+        },
+        "why": "四步良定性证明整体重读后落这次审签"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_unregistered_signed",
+          "statement_id": "",
+          "verification_id": "u-000165",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "manuscript_signed": true,
+            "manuscript_write": {
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "state": "written",
+              "path": "manuscripts/B/b-proof-000193.md",
+              "line": 3,
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "proof_sha256": "c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294",
+                "at": "2026-12-21T18:26:16+08:00",
+                "signer": "secretary:B",
+                "ledger": "verifications/pending/c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294.jsonl#u-000165",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294；时间=2026-12-21T18:26:16+08:00；签名者=secretary:B；台账=verifications/pending/c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294.jsonl#u-000165；手稿号=000193",
+                "problem": "",
+                "manuscript_id": "000193",
+                "manuscript_key": "000193",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000193 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294",
+              "signed_sha256": "c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294",
+              "why": "签由收方秘书 secretary:B 落进 `manuscripts/B/b-proof-000193.md`（连续 2/2 成立；V 只颁发，不写块）"
+            },
+            "sign_issued": true,
+            "written": false,
+            "filed": "not_read_by_v",
+            "already_signed": false,
+            "reason": "签块在 `manuscripts/B/b-proof-000193.md` 第 3 行（未在册那一档：块上命题号=未在册、手稿号=这一份稿的稿号）",
+            "v_review": {},
+            "registration": {
+              "checked": true,
+              "state": "opened",
+              "key": "b-register@000193@c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294",
+              "item_id": "t-000112",
+              "owner": "t-000022",
+              "owner_known": true,
+              "code": "",
+              "reason": "新开「必须收录」义务 t-000112（收件实例 B2，在飞台账号 t-000022）",
+              "wake": {
+                "checked": true,
+                "state": "running",
+                "task_id": "t-000022",
+                "at": "2026-12-21T18:26:16+08:00",
+                "key": "b-awake@000193@c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294",
+                "instance": "B2",
+                "instance_code": "t-000022",
+                "reason": "板项开在 t-000022 名下（收件实例 B2）；唤醒判定：t-000022 还在跑（status=running）⇒ 板项它下一拍自己读到"
+              },
+              "owner_instance": "B2",
+              "owner_source": "statements.created_by",
+              "owner_instance_code": "t-000022",
+              "recipient_address": "B2",
+              "recipient_state": "addressed",
+              "owner_why": "收件实例 B2（实例码 t-000022，来源 statements.created_by），此刻在飞 t-000022",
+              "problems": [],
+              "statement_id": "000035"
+            },
+            "signed_delivery": {
+              "checked": true,
+              "state": "dispatched",
+              "receipt": "delivered",
+              "item_id": "t-000113",
+              "key": "v-signed@b3140b4943ff",
+              "role": "B",
+              "parent_task_id": "t-000022",
+              "reason": "已投给 t-000022 的板项 t-000113",
+              "detail_path": "V 已经把签签进稿里：`manuscripts/B/b-proof-000193.md`\n- 稿路径：`manuscripts/B/b-proof-000193.md`\n- 正文 sha256：`c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294`\n- 签 id：`out/vsigns/c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294.json`\n- 签于：2026-12-21T18:26:16+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:B；台账：`verifications/pending/c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294.jsonl#u-000165`\n- 门槛：2/2（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。\n",
+              "existing": false
+            }
+          },
+          "ledger": "verifications/pending/c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294.jsonl#u-000165",
+          "reason": "（未在册）签由收方秘书 secretary:B 落进 `manuscripts/B/b-proof-000193.md`（连续 2/2 成立；V 只颁发，不写块）",
+          "detail": "签块由收方秘书落进了 `manuscripts/B/b-proof-000193.md`（连续 2/2 成立；背书台账 `verifications/pending/c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294.jsonl#u-000165`）——B 收录这条命题时从稿上读到它、按正文 sha 认领；这里 `signed_bit3=False` 是诚实的：没有命题行可翻。没有命题号是这一档的常态（业主 2026-11-05：V 不假定有号，全签在稿上）。 收编义务：opened（新开「必须收录」义务 t-000112（收件实例 B2，在飞台账号 t-000022））；已召唤/叫醒 B：running t-000022（2026-12-21T18:26:16+08:00）。板项开在 t-000022 名下（收件实例 B2）；唤醒判定：t-000022 还在跑（status=running）⇒ 板项它下一拍自己读到",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "没问题",
+            "axis": "clean",
+            "unwired": false,
+            "reason": "该回复逐条重读第1–4步，核对了存在性、唯一性、类型范围与无循环，明确未发现无条件前提或无依据步骤，且未指出任何缺陷。",
+            "basis": [
+              "逐条重读第1–4步：K_n、M、S(n) 与 K_min^强(n) 的量化域和分支均明确，存在性、唯一性、类型范围与无循环四件均有同段推导",
+              "未发现无条件前提、无依据步骤、跳步措辞或不当引用，且无登记引用需核",
+              "\"findings\": []"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000459",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 440,
+              "prompt_sha256": "342eaa9f511b413c88192e9893d72de0ba34da739b177043f1aaa59a35699a9f",
+              "tokens": 1926,
+              "usd": 0.000336
+            },
+            "verdict": "成立",
+            "defect_step": null,
+            "fault_kind": "",
+            "fault_cause": "report_gap",
+            "report_gap": "未记录反例尝试或不成立情形的具体核查",
+            "advisory_kind": "",
+            "statement_id": "",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"逐条重读第1–4步：K_n、M、S(n) 与 K_min^强(n) 的量化域和分支均明确，存在性、唯一性、类型范围与无循环四件均有同段推导；未发现无条件前提、无依据步骤、跳步措辞或不当引用，且无登记引用需核。\", \"findings\": [], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "成立",
+                "defect_step": null
+              }
+            },
+            "defect_scope": "",
+            "defect_step_basis": "",
+            "source": "secretary:v_reply_defect"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "",
+              "verification_id": "u-000164",
+              "at": "2026-12-21T18:25:52+08:00",
+              "proof_sha256": "c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294",
+              "review_call": "b3140b4943ff",
+              "review_pass": 1,
+              "object_sha256": "982635a7907c0086fc5e1eb4ea64b393449a747e30e28f0110024c671ab604e3",
+              "object_path": "manuscripts/B/b-proof-000193.md"
+            },
+            {
+              "pass": 2,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "signed",
+              "verification_id": "u-000165",
+              "at": "2026-12-21T18:26:16+08:00",
+              "proof_sha256": "c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294",
+              "review_call": "b3140b4943ff",
+              "review_pass": 2,
+              "object_sha256": "982635a7907c0086fc5e1eb4ea64b393449a747e30e28f0110024c671ab604e3",
+              "object_path": "manuscripts/B/b-proof-000193.md"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43776,
+        "prompt_cache_miss_tokens": 2075,
+        "tokens_in": 45851,
+        "tokens_out": 5733,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000111"
+    },
+    {
+      "index": 7,
+      "shape": "final",
+      "payload": {
+        "final": "未在册档审签完成（manuscripts/B/b-proof-000193.md，stmt:000035 良定义证明副本，path_group=2）。两态结论：成立（findings 为空，defect_step=null）。被审正文 sha256=c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294（稿文件 sha256=982635a7907c0086fc5e1eb4ea64b393449a747e30e28f0110024c671ab604e3）；验证记录 u-000165，台账 verifications/pending/c5444838…c1294.jsonl#u-000165；连续 2/2 成立，签块已由收方秘书 secretary:B 落进该稿第 3 行，签发门槛由框架现数，签位不在我手上。逐条核过：第 1 步「存在」（K_n 有限、至多 n−2 个元；M 由有限量词域的 (i)(ii) 判定确定；M≠∅ 时有限非空整数集有唯一最小元、M=∅ 按定义取空值，两支均有处置）；第 2 步「与选择无关」（M 由 k、n 与图类定义唯一确定，最小元唯一性 k₁≤k₂ 且 k₂≤k₁ ⇒ k₁=k₂；并逐句核了等价式 {k∈K_n:(i)且(ii)} = {k∈S(n):{k′∈K_n:k′≥k}⊆S(n)}，(i) 恰为 k∈S(n)、(ii) 恰为子集包含）；第 3 步「范围与类型」（min M∈M⊂K_n⊂Z ⇒ 2≤·≤n−1；量词域明确；内联的「全局三角定向」定义与在册 concept stmt:000029 逐字义一致）；第 4 步「无循环」（定义句写全，被定义项只出现在被定义侧）。六条角度逐条过：①前提：n≥3 与 K_n 的非空范围对得上，没有偷偷多用的假设；②计算：n−2 元计数、2≤k≤n−1 边界与 M=∅ 退化支均对；③逻辑：蕴含方向、量词域（k、k′ 取遍有限 K_n）、情形划分（M≠∅ / M=∅）穷尽，无循环依赖；④强度：结论与在册 stmt:000035 的字面一致，没有更强；⑤台账一致：稿上 ## 命题 与 statements 000035 的 statement_full 逐字一致（kind=concept、status=active）；⑥依赖面：verify.cited_surface 读得 surface 为空、not_in_ledger 为空，稿的 ## 依赖 空表与正文无 stmt: 引用相符；正文用到的「全局三角定向」已内联定义且与 stmt:000029 无异，不是该引而未引。未记录反例尝试只作 report_gap 读数，非缺陷，不写 finding。",
+        "evidence": [
+          "manuscripts/B/b-proof-000193.md",
+          "verifications/pending/c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294.jsonl#u-000165",
+          "stmt:000035",
+          "stmt:000029"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "V 审签：manuscripts/B/b-proof-000193.md（stmt:000035 良定义证明副本）判「成立」（零 finding），连续 2/2 已由收方秘书落签块",
+          "body": "## 审签结果（未在册档，不传 statement_id）\n\n- 被审稿：`manuscripts/B/b-proof-000193.md`（稿文件 sha256 `982635a7907c0086fc5e1eb4ea64b393449a747e30e28f0110024c671ab604e3`）\n- 被审正文 sha256：`c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294`\n- 结论：**成立**（`findings` 为空，`defect_step=null`）\n- 验证记录：`u-000165`，台账 `verifications/pending/c5444838…c1294.jsonl#u-000165`；连续 2/2 成立，签块已由收方秘书 `secretary:B` 落进该稿第 3 行（现行正文同一 sha）\n\n## 核过什么\n\n1. 存在：K_n 有限（至多 n−2 元）；M 由有限量词域的 (i)(ii) 判定唯一确定；M≠∅ 时有限非空整数集有唯一最小元、M=∅ 时按定义取空值，两支都有处置。\n2. 与选择无关：最小元由集合本身决定（k₁≤k₂ 且 k₂≤k₁ ⇒ k₁=k₂）；等价式逐句对上。\n3. 范围与类型：min M∈M⊂K_n⊂Z ⇒ 2≤K_min^强(n)≤n−1；量词域明确；内联「全局三角定向」与在册 concept `stmt:000029` 一致。\n4. 无循环：定义句写全，被定义项只出现在被定义侧。\n\n六条角度（前提/计算/逻辑/强度/台账一致/依赖面）逐条过，没有一处要改。台账一致：稿上 ## 命题 与 `stmt:000035` 的 statement_full 逐字一致。依赖面：`verify.cited_surface` 回 surface 为空，与 ## 依赖 空表相符；内联定义已替代对外部条目的依赖，不构成该引而未引。\n\n## 要你做什么\n\n签已落在这份稿的现行正文上；B 收录 `stmt:000035` 这条命题时按同一正文 sha（`c5444838…c1294`）与该手稿号认领即可。无需回执。",
+          "refs": [
+            "stmt:000035",
+            "stmt:000029"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000009",
+          "ok": true,
+          "id": "000009",
+          "path": "work/handoffs.jsonl#000009",
+          "to": "B",
+          "brief": "V 审签：manuscripts/B/b-proof-000193.md（stmt:000035 良定义证明副本）判「成立」（零 finding），连续 2/2 已由收方秘书落签块",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "B",
+            "kind": "parent",
+            "name": "B2",
+            "task_id": "t-000022",
+            "role": "B",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 B2（t-000022）",
+            "why": "名册成员（parent）⇒ 手稿写角色 B，通知投实例 B",
+            "delivery": "roster",
+            "manuscript_to": "B",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000114",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45056,
+        "prompt_cache_miss_tokens": 4325,
+        "tokens_in": 49381,
+        "tokens_out": 1599,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000111"
+    }
+  ],
+  "final": "未在册档审签完成（manuscripts/B/b-proof-000193.md，stmt:000035 良定义证明副本，path_group=2）。两态结论：成立（findings 为空，defect_step=null）。被审正文 sha256=c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294（稿文件 sha256=982635a7907c0086fc5e1eb4ea64b393449a747e30e28f0110024c671ab604e3）；验证记录 u-000165，台账 verifications/pending/c5444838…c1294.jsonl#u-000165；连续 2/2 成立，签块已由收方秘书 secretary:B 落进该稿第 3 行，签发门槛由框架现数，签位不在我手上。逐条核过：第 1 步「存在」（K_n 有限、至多 n−2 个元；M 由有限量词域的 (i)(ii) 判定确定；M≠∅ 时有限非空整数集有唯一最小元、M=∅ 按定义取空值，两支均有处置）；第 2 步「与选择无关」（M 由 k、n 与图类定义唯一确定，最小元唯一性 k₁≤k₂ 且 k₂≤k₁ ⇒ k₁=k₂；并逐句核了等价式 {k∈K_n:(i)且(ii)} = {k∈S(n):{k′∈K_n:k′≥k}⊆S(n)}，(i) 恰为 k∈S(n)、(ii) 恰为子集包含）；第 3 步「范围与类型」（min M∈M⊂K_n⊂Z ⇒ 2≤·≤n−1；量词域明确；内联的「全局三角定向」定义与在册 concept stmt:000029 逐字义一致）；第 4 步「无循环」（定义句写全，被定义项只出现在被定义侧）。六条角度逐条过：①前提：n≥3 与 K_n 的非空范围对得上，没有偷偷多用的假设；②计算：n−2 元计数、2≤k≤n−1 边界与 M=∅ 退化支均对；③逻辑：蕴含方向、量词域（k、k′ 取遍有限 K_n）、情形划分（M≠∅ / M=∅）穷尽，无循环依赖；④强度：结论与在册 stmt:000035 的字面一致，没有更强；⑤台账一致：稿上 ## 命题 与 statements 000035 的 statement_full 逐字一致（kind=concept、status=active）；⑥依赖面：verify.cited_surface 读得 surface 为空、not_in_ledger 为空，稿的 ## 依赖 空表与正文无 stmt: 引用相符；正文用到的「全局三角定向」已内联定义且与 stmt:000029 无异，不是该引而未引。未记录反例尝试只作 report_gap 读数，非缺陷，不写 finding。",
+  "evidence": [
+    "manuscripts/B/b-proof-000193.md",
+    "verifications/pending/c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294.jsonl#u-000165",
+    "stmt:000035",
+    "stmt:000029"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 8,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 13,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000009"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p401",
+    "role": "V",
+    "prompt_sha256": "7f512fa9dfa1317d6a8871fb0717d18ee8cbf70ab06d0484bd26268b689b098b",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 6,
+    "tokens_in": 262876,
+    "tokens_out": 19214,
+    "usd": 0.014606,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 6,
+    "no_request_calls": 0,
+    "hit": 247296,
+    "miss": 15580,
+    "unknown_calls": 0,
+    "tokens_in": 262876,
+    "hit_rate": 0.9407,
+    "mismatched_calls": 0,
+    "saved_usd": 0.036353,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 128.25,
+  "end_ts": "2026-12-21T18:26:26+08:00",
+  "notes": [
+    "缓存读数：命中 247296 / 未命中 15580 token，命中率 94.1%（6 次调用）；按 modelcost 口径估算可省 约 0.036353 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "未在册档审签完成（manuscripts/B/b-proof-000193.md，stmt:000035 良定义证明副本，path_group=2）。两态结论：成立（findings 为空，defect_step=null）。被审正文 sha256=c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294（稿文件 sha256=982635a7907c0086fc5e1eb4ea64b393449a747e30e28f0110024c671ab604e3）；验证记录 u-000165，台账 verifications/pending/c5444838…c1294.jsonl#u-000165；连续 2/2 成立，签块已由收方秘书 secretary:B 落进该稿第 3 行，签发门槛由框架现数，签位不在我手上。逐条核过：第 1 步「存在」（K_n 有限、至多 n−2 个元；M 由有限量词域的 (i)(ii) 判定确定；M≠∅ 时有限非空整数集有唯一最小元、M=∅ 按定义取空值，两支均有处置）；第 2 步「与选择无关」（M 由 k、n 与图类定义唯一确定，最小元唯一性 k₁≤k₂ 且 k₂≤k₁ ⇒ k₁=k₂；并逐句核了等价式 {k∈K_n:(i)且(ii)} = {k∈S(n):{k′∈K_n:k′≥k}⊆S(n)}，(i) 恰为 k∈S(n)、(ii) 恰为子集包含）；第 3 步「范围与类型」（min M∈M⊂K_n⊂Z ⇒ 2≤·≤n−1；量词域明确；内联的「全局三角定向」定义与在册 concept stmt:000029 逐字义一致）；第 4 步「无循环」（定义句写全，被定义项只出现在被定义侧）。六条角度逐条过：①前提：n≥3 与 K_n 的非空范围对得上，没有偷偷多用的假设；②计算：n−2 元计数、2≤k≤n−1 边界与 M=∅ 退化支均对；③逻辑：蕴含方向、量词域（k、k′ 取遍有限 K_n）、情形划分（M≠∅ / M=∅）穷尽，无循环依赖；④强度：结论与在册 stmt:000035 的字面一致，没有更强；⑤台账一致：稿上 ## 命题 与 statements 000035 的 statement_full 逐字一致（kind=concept、status=active）；⑥依赖面：verify.cited_surface 读得 surface 为空、not_in_ledger 为空，稿的 ## 依赖 空表与正文无 stmt: 引用相符；正文用到的「全局三角定向」已内联定义且与 stmt:000029 无异，不是该引而未引。未记录反例尝试只作 report_gap 读数，非缺陷，不写 finding。",
+    "evidence": [
+      "manuscripts/B/b-proof-000193.md",
+      "verifications/pending/c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294.jsonl#u-000165",
+      "stmt:000035",
+      "stmt:000029"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "V 审签：manuscripts/B/b-proof-000193.md（stmt:000035 良定义证明副本）判「成立」（零 finding），连续 2/2 已由收方秘书落签块",
+      "body": "## 审签结果（未在册档，不传 statement_id）\n\n- 被审稿：`manuscripts/B/b-proof-000193.md`（稿文件 sha256 `982635a7907c0086fc5e1eb4ea64b393449a747e30e28f0110024c671ab604e3`）\n- 被审正文 sha256：`c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294`\n- 结论：**成立**（`findings` 为空，`defect_step=null`）\n- 验证记录：`u-000165`，台账 `verifications/pending/c5444838…c1294.jsonl#u-000165`；连续 2/2 成立，签块已由收方秘书 `secretary:B` 落进该稿第 3 行（现行正文同一 sha）\n\n## 核过什么\n\n1. 存在：K_n 有限（至多 n−2 元）；M 由有限量词域的 (i)(ii) 判定唯一确定；M≠∅ 时有限非空整数集有唯一最小元、M=∅ 时按定义取空值，两支都有处置。\n2. 与选择无关：最小元由集合本身决定（k₁≤k₂ 且 k₂≤k₁ ⇒ k₁=k₂）；等价式逐句对上。\n3. 范围与类型：min M∈M⊂K_n⊂Z ⇒ 2≤K_min^强(n)≤n−1；量词域明确；内联「全局三角定向」与在册 concept `stmt:000029` 一致。\n4. 无循环：定义句写全，被定义项只出现在被定义侧。\n\n六条角度（前提/计算/逻辑/强度/台账一致/依赖面）逐条过，没有一处要改。台账一致：稿上 ## 命题 与 `stmt:000035` 的 statement_full 逐字一致。依赖面：`verify.cited_surface` 回 surface 为空，与 ## 依赖 空表相符；内联定义已替代对外部条目的依赖，不构成该引而未引。\n\n## 要你做什么\n\n签已落在这份稿的现行正文上；B 收录 `stmt:000035` 这条命题时按同一正文 sha（`c5444838…c1294`）与该手稿号认领即可。无需回执。",
+      "refs": [
+        "stmt:000035",
+        "stmt:000029"
+      ]
+    }
+  },
+  "task_id": "t-000111"
+}

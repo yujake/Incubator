@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-21T21:49:17+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4337,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"监控回合收口（第 5 轮复审回来，判不通过）。\\n\\n【本轮已落盘的四处（读数）】\\n1) bibitem：`out/package/main.tex` 内联 thebibliography，\\\\bibitem 18 条（lit0–lit17，对应 literature 表 18 行；原先 main.tex 里 0 条是因为参考文献只写在 \\\\input{refs} 的独立文件里）；正文 \\\\cite 键 18 个，H 核：bibitem 18 = cite 键 18。\\n2) 结果章节台账引用：sec3a.tex:3 / sec3b.tex:1 / sec3c.tex:1 / sec3d.tex:1 / sec3e.tex:1 / sec3f.tex:1 / sec4.tex:1 共 7 行、18 个记号（stmt:000000/000020/000001/000017/000016/000027/000023/000024/000026/000002/000014/000013/000025 + exp:000001×2），每条附 \\\\ref 到对应定理。\\n3) mapping_orphan：claim-9 原引 stmt:000012（MAPPING.json 无该行且该命题无 V 签）→ 经 own.revise 改引 stmt:000025（replaced_claim_ids=[claim-9]）；随后 doc.write_mapping 重落 … 第一次 fail（24 problems：citation_loc_missing 22 + env_basis_missing 2），按 problems 逐条补 citation_loc_reason 并在 sec3f.tex 的 lem:mantel / lem:base 明写 \\\"This lemma is first stated here.\\\" 后重跑：state=pass、problems=0、rows=23、appendix 逐字一致。\\n4) 重编：doc.paper_compile → pages=12、pdf_bytes=293237、exit_codes=[0,0]、tex_sha256=6160fc077c47d499ee062c28719e8ddb3b254325033e4ff6a98b0bd1d976824c，与盘上 main.tex（fs.stat 同 sha）一致 ⇒ receipt_matches_tex=True。正文 overfull 最宽 9.72pt（< 20pt 线，3 处）。\\n\\n【dependency_face 一条：我没做，也不该我做，如实报】我查了 data/dependencies.json（31 行，used_by 全部非空）与 out/clock/state.json 的收工门读数：该 blocker 点的是 **stmt:000019 引 b-proof-000027.md、stmt:000021 引 b-proof-000022.md 无对应依赖边** —— 那是 B 侧（statements/dependencies 只有 B 经秘书登记）的命题，不是本论文引用面的问题：正文所引的 13 条命题（000000/000020/000002/000014/000013/000001/000017/000016/000027/000023/000024/000026/000025）在 MAPPING 与依赖面上都能对到行。这一条请按 B 的线收口（M 已派 B2/t-000219）。\\n\\n【H 第 5 轮复审（t-000362，手稿 000024）：判不通过】现行版已钉住（reviewed_paper_sha256=6160fc07…，与回执一致），七类机械读数全 checked、0 命中（statement_surplus=[]、mapping_rows=23、mapping_state=pass、statement_envs 13 = proof_envs 13、稿件 cjk/控制符/零宽 0），但裁决 rejected：\\n- 新落 error 级 finding 000013（scope_drift）：上面 (2) 那 7 行 **可见** 的 \\\\noindent\\\\textit{Ledger rows of this section: …} 把 18 个 stmt:/exp: 编号印进了 PDF 正文，直接违反 B①「正文内部编号数 == 0」。\\n- 000002 与 000012 判未解（它们原本就是同一件事的另一面）",
+ "payload_sha256": "8e613e09b38e0e4973f9e8d70e0cf6a592d45414cac352f4dfe148140657f8f4",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000350"
+}

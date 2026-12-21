@@ -1,0 +1,3495 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 对 stmt:000019 的证明路径 manuscripts/F/f-proof-000010.md（正文 sha cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33，## 命题 与 statements 000019 的 statement_full 逐字相同）做一次证明级审签，按写成后的样子整体重读、逐条查硬禁令与同段依据、给出两态结论；若判「成立」请把签落在 statement_id=000019 名下（ledger 走 verifications/000019.jsonl，签文件 out/vsigns/<正文sha>.json）。背景：这一份的旧签在 verifications/pending/cf3dfa84….jsonl#u-000088（成立 3/3），但 out/vsigns/cf3dfa84….json 的锚点 verifications/000004.jsonl 已不在盘上 ⇒ B 收录时被 sign_reading_unreadable 拒（收工门还挂着 t-000002 = b-register@000010@cf3dfa84…）。若入口闸因稿号/归属/依赖而拒（该稿 ## 依赖 引 stmt:000004，该号不在现有 60 条 statements 里；稿号 000010 ≠ 命题号 000019，行上 manuscript_id=000046），请把拒因原文原样带回，不要硬签。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/F/f-proof-000010.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：给出 K_3-因子 / triangle-factor 的精确定义（引 lit:000002 的 H-tiling /…\n\n- 计划：000000 · 子目标：s1\n- V 签：已签=true；判词=成立；连续=3/3；正文sha=cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33；时间=2026-12-19T20:35:20+08:00；签名者=secretary:F；台账=verifications/pending/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.jsonl#u-000088；手稿号=000010\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：f-proof\n- 产出者：source-workspace:orientation-7\n- 正文sha：cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33\n- 命题指纹：aff11081564392f3caf735b76c70bbcede80293cf36a495ba8e85ed558a4a5d1\n- 命题类型：proposition\n- 登记时间：2026-12-19T20:23:02+08:00\n- 标签：F 攻坚 000000 子目标 s1\n- 版本：2026-12-19T20:31:14+08:00@cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33\n\n## 命题\n\n设 G=(V,E) 是有限简单图，n=|V| 为非负整数。称 X⊆V 为 G 的三角形，若 |X|=3 且 G[X] 是完全图 K_3（X 中任意两点在 G 中相邻）。考虑三条陈述：(A) 存在整数 m≥0 与 V 的两两不交子集族 {V_1,…,V_m}，使 ∪_{i=1}^m V_i=V、每个 |V_i|=3 且 G[V_i] 是完全图 K_3；(B) 存在整数 m≥0 与 G 中两两顶点不交的三角形族 {T_1,…,T_m}，使 ∪_{i=1}^m T_i=V；(C) 存在整数 m≥0 与 G 的生成子图 F（V(F)=V、E(F)⊆E(G)），使 F 同构于 m·K_3（m 个 K_3 的顶点不交并，m=0 时为 0 个顶点的空图）。则：(1) (A)、(B)、(C) 两两等价；(2) 若 (A)(B)(C) 之一成立，则相应见证中的整数 m 必等于 n/3（因而 3 | n），故 K_3-因子所含三角形个数由 n 唯一确定，与所选见证无关。\n\n## 证明\n\n1. 记号与待证陈述。设 G=(V,E) 是有限简单图，n=|V| 为非负整数。对 X⊆V，G[X] 指 X 上的诱导子图（顶点集 X、边集 {uv∈E: u,v∈X}）。称 X⊆V 为 G 的三角形，若 |X|=3 且 G[X] 是完全图 K_3（X 中任意两点在 G 中相邻）。约定空族之并为 ∅；对整数 m≥0，m·K_3 指 m 个 K_3 的顶点不交并（m=0 时为 0 个顶点的空图）；称简单图 F 为 G 的生成子图，若 V(F)=V 且 E(F)⊆E(G)。本稿所论的三个陈述在此写全：(A) 存在整数 m≥0 与 V 的两两不交子集族 {V_1,…,V_m}，使 ∪_{i=1}^m V_i=V、每个 |V_i|=3 且 G[V_i] 是完全图 K_3；(B) 存在整数 m≥0 与 G 中两两顶点不交的三角形族 {T_1,…,T_m}，使 ∪_{i=1}^m T_i=V；(C) 存在整数 m≥0 与 G 的生成子图 F（V(F)=V、E(F)⊆E(G)），使 F 同构于 m·K_3。所称「(A) 的见证」指 (A) 中的族 {V_1,…,V_m}（其块数即 m），「(B) 的见证」指 (B) 中的族 {T_1,…,T_m}，「(C) 的见证」指 (C) 中的生成子图 F 与整数 m。本稿要证的两条结论是：结论 (1)：(A)、(B)、(C) 三条陈述两两等价；结论 (2)：若 (A)(B)(C) 之一成立，则其任一见证中的整数 m 必等于 n/3（因此 3 | n）。除第 2 步对 lit:000002 原文的逐字引用与据此的记号同义性说明外，第 3–8 步的数学推导只依赖本步的约定与初等集合论、整数算术。（前提）\n2. 源定义（逐字引用 lit:000002）与记号同义性。lit:000002 原文有「Given graphs H and G, a collect…（落档截断，原 4469 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000010.md",
+          "encoding": "utf-8",
+          "bytes_read": 7561,
+          "total_bytes": 7561,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 34,
+          "total_lines": 34,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 34 行",
+          "file_chars": 4469,
+          "shown_chars": 4469,
+          "line_range": [
+            1,
+            34
+          ],
+          "sha256": "05629359a7fd7d22568c1f1446fe0e23bed910cdabef480fecea54830985c180"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1488,
+        "tokens_in": 39248,
+        "tokens_out": 109,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000175"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000010.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/F/f-proof-000010.md",
+          "surface": [
+            {
+              "stmt_id": "000004",
+              "label": "",
+              "statement_text": "",
+              "grade": "",
+              "dep_quote": "(A)⟹(B)。设 (A) 成立，取见证 {V_1,…,V_m}。由 (A)，各 V_i 两两不交且 ∪_{i=1}^m V_i=V，每个 ／V_i／=3 且…"
+            }
+          ],
+          "surface_n": 1,
+          "not_in_ledger": [
+            "000004"
+          ],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000175"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000019",
+          "proof_manuscript": "manuscripts/F/f-proof-000010.md"
+        },
+        "why": "对 stmt:000019 的证明手稿 manuscripts/F/f-proof-000010.md 做一次整体重读并落两态结论"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_manuscript_signed",
+          "statement_id": "000019",
+          "verification_id": "v-000003",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+          "proof_chars": 3089,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "deferred_to": "filing:B",
+            "manuscript_signed": true,
+            "filed": "not_read_by_v",
+            "reason": "这一份正文在稿上已经签过；命题行由 B 收录时按正文 sha 认领（V 不读、也不写 statements）"
+          },
+          "ledger": "verifications/000019.jsonl#v-000003",
+          "reason": "already_signed",
+          "detail": "命题 000019 的 000019#p1 在稿`manuscripts/F/f-proof-000010.md` 上已经签过（连续 3/3 成立，正文 sha cf3dfa84e1ca…）⇒ 这一趟没有可做的审校：不再重复审、不落新台账行、不问模型。上面那些引用核实与 findings 是那一签留下的读数，不是这一趟新判的（台账那一行：verifications/000019.jsonl#v-000003）。这一份签已经落在稿上；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）。要重新审这一份已经签过的证明，先改稿（正文 sha 变了就不短接）。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [
+            {
+              "stmt_id": "000004",
+              "paths": [
+                {
+                  "dep_id": "manuscripts/F/f-proof-000010.md#L34",
+                  "used_by": "stmt:000004#p1",
+                  "path_group": 1,
+                  "note": "(A)⟹(B)。设 (A) 成立，取见证 {V_1,…,V_m}。由 (A)，各 V_i 两两不交且 ∪_{i=1}^m V_i=V，每个 ／V_i／=3 且…",
+                  "note_source": "## 依赖·引用",
+                  "status": "",
+                  "label": "",
+                  "quote": "(A)⟹(B)。设 (A) 成立，取见证 {V_1,…,V_m}。由 (A)，各 V_i 两两不交且 ∪_{i=1}^m V_i=V，每个 ／V_i／=3 且…"
+                }
+              ],
+              "path_groups": [
+                1
+              ],
+              "dep_ids": [
+                "manuscripts/F/f-proof-000010.md#L34"
+              ],
+              "statement_full": "设 n ∈ {3, 6}，G 是 n 个顶点的有限简单图。若 δ(G) ≥ 2n/3，则 G 含一个 K_3-因子（即存在 V(G) 的一个划分 {T_1,…,T_{n/3}}，使每个 T_i 恰含 3 个顶点且 G[T_i] 是完全图 K_3）。",
+              "statement_digest": "设 n ∈ {3, 6}，G 是 n 个顶点的有限简单图。若 δ(G) ≥ 2n/3，则 G 含一个 K_3-因子（即存在 V(G) 的一个划分 {T_1,…,T_{n/3}}，使每个 T_i 恰含 3 个顶点且 G[T_i] 是完全图 K_3）。",
+              "statement_missing": false,
+              "statement_label": "",
+              "evidence_kind": "proof_review",
+              "admissible": true,
+              "grade": "pre_theorem",
+              "dependency_class": "",
+              "dependency_ok": false,
+              "statement_status": "",
+              "manuscript": "manuscripts/F/f-proof-000004.md",
+              "manuscript_missing": false
+            }
+          ],
+          "citation_checks": [
+            {
+              "in_material": true,
+              "note": "000004 是合法的 concept 类依赖；证明只是沿用所登记的 K3-factor / triangle-factor 记号，未把它当作带等级的命题结论使用，用法一致。",
+              "quote_verbatim": false,
+              "stmt_id": "000004",
+              "verdict": "consistent"
+            }
+          ],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000019"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000019",
+            "manuscript_id": "000010",
+            "row_manuscript_id": "000010",
+            "matched_by": "manuscript_id",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 8,
+            "path_group": 1,
+            "path_problem": "",
+            "why": "稿号 000010 == stmt:000019 行上的 `manuscript_id`，也在第 1 条逐路径记录上 ⇒ 这是这一条命题的稿"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 4627,
+        "tokens_in": 43027,
+        "tokens_out": 624,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000175"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "out/vsigns"
+        },
+        "why": "核对这一份的签文件在不在盘上（任务描述说 out/vsigns/cf3dfa84….json 的锚点已不在盘上）"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "out/vsigns",
+          "entries": [
+            {
+              "name": "00eca7e76d23b6b2187f58a94b3a9362d7dbe35784b8700e24dbe068e7fcca9c.json",
+              "path": "out/vsigns/00eca7e76d23b6b2187f58a94b3a9362d7dbe35784b8700e24dbe068e7fcca9c.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4633,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "02306713339710eab37212ea3d9b0588ceb86e1ce51776a4b06c7741ad4a73c3.json",
+              "path": "out/vsigns/02306713339710eab37212ea3d9b0588ceb86e1ce51776a4b06c7741ad4a73c3.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4631,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "03b44e6dddb183323d664344d51ad0cb4796ce96687c682d13672c45c99e9ca4.json",
+              "path": "out/vsigns/03b44e6dddb183323d664344d51ad0cb4796ce96687c682d13672c45c99e9ca4.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5059,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "06a97572c658226103d14f13882aab021ffd1e51059ecb0855db6f985558ce4b.json",
+              "path": "out/vsigns/06a97572c658226103d14f13882aab021ffd1e51059ecb0855db6f985558ce4b.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3968,
+              "mtime": "2026-12-21T17:38:24+08:00"
+            },
+            {
+              "name": "07be6e29fb65fa0a22a907746bf08147d9133523a3765e3544f57648ee1d90f9.json",
+              "path": "out/vsigns/07be6e29fb65fa0a22a907746bf08147d9133523a3765e3544f57648ee1d90f9.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4632,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "0e9487957945f89ca22c60e5347ad3e6e02141acda06abc45490ee0d8d4446c9.json",
+              "path": "out/vsigns/0e9487957945f89ca22c60e5347ad3e6e02141acda06abc45490ee0d8d4446c9.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4293,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "0fcd0e757415abbd8e57c0ed73b260acd8de6d8dfba316a6cca09ec88b17765f.json",
+              "path": "out/vsigns/0fcd0e757415abbd8e57c0ed73b260acd8de6d8dfba316a6cca09ec88b17765f.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4631,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "124af19776909c10b25374099e890ae7150ee6eaebb7c669c896037ad6834ef0.json",
+              "path": "out/vsigns/124af19776909c10b25374099e890ae7150ee6eaebb7c669c896037ad6834ef0.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5201,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "12dec1b8b012492d93b1c0e56e135a377524362db5c5c7d94bfd792fb9e7a5ec.json",
+              "path": "out/vsigns/12dec1b8b012492d93b1c0e56e135a377524362db5c5c7d94bfd792fb9e7a5ec.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5125,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "171986ffc46d7f56c48107bacab7d091d0bc72f800ff423271f598ac306c9b80.json",
+              "path": "out/vsigns/171986ffc46d7f56c48107bacab7d091d0bc72f800ff423271f598ac306c9b80.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5126,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "1a4bacc7a70f11d389451151b7e1339edae87cb0702a5b9aa6265ca4e3070239.json",
+              "path": "out/vsigns/1a4bacc7a70f11d389451151b7e1339edae87cb0702a5b9aa6265ca4e3070239.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5008,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "1b224cff6a715d2cdb4243d7f4a3c829e82e69449b706a8fd1f3461373aa1128.json",
+              "path": "out/vsigns/1b224cff6a715d2cdb4243d7f4a3c829e82e69449b706a8fd1f3461373aa1128.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5064,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "1c2a2ea2570c785d218c53fc55d02978fd9dc523e97c0c80e8af8fd4fab28879.json",
+              "path": "out/vsigns/1c2a2ea2570c785d218c53fc55d02978fd9dc523e97c0c80e8af8fd4fab28879.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4909,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "1d0997cd3743dde2d617b226102b98305aa916619022f1482b7a4a1da666f5a9.json",
+              "path": "out/vsigns/1d0997cd3743dde2d617b226102b98305aa916619022f1482b7a4a1da666f5a9.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5060,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "23c6cbeab86b265f3a4a07831c9c0c64dc8ed2b1d0eca5c6a21efe12b9ccf027.json",
+              "path": "out/vsigns/23c6cbeab86b265f3a4a07831c9c0c64dc8ed2b1d0eca5c6a21efe12b9ccf027.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5008,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "2458b35eb3a64eef6148318665bc412e65e863513800f15da5a61e692b2a3515.json",
+              "path": "out/vsigns/2458b35eb3a64eef6148318665bc412e65e863513800f15da5a61e692b2a3515.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4777,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "24b613f31f3636cf621e5431cacdb74643c1347d85ae0cb43c010b7169f2e516.json",
+              "path": "out/vsigns/24b613f31f3636cf621e5431cacdb74643c1347d85ae0cb43c010b7169f2e516.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5011,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "26087407f2f299bd391bed46ec2c16db59881ea74811be0c859f10439a08c00c.json",
+              "path": "out/vsigns/26087407f2f299bd391bed46ec2c16db59881ea74811be0c859f10439a08c00c.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5011,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "272978c5c1736353e09dfc978846b48259ab8b75b6aaaf3c94bd5b31fe594595.json",
+              "path": "out/vsigns/272978c5c1736353e09dfc978846b48259ab8b75b6aaaf3c94bd5b31fe594595.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5200,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "334c3c028c626440a60ef0c96a1688c42b0fd32151d562b404a726f7721afec0.json",
+              "path": "out/vsigns/334c3c028c626440a60ef0c96a1688c42b0fd32151d562b404a726f7721afec0.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4113,
+              "mtime": "2026-12-21T18:40:31+08:00"
+            },
+            {
+              "name": "397e0a9070b046f0739b082d3a9f636ab6be70a8d67e6f8a0483cc08f3946d37.json",
+              "path": "out/vsigns/397e0a9070b046f0739b082d3a9f636ab6be70a8d67e6f8a0483cc08f3946d37.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3968,
+              "mtime": "2026-12-21T18:29:59+08:00"
+            },
+            {
+              "name": "3afa52d506c3f32b69d284bd4fc82a176fbf7526e3ba372c1d5925ff98388fae.json",
+              "path": "out/vsigns/3afa52d506c3f32b69d284bd4fc82a176fbf7526e3ba372c1d5925ff98388fae.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5021,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "3f1d51bae6b9e2b142f166282521ce8894adc6d3af50d90db68da402595dae77.json",
+              "path": "out/vsigns/3f1d51bae6b9e2b142f166282521ce8894adc6d3af50d90db68da402595dae77.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5214,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "4582d4b4d0fd28e35dfea8430f256e1d0030bb9bd7336524a96864df5e4f851b.json",
+              "path": "out/vsigns/4582d4b4d0fd28e35dfea8430f256e1d0030bb9bd7336524a96864df5e4f851b.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5202,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "45d13bc715b15d061b9e405261f98fd4056e55019f4ff8bfb4b19a3d4db2b33b.json",
+              "path": "out/vsigns/45d13bc715b15d061b9e405261f98fd4056e55019f4ff8bfb4b19a3d4db2b33b.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4778,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "49f472e28a7077f1f1758e2b73b7ef0c7ee162240c1d0fa690d0b76562f0d8ec.json",
+              "path": "out/vsigns/49f472e28a7077f1f1758e2b73b7ef0c7ee162240c1d0fa690d0b76562f0d8ec.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4776,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "5438f5abf368f60d19dba04cb1d01138d78b169bc3ac997ede40ad46e567af71.json",
+              "path": "out/vsigns/5438f5abf368f60d19dba04cb1d01138d78b169bc3ac997ede40ad46e567af71.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4776,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "55065b06a7a9f58811dd99630480efc7aaf5af1c28bea8c50fee9a58ab073775.json",
+              "path": "out/vsigns/55065b06a7a9f58811dd99630480efc7aaf5af1c28bea8c50fee9a58ab073775.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5013,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "559051c2a8957a28824934e3183271822f6d96bb05d58265680275832933f163.json",
+              "path": "out/vsigns/559051c2a8957a28824934e3183271822f6d96bb05d58265680275832933f163.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4633,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "5c7690671d6ec807b0cf45a70aeb64a9ea599a74a7c6bcb62a2334bd5059c83f.json",
+              "path": "out/vsigns/5c7690671d6ec807b0cf45a70aeb64a9ea599a74a7c6bcb62a2334bd5059c83f.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5064,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "5e35f3371dad0837c740a436fb0d846f255e4de07ae616570ae871d551baa474.json",
+              "path": "out/vsigns/5e35f3371dad0837c740a436fb0d846f255e4de07ae616570ae871d551baa474.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5206,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "60374038a17b2a154bf071865e991d26d3da483f2a87cd238476a1c92ffff078.json",
+              "path": "out/vsigns/60374038a17b2a154bf071865e991d26d3da483f2a87cd238476a1c92ffff078.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4627,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "63de903aced3806dfcdaed67a63789f98cf05aeb4f28fc94b214d7a6c0103e6a.json",
+              "path": "out/vsigns/63de903aced3806dfcdaed67a63789f98cf05aeb4f28fc94b214d7a6c0103e6a.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3956,
+              "mtime": "2026-12-21T18:36:39+08:00"
+            },
+            {
+              "name": "68284f2348821e348cbb447b5b1f3da068c67f3924aab48cfe6a62fc319ac8e4.json",
+              "path": "out/vsigns/68284f2348821e348cbb447b5b1f3da068c67f3924aab48cfe6a62fc319ac8e4.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5015,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "69f28c89bede19f8e9e9bd6a74b0c67616ff6e0a16fd7d8a1f896c7b2218207b.json",
+              "path": "out/vsigns/69f28c89bede19f8e9e9bd6a74b0c67616ff6e0a16fd7d8a1f896c7b2218207b.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4810,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "6b5a7362d98911918f3a6066310e7569c785de1db696c6b7e5201d40ecaea76d.json",
+              "path": "out/vsigns/6b5a7362d98911918f3a6066310e7569c785de1db696c6b7e5201d40ecaea76d.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4276,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "6c3e2af206f4e49bfc88c70238626595f9b167b33e1a83458c07918d43cbabba.json",
+              "path": "out/vsigns/6c3e2af206f4e49bfc88c70238626595f9b167b33e1a83458c07918d43cbabba.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5318,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "6e16a84a03441c3f64a48227e7a30acad66202fa290c7185d7a134a268e2bb19.json",
+              "path": "out/vsigns/6e16a84a03441c3f64a48227e7a30acad66202fa290c7185d7a134a268e2bb19.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4630,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "6e82ccfb5833805d3c81079798a00a55dd90f678aa1e24438cbfaee622bcf66a.json",
+              "path": "out/vsigns/6e82ccfb5833805d3c81079798a00a55dd90f678aa1e24438cbfaee622bcf66a.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4910,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "7e68147cc2c1e3a162f44543170c1caaf94bda1402cb88590b1773bf4e89f184.json",
+              "path": "out/vsigns/7e68147cc2c1e3a162f44543170c1caaf94bda1402cb88590b1773bf4e89f184.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4276,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "805a6847b3884060e51ee64993289c959844852588d63817251d873deeef8a23.json",
+              "path": "out/vsigns/805a6847b3884060e51ee64993289c959844852588d63817251d873deeef8a23.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4912,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a.json",
+              "path": "out/vsigns/83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4964,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46.json",
+              "path": "out/vsigns/851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3766,
+              "mtime": "2026-12-21T17:40:20+08:00"
+            },
+            {
+              "name": "88aeea0b4b2e57124c6e78362162c914545491645b5e27a95a4387e58b6cbe6e.json",
+              "path": "out/vsigns/88aeea0b4b2e57124c6e78362162c914545491645b5e27a95a4387e58b6cbe6e.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4979,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "895e4bc3585f80278944501c1712815409b87af3193bb1bb9a765944564b3eb3.json",
+              "path": "out/vsigns/895e4bc3585f80278944501c1712815409b87af3193bb1bb9a765944564b3eb3.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4808,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "89dfc8ff42f64f5d82dfeabd051dd454f93a0360c94d118fa793f2e9d0370d8f.json",
+              "path": "out/vsigns/89dfc8ff42f64f5d82dfeabd051dd454f93a0360c94d118fa793f2e9d0370d8f.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5019,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.json",
+              "path": "out/vsigns/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3968,
+              "mtime": "2026-12-21T18:23:25+08:00"
+            },
+            {
+              "name": "8b94e4bcf531439b7f113a003207890640cfcb759760f44c2018fbd60a9e1281.json",
+              "path": "out/vsigns/8b94e4bcf531439b7f113a003207890640cfcb759760f44c2018fbd60a9e1281.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5206,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "8dfcb9481994c87ba8dc500343825a9ba03b7817c81ef9ae11c36db3b6e22911.json",
+              "path": "out/vsigns/8dfcb9481994c87ba8dc500343825a9ba03b7817c81ef9ae11c36db3b6e22911.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4301,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "8f1ab9d0242d973c235383120cb03b2e29629daf96fac10114ea01f67188704b.json",
+              "path": "out/vsigns/8f1ab9d0242d973c235383120cb03b2e29629daf96fac10114ea01f67188704b.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5200,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "8fa02b22eaacbd4901cca7744125ebd7e522b9e00fa814c409e00a5d54bf601d.json",
+              "path": "out/vsigns/8fa02b22eaacbd4901cca7744125ebd7e522b9e00fa814c409e00a5d54bf601d.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5016,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "922969cc540546d3d6f9cfdc2c0ee4016fff4b12bd2a9cce9650283cc0b8cdef.json",
+              "path": "out/vsigns/922969cc540546d3d6f9cfdc2c0ee4016fff4b12bd2a9cce9650283cc0b8cdef.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3968,
+              "mtime": "2026-12-21T17:42:09+08:00"
+            },
+            {
+              "name": "94f73d39883f8d4b936b428104a7b4537b1a27e1d43d3e836a0914788f6b3729.json",
+              "path": "out/vsigns/94f73d39883f8d4b936b428104a7b4537b1a27e1d43d3e836a0914788f6b3729.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3968,
+              "mtime": "2026-12-21T18:08:44+08:00"
+            },
+            {
+              "name": "98b481674a6aefe43b924697b71bb391cdcd1dc90d42fd958d6cc974003fcfb0.json",
+              "path": "out/vsigns/98b481674a6aefe43b924697b71bb391cdcd1dc90d42fd958d6cc974003fcfb0.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4179,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "99ff9813eed4e2783891fbaee4c16d134d838343c75726d6df4458bd56a2fcd1.json",
+              "path": "out/vsigns/99ff9813eed4e2783891fbaee4c16d134d838343c75726d6df4458bd56a2fcd1.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5364,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "9cbffeb9a92e00e01797035a094f932402569a0a78f91a4bb37ba6c5fa0e8970.json",
+              "path": "out/vsigns/9cbffeb9a92e00e01797035a094f932402569a0a78f91a4bb37ba6c5fa0e8970.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4792,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "9dd9b873ba54fdd8adac0a093909594d739fb1e4e6a5f1f41aaa05e6edae1d33.json",
+              "path": "out/vsigns/9dd9b873ba54fdd8adac0a093909594d739fb1e4e6a5f1f41aaa05e6edae1d33.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4779,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "9e1057b3a50723c3b8ffb9fb7b230c805d74789ec3e3f97b3c20704e6707c71f.json",
+              "path": "out/vsigns/9e1057b3a50723c3b8ffb9fb7b230c805d74789ec3e3f97b3c20704e6707c71f.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4885,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "9e32834137b847f24a45c16666a9895560aba2c929ceaae129b006b08a61bcd1.json",
+              "path": "out/vsigns/9e32834137b847f24a45c16666a9895560aba2c929ceaae129b006b08a61bcd1.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4276,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "a44a8ca0cc83004f7802cd9c98a8f40a9439a3163cdaed51b636a4b5cf04a577.json",
+              "path": "out/vsigns/a44a8ca0cc83004f7802cd9c98a8f40a9439a3163cdaed51b636a4b5cf04a577.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4613,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "a5ee93370e449b085e3c11a1d8fdfbd2d5fb3d95d47d2d5004c6dd6dad422623.json",
+              "path": "out/vsigns/a5ee93370e449b085e3c11a1d8fdfbd2d5fb3d95d47d2d5004c6dd6dad422623.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4966,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "a64079f9d93e63193a4a94d783af40e3b2339be8acebf260945d443daef81fd7.json",
+              "path": "out/vsigns/a64079f9d93e63193a4a94d783af40e3b2339be8acebf260945d443daef81fd7.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4981,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "a738db4c1d31bb69b24af61918ddeb2a42c3318ac0f1c18e218defc70aad8f92.json",
+              "path": "out/vsigns/a738db4c1d31bb69b24af61918ddeb2a42c3318ac0f1c18e218defc70aad8f92.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3968,
+              "mtime": "2026-12-21T17:46:56+08:00"
+            },
+            {
+              "name": "a7643cc7c74582c2982fd269d94f05f0ef1bfa4c3532863d1443dc876e4b198d.json",
+              "path": "out/vsigns/a7643cc7c74582c2982fd269d94f05f0ef1bfa4c3532863d1443dc876e4b198d.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3968,
+              "mtime": "2026-12-21T18:11:43+08:00"
+            },
+            {
+              "name": "ad4ba3470bf828fcd8febe992a65904899c56b29541316c7f3fbef9a4ef78ce8.json",
+              "path": "out/vsigns/ad4ba3470bf828fcd8febe992a65904899c56b29541316c7f3fbef9a4ef78ce8.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5026,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "ad9892539fe7a0459bd146ee1a9c0544afb83564b5c828e1d60c890d8003ce67.json",
+              "path": "out/vsigns/ad9892539fe7a0459bd146ee1a9c0544afb83564b5c828e1d60c890d8003ce67.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5200,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "b1abcf7de50d8c80fc729a42b0a4d9e72314315b6f0f1f8ad901b2104743fb0e.json",
+              "path": "out/vsigns/b1abcf7de50d8c80fc729a42b0a4d9e72314315b6f0f1f8ad901b2104743fb0e.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4915,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "b6a83509cac725bae1de143f17351498223ece0b462601d9114ce8815df50141.json",
+              "path": "out/vsigns/b6a83509cac725bae1de143f17351498223ece0b462601d9114ce8815df50141.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5008,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "bc411f80bc1e8ef9ae726660f605389dfc3891dba85da5547fd62ce221c5af97.json",
+              "path": "out/vsigns/bc411f80bc1e8ef9ae726660f605389dfc3891dba85da5547fd62ce221c5af97.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5487,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "bc725704698c4ab3f73e1e067435cbdb8af3a856654feb5dac2cea38804515e8.json",
+              "path": "out/vsigns/bc725704698c4ab3f73e1e067435cbdb8af3a856654feb5dac2cea38804515e8.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5008,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294.json",
+              "path": "out/vsigns/c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3968,
+              "mtime": "2026-12-21T18:26:16+08:00"
+            },
+            {
+              "name": "c7991f411ea4ad3d876cebc165cd2c0ea94aef9970385b3c190c4b5bd4a636d1.json",
+              "path": "out/vsigns/c7991f411ea4ad3d876cebc165cd2c0ea94aef9970385b3c190c4b5bd4a636d1.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4905,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "c802aa9a61f993931356f946323139110acb6b2238702ea2eb10d89db0b094b8.json",
+              "path": "out/vsigns/c802aa9a61f993931356f946323139110acb6b2238702ea2eb10d89db0b094b8.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5063,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "c8be00184c1027ceb4a00d0740ed1b4c0f0fa3f552c15b22da6148e31b96f682.json",
+              "path": "out/vsigns/c8be00184c1027ceb4a00d0740ed1b4c0f0fa3f552c15b22da6148e31b96f682.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4966,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4.json",
+              "path": "out/vsigns/c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4774,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "cc1bda75321a25db88b8e019b6b0d9b706df9c742efbbbf9560cbecf7342b85a.json",
+              "path": "out/vsigns/cc1bda75321a25db88b8e019b6b0d9b706df9c742efbbbf9560cbecf7342b85a.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4779,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "ce07769850a0413b77960ff7e3bd2b06847a77608c1d19d99642bcaa9d4c820b.json",
+              "path": "out/vsigns/ce07769850a0413b77960ff7e3bd2b06847a77608c1d19d99642bcaa9d4c820b.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5212,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "ce83f985bd889f1dc8fbbc4ec6cee2a3b9e8a28433948bf428dd69c231ab41c0.json",
+              "path": "out/vsigns/ce83f985bd889f1dc8fbbc4ec6cee2a3b9e8a28433948bf428dd69c231ab41c0.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5002,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json",
+              "path": "out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5585,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "d1f9181b7236af38a5b22d038c9bbb30dfd44da52995fff95906ae1a4b6cc5a4.json",
+              "path": "out/vsigns/d1f9181b7236af38a5b22d038c9bbb30dfd44da52995fff95906ae1a4b6cc5a4.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5019,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "d82c9c5c3866edc3386110a0728f077ec9cd68c94109d0bd427b5ad964853c1c.json",
+              "path": "out/vsigns/d82c9c5c3866edc3386110a0728f077ec9cd68c94109d0bd427b5ad964853c1c.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5063,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "de119ed2dcb72e5ad12b92f86feceea686f0e0d7bf33d6bfe047ba80f7863c79.json",
+              "path": "out/vsigns/de119ed2dcb72e5ad12b92f86feceea686f0e0d7bf33d6bfe047ba80f7863c79.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5213,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "e46391179a2122064e058d4bdb18740cbacb3590f19fd2df73bac3230837bfa1.json",
+              "path": "out/vsigns/e46391179a2122064e058d4bdb18740cbacb3590f19fd2df73bac3230837bfa1.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4775,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "e55d87f1e3f2164713b9536a6c5c1a1d43d5b3128d0e36af4df051168d605943.json",
+              "path": "out/vsigns/e55d87f1e3f2164713b9536a6c5c1a1d43d5b3128d0e36af4df051168d605943.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5019,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "ec3fd1a67a48297584bab45a043261532dc3d225413404f4b58efff7c7c450bf.json",
+              "path": "out/vsigns/ec3fd1a67a48297584bab45a043261532dc3d225413404f4b58efff7c7c450bf.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4040,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "f119d96acb151d311d72075d169a6c16bbbaa4b4cb25d71a83b868838f58e851.json",
+              "path": "out/vsigns/f119d96acb151d311d72075d169a6c16bbbaa4b4cb25d71a83b868838f58e851.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4293,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "f300b5791a717f6e84b32f09bc6fa79af8dd4b1aa18179c1f9a442680f1cbde9.json",
+              "path": "out/vsigns/f300b5791a717f6e84b32f09bc6fa79af8dd4b1aa18179c1f9a442680f1cbde9.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6609,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "fbc7d8acbde65af0b4930b0a3e1a948069fbdaf27dbc6f73197aeb5a4493f64c.json",
+              "path": "out/vsigns/fbc7d8acbde65af0b4930b0a3e1a948069fbdaf27dbc6f73197aeb5a4493f64c.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4632,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "fc940d8a29eb1525e38aaac2bd8abe0585ef596ed02b67a6fd3543687a7e74fb.json",
+              "path": "out/vsigns/fc940d8a29eb1525e38aaac2bd8abe0585ef596ed02b67a6fd3543687a7e74fb.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4284,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de.json",
+              "path": "out/vsigns/fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3968,
+              "mtime": "2026-12-21T17:52:44+08:00"
+            },
+            {
+              "name": "ff76c3e2e99b7c31aa4f2d71ac5853b14a465c4c860ea34420fd4fcff18e5849.json",
+              "path": "out/vsigns/ff76c3e2e99b7c31aa4f2d71ac5853b14a465c4c860ea34420fd4fcff18e5849.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4787,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "issued.json",
+              "path": "out/vsigns/issued.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 39496,
+              "mtime": "2026-12-21T18:40:31+08:00"
+            }
+          ],
+          "total": 92,
+          "returned": 92,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 92,
+          "returned": 92,
+          "truncated": false
+        },
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42240,
+        "prompt_cache_miss_tokens": 2866,
+        "tokens_in": 45106,
+        "tokens_out": 943,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000175"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "verifications/000019.jsonl",
+          "max_lines": 50
+        },
+        "why": "读 stmt:000019 的验证台账，看这一趟之前有没有落过行"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\"at\": \"2026-12-20T00:29:01+08:00\", \"citation_checks\": [{\"in_material\": true, \"note\": \"000004为concept类概念依赖，正文将其用于K_3-factor / triangle-factor的术语对应，未当作带等级的定理使用，用途与该概念一致。\", \"quote_verbatim\": false, \"stmt_id\": \"000004\", \"verdict\": \"consistent\"}], \"defect_step\": null, \"findings\": [], \"manuscript\": \"\", \"manuscript_kind\": \"proof\", \"object_path\": \"\", \"object_sha256\": \"ca19f7e5778b970b877e06275b1a870e793264f4985bd1613c242c4d7c474051\", \"producer_code\": \"source-workspace:orientation-2\", \"producer_name\": \"b-clear-signs\", \"producer_role\": \"B\", \"proof_chars\": 3089, \"proof_no\": null, \"proof_sha256\": \"cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33\", \"quote\": \"\", \"review_call\": \"61aaa27556b2\", \"review_mode\": \"prose_streak\", \"review_pass\": 1, \"reviewer_instance_code\": \"source-workspace:orientation-2\", \"reviewer_task_id\": \"t-000367\", \"round\": 1, \"rounds_planned\": 3, \"secretary_judge\": {\"advisory_kind\": \"\", \"axis\": \"clean\", \"checked\": true, \"decision\": \"\", \"defect_scope\": \"\", \"fault_cause\": \"\", \"fault_kind\": \"\", \"reason\": \"该回复逐关核过证明链、检查了关键反例点并明确未发现缺陷，属于有效的好报告，没有指出这份证明的任何缺陷。\", \"report_gap\": \"\"}, \"statement_id\": \"000019\", \"stmt_id\": \"000019\", \"submission_id\": \"\", \"submission_round\": 1, \"unresolved_errors\": 0, \"used_faces\": [], \"verdict\": \"成立\", \"verification_id\": \"v-000001\", \"verifier\": \"source-workspace:orientation-2\", \"why\": \"逐关核过：命题与第1步的记号良定义；第3–6步给出(A)⇒(B)、(B)⇒(A)、(B)⇒(C)、(C)⇒(B)，其中构造出F及逆像T_i的推导完整且不循环；第7步计数覆盖三个见证且第5、6步及第7步分别照顾m=0；第8步回扣结论不漏项；唯一登记的concept依赖000004只作K_3-factor/triangle-factor术语依据且在册合法；未发现空洞推理、无条件前提、缝措辞或引用不干净条目。尝试的反例点是m=0、n=0及mK_3分支的边/顶点对应，均由正文明确处理，故无finding。\", \"path_group\": 56, \"inherit_origin\": {\"workspace\": \"D:\\\\Incubator\\\\projects\\\\orientation-2\", \"workspace_name\": \"orientation-2\", \"at\": \"2026-12-20T02:52:49+08:00\", \"at_state\": \"recorded\", \"signer\": {\"verifier\": \"agent-V-V-sign-000020\", \"reviewer_instance_code\": \"t-000367\", \"reviewer_task_id\": \"t-000367\", \"signed_at\": \"2026-12-20T00:29:01+08:00\"}, \"producer\": {\"producer_code\": \"t-000333\", \"producer_n…（落档截断，原 29866 字）",
+        "error": "",
+        "meta": {
+          "path": "verifications/000019.jsonl",
+          "encoding": "utf-8",
+          "bytes_read": 36935,
+          "total_bytes": 36935,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 13,
+          "total_lines": 13,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–13 行（共 13 行）",
+          "file_chars": 29866,
+          "shown_chars": 29866,
+          "line_range": [
+            1,
+            13
+          ],
+          "sha256": "439df0e9fe012cab3986c2a55ea8a4bf06f249e4670b87564d43233863610ef0"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.list 成功：92；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 4,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.list 成功：92；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 3,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              3,
+              4
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000175"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json"
+        },
+        "why": "核对这一份的签文件在不在盘上"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 5585,
+          "mtime": "2026-12-21T13:30:14+08:00",
+          "mtime_epoch": 1797831014.563,
+          "link_target": null,
+          "sha256": "da91a9b5dbeb81ec5eeba785f5bf7a9e3e217a652d6e56c7caea9512b225e0fc"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json",
+          "size": 5585,
+          "sha256": "da91a9b5dbeb81ec5eeba785f5bf7a9e3e217a652d6e56c7caea9512b225e0fc"
+        },
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 5
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44288,
+        "prompt_cache_miss_tokens": 7579,
+        "tokens_in": 51867,
+        "tokens_out": 562,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000175"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "verifications/000004.jsonl"
+        },
+        "why": "核对签文件锚点所指的台账是否还在盘上"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "verifications/000004.jsonl",
+          "exists": false
+        },
+        "error": "",
+        "meta": {
+          "path": "verifications/000004.jsonl",
+          "exists": false
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.stat 成功；第 2 条 fs.stat 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 6,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.stat 成功；第 2 条 fs.stat 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 5,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              5,
+              6
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000175"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"artifact_path\": \"manuscripts/B/b-proof-000038.md\",\n  \"artifact_sha\": \"cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33\",\n  \"artifact_sha_rule\": \"`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha\",\n  \"at\": \"2026-12-20T03:51:36+08:00\",\n  \"count\": 4,\n  \"count_unit\": \"manuscript+proof_sha256\",\n  \"counted_by\": \"sign_counting\",\n  \"crossed_calls\": 2,\n  \"decided_by\": \"secretary_judge\",\n  \"envelope\": {\n    \"at\": \"2026-12-20T03:51:36+08:00\",\n    \"issued_by\": \"source-workspace:orientation-3\",\n    \"kind\": \"v-sign-issued\",\n    \"to\": \"secretary:B\"\n  },\n  \"ledger\": \"verifications/000004.jsonl#v-000004\",\n  \"legacy\": false,\n  \"manuscript_write\": {\n    \"artifact\": {\n      \"bytes\": 7495,\n      \"checked\": true,\n      \"path\": \"manuscripts/B/b-proof-000038.md\",\n      \"producer\": \"source-workspace:orientation-3\",\n      \"registered\": true,\n      \"sha256\": \"2bef284ac97df49b2b1087d7169b23c22da2c9feed8a41231a0936c494d2f819\",\n      \"why\": \"签块落盘后重登记：sha256=f16639015830… bytes=7495\"\n    },\n    \"body_mismatch\": false,\n    \"body_sha256\": \"cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33\",\n    \"code\": \"\",\n    \"idempotent\": false,\n    \"line\": 4,\n    \"missing\": false,\n    \"path\": \"manuscripts/B/b-proof-000038.md\",\n    \"reading\": {\n      \"at\": \"2026-12-20T03:51:36+08:00\",\n      \"found\": true,\n      \"identity_state\": \"resolved\",\n      \"identity_why\": \"签块的手稿号 000038 与这一份稿相同\",\n      \"ledger\": \"verifications/000004.jsonl#v-000004\",\n      \"manuscript_id\": \"000038\",\n      \"manuscript_key\": \"000038\",\n      \"mark\": \"- V 签：已签=true；判词=成立；连续=4/3；正文sha=cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33；时间=2026-12-20T03:51:36+08:00；签名者=secretary:B；台账=verifications/000004.jsonl#v-000004；手稿号=000038\",\n      \"need\": 3,\n      \"problem\": \"\",\n      \"proof_sha256\": \"cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33\",\n      \"signed\": true,\n      \"signer\": \"secretary:B\",\n      \"statement_id\": \"\",\n   …（落档截断，原 5281 字）",
+        "error": "",
+        "meta": {
+          "path": "out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json",
+          "encoding": "utf-8",
+          "bytes_read": 5585,
+          "total_bytes": 5585,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 144,
+          "total_lines": 144,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 144 行",
+          "file_chars": 5281,
+          "shown_chars": 5281,
+          "line_range": [
+            1,
+            144
+          ],
+          "sha256": "da91a9b5dbeb81ec5eeba785f5bf7a9e3e217a652d6e56c7caea9512b225e0fc"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 51072,
+        "prompt_cache_miss_tokens": 1983,
+        "tokens_in": 53055,
+        "tokens_out": 4633,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000175"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000004"
+        },
+        "why": "核对被引的 stmt:000004 在册与否、等级与内容（cited_surface 说 not_in_ledger，verify_proof 的引用核实却给了 statement_full）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": null,
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000004",
+          "id_field": "stmt_id",
+          "found": false
+        },
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 8
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 52224,
+        "prompt_cache_miss_tokens": 4287,
+        "tokens_in": 56511,
+        "tokens_out": 6399,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000175"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "verifications",
+          "limit": 200
+        },
+        "why": "看 verifications/ 下有哪些台账文件（000004.jsonl 是否在盘、pending 目录里有什么）"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "verifications",
+          "entries": [
+            {
+              "name": "000000.jsonl",
+              "path": "verifications/000000.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 105480,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000001.jsonl",
+              "path": "verifications/000001.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 45580,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000002.jsonl",
+              "path": "verifications/000002.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 26156,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000005.jsonl",
+              "path": "verifications/000005.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 77078,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000007.jsonl",
+              "path": "verifications/000007.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6279,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000008.jsonl",
+              "path": "verifications/000008.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 23394,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000009.jsonl",
+              "path": "verifications/000009.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 20249,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000011.jsonl",
+              "path": "verifications/000011.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 93441,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000012.jsonl",
+              "path": "verifications/000012.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 64638,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000013.jsonl",
+              "path": "verifications/000013.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 46021,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000014.jsonl",
+              "path": "verifications/000014.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 12300,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000015.jsonl",
+              "path": "verifications/000015.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 70902,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000016.jsonl",
+              "path": "verifications/000016.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 45453,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000017.jsonl",
+              "path": "verifications/000017.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 28045,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000018.jsonl",
+              "path": "verifications/000018.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 13364,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000019.jsonl",
+              "path": "verifications/000019.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 36935,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000020.jsonl",
+              "path": "verifications/000020.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 57403,
+              "mtime": "2026-12-21T18:40:31+08:00"
+            },
+            {
+              "name": "000021.jsonl",
+              "path": "verifications/000021.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 55921,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000022.jsonl",
+              "path": "verifications/000022.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14918,
+              "mtime": "2026-12-21T17:32:57+08:00"
+            },
+            {
+              "name": "000023.jsonl",
+              "path": "verifications/000023.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 57637,
+              "mtime": "2026-12-21T13:30:14+08:00"
+            },
+            {
+              "name": "000027.jsonl",
+              "path": "verifications/000027.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 20714,
+              "mtime": "2026-12-21T17:40:20+08:00"
+            },
+            {
+              "name": "000057.jsonl",
+              "path": "verifications/000057.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4310,
+              "mtime": "2026-12-21T18:49:54+08:00"
+            },
+            {
+              "name": "pending",
+              "path": "verifications/pending",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 20480,
+              "mtime": "2026-12-21T18:44:39+08:00"
+            },
+            {
+              "name": "reviews",
+              "path": "verifications/reviews",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-21T18:49:54+08:00"
+            }
+          ],
+          "total": 24,
+          "returned": 24,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 24,
+          "returned": 24,
+          "truncated": false
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 fs.list 成功：24。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 9,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 fs.list 成功：24。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 8,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              8,
+              9
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000175"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000019",
+          "limit": 20
+        },
+        "why": "清点 stmt:000019 名下已有几行台账、各自结论与 proof_sha256，给 B 一个可落地的收录读数"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 16,
+          "items": [
+            {
+              "at": "2026-12-19T20:34:22+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000010.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000010.md",
+              "object_sha256": "05629359a7fd7d22568c1f1446fe0e23bed910cdabef480fecea54830985c180",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "F1",
+              "producer_role": "F",
+              "proof_chars": 3089,
+              "proof_sha256": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+              "quote": "",
+              "review_call": "9560aea959b3",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000025",
+              "round": 1,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "沿假设关、定理链关、记号关、条件性措辞关与依赖面重读：各定义清楚，(A)⟺(B)⟺(C) 的每一步均有同段推导，m=0 与空图退化已单独处理，计数 n=3m 与 m=n/3 成立，未见跳步、循环或不当引用；没有要改的 finding。"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 175,
+                  "charged": true,
+                  "ledger": "000179",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "2f548d3ee0e60a6cd5f5f289b5bb03a4f389e90f56ab06697c683ad2531c33ac",
+                  "tokens": 1909,
+                  "usd": 0.000322
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"沿假设关、定理链关、记号关、条件性措辞关与依赖面重读：各定义清楚，(A)⟺(B)⟺(C) 的每一步均有同段推导，m=0 与空图退化已单独处理，计数 n=3m 与 m=n/3 成立，未见跳步、循环或不当引用；没有要改的 finding。\",\"findings\":[],\"citation_checks\":[]}"
+                },
+                "proof_no": 1,
+                "reason": "V 逐关重读了这份证明并明确判定“成立”，未指出任何会影响证明成立的缺陷。",
+                "refused": "",
+                "report_gap": "",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000086",
+              "verifier": "source-workspace:orientation-2",
+              "why": "沿假设关、定理链关、记号关、条件性措辞关与依赖面重读：各定义清楚，(A)⟺(B)⟺(C) 的每一步均有同段推导，m=0 与空图退化已单独处理，计数 n=3m 与 m=n/3 成立，未见跳步、循环或不当引用；没有要改的 finding。",
+              "path_group": 1,
+              "claimed_at": "2026-12-19T20:56:35+08:00",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000012",
+                  "reviewer_task_id": "t-000025",
+                  "signed_at": "2026-12-19T20:34:22+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000010",
+                  "producer_name": "F1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-19T20:34:52+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000010.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000010.md",
+              "object_sha256": "05629359a7fd7d22568c1f1446fe0e23bed910cdabef480fecea54830985c180",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "F1",
+              "producer_role": "F",
+              "proof_chars": 3089,
+              "proof_sha256": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+              "quote": "",
+              "review_call": "9560aea959b3",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000025",
+              "round": 2,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "沿假设、推导链、记号、条件性措辞与依赖面逐关重读",
+                  "第1步定义完整，第3–7步互推与计数均有同段推导，m=0 退化情形也已单独处理，未发现要改之处",
+                  "\"findings\": []"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 180,
+                  "charged": true,
+                  "ledger": "000184",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "5107a53ac56dd646d02231369e1ad315634c5d089a850fd24b7d2f0eff69aeb2",
+                  "tokens": 1987,
+                  "usd": 0.000383
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"沿假设、推导链、记号、条件性措辞与依赖面逐关重读：第1步定义完整，第3–7步互推与计数均有同段推导，m=0 退化情形也已单独处理，未发现要改之处。\", \"findings\": [], \"citation_checks\": []}"
+                },
+                "proof_no": 1,
+                "reason": "该回复逐关重读了假设、推导链、记号、条件性措辞与依赖面，明确第1步与第3–7步均有推导、退化情形已处理，未指出任何缺陷，属于做出了判定的「未发现问题」。",
+                "refused": "",
+                "report_gap": "未记录反例尝试的具体构造或失败位置",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000087",
+              "verifier": "source-workspace:orientation-2",
+              "why": "沿假设、推导链、记号、条件性措辞与依赖面逐关重读：第1步定义完整，第3–7步互推与计数均有同段推导，m=0 退化情形也已单独处理，未发现要改之处。",
+              "path_group": 1,
+              "claimed_at": "2026-12-19T20:56:35+08:00",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000012",
+                  "reviewer_task_id": "t-000025",
+                  "signed_at": "2026-12-19T20:34:52+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000010",
+                  "producer_name": "F1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-19T20:35:20+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000010.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000010.md",
+              "object_sha256": "05629359a7fd7d22568c1f1446fe0e23bed910cdabef480fecea54830985c180",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "F1",
+              "producer_role": "F",
+              "proof_chars": 3089,
+              "proof_sha256": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+              "quote": "",
+              "review_call": "9560aea959b3",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000025",
+              "round": 3,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "按假设、定理链、记号、条件性措辞、依赖面与引用逐关重读",
+                  "第1步定义明确且覆盖m=0空图退化；第3–6步的双向构造与生成子图论证逐步成立",
+                  "第8步汇总与前面各步一致。未找到需要改动的步骤或措辞。",
+                  "\"findings\": []"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 182,
+                  "charged": true,
+                  "ledger": "000187",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "2b3b76b7d49ebddf27d8c2227fc7a987ca3034bb234330a6e53e92beb3087436",
+                  "tokens": 2189,
+                  "usd": 0.00049
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"按假设、定理链、记号、条件性措辞、依赖面与引用逐关重读：第1步定义明确且覆盖m=0空图退化；第3–6步的双向构造与生成子图论证逐步成立；第7步计数给出、并区分三种见证下的唯一性；第8步汇总与前面各步一致。未找到需要改动的步骤或措辞。\", \"findings\": [], \"citation_checks\": []}"
+                },
+                "proof_no": 1,
+                "reason": "回复按假设、定理链、记号、条件性措辞、依赖面与引用逐关重读，并明确称未找到需改动的步骤或措辞，未指出任何缺陷。",
+                "refused": "",
+                "report_gap": "未记录反例尝试的位置或逐关核对的明细，且 citation_checks 为空。",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000088",
+              "verifier": "source-workspace:orientation-2",
+              "why": "按假设、定理链、记号、条件性措辞、依赖面与引用逐关重读：第1步定义明确且覆盖m=0空图退化；第3–6步的双向构造与生成子图论证逐步成立；第7步计数给出、并区分三种见证下的唯一性；第8步汇总与前面各步一致。未找到需要改动的步骤或措辞。",
+              "path_group": 1,
+              "claimed_at": "2026-12-19T20:56:35+08:00",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000012",
+                  "reviewer_task_id": "t-000025",
+                  "signed_at": "2026-12-19T20:35:20+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000010",
+                  "producer_name": "F1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T00:29:01+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "000004为concept类概念依赖，正文将其用于K_3-factor / triangle-factor的术语对应，未当作带等级的定理使用，用途与该概念一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "",
+              "manuscript_kind": "proof",
+              "object_path": "",
+              "object_sha256": "ca19f7e5778b970b877e06275b1a870e793264f4985bd1613c242c4d7c474051",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "b-clear-signs",
+              "producer_role": "B",
+              "proof_chars": 3089,
+              "proof_no": null,
+              "proof_sha256": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+              "quote": "",
+              "review_call": "61aaa27556b2",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000367",
+              "round": 1,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "",
+                "fault_kind": "",
+                "reason": "该回复逐关核过证明链、检查了关键反例点并明确未发现缺陷，属于有效的好报告，没有指出这份证明的任何缺陷。",
+                "report_gap": ""
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000001",
+              "verifier": "source-workspace:orientation-2",
+              "why": "逐关核过：命题与第1步的记号良定义；第3–6步给出(A)⇒(B)、(B)⇒(A)、(B)⇒(C)、(C)⇒(B)，其中构造出F及逆像T_i的推导完整且不循环；第7步计数覆盖三个见证且第5、6步及第7步分别照顾m=0；第8步回扣结论不漏项；唯一登记的concept依赖000004只作K_3-factor/triangle-factor术语依据且在册合法；未发现空洞推理、无条件前提、缝措辞或引用不干净条目。尝试的反例点是m=0、n=0及mK_3分支的边/顶点对应，均由正文明确处理，故无finding。",
+              "path_group": 56,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000020",
+                  "reviewer_instance_code": "t-000367",
+                  "reviewer_task_id": "t-000367",
+                  "signed_at": "2026-12-20T00:29:01+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000333",
+                  "producer_name": "b-clear-signs"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              },
+              "inherit_reading": "manuscript_not_inherited",
+              "inherit_source_path": "manuscripts/B/b-proof-000033.md",
+              "inherit_proof_no_was": 56
+            },
+            {
+              "at": "2026-12-20T00:29:26+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "000004 是 concept 类合法依赖；证明只在第 3 步把它用作 K3-factor / triangle-factor 的术语概念标注，未把它当作实质推理前提，用法与概念名一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "",
+              "manuscript_kind": "proof",
+              "object_path": "",
+              "object_sha256": "ca19f7e5778b970b877e06275b1a870e793264f4985bd1613c242c4d7c474051",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "b-clear-signs",
+              "producer_role": "B",
+              "proof_chars": 3089,
+              "proof_no": null,
+              "proof_sha256": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+              "quote": "",
+              "review_call": "61aaa27556b2",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000367",
+              "round": 2,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐关核对了假设、定理链、记号、条件性措辞与依赖面，并单独处理 m=0 边界，未指出这份证明的任何缺陷，属于「未发现问题」的合格报告。",
+                "report_gap": "未记录反例尝试的构造/位置，也未给出逐关核对的逐条记录（仅有概括性陈述）。"
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000002",
+              "verifier": "source-workspace:orientation-2",
+              "why": "沿假设、定理链、记号、条件性措辞与依赖面逐关核对，各步自足且 m=0 边界已单独处理，未找到需要改的地方。",
+              "path_group": 56,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000020",
+                  "reviewer_instance_code": "t-000367",
+                  "reviewer_task_id": "t-000367",
+                  "signed_at": "2026-12-20T00:29:26+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000333",
+                  "producer_name": "b-clear-signs"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              },
+              "inherit_reading": "manuscript_not_inherited",
+              "inherit_source_path": "manuscripts/B/b-proof-000033.md",
+              "inherit_proof_no_was": 56
+            },
+            {
+              "at": "2026-12-20T00:29:48+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "000004 是合法的 concept 类依赖；证明只是沿用所登记的 K3-factor / triangle-factor 记号，未把它当作带等级的命题结论使用，用法一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "",
+              "manuscript_kind": "proof",
+              "object_path": "",
+              "object_sha256": "ca19f7e5778b970b877e06275b1a870e793264f4985bd1613c242c4d7c474051",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "b-clear-signs",
+              "producer_role": "B",
+              "proof_chars": 3089,
+              "proof_no": null,
+              "proof_sha256": "cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33",
+              "quote": "",
+              "review_call": "61aaa27556b2",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000367",
+              "round": 3,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐关重读假设、定理链、记号、条件性措辞、结论回对与依赖引用，明确给出「未发现要改之处」，未指出这份证明的任何缺陷。",
+                "report_gap": "未记录反例构造尝试的具体情况。"
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000003",
+              "verifier": "source-workspace:orientation-2",
+              "why": "沿假设、定理链、记号、条件性措辞、结论回对与依赖引用各关重读，未发现要改之处：A/B/C 的等价构造与逆构造逐项成立，m=n/3 的计数覆盖三种见证，m=0 退化情形已单独处理，且未用跳步措辞。",
+              "path_group": 56,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000020",
+                  "reviewer_instance_code": "t-000367",
+                  "reviewer_task_id": "t-000367",
+                  "signed_at": "2026-12-20T00:29:48+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000333",
+                  "producer_name": "b-clear-signs"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              },
+              "inherit_reading": "manuscript_not_inherited",
+              "inherit_source_path": "manuscripts/B/b-proof-000033.md",
+              "inherit_proof_no_was": 56
+            },
+            {
+              "at": "2026-12-20T00:45:12+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "概念类依赖；证明把 K3-factor/triangle-factor 当作已登记的概念对象使用，与其定义角色一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000027.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000027.md",
+              "object_sha256": "e1ff7b065b741c24b28adbcdfd57fd56bb63293fc9b38f0d2e297efc4ba1fc09",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "B2",
+              "producer_role": "B",
+              "proof_chars": 3189,
+              "proof_no": "1",
+              "proof_sha256": "18ca197ecc6becab23fc7c5a13ae2dd067d3b9b4083a591034d4a3fca219d91d",
+              "quote": "",
+              "review_call": "e35a1a434b25",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000384",
+              "round": 4,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "",
+                "fault_kind": "",
+                "reason": "该回复逐关复核了证明各步并明确给出“成立”，且未指出任何缺陷或需要修改之处。",
+                "report_gap": ""
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000004",
+              "verifier": "source-workspace:orientation-2",
+              "why": "逐关复核：第1步定义完整并约定空情形；第3–6步等价推导均自足且已逐步验证；第7步计数对三种见证均成立；m=0 退化情形已在第5、6步处理；未见跳步措辞；登记依赖 stmt:000004 按概念依赖使用一致，未发现需改处。",
+              "path_group": 58,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-polish-274",
+                  "reviewer_instance_code": "t-000384",
+                  "reviewer_task_id": "t-000384",
+                  "signed_at": "2026-12-20T00:45:12+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000375",
+                  "producer_name": "B2"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T00:45:29+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "该概念条目被用于指称 K_3-factor／triangle-factor 对象，与证明第3、5、6、7步按定义使用的对象一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000027.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000027.md",
+              "object_sha256": "e1ff7b065b741c24b28adbcdfd57fd56bb63293fc9b38f0d2e297efc4ba1fc09",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "B2",
+              "producer_role": "B",
+              "proof_chars": 3189,
+              "proof_no": "1",
+              "proof_sha256": "18ca197ecc6becab23fc7c5a13ae2dd067d3b9b4083a591034d4a3fca219d91d",
+              "quote": "",
+              "review_call": "e35a1a434b25",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000384",
+              "round": 5,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐条重读了证明第1–8步并逐项确认定义、推导、退化情形、构造与计数闭合，未指出任何缺陷，属于明确作出无缺陷判定。",
+                "report_gap": "未记录反例构造或反例尝试的具体位置，仅以逐条重读与“未发现需改之处”作结。"
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000005",
+              "verifier": "source-workspace:orientation-2",
+              "why": "逐条重读第1–8步，定义、等价推导、m=0 退化情形、生成子图构造与计数均闭合，所引概念用法一致，未发现需改之处。",
+              "path_group": 58,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-polish-274",
+                  "reviewer_instance_code": "t-000384",
+                  "reviewer_task_id": "t-000384",
+                  "signed_at": "2026-12-20T00:45:29+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000375",
+                  "producer_name": "B2"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T00:45:59+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "概念类依赖合法；F 仅将其用作 K3-factor / triangle-factor 的术语对象，核心等价性推导不依赖未证结论或假设。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000027.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000027.md",
+              "object_sha256": "e1ff7b065b741c24b28adbcdfd57fd56bb63293fc9b38f0d2e297efc4ba1fc09",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "B2",
+              "producer_role": "B",
+              "proof_chars": 3189,
+              "proof_no": "1",
+              "proof_sha256": "18ca197ecc6becab23fc7c5a13ae2dd067d3b9b4083a591034d4a3fca219d91d",
+              "quote": "",
+              "review_call": "e35a1a434b25",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000384",
+              "round": 6,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐条走查了证明各步并明确判定成立、未指出任何缺陷，属于有效的正面审阅。",
+                "report_gap": "未记录反例尝试的具体位置（仅写“未找到要改”），但不影响判定。"
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000006",
+              "verifier": "source-workspace:orientation-2",
+              "why": "逐关重读未找到要改：第1步把各对象与退化情形定义清楚；第3–8步的等价性与计数均为同段可核的初等推导，m=0 已单独覆盖，无循环、无缝、无无依据步骤；依赖表所列概念依赖用法合法，未把未证命题当依据。",
+              "path_group": 58,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-polish-274",
+                  "reviewer_instance_code": "t-000384",
+                  "reviewer_task_id": "t-000384",
+                  "signed_at": "2026-12-20T00:45:59+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000375",
+                  "producer_name": "B2"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T01:29:44+08:00",
+              "citation_checks": [],
+              "defect_step": 3,
+              "findings": [
+                {
+                  "detail": "第 3 步引用 stmt:000004，且第 4–8 步继续以 stmt:000004 为依据；按依赖面关，实际用到的在册概念应在 ## 依赖 表中列行。现 ## 依赖 表为空，手稿自身注记也写明表与正文对不上；需补上对应依赖行，或改掉正文中的这些引用。",
+                  "kind": "缺必要概念依赖",
+                  "level": "error",
+                  "step": 3
+                },
+                {
+                  "detail": "`stmt:000004`（在哪一步：证明正文第 3 步）· 类别：等级读不出来（判不了）（`citation_level_unreadable`） · 期望：盘上有一份这一条命题的手稿（`manuscripts/F/f-proof-<号>.md`；V 只读手稿：正文与签都在稿上） · 实得：盘上没有这一条命题的手稿（找过：（没记））⇒ 读不到它的正文，也读不到它的签 · 怎么改：先把这一条命题的证明落成一份手稿（`manuscripts/F/f-proof-<号>.md`，`## 命题` / `## 证明` / `## 依赖` 三节），再引它；V 不从台账读正文",
+                  "kind": "citation_level_unreadable",
+                  "level": "error",
+                  "step": 3
+                },
+                {
+                  "detail": "`stmt:000004`（在哪一步：证明正文第 3 步）· 类别：表述错误·表与正文的引用集合不一致（`deps_table_disagrees_with_proof`） · 期望：手稿的 `## 依赖` 表里有一行 `stmt:000004`（写明它用在哪一步） · 实得：表里没有这一行 · 怎么改：把表里那一行补上（号与用在哪一步都写对）；正文是 F 的署名作品，表按它补齐 —— 两处必须说的是同一件事",
+                  "kind": "deps_table_disagrees_with_proof",
+                  "level": "error",
+                  "step": 3
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000027.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000027.md",
+              "object_sha256": "d759c4afa4167340a13c9c769676f9cff6ba6229be9f5fbc12f71ceeefc41cd3",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "b-clear-signs",
+              "producer_role": "B",
+              "proof_chars": 3181,
+              "proof_sha256": "439eea2d4913f0c67a9ead447b551ea86adea9ef5128d8aa61d104c7970aa3ed",
+              "quote": "这里用到的 K_3-factor / triangle-factor 就是台账概念 stmt:000004 所记的对象。",
+              "review_call": "7cb4b0ef2df3",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000445",
+              "round": 7,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "style",
+                "fault_cause": "",
+                "fault_kind": "contract",
+                "reason": "回复明确判定「有毛病」，并指出正文第3–8步引用了在册概念 stmt:000004，但本稿的 ## 依赖 表为空，属于稿件契约/依赖表缺漏。",
+                "report_gap": ""
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 3,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000007",
+              "verifier": "source-workspace:orientation-2",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "正文第 3、4、5、6、7、8 步均引用了在册概念 stmt:000004，但本稿的 ## 依赖 表为空，缺必要概念依赖。",
+                    "why": "说明第3步及其后的第4至8步都引用在册概念 stmt:000004，而依赖表没有列出该概念，属于缺少必要概念依赖。"
+                  },
+                  {
+                    "quote": "现 ## 依赖 表为空，手稿自身注记也写明表与正文对不上；需补上对应依赖行，或改掉正文中的这些引用。",
+                    "why": "指出依赖表为空，且手稿注记显示该表与正文不一致，并给出补上依赖行或修改正文引用的下一步动作。"
+                  }
+                ],
+                "text": "指向第3步。问题：第3步使用了在册概念 stmt:000004，第4至8步也继续以它为根据；但当前稿件中的“## 依赖”表没有列出对应项，手稿自己的注记也说明该表与正文不一致。下一步：在“## 依赖”表中补上 stmt:000004 的依赖行，或者修改正文中这些引用。"
+              },
+              "why": "正文第 3、4、5、6、7、8 步均引用了在册概念 stmt:000004，但本稿的 ## 依赖 表为空，缺必要概念依赖。；`stmt:000004`（在哪一步：证明正文第 3 步）· 类别：等级读不出来（判不了）（`citation_level_unreadable`） · 期望：盘上有一份这一条命题的手稿（`manuscripts/F/f-proof-<号>.md`；V 只读手稿：正文与签都在稿上） · 实得：盘上没有这一条命题的手稿（找过：（没记））⇒ 读不到它的正文，也读不到它的签 · 怎么改：先把这一条命题的证明落成一份手稿（`manuscripts/F/f-proof-<号>.md`，`## 命题` / `## 证明` / `## 依赖` 三节），再引它；V 不从台账读正文；`stmt:000004`（在哪一步：证明正文第 3 步）· 类别：表述错误·表与正文的引用集合不一致（`deps_table_disagrees_with_proof`） · 期望：手稿的 `## 依赖` 表里有一行 `stmt:000004`（写明它用在哪一步） · 实得：表里没有这一行 · 怎么改：把表里那一行补上（号与用在哪一步都写对）；正文是 F 的署名作品，表按它补齐 —— 两处必须说的是同一件事",
+              "path_group": 58,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000020-opt",
+                  "reviewer_instance_code": "t-000385",
+                  "reviewer_task_id": "t-000445",
+                  "signed_at": "2026-12-20T01:29:44+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000333",
+                  "producer_name": "b-clear-signs"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              },
+              "proof_no": "1"
+            },
+            {
+              "at": "2026-12-20T01:36:38+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "F仅将stmt:000004用作K3-factor/triangle-factor的在册概念标识，属于合法的概念类依赖，没有把它当作未经证明的命题或额外结论。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000027.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000027.md",
+              "object_sha256": "52d4b26126f8b094592f61837d8501f1bb3d66ce702e1ecf4597b7b6f27106d5",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "b-clear-signs",
+              "producer_role": "B",
+              "proof_chars": 3184,
+              "proof_sha256": "b1abcf7de50d8c80fc729a42b0a4d9e72314315b6f0f1f8ad901b2104743fb0e",
+              "quote": "",
+              "review_call": "28651edf7620",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000453",
+              "round": 8,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐条核对了第1–8步并明确给出«成立»的判定、findings 为空，没有指出任何缺陷，也没有程序性推诿。",
+                "report_gap": "未记录任何反例构造尝试的具体位置（仅作正面向的逐步核对陈述），不影响判定。"
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000008",
+              "verifier": "source-workspace:orientation-2",
+              "why": "逐至第1–8步核对：三条陈述的定义、空图(m=0)退化、A↔B、B↔C两个方向的构造与同构保持、计数m=n/3均给出同段推导，未发现无依据步骤、跳跃措辞或未处理的边界情形。",
+              "path_group": 58,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000020-opt",
+                  "reviewer_instance_code": "t-000385",
+                  "reviewer_task_id": "t-000453",
+                  "signed_at": "2026-12-20T01:36:38+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000333",
+                  "producer_name": "b-clear-signs"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              },
+              "proof_no": "1"
+            },
+            {
+              "at": "2026-12-20T01:37:02+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "000004 为合法的 concept 类依赖，正文把它作为 K_3-factor/triangle-factor 相关概念的台账依据使用；各步推导本身亦已展开，用法一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000027.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000027.md",
+              "object_sha256": "52d4b26126f8b094592f61837d8501f1bb3d66ce702e1ecf4597b7b6f27106d5",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "b-clear-signs",
+              "producer_role": "B",
+              "proof_chars": 3184,
+              "proof_sha256": "b1abcf7de50d8c80fc729a42b0a4d9e72314315b6f0f1f8ad901b2104743fb0e",
+              "quote": "",
+              "review_call": "28651edf7620",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000453",
+              "round": 9,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "V 逐关复核了假设、定理链、记号/边界、条件性措辞与依赖面，并明确报告未发现需改之处，未指出这份证明的任何缺陷。",
+                "report_gap": "未记录具体反例构造尝试或逐关核对的明细。"
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000009",
+              "verifier": "source-workspace:orientation-2",
+              "why": "沿假设、定理链、记号/边界、条件性措辞与依赖面各关重读：A/B/C 的三种见证均自含定义且相互转化步骤完整，m=0 与 V=∅ 已单独处理，计数 m=n/3 对任一见证成立；未找到需改之处。",
+              "path_group": 58,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000020-opt",
+                  "reviewer_instance_code": "t-000385",
+                  "reviewer_task_id": "t-000453",
+                  "signed_at": "2026-12-20T01:37:02+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000333",
+                  "producer_name": "b-clear-signs"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              },
+              "proof_no": "1"
+            },
+            {
+              "at": "2026-12-20T01:37:31+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "该条为概念型合法依赖，证明只在K_3-factor/triangle-factor记号来源处标注，未把它当作超出概念层级的额外数学前提；与正文用法相容。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000027.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000027.md",
+              "object_sha256": "52d4b26126f8b094592f61837d8501f1bb3d66ce702e1ecf4597b7b6f27106d5",
+              "producer_code": "source-workspace:orientation-2",
+              "producer_name": "b-clear-signs",
+              "producer_role": "B",
+              "proof_chars": 3184,
+              "proof_sha256": "b1abcf7de50d8c80fc729a42b0a4d9e72314315b6f0f1f8ad901b2104743fb0e",
+              "quote": "",
+              "review_call": "28651edf7620",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation-2",
+              "reviewer_task_id": "t-000453",
+              "round": 10,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "V 逐关复核了假设、定理链、记号、退化情形 m=0 与引用用法，findings 为空、未指出任何缺陷，且引用核实结论为 consistent，属于做出判定并认定成立。",
+                "report_gap": "未记录任何反例构造尝试的位置或结果，只写「逐关重读」的总体结论；也未列出逐关核对的具体条目。"
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000010",
+              "verifier": "source-workspace:orientation-2",
+              "why": "沿假设、定理链、记号、条件性措辞、依赖面与引用核实逐关重读：命题中的A/B/C及各符号均有定义，第3–8步为自足的初等集合论与计数推导，退化情形m=0在每个蕴含中均单独处理，未见无依据步骤、跳步措辞、循环或引用不干净命题；依赖概念为合法概念型依赖，引用用法一致。",
+              "path_group": 58,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-2",
+                "workspace_name": "orientation-2",
+                "at": "2026-12-20T02:52:49+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000020-opt",
+                  "reviewer_instance_code": "t-000385",
+                  "reviewer_task_id": "t-000453",
+                  "signed_at": "2026-12-20T01:37:31+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000333",
+                  "producer_name": "b-clear-signs"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-3",
+                    "at": "2026-12-20T14:41:54+08:00"
+                  },
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              },
+              "proof_no": "1"
+            },
+            {
+              "at": "2026-12-20T06:02:32+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "该条为概念/定义类合法依赖；第3–7步只按 K3-因子/三角形族对象使用，未把它当作更强命题，且已登记。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000046.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000046.md",
+              "object_sha256": "43ac5f62e6f88c489e6757d7dc1a152ef8614d3565d006b8a058c1b5e565ecac",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "resubmit-v",
+              "producer_role": "B",
+              "proof_chars": 3204,
+              "proof_no": "3",
+              "proof_sha256": "9cbffeb9a92e00e01797035a094f932402569a0a78f91a4bb37ba6c5fa0e8970",
+              "quote": "",
+              "review_call": "3698324a1763",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000343",
+              "round": 11,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "",
+                "fault_kind": "",
+                "reason": "该回复逐关核对了定义、等价链、退化情形与计数，并记录了反例尝试，明确未发现缺陷，属于做出判定的正面审阅。",
+                "report_gap": ""
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000011",
+              "verifier": "source-workspace:orientation-3",
+              "why": "逐关核对：假设与记号（第1步）对 n、空族、0·K3、生成子图均有定义；第3–8步的等价链方向齐全，每步均有同段推导；m=0 的退化情形在第5、6、7步分别处理；三处计数都得到 n=3m；未出现“易证/显然/无须证明”类跳步；依赖 stmt:000004 为合法概念用法且已登记；尝试以 m=0、空图或非3倍数作反例，均由相应步骤排除，未发现要改之处。",
+              "path_group": 60,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000019-opt",
+                  "reviewer_instance_code": "t-000343",
+                  "reviewer_task_id": "t-000343",
+                  "signed_at": "2026-12-20T06:02:32+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000264",
+                  "producer_name": "resubmit-v"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T06:02:50+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "F 把 K_3-factor/triangle-factor 用作概念对象，与 concept 类依赖的登记用法一致；各步等价性均由正文内部推导给出。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000046.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000046.md",
+              "object_sha256": "43ac5f62e6f88c489e6757d7dc1a152ef8614d3565d006b8a058c1b5e565ecac",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "resubmit-v",
+              "producer_role": "B",
+              "proof_chars": 3204,
+              "proof_no": "3",
+              "proof_sha256": "9cbffeb9a92e00e01797035a094f932402569a0a78f91a4bb37ba6c5fa0e8970",
+              "quote": "",
+              "review_call": "3698324a1763",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000343",
+              "round": 12,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复逐段核对假设、推导链、记号与边界情形，并逐条核查依赖面后明确给出「未发现一处要改」，未指出这份证明的任何缺陷，也未自述未逐行验证或判不了。",
+                "report_gap": "未写反例尝试的记录（如试了哪些反例构造、在哪一步失败）。"
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000012",
+              "verifier": "source-workspace:orientation-3",
+              "why": "逐段核对假设、推导链、记号与边界情形（含 n=0、m=0）及依赖面，未发现一处要改；唯一登记的 stmt:000004 为合法概念依赖且用法一致。",
+              "path_group": 60,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000019-opt",
+                  "reviewer_instance_code": "t-000343",
+                  "reviewer_task_id": "t-000343",
+                  "signed_at": "2026-12-20T06:02:50+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000264",
+                  "producer_name": "resubmit-v"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T06:03:17+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "该 concept 依赖用于指称 K_3-factor／triangle-factor 这一对象，与第 3 步及全稿中把 (B) 的三角形族称为该对象的用法一致；引用本身是概念性同义说明，具体等价推导均在同段内完成。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000046.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000046.md",
+              "object_sha256": "43ac5f62e6f88c489e6757d7dc1a152ef8614d3565d006b8a058c1b5e565ecac",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "resubmit-v",
+              "producer_role": "B",
+              "proof_chars": 3204,
+              "proof_no": "3",
+              "proof_sha256": "9cbffeb9a92e00e01797035a094f932402569a0a78f91a4bb37ba6c5fa0e8970",
+              "quote": "",
+              "review_call": "3698324a1763",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000343",
+              "round": 13,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "",
+                "fault_kind": "",
+                "reason": "V 逐关核对了假设、定理链、记号、条件性措辞与依赖面，并明确 findings 为空，未指出任何影响证明成立的缺陷；引用非逐字处已说明为概念性同义说明。",
+                "report_gap": ""
+              },
+              "statement_id": "000019",
+              "stmt_id": "000019",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000013",
+              "verifier": "source-workspace:orientation-3",
+              "why": "沿假设关、定理链关、记号关、条件性措辞关与依赖面关核对：三条陈述与空族、m=0、n=0 等边界均已定义清楚；(A)⇒(B)⇒(C)、(C)⇒(B)⇒(A) 各步均在段内给出构造与推导，没有循环、跳步或无条件前提；计数步直接由分块或同构给出 n=3m；所用 stmt:000004 是合法的 concept 级依赖，未发现引用不干净命题、缺必要概念依赖或理由面错位。",
+              "path_group": 60,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V-sign-000019-opt",
+                  "reviewer_instance_code": "t-000343",
+                  "reviewer_task_id": "t-000343",
+                  "signed_at": "2026-12-20T06:03:17+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000264",
+                  "producer_name": "resubmit-v"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 16 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 10,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 10
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 55680,
+        "prompt_cache_miss_tokens": 3682,
+        "tokens_in": 59362,
+        "tokens_out": 6217,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000175"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "verifications/pending/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.jsonl"
+        },
+        "why": "核对 vsign 里列为 superseded_carriers 的 pending 台账是否还在盘上"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "verifications/pending/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.jsonl",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 10293,
+          "mtime": "2026-12-21T13:30:14+08:00",
+          "mtime_epoch": 1797831014.616,
+          "link_target": null,
+          "sha256": "3497cd67113eda70611963e73fb896d84d467a68d11fae32871fff8838de44aa"
+        },
+        "error": "",
+        "meta": {
+          "path": "verifications/pending/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.jsonl",
+          "size": 10293,
+          "sha256": "3497cd67113eda70611963e73fb896d84d467a68d11fae32871fff8838de44aa"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：16；第 2 条 fs.stat 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 10,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 11,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：16；第 2 条 fs.stat 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 10,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              10,
+              11
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000175"
+    },
+    {
+      "index": 12,
+      "shape": "final",
+      "payload": {
+        "final": "两态结论：这一次没有新判 —— verify.verify_proof 早退（kind=proof_manuscript_signed, reason=already_signed），未落新台账行、未发新签。可引用的记录判定是台账上 verifications/000019.jsonl#v-000003 的「成立」（findings=[]，正文 sha cf3dfa84…，连续 3/3）；我通读了 ## 命题 与 ## 证明 第 1–8 步，沿前提/计算/逻辑/强度/台账一致/依赖面六条角度未见需改之处（唯一读数异常在依赖面：## 依赖 引的 stmt:000004 现在查不到，见下）。\n\n入口读数（原样带回，未按稿号/归属被拒）：\n- verify.verify_proof(statement_id=\"000019\", proof_manuscript=\"manuscripts/F/f-proof-000010.md\") → kind=\"proof_manuscript_signed\", reason=\"already_signed\", verdict=\"成立\", findings=[], defect_step=null, ledger=\"verifications/000019.jsonl#v-000003\"。\n  detail 原文：「命题 000019 的 000019#p1 在稿`manuscripts/F/f-proof-000010.md` 上已经签过（连续 3/3 成立，正文 sha cf3dfa84e1ca…）⇒ 这一趟没有可做的审校：不再重复审、不落新台账行、不问模型。上面那些引用核实与 findings 是那一签留下的读数，不是这一趟新判的（台账那一行：verifications/000019.jsonl#v-000003）。这一份签已经落在稿上；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）。要重新审这一份已经签过的证明，先改稿（正文 sha 变了就不短接）。」\n  review_write.written=false；sign_issuance.checked=false / issued=false / landed=false，reason 原文：「这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档」。\n- manuscript_identity：checked=true, matched_by=manuscript_id, row_manuscript_id=\"000010\", 稿号 000010，path_checked=true（8 条逐路径）。注意：任务里写「行上 manuscript_id=000046」，这次读数给的是 row_manuscript_id=000010，两者不一致，请 B 核。\n\nblocker 诊断（B 的 sign_reading_unreadable 来源）：\n- out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json 在盘（5585 B，mtime 2026-12-21T13:30:14），但其 \"ledger\" = \"verifications/000004.jsonl#v-000004\"（artifact_path=manuscripts/B/b-proof-000038.md）；verifications/000004.jsonl 不在盘（fs.stat exists=false；fs.list verifications/ 无 000004.jsonl）⇒ 锚点悬空。\n- 该 vsign 的 superseded_carriers 里 manuscripts/F/f-proof-000010.md → verifications/pending/cf3dfa84….jsonl#u-000088，那份 pending 在盘（10293 B）；verifications/000019.jsonl 在盘（13 行，v-000001/2/3 皆成立）；verify.list_verifications(000019) 报 total=16（含 u- 前缀行）。\n\n依赖面读数（如实报，不当新判）：verify.cited_surface → not_in_ledger [\"000004\"]（grade=\"\"、statement_text=\"\"）；table.get(statements,\"000004\") → found=false。而早退带回的旧签 citation_checks 把 000004 当 concept 依赖判 consistent（当时快照）。两组读数矛盾：000004 现在不在册，旧签的引用面是当时的。gate 已短接，我不重审、不改判，只把这一条交给 B。\n\n要 B 做的（V 写不了）：把 out/vsigns/cf3dfa84….json 的锚改指到在册可读的 verifications/000019.jsonl#v-000003（或把 000004.jsonl 补回盘），t-000002 = b-register@000010@cf3dfa84… 才落得下。若要以新的一转（而不是已有 3/3）发签，必须先改稿让正文 sha 变化 —— 同一 sha 不会重复审。",
+        "evidence": [
+          "manuscripts/F/f-proof-000010.md",
+          "verifications/000019.jsonl#v-000003",
+          "verifications/pending/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.jsonl#u-000088",
+          "out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json",
+          "stmt:000019"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "stmt:000019 的证明本次早退（already_signed，未落新行未发签）；vsign 锚点 verifications/000004.jsonl 悬空是 blocker，需 B 改锚到 verifications/000019.jsonl#v-000003",
+          "body": "## 结论\n\n这一次 V 没有产出新的一转：`verify.verify_proof(statement_id=\"000019\", proof_manuscript=\"manuscripts/F/f-proof-000010.md\")` 早退 —— `kind=proof_manuscript_signed`, `reason=already_signed`, `verdict=成立`, `findings=[]`, `defect_step=null`, `ledger=verifications/000019.jsonl#v-000003`。`review_write.written=false`；`sign_issuance.checked=false / issued=false / landed=false`（reason 原文：「这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档」）。\n\ndetail 原文：「命题 000019 的 000019#p1 在稿`manuscripts/F/f-proof-000010.md` 上已经签过（连续 3/3 成立，正文 sha cf3dfa84e1ca…）⇒ 这一趟没有可做的审校：不再重复审、不落新台账行、不问模型。上面那些引用核实与 findings 是那一签留下的读数，不是这一趟新判的（台账那一行：verifications/000019.jsonl#v-000003）。这一份签已经落在稿上；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）。要重新审这一份已经签过的证明，先改稿（正文 sha 变了就不短接）。」\n\n入口闸**没有**因稿号/归属/依赖而拒：`manuscript_identity.checked=true`, `matched_by=manuscript_id`, `row_manuscript_id=\"000010\"`, `path_checked=true`（8 条逐路径）。另：任务里写「行上 manuscript_id=000046」，这次读数给的是 000010，两者不一致，请核。\n\n## blocker 诊断（你的 sign_reading_unreadable）\n\n- `out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json` 在盘（5585 B，mtime 2026-12-21T13:30:14），但其 `\"ledger\"` = `\"verifications/000004.jsonl#v-000004\"`，`artifact_path` = `manuscripts/B/b-proof-000038.md`。\n- `verifications/000004.jsonl` **不在盘**：`fs.stat` exists=false；`fs.list verifications/` 无 000004.jsonl（在的是 000000/000001/000002/000005/000007…）。锚点悬空 ⇒ 就是你被拒的那个读数。\n- 该 vsign 的 `superseded_carriers` 里 `manuscripts/F/f-proof-000010.md` → `verifications/pending/cf3dfa84….jsonl#u-000088`，那份 pending **在盘**（10293 B）。\n- `verifications/000019.jsonl` **在盘**（13 行，v-000001/v-000002/v-000003 皆 成立，同一 proof_sha256 cf3dfa84…）。`verify.list_verifications(statement_id=\"000019\")` 报 total=16（含 u- 前缀行）。\n\n## 依赖面读数（不当新判，交你核）\n\n`verify.cited_surface(manuscripts/F/f-proof-000010.md)` → `not_in_ledger:[\"000004\"]`（该条 grade=\"\"、statement_text=\"\"）；`table.get(statements,\"000004\")` → found=false。而早退带回的旧签 `citation_checks` 把 000004 当 concept 依赖判 `consistent`（`statement_missing=false`, grade=pre_theorem）—— 那是当时快照。两组读数矛盾：000004 现在不在册。gate 已短接，V 不重审、不改判，只把事实交给你。\n\n## 要你做的（V 写不了 vsign / statements）\n\n1. 把 `out/vsigns/cf3dfa84….json` 的锚改指到在册可读的 `verifications/000019.jsonl#v-000003`（或把 `verifications/000004.jsonl` 补回盘），`t-000002 = b-register@000010@cf3dfa84…` 才落得下。\n2. 若要以新的一转发签（而不是靠已有 3/3），须先改稿让正文 sha 变化 —— 同一 sha 不重复审。\n3. 核 strove 的 `manuscript_id` 读数差异（000046 vs 000010）。",
+          "refs": [
+            "stmt:000019",
+            "verifications/000019.jsonl#v-000003"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'verifications/000019.jsonl#v-000003' 立不住：引用的前序手稿 'verifications/000019.jsonl#v-000003' 不在盘上 ⇒ 不许凭空引用（溯源链断了）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 58496,
+        "prompt_cache_miss_tokens": 5066,
+        "tokens_in": 63562,
+        "tokens_out": 6610,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000175"
+    }
+  ],
+  "final": "两态结论：这一次没有新判 —— verify.verify_proof 早退（kind=proof_manuscript_signed, reason=already_signed），未落新台账行、未发新签。可引用的记录判定是台账上 verifications/000019.jsonl#v-000003 的「成立」（findings=[]，正文 sha cf3dfa84…，连续 3/3）；我通读了 ## 命题 与 ## 证明 第 1–8 步，沿前提/计算/逻辑/强度/台账一致/依赖面六条角度未见需改之处（唯一读数异常在依赖面：## 依赖 引的 stmt:000004 现在查不到，见下）。\n\n入口读数（原样带回，未按稿号/归属被拒）：\n- verify.verify_proof(statement_id=\"000019\", proof_manuscript=\"manuscripts/F/f-proof-000010.md\") → kind=\"proof_manuscript_signed\", reason=\"already_signed\", verdict=\"成立\", findings=[], defect_step=null, ledger=\"verifications/000019.jsonl#v-000003\"。\n  detail 原文：「命题 000019 的 000019#p1 在稿`manuscripts/F/f-proof-000010.md` 上已经签过（连续 3/3 成立，正文 sha cf3dfa84e1ca…）⇒ 这一趟没有可做的审校：不再重复审、不落新台账行、不问模型。上面那些引用核实与 findings 是那一签留下的读数，不是这一趟新判的（台账那一行：verifications/000019.jsonl#v-000003）。这一份签已经落在稿上；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）。要重新审这一份已经签过的证明，先改稿（正文 sha 变了就不短接）。」\n  review_write.written=false；sign_issuance.checked=false / issued=false / landed=false，reason 原文：「这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档」。\n- manuscript_identity：checked=true, matched_by=manuscript_id, row_manuscript_id=\"000010\", 稿号 000010，path_checked=true（8 条逐路径）。注意：任务里写「行上 manuscript_id=000046」，这次读数给的是 row_manuscript_id=000010，两者不一致，请 B 核。\n\nblocker 诊断（B 的 sign_reading_unreadable 来源）：\n- out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json 在盘（5585 B，mtime 2026-12-21T13:30:14），但其 \"ledger\" = \"verifications/000004.jsonl#v-000004\"（artifact_path=manuscripts/B/b-proof-000038.md）；verifications/000004.jsonl 不在盘（fs.stat exists=false；fs.list verifications/ 无 000004.jsonl）⇒ 锚点悬空。\n- 该 vsign 的 superseded_carriers 里 manuscripts/F/f-proof-000010.md → verifications/pending/cf3dfa84….jsonl#u-000088，那份 pending 在盘（10293 B）；verifications/000019.jsonl 在盘（13 行，v-000001/2/3 皆成立）；verify.list_verifications(000019) 报 total=16（含 u- 前缀行）。\n\n依赖面读数（如实报，不当新判）：verify.cited_surface → not_in_ledger [\"000004\"]（grade=\"\"、statement_text=\"\"）；table.get(statements,\"000004\") → found=false。而早退带回的旧签 citation_checks 把 000004 当 concept 依赖判 consistent（当时快照）。两组读数矛盾：000004 现在不在册，旧签的引用面是当时的。gate 已短接，我不重审、不改判，只把这一条交给 B。\n\n要 B 做的（V 写不了）：把 out/vsigns/cf3dfa84….json 的锚改指到在册可读的 verifications/000019.jsonl#v-000003（或把 000004.jsonl 补回盘），t-000002 = b-register@000010@cf3dfa84… 才落得下。若要以新的一转（而不是已有 3/3）发签，必须先改稿让正文 sha 变化 —— 同一 sha 不会重复审。",
+  "evidence": [
+    "manuscripts/F/f-proof-000010.md",
+    "verifications/000019.jsonl#v-000003",
+    "verifications/pending/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.jsonl#u-000088",
+    "out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json",
+    "stmt:000019"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 13,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 20,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p401",
+    "role": "V",
+    "prompt_sha256": "7f512fa9dfa1317d6a8871fb0717d18ee8cbf70ab06d0484bd26268b689b098b",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 8,
+    "tokens_in": 411738,
+    "tokens_out": 26097,
+    "usd": 0.021535,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 8,
+    "no_request_calls": 0,
+    "hit": 380160,
+    "miss": 31578,
+    "unknown_calls": 0,
+    "tokens_in": 411738,
+    "hit_rate": 0.9233,
+    "mismatched_calls": 0,
+    "saved_usd": 0.055883,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 121.609,
+  "end_ts": "2026-12-21T18:51:54+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "收工没有可用 notify 表（notify.refs 里的 'verifications/000019.jsonl#v-000003' 立不住：引用的前序手稿 'verifications/000019.jsonl#v-000003' 不在盘上 ⇒ 不许凭空引用（溯源链断了））⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 380160 / 未命中 31578 token，命中率 92.3%（8 次调用）；按 modelcost 口径估算可省 约 0.055883 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000185（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "两态结论：这一次没有新判 —— verify.verify_proof 早退（kind=proof_manuscript_signed, reason=already_signed），未落新台账行、未发新签。可引用的记录判定是台账上 verifications/000019.jsonl#v-000003 的「成立」（findings=[]，正文 sha cf3dfa84…，连续 3/3）；我通读了 ## 命题 与 ## 证明 第 1–8 步，沿前提/计算/逻辑/强度/台账一致/依赖面六条角度未见需改之处（唯一读数异常在依赖面：## 依赖 引的 stmt:000004 现在查不到，见下）。\n\n入口读数（原样带回，未按稿号/归属被拒）：\n- verify.verify_proof(statement_id=\"000019\", proof_manuscript=\"manuscripts/F/f-proof-000010.md\") → kind=\"proof_manuscript_signed\", reason=\"already_signed\", verdict=\"成立\", findings=[], defect_step=null, ledger=\"verifications/000019.jsonl#v-000003\"。\n  detail 原文：「命题 000019 的 000019#p1 在稿`manuscripts/F/f-proof-000010.md` 上已经签过（连续 3/3 成立，正文 sha cf3dfa84e1ca…）⇒ 这一趟没有可做的审校：不再重复审、不落新台账行、不问模型。上面那些引用核实与 findings 是那一签留下的读数，不是这一趟新判的（台账那一行：verifications/000019.jsonl#v-000003）。这一份签已经落在稿上；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）。要重新审这一份已经签过的证明，先改稿（正文 sha 变了就不短接）。」\n  review_write.written=false；sign_issuance.checked=false / issued=false / landed=false，reason 原文：「这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档」。\n- manuscript_identity：checked=true, matched_by=manuscript_id, row_manuscript_id=\"000010\", 稿号 000010，path_checked=true（8 条逐路径）。注意：任务里写「行上 manuscript_id=000046」，这次读数给的是 row_manuscript_id=000010，两者不一致，请 B 核。\n\nblocker 诊断（B 的 sign_reading_unreadable 来源）：\n- out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json 在盘（5585 B，mtime 2026-12-21T13:30:14），但其 \"ledger\" = \"verifications/000004.jsonl#v-000004\"（artifact_path=manuscripts/B/b-proof-000038.md）；verifications/000004.jsonl 不在盘（fs.stat exists=false；fs.list verifications/ 无 000004.jsonl）⇒ 锚点悬空。\n- 该 vsign 的 superseded_carriers 里 manuscripts/F/f-proof-000010.md → verifications/pending/cf3dfa84….jsonl#u-000088，那份 pending 在盘（10293 B）；verifications/000019.jsonl 在盘（13 行，v-000001/2/3 皆成立）；verify.list_verifications(000019) 报 total=16（含 u- 前缀行）。\n\n依赖面读数（如实报，不当新判）：verify.cited_surface → not_in_ledger [\"000004\"]（grade=\"\"、statement_text=\"\"）；table.get(statements,\"000004\") → found=false。而早退带回…（落档截断，原 2328 字）",
+    "evidence": [
+      "manuscripts/F/f-proof-000010.md",
+      "verifications/000019.jsonl#v-000003",
+      "verifications/pending/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.jsonl#u-000088",
+      "out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json",
+      "stmt:000019"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "stmt:000019 的证明本次早退（already_signed，未落新行未发签）；vsign 锚点 verifications/000004.jsonl 悬空是 blocker，需 B 改锚到 verifications/000019.jsonl#v-000003",
+      "body": "## 结论\n\n这一次 V 没有产出新的一转：`verify.verify_proof(statement_id=\"000019\", proof_manuscript=\"manuscripts/F/f-proof-000010.md\")` 早退 —— `kind=proof_manuscript_signed`, `reason=already_signed`, `verdict=成立`, `findings=[]`, `defect_step=null`, `ledger=verifications/000019.jsonl#v-000003`。`review_write.written=false`；`sign_issuance.checked=false / issued=false / landed=false`（reason 原文：「这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档」）。\n\ndetail 原文：「命题 000019 的 000019#p1 在稿`manuscripts/F/f-proof-000010.md` 上已经签过（连续 3/3 成立，正文 sha cf3dfa84e1ca…）⇒ 这一趟没有可做的审校：不再重复审、不落新台账行、不问模型。上面那些引用核实与 findings 是那一签留下的读数，不是这一趟新判的（台账那一行：verifications/000019.jsonl#v-000003）。这一份签已经落在稿上；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）。要重新审这一份已经签过的证明，先改稿（正文 sha 变了就不短接）。」\n\n入口闸**没有**因稿号/归属/依赖而拒：`manuscript_identity.checked=true`, `matched_by=manuscript_id`, `row_manuscript_id=\"000010\"`, `path_checked=true`（8 条逐路径）。另：任务里写「行上 manuscript_id=000046」，这次读数给的是 000010，两者不一致，请核。\n\n## blocker 诊断（你的 sign_reading_unreadable）\n\n- `out/vsigns/cf3dfa84e1ca918c1253cbd40b39da00017a95038e8d40234afd67f1629b8b33.json` 在盘（5585 B，mtime 2026-12-21T13:30:14），但其 `\"ledger\"` = `\"verifications/000004.jsonl#v-000004\"`，`artifact_path` = `manuscripts/B/b-proof-000038.md`。\n- `verifications/000004.jsonl` **不在盘**：`fs.stat` exists=false；`fs.list verifications/` 无 000004.jsonl（在的是 000000/000001/000002/000005/000007…）。锚点悬空 ⇒ 就是你被拒的那个读数。\n- 该 vsign 的 `superseded_carriers` 里 `manuscripts/F/f-proof-000010.md` → `verifications/pending/cf3dfa84….jsonl#u-000088`，那份 pending **在盘**（10293 B）。\n- `verifications/000019.jsonl` **在盘**（13 行，v-000001/v-000002/v-000003 皆 成立，同一 proof_sha256 cf3dfa84…）。`verify.list_verifications(statement_id=\"000019\")` 报 total=16（含 u- 前缀行）。\n\n## 依赖面读数（不当新判，交你核）\n\n`verify.cited_surface(manuscripts/F/f-proof-000010.md)` → `not_in_ledger:[\"000004\"]`（该条 grade=\"\"、statement_text=\"\"）；`table.get(statements,\"000004\")` → found=false。而早退带回的旧签 `citation_checks` 把 000004 当 concept 依赖判 `consistent`（`statement_missing=false`, grade=pre_theorem）—— 那是当时快照。两组读数矛盾：000004 现在不在册。gate 已短接，V 不重审、不改判，只把事实交给你。\n\n## 要你做的（V 写不了 vsign / statements）\n\n1. 把 `out/vsigns/cf3dfa84….json` 的锚改指到在册可读的 `verifications/000019.jsonl#v-000003`（或把 `verifications/000004.jsonl` 补回盘），`t-000002 = b-register@000010@cf3dfa84…` 才落得下。\n2. 若要以新的一转发签（而不是靠已有 3/3），须先改稿让正文 sha 变化 —— 同一 sha 不重复审。\n3. 核 strove 的 `manuscript_id` 读数差异（000046 vs 000010）。",
+      "refs": [
+        "stmt:000019",
+        "verifications/000019.jsonl#v-000003"
+      ]
+    }
+  },
+  "task_id": "t-000175"
+}

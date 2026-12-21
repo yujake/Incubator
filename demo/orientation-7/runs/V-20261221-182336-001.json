@@ -1,0 +1,879 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 重送未在册档审签 manuscripts/B/b-proof-000192.md：上一轮判词（u-000161，defect_step=1）指第 1 步由 3 顶点完全图的一个定向直接跳到 (b) 不成立、T=∅，缺「n=3 的候选图只有这一张」的全称说明。已按判词改稿：第 1 步现补上「n=3 的简单、连通、无桥的 2-正则图在同构意义下只有一张 —— 3 顶点完全图（因每点度数 2 故与其余两点都相邻，边集唯一确定）」这一全称说明，并写明 (b) 是对所有候选 G 的存在性断言、对这张唯一候选取三条弧循环定向的 D 得 c_D(v)=1≥1 对每点成立故「存在 u 使 c_D(u)=0」为假，从而 (b) 不成立、2 ∉ T、T=∅。上一轮已核过第 4 步三分处置与第 1、3 步一致、第 2、3 步无问题。**不传 statement_id**（前六份 000185/000187/000188/000189/000190/000191 走未在册档各拿到成立签；本稿稿号 000192≠命题号 000034）。这份稿是 stmt:000034（T_弱(n)，kind=concept）的良定义证明副本（path_group=2），正文 sha 以 fs.stat 盘上该稿为准。请按写成后的样子整体重读、逐条查硬禁令与同段依据，给两态结论；成立请签在这份正文上，有毛病请指到步号并给 defect_ref。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000192.md"
+        },
+        "why": "读被审正文全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：设 n 为正整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。设 G=(V…\n\n- 标签：T_弱(n)（弱三角定向全称阈值）\n\n## 命题\n\n设 n 为正整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。设 G=(V,E) 为 n 顶点简单图，D 为 G 的一个定向；记 c_D(v) 为 v 所落在的有向 3-圈的个数；若 c_D(v) ≥ 1 对每个 v∈V 成立，称 D 为 G 的弱三角定向。称 t ∈ K_n 满足弱版本全称阈值条件，若 (a) 对每个 k∈K_n 且 k > t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向；(b) 对每个 k∈K_n 且 k ≤ t，存在 n 顶点简单连通无桥 k-正则图 G，使得 G 的每个定向 D 都存在顶点 u∈V 满足 c_D(u)=0。若 K_n 中存在唯一的这样的 t，记该 t 为 T_弱(n)；若 K_n 中没有这样的 t，则称 T_弱(n) 取空值（据 stmt:000024，n≥4 时该 t 唯一且等于 max{k∈K_n : k ≤ n/2}；n=3 与 n≤2 时取空值）。\n\n## 证明\n\n1. 存在。设 n 为正整数。K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数} 是有限集（至多 n−2 个元素；n ≤ 2 时为空集）。对 t ∈ K_n，「t 满足弱版本全称阈值条件 (a)(b)」是关于 t 的判定：量化的 k 取遍有限集 K_n，量化的图取遍 n 顶点简单、连通、无桥的 k-正则图（固定 n 元顶点集时这样的图只有有限多个），故 T := {t ∈ K_n : t 满足 (a)(b)} 是 K_n 的一个确定子集。定义按 T 的大小分支：|T| = 1 时记该唯一元素为 T_弱(n)；|T| = 0 时称 T_弱(n) 取空值。两支都给出确定的处置；|T| ≥ 2 的情形定义句未作约定，如实记为「未约定」。空值支确有实例：n=3 时 K_3 = {2}，t=2 满足 (a)（K_3 中没有 k > 2，全称条件空真）。再证 (b) 不成立：n=3 的简单、连通、无桥的 2-正则图在同构意义下只有一张 —— 3 顶点完全图（三点两两相邻的简单图）：因为每个顶点度数为 2，在 3 个顶点上必与其余两点都相邻，边集因此被唯一确定（且每条边都在圈上，故无桥、连通）。条件 (b) 要求存在一张候选 G 使 G 的每个定向 D 都有某个 u 满足 c_D(u)=0；对这唯一候选 G，取把三条边循环定向的 D（弧 x→y、y→z、z→x），三个顶点各落在这唯一的有向 3-圈中，c_D(v)=1 ≥ 1 对每个 v 成立，故「存在 u 使 c_D(u)=0」为假，即该 D 使 (b) 的结论失效；候选图只有这一张 ⇒ 不存在满足 (b) 的 G，故 (b) 不成立。于是 2 ∉ T，T = ∅。\n\n2. 与选择无关。对给定 t，条件 (a) 是「对每个 k∈K_n 且 k > t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向」，(b) 是「对每个 k∈K_n 且 k ≤ t，存在 n 顶点简单连通无桥 k-正则图 G，使 G 的每个定向 D 都存在顶点 u∈V 满足 c_D(u)=0」；两者都是全称 / 存在性断言，t 是否满足它们只取决于 t、n 与图类的定义，与用哪一张见证图、哪一种定向去陈述无关。集合 T := {t ∈ K_n : t 满足 (a)(b)} 由此被唯一确定。定义取「|T| = 1 时把那个唯一的元记作 T_弱(n)」：唯一性由基数 |T| = 1 本身保证（若 t₁、t₂ 都满足「属于 T 且 T 只有它一个」，则 t₁, t₂ ∈ T 且 |T| = 1 ⇒ t₁ = t₂）。故定义的取值不依赖任何选择或命名。\n\n3. 范围与类型。n 是正整数（n ≥ 1）；K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数} 是有限集（至多 n−2 个元素；n ≤ 2 时 K_n = ∅）；t 的量词域是 K_n；T := {t ∈ K_n : t 满足 (a)(b)} ⊆ K_n 是有限集。T_弱(n) 的类型是整数或空值：|T| = 1 时 T_弱(n) ∈ K_n ⊂ Z，故 2 ≤ T_弱(n) ≤ n−1；|T| = 0 时取空值（定义显式声明）；|T| ≥ 2 时定义句未作约定。量词域明确：k 取遍 K_n；G 取 n 顶点的简单、连通、无桥的 k-正则图；D 是 E(G) 的一个定向；c_D(v) 是非负整数；「弱三角定向」指 c_D(v) ≥ 1 对每个 v∈V 成立。定…（落档截断，原 2778 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000192.md",
+          "encoding": "utf-8",
+          "bytes_read": 5772,
+          "total_bytes": 5772,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 2778,
+          "shown_chars": 2778,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1561,
+        "tokens_in": 39321,
+        "tokens_out": 135,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000106"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "manuscripts/B/b-proof-000192.md"
+        },
+        "why": "取正文 sha 作为签的载体"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/B/b-proof-000192.md",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 5772,
+          "mtime": "2026-12-21T18:19:56+08:00",
+          "mtime_epoch": 1797848396.721,
+          "link_target": null,
+          "sha256": "3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16"
+        },
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000192.md",
+          "size": 5772,
+          "sha256": "3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.stat 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.stat 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000106"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000192.md"
+        },
+        "why": "读被引面：这份稿引到哪些在册命题、等级如何"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000192.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38528,
+        "prompt_cache_miss_tokens": 3617,
+        "tokens_in": 42145,
+        "tokens_out": 3078,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000106"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 5,
+          "filter": {
+            "stmt_id": "000034"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000034",
+              "label": "T_弱(n)（弱三角定向全称阈值）",
+              "kind": "concept",
+              "statement_full": "设 n 为正整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。设 G=(V,E) 为 n 顶点简单图，D 为 G 的一个定向；记 c_D(v) 为 v 所落在的有向 3-圈的个数；若 c_D(v) ≥ 1 对每个 v∈V 成立，称 D 为 G 的弱三角定向。称 t ∈ K_n 满足弱版本全称阈值条件，若 (a) 对每个 k∈K_n 且 k > t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向；(b) 对每个 k∈K_n 且 k ≤ t，存在 n 顶点简单连通无桥 k-正则图 G，使得 G 的每个定向 D 都存在顶点 u∈V 满足 c_D(u)=0。若 K_n 中存在唯一的这样的 t，记该 t 为 T_弱(n)；若 K_n 中没有这样的 t，则称 T_弱(n) 取空值（据 stmt:000024，n≥4 时该 t 唯一且等于 max{k∈K_n : k ≤ n/2}；n=3 与 n≤2 时取空值）。",
+              "grade": "not_applicable"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 5,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 5,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41344,
+        "prompt_cache_miss_tokens": 1894,
+        "tokens_in": 43238,
+        "tokens_out": 7575,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000106"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000191.md",
+          "max_lines": 30
+        },
+        "why": "对照上一份已获成立签的同族稿的写法，确认「至多 n−2 个元素」这类措辞在链上的处理口径"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：设 n ≥ 3 为整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=a7643cc7c74582c2982fd269d94f05f0ef1bfa4c3532863d1443dc876e4b198d；时间=2026-12-21T18:11:43+08:00；签名者=secretary:B；台账=verifications/pending/a7643cc7c74582c2982fd269d94f05f0ef1bfa4c3532863d1443dc876e4b198d.jsonl#u-000159；手稿号=000191\n- 标签：T_强(n)（强三角定向全称阈值）\n\n## 命题\n\n设 n ≥ 3 为整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G 的定向 D 与顶点 v∈V(G)，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为强三角定向若 c_D(v)=1 对每个 v∈V(G) 成立（等价于 D 是 G 的全局三角定向）。称 t∈K_n 满足强版本的全称阈值条件，若 (a) 对每个 k∈K_n 且 k > t，每张 n 顶点的简单、连通、2-边连通（连通且无桥）的 k-正则图都具有强三角定向；(b) 对每个 k∈K_n 且 k ≤ t，存在一张 n 顶点的简单、连通、2-边连通的 k-正则图 G，使 G 的每个定向 D 都满足：存在 u∈V(G) 使 c_D(u)=0，或存在 w∈V(G) 使 c_D(w) ≥ 2。若 K_n 中恰有一个 t 满足 (a)(b)，记该 t 为 T_强(n)；若 K_n 中不存在满足 (a)(b) 的 t，则称 T_强(n) 取空值。\n\n## 证明\n\n1. 存在。设 n ≥ 3 为整数。K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数} 是有限集（至多 n−2 个元素）。对 t ∈ K_n，「t 满足强版本的全称阈值条件 (a)(b)」是关于 t 的判定：其中量化的 k 取遍有限集 K_n，量化的图取遍 n 顶点简单、连通、无桥的 k-正则图（固定 n 元顶点集时这样的图只有有限多个），故 T := {t ∈ K_n : t 满足 (a)(b)} 是 K_n 的一个确定子集。定义按 T 的大小分支：|T| = 1 时记该唯一元素为 T_强(n)；|T| = 0 时称 T_强(n) 取空值。这两支都给出确定的处置，故该定义在它覆盖的情形下确有对象；|T| ≥ 2 的情形定义句未作约定，如实记为「未约定」（不在本定义的取值范围内）。\n\n2. 与选择无关。对给定 t，条件 (a) 是「对每个 k∈K_n 且 k > t，每张 n 顶点简单、连通、2-边连通的 k-正则图都具有强三角定向」，(b) 是「对每个 k∈K_n 且 k ≤ t，存在一张这样的图 G，使 G 的每个定向 D 都满足 c_D 的析取否定」；两者都是全称 / 存在性断言，t 是否满足它们只取决于 t、n 与图的定义，与用哪一张见证图、哪一种定向去陈述无关。集合 T := {t ∈ K_n : t 满足 (a)(b)} 由此被唯一确定；定义取「|T| = 1 时把那个唯一的元记作 T_强(n)」，唯一性由基数 |T| = 1 本身保证（若 t₁、t₂ 都满足「属于 T 且 T 只有它一个」，则 t₁, t₂ ∈ T 且 |T| = 1 ⇒ t₁ = t₂）。故定义的取值不依赖任何选择或命名。\\n\\n3. 范围与类型。n 是整数且 n ≥ 3；K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数} 是有限集；t 的量词域是 K_n；T := {t ∈ K_n : t 满足 (a)(b)} ⊆ K_n 是有限集。T_强(n) 的类型是整数或空值：|T| = 1 时 T_强(n) ∈ K_n ⊂ Z，故 2 ≤ T_强(n) ≤ n−1；|T| = 0 时取空值（定义显式声明）；|T| ≥ 2 时定义句未作约定。量词域明确：k 取遍 K_n；G 取 n 顶点的简单、连通、2-边连通（即连通且无桥）的 k-正则图；D 是 E(G) 的一个定向；c_D(v) 是非负整数。定义只用到有限简单图、k-正则、连通、无桥、定向与有向 3-圈这些已立概念，不引用任何别的在册条目。\n\n4. 无循环。把定义句写全以便逐项核对：设 n ≥ 3 为整数，K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n…（落档截断，原 2558 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000191.md",
+          "encoding": "utf-8",
+          "bytes_read": 5058,
+          "total_bytes": 5058,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 23,
+          "total_lines": 23,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–23 行（共 23 行）",
+          "file_chars": 2558,
+          "shown_chars": 2558,
+          "line_range": [
+            1,
+            23
+          ],
+          "sha256": "009436c2d9f4bd63dcafcd5ec688b890b2d51008851d1e508419e8320d57c2fd"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42368,
+        "prompt_cache_miss_tokens": 2160,
+        "tokens_in": 44528,
+        "tokens_out": 15462,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000106"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000192.md",
+          "why": "未在册档重送审签：按写成后的样子整体重读 manuscripts/B/b-proof-000192.md（sha 3c1904ae…b5b16），落一行验证记录并给两态结论（不传 statement_id，按稿审）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_unregistered_signed",
+          "statement_id": "",
+          "verification_id": "u-000163",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "manuscript_signed": true,
+            "manuscript_write": {
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "state": "written",
+              "path": "manuscripts/B/b-proof-000192.md",
+              "line": 3,
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "proof_sha256": "8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d",
+                "at": "2026-12-21T18:23:24+08:00",
+                "signer": "secretary:B",
+                "ledger": "verifications/pending/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.jsonl#u-000163",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d；时间=2026-12-21T18:23:24+08:00；签名者=secretary:B；台账=verifications/pending/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.jsonl#u-000163；手稿号=000192",
+                "problem": "",
+                "manuscript_id": "000192",
+                "manuscript_key": "000192",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000192 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d",
+              "signed_sha256": "8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d",
+              "why": "签由收方秘书 secretary:B 落进 `manuscripts/B/b-proof-000192.md`（连续 2/2 成立；V 只颁发，不写块）"
+            },
+            "sign_issued": true,
+            "written": false,
+            "filed": "not_read_by_v",
+            "already_signed": false,
+            "reason": "签块在 `manuscripts/B/b-proof-000192.md` 第 3 行（未在册那一档：块上命题号=未在册、手稿号=这一份稿的稿号）",
+            "v_review": {},
+            "registration": {
+              "checked": true,
+              "state": "opened",
+              "key": "b-register@000192@8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d",
+              "item_id": "t-000107",
+              "owner": "t-000022",
+              "owner_known": true,
+              "code": "",
+              "reason": "新开「必须收录」义务 t-000107（收件实例 B2，在飞台账号 t-000022）",
+              "wake": {
+                "checked": true,
+                "state": "running",
+                "task_id": "t-000022",
+                "at": "2026-12-21T18:23:24+08:00",
+                "key": "b-awake@000192@8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d",
+                "instance": "B2",
+                "instance_code": "t-000022",
+                "reason": "板项开在 t-000022 名下（收件实例 B2）；唤醒判定：t-000022 还在跑（status=running）⇒ 板项它下一拍自己读到"
+              },
+              "owner_instance": "B2",
+              "owner_source": "statements.created_by",
+              "owner_instance_code": "t-000022",
+              "recipient_address": "B2",
+              "recipient_state": "addressed",
+              "owner_why": "收件实例 B2（实例码 t-000022，来源 statements.created_by），此刻在飞 t-000022",
+              "problems": [],
+              "statement_id": "000034"
+            },
+            "signed_delivery": {
+              "checked": true,
+              "state": "dispatched",
+              "receipt": "delivered",
+              "item_id": "t-000108",
+              "key": "v-signed@203368c05d21",
+              "role": "B",
+              "parent_task_id": "t-000022",
+              "reason": "已投给 t-000022 的板项 t-000108",
+              "detail_path": "V 已经把签签进稿里：`manuscripts/B/b-proof-000192.md`\n- 稿路径：`manuscripts/B/b-proof-000192.md`\n- 正文 sha256：`8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d`\n- 签 id：`out/vsigns/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.json`\n- 签于：2026-12-21T18:23:24+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:B；台账：`verifications/pending/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.jsonl#u-000163`\n- 门槛：2/2（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。\n",
+              "existing": false
+            }
+          },
+          "ledger": "verifications/pending/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.jsonl#u-000163",
+          "reason": "（未在册）签由收方秘书 secretary:B 落进 `manuscripts/B/b-proof-000192.md`（连续 2/2 成立；V 只颁发，不写块）",
+          "detail": "签块由收方秘书落进了 `manuscripts/B/b-proof-000192.md`（连续 2/2 成立；背书台账 `verifications/pending/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.jsonl#u-000163`）——B 收录这条命题时从稿上读到它、按正文 sha 认领；这里 `signed_bit3=False` 是诚实的：没有命题行可翻。没有命题号是这一档的常态（业主 2026-11-05：V 不假定有号，全签在稿上）。 收编义务：opened（新开「必须收录」义务 t-000107（收件实例 B2，在飞台账号 t-000022））；已召唤/叫醒 B：running t-000022（2026-12-21T18:23:24+08:00）。板项开在 t-000022 名下（收件实例 B2）；唤醒判定：t-000022 还在跑（status=running）⇒ 板项它下一拍自己读到",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "没问题",
+            "axis": "clean",
+            "unwired": false,
+            "reason": "回复声明按审阅清单逐关核对，并给出了 K_n、T、n=3 实例、唯一性、类型与量词域等具体检查，未指出任何缺陷，也未表示未逐行验证或判不了。",
+            "basis": [
+              "沿审阅清单逐关核对：K_n 显式有限，T 为确定的有限子集",
+              "n=3 时 K_3={2}，循环定向使所有顶点 c_D=1，足以否定 (b)，空值支实例成立",
+              "未找到要改之处",
+              "\"findings\":[]"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000435",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 417,
+              "prompt_sha256": "b485a4ce31e03d551d8b7e278da745b8eff28c6712111df051bc5ecbad06a310",
+              "tokens": 2526,
+              "usd": 0.00068
+            },
+            "verdict": "成立",
+            "defect_step": null,
+            "fault_kind": "",
+            "fault_cause": "report_gap",
+            "report_gap": "未记录具体反例尝试的位置或逐关核对的逐条明细（findings 与 citation_checks 为空）",
+            "advisory_kind": "",
+            "statement_id": "",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"沿审阅清单逐关核对：K_n 显式有限，T 为确定的有限子集；n=3 时 K_3={2}，循环定向使所有顶点 c_D=1，足以否定 (b)，空值支实例成立；选择的唯一性由 |T|=1 直接给出；类型、量词域及 |T|≥2 未约定均写明；定义式不出现被定义项，无循环；未登记且未使用任何在册命题依赖。未找到要改之处。\",\"findings\":[],\"citation_checks\":[]}",
+              "ledger_row": {
+                "verdict": "成立",
+                "defect_step": null
+              }
+            },
+            "defect_scope": "",
+            "defect_step_basis": "",
+            "source": "secretary:v_reply_defect"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "",
+              "verification_id": "u-000162",
+              "at": "2026-12-21T18:22:50+08:00",
+              "proof_sha256": "8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d",
+              "review_call": "203368c05d21",
+              "review_pass": 1,
+              "object_sha256": "3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16",
+              "object_path": "manuscripts/B/b-proof-000192.md"
+            },
+            {
+              "pass": 2,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "signed",
+              "verification_id": "u-000163",
+              "at": "2026-12-21T18:23:24+08:00",
+              "proof_sha256": "8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d",
+              "review_call": "203368c05d21",
+              "review_pass": 2,
+              "object_sha256": "3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16",
+              "object_path": "manuscripts/B/b-proof-000192.md"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43776,
+        "prompt_cache_miss_tokens": 3549,
+        "tokens_in": 47325,
+        "tokens_out": 7381,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000106"
+    },
+    {
+      "index": 6,
+      "shape": "final",
+      "payload": {
+        "final": "复核结论：成立（findings 为空）。被审：manuscripts/B/b-proof-000192.md（未在册档，稿号 000192；文件 sha256=3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16；`## 证明` 正文 sha256=8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d）——这是 stmt:000034（T_弱(n)，kind=concept，grade=not_applicable）的良定义证明副本，本次送审不传 statement_id。\n\n上一轮判词 u-000161 指出第 1 步缺少「n=3 的候选图只有这一张」的全称说明，该缺陷已补齐：第 1 步现在写明，n=3 的简单、连通、无桥的 2-正则图在同构意义下只有一张，即 3 顶点完全图（因为每个顶点的度数为 2，在 3 个顶点上必与其余两点都相邻，所以边集被唯一确定；并且每条边都在圈上，因此图无桥、连通）；随后写明 (b) 是对所有候选 G 的存在性断言；对这张唯一候选图取三条弧循环定向的 D，此时 c_D(v)=1≥1 对每个 v 成立，故「存在 u 使 c_D(u)=0」为假；既然候选图只有这一张，就不存在满足 (b) 的 G，所以 (b) 不成立，2∉T，K_3={2} ⇒ T=∅。量词否定方向正确（¬∃G∀D∃u ⇔ ∀G∃D∀u 的见证给出）。\n\n逐条角度：① 前提——K_n 显式有限（≤n−2 个元素，n≤2 时为空），T 是确定子集；n 为正整数这一范围与命题一致，没有隐藏前提。② 计算——n=3 时 K_3={2}；对 t=2，K_3 中没有 k>2，因此 (a) 空真（vacuously true）；k=2 时 (b) 唯一条款的否定由循环定向见证；c_D(v)=1 逐点核对无误；边界 n=1、n=2 时 K_n=∅ 已写明。③ 逻辑——|T|=1 取唯一元素，|T|=0 取空值，|T|≥2 如实记为未约定（第 1、3、4 步三处一致）；第 2 步的 |T|=1 唯一性论证成立；第 4 步定义的右侧不出现被定义项，因此无循环。④ 强度——结论强度与命题字面一致，没有偷偷加强或削弱。⑤ 台账一致——与 statements 000034 的 statement_full 字面逐项对上（K_n 定义、(a)(b) 量词、空值句、n≥4 由 stmt:000024）。⑥ 依赖面——verify.cited_surface 返回 surface_n=0、not_in_ledger=[]、problems=[]；`## 依赖` 空表与正文「不引用任何别的在册条目」一致，没有该引未引。没有引用到不干净的命题（本稿不引用任何在册命题）。\n\n签发情况（由框架与收方秘书执行，不在我手上）：verify_proof 落台账 verifications/pending/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.jsonl#u-000163；收方秘书 secretary:B 已把签块写进 manuscripts/B/b-proof-000192.md 第 3 行（连续 2/2 成立，正文sha=8b5a4a24 …）；收编义务 t-000107 已开在 B（t-000022）名下，B 收录时按正文 sha 认领。报告质量读数 report_gap 是未记录逐关明细的反例尝试，不是缺陷，不写 finding。",
+        "evidence": [
+          "manuscripts/B/b-proof-000192.md",
+          "fs.stat sha256=3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16",
+          "u-000163",
+          "u-000162",
+          "u-000161",
+          "stmt:000034",
+          "t-000107"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "V 复核 manuscripts/B/b-proof-000192.md（T_弱(n) 良定义副本）：成立，零 finding；签已落稿第 3 行（连续 2/2，正文sha=8b5a4a24…），请按正文 sha 认领收录",
+          "body": "复核 manuscripts/B/b-proof-000192.md（未在册档，稿号 000192；文件 sha256=3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16；`## 证明` 正文 sha256=8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d），对象为 stmt:000034（T_弱(n)，kind=concept）的良定义证明副本。\n\n判词：**成立**（findings 为空）。\n\n上一轮 u-000161（defect_step=1）指出的缺口已补齐：第 1 步现在给出「n=3 的简单、连通、无桥的 2-正则图在同构意义下只有一张 = 3 顶点完全图」的全称说明（每个顶点度数为 2，在 3 个顶点上必与其余两点都相邻，边集唯一确定；每条边都在圈上，因此无桥、连通）；并写明 (b) 是对所有候选 G 的存在性断言，对这张唯一候选取循环定向 D（x→y、y→z、z→x），得 c_D(v)=1≥1 对每个 v 成立，因此「存在 u 使 c_D(u)=0」为假，所以 (b) 不成立、2∉T、K_3={2} ⇒ T=∅。量词否定方向正确。\n\n六条角度逐条过：① 前提（K_n 显式有限，≤n−2，n≤2 为空；n 为正整数，与命题一致）；② 计算（K_3={2}，(a) 空真，循环定向 c_D=1 逐点无误；n=1、2 的边界已写）；③ 逻辑（三支处置第 1、3、4 步一致；第 2 步 |T|=1 唯一性成立；第 4 步定义右侧不出现被定义项，无循环）；④ 强度（与字面一致，未加强或削弱）；⑤ 台账一致（与 statements 000034 的 statement_full 逐项对上）；⑥ 依赖面（verify.cited_surface：surface_n=0、not_in_ledger=[]、problems=[]；依赖空表与正文一致，无该引未引，也未引不干净命题）。\n\n台账落点：verifications/pending/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.jsonl#u-000163（上一转 u-000162）。收方秘书 secretary:B 已把签块写进 manuscripts/B/b-proof-000192.md 第 3 行（连续 2/2 成立，正文sha=8b5a4a24…）。要你做的：B 收录这条时按这个正文 sha 认领（收编义务 t-000107），稿号 000192 ≠ 命题号 000034 —— 两者不要混记。",
+          "refs": [
+            "stmt:000034",
+            "t-000107"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 't-000107' 立不住：引用的前序手稿 't-000107' 不在盘上 ⇒ 不许凭空引用（溯源链断了）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46464,
+        "prompt_cache_miss_tokens": 4676,
+        "tokens_in": 51140,
+        "tokens_out": 2288,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000106"
+    }
+  ],
+  "final": "复核结论：成立（findings 为空）。被审：manuscripts/B/b-proof-000192.md（未在册档，稿号 000192；文件 sha256=3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16；`## 证明` 正文 sha256=8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d）——这是 stmt:000034（T_弱(n)，kind=concept，grade=not_applicable）的良定义证明副本，本次送审不传 statement_id。\n\n上一轮判词 u-000161 指出第 1 步缺少「n=3 的候选图只有这一张」的全称说明，该缺陷已补齐：第 1 步现在写明，n=3 的简单、连通、无桥的 2-正则图在同构意义下只有一张，即 3 顶点完全图（因为每个顶点的度数为 2，在 3 个顶点上必与其余两点都相邻，所以边集被唯一确定；并且每条边都在圈上，因此图无桥、连通）；随后写明 (b) 是对所有候选 G 的存在性断言；对这张唯一候选图取三条弧循环定向的 D，此时 c_D(v)=1≥1 对每个 v 成立，故「存在 u 使 c_D(u)=0」为假；既然候选图只有这一张，就不存在满足 (b) 的 G，所以 (b) 不成立，2∉T，K_3={2} ⇒ T=∅。量词否定方向正确（¬∃G∀D∃u ⇔ ∀G∃D∀u 的见证给出）。\n\n逐条角度：① 前提——K_n 显式有限（≤n−2 个元素，n≤2 时为空），T 是确定子集；n 为正整数这一范围与命题一致，没有隐藏前提。② 计算——n=3 时 K_3={2}；对 t=2，K_3 中没有 k>2，因此 (a) 空真（vacuously true）；k=2 时 (b) 唯一条款的否定由循环定向见证；c_D(v)=1 逐点核对无误；边界 n=1、n=2 时 K_n=∅ 已写明。③ 逻辑——|T|=1 取唯一元素，|T|=0 取空值，|T|≥2 如实记为未约定（第 1、3、4 步三处一致）；第 2 步的 |T|=1 唯一性论证成立；第 4 步定义的右侧不出现被定义项，因此无循环。④ 强度——结论强度与命题字面一致，没有偷偷加强或削弱。⑤ 台账一致——与 statements 000034 的 statement_full 字面逐项对上（K_n 定义、(a)(b) 量词、空值句、n≥4 由 stmt:000024）。⑥ 依赖面——verify.cited_surface 返回 surface_n=0、not_in_ledger=[]、problems=[]；`## 依赖` 空表与正文「不引用任何别的在册条目」一致，没有该引未引。没有引用到不干净的命题（本稿不引用任何在册命题）。\n\n签发情况（由框架与收方秘书执行，不在我手上）：verify_proof 落台账 verifications/pending/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.jsonl#u-000163；收方秘书 secretary:B 已把签块写进 manuscripts/B/b-proof-000192.md 第 3 行（连续 2/2 成立，正文sha=8b5a4a24 …）；收编义务 t-000107 已开在 B（t-000022）名下，B 收录时按正文 sha 认领。报告质量读数 report_gap 是未记录逐关明细的反例尝试，不是缺陷，不写 finding。",
+  "evidence": [
+    "manuscripts/B/b-proof-000192.md",
+    "fs.stat sha256=3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16",
+    "u-000163",
+    "u-000162",
+    "u-000161",
+    "stmt:000034",
+    "t-000107"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 7,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 12,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p401",
+    "role": "V",
+    "prompt_sha256": "7f512fa9dfa1317d6a8871fb0717d18ee8cbf70ab06d0484bd26268b689b098b",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 6,
+    "tokens_in": 267697,
+    "tokens_out": 35919,
+    "usd": 0.02492,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 6,
+    "no_request_calls": 0,
+    "hit": 250240,
+    "miss": 17457,
+    "unknown_calls": 0,
+    "tokens_in": 267697,
+    "hit_rate": 0.9348,
+    "mismatched_calls": 0,
+    "saved_usd": 0.036786,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 215.703,
+  "end_ts": "2026-12-21T18:23:36+08:00",
+  "notes": [
+    "收工没有可用 notify 表（notify.refs 里的 't-000107' 立不住：引用的前序手稿 't-000107' 不在盘上 ⇒ 不许凭空引用（溯源链断了））⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 250240 / 未命中 17457 token，命中率 93.5%（6 次调用）；按 modelcost 口径估算可省 约 0.036786 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000109（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "复核结论：成立（findings 为空）。被审：manuscripts/B/b-proof-000192.md（未在册档，稿号 000192；文件 sha256=3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16；`## 证明` 正文 sha256=8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d）——这是 stmt:000034（T_弱(n)，kind=concept，grade=not_applicable）的良定义证明副本，本次送审不传 statement_id。\n\n上一轮判词 u-000161 指出第 1 步缺少「n=3 的候选图只有这一张」的全称说明，该缺陷已补齐：第 1 步现在写明，n=3 的简单、连通、无桥的 2-正则图在同构意义下只有一张，即 3 顶点完全图（因为每个顶点的度数为 2，在 3 个顶点上必与其余两点都相邻，所以边集被唯一确定；并且每条边都在圈上，因此图无桥、连通）；随后写明 (b) 是对所有候选 G 的存在性断言；对这张唯一候选图取三条弧循环定向的 D，此时 c_D(v)=1≥1 对每个 v 成立，故「存在 u 使 c_D(u)=0」为假；既然候选图只有这一张，就不存在满足 (b) 的 G，所以 (b) 不成立，2∉T，K_3={2} ⇒ T=∅。量词否定方向正确（¬∃G∀D∃u ⇔ ∀G∃D∀u 的见证给出）。\n\n逐条角度：① 前提——K_n 显式有限（≤n−2 个元素，n≤2 时为空），T 是确定子集；n 为正整数这一范围与命题一致，没有隐藏前提。② 计算——n=3 时 K_3={2}；对 t=2，K_3 中没有 k>2，因此 (a) 空真（vacuously true）；k=2 时 (b) 唯一条款的否定由循环定向见证；c_D(v)=1 逐点核对无误；边界 n=1、n=2 时 K_n=∅ 已写明。③ 逻辑——|T|=1 取唯一元素，|T|=0 取空值，|T|≥2 如实记为未约定（第 1、3、4 步三处一致）；第 2 步的 |T|=1 唯一性论证成立；第 4 步定义的右侧不出现被定义项，因此无循环。④ 强度——结论强度与命题字面一致，没有偷偷加强或削弱。⑤ 台账一致——与 statements 000034 的 statement_full 字面逐项对上（K_n 定义、(a)(b) 量词、空值句、n≥4 由 stmt:000024）。⑥ 依赖面——verify.cited_surface 返回 surface_n=0、not_in_ledger=[]、problems=[]；`## 依赖` 空表与正文「不引用任何别的在册条目」一致，没有该引未引。没有引用到不干净的命题（本稿不引用任何在册命题）。\n\n签发情况（由框架与收方秘书执行，不在我手上）：verify_proof 落台账 verifications/pending/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.jsonl#u-000163；收方秘书 secretary:B 已把签块写进 manuscripts/B/b-proof-000192.md 第 3 行（连续 2/2 成立，正文sha=8b5a4a24 …）；收编义务 t-000107 已开在 B（t-000022）名下，B 收录时按正文 sha 认领。报告质量读数 report_gap 是未记录逐关明细的反例尝试，不是缺陷，不写 finding。",
+    "evidence": [
+      "manuscripts/B/b-proof-000192.md",
+      "fs.stat sha256=3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16",
+      "u-000163",
+      "u-000162",
+      "u-000161",
+      "stmt:000034",
+      "t-000107"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "V 复核 manuscripts/B/b-proof-000192.md（T_弱(n) 良定义副本）：成立，零 finding；签已落稿第 3 行（连续 2/2，正文sha=8b5a4a24…），请按正文 sha 认领收录",
+      "body": "复核 manuscripts/B/b-proof-000192.md（未在册档，稿号 000192；文件 sha256=3c1904ae7162f4c646d1daed60e7213337991e3dbee78bea85bce7d7cd8b5b16；`## 证明` 正文 sha256=8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d），对象为 stmt:000034（T_弱(n)，kind=concept）的良定义证明副本。\n\n判词：**成立**（findings 为空）。\n\n上一轮 u-000161（defect_step=1）指出的缺口已补齐：第 1 步现在给出「n=3 的简单、连通、无桥的 2-正则图在同构意义下只有一张 = 3 顶点完全图」的全称说明（每个顶点度数为 2，在 3 个顶点上必与其余两点都相邻，边集唯一确定；每条边都在圈上，因此无桥、连通）；并写明 (b) 是对所有候选 G 的存在性断言，对这张唯一候选取循环定向 D（x→y、y→z、z→x），得 c_D(v)=1≥1 对每个 v 成立，因此「存在 u 使 c_D(u)=0」为假，所以 (b) 不成立、2∉T、K_3={2} ⇒ T=∅。量词否定方向正确。\n\n六条角度逐条过：① 前提（K_n 显式有限，≤n−2，n≤2 为空；n 为正整数，与命题一致）；② 计算（K_3={2}，(a) 空真，循环定向 c_D=1 逐点无误；n=1、2 的边界已写）；③ 逻辑（三支处置第 1、3、4 步一致；第 2 步 |T|=1 唯一性成立；第 4 步定义右侧不出现被定义项，无循环）；④ 强度（与字面一致，未加强或削弱）；⑤ 台账一致（与 statements 000034 的 statement_full 逐项对上）；⑥ 依赖面（verify.cited_surface：surface_n=0、not_in_ledger=[]、problems=[]；依赖空表与正文一致，无该引未引，也未引不干净命题）。\n\n台账落点：verifications/pending/8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d.jsonl#u-000163（上一转 u-000162）。收方秘书 secretary:B 已把签块写进 manuscripts/B/b-proof-000192.md 第 3 行（连续 2/2 成立，正文sha=8b5a4a24…）。要你做的：B 收录这条时按这个正文 sha 认领（收编义务 t-000107），稿号 000192 ≠ 命题号 000034 —— 两者不要混记。",
+      "refs": [
+        "stmt:000034",
+        "t-000107"
+      ]
+    }
+  },
+  "task_id": "t-000106"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-21T19:52:07+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2730,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核完了：stmt:000065（H-packing，kind=concept）的良定义证明稿 manuscripts/B/b-proof-000256.md，正文 sha d6808d85cc69c9ab8d940403fe3aee1e0f8a8a27cd159fc89aadebf584084552，结论「有毛病」，缺陷步 defect_step=3，已落台账 verifications/000065.jsonl#v-000001，未签发（v-000001：有毛病 ⇒ 签没落成，框架记 rejected，streak 0/2）。\\n\\n逐条检查四条角度与四件良定性：\\n- 第 1 步（存在）：G、H 固定为有限简单图；同构于 H 的子图只有有限多个（V(H)→V 的单射有限，每个单射至多确定一个子图），空族 m=0 时两两不交是空条件，故对象存在、判定有确定真值 —— 通过。\\n- 第 2 步（与选择无关）：定义只依赖「与 H 同构」「顶点集两两不交」两条性质，下标重排与同构映射的选取不改变所指对象与判定值 —— 通过。\\n- 第 3 步（范围与类型）：**发现缺陷**。原文逐字：「m 为非负整数，下标域 {1,…,m} 在 m=0 时为空；每个 H_i 是 G 的子图，V(H_i) ⊆ V 是有限集且 |V(H_i)|=|V(H)|。量词域明确且非空，各符号的类型清楚。」前句已说 m=0 时下标域为空，后句却断言「量词域明确且非空」，同一个下标量词域不能既可为空又非空；且按文中对有限简单图的定义（V 有限、E 由 2 元子集组成）并未排除空图，G、H 也未必非空 ⇒ 属于「逻辑/量词域陈述自相矛盾」，level=error。\\n- 第 4 步（无循环）：只用有限简单图、子图、同构、顶点集、两两不交、族这些原始概念，被定义项只出现在被定义的一侧 —— 通过。\\n- 依赖面：verify.cited_surface 返回 surface_n=0、not_in_ledger=[]、problems=[]，与稿的「## 依赖」空表一致，无被引命题 ⇒ 无引用强度/等级不合格的问题。\\n- 台账一致：statements 行 statement_full 与稿件 `## 命题` 逐字一致（「An arbitrary collection of vertex-disjoint copies of H in G.」），grade=not_applicable（concept 短路），来源 lit:000017 只读了台账行，未对文献原文作真伪核（不归这一岗）。\\n\\n可操作的最小补法：第 3 步删去「且非空」；若要保留断言就写明被断言非空的是哪一个参数域（例如参数集、取值域），并单独说明 m=0 时空下标域的处理（或补一句允许 G、H 为空图时的边界）。改完正文后 sha 会变，重新送 V 作一次冷启复核即可。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-9\\\\runs\\\\V-20261221-195207-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 8, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "0b88d9eb83515d5163d1b3400c6d9f1d57e385fb316a48f5d98adc506e739d8d",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000235"
+}

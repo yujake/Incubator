@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-21T21:24:12+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4173,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"收尾活：statements_unsigned×3 逐条核清，三条现行证明稿全部有 V 签（无人为放弃），并补上 000021 缺的 B 侧收录记号。\\n\\n【逐条回执】\\n\\n1) stmt:000012 —— 现行 canonical 为 proof_no=7，稿 manuscripts/B/b-proof-000118.md，正文 sha 559051c2a8957a28824934e3183271822f6d96bb05d58265680275832933f163（sign_sha 68d4a70d…）。submission_reading：signed=true、state=submitted、via=ingested_to_ledger、submitted_at 2026-12-21T17:29:51（task t-000021）。判词台账 verifications/000012.jsonl 第 24–27 行（v-000024…v-000027）verdict=成立 且 proof_sha256 与现行稿逐字一致；签信封 out/vsigns/559051c2….json 在盘（size 4633）；稿头 V 签块台账=verifications/000012.jsonl#v-000027、正文sha=559051c2 对上。处置：无需动作（已签已提交），未放弃。\\n\\n2) stmt:000019 —— 现行 canonical 为 proof_no=62，稿 manuscripts/B/b-proof-000164.md，正文 sha ee23595dafb62218e8c5a936080ed2f260cf66ed930be10015e44f63e9e49eca（sign_sha 092277e6…）。submission_reading：signed=true、state=submitted、via=ingested_to_ledger、submitted_at 2026-12-21T19:36:04（task t-000219）。判词 verifications/000019.jsonl 第 14–15 行（v-000014、v-000015）verdict=成立 且 sha 对齐；签信封 out/vsigns/ee23595d….json 在盘。处置：无需动作（已签已提交），未放弃。\\n\\n3) stmt:000021 —— 现行 canonical 为 proof_no=1，稿 manuscripts/E/e-proof-000008.md，正文 sha 98b481674a6aefe43b924697b71bb391cdcd1dc90d42fd958d6cc974003fcfb0。submission_reading：signed=true（sign_at 2026-12-19T21:20:44，sign_sha 6e6b264c…），但 state=unsubmitted —— 它是 E 的稿，B 侧不写它的提交记号（ingest 回执 b_submission.written=false 明确「产出方 E ⇒ 不写 B 的提交记号」）；它的那一签在 verifications/pending/98b48167….jsonl#u-000097（landed=pending，verdict=成立，secretary_judge decision=成立）。另：B 自己的第 5 条证明路径 manuscripts/B/b-proof-000274.md（sha 5f0c58ca…，V 判成立 v-000020，记在 verifications/000021.jsonl 第 19–20 行）此前也是 unsubmitted，是本次唯一能落盘的那一格。\\n  处置动作：①own.ingest_manuscript(mode=apply, target_stmt_id=000021, manuscript=manuscripts/E/e-proof-000008.md, cells=[\\\"proof_text\\\"], conflict=keep) → ok、evidence.reviewed=true、grade=pre_theorem、pending_claim.already=true（幂等、正文同 sha 未改）；②own.ingest_manuscript(mode=apply, target_stmt_id=000021, manuscript=manuscripts/B/b-proof-000274.md, path_gro",
+ "payload_sha256": "0b24bab76805416a1affe353bf37751b9987ee7537fed002fc5ab6e1336cd166",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000352"
+}

@@ -1,0 +1,2 @@
+{"at": "2026-12-21T20:41:18+08:00", "branch": "waiting_no_children", "name": "V6", "owner": "t-000021", "reason": "t-000021 未签命题处置一趟已收工（no_result），静默无挂项，不再用；级联销号：随 B1（t-000021） 一起退场", "role": "V", "seq": 1, "task_id": "t-000024"}
+{"at": "2026-12-21T20:41:18+08:00", "branch": "waiting_no_children", "name": "V6", "owner": "t-000021", "reason": "t-000021 未签命题处置一趟已收工（no_result），静默无挂项，不再用；级联销号：随 B1（t-000021） 一起退场", "role": "V", "seq": 2, "task_id": "t-000034"}

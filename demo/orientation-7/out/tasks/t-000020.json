@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T14:57:45+08:00",
+ "at": "2026-12-21T17:30:14+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 3120,
+ "payload_bytes": 4530,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,10 +15,10 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核 manuscripts/B/b-proof-000022.md（命题 000021，正文 sha cc78fc800c6027ef73b9736b3a5d9e39eb0b0c640165853efcdd2208cc75d210）—— 结论：**有毛病**（defect_step = 4；已落台账 v-000012，秘书判定 axis=fault、defect_scope=proof、fault_kind=contract，本轮不签发）。\\n\\n一、数学推理本身核过、成立：\\n- 第 2 段参数核对：八对的 n 均属 {6,9,12} ⇒ n ≥ 6 且 3 | n；逐对 k ≥ 2n/3（6:4,5≥4；9:6,8≥6；12:8,9,10,11≥8）无误。（九顶点处 (9,7) 因 nk=63 为奇数不可行、已被正确排除。）\\n- 第 3 段：k-正则简单图每个顶点度都等于 k ⇒ δ(G)=k ≥ 2n/3，无误。\\n- 第 4 段：被引 stmt:000013 等级 pre_theorem（既定事实，不必再复核），其 (1) 的假设为 n ≥ 6 且 3 | n 且 δ(G) ≥ 2n/3，前两段已逐条核齐 ⇒ 代入得 K_3-因子，用法与那条命题的条件/结论一致（consistent，无 stronger/unrelated/inadmissible）。\\n- 上一轮 v-000011 的第二条（「连通」「无桥」未被用到）本版第 5 段「关于假设的说明」已按 H-5 说明保留理由，且所述「结论对更宽的类成立」与 stmt:000013 字面相符 —— 不再作为缺陷。\\n- 「没记录反例构造尝试」不作缺陷（只作 report_gap），未据此写 finding。\\n\\n二、仍要改的（findings，均已指到步号）：\\n1) step 4 · 依赖面缺行（error）：第 4 段正文以 stmt:000013 为推理依据，而稿内 `## 依赖` 表为空、verify.cited_surface 的 dep_quote 为空 ⇒ 正文点了名的前置没有进依赖表。需补：`## 依赖` 表补一行 stmt:000013，写明用在哪一步（第 4 段，以及第 5 段复述处）。\\n2) step null（引文核查项，error）· citation_level_unreadable：盘上没找到 stmt:000013 对应的手稿，读不到它的正文与签。需补：把该命题的证明落成规范手稿（`manuscripts/<族>/…-proof-<号>.md`，三节齐）后再引。\\n3) step null（引文核查项，error）· deps_table_disagrees_with_proof：表里的引用集合与正文引用集合不一致（表空、正文引 1 条）。改法与第 1 条同一：把表按正文补齐，两处说同一件事。\\n\\n三、退回给作者的最小补法（给 F/B，不重写整篇）：只动 `## 依赖` 一节 —— 补上 stmt:000013 那一行（号 + 用在哪一步），并按需要把该命题的手稿落成；正文第 1–4 段的数学一个字都不用改。若连「## 依赖」这一节自身的那句框架注记也要清掉，须在补行之后重生成该稿。\\n\\n四、附带一处措辞（不单独挡签，但已在有毛病一档内）：第 5 段复述 stmt:000013 时写成「对一切满足 δ(G) ≥ 2n/3 的 n 顶点简单图」，把 n ≥ 6 与 3 | n 两条省略了 —— 前文已立，数学上不致命，但复述被引命题时宜把假设写全。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-145745-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "a4b6731c5f5cee7ffd0058663af65279ddf334eff994bb9731acbebea90a23f4",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"C：「四种极值证明链核查」已完成，并已落库 —— report_id=000004，kind=proof_chain，markdown_path=manuscripts/C/c-analysis-000004.md；已按号回读该行，确认 report_id、kind、summary、markdown_path 都在。\\n\\n【报告号】主报告 analysis_reports 000004（由 analysis.register_report 写入）；另有 own.proof_chain 逐目标自动落库的 4 条分读数：000000（stmt:000000 已为根）、000001（000023）、000002（000025）、000003（000027）。\\n\\n【链上节点与边数（均为代码读数）】\\n- 四条目标命题的闭包：11 个节点（000000, 000001, 000002, 000012, 000013, 000014, 000017, 000020, 000023, 000025, 000027），15 条依赖边：000023 有 4 条（dep 000005/000006/000007/000015）、000025 有 7 条（dep 000008–000014）、000027 有 3 条（dep 000016/000017/000018）、000013 到 000002 有 1 条（dep 000002）。7 个根：000000、000001、000002、000012、000014、000017、000020。\\n- 形状读数：000023 hops=4 / gaps=4 / detour_nodes=0 / alternatives=0；000025 hops=8 / steps=8 / gaps=7 / detour=0；000027 hops=4 / gaps=3 / detour=0；000000 已是根（hops=0，closed=true）；000012 没有入边（多目标 order 将其列为 self_contained_proof 根）。三条链都闭合，没有绕行节点（off_path_ratio=0.0）。\\n\\n【缺口（逐条点名）】\\n1) stmt:000024「正则图弱三角定向阈值定理」：单独跑 proof_chain 返回 closed=false / unwritten=[000024] / why=「依赖没写（没有边，也没有 proof 证据；也不是经审核的自证定理）」。台账依据：dependencies 表 0 条入边；verifications/000024.jsonl 不在盘上；proof_sha256=c8be0018…，verifications/pending/c8be0018….jsonl 在盘，读到的 verdict=成立、landed=pending（V 已逐关判定成立，但签没有落位）。→ 缺两样：依赖边 + 签落位。\\n2) stmt:000026「K_min^弱(n) 分情形取值定理」：同一读数（closed=false / unwritten=[000026]）；0 条入边；没有 verifications/000026.jsonl；pending 83c70a0b….jsonl 读到 verdict=成立、landed=pending。→ 同样缺依赖边 + 签落位。\\n3) stmt:000025：链闭合（7 条入边），但没有 verifications/000025.jsonl；pending a64079f9….jsonl 读到 verdict=成立、landed=pending（已核）→ 签未落位。\\n4) stmt:000016：dependencies 表中 source 与 used_by 都不是 000016，即不在任何目标的依赖边上；派活原文把它当依赖节点，说明可能漏登记一条边。\\n5) 概念/关系层：graph.stats 读数 concept_count=4、relation_count=0、pair_count=0、isolated_count=4（000006 color class、000007 maximal independent set、000008 C3-tiling、000028 K_3-因子，全部 degree=0）；relations 表 0 行（table.count 核过）。\\n\\n【suggestions】无（payload.suggestions=[]）。理由：三条闭合链 detour_nodes=0、alternatives=0、off_p",
+ "payload_sha256": "0461c62db3fd587253b8f91115bca96f5fcf49a07e7739f8ad917c61c5a52b52",
  "readings": {},
- "role": "V",
+ "role": "C",
  "status": "done",
  "task_id": "t-000020"
 }

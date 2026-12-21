@@ -1,0 +1,2946 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 复审并签 manuscripts/B/b-proof-000186.md（stmt:000027 的二阶段优化副本，path_group 7）。上一轮你判 v-000004「有毛病」：第 1 步、依据行与依赖表引用了不在 statements 台账的 stmt:000004（悬空引用，contract 类）。B 已按你的 finding 改了正文：第 1 步改为「K_3-因子采用在册概念 stmt:000028（K_3-因子）与 stmt:000000 的术语」，依据行改为（依据：stmt:000025、stmt:000000、stmt:000028），依赖表那一行改为 | stmt:000028 | 第 1 步 |；另外第 2 步、第 5 步各补了一句衔接语（数学内容一字未动）。请按这份副本写成后的样子整体重读、逐条查硬禁令与同段依据，给两态结论；签请盖在这份副本的正文上（proof_manuscript=manuscripts/B/b-proof-000186.md，在册也给稿）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000186.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：证 n ≥ 6 且 3 | n 时 t*(n) := max{k ∈ K_n : k < 2n/3} ∈ K_n，显式…\n\n- 计划：000004 · 子目标：s1\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：f-proof\n- 产出者：source-workspace:orientation-7\n- 正文sha：a5ee93370e449b085e3c11a1d8fdfbd2d5fb3d95d47d2d5004c6dd6dad422623\n- 命题指纹：e4a3ce1973e6d7cfc013b92b94e962bac12722f7ceba0082ea2fdb39f2c2a706\n- 命题类型：theorem\n- 登记时间：2026-12-20T10:02:59+08:00\n- 标签：F 攻坚 000004 子目标 s1\n- 版本：2026-12-20T10:02:59+08:00@a5ee93370e449b085e3c11a1d8fdfbd2d5fb3d95d47d2d5004c6dd6dad422623\n\n## 命题\n\n设 n ≥ 3 为整数且 3 | n，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G 的边集的一个定向 D 与顶点 v ∈ V(G)，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为强三角定向若 c_D(v) = 1 对每个 v ∈ V(G) 成立。称 t ∈ K_n 满足强版本的全称阈值条件，若 (a) 对每个 k ∈ K_n 且 k > t，每张 n 顶点的简单、连通、2-边连通的 k-正则图都具有强三角定向；(b) 对每个 k ∈ K_n 且 k ≤ t，存在一张 n 顶点的简单、连通、2-边连通的 k-正则图 G，使 G 的每个定向 D 都满足：存在 u ∈ V(G) 使 c_D(u) = 0，或存在 w ∈ V(G) 使 c_D(w) ≥ 2。若 K_n 中恰有一个 t 满足 (a)(b)，记该 t 为 T_强(n)；若 K_n 中不存在满足 (a)(b) 的 t，则称 T_强(n) 取空值。则：(1) 若 n = 3，则 K_3 = {2}，K_3 中不存在满足 (a)(b) 的 t，即 T_强(3) 取空值；(2) 若 n ≥ 6，记 t*(n) := max{k ∈ K_n : k < 2n/3}，则 t*(n) ∈ K_n，n ≡ 0 (mod 6) 时 t*(n) = 2n/3 − 1，n ≡ 3 (mod 6) 时 t*(n) = 2n/3 − 2，且 t*(n) 是 K_n 中唯一满足 (a)(b) 的整数，即 T_强(n) = t*(n)；(3) 若 n ≥ 6，则 max{k ∈ K_n : k < k_min(n)} = 2（其中 k_min(n) 由 stmt:000012 给出：n ≡ 0 (mod 6) 时为 3，n ≡ 3 (mod 6) 时为 4），故该候选式给出的值 2 ≠ T_强(n)，候选式错误；特别地 n = 6 时 T_强(6) = 3，而 t = 2 在 k = 3 处违反 (a)：K_{3,3} 是 6 顶点简单、连通、2-边连通的 3-正则图，它无三角形、无 K_3-因子，从而无强三角定向。\n\n## 证明\n\n1. 记号与前提。设 n ≥ 3 且 3 | n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:000025 的 K_n 定义一致）。对 n 顶点简单图 G 的定向 D 与 v ∈ V(G)，c_D(v) 为 D 中含 v 的有向 3-圈个数；条件 c_D(v)=1 对一切 v 成立即 stmt:000000 所称的全局三角定向（本稿亦称强三角定向）。K_3-因子采用在册概念 stmt:000028（K_3-因子）与 stmt:000000 的术语（V 的两两不交三角形族覆盖 V）。本文中的 2-边连通即连通且无桥（删去任一条边后仍连通）。条件 (a) 与 (b) 按命题中陈述。（依据：stmt:000025、stmt:000000、stmt:000028）\n2. 强三角定向与 K_3-因子的等价。这一步把命题中「强三角定向」的说法翻译成「K_3-因子」的说法，好让后面的两步分别处理阈值的两侧。由 stmt:000000 的 (1)，对任意 n 顶点简单图 G：G 存在强三角定向（全局三角定向）当且仅当 G 存在 K_3-因子。故 (a) 可等价地表述为：每个 k ∈ K_n 且 k > t，…（落档截断，原 6301 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000186.md",
+          "encoding": "utf-8",
+          "bytes_read": 10681,
+          "total_bytes": 10681,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 42,
+          "total_lines": 42,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 42 行",
+          "file_chars": 6301,
+          "shown_chars": 6301,
+          "line_range": [
+            1,
+            42
+          ],
+          "sha256": "d8dc9d93ed430c7debe1f58912d11f22e1e3c25b081e93dfd6e582690fbbd744"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1408,
+        "tokens_in": 39168,
+        "tokens_out": 100,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000034"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000186.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000186.md",
+          "surface": [
+            {
+              "stmt_id": "000025",
+              "label": "全局三角定向的正则图可行度集与强最小度刻画",
+              "statement_text": "设 n ≥ 3 为整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G、G 的边集的定向 D 与顶点 v ∈ V(G)，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（三个互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为 G 的全局三角定向若 c_D(v) = 1 对每个 v ∈ V(G) 成立。记 S(n) := {k ∈ K_n : 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向}，k_min(n) := min S(n)（S(n) = ∅ 时取空值）；记 K_min^强(n) := min{ k ∈ K_n : (i) 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向；(ii) 对每个 k' ∈ K_n 且 k' ≥ k，存在 n 个顶点的简单、连通、无桥的 k'-正则图具有全局三角定向 }（该集为 ∅ 时取空值）。则：(1) K_min^强(n) = min{ k ∈ S(n) : {k' ∈ K_n : k' ≥ k} ⊆ S(n) }；故当 S(n) 非空时 K_min^强(n) = k_min(n) 当且仅当 S(n) 在 K_n 中对「≥」向上封闭（即对每个 k ∈ S(n) 与每个 k' ∈ K_n，k' ≥ k 蕴含 k' ∈ S……（以下截断，全文共 1063 字）",
+              "grade": "pre_theorem",
+              "dep_quote": "记号与前提。设 n ≥ 3 且 3 ／ n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:00002…"
+            },
+            {
+              "stmt_id": "000000",
+              "label": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图",
+              "statement_text": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图。称 E 的一个定向 D 为 G 的全局三角定向，若每个顶点 v∈V 恰好落在 D 的一个有向 3-圈（三个互异顶点 x,y,z 上的三条弧 x→y、y→z、z→x）中；称 G 的一个两两顶点不交的三角形（3 个顶点的完全子图）族 {T_1,…,T_m} 为 G 的 K_3-因子，若 ∪_{i=1}^{m}V(T_i)=V。则：(1) G 存在全局三角定向当且仅当 G 存在 K_3-因子；(2) 因而若 3∤n，则 G 不存在全局三角定向；(3) 结论 (1)(2) 对一切有限简单图成立，不需要 G 连通、无桥、k-正则，也不需要 n 具有奇偶性条件。",
+              "grade": "pre_theorem",
+              "dep_quote": "记号与前提。设 n ≥ 3 且 3 ／ n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:00002…"
+            },
+            {
+              "stmt_id": "000028",
+              "label": "K_3-因子",
+              "statement_text": "设 G=(V,E) 为简单图。称 G 的一个三角形族 {T_1,…,T_m} 为 G 的 K_3-因子，若每个 T_i 都是 G 的三角形（即由三个互异顶点构成的完全子图），各顶点集 V(T_i) 两两不交，且 ⋃_{i=1}^{m} V(T_i)=V。",
+              "grade": "not_applicable",
+              "dep_quote": "记号与前提。设 n ≥ 3 且 3 ／ n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:00002…"
+            },
+            {
+              "stmt_id": "000013",
+              "label": "K_3-因子存在定理（δ(G) ≥ 2n/3 与 d-正则情形）",
+              "statement_text": "设 n 为整数，n ≥ 6 且 3 | n，记 k := n/3。设 G 是 n 个顶点的有限简单图。则：(1) 若 δ(G) ≥ 2n/3，则 G 含 K_3-因子（即存在 V(G) 的划分 {T_1,…,T_k}，使每个 T_i 恰含 3 个顶点且 G[T_i] ≅ K_3，三顶点两两相邻）；(2) 若 G 是 d-正则简单图（每个顶点的度都等于整数 d）且 d ≥ 2n/3 且 nd 为偶数，则 G 也含 K_3-因子。",
+              "grade": "pre_theorem",
+              "dep_quote": "(a) 一侧在 k ≥ 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k ≥ 2n/3；设 G 是任一张 n 顶点简单、连通、2-边连通的…"
+            },
+            {
+              "stmt_id": "000001",
+              "label": "存在不含 K_3-因子的连通无桥 k-正则图",
+              "statement_text": "设 n, k 为整数，n ≥ 6，2 ≤ k ≤ n−1，且 nk 为偶数。若 k < 2n/3，则存在 n 个顶点的简单、连通、无桥的 k-正则图 G，使得 G 不含 K_3-因子（即不存在由两两顶点不交的三角形构成的 V(G) 的划分）。",
+              "grade": "pre_theorem",
+              "dep_quote": "(b) 一侧在 k < 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k < 2n/3（于是 2 ≤ k ≤ n−1 且 nk 为偶数）。…"
+            },
+            {
+              "stmt_id": "000012",
+              "label": "全局三角定向的 k_min(n) 取值定理",
+              "statement_text": "设 n 为整数，n ≥ 3 且 3 | n。记 k_min(n) 为满足下述条件的最小整数 k：存在 n 个顶点的简单、连通、无桥的 k-正则图 G，及 G 的一个全局三角定向（即 G 的全部边的一个定向，使每个顶点恰好落在一个有向 3-圈——互异顶点 x,y,z 上的三条弧 x→y、y→z、z→x——中）。则：(a) k_min(3) = 2；(b) 若 n ≥ 6 且 n ≡ 0 (mod 6)，则 k_min(n) = 3；(c) 若 n ≥ 6 且 n ≡ 3 (mod 6)，则 k_min(n) = 4；(d) 特别地，n ≡ 3 (mod 6)、n ≥ 9 时不存在 n 顶点的 3-正则简单图（因 nk = 3n 为奇数），故『n ≥ 6 且 3 | n 时最小 k = 3』这一说法对 n ≡ 3 (mod 6) 不成立。",
+              "grade": "pre_theorem",
+              "dep_quote": "候选公式 (3)。设 n ≥ 6、3 ／ n。由 stmt:000012，k_min(n) = 3（n ≡ 0 mod 6 时）或 4（n ≡ 3 mod 6…"
+            }
+          ],
+          "surface_n": 6,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000034"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000186.md",
+          "start_line": 38
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "| 记号与前提。设 n ≥ 3 且 3 ／ n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:00002… | stmt:000000 | 第 1、2、3、4、6、7、8、9、10、11、12 步 |\n| 记号与前提。设 n ≥ 3 且 3 ／ n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:00002… | stmt:000028 | 第 1 步 |\n| (a) 一侧在 k ≥ 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k ≥ 2n/3；设 G 是任一张 n 顶点简单、连通、2-边连通的… | stmt:000013 | 第 3、6、9、10 步 |\n| (b) 一侧在 k < 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k < 2n/3（于是 2 ≤ k ≤ n−1 且 nk 为偶数）。… | stmt:000001 | 第 4、7、8、10 步 |\n| 候选公式 (3)。设 n ≥ 6、3 ／ n。由 stmt:000012，k_min(n) = 3（n ≡ 0 mod 6 时）或 4（n ≡ 3 mod 6… | stmt:000012 | 第 12 步 |\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000186.md",
+          "encoding": "utf-8",
+          "bytes_read": 10681,
+          "total_bytes": 10681,
+          "truncated": false,
+          "start_line": 38,
+          "lines_read": 5,
+          "total_lines": 42,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 38–42 行（共 42 行）",
+          "file_chars": 6301,
+          "shown_chars": 573,
+          "line_range": [
+            38,
+            42
+          ],
+          "sha256": "d8dc9d93ed430c7debe1f58912d11f22e1e3c25b081e93dfd6e582690fbbd744"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 7340,
+        "tokens_in": 45740,
+        "tokens_out": 54,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000034"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000027",
+          "limit": 10
+        },
+        "why": "看上一轮 v-000004 的记录与其归类，确认重送闸与复审基线"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 7,
+          "items": [
+            {
+              "at": "2026-12-20T10:12:24+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000016.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000016.md",
+              "object_sha256": "1426a22e861a4514b50dfd56c735364ee47e0fb29c5673ea4969cc4bbeb24fa5",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "F1",
+              "producer_role": "F",
+              "proof_chars": 3928,
+              "proof_sha256": "a5ee93370e449b085e3c11a1d8fdfbd2d5fb3d95d47d2d5004c6dd6dad422623",
+              "quote": "",
+              "review_call": "eb6c76675f17",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000516",
+              "round": 1,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "v_reply: \"逐关重读后，假设、步骤推导、记号与 t*(n) 的显式核对、n=3 例外处理及条件性表述均未发现要改之处；引用核实为空。\"",
+                  "v_reply: \"findings\":[],\"citation_checks\":[]",
+                  "ledger_row: \"verdict\":\"成立\",\"defect_step\":null"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 3252,
+                  "charged": true,
+                  "ledger": "003372",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "14d7f9730274536f1fc75e98355580d88026b341c68d1df1ad4d13cf8a927c62",
+                  "tokens": 1811,
+                  "usd": 0.000282
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"逐关重读后，假设、步骤推导、记号与 t*(n) 的显式核对、n=3 例外处理及条件性表述均未发现要改之处；引用核实为空。\",\"findings\":[],\"citation_checks\":[]}"
+                },
+                "proof_no": 1,
+                "reason": "V 逐关重读后明确判定成立，未指出任何缺陷；反例尝试记录缺失只记入 report_gap，不改判定。",
+                "refused": "",
+                "report_gap": "未记录反例尝试的位置与逐关核对结果",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000027",
+              "stmt_id": "000027",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000134",
+              "verifier": "source-workspace:orientation-3",
+              "why": "逐关重读后，假设、步骤推导、记号与 t*(n) 的显式核对、n=3 例外处理及条件性表述均未发现要改之处；引用核实为空。",
+              "path_group": 1,
+              "claimed_at": "2026-12-20T10:45:00+08:00",
+              "proof_no": "1",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000516",
+                  "reviewer_task_id": "t-000516",
+                  "signed_at": "2026-12-20T10:12:24+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000045",
+                  "producer_name": "F1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T10:13:38+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000016.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000016.md",
+              "object_sha256": "1426a22e861a4514b50dfd56c735364ee47e0fb29c5673ea4969cc4bbeb24fa5",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "F1",
+              "producer_role": "F",
+              "proof_chars": 3928,
+              "proof_sha256": "a5ee93370e449b085e3c11a1d8fdfbd2d5fb3d95d47d2d5004c6dd6dad422623",
+              "quote": "",
+              "review_call": "eb6c76675f17",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000516",
+              "round": 2,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "ledger_row: verdict 成立",
+                  "v_reply: \"沿假设、定理链、记号、条件性措辞与依赖面逐关重读第1–12步，未发现需要改动的步骤或措辞。\"",
+                  "v_reply: \"findings\":[]"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 3262,
+                  "charged": true,
+                  "ledger": "003383",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "e0b5fe383e2979a0c6bcee598744d75be6ed9cf4c644de6a8ee45074e00bd1b0",
+                  "tokens": 1769,
+                  "usd": 0.000261
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"沿假设、定理链、记号、条件性措辞与依赖面逐关重读第1–12步，未发现需要改动的步骤或措辞。\",\"findings\":[],\"citation_checks\":[]}"
+                },
+                "proof_no": 1,
+                "reason": "该回复声明已对第1–12步逐关重读，未指出任何缺陷，属于已做出判定且未挑出问题的报告。",
+                "refused": "",
+                "report_gap": "未记录反例尝试的位置；citation_checks 为空，未列出被引条款的核对结果。",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000027",
+              "stmt_id": "000027",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000135",
+              "verifier": "source-workspace:orientation-3",
+              "why": "沿假设、定理链、记号、条件性措辞与依赖面逐关重读第1–12步，未发现需要改动的步骤或措辞。",
+              "path_group": 1,
+              "claimed_at": "2026-12-20T10:45:00+08:00",
+              "proof_no": "1",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000516",
+                  "reviewer_task_id": "t-000516",
+                  "signed_at": "2026-12-20T10:13:38+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000045",
+                  "producer_name": "F1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T10:14:36+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000016.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000016.md",
+              "object_sha256": "1426a22e861a4514b50dfd56c735364ee47e0fb29c5673ea4969cc4bbeb24fa5",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "F1",
+              "producer_role": "F",
+              "proof_chars": 3928,
+              "proof_sha256": "a5ee93370e449b085e3c11a1d8fdfbd2d5fb3d95d47d2d5004c6dd6dad422623",
+              "quote": "",
+              "review_call": "eb6c76675f17",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000516",
+              "round": 3,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "逐关重读：第1—5步的定义与边界计算相合，第6—10步由(a)(b)的量词和唯一性论证形成闭环，第11步单独处理n=3，第12步对候选公式的反驳也有k=3处的具体反例支撑",
+                  "各步均给出在册stmt依据或段内推导，未发现缝、无条件前提、未处理退化情形或已签概念漏列",
+                  "引用核实区登记为空，故无引用项可判"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 3272,
+                  "charged": true,
+                  "ledger": "003394",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "459921729bb9ac9ec0e00e4899149b6b420c00b717e7334963be951ab2681624",
+                  "tokens": 2332,
+                  "usd": 0.000548
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"逐关重读：第1—5步的定义与边界计算相合，第6—10步由(a)(b)的量词和唯一性论证形成闭环，第11步单独处理n=3，第12步对候选公式的反驳也有k=3处的具体反例支撑；各步均给出在册stmt依据或段内推导，未发现缝、无条件前提、未处理退化情形或已签概念漏列；引用核实区登记为空，故无引用项可判。\", \"findings\": [], \"citation_checks\": []}"
+                },
+                "proof_no": 1,
+                "reason": "该回复逐关核对了第1—12步并明确报告未发现缝、无条件前提、未处理退化情形或已签概念漏列，且未提出任何需要修改的缺陷。",
+                "refused": "",
+                "report_gap": "",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000027",
+              "stmt_id": "000027",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000136",
+              "verifier": "source-workspace:orientation-3",
+              "why": "逐关重读：第1—5步的定义与边界计算相合，第6—10步由(a)(b)的量词和唯一性论证形成闭环，第11步单独处理n=3，第12步对候选公式的反驳也有k=3处的具体反例支撑；各步均给出在册stmt依据或段内推导，未发现缝、无条件前提、未处理退化情形或已签概念漏列；引用核实区登记为空，故无引用项可判。",
+              "path_group": 1,
+              "claimed_at": "2026-12-20T10:45:00+08:00",
+              "proof_no": "1",
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000516",
+                  "reviewer_task_id": "t-000516",
+                  "signed_at": "2026-12-20T10:14:36+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000045",
+                  "producer_name": "F1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T10:58:12+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "用于强三角定向与K3-因子的等价及逆否，正文(1)正好给出该等价且不要求连通或正则。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000000",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "用于k<2n/3时存在不含K3-因子的简单连通无桥k-正则图，前提与结论均与第4步匹配。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000001",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "作为K3-因子术语的概念依赖使用，登记合法且第1步仅借其术语。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第12步用到的k_min(n)=3或4分别对应正文(b)(c)，边界情形也一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000012",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第3、9步用其(2)：d≥2n/3且nd为偶的正则简单图含K3-因子，条件匹配。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000013",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第1、5步采用的K_n定义与该命题开头给出的定义一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000025",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000066.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000066.md",
+              "object_sha256": "2136c6533c9940dbb9a42e71fa0abe33ec2c4de82600de038c29a2a41147bced",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 3979,
+              "proof_no": "2",
+              "proof_sha256": "c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4",
+              "quote": "",
+              "review_call": "59a94469e15a",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000572",
+              "round": 1,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "V 逐面核对了假设、定理链、记号、条件性措辞与引用依赖，明确未发现需改动的步骤且 findings 为空，没有指出这份证明的任何缺陷。",
+                "report_gap": "未记录反例尝试的位置或失败情形；引用核对条目均为非逐字引文（quote_verbatim: false）。"
+              },
+              "statement_id": "000027",
+              "stmt_id": "000027",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000001",
+              "verifier": "source-workspace:orientation-3",
+              "why": "沿假设、定理链、记号、条件性措辞与依赖面核对，未发现需要改动的步骤；引用条件与用法均匹配。",
+              "path_group": 4,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000572",
+                  "reviewer_task_id": "t-000572",
+                  "signed_at": "2026-12-20T10:58:12+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000263",
+                  "producer_name": "B1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T10:58:53+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "第2、4、8、9、11、12步按(1)的正向、逆否或等价使用，用法与该命题一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000000",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第4、7、8步均在n≥6、2≤k≤n−1、nk偶且k<2n/3时使用其存在性结论，条件齐备。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000001",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "作为K_3-因子术语的概念依赖使用；概念项属于合法依赖，不按命题等级判。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第12步只使用n≥6时k_min为3或4的两分支，与所引结论一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000012",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第3、9步使用(2)时均核实d=k≥2n/3且nk为偶数，所得结论正是含K_3-因子。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000013",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第1、5、12步只使用其中的K_n定义，所写定义与被引定义一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000025",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000066.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000066.md",
+              "object_sha256": "2136c6533c9940dbb9a42e71fa0abe33ec2c4de82600de038c29a2a41147bced",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 3979,
+              "proof_no": "2",
+              "proof_sha256": "c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4",
+              "quote": "",
+              "review_call": "59a94469e15a",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000572",
+              "round": 2,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "V 明确逐条核对第1–12步与6条引用，未发现无条件前提、无依据步骤、缝或不合格引用，且未提出任何需改的缺陷。",
+                "report_gap": "未记录反例构造尝试的位置。"
+              },
+              "statement_id": "000027",
+              "stmt_id": "000027",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000002",
+              "verifier": "source-workspace:orientation-3",
+              "why": "逐条核对第1–12步及6条引用：度集归属、两侧条件、唯一性及n=3与n=6边界均闭合，未发现无条件前提、无依据步骤、缝或不合格引用。",
+              "path_group": 4,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000572",
+                  "reviewer_task_id": "t-000572",
+                  "signed_at": "2026-12-20T10:58:53+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000263",
+                  "producer_name": "B1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-20T10:59:44+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "证明用其 (1) 的等价及其逆否来连接强三角定向与 K_3-因子；用法与命题一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000000",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第 4、8 步在 k<2n/3 且满足 2≤k≤n−1、nk 偶时引用其坏图存在性，条件与结论均吻合。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000001",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "这是概念类依赖，证明只借用 K_3-因子术语，属于合法依赖。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第 12 步只使用 n≥6 时 k_min(n)=3 或 4 的结论，与原命题的对应条款一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000012",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第 3、9 步使用其 (2)：d-正则简单图在 d≥2n/3 且 nd 偶时含 K_3-因子，条件完全满足。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000013",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第 1 步所用 K_n 定义与 000025 开头给出的 K_n 定义一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000025",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000066.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000066.md",
+              "object_sha256": "2136c6533c9940dbb9a42e71fa0abe33ec2c4de82600de038c29a2a41147bced",
+              "producer_code": "source-workspace:orientation-3",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 3979,
+              "proof_no": "2",
+              "proof_sha256": "c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4",
+              "quote": "",
+              "review_call": "59a94469e15a",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "source-workspace:orientation-3",
+              "reviewer_task_id": "t-000572",
+              "round": 3,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "该回复声称已逐条走查假设、定理链、记号、条件性措辞与依赖面，并逐项核对了六条被引命题，未指出这份证明的任何缺陷。",
+                "report_gap": "未记录任何反例构造尝试或失败的反例尝试位置。"
+              },
+              "statement_id": "000027",
+              "stmt_id": "000027",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000003",
+              "verifier": "source-workspace:orientation-3",
+              "why": "逐条走过假设关、定理链关、记号关、条件性措辞关与依赖面关，未找到要改之处；六个步骤链均有在册引用或同段推导支撑，边界 n=3 与 n≥6 的两种模 6 情形均已分别处理，六条被引命题的用法均为 consistent。",
+              "path_group": 4,
+              "inherit_origin": {
+                "workspace": "D:\\Incubator\\projects\\orientation-3",
+                "workspace_name": "orientation-3",
+                "at": "2026-12-20T14:41:54+08:00",
+                "at_state": "recorded",
+                "signer": {
+                  "verifier": "agent-V-V1",
+                  "reviewer_instance_code": "t-000572",
+                  "reviewer_task_id": "t-000572",
+                  "signed_at": "2026-12-20T10:59:44+08:00"
+                },
+                "producer": {
+                  "producer_code": "t-000263",
+                  "producer_name": "B1"
+                },
+                "relayed": [
+                  {
+                    "workspace": "D:\\Incubator\\projects\\orientation-7",
+                    "at": "2026-12-21T13:30:12+08:00"
+                  }
+                ]
+              }
+            },
+            {
+              "at": "2026-12-21T17:37:27+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "第 2 步及第 4、8、9、11、12 步按该命题 (1) 使用全局三角定向与 K_3-因子的等价关系，条件一致。",
+                  "quote_verbatim": true,
+                  "stmt_id": "000000",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第 4、7、8 步均在 n≥6、2≤k≤n−1、nk 偶且 k<2n/3 的前提下引用其存在性结论，范围一致。",
+                  "quote_verbatim": true,
+                  "stmt_id": "000001",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "只读台账中 this id 不在册且正文读不到，无法核验其内容或等级。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000004",
+                  "verdict": "unknown"
+                },
+                {
+                  "in_material": true,
+                  "note": "第 12 步使用 k_min(n) 在 n≡0 mod 6 时为 3、n≡3 mod 6 时为 4，正合命题 (b)(c)。",
+                  "quote_verbatim": true,
+                  "stmt_id": "000012",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第 3、6、9、10 步按该命题 (2) 使用 d-正则且 d≥2n/3、nd 偶时含 K_3-因子的结论，条件齐全。",
+                  "quote_verbatim": true,
+                  "stmt_id": "000013",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "第 1、5、10、12 步使用其 K_n 定义；K_n 的表达式与命题正文一致。",
+                  "quote_verbatim": true,
+                  "stmt_id": "000025",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第 1 步原句「K_3-因子采用 stmt:000004 与 stmt:000000 的术语（V 的两两不交三角形族覆盖 V）。」以及同段「（依据：stmt:000025、stmt:000000、stmt:000004）」和依赖表都引用 stmt:000004；只读读数显示该 id 不在 statements 台账（not_in_ledger、table.get found=false）。需删去第 1 步与依赖表中的 stmt:000004（K_3-因子的覆盖定义已由同段括注和 stmt:000000 给出），或改指在册的定义行。",
+                  "kind": "悬空引用",
+                  "level": "error",
+                  "step": 1
+                },
+                {
+                  "detail": "引用核实：被引命题 000004 判不了（unknown）：只读台账中 this id 不在册且正文读不到，无法核验其内容或等级。；引用核不了 ⇒ 这一档没查成、这一份不签发（不是「没问题」）",
+                  "kind": "citation_unknown",
+                  "level": "error",
+                  "step": null
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000186.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000186.md",
+              "object_sha256": "71894797b5249d818cc73e5db6f261460fa99c12e1fcaa3aa61749e53fdb5204",
+              "producer_code": "t-000021",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 4071,
+              "proof_no": 7,
+              "proof_sha256": "09186869306921efed8e31d92ba44bbda818d88e45dd3f49dac8ee6700a48b60",
+              "quote": "K_3-因子采用 stmt:000004 与 stmt:000000 的术语（V 的两两不交三角形族覆盖 V）。",
+              "review_call": "dc8b8cd5a532",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000024",
+              "reviewer_task_id": "t-000024",
+              "round": 4,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "contract",
+                "reason": "V 明确指出第 1 步及其依据行、依赖表引用了不在 statements 台账中的 stmt:000004，构成悬空引用，需删去或改指在册条目。",
+                "report_gap": ""
+              },
+              "statement_id": "000027",
+              "stmt_id": "000027",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 2,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000004",
+              "verifier": "agent-V-V6",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "第 1 步及其依据行、依赖表引用了不在 statements 台账中的 stmt:000004，构成悬空引用，必须删去或改指在册条目。",
+                    "why": "说明第 1 步及依据行、依赖表存在悬空引用，需要删除该编号或改指在册条目。"
+                  },
+                  {
+                    "quote": "只读台账中 this id 不在册且正文读不到，无法核验其内容或等级。",
+                    "why": "说明 stmt:000004 未在册且正文无法读取，内容和等级均无法核验。"
+                  }
+                ],
+                "text": "本轮审阅指向第 1 步。第 1 步的正文、依据行和依赖表都出现了 stmt:000004；只读检查显示该编号未在 statements 台账登记，正文也读不到，其内容和等级无法核验，因此构成悬空引用。下一步需从第 1 步和依赖表中删除 stmt:000004，或改为指向在册的定义行；K_3-因子的覆盖定义已由同段括注和 stmt:000000 给出。"
+              },
+              "why": "第 1 步及其依据行、依赖表引用了不在 statements 台账中的 stmt:000004，构成悬空引用，必须删去或改指在册条目。；引用核实挡下了「成立」：000004 判 unknown（只读台账中 this id 不在册且正文读不到，无法核验其内容或等级。） —— stronger 是引用被夸大、unrelated 是引错了、inadmissible 是被引条目不够格被引（命题按 pre_theorem 等级门槛；概念 / 定义按在册且 active，不看等级）、unknown 是判不了，四档都不许签"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 7 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44928,
+        "prompt_cache_miss_tokens": 1616,
+        "tokens_in": 46544,
+        "tokens_out": 7349,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000034"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000027"
+        },
+        "why": "核对在册命题的字面是否与手稿 ## 命题 一致（台账一致角度）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000027",
+          "origin": "own_result",
+          "kind": "theorem",
+          "label": "正则图强三角定向阈值定理",
+          "statement_text": "设 n ≥ 3 为整数且 3 | n，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G 的边集的一个定向 D 与顶点 v ∈ V(G)，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为强三角定向若 c_D(v) = 1 对每个 v ∈ V(G) 成立。称 t ∈ K_n 满足强版本的全称阈值条件，若 (a) 对每个 k ∈ K_n 且 k > t，每张 n 顶点的简单、连通、2-边连通的 k-正则图都具有强三角定向；(b) 对每个 k ∈ K_n 且 k ≤ t，存在一张 n 顶点的简单、连通、2-边连通的 k-正则图 G，使 G 的每个定向 D 都满足：存在 u ∈ V(G) 使 c_D(u) = 0，或存在 w ∈ V(G) 使 c_D(w) ≥ 2。若 K_n 中恰有一个 t 满足 (a)(b)，记该 t 为 T_强(n)；若 K_n 中不存在满足 (a)(b) 的 t，则称 T_强(n) 取空值。则：(1) 若 n = 3，则 K_3 = {2}，K_3 中不存在满足 (a)(b) 的 t，即 T_强(3) 取空值；(2) 若 n ≥ 6，记 t*(n) := max{k ∈ K_n : k < 2n/3}，则 t*(n) ∈ K_n，n ≡ 0 (mod 6) 时 t*(n) = 2n/3 − 1，n ≡ 3 (mod 6) 时 t*(n) = 2n/3 − 2，且 t*(n) 是 K_n 中唯一满足 (a)(b) 的整数，即 T_强(n) = t*(n)；(3) 若 n ≥ 6，则 max{k ∈ K_n : k < k_min(n)} = 2（其中 k_min(n) 由 stmt:000012 给出：n ≡ 0 (mod 6) 时为 3，n ≡ 3 (mod 6) 时为 4），故该候选式给出的值 2 ≠ T_强(n)，候选式错误；特别地 n = 6 时 T_强(6) = 3，而 t = 2 在 k = 3 处违反 (a)：K_{3,3} 是 6 顶点简单、连通、2-边连通的 3-正则图，它无三角形、无 K_3-因子，从而无强三角定向。",
+          "statement_full": "设 n ≥ 3 为整数且 3 | n，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G 的边集的一个定向 D 与顶点 v ∈ V(G)，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为强三角定向若 c_D(v) = 1 对每个 v ∈ V(G) 成立。称 t ∈ K_n 满足强版本的全称阈值条件，若 (a) 对每个 k ∈ K_n 且 k > t，每张 n 顶点的简单、连通、2-边连通的 k-正则图都具有强三角定向；(b) 对每个 k ∈ K_n 且 k ≤ t，存在一张 n 顶点的简单、连通、2-边连通的 k-正则图 G，使 G 的每个定向 D 都满足：存在 u ∈ V(G) 使 c_D(u) = 0，或存在 w ∈ V(G) 使 c_D(w) ≥ 2。若 K_n 中恰有一个 t 满足 (a)(b)，记该 t 为 T_强(n)；若 K_n 中不存在满足 (a)(b) 的 t，则称 T_强(n) 取空值。则：(1) 若 n = 3，则 K_3 = {2}，K_3 中不存在满足 (a)(b) 的 t，即 T_强(3) 取空值；(2) 若 n ≥ 6，记 t*(n) := max{k ∈ K_n : k < 2n/3}，则 t*(n) ∈ K_n，n ≡ 0 (mod 6) 时 t*(n) = 2n/3 − 1，n ≡ 3 (mod 6) 时 t*(n) = 2n/3 − 2，且 t*(n) 是 K_n 中唯一满足 (a)(b) 的整数，即 T_强(n) = t*(n)；(3) 若 n ≥ 6，则 max{k ∈ K_n : k < k_min(n)} = 2（其中 k_min(n) 由 stmt:000012 给出：n ≡ 0 (mod 6) 时为 3，n ≡ 3 (mod 6) 时为 4），故该候选式给出的值 2 ≠ T_强(n)，候选式错误；特别地 n = 6 时 T_强(6) = 3，而 t = 2 在 k = 3 处违反 (a)：K_{3,3} 是 6 顶点简单、连通、2-边连通的 3-正则图，它无三角形、无 K_3-因子，从而无强三角定向。",
+          "proof_text": "1. 记号与前提。设 n ≥ 3 且 3 | n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:000025 的 K_n 定义一致）。对 n 顶点简单图 G 的定向 D 与 v ∈ V(G)，c_D(v) 为 D 中含 v 的有向 3-圈个数；条件 c_D(v)=1 对一切 v 成立即 stmt:000000 所称的全局三角定向（本稿亦称强三角定向）。K_3-因子采用 stmt:000004 与 stmt:000000 的术语（V 的两两不交三角形族覆盖 V）。本文中的 2-边连通即连通且无桥（删去任一条边后仍连通）。条件 (a) 与 (b) 按命题中陈述。（依据：stmt:000025、stmt:000000、stmt:000004）\n2. 强三角定向与 K_3-因子的等价。由 stmt:000000 的 (1)，对任意 n 顶点简单图 G：G 存在强三角定向（全局三角定向）当且仅当 G 存在 K_3-因子。故 (a) 可等价地表述为：每个 k ∈ K_n 且 k > t，每张 n 顶点简单、连通、2-边连通的 k-正则图含 K_3-因子；同样，G 无强三角定向等价于 G 无 K_3-因子。（依据：stmt:000000）\n3. (a) 一侧在 k ≥ 2n/3 时成立。设 n ≥ 6、3 | n、k ∈ K_n 且 k ≥ 2n/3；设 G 是任一张 n 顶点简单、连通、2-边连通的 k-正则图。则 G 是 d-正则简单图（d = k），d ≥ 2n/3 且 nd = nk 为偶数；由 stmt:000013 的 (2)，G 含 K_3-因子；再由第 2 步（stmt:000000 的 (1)），G 具有强三角定向。（依据：stmt:000013、stmt:000000）\n4. (b) 一侧在 k < 2n/3 时成立。设 n ≥ 6、3 | n、k ∈ K_n 且 k < 2n/3（于是 2 ≤ k ≤ n−1 且 nk 为偶数）。由 stmt:000001，存在 n 个顶点的简单、连通、无桥（即 2-边连通）的 k-正则图 G，使 G 不含 K_3-因子。由第 2 步（stmt:000000 的 (1) 的逆否），G 无强三角定向；故对 G 的任意定向 D 存在 v ∈ V(G) 使 c_D(v) ≠ 1；又 c_D(v) 为非负整数，故 c_D(v) = 0 或 c_D(v) ≥ 2。因此这张 G 满足 (b) 所要求的坏性质。（依据：stmt:000001、stmt:000000）\n5. t*(n) 的显式值与归属。设 n ≥ 6、3 | n，记 t*(n) := max{k ∈ K_n : k < 2n/3}。情形 n ≡ 0 (mod 6)：n 为偶数，故对一切整数 k 有 nk 为偶数，按 K_n 定义（stmt:000025）有 K_n = {2, 3, …, n−1}；此时 2n/3 为整数，故 t*(n) = 2n/3 − 1；n ≥ 6 给出 2n/3 ≥ 4 即 t*(n) ≥ 3 ≥ 2，且 t*(n) < 2n/3 ≤ n 给出 t*(n) ≤ n−1，故 t*(n) ∈ K_n。情形 n ≡ 3 (mod 6)：n 为奇数，nk 为偶数当且仅当 k 为偶数，故 K_n = {k ∈ {2,…,n−1} : k 为偶数}；写 n = 6m + 3（m ≥ 1），则 2n/3 = 4m + 2 为偶数，小于它的最大偶数为 4m = 2n/3 − 2，故 t*(n) = 2n/3 − 2；它偶数、≥ 4、≤ n−1，故 t*(n) ∈ K_n。于是两种情形下 t*(n) 都是 K_n 中小于 2n/3 的元素的最大元，且该最大元属于 K_n。（依据：stmt:000025）\n6. t*(n) 满足 (a)。设 n ≥ 6、3 | n，t := t*(n)。任取 k ∈ K_n 且 k > t*。若 k < 2n/3，则 k 属于 K_n 中小于 2n/3 的元素，而 t* 是其中最大元，得 k ≤ t*，与 k > t* 矛盾；故 k ≥ 2n/3。由第 3 步，每张 n 顶点简单、连通、2-边连通的 k-正则图都有强三角定向。因此 (a) 成立。（依据：stmt:000013、stmt:000000）\n7. t*(n) 满足 (b)。设 n ≥ 6、3 | n，t := t*(n)。任取 k ∈ K_n 且 k ≤ t*。由 t* < 2n/3 得 k < 2n/3，由第 4 步存在 n 顶点简单、连通、2-边连通的 k-正则图 G，使 G 的每个定向 D 都有 u ∈ V(G) 使 c_D(u)=0 或 w ∈ V(G) 使 c_D(w) ≥ 2。故 (b) 成立。（依据：stmt:000001、stmt:000000）\n8. 唯一性：满足 (a) 的 t 必有 t ≥ t*。设 t ∈ K_n 满足 (a) 且设 t < t*。令 k := t* ∈ K_n；则 t* < 2n/3 且 t* > t，且满足 stmt:000001 的前提（n ≥ 6、2 ≤ t* ≤ n−1、nt* 偶）。由 stmt:000001 存在 n 顶点简单、连通、无桥的 t*-正则图 G 不含 K_3-因子；按 stmt:000000 的 (1)，G 无强三角定向。这与 (a) 在 k = t* > t 处对每张这样的图要求强三角定向相矛盾。故 t ≥ t*。（依据：stmt:000001、stmt:000000）\n9. 唯一性：满足 (b) 的 t 必有 t ≤ t*。设 t ∈ K_n 满足 (b) 且设 t > t*。因 t* 是 K_n 中小于 2n/3 的元素的最大元，而 t > t*、t ∈ K_n，故 t 不小于 2n/3，即 t ≥ 2n/3。在 (b) 中取 k := t：若存在 n 顶点简单、连通、2-边连通的 t-正则图 G，则由 t ≥ 2n/3、nt 偶及 stmt:000013 的 (2)，G 含 K_3-因子，再由 stmt:000000 的 (1) 得 G 有强三角定向，即存在定向 D 使 c_D(v)=1 对一切 v 成立，故 G 不满足 (b) 所要求的坏性质；若这样的 G 不存在，则 (b) 对 k = t 的存在性断言也失败。两种情形都与 (b) 矛盾。故 t ≤ t*。（依据：stmt:000013、stmt:000000）\n10. 结论 (2)。由第 6、7 步，t*(n) ∈ K_n 满足 (a)(b)；由第 8、9 步，K_n 中任何满足 (a)(b) 的 t 必须等于 t*(n)。于是 T_强(n) = t*(n)，再由第 5 步得其显式值：n ≡ 0 (mod 6) 时为 2n/3 − 1，n ≡ 3 (mod 6) 时为 2n/3 − 2。（依据：stmt:000025、stmt:000013、stmt:000001、stmt:000000）\n11. n = 3 时的结论 (1)。n = 3 时 K_3 = {k ∈ Z : 2 ≤ k ≤ 2 且 3k 为偶数} = {2}。任一 3 顶点简单 2-正则图每个顶点度为 2，故边数为 3，即为完全图 K_3；它连通且无桥。K_3 有 K_3-因子（取 {V(K_3)}），由 stmt:000000 的 (1) 它有强三角定向（也可直接把三边定向成有向 3-圈 x→y→z→x，则每顶点恰在一个有向 3-圈中，c_D(v)=1 对一切 v）。因此 (b) 在 k = 2 处要求的「每个定向都坏」的图不存在（3 顶点简单、连通、2-边连通、2-正则图只有 K_3 一张，而它不满足坏性质）。K_3 中只有 t = 2，故 K_3 中不存在同时满足 (a)(b) 的 t，即 T_强(3) 取空值。（依据：stmt:000000）\n12. 候选公式 (3)。设 n ≥ 6、3 | n。由 stmt:000012，k_min(n) = 3（n ≡ 0 mod 6 时）或 4（n ≡ 3 mod 6 时）。若 n ≡ 0 (mod 6)，由第 5 步 K_n = {2,…,n−1}，故 {k ∈ K_n : k < 3} = {2}，最大值为 2；若 n ≡ 3 (mod 6)，K_n 只含偶数，故 {k ∈ K_n : k < 4} = {2}，最大值也为 2。因此 t_cand(n) := max{k ∈ K_n : k < k_min(n)} = 2。另一方面，第 5 步给出 n ≡ 0 (mod 6) 时 t*(n) = 2n/3 − 1 ≥ 3，n ≡ 3 (mod 6)（此时 n ≥ 9）时 t*(n) = 2n/3 − 2 ≥ 4，故 t*(n) ≠ 2 = t_cand(n)。结合第 10 步 T_强(n) = t*(n)，候选公式错误。特别地 n = 6 时 T_强(6) = t*(6) = 2·6/3 − 1 = 3，t_cand(6) = 2；t = 2 在 k = 3 处违反 (a)：二部图 K_{3,3} 有 6 个顶点、是简单、连通、无桥的 3-正则图，它不含任何三角形故不含 K_3-因子，由 stmt:000000 的 (1) 无强三角定向。（依据：stmt:000012、stmt:000025、stmt:000000）",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000016.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 记号与前提。设 n ≥ 3 且 3 | n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:000025 的 K_n 定义一致）。对 n 顶点简单图 G 的定向 D 与 v ∈ V(G)，c_D(v) 为 D 中含 v 的有向 3-圈个数；条件 c_D(v)=1 对一切 v 成立即 stmt:000000 所称的全局三角定向（本稿亦称强三角定向）。K_3-因子采用 stmt:000004 与 stmt:000000 的术语（V 的两两不交三角形族覆盖 V）。本文中的 2-边连通即连通且无桥（删去任一条边后仍连通）。条件 (a) 与 (b) 按命题中陈述。（依据：stmt:000025、stmt:000000、stmt:000004）\n2. 强三角定向与 K_3-因子的等价。由 stmt:000000 的 (1)，对任意 n 顶点简单图 G：G 存在强三角定向（全局三角定向）当且仅当 G 存在 K_3-因子。故 (a) 可等价地表述为：每个 k ∈ K_n 且 k > t，每张 n 顶点简单、连通、2-边连通的 k-正则图含 K_3-因子；同样，G 无强三角定向等价于 G 无 K_3-因子。（依据：stmt:000000）\n3. (a) 一侧在 k ≥ 2n/3 时成立。设 n ≥ 6、3 | n、k ∈ K_n 且 k ≥ 2n/3；设 G 是任一张 n 顶点简单、连通、2-边连通的 k-正则图。则 G 是 d-正则简单图（d = k），d ≥ 2n/3 且 nd = nk 为偶数；由 stmt:000013 的 (2)，G 含 K_3-因子；再由第 2 步（stmt:000000 的 (1)），G 具有强三角定向。（依据：stmt:000013、stmt:000000）\n4. (b) 一侧在 k < 2n/3 时成立。设 n ≥ 6、3 | n、k ∈ K_n 且 k < 2n/3（于是 2 ≤ k ≤ n−1 且 nk 为偶数）。由 stmt:000001，存在 n 个顶点的简单、连通、无桥（即 2-边连通）的 k-正则图 G，使 G 不含 K_3-因子。由第 2 步（stmt:000000 的 (1) 的逆否），G 无强三角定向；故对 G 的任意定向 D 存在 v ∈ V(G) 使 c_D(v) ≠ 1；又 c_D(v) 为非负整数，故 c_D(v) = 0 或 c_D(v) ≥ 2。因此这张 G 满足 (b) 所要求的坏性质。（依据：stmt:000001、stmt:000000）\n5. t*(n) 的显式值与归属。设 n ≥ 6、3 | n，记 t*(n) := max{k ∈ K_n : k < 2n/3}。情形 n ≡ 0 (mod 6)：n 为偶数，故对一切整数 k 有 nk 为偶数，按 K_n 定义（stmt:000025）有 K_n = {2, 3, …, n−1}；此时 2n/3 为整数，故 t*(n) = 2n/3 − 1；n ≥ 6 给出 2n/3 ≥ 4 即 t*(n) ≥ 3 ≥ 2，且 t*(n) < 2n/3 ≤ n 给出 t*(n) ≤ n−1，故 t*(n) ∈ K_n。情形 n ≡ 3 (mod 6)：n 为奇数，nk 为偶数当且仅当 k 为偶数，故 K_n = {k ∈ {2,…,n−1} : k 为偶数}；写 n = 6m + 3（m ≥ 1），则 2n/3 = 4m + 2 为偶数，小于它的最大偶数为 4m = 2n/3 − 2，故 t*(n) = 2n/3 − 2；它偶数、≥ 4、≤ n−1，故 t*(n) ∈ K_n。于是两种情形下 t*(n) 都是 K_n 中小于 2n/3 的元素的最大元，且该最大元属于 K_n。（依据：stmt:000025）\n6. t*(n) 满足 (a)。设 n ≥ 6、3 | n，记 t := t*(n)。任取 k ∈ K_n 且 k > t。若同时有 k < 2n/3，则 k 是 K_n 中小于 2n/3 的元素，而由第 5 步 t 正是这类元素中的最大元，故 k ≤ t，与 k > t 矛盾；于是必有 k ≥ 2n/3。由第 3 步，每张 n 顶点简单、连通、2-边连通的 k-正则图都有强三角定向。因此 (a) 成立。（依据：stmt:000013、stmt:000000）\n7. t*(n) 满足 (b)。设 n ≥ 6、3 | n，记 t := t*(n)。任取 k ∈ K_n 且 k ≤ t。由第 5 步知 t < 2n/3，故 k < 2n/3；于是由第 4 步，存在一张 n 顶点简单、连通、2-边连通的 k-正则图 G，使 G 的每个定向 D 都存在 u ∈ V(G) 满足 c_D(u) = 0，或存在 w ∈ V(G) 满足 c_D(w) ≥ 2。这正是 (b) 在 k 处所要求的图，故 (b) 成立。（依据：stmt:000001、stmt:000000）\n8. 唯一性：满足 (a) 的 t 必有 t ≥ t*。设 t ∈ K_n 满足 (a) 且设 t < t*。令 k := t* ∈ K_n；则 t* < 2n/3 且 t* > t，且满足 stmt:000001 的前提（n ≥ 6、2 ≤ t* ≤ n−1、nt* 偶）。由 stmt:000001 存在 n 顶点简单、连通、无桥的 t*-正则图 G 不含 K_3-因子；按 stmt:000000 的 (1)，G 无强三角定向。这与 (a) 在 k = t* > t 处对每张这样的图要求强三角定向相矛盾。故 t ≥ t*。（依据：stmt:000001、stmt:000000）\n9. 唯一性：满足 (b) 的 t 必有 t ≤ t*。设 t ∈ K_n 满足 (b) 且设 t > t*。因 t* 是 K_n 中小于 2n/3 的元素的最大元，而 t > t*、t ∈ K_n，故 t 不小于 2n/3，即 t ≥ 2n/3。在 (b) 中取 k := t：若存在 n 顶点简单、连通、2-边连通的 t-正则图 G，则由 t ≥ 2n/3、nt 偶及 stmt:000013 的 (2)，G 含 K_3-因子，再由 stmt:000000 的 (1) 得 G 有强三角定向，即存在定向 D 使 c_D(v)=1 对一切 v 成立，故 G 不满足 (b) 所要求的坏性质；若这样的 G 不存在，则 (b) 对 k = t 的存在性断言也失败。两种情形都与 (b) 矛盾。故 t ≤ t*。（依据：stmt:000013、stmt:000000）\n10. 结论 (2)。由第 6、7 步，t*(n) ∈ K_n 满足 (a)(b)；由第 8、9 步，K_n 中任何满足 (a)(b) 的 t 必须等于 t*(n)。于是 T_强(n) = t*(n)，再由第 5 步得其显式值：n ≡ 0 (mod 6) 时为 2n/3 − 1，n ≡ 3 (mod 6) 时为 2n/3 − 2。（依据：stmt:000025、stmt:000013、stmt:000001、stmt:000000）\n11. n = 3 时的结论 (1)。n = 3 时 K_3 = {k ∈ Z : 2 ≤ k ≤ 2 且 3k 为偶数} = {2}。任一 3 顶点简单 2-正则图每个顶点度为 2，故边数为 3，即为完全图 K_3；它连通且无桥。K_3 有 K_3-因子（取 {V(K_3)}），由 stmt:000000 的 (1) 它有强三角定向（也可直接把三边定向成有向 3-圈 x→y→z→x，则每顶点恰在一个有向 3-圈中，c_D(v)=1 对一切 v）。因此 (b) 在 k = 2 处要求的「每个定向都坏」的图不存在（3 顶点简单、连通、2-边连通、2-正则图只有 K_3 一张，而它不满足坏性质）。K_3 中只有 t = 2，故 K_3 中不存在同时满足 (a)(b) 的 t，即 T_强(3) 取空值。（依据：stmt:000000）\n12. 候选公式 (3)。设 n ≥ 6、3 | n。由 stmt:000012，k_min(n) = 3（n ≡ 0 mod 6 时）或 4（n ≡ 3 mod 6 时）。若 n ≡ 0 (mod 6)，由第 5 步 K_n = {2,…,n−1}，故 {k ∈ K_n : k < 3} = {2}，最大值为 2；若 n ≡ 3 (mod 6)，K_n 只含偶数，故 {k ∈ K_n : k < 4} = {2}，最大值也为 2。因此 t_cand(n) := max{k ∈ K_n : k < k_min(n)} = 2。另一方面，第 5 步给出 n ≡ 0 (mod 6) 时 t*(n) = 2n/3 − 1 ≥ 3，n ≡ 3 (mod 6)（此时 n ≥ 9）时 t*(n) = 2n/3 − 2 ≥ 4，故 t*(n) ≠ 2 = t_cand(n)。结合第 10 步 T_强(n) = t*(n)，候选公式错误。特别地 n = 6 时 T_强(6) = t*(6) = 2·6/3 − 1 = 3，t_cand(6) = 2；t = 2 在 k = 3 处违反 (a)：二部图 K_{3,3} 有 6 个顶点、是简单、连通、无桥的 3-正则图，它不含任何三角形故不含 K_3-因子，由 stmt:000000 的 (1) 无强三角定向。（依据：stmt:000012、stmt:000025、stmt:000000）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000003",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000027.jsonl#v-000003",
+                "findings": [],
+                "proof_no": 4,
+                "proof_sha256": "c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4",
+                "manuscript": "manuscripts/B/b-proof-000066.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "v",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "1": false,
+                "2": false,
+                "4": false
+              },
+              "reviewed_by_proof": {
+                "1": true,
+                "2": true,
+                "4": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "a5ee93370e449b085e3c11a1d8fdfbd2d5fb3d95d47d2d5004c6dd6dad422623",
+                "2": "c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4",
+                "4": "c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [
+            "000000",
+            "000001",
+            "000012",
+            "000013",
+            "000025"
+          ],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "manuscripts/F/f-proof-000016.md"
+          },
+          "created_at": "2026-12-20T10:44:57+08:00",
+          "created_by": "t-000263",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "正则图强三角定向阈值定理",
+            "same_as": "",
+            "basis": "条件：本条条件是 n≥3 且 3|n，并定义可行度集 K_n、强三角定向及全称阈值条件 (a)(b)；候选000018是简单、连通、1-正则图，候选000019是有限简单图及 K_3-因子的三种等价表述，候选000022是 ℓ≥3、非有向圈定向、最小半度 δ⁰(D)≥(1/4+µ)n 与 α(D)≤γn，均非同一条件或其等价改写。；结论：本条结论是 n=3 时 T_强(3) 取空值、n≥6 时 T_强(n)=t*(n) 为唯一阈值，并指出候选式错误；候选000018结论是 n=2、G≅K_2 且唯一边为桥，候选000019结论是 (A)(B)(C) 两两等价且 m=n/3，候选000022结论是存在 C⃗-factor，均与本条结论不一致。；三条候选均无条件强弱包含关系或记号等价关系，没有任何候选与本题条件组推出同一结论组。；本条讨论正则图强三角定向的阈值条件与 T_强(n)，候选分别是 1-正则图、K_3-因子等价与计数、定向图 C⃗-因子定理，条件和结论均不一致。",
+            "reason": "本条讨论正则图强三角定向的阈值条件与 T_强(n)，候选分别是 1-正则图、K_3-因子等价与计数、定向图 C⃗-因子定理，条件和结论均不一致。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-20T10:44:57+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "F"
+          ],
+          "proof_author_codes": [
+            "t-000487"
+          ],
+          "proof_no": 4,
+          "proof_sha256": "c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4",
+          "manuscript_id": "000066",
+          "manuscript_family": "b-proof",
+          "manuscripts": {
+            "1": "manuscripts/F/f-proof-000016.md",
+            "2": "manuscripts/B/b-proof-000066.md",
+            "5": "manuscripts/B/b-proof-000173.md",
+            "6": "manuscripts/B/b-proof-000175.md",
+            "4": "manuscripts/B/b-proof-000066.md",
+            "7": "manuscripts/B/b-proof-000186.md"
+          },
+          "manuscript_sha256": {
+            "1": "1426a22e861a4514b50dfd56c735364ee47e0fb29c5673ea4969cc4bbeb24fa5",
+            "2": "0ca8ce9c61c760a6268fd55e857f30f35ea3ed408b710608da29f153e5d8aaae",
+            "5": "d6cd4d09f3b98fe4dc48e746ba0369956b7e85867642bbc9c0fad9c34da35ffb",
+            "6": "d6cd4d09f3b98fe4dc48e746ba0369956b7e85867642bbc9c0fad9c34da35ffb",
+            "4": "0ca8ce9c61c760a6268fd55e857f30f35ea3ed408b710608da29f153e5d8aaae",
+            "7": "d6cd4d09f3b98fe4dc48e746ba0369956b7e85867642bbc9c0fad9c34da35ffb"
+          },
+          "_grade_recomputed": {
+            "checked": true,
+            "from": "conjecture",
+            "to": "pre_theorem",
+            "from_kind": "heuristic",
+            "to_kind": "proof_review",
+            "channel": "text",
+            "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+            "basis": "verifications/pending/a5ee93370e449b085e3c11a1d8fdfbd2d5fb3d95d47d2d5004c6dd6dad422623.jsonl#u-000136",
+            "proof_no": 1,
+            "at": "2026-12-20T10:44:59+08:00"
+          },
+          "proofs": [
+            {
+              "proof_no": 2,
+              "text": "1. 记号与前提。设 n ≥ 3 且 3 | n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:000025 的 K_n 定义一致）。对 n 顶点简单图 G 的定向 D 与 v ∈ V(G)，c_D(v) 为 D 中含 v 的有向 3-圈个数；条件 c_D(v)=1 对一切 v 成立即 stmt:000000 所称的全局三角定向（本稿亦称强三角定向）。K_3-因子采用 stmt:000004 与 stmt:000000 的术语（V 的两两不交三角形族覆盖 V）。本文中的 2-边连通即连通且无桥（删去任一条边后仍连通）。条件 (a) 与 (b) 按命题中陈述。（依据：stmt:000025、stmt:000000、stmt:000004）\n2. 强三角定向与 K_3-因子的等价。由 stmt:000000 的 (1)，对任意 n 顶点简单图 G：G 存在强三角定向（全局三角定向）当且仅当 G 存在 K_3-因子。故 (a) 可等价地表述为：每个 k ∈ K_n 且 k > t，每张 n 顶点简单、连通、2-边连通的 k-正则图含 K_3-因子；同样，G 无强三角定向等价于 G 无 K_3-因子。（依据：stmt:000000）\n3. (a) 一侧在 k ≥ 2n/3 时成立。设 n ≥ 6、3 | n、k ∈ K_n 且 k ≥ 2n/3；设 G 是任一张 n 顶点简单、连通、2-边连通的 k-正则图。则 G 是 d-正则简单图（d = k），d ≥ 2n/3 且 nd = nk 为偶数；由 stmt:000013 的 (2)，G 含 K_3-因子；再由第 2 步（stmt:000000 的 (1)），G 具有强三角定向。（依据：stmt:000013、stmt:000000）\n4. (b) 一侧在 k < 2n/3 时成立。设 n ≥ 6、3 | n、k ∈ K_n 且 k < 2n/3（于是 2 ≤ k ≤ n−1 且 nk 为偶数）。由 stmt:000001，存在 n 个顶点的简单、连通、无桥（即 2-边连通）的 k-正则图 G，使 G 不含 K_3-因子。由第 2 步（stmt:000000 的 (1) 的逆否），G 无强三角定向；故对 G 的任意定向 D 存在 v ∈ V(G) 使 c_D(v) ≠ 1；又 c_D(v) 为非负整数，故 c_D(v) = 0 或 c_D(v) ≥ 2。因此这张 G 满足 (b) 所要求的坏性质。（依据：stmt:000001、stmt:000000）\n5. t*(n) 的显式值与归属。设 n ≥ 6、3 | n，记 t*(n) := max{k ∈ K_n : k < 2n/3}。情形 n ≡ 0 (mod 6)：n 为偶数，故对一切整数 k 有 nk 为偶数，按 K_n 定义（stmt:000025）有 K_n = {2, 3, …, n−1}；此时 2n/3 为整数，故 t*(n) = 2n/3 − 1；n ≥ 6 给出 2n/3 ≥ 4 即 t*(n) ≥ 3 ≥ 2，且 t*(n) < 2n/3 ≤ n 给出 t*(n) ≤ n−1，故 t*(n) ∈ K_n。情形 n ≡ 3 (mod 6)：n 为奇数，nk 为偶数当且仅当 k 为偶数，故 K_n = {k ∈ {2,…,n−1} : k 为偶数}；写 n = 6m + 3（m ≥ 1），则 2n/3 = 4m + 2 为偶数，小于它的最大偶数为 4m = 2n/3 − 2，故 t*(n) = 2n/3 − 2；它偶数、≥ 4、≤ n−1，故 t*(n) ∈ K_n。于是两种情形下 t*(n) 都是 K_n 中小于 2n/3 的元素的最大元，且该最大元属于 K_n。（依据：stmt:000025）\n6. t*(n) 满足 (a)。设 n ≥ 6、3 | n，记 t := t*(n)。任取 k ∈ K_n 且 k > t。若同时有 k < 2n/3，则 k 是 K_n 中小于 2n/3 的元素，而由第 5 步 t 正是这类元素中的最大元，故 k ≤ t，与 k > t 矛盾；于是必有 k ≥ 2n/3。由第 3 步，每张 n 顶点简单、连通、2-边连通的 k-正则图都有强三角定向。因此 (a) 成立。（依据：stmt:000013、stmt:000000）\n7. t*(n) 满足 (b)。设 n ≥ 6、3 | n，记 t := t*(n)。任取 k ∈ K_n 且 k ≤ t。由第 5 步知 t < 2n/3，故 k < 2n/3；于是由第 4 步，存在一张 n 顶点简单、连通、2-边连通的 k-正则图 G，使 G 的每个定向 D 都存在 u ∈ V(G) 满足 c_D(u) = 0，或存在 w ∈ V(G) 满足 c_D(w) ≥ 2。这正是 (b) 在 k 处所要求的图，故 (b) 成立。（依据：stmt:000001、stmt:000000）\n8. 唯一性：满足 (a) 的 t 必有 t ≥ t*。设 t ∈ K_n 满足 (a) 且设 t < t*。令 k := t* ∈ K_n；则 t* < 2n/3 且 t* > t，且满足 stmt:000001 的前提（n ≥ 6、2 ≤ t* ≤ n−1、nt* 偶）。由 stmt:000001 存在 n 顶点简单、连通、无桥的 t*-正则图 G 不含 K_3-因子；按 stmt:000000 的 (1)，G 无强三角定向。这与 (a) 在 k = t* > t 处对每张这样的图要求强三角定向相矛盾。故 t ≥ t*。（依据：stmt:000001、stmt:000000）\n9. 唯一性：满足 (b) 的 t 必有 t ≤ t*。设 t ∈ K_n 满足 (b) 且设 t > t*。因 t* 是 K_n 中小于 2n/3 的元素的最大元，而 t > t*、t ∈ K_n，故 t 不小于 2n/3，即 t ≥ 2n/3。在 (b) 中取 k := t：若存在 n 顶点简单、连通、2-边连通的 t-正则图 G，则由 t ≥ 2n/3、nt 偶及 stmt:000013 的 (2)，G 含 K_3-因子，再由 stmt:000000 的 (1) 得 G 有强三角定向，即存在定向 D 使 c_D(v)=1 对一切 v 成立，故 G 不满足 (b) 所要求的坏性质；若这样的 G 不存在，则 (b) 对 k = t 的存在性断言也失败。两种情形都与 (b) 矛盾。故 t ≤ t*。（依据：stmt:000013、stmt:000000）\n10. 结论 (2)。由第 6、7 步，t*(n) ∈ K_n 满足 (a)(b)；由第 8、9 步，K_n 中任何满足 (a)(b) 的 t 必须等于 t*(n)。于是 T_强(n) = t*(n)，再由第 5 步得其显式值：n ≡ 0 (mod 6) 时为 2n/3 − 1，n ≡ 3 (mod 6) 时为 2n/3 − 2。（依据：stmt:000025、stmt:000013、stmt:000001、stmt:000000）\n11. n = 3 时的结论 (1)。n = 3 时 K_3 = {k ∈ Z : 2 ≤ k ≤ 2 且 3k 为偶数} = {2}。任一 3 顶点简单 2-正则图每个顶点度为 2，故边数为 3，即为完全图 K_3；它连通且无桥。K_3 有 K_3-因子（取 {V(K_3)}），由 stmt:000000 的 (1) 它有强三角定向（也可直接把三边定向成有向 3-圈 x→y→z→x，则每顶点恰在一个有向 3-圈中，c_D(v)=1 对一切 v）。因此 (b) 在 k = 2 处要求的「每个定向都坏」的图不存在（3 顶点简单、连通、2-边连通、2-正则图只有 K_3 一张，而它不满足坏性质）。K_3 中只有 t = 2，故 K_3 中不存在同时满足 (a)(b) 的 t，即 T_强(3) 取空值。（依据：stmt:000000）\n12. 候选公式 (3)。设 n ≥ 6、3 | n。由 stmt:000012，k_min(n) = 3（n ≡ 0 mod 6 时）或 4（n ≡ 3 mod 6 时）。若 n ≡ 0 (mod 6)，由第 5 步 K_n = {2,…,n−1}，故 {k ∈ K_n : k < 3} = {2}，最大值为 2；若 n ≡ 3 (mod 6)，K_n 只含偶数，故 {k ∈ K_n : k < 4} = {2}，最大值也为 2。因此 t_cand(n) := max{k ∈ K_n : k < k_min(n)} = 2。另一方面，第 5 步给出 n ≡ 0 (mod 6) 时 t*(n) = 2n/3 − 1 ≥ 3，n ≡ 3 (mod 6)（此时 n ≥ 9）时 t*(n) = 2n/3 − 2 ≥ 4，故 t*(n) ≠ 2 = t_cand(n)。结合第 10 步 T_强(n) = t*(n)，候选公式错误。特别地 n = 6 时 T_强(6) = t*(6) = 2·6/3 − 1 = 3，t_cand(6) = 2；t = 2 在 k = 3 处违反 (a)：二部图 K_{3,3} 有 6 个顶点、是简单、连通、无桥的 3-正则图，它不含任何三角形故不含 K_3-因子，由 stmt:000000 的 (1) 无强三角定向。（依据：stmt:000012、stmt:000025、stmt:000000）",
+              "proof_sha256": "c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4",
+              "created_at": "2026-12-20T11:03:39+08:00"
+            },
+            {
+              "proof_no": 4,
+              "text": "1. 记号与前提。设 n ≥ 3 且 3 | n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:000025 的 K_n 定义一致）。对 n 顶点简单图 G 的定向 D 与 v ∈ V(G)，c_D(v) 为 D 中含 v 的有向 3-圈个数；条件 c_D(v)=1 对一切 v 成立即 stmt:000000 所称的全局三角定向（本稿亦称强三角定向）。K_3-因子采用 stmt:000004 与 stmt:000000 的术语（V 的两两不交三角形族覆盖 V）。本文中的 2-边连通即连通且无桥（删去任一条边后仍连通）。条件 (a) 与 (b) 按命题中陈述。（依据：stmt:000025、stmt:000000、stmt:000004）\n2. 强三角定向与 K_3-因子的等价。由 stmt:000000 的 (1)，对任意 n 顶点简单图 G：G 存在强三角定向（全局三角定向）当且仅当 G 存在 K_3-因子。故 (a) 可等价地表述为：每个 k ∈ K_n 且 k > t，每张 n 顶点简单、连通、2-边连通的 k-正则图含 K_3-因子；同样，G 无强三角定向等价于 G 无 K_3-因子。（依据：stmt:000000）\n3. (a) 一侧在 k ≥ 2n/3 时成立。设 n ≥ 6、3 | n、k ∈ K_n 且 k ≥ 2n/3；设 G 是任一张 n 顶点简单、连通、2-边连通的 k-正则图。则 G 是 d-正则简单图（d = k），d ≥ 2n/3 且 nd = nk 为偶数；由 stmt:000013 的 (2)，G 含 K_3-因子；再由第 2 步（stmt:000000 的 (1)），G 具有强三角定向。（依据：stmt:000013、stmt:000000）\n4. (b) 一侧在 k < 2n/3 时成立。设 n ≥ 6、3 | n、k ∈ K_n 且 k < 2n/3（于是 2 ≤ k ≤ n−1 且 nk 为偶数）。由 stmt:000001，存在 n 个顶点的简单、连通、无桥（即 2-边连通）的 k-正则图 G，使 G 不含 K_3-因子。由第 2 步（stmt:000000 的 (1) 的逆否），G 无强三角定向；故对 G 的任意定向 D 存在 v ∈ V(G) 使 c_D(v) ≠ 1；又 c_D(v) 为非负整数，故 c_D(v) = 0 或 c_D(v) ≥ 2。因此这张 G 满足 (b) 所要求的坏性质。（依据：stmt:000001、stmt:000000）\n5. t*(n) 的显式值与归属。设 n ≥ 6、3 | n，记 t*(n) := max{k ∈ K_n : k < 2n/3}。情形 n ≡ 0 (mod 6)：n 为偶数，故对一切整数 k 有 nk 为偶数，按 K_n 定义（stmt:000025）有 K_n = {2, 3, …, n−1}；此时 2n/3 为整数，故 t*(n) = 2n/3 − 1；n ≥ 6 给出 2n/3 ≥ 4 即 t*(n) ≥ 3 ≥ 2，且 t*(n) < 2n/3 ≤ n 给出 t*(n) ≤ n−1，故 t*(n) ∈ K_n。情形 n ≡ 3 (mod 6)：n 为奇数，nk 为偶数当且仅当 k 为偶数，故 K_n = {k ∈ {2,…,n−1} : k 为偶数}；写 n = 6m + 3（m ≥ 1），则 2n/3 = 4m + 2 为偶数，小于它的最大偶数为 4m = 2n/3 − 2，故 t*(n) = 2n/3 − 2；它偶数、≥ 4、≤ n−1，故 t*(n) ∈ K_n。于是两种情形下 t*(n) 都是 K_n 中小于 2n/3 的元素的最大元，且该最大元属于 K_n。（依据：stmt:000025）\n6. t*(n) 满足 (a)。设 n ≥ 6、3 | n，记 t := t*(n)。任取 k ∈ K_n 且 k > t。若同时有 k < 2n/3，则 k 是 K_n 中小于 2n/3 的元素，而由第 5 步 t 正是这类元素中的最大元，故 k ≤ t，与 k > t 矛盾；于是必有 k ≥ 2n/3。由第 3 步，每张 n 顶点简单、连通、2-边连通的 k-正则图都有强三角定向。因此 (a) 成立。（依据：stmt:000013、stmt:000000）\n7. t*(n) 满足 (b)。设 n ≥ 6、3 | n，记 t := t*(n)。任取 k ∈ K_n 且 k ≤ t。由第 5 步知 t < 2n/3，故 k < 2n/3；于是由第 4 步，存在一张 n 顶点简单、连通、2-边连通的 k-正则图 G，使 G 的每个定向 D 都存在 u ∈ V(G) 满足 c_D(u) = 0，或存在 w ∈ V(G) 满足 c_D(w) ≥ 2。这正是 (b) 在 k 处所要求的图，故 (b) 成立。（依据：stmt:000001、stmt:000000）\n8. 唯一性：满足 (a) 的 t 必有 t ≥ t*。设 t ∈ K_n 满足 (a) 且设 t < t*。令 k := t* ∈ K_n；则 t* < 2n/3 且 t* > t，且满足 stmt:000001 的前提（n ≥ 6、2 ≤ t* ≤ n−1、nt* 偶）。由 stmt:000001 存在 n 顶点简单、连通、无桥的 t*-正则图 G 不含 K_3-因子；按 stmt:000000 的 (1)，G 无强三角定向。这与 (a) 在 k = t* > t 处对每张这样的图要求强三角定向相矛盾。故 t ≥ t*。（依据：stmt:000001、stmt:000000）\n9. 唯一性：满足 (b) 的 t 必有 t ≤ t*。设 t ∈ K_n 满足 (b) 且设 t > t*。因 t* 是 K_n 中小于 2n/3 的元素的最大元，而 t > t*、t ∈ K_n，故 t 不小于 2n/3，即 t ≥ 2n/3。在 (b) 中取 k := t：若存在 n 顶点简单、连通、2-边连通的 t-正则图 G，则由 t ≥ 2n/3、nt 偶及 stmt:000013 的 (2)，G 含 K_3-因子，再由 stmt:000000 的 (1) 得 G 有强三角定向，即存在定向 D 使 c_D(v)=1 对一切 v 成立，故 G 不满足 (b) 所要求的坏性质；若这样的 G 不存在，则 (b) 对 k = t 的存在性断言也失败。两种情形都与 (b) 矛盾。故 t ≤ t*。（依据：stmt:000013、stmt:000000）\n10. 结论 (2)。由第 6、7 步，t*(n) ∈ K_n 满足 (a)(b)；由第 8、9 步，K_n 中任何满足 (a)(b) 的 t 必须等于 t*(n)。于是 T_强(n) = t*(n)，再由第 5 步得其显式值：n ≡ 0 (mod 6) 时为 2n/3 − 1，n ≡ 3 (mod 6) 时为 2n/3 − 2。（依据：stmt:000025、stmt:000013、stmt:000001、stmt:000000）\n11. n = 3 时的结论 (1)。n = 3 时 K_3 = {k ∈ Z : 2 ≤ k ≤ 2 且 3k 为偶数} = {2}。任一 3 顶点简单 2-正则图每个顶点度为 2，故边数为 3，即为完全图 K_3；它连通且无桥。K_3 有 K_3-因子（取 {V(K_3)}），由 stmt:000000 的 (1) 它有强三角定向（也可直接把三边定向成有向 3-圈 x→y→z→x，则每顶点恰在一个有向 3-圈中，c_D(v)=1 对一切 v）。因此 (b) 在 k = 2 处要求的「每个定向都坏」的图不存在（3 顶点简单、连通、2-边连通、2-正则图只有 K_3 一张，而它不满足坏性质）。K_3 中只有 t = 2，故 K_3 中不存在同时满足 (a)(b) 的 t，即 T_强(3) 取空值。（依据：stmt:000000）\n12. 候选公式 (3)。设 n ≥ 6、3 | n。由 stmt:000012，k_min(n) = 3（n ≡ 0 mod 6 时）或 4（n ≡ 3 mod 6 时）。若 n ≡ 0 (mod 6)，由第 5 步 K_n = {2,…,n−1}，故 {k ∈ K_n : k < 3} = {2}，最大值为 2；若 n ≡ 3 (mod 6)，K_n 只含偶数，故 {k ∈ K_n : k < 4} = {2}，最大值也为 2。因此 t_cand(n) := max{k ∈ K_n : k < k_min(n)} = 2。另一方面，第 5 步给出 n ≡ 0 (mod 6) 时 t*(n) = 2n/3 − 1 ≥ 3，n ≡ 3 (mod 6)（此时 n ≥ 9）时 t*(n) = 2n/3 − 2 ≥ 4，故 t*(n) ≠ 2 = t_cand(n)。结合第 10 步 T_强(n) = t*(n)，候选公式错误。特别地 n = 6 时 T_强(6) = t*(6) = 2·6/3 − 1 = 3，t_cand(6) = 2；t = 2 在 k = 3 处违反 (a)：二部图 K_{3,3} 有 6 个顶点、是简单、连通、无桥的 3-正则图，它不含任何三角形故不含 K_3-因子，由 stmt:000000 的 (1) 无强三角定向。（依据：stmt:000012、stmt:000025、stmt:000000）",
+              "proof_sha256": "c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4",
+              "created_at": "2026-12-21T17:33:09+08:00"
+            }
+          ],
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000027",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：7；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 4,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：7；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 3,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              3,
+              4
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000034"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000027",
+          "defect_scope": "proof",
+          "proof_manuscript": "manuscripts/B/b-proof-000186.md"
+        },
+        "why": "按写成后的样子逐条重读这份复审副本（第1–12步）。\n\n【上一轮 finding 的修复核对】第1步已把悬空的 stmt:000004 换成在册概念 stmt:000028（K_3-因子），依据行改为（stmt:000025、stmt:000000、stmt:000028），依赖表那一行为 | stmt:000028 | 第 1 步 |；verify.cited_surface 返回 6 条、not_in_ledger 为空、problems 为空：000025(pre_theorem)、000000(pre_theorem)、000028(定义，not_applicable)、000013(pre_theorem)、000001(pre_theorem)、000012(pre_theorem)。悬空引用已消。\n\n【六条角度逐条过】\n① 前提：第3、4步对 stmt:000013(2)、stmt:000001 的前提逐条对上（n≥6、3|n；k∈K_n 给 2≤k≤n−1、nk 偶；k<2n/3 或 d=k≥2n/3）；第8步明确核了 t* 满足 stmt:000001 的前提；无偷偷多用的假设。第11步 n=3 的退化情形单独处理了。\n② 计算：第5步两种情形（n≡0 mod 6：K_n={2,…,n−1}，t*=2n/3−1≥3、≤n−1；n≡3 mod 6：K_n 只含偶数，n=6m+3 时 2n/3=4m+2，t*=4m=2n/3−2≥4、≤n−1）逐式复核无误；第12步 t*(n)≥3 / ≥4、t_cand=2 的算术无误；n=6 的 K_{3,3} 例（简单、连通、无桥、3-正则、无三角形）核对无误。\n③ 逻辑：第2步用 stmt:000000(1) 的双向等价（含逆否）分别供 (a)/(b) 两侧，方向正确；第6、7步用第5步「t* 是 K_n 中小于 2n/3 的最大元」把 k>t 与 k≤t 分别送到第3、4步，量词与情形划分穷尽；第8、9步给唯一性两侧（t<t* 用 (a)+stmt:000001 造坏图；t>t* 用 (b)+stmt:000013(2) 造好图，分「图不存在/存在」两支都归矛盾）；第10步合并得 T_强(n)=t*(n)；第11步 t=2 处 (a) 空真、(b) 失败 ⇒ T_强(3) 取空值；无循环依赖。\n④ 强度：结论逐条与命题 (1)(2)(3) 对齐，无强于原命题之处（候选式那一句只判「候选式错误」，是命题 (3) 本身的内容）。\n⑤ 台账一致：手稿 ## 命题 与 statements 000027 的 statement_full 逐字一致（K_n、c_D(v)、强三角定向、T_强(n) 的定义与 (1)(2)(3) 表述）。\n⑥ 依赖面：逐条比对步骤内 依据行 与依赖表六行——000025 第1、5、10、12；000000 第1、2、3、4、6、7、8、9、10、11、12；000028 第1；000013 第3、6、9、10；000001 第4、7、8、10；000012 第12，双向无缺无多；所引命题等级均 ≥ pre_theorem（000028 是定义，仅作术语，等级 not_applicable 不属「不够格被引」的命题）。\n\n【硬禁令】无「易证/显然/trivial」缝；无条件前提；无未给出依据的步骤；无引到猜想/作废/assumption 的命题。\n\n【结论】findings 为空 ⇒ 成立。"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000027",
+          "verification_id": "v-000006",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+          "proof_chars": 4082,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 记号与前提。设 n ≥ 3 且 3 | n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:000025 的 K_n 定义一致）。对 n 顶点简单图 G 的定向 D 与 v ∈ V(G)，c_D(v) 为 D 中含 v 的有向 3-圈个数；条件 c_D(v)=1 对一切 v 成立即 stmt:000000 所称的全局三角定向（本稿亦称强三角定向）。K_3-因子采用在册概念 stmt:000028（K_3-因子）与 stmt:000000 的术语（V 的两两不交三角形族覆盖 V）。本文中的 2-边连通即连通且无桥（删去任一条边后仍连通）。条件 (a) 与 (b) 按命题中陈述。（依据：stmt:000025、stmt:000000、stmt:000028）\n2. 强三角定向与 K_3-因子的等价。这一步把命题中「强三角定向」的说法翻译成「K_3-因子」的说法，好让后面的两步分别处理阈值的两侧。由 stmt:000000 的 (1)，对任意 n 顶点简单图 G：G 存在强三角定向（全局三角定向）当且仅当 G 存在 K_3-因子。故 (a) 可等价地表述为：每个 k ∈ K_n 且 k > t，每张 n 顶点简单、连通、2-边连通的 k-正则图含 K_3-因子；同样，G 无强三角定向等价于 G 无 K_3-因子。（依据：stmt:000000）\n3. (a) 一侧在 k ≥ 2n/3 时成立。设 n ≥ 6、3 | n、k ∈ K_n 且 k ≥ 2n/3；设 G 是任一张 n 顶点简单、连通、2-边连通的 k-正则图。则 G 是 d-正则简单图（d = k），d ≥ 2n/3 且 nd = nk 为偶数；由 stmt:000013 的 (2)，G 含 K_3-因子；再由第 2 步（stmt:000000 的 (1)），G 具有强三角定向。（依据：stmt:000013、stmt:000000）\n4. (b) 一侧在 k < 2n/3 时成立。设 n ≥ 6、3 | n、k ∈ K_n 且 k < 2n/3（于是 2 ≤ k ≤ n−1 且 nk 为偶数）。由 stmt:000001，存在 n 个顶点的简单、连通、无桥（即 2-边连通）的 k-正则图 G，使 G 不含 K_3-因子。由第 2 步（stmt:000000 的 (1) 的逆否），G 无强三角定向；故对 G 的任意定向 D 存在 v ∈ V(G) 使 c_D(v) ≠ 1；又 c_D(v) 为非负整数，故 c_D(v) = 0 或 c_D(v) ≥ 2。因此这张 G 满足 (b) 所要求的坏性质。（依据：stmt:000001、stmt:000000）\n5. t*(n) 的显式值与归属。下面分两种情形把 t*(n) 的显式值算出来，并顺带核对该值确实落在 K_n 里。设 n ≥ 6、3 | n，记 t*(n) := max{k ∈ K_n : k < 2n/3}。先看情形 n ≡ 0 (mod 6)：n 为偶数，故对一切整数 k 有 nk 为偶数，按 K_n 定义（stmt:000025）有 K_n = {2, 3, …, n−1}；此时 2n/3 为整数，故 t*(n) = 2n/3 − 1；n ≥ 6 给出 2n/3 ≥ 4 即 t*(n) ≥ 3 ≥ 2，且 t*(n) < 2n/3 ≤ n 给出 t*(n) ≤ n−1，故 t*(n) ∈ K_n。情形 n ≡ 3 (mod 6)：n 为奇数，nk 为偶数当且仅当 k 为偶数，故 K_n = {k ∈ {2,…,n−1} : k 为偶数}；写 n = 6m + 3（m ≥ 1），则 2n/3 = 4m + 2 为偶数，小于它的最大偶数为 4m = 2n/3 − 2，故 t*(n) = 2n/3 − 2；它偶数、≥ 4、≤ n−1，故 t*(n) ∈ K_n。于是两种情形下 t*(n) 都是 K_n 中小于 2n/3 的元素的最大元，且该最大元属于 K_n。（依据：stmt:000025）\n6. t*(n) 满足 (a)。设 n ≥ 6、3 | n，记 t := t*(n)。任取 k ∈ K_n 且 k > t。若同时有 k < 2n/3，则 k 是 K_n 中小于 2n/3 的元素，而由第 5 步 t 正是这类元素中的最大元，故 k ≤ t，与 k > t 矛盾；于是必有 k ≥ 2n/3。由第 3 步，每张 n 顶点简单、连通、2-边连通的 k-正则图都有强三角定向。因此 (a) 成立。（依据：stmt:000013、stmt:000000）\n7. t*(n) 满足 (b)。设 n ≥ 6、3 | n，记 t := t*(n)。任取 k ∈ K_n 且 k ≤ t。由第 5 步知 t < 2n/3，故 k < 2n/3；于是由第 4 步，存在一张 n 顶点简单、连通、2-边连通的 k-正则图 G，使 G 的每个定向 D 都存在 u ∈ V(G) 满足 c_D(u) = 0，或存在 w ∈ V(G) 满足 c_D(w) ≥ 2。这正是 (b) 在 k 处所要求的图，故 (b) 成立。（依据：stmt:000001、stmt:000000）\n8. 唯一性：满足 (a) 的 t 必有 t ≥ t*。设 t ∈ K_n 满足 (a) 且设 t < t*。令 k := t* ∈ K_n；则 t* < 2n/3 且 t* > t，且满足 stmt:000001 的前提（n ≥ 6、2 ≤ t* ≤ n−1、nt* 偶）。由 stmt:000001 存在 n 顶点简单、连通、无桥的 t*-正则图 G 不含 K_3-因子；按 stmt:000000 的 (1)，G 无强三角定向。这与 (a) 在 k = t* > t 处对每张这样的图要求强三角定向相矛盾。故 t ≥ t*。（依据：stmt:000001、stmt:000000）\n9. 唯一性：满足 (b) 的 t 必有 t ≤ t*。设 t ∈ K_n 满足 (b) 且设 t > t*。因 t* 是 K_n 中小于 2n/3 的元素的最大元，而 t > t*、t ∈ K_n，故 t 不小于 2n/3，即 t ≥ 2n/3。在 (b) 中取 k := t：若存在 n 顶点简单、连通、2-边连通的 t-正则图 G，则由 t ≥ 2n/3、nt 偶及 stmt:000013 的 (2)，G 含 K_3-因子，再由 stmt:000000 的 (1) 得 G 有强三角定向，即存在定向 D 使 c_D(v)=1 对一切 v 成立，故 G 不满足 (b) 所要求的坏性质；若这样的 G 不存在，则 (b) 对 k = t 的存在性断言也失败。两种情形都与 (b) 矛盾。故 t ≤ t*。（依据：stmt:000013、stmt:000000）\n10. 结论 (2)。由第 6、7 步，t*(n) ∈ K_n 满足 (a)(b)；由第 8、9 步，K_n 中任何满足 (a)(b) 的 t 必须等于 t*(n)。于是 T_强(n) = t*(n)，再由第 5 步得其显式值：n ≡ 0 (mod 6) 时为 2n/3 − 1，n ≡ 3 (mod 6) 时为 2n/3 − 2。（依据：stmt:000025、stmt:000013、stmt:000001、stmt:000000）\n11. n = 3 时的结论 (1)。n = 3 时 K_3 = {k ∈ Z : 2 ≤ k ≤ 2 且 3k 为偶数} = {2}。任一 3 顶点简单 2-正则图每个顶点度为 2，故边数为 3，即为完全图 K_3；它连通且无桥。K_3 有 K_3-因子（取 {V(K_3)}），由 stmt:000000 的 (1) 它有强三角定向（也可直接把三边定向成有向 3-圈 x→y→z→x，则每顶点恰在一个有向 3-圈中，c_D(v)=1 对一切 v）。因此 (b) 在 k = 2 处要求的「每个定向都坏」的图不存在（3 顶点简单、连通、2-边连通、2-正则图只有 K_3 一张，而它不满足坏性质）。K_3 中只有 t = 2，故 K_3 中不存在同时满足 (a)(b) 的 t，即 T_强(3) 取空值。（依据：stmt:000000）\n12. 候选公式 (3)。设 n ≥ 6、3 | n。由 stmt:000012，k_min(n) = 3（n ≡ 0 mod 6 时）或 4（n ≡ 3 mod 6 时）。若 n ≡ 0 (mod 6)，由第 5 步 K_n = {2,…,n−1}，故 {k ∈ K_n : k < 3} = {2}，最大值为 2；若 n ≡ 3 (mod 6)，K_n 只含偶数，故 {k ∈ K_n : k < 4} = {2}，最大值也为 2。因此 t_cand(n) := max{k ∈ K_n : k < k_min(n)} = 2。另一方面，第 5 步给出 n ≡ 0 (mod 6) 时 t*(n) = 2n/3 − 1 ≥ 3，n ≡ 3 (mod 6)（此时 n ≥ 9）时 t*(n) = 2n/3 − 2 ≥ 4，故 t*(n) ≠ 2 = t_cand(n)。结合第 10 步 T_强(n) = t*(n)，候选公式错误。特别地 n = 6 时 T_强(6) = t*(6) = 2·6/3 − 1 = 3，t_cand(6) = 2；t = 2 在 k = 3 处违反 (a)：二部图 K_{3,3} 有 6 个顶点、是简单、连通、无桥的 3-正则图，它不含任何三角形故不含 K_3-因子，由 stmt:000000 的 (1) 无强三角定向。（依据：stmt:000012、stmt:000025、stmt:000000）",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "deferred_to": "filing:B",
+            "sign_issued": true,
+            "append_state": "appended_by_caller",
+            "vsign": {
+              "written": true,
+              "idempotent": false,
+              "conflict": false,
+              "path": "out/vsigns/851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46.json",
+              "archive_error": "",
+              "reason": "签已落盘",
+              "sign": {
+                "schema": "vsign/1",
+                "artifact_sha": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "artifact_path": "manuscripts/B/b-proof-000186.md",
+                "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+                "ledger": "verifications/000027.jsonl#v-000006",
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "counted_by": "sign_counting",
+                "decided_by": "secretary_judge",
+                "count_unit": "manuscript+proof_sha256",
+                "crossed_calls": 1,
+                "count": 2,
+                "legacy": false,
+                "passes": [
+                  {
+                    "verification_id": "v-000005",
+                    "at": "2026-12-21T17:39:54+08:00",
+                    "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                    "review_call": "77c6e51073f3",
+                    "review_pass": 1,
+                    "object_sha256": "d8dc9d93ed430c7debe1f58912d11f22e1e3c25b081e93dfd6e582690fbbd744",
+                    "object_path": "manuscripts/B/b-proof-000186.md",
+                    "round": 5,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  },
+                  {
+                    "verification_id": "v-000006",
+                    "at": "2026-12-21T17:40:20+08:00",
+                    "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                    "review_call": "77c6e51073f3",
+                    "review_pass": 2,
+                    "object_sha256": "d8dc9d93ed430c7debe1f58912d11f22e1e3c25b081e93dfd6e582690fbbd744",
+                    "object_path": "manuscripts/B/b-proof-000186.md",
+                    "round": 6,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  }
+                ],
+                "objections": [],
+                "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+                "at": "2026-12-21T17:40:20+08:00",
+                "written_by": "secretary:B",
+                "envelope": {
+                  "kind": "v-sign-issued",
+                  "to": "secretary:B",
+                  "at": "2026-12-21T17:40:20+08:00",
+                  "issued_by": "agent-V-V6"
+                }
+              },
+              "payload_problem": "",
+              "envelope": {
+                "kind": "v-sign-issued",
+                "to": "secretary:B",
+                "at": "2026-12-21T17:40:20+08:00",
+                "issued_by": "agent-V-V6"
+              },
+              "land": {
+                "checked": true,
+                "landed": true,
+                "state": "landed",
+                "code": "",
+                "by": "secretary:B",
+                "artifact_sha": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "manuscript_id": "000186",
+                "body_mismatch": false,
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000186.md",
+                  "line": 4,
+                  "why": "签块写进 `manuscripts/B/b-proof-000186.md` 第 4 行（连续 2/2）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 2,
+                    "need": 2,
+                    "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                    "at": "2026-12-21T17:40:20+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000027.jsonl#v-000006",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46；时间=2026-12-21T17:40:20+08:00；签名者=secretary:B；台账=verifications/000027.jsonl#v-000006；手稿号=000186",
+                    "problem": "",
+                    "manuscript_id": "000186",
+                    "manuscript_key": "000186",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000186 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "signed_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000186.md",
+                    "sha256": "f1b904f3f07a62cd93f74b6514e397f5e76ee0c8836205222489422874fb471e",
+                    "bytes": 10932,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=f1b904f3f07a… bytes=10932"
+                  }
+                },
+                "ledger_bit": "not_attempted",
+                "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                "sign_recorded": true,
+                "anchor": {
+                  "checked": true,
+                  "found": true,
+                  "ledger": "verifications/000027.jsonl#v-000006",
+                  "verification_id": "v-000006",
+                  "at": "2026-12-21T17:40:20+08:00",
+                  "verdict": "成立",
+                  "clean": true,
+                  "defect_steps": [],
+                  "why": "台账上最后一行盖着这个 sha 的是 v-000006（成立，2026-12-21T17:40:20+08:00）"
+                },
+                "anchor_source": "ledger",
+                "reason": "签块落进 `manuscripts/B/b-proof-000186.md` 第 4 行（手稿号 000186）"
+              },
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000186.md",
+                "line": 4,
+                "why": "签块写进 `manuscripts/B/b-proof-000186.md` 第 4 行（连续 2/2）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "at": "2026-12-21T17:40:20+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000027.jsonl#v-000006",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46；时间=2026-12-21T17:40:20+08:00；签名者=secretary:B；台账=verifications/000027.jsonl#v-000006；手稿号=000186",
+                  "problem": "",
+                  "manuscript_id": "000186",
+                  "manuscript_key": "000186",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000186 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "signed_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000186.md",
+                  "sha256": "f1b904f3f07a62cd93f74b6514e397f5e76ee0c8836205222489422874fb471e",
+                  "bytes": 10932,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=f1b904f3f07a… bytes=10932"
+                }
+              },
+              "submission": {
+                "checked": false,
+                "written": false,
+                "already": false,
+                "via": "",
+                "why": "调用方没给可写的 `store`（要 `rows` + `tx`）⇒ 签触发提交这一格没查（不是「没签」，也不是「已提交」）"
+              },
+              "refused_below_need": false,
+              "code": ""
+            },
+            "land": {
+              "checked": true,
+              "landed": true,
+              "state": "landed",
+              "code": "",
+              "by": "secretary:B",
+              "artifact_sha": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+              "manuscript_id": "000186",
+              "body_mismatch": false,
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000186.md",
+                "line": 4,
+                "why": "签块写进 `manuscripts/B/b-proof-000186.md` 第 4 行（连续 2/2）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "at": "2026-12-21T17:40:20+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000027.jsonl#v-000006",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46；时间=2026-12-21T17:40:20+08:00；签名者=secretary:B；台账=verifications/000027.jsonl#v-000006；手稿号=000186",
+                  "problem": "",
+                  "manuscript_id": "000186",
+                  "manuscript_key": "000186",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000186 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "signed_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000186.md",
+                  "sha256": "f1b904f3f07a62cd93f74b6514e397f5e76ee0c8836205222489422874fb471e",
+                  "bytes": 10932,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=f1b904f3f07a… bytes=10932"
+                }
+              },
+              "ledger_bit": "not_attempted",
+              "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+              "sign_recorded": true,
+              "anchor": {
+                "checked": true,
+                "found": true,
+                "ledger": "verifications/000027.jsonl#v-000006",
+                "verification_id": "v-000006",
+                "at": "2026-12-21T17:40:20+08:00",
+                "verdict": "成立",
+                "clean": true,
+                "defect_steps": [],
+                "why": "台账上最后一行盖着这个 sha 的是 v-000006（成立，2026-12-21T17:40:20+08:00）"
+              },
+              "anchor_source": "ledger",
+              "reason": "签块落进 `manuscripts/B/b-proof-000186.md` 第 4 行（手稿号 000186）"
+            },
+            "manuscript_write": {
+              "state": "written",
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "path": "manuscripts/B/b-proof-000186.md",
+              "line": 4,
+              "why": "签块写进 `manuscripts/B/b-proof-000186.md` 第 4 行（连续 2/2）",
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "at": "2026-12-21T17:40:20+08:00",
+                "signer": "secretary:B",
+                "ledger": "verifications/000027.jsonl#v-000006",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46；时间=2026-12-21T17:40:20+08:00；签名者=secretary:B；台账=verifications/000027.jsonl#v-000006；手稿号=000186",
+                "problem": "",
+                "manuscript_id": "000186",
+                "manuscript_key": "000186",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000186 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+              "signed_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+              "artifact": {
+                "checked": true,
+                "registered": true,
+                "path": "manuscripts/B/b-proof-000186.md",
+                "sha256": "f1b904f3f07a62cd93f74b6514e397f5e76ee0c8836205222489422874fb471e",
+                "bytes": 10932,
+                "producer": "agentflow.vsigns",
+                "why": "签块落盘后重登记：sha256=f1b904f3f07a… bytes=10932"
+              }
+            },
+            "registration": {
+              "checked": true,
+              "state": "opened",
+              "key": "b-register@000027@851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+              "item_id": "t-000040",
+              "owner": "",
+              "owner_known": true,
+              "code": "",
+              "reason": "新开「必须收录」义务 t-000040（收件实例 V6，此刻不在飞）",
+              "wake": {
+                "checked": true,
+                "state": "skipped",
+                "task_id": "t-000263",
+                "at": "2026-12-21T17:40:20+08:00",
+                "key": "b-awake@000027@851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "instance": "V6",
+                "instance_code": "t-000263",
+                "reason": "收件实例 V6 没叫起来：t-000263 在台账里没有那一行 ⇒ 没得跑；义务仍按实例地址留在板上"
+              },
+              "owner_instance": "V6",
+              "owner_source": "statements.created_by",
+              "owner_instance_code": "t-000263",
+              "recipient_address": "V6",
+              "recipient_state": "addressed",
+              "owner_why": "收件实例 V6（实例码 t-000263，来源 statements.created_by），此刻没有在飞的台账号（义务等它下一次起跑）",
+              "problems": [],
+              "statement_id": "000027"
+            },
+            "statement_id": "000027",
+            "proof_no": 7,
+            "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+            "grade": "",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 2,
+            "need": 2,
+            "streak_ok": true,
+            "reason": "签已颁发并落回手稿；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）",
+            "manuscript_signed": true,
+            "filed": "not_read_by_v",
+            "v_review": {},
+            "signed_delivery": {
+              "checked": true,
+              "state": "dispatched",
+              "receipt": "delivered",
+              "item_id": "t-000041",
+              "key": "v-signed@77c6e51073f3",
+              "role": "B",
+              "parent_task_id": "t-000021",
+              "reason": "已投给 t-000021 的板项 t-000041",
+              "detail_path": "V 已经把签签进稿里：`manuscripts/B/b-proof-000186.md`\n- 稿路径：`manuscripts/B/b-proof-000186.md`\n- 正文 sha256：`851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46`\n- 签 id：`out/vsigns/851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46.json`\n- 签于：2026-12-21T17:40:20+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:B；台账：`verifications/000027.jsonl#v-000006`\n- 门槛：2/2（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。\n",
+              "existing": false
+            }
+          },
+          "ledger": "verifications/000027.jsonl#v-000006",
+          "reason": "v-000006：成立（签在稿上；命题行由 B 收录时认领）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [
+            {
+              "stmt_id": "000000",
+              "paths": [
+                {
+                  "dep_id": "manuscripts/B/b-proof-000186.md#L38",
+                  "used_by": "stmt:000000#p7",
+                  "path_group": 1,
+                  "note": "记号与前提。设 n ≥ 3 且 3 ／ n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:00002…",
+                  "note_source": "## 依赖·引用",
+                  "status": "",
+                  "label": "",
+                  "quote": "记号与前提。设 n ≥ 3 且 3 ／ n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:00002…"
+                }
+              ],
+              "path_groups": [
+                1
+              ],
+              "dep_ids": [
+                "manuscripts/B/b-proof-000186.md#L38"
+              ],
+              "statement_full": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图。称 E 的一个定向 D 为 G 的全局三角定向，若每个顶点 v∈V 恰好落在 D 的一个有向 3-圈（三个互异顶点 x,y,z 上的三条弧 x→y、y→z、z→x）中；称 G 的一个两两顶点不交的三角形（3 个顶点的完全子图）族 {T_1,…,T_m} 为 G 的 K_3-因子，若 ∪_{i=1}^{m}V(T_i)=V。则：(1) G 存在全局三角定向当且仅当 G 存在 K_3-因子；(2) 因而若 3∤n，则 G 不存在全局三角定向；(3) 结论 (1)(2) 对一切有限简单图成立，不需要 G 连通、无桥、k-正则，也不需要 n 具有奇偶性条件。",
+              "statement_digest": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图。称 E 的一个定向 D 为 G 的全局三角定向，若每个顶点 v∈V 恰好落在 D 的一个有向 3-圈（三个互异顶点 x,y,z 上的三条弧 x→y、y→z、z→x）中；称 G 的一个两两顶点不交的三角形（3 个顶点的完全子图）族 {T_1,…,T_m} 为 G 的 K_3-因子，若 ∪_{i=1}^{m}V(T_i)=V。则：(1) G 存在全局三角定向当且仅当 G 存在 K_3-因子；(2) 因而若 3∤n，则 G 不存在全局三角定向；(3) 结论 (1)(2) 对一切有限简单图成立，不需要 G 连通、无桥、k-正则，也不需要 n 具有奇偶性条件。",
+              "statement_missing": false,
+              "statement_label": "",
+              "evidence_kind": "proof_review",
+              "admissible": true,
+              "grade": "pre_theorem",
+              "dependency_class": "proposition",
+              "dependency_ok": false,
+              "statement_status": "active",
+              "manuscript": "manuscripts/B/b-proof-000095.md",
+              "manuscript_missing": false
+            },
+            {
+              "stmt_id": "000001",
+              "paths": [
+                {
+                  "dep_id": "manuscripts/B/b-proof-000186.md#L41",
+                  "used_by": "stmt:000001#p7",
+                  "path_group": 1,
+                  "note": "(b) 一侧在 k < 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k < 2n/3（于是 2 ≤ k ≤ n−1 且 nk 为偶数）。…",
+                  "note_source": "## 依赖·引用",
+                  "status": "",
+                  "label": "",
+                  "quote": "(b) 一侧在 k < 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k < 2n/3（于是 2 ≤ k ≤ n−1 且 nk 为偶数）。…"
+                }
+              ],
+              "path_groups": [
+                1
+              ],
+              "dep_ids": [
+                "manuscripts/B/b-proof-000186.md#L41"
+              ],
+              "statement_full": "设 n, k 为整数，n ≥ 6，2 ≤ k ≤ n−1，且 nk 为偶数。若 k < 2n/3，则存在 n 个顶点的简单、连通、无桥的 k-正则图 G，使得 G 不含 K_3-因子（即不存在由两两顶点不交的三角形构成的 V(G) 的划分）。",
+              "statement_digest": "设 n, k 为整数，n ≥ 6，2 ≤ k ≤ n−1，且 nk 为偶数。若 k < 2n/3，则存在 n 个顶点的简单、连通、无桥的 k-正则图 G，使得 G 不含 K_3-因子（即不存在由两两顶点不交的三角形构成的 V(G) 的划分）。",
+              "statement_missing": false,
+              "statement_label": "",
+              "evidence_kind": "proof_review",
+              "admissible": true,
+              "grade": "pre_theorem",
+              "dependency_class": "proposition",
+              "dependency_ok": false,
+              "statement_status": "active",
+              "manuscript": "manuscripts/B/b-proof-000096.md",
+              "manuscript_missing": false
+            },
+            {
+              "stmt_id": "000012",
+              "paths": [
+                {
+                  "dep_id": "manuscripts/B/b-proof-000186.md#L42",
+                  "used_by": "stmt:000012#p7",
+                  "path_group": 1,
+                  "note": "候选公式 (3)。设 n ≥ 6、3 ／ n。由 stmt:000012，k_min(n) = 3（n ≡ 0 mod 6 时）或 4（n ≡ 3 mod 6…",
+                  "note_source": "## 依赖·引用",
+                  "status": "",
+                  "label": "",
+                  "quote": "候选公式 (3)。设 n ≥ 6、3 ／ n。由 stmt:000012，k_min(n) = 3（n ≡ 0 mod 6 时）或 4（n ≡ 3 mod 6…"
+                }
+              ],
+              "path_groups": [
+                1
+              ],
+              "dep_ids": [
+                "manuscripts/B/b-proof-000186.md#L42"
+              ],
+              "statement_full": "设 n 为整数，n ≥ 3 且 3 | n。记 k_min(n) 为满足下述条件的最小整数 k：存在 n 个顶点的简单、连通、无桥的 k-正则图 G，及 G 的一个全局三角定向（即 G 的全部边的一个定向，使每个顶点恰好落在一个有向 3-圈——互异顶点 x,y,z 上的三条弧 x→y、y→z、z→x——中）。则：(a) k_min(3) = 2；(b) 若 n ≥ 6 且 n ≡ 0 (mod 6)，则 k_min(n) = 3；(c) 若 n ≥ 6 且 n ≡ 3 (mod 6)，则 k_min(n) = 4；(d) 特别地，n ≡ 3 (mod 6)、n ≥ 9 时不存在 n 顶点的 3-正则简单图（因 nk = 3n 为奇数），故『n ≥ 6 且 3 | n 时最小 k = 3』这一说法对 n ≡ 3 (mod 6) 不成立。",
+              "statement_digest": "设 n 为整数，n ≥ 3 且 3 | n。记 k_min(n) 为满足下述条件的最小整数 k：存在 n 个顶点的简单、连通、无桥的 k-正则图 G，及 G 的一个全局三角定向（即 G 的全部边的一个定向，使每个顶点恰好落在一个有向 3-圈——互异顶点 x,y,z 上的三条弧 x→y、y→z、z→x——中）。则：(a) k_min(3) = 2；(b) 若 n ≥ 6 且 n ≡ 0 (mod 6)，则 k_min(n) = 3；(c) 若 n ≥ 6 且 n ≡ 3 (mod 6)，则 k_min(n) = 4；(d) 特别地，n ≡ 3 (mod 6)、n ≥ 9 时不存在 n 顶点的 3-正则简单图（因 nk = 3n 为奇数），故『n ≥ 6 且 3 | n 时最小 k = 3』这一说法对 n ≡ 3 (mod 6) 不成立。",
+              "statement_missing": false,
+              "statement_label": "",
+              "evidence_kind": "proof_review",
+              "admissible": true,
+              "grade": "pre_theorem",
+              "dependency_class": "proposition",
+              "dependency_ok": false,
+              "statement_status": "active",
+              "manuscript": "manuscripts/B/b-proof-000118.md",
+              "manuscript_missing": false
+            },
+            {
+              "stmt_id": "000013",
+              "paths": [
+                {
+                  "dep_id": "manuscripts/B/b-proof-000186.md#L40",
+                  "used_by": "stmt:000013#p7",
+                  "path_group": 1,
+                  "note": "(a) 一侧在 k ≥ 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k ≥ 2n/3；设 G 是任一张 n 顶点简单、连通、2-边连通的…",
+                  "note_source": "## 依赖·引用",
+                  "status": "",
+                  "label": "",
+                  "quote": "(a) 一侧在 k ≥ 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k ≥ 2n/3；设 G 是任一张 n 顶点简单、连通、2-边连通的…"
+                }
+              ],
+              "path_groups": [
+                1
+              ],
+              "dep_ids": [
+                "manuscripts/B/b-proof-000186.md#L40"
+              ],
+              "statement_full": "设 n 为整数，n ≥ 6 且 3 | n，记 k := n/3。设 G 是 n 个顶点的有限简单图。则：(1) 若 δ(G) ≥ 2n/3，则 G 含 K_3-因子（即存在 V(G) 的划分 {T_1,…,T_k}，使每个 T_i 恰含 3 个顶点且 G[T_i] ≅ K_3，三顶点两两相邻）；(2) 若 G 是 d-正则简单图（每个顶点的度都等于整数 d）且 d ≥ 2n/3 且 nd 为偶数，则 G 也含 K_3-因子。",
+              "statement_digest": "设 n 为整数，n ≥ 6 且 3 | n，记 k := n/3。设 G 是 n 个顶点的有限简单图。则：(1) 若 δ(G) ≥ 2n/3，则 G 含 K_3-因子（即存在 V(G) 的划分 {T_1,…,T_k}，使每个 T_i 恰含 3 个顶点且 G[T_i] ≅ K_3，三顶点两两相邻）；(2) 若 G 是 d-正则简单图（每个顶点的度都等于整数 d）且 d ≥ 2n/3 且 nd 为偶数，则 G 也含 K_3-因子。",
+              "statement_missing": false,
+              "statement_label": "",
+              "evidence_kind": "proof_review",
+              "admissible": true,
+              "grade": "pre_theorem",
+              "dependency_class": "proposition",
+              "dependency_ok": false,
+              "statement_status": "active",
+              "manuscript": "manuscripts/B/b-proof-000123.md",
+              "manuscript_missing": false
+            },
+            {
+              "stmt_id": "000025",
+              "paths": [
+                {
+                  "dep_id": "manuscripts/B/b-proof-000186.md#L37",
+                  "used_by": "stmt:000025#p7",
+                  "path_group": 1,
+                  "note": "记号与前提。设 n ≥ 3 且 3 ／ n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:00002…",
+                  "note_source": "## 依赖·引用",
+                  "status": "",
+                  "label": "",
+                  "quote": "记号与前提。设 n ≥ 3 且 3 ／ n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:00002…"
+                }
+              ],
+              "path_groups": [
+                1
+              ],
+              "dep_ids": [
+                "manuscripts/B/b-proof-000186.md#L37"
+              ],
+              "statement_full": "设 n ≥ 3 为整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G、G 的边集的定向 D 与顶点 v ∈ V(G)，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（三个互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为 G 的全局三角定向若 c_D(v) = 1 对每个 v ∈ V(G) 成立。记 S(n) := {k ∈ K_n : 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向}，k_min(n) := min S(n)（S(n) = ∅ 时取空值）；记 K_min^强(n) := min{ k ∈ K_n : (i) 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向；(ii) 对每个 k' ∈ K_n 且 k' ≥ k，存在 n 个顶点的简单、连通、无桥的 k'-正则图具有全局三角定向 }（该集为 ∅ 时取空值）。则：(1) K_min^强(n) = min{ k ∈ S(n) : {k' ∈ K_n : k' ≥ k} ⊆ S(n) }；故当 S(n) 非空时 K_min^强(n) = k_min(n) 当且仅当 S(n) 在 K_n 中对「≥」向上封闭（即对每个 k ∈ S(n) 与每个 k' ∈ K_n，k' ≥ k 蕴含 k' ∈ S(n)）。(2) 若 3 | n，则 S(n) = { k ∈ K_n : k ≥ k_min(n) }（向上封闭），且 K_min^强(n) = k_min(n)，其值由 stmt:000012 给出：n = 3 时为 2，n ≥ 6 且 n ≡ 0 (mod 6) 时为 3，n ≥ 6 且 n ≡ 3 (mod 6) 时为 4。(3) 若 3 ∤ n，则 S(n) = ∅，故 k_min(n) 与 K_min^强(n) 同为取空值。(4) n = 3 时 K_3 = {2} 且 S(3) = {2}，k_min(3) = K_min^强(3) = 2，与 stmt:000012 的 (a) 一致；又 3 顶点简单图满足 δ(G) ≥ 2·3/3 = 2 的只有 K_3，由 stmt:000014 它有 K_3-因子，而 stmt:000013 的假设 n ≥ 6 不覆盖 n = 3，故引用 stmt:000013 时 n = 3 一档由 stmt:000014（配合 stmt:000000）补上，二者无矛盾。",
+              "statement_digest": "设 n ≥ 3 为整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G、G 的边集的定向 D 与顶点 v ∈ V(G)，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（三个互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为 G 的全局三角定向若 c_D(v) = 1 对每个 v ∈ V(G) 成立。记 S(n) := {k ∈ K_n : 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向}，k_min(n) := min S(n)（S(n) = ∅ 时取空值）；记 K_min^强(n) := min{ k ∈ K_n : (i) 存在 n 个顶点的简单、连通、无桥的 k-正则图具有全局三角定向；(ii) 对每个 k' ∈ K_n 且 k' ≥ k，存在 n 个顶点的简单、连通、无桥的 k'-正则图具有全局三角定向 }（该集为 ∅ 时取空值）。则：(1) K_min^强(n) = min{ k ∈ S(n) : {k' ∈ K_n : k' ≥ k} ⊆ S(n) }；故当 S(n) 非空时 K_min^强(n) = k_min(n) 当且仅当 S(n) 在 K_n 中对「≥」向上封闭（即对每个 k ∈ S(n) 与每个 k' ∈ K_n，k' ≥ k 蕴含 k' ∈ S……（以下截断，全文共 1063 字）",
+              "statement_missing": false,
+              "statement_label": "",
+              "evidence_kind": "proof_review",
+              "admissible": true,
+              "grade": "pre_theorem",
+              "dependency_class": "proposition",
+              "dependency_ok": false,
+              "statement_status": "active",
+              "manuscript": "manuscripts/F/f-proof-000014.md",
+              "manuscript_missing": false
+            },
+            {
+              "stmt_id": "000028",
+              "paths": [
+                {
+                  "dep_id": "manuscripts/B/b-proof-000186.md#L39",
+                  "used_by": "stmt:000028#p7",
+                  "path_group": 1,
+                  "note": "记号与前提。设 n ≥ 3 且 3 ／ n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:00002…",
+                  "note_source": "## 依赖·引用",
+                  "status": "",
+                  "label": "",
+                  "quote": "记号与前提。设 n ≥ 3 且 3 ／ n；定义可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}（与 stmt:00002…"
+                }
+              ],
+              "path_groups": [
+                1
+              ],
+              "dep_ids": [
+                "manuscripts/B/b-proof-000186.md#L39"
+              ],
+              "statement_full": "设 G=(V,E) 为简单图。称 G 的一个三角形族 {T_1,…,T_m} 为 G 的 K_3-因子，若每个 T_i 都是 G 的三角形（即由三个互异顶点构成的完全子图），各顶点集 V(T_i) 两两不交，且 ⋃_{i=1}^{m} V(T_i)=V。",
+              "statement_digest": "（这是 `concept` 类依赖：概念 / 定义与命题同级、没有等级轴；按「在册 ∧ active」核 —— 名下没有证明稿是结构，不是缺材料）",
+              "statement_missing": false,
+              "statement_label": "",
+              "evidence_kind": "proof_review",
+              "admissible": true,
+              "grade": "pre_theorem",
+              "dependency_class": "concept",
+              "dependency_ok": true,
+              "statement_status": "active",
+              "manuscript": "manuscripts/B/b-proof-000185.md",
+              "manuscript_missing": false
+            }
+          ],
+          "citation_checks": [
+            {
+              "stmt_id": "000000",
+              "verdict": "consistent",
+              "quote_verbatim": false,
+              "note": "F 在第 2、3、4、8、9、11、12 步使用全局三角定向与 K_3-因子存在性的等价及其逆否，与 stmt:000000 (1) 一致。",
+              "in_material": true
+            },
+            {
+              "stmt_id": "000001",
+              "verdict": "consistent",
+              "quote_verbatim": false,
+              "note": "第 4、7、8 步在 n≥6、2≤k≤n−1、nk 偶且 k<2n/3 时引用存在无 K_3-因子的连通无桥 k-正则图，条件与结论均对得上。",
+              "in_material": true
+            },
+            {
+              "stmt_id": "000012",
+              "verdict": "consistent",
+              "quote_verbatim": false,
+              "note": "第 12 步按 n≡0 (mod 6) 与 n≡3 (mod 6) 分别取 k_min(n)=3、4，与 stmt:000012 的分情形结论一致。",
+              "in_material": true
+            },
+            {
+              "stmt_id": "000013",
+              "verdict": "consistent",
+              "quote_verbatim": false,
+              "note": "第 3、9 步只用到 (2)：d-正则简单图在 d≥2n/3 且 nd 偶时含 K_3-因子，引用条件完整。",
+              "in_material": true
+            },
+            {
+              "stmt_id": "000025",
+              "verdict": "consistent",
+              "quote_verbatim": false,
+              "note": "第 1、5、10 步使用其 K_n 定义并据此计算显式值，定义与用法一致。",
+              "in_material": true
+            },
+            {
+              "stmt_id": "000028",
+              "verdict": "consistent",
+              "quote_verbatim": false,
+              "note": "这是概念类依赖；F 仅以之登记 K_3-因子术语，属于合法概念依赖。",
+              "in_material": true
+            }
+          ],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "没问题",
+            "axis": "clean",
+            "unwired": false,
+            "reason": "该回复逐关核对了假设、定理链、记号、条件性措辞、依赖关系及 6 条引用，并明确未发现需修改的步骤或表述，未指出任何缺陷。",
+            "basis": [
+              "沿假设、定理链、记号、条件性措辞与依赖面逐关核对，并逐条核对 6 条引用；未找到需要修改的步骤或表述。",
+              "\"findings\":[]",
+              "各条 citation_checks 均给出 consistent 及对应步骤的核对说明。"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000199",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 195,
+              "prompt_sha256": "56d139181a532ab9b1c8d8c379bbeee8007a9d45c4680b58ec387b2dfe8a79d4",
+              "tokens": 2245,
+              "usd": 0.000709
+            },
+            "verdict": "成立",
+            "defect_step": null,
+            "fault_kind": "",
+            "fault_cause": "report_gap",
+            "report_gap": "未记录反例构造尝试的具体位置或过程。",
+            "advisory_kind": "",
+            "statement_id": "000027",
+            "proof_no": 7,
+            "material": {
+              "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"沿假设、定理链、记号、条件性措辞与依赖面逐关核对，并逐条核对 6 条引用；未找到需要修改的步骤或表述。\",\"findings\":[],\"citation_checks\":[{\"stmt_id\":\"000000\",\"verdict\":\"consistent\",\"quote_verbatim\":false,\"note\":\"F 在第 2、3、4、8、9、11、12 步使用全局三角定向与 K_3-因子存在性的等价及其逆否，与 stmt:000000 (1) 一致。\"},{\"stmt_id\":\"000001\",\"verdict\":\"consistent\",\"quote_verbatim\":false,\"note\":\"第 4、7、8 步在 n≥6、2≤k≤n−1、nk 偶且 k<2n/3 时引用存在无 K_3-因子的连通无桥 k-正则图，条件与结论均对得上。\"},{\"stmt_id\":\"000012\",\"verdict\":\"consistent\",\"quote_verbatim\":false,\"note\":\"第 12 步按 n≡0 (mod 6) 与 n≡3 (mod 6) 分别取 k_min(n)=3、4，与 stmt:000012 的分情形结论一致。\"},{\"stmt_id\":\"000013\",\"verdict\":\"consistent\",\"quote_verbatim\":false,\"note\":\"第 3、9 步只用到 (2)：d-正则简单图在 d≥2n/3 且 nd 偶时含 K_3-因子，引用条件完整。\"},{\"stmt_id\":\"000025\",\"verdict\":\"consistent\",\"quote_verbatim\":false,\"note\":\"第 1、5、10 步使用其 K_n 定义并据此计算显式值，定义与用法一致。\"},{\"stmt_id\":\"000028\",\"verdict\":\"consistent\",\"quote_verbatim\":false,\"note\":\"这是概念类依赖；F 仅以之登记 K_3-因子术语，属于合法概念依赖。\"}]}",
+              "ledger_row": {
+                "verdict": "成立",
+                "defect_step": null
+              }
+            },
+            "defect_scope": "",
+            "defect_step_basis": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": true,
+            "issued": true,
+            "decision": "签发",
+            "landed": true,
+            "writeback": {
+              "written": false,
+              "rolled_back": false,
+              "deferred_to": "filing:B",
+              "sign_issued": true,
+              "append_state": "appended_by_caller",
+              "vsign": {
+                "written": true,
+                "idempotent": false,
+                "conflict": false,
+                "path": "out/vsigns/851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46.json",
+                "archive_error": "",
+                "reason": "签已落盘",
+                "sign": {
+                  "schema": "vsign/1",
+                  "artifact_sha": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "artifact_path": "manuscripts/B/b-proof-000186.md",
+                  "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+                  "ledger": "verifications/000027.jsonl#v-000006",
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "counted_by": "sign_counting",
+                  "decided_by": "secretary_judge",
+                  "count_unit": "manuscript+proof_sha256",
+                  "crossed_calls": 1,
+                  "count": 2,
+                  "legacy": false,
+                  "passes": [
+                    {
+                      "verification_id": "v-000005",
+                      "at": "2026-12-21T17:39:54+08:00",
+                      "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                      "review_call": "77c6e51073f3",
+                      "review_pass": 1,
+                      "object_sha256": "d8dc9d93ed430c7debe1f58912d11f22e1e3c25b081e93dfd6e582690fbbd744",
+                      "object_path": "manuscripts/B/b-proof-000186.md",
+                      "round": 5,
+                      "verdict": "成立",
+                      "axis": "clean"
+                    },
+                    {
+                      "verification_id": "v-000006",
+                      "at": "2026-12-21T17:40:20+08:00",
+                      "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                      "review_call": "77c6e51073f3",
+                      "review_pass": 2,
+                      "object_sha256": "d8dc9d93ed430c7debe1f58912d11f22e1e3c25b081e93dfd6e582690fbbd744",
+                      "object_path": "manuscripts/B/b-proof-000186.md",
+                      "round": 6,
+                      "verdict": "成立",
+                      "axis": "clean"
+                    }
+                  ],
+                  "objections": [],
+                  "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+                  "at": "2026-12-21T17:40:20+08:00",
+                  "written_by": "secretary:B",
+                  "envelope": {
+                    "kind": "v-sign-issued",
+                    "to": "secretary:B",
+                    "at": "2026-12-21T17:40:20+08:00",
+                    "issued_by": "agent-V-V6"
+                  }
+                },
+                "payload_problem": "",
+                "envelope": {
+                  "kind": "v-sign-issued",
+                  "to": "secretary:B",
+                  "at": "2026-12-21T17:40:20+08:00",
+                  "issued_by": "agent-V-V6"
+                },
+                "land": {
+                  "checked": true,
+                  "landed": true,
+                  "state": "landed",
+                  "code": "",
+                  "by": "secretary:B",
+                  "artifact_sha": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "manuscript_id": "000186",
+                  "body_mismatch": false,
+                  "manuscript_write": {
+                    "state": "written",
+                    "written": true,
+                    "idempotent": false,
+                    "missing": false,
+                    "path": "manuscripts/B/b-proof-000186.md",
+                    "line": 4,
+                    "why": "签块写进 `manuscripts/B/b-proof-000186.md` 第 4 行（连续 2/2）",
+                    "reading": {
+                      "found": true,
+                      "signed": true,
+                      "verdict": "成立",
+                      "streak": 2,
+                      "need": 2,
+                      "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                      "at": "2026-12-21T17:40:20+08:00",
+                      "signer": "secretary:B",
+                      "ledger": "verifications/000027.jsonl#v-000006",
+                      "statement_id": "",
+                      "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46；时间=2026-12-21T17:40:20+08:00；签名者=secretary:B；台账=verifications/000027.jsonl#v-000006；手稿号=000186",
+                      "problem": "",
+                      "manuscript_id": "000186",
+                      "manuscript_key": "000186",
+                      "identity_state": "resolved",
+                      "identity_why": "签块的手稿号 000186 与这一份稿相同"
+                    },
+                    "code": "",
+                    "body_mismatch": false,
+                    "body_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                    "signed_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                    "artifact": {
+                      "checked": true,
+                      "registered": true,
+                      "path": "manuscripts/B/b-proof-000186.md",
+                      "sha256": "f1b904f3f07a62cd93f74b6514e397f5e76ee0c8836205222489422874fb471e",
+                      "bytes": 10932,
+                      "producer": "agentflow.vsigns",
+                      "why": "签块落盘后重登记：sha256=f1b904f3f07a… bytes=10932"
+                    }
+                  },
+                  "ledger_bit": "not_attempted",
+                  "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                  "sign_recorded": true,
+                  "anchor": {
+                    "checked": true,
+                    "found": true,
+                    "ledger": "verifications/000027.jsonl#v-000006",
+                    "verification_id": "v-000006",
+                    "at": "2026-12-21T17:40:20+08:00",
+                    "verdict": "成立",
+                    "clean": true,
+                    "defect_steps": [],
+                    "why": "台账上最后一行盖着这个 sha 的是 v-000006（成立，2026-12-21T17:40:20+08:00）"
+                  },
+                  "anchor_source": "ledger",
+                  "reason": "签块落进 `manuscripts/B/b-proof-000186.md` 第 4 行（手稿号 000186）"
+                },
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000186.md",
+                  "line": 4,
+                  "why": "签块写进 `manuscripts/B/b-proof-000186.md` 第 4 行（连续 2/2）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 2,
+                    "need": 2,
+                    "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                    "at": "2026-12-21T17:40:20+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000027.jsonl#v-000006",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46；时间=2026-12-21T17:40:20+08:00；签名者=secretary:B；台账=verifications/000027.jsonl#v-000006；手稿号=000186",
+                    "problem": "",
+                    "manuscript_id": "000186",
+                    "manuscript_key": "000186",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000186 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "signed_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000186.md",
+                    "sha256": "f1b904f3f07a62cd93f74b6514e397f5e76ee0c8836205222489422874fb471e",
+                    "bytes": 10932,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=f1b904f3f07a… bytes=10932"
+                  }
+                },
+                "submission": {
+                  "checked": false,
+                  "written": false,
+                  "already": false,
+                  "via": "",
+                  "why": "调用方没给可写的 `store`（要 `rows` + `tx`）⇒ 签触发提交这一格没查（不是「没签」，也不是「已提交」）"
+                },
+                "refused_below_need": false,
+                "code": ""
+              },
+              "land": {
+                "checked": true,
+                "landed": true,
+                "state": "landed",
+                "code": "",
+                "by": "secretary:B",
+                "artifact_sha": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "manuscript_id": "000186",
+                "body_mismatch": false,
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000186.md",
+                  "line": 4,
+                  "why": "签块写进 `manuscripts/B/b-proof-000186.md` 第 4 行（连续 2/2）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 2,
+                    "need": 2,
+                    "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                    "at": "2026-12-21T17:40:20+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000027.jsonl#v-000006",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46；时间=2026-12-21T17:40:20+08:00；签名者=secretary:B；台账=verifications/000027.jsonl#v-000006；手稿号=000186",
+                    "problem": "",
+                    "manuscript_id": "000186",
+                    "manuscript_key": "000186",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000186 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "signed_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000186.md",
+                    "sha256": "f1b904f3f07a62cd93f74b6514e397f5e76ee0c8836205222489422874fb471e",
+                    "bytes": 10932,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=f1b904f3f07a… bytes=10932"
+                  }
+                },
+                "ledger_bit": "not_attempted",
+                "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                "sign_recorded": true,
+                "anchor": {
+                  "checked": true,
+                  "found": true,
+                  "ledger": "verifications/000027.jsonl#v-000006",
+                  "verification_id": "v-000006",
+                  "at": "2026-12-21T17:40:20+08:00",
+                  "verdict": "成立",
+                  "clean": true,
+                  "defect_steps": [],
+                  "why": "台账上最后一行盖着这个 sha 的是 v-000006（成立，2026-12-21T17:40:20+08:00）"
+                },
+                "anchor_source": "ledger",
+                "reason": "签块落进 `manuscripts/B/b-proof-000186.md` 第 4 行（手稿号 000186）"
+              },
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000186.md",
+                "line": 4,
+                "why": "签块写进 `manuscripts/B/b-proof-000186.md` 第 4 行（连续 2/2）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "at": "2026-12-21T17:40:20+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000027.jsonl#v-000006",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46；时间=2026-12-21T17:40:20+08:00；签名者=secretary:B；台账=verifications/000027.jsonl#v-000006；手稿号=000186",
+                  "problem": "",
+                  "manuscript_id": "000186",
+                  "manuscript_key": "000186",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000186 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "signed_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000186.md",
+                  "sha256": "f1b904f3f07a62cd93f74b6514e397f5e76ee0c8836205222489422874fb471e",
+                  "bytes": 10932,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=f1b904f3f07a… bytes=10932"
+                }
+              },
+              "registration": {
+                "checked": true,
+                "state": "opened",
+                "key": "b-register@000027@851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "item_id": "t-000040",
+                "owner": "",
+                "owner_known": true,
+                "code": "",
+                "reason": "新开「必须收录」义务 t-000040（收件实例 V6，此刻不在飞）",
+                "wake": {
+                  "checked": true,
+                  "state": "skipped",
+                  "task_id": "t-000263",
+                  "at": "2026-12-21T17:40:20+08:00",
+                  "key": "b-awake@000027@851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "instance": "V6",
+                  "instance_code": "t-000263",
+                  "reason": "收件实例 V6 没叫起来：t-000263 在台账里没有那一行 ⇒ 没得跑；义务仍按实例地址留在板上"
+                },
+                "owner_instance": "V6",
+                "owner_source": "statements.created_by",
+                "owner_instance_code": "t-000263",
+                "recipient_address": "V6",
+                "recipient_state": "addressed",
+                "owner_why": "收件实例 V6（实例码 t-000263，来源 statements.created_by），此刻没有在飞的台账号（义务等它下一次起跑）",
+                "problems": [],
+                "statement_id": "000027"
+              },
+              "statement_id": "000027",
+              "proof_no": 7,
+              "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+              "grade": "",
+              "kind_upgrade": {},
+              "upgrade_note": "",
+              "grade_recomputed": {},
+              "streak": 2,
+              "need": 2,
+              "streak_ok": true,
+              "reason": "签已颁发并落回手稿；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）"
+            },
+            "streak": 2,
+            "need": 2,
+            "streak_ok": true,
+            "projected": 2,
+            "same_sha": true,
+            "state": "signed",
+            "reason": "系统计数 2/2（sign_counting）⇒ 地板已过：由 V 的秘书自动发签（不问模型）；签已颁发并由收方秘书落回手稿（命题行由 B 收录时按正文 sha 认领）",
+            "within_call": 2,
+            "review_call": "77c6e51073f3",
+            "ledger_streak": 2,
+            "counted_by": "sign_counting",
+            "sign_count": {
+              "checked": true,
+              "ok": true,
+              "count": 2,
+              "need": 2,
+              "review_call": "77c6e51073f3",
+              "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+              "passes": [
+                {
+                  "verification_id": "v-000005",
+                  "at": "2026-12-21T17:39:54+08:00",
+                  "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "review_call": "77c6e51073f3",
+                  "review_pass": 1,
+                  "object_sha256": "d8dc9d93ed430c7debe1f58912d11f22e1e3c25b081e93dfd6e582690fbbd744",
+                  "object_path": "manuscripts/B/b-proof-000186.md",
+                  "round": 5,
+                  "verdict": "成立",
+                  "axis": "clean"
+                },
+                {
+                  "verification_id": "v-000006",
+                  "at": "2026-12-21T17:40:20+08:00",
+                  "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "review_call": "77c6e51073f3",
+                  "review_pass": 2,
+                  "object_sha256": "d8dc9d93ed430c7debe1f58912d11f22e1e3c25b081e93dfd6e582690fbbd744",
+                  "object_path": "manuscripts/B/b-proof-000186.md",
+                  "round": 6,
+                  "verdict": "成立",
+                  "axis": "clean"
+                }
+              ],
+              "legacy": false,
+              "counted_by": "sign_counting",
+              "legacy_rows": 0,
+              "decided_by": "secretary_judge",
+              "count_unit": "manuscript+proof_sha256",
+              "unit_manuscript": "manuscripts/B/b-proof-000186.md",
+              "crossed_calls": 1,
+              "calls": [
+                "77c6e51073f3"
+              ],
+              "anchor_is_last": true,
+              "fault": {},
+              "faults": 0,
+              "non_standing_faults": 0,
+              "mechanical_rows": 0,
+              "replayed": 0,
+              "terminated": "",
+              "why": "秘书断言累计：同一份正文（`manuscripts/B/b-proof-000186.md` / 851c27f2cfa1…）按时间跨送审连续 clean 2/2 轮（跨 1 个 review_call；同号重放 0 条不计；老行 0 条不进这一组），已达门槛",
+              "review_call_count": {
+                "checked": true,
+                "ok": true,
+                "count": 2,
+                "need": 2,
+                "review_call": "77c6e51073f3",
+                "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "passes": [
+                  {
+                    "verification_id": "v-000005",
+                    "at": "2026-12-21T17:39:54+08:00",
+                    "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                    "review_call": "77c6e51073f3",
+                    "review_pass": 1,
+                    "object_sha256": "d8dc9d93ed430c7debe1f58912d11f22e1e3c25b081e93dfd6e582690fbbd744",
+                    "object_path": "manuscripts/B/b-proof-000186.md",
+                    "round": 5,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  },
+                  {
+                    "verification_id": "v-000006",
+                    "at": "2026-12-21T17:40:20+08:00",
+                    "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                    "review_call": "77c6e51073f3",
+                    "review_pass": 2,
+                    "object_sha256": "d8dc9d93ed430c7debe1f58912d11f22e1e3c25b081e93dfd6e582690fbbd744",
+                    "object_path": "manuscripts/B/b-proof-000186.md",
+                    "round": 6,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  }
+                ],
+                "legacy": false,
+                "counted_by": "sign_counting",
+                "legacy_rows": 0,
+                "decided_by": "",
+                "count_unit": "",
+                "unit_manuscript": "",
+                "crossed_calls": 0,
+                "calls": [],
+                "anchor_is_last": true,
+                "fault": {},
+                "faults": 0,
+                "non_standing_faults": 0,
+                "mechanical_rows": 0,
+                "replayed": 0,
+                "terminated": "",
+                "why": "系统计数：`77c6e51073f3` 这一趟连续 clean 2/2 轮（同号重放 0 条不计；老行 0 条不进这一组）"
+              },
+              "anchor_pass": 2,
+              "anchor_call": "77c6e51073f3",
+              "rounds_planned": 2,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "plan_source": "row"
+            },
+            "decided_by": "secretary_judge",
+            "count_unit": "manuscript+proof_sha256",
+            "crossed_calls": 1,
+            "blocked_by_fault": {},
+            "fault": false,
+            "basis": [
+              "system_count=2",
+              "need=2",
+              "decided_by=secretary_judge",
+              "count_unit=manuscript+proof_sha256",
+              "crossed_calls=1",
+              "within_call=2（调用方自称，只作读数）",
+              "counted_by=sign_counting",
+              "auto_issue:floor_passed"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "signed",
+              "ok": true,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000027",
+              "proof_no": 7,
+              "sha": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+              "verification_id": "v-000006",
+              "verdict": "成立",
+              "round": 6,
+              "unresolved_errors": 0,
+              "rows": 6,
+              "proof_rows": 3,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000004",
+                  "verdict": "有毛病",
+                  "round": 4,
+                  "at": "2026-12-21T17:37:27+08:00",
+                  "proof_no": 7,
+                  "proof_sha256": "09186869306921efed8e31d92ba44bbda818d88e45dd3f49dac8ee6700a48b60",
+                  "signed_bit3": false,
+                  "unresolved_errors": 2,
+                  "why": "第 1 步及其依据行、依赖表引用了不在 statements 台账中的 stmt:000004，构成悬空引用，必须删去或改指在册条目。；引用核实挡下了「成立」：000004 判 unknown（只读台账中 this id 不在册且正文读不到，无法核验其内容或等级。） —— stronger 是引用被夸大、unrelated 是引错了、inadmissible 是被引条目不够格被引（命题按 pre_"
+                },
+                {
+                  "verification_id": "v-000005",
+                  "verdict": "成立",
+                  "round": 5,
+                  "at": "2026-12-21T17:39:54+08:00",
+                  "proof_no": 7,
+                  "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "逐关核对假设、定理链、记号、条件性措辞、依赖面与引用：所有被引命题的适用范围与结论用法一致，t*(n) 的取值及 (a)(b) 两侧、唯一性、n=3 情形与候选式特例均无缺口，未发现要改之处。"
+                }
+              ],
+              "superseded_total": 2,
+              "streak": 2,
+              "need": 2,
+              "streak_ok": true,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000027.jsonl",
+              "why": "000027#p7 的现行正文（sha 851c27f2cfa1…）连续 2/2 签「成立」（这一签计划的 2 趟已达成，计划来路 row），最近一签是 v-000006（`verifications/000027.jsonl`）；更早的 2 签已降为历史（见 superseded，不参与判定）",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 2,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "clean",
+              "secretary_fault": false,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {
+              "statement_id": "000027",
+              "proof_no": 7,
+              "within_call": 2,
+              "counted_by": "sign_counting",
+              "count": 2,
+              "streak": 2,
+              "need": 2,
+              "projected": 2,
+              "streak_ok": true,
+              "same_sha": true,
+              "candidate_verdict": "成立",
+              "candidate_axis": "clean",
+              "candidate_defect_step": null,
+              "reading_why": "这一签的门槛由框架按同一份正文的秘书断言现数（按时间跨送审累计、同号重放不增加、fault 立即终止并打回、读不到不算 clean）；调用方递进来的轮数只作读数"
+            },
+            "statement_id": "000027",
+            "manuscript_write": {
+              "state": "written",
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "path": "manuscripts/B/b-proof-000186.md",
+              "line": 4,
+              "why": "签块写进 `manuscripts/B/b-proof-000186.md` 第 4 行（连续 2/2）",
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "proof_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+                "at": "2026-12-21T17:40:20+08:00",
+                "signer": "secretary:B",
+                "ledger": "verifications/000027.jsonl#v-000006",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46；时间=2026-12-21T17:40:20+08:00；签名者=secretary:B；台账=verifications/000027.jsonl#v-000006；手稿号=000186",
+                "problem": "",
+                "manuscript_id": "000186",
+                "manuscript_key": "000186",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000186 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+              "signed_sha256": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+              "artifact": {
+                "checked": true,
+                "registered": true,
+                "path": "manuscripts/B/b-proof-000186.md",
+                "sha256": "f1b904f3f07a62cd93f74b6514e397f5e76ee0c8836205222489422874fb471e",
+                "bytes": 10932,
+                "producer": "agentflow.vsigns",
+                "why": "签块落盘后重登记：sha256=f1b904f3f07a… bytes=10932"
+              }
+            }
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "decision": "不签发",
+              "streak": 1,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "成立",
+              "verification_id": "v-000005",
+              "review_call": "77c6e51073f3",
+              "terminal": ""
+            },
+            {
+              "pass": 2,
+              "axis": "clean",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "decision": "签发",
+              "streak": 2,
+              "need": 2,
+              "streak_ok": true,
+              "issue": true,
+              "issued": true,
+              "verdict": "成立",
+              "verification_id": "v-000006",
+              "review_call": "77c6e51073f3",
+              "terminal": "signed"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000027",
+            "manuscript_id": "000186",
+            "row_manuscript_id": "000066",
+            "matched_by": "path_manuscript",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 6,
+            "path_group": 7,
+            "path_problem": "",
+            "why": "稿号 000186 在第 7 条逐路径记录上（`manuscripts/B/b-proof-000186.md`） ⇒ 这是 stmt:000027 的稿（行上那一格是 000066，不影响逐路径记录）"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000027",
+            "rows": 7,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          }
+        },
+        "error": "",
+        "meta": {},
+        "新消息": [
+          {
+            "板": "- （新）[t-000040] notice·要一件活 来自 V：这是一条必须收录的义务，不是通知：`manuscripts/B/b-proof-000186.md` 上有成立的 V 签（命题 000027#p7，被签正文 sha 851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46，签于 2026-12-21T17:40:20+08:00），而 `statements` 那一行仍然没有正文 / 未 reviewed。\n收件实例（实例级绝对编码）：t-000263\n收件地址（当前 bind）：V6\n收口条件只有一条：那一行出现正文 且 reviewed=true（逐份口径，`#p2` 不借 `#p1` 的光） —— 届时这一项由框架自动收口（completed），不靠 ack；退回一句「知道了」不会让它消失。\n两条路：① 从稿上把正文收进 `statements`（B 的 `own.register_statement`；稿上的签块会被认成第 3 位）；② 确实不收录就明确放弃原命题（`status=abandoned` + 可解析的放"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000040] notice·要一件活 来自 V：这是一条必须收录的义务，不是通知：`manuscripts/B/b-proof-000186.md` 上有成立的 V 签（命题 000027#p7，被签正文 sha 851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46，签于 2026-12-21T17:40:20+08:00），而 `statements` 那一行仍然没有正文 / 未 reviewed。\n收件实例（实例级绝对编码）：t-000263\n收件地址（当前 bind）：V6\n收口条件只有一条：那一行出现正文 且 reviewed=true（逐份口径，`#p2` 不借 `#p1` 的光） —— 届时这一项由框架自动收口（completed），不靠 ack；退回一句「知道了」不会让它消失。\n两条路：① 从稿上把正文收进 `statements`（B 的 `own.register_statement`；稿上的签块会被认成第 3 位）；② 确实不收录就明确放弃原命题（`status=abandoned` + 可解析的放"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：送审方（F / E / B）+ 收方 B（收录时读这一行与稿上的签）；形态：`verifications/<命题号>.jsonl` 的一行 + 未在册档的签发信封 `out/vsigns/<被审正文的 sha>.json` + 稿上的签块；可核字段：`v-NNNN` / `verdict`（成立 / 有毛病）/ `statement_id` / `proof_sha256` / `findings[].step` / `findings[].defect_step`；算做完：两态结论已落、`成立` 时 findings 必须为空（零 finding 才是成立）、`有毛病` 时每条 findings 都带步号且 `defect_step` 非空。\n我在本条线上的位置：证明级验证：把交进来的证明按写成后的样子整体重读，逐条查硬禁令与同段依据，给两态结论；**发签的判定与写盘是两件事**：**签只由你（V 这一侧）颁发**（未在册档写 `out/vsigns/<被审正文的 sha>.json`，把信封交给收方秘书）；**在册档够不够门槛由框架按这一趟的台账现数，落签由收方秘书**（手稿签块与五元位第 3 位都不在你手上）",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000002 M→C：派活：C（派活：对四种极值的证明链做一次核查并登记报告：用 proof_chain 读在册命题 stmt:000000、000023、000027、000012、000025、000024、000026（以及它们依赖的 000016/000017 等）的证明依赖链，再以你的报告登记动作落一条 kind=\"proof_chain\" 的 analysis_reports 行（台账读数：analysis_reports 目前 0 行、proof_chain absent）。回执给：报告号、链上节点与边数、发现的缺口/建议（suggestions 若有逐条列，无则写无）、核心定义是否在册齐备（K_3-因子、强/弱三角定向、可行度集 F_n、k_min、四种极值）。若链断在缺定义或未签命题上，点名是哪一条、缺什么。）\n- 000003 M→D：派活：D（派活：对四种极值（T_强(n)、T_弱(n)、K_min^强(n)、K_min^弱(n)）做缺口盘点并推进，攻的是「四种极值刻画还不完整」这一步：(1) 立题：用你的立项动作把本轮核心研究问题落进 research_questions（逐条写清可判形式），台账读数 research_questions=0；(2) 盘点缺口：对照 stmt:000023（T_强 3∤n 支）、000027（T_强 3|n 支）、000024（T_弱，由 000016/000017 夹出）、000012+000025（K_min^强）、000026（K_min^弱）与 24 条 experiments，逐条列出：哪条已签、哪条只有数值支持、哪条缺定义、哪个 n 的支没闭合；(3) 攻坚推进：对盘点出来最承重的一条缺口开一份攻坚计划（F.create_plan）并让 F.step 真推进一轮（outcome=progress，带 cites 或新子目标；子目标必须带 testable），把 attack_plans 的推进行落盘（读数：attack_plans=0，研究链「攻」环无行）；(4) 回执给：research_question 号、缺口清单逐条、attack_plan 号与推进读数。）\n- 000004 M→D：派活：D（派活：有稿无签 1 份：manuscripts/F/f-proof-000011.md（V 未签，台账读数 manuscript_unsigned×1）。请你经 F 让产出方把这一份送 V 审（proof_manuscript=manuscripts/F/f-proof-000011.md，不传 statement_id），拿到干净的「成立」签或如实报卡在哪一步。回执给：该稿 sha、V 判词、签落在哪（verifications/<命题号>.jsonl 或 out/vsigns/）、是否对应在册命题 stmt:000011；签不了就说清缺什么、要补哪一步。）\n- 000005 M→A：派活：A（派活：为论文文献面做一次规范术语检索并如实报告：本题属图论「K_3-因子（三角形因子）与全局三角定向 / 有向三角形分解」。请用该方向通行的英文术语检索（如 triangle factor、K3-factor、oriented triangle decomposition、global triangle orientation、triangle-factor regular graph），按你的流程认领、逐条判收、提交，并回执：检索请求号、outcome（ok / all_rejected / search_failed / query_not_applicable）、入库文献号（若有）与理由。literature 已有 16 行，若某 topic 已搜过不必重复；不要拿无关文献凑数。）\n- 000006 C→M：C 四种极值链核查已登记：report 000004（kind=proof_chain）—— 000023/000025/000027 三链闭合 11 节点 7 根 15 边，000024 与 000026 链不闭合（缺依赖边 + 签只在 pending）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45696,
+        "prompt_cache_miss_tokens": 8575,
+        "tokens_in": 54271,
+        "tokens_out": 17885,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000034"
+    },
+    {
+      "index": 6,
+      "shape": "final",
+      "payload": {
+        "final": "复审 manuscripts/B/b-proof-000186.md（stmt:000027 的 path_group 7 副本，正文 sha 851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46）已做完，结论：成立（零 finding）。\n\n【上一轮 v-000004 的 finding 的修复核对】第 1 步已把当时不在 statements 台账的 stmt:000004 换成在册定义 stmt:000028（K_3-因子），依据行改为（stmt:000025、stmt:000000、stmt:000028），依赖表那一行改为 | stmt:000028 | 第 1 步 |。verify.cited_surface 现回 6 条引用（000025 pre_theorem、000000 pre_theorem、000028 定义 not_applicable、000013 pre_theorem、000001 pre_theorem、000012 pre_theorem），not_in_ledger 为空、problems 为空 —— 悬空引用已消。以 not_applicable 等级引定义（K_3-因子）只用于术语立名、不充当定理，不是 inadmissible。\n\n【六条角度逐条过，无一处要改】① 前提：第 3、4 步对 stmt:000013(2) 与 stmt:000001 的前提（n≥6、3|n；k∈K_n ⇒ 2≤k≤n−1 且 nk 偶；k≥2n/3 与 k<2n/3）逐条对上，没有暗中加强条件；第 11 步 n=3 退化情形单独处理。② 计算：第 5 步两种情形（n≡0 / n≡3 mod 6）的显式值 2n/3−1 与 2n/3−2、以及 t*(n)∈K_n 的界（≥2、≤n−1）逐个代入核对无误；第 12 步 t_cand(n)=2 与 k_min(n)=3/4 的分情形一致。③ 逻辑：第 6、7 步把 (a)(b) 推向全称/存在两边，第 8、9 步双向唯一性（t<t* 用 stmt:000001 造反例、t>t* 用 stmt:000013(2) 加 (b) 的存在性）划分穷尽、量词顺序正确，无循环依赖。④ 强度：结论与命题 ## 命题 逐句比对一致，没有多出更强的部分，t*(n) 的显式值与唯一性都落在命题要求的范围内。⑤ 台账一致：手稿 ## 命题 与 statements 000027 的 statement_full 字面一致（仅取段截断观测，不是差异）。⑥ 依赖面：正文点名到的 stmt:000025 / 000000 / 000028 / 000013 / 000001 / 000012 全部写进 ## 依赖 表，且各步依据行与依赖表步号对得上，没有该引而未引的。\n\n【硬禁令】无条件前提、无依据的步骤、「易证/显然/trivial」类缝、引用到不干净命题：逐条查过，均未出现。\n\n台账已落：verifications/000027.jsonl#v-000006（verdict=成立，findings=[]，defect_step=null，proof_sha256=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46）。签的落位由收方秘书按台账现数决定、不由我宣布；我这侧只给判断。另：板上 t-000040 那条（把该 sha 的正文收进 statements、置 reviewed=true）是收方 B 的收录义务，不属于我这一侧的活，我没有对它做 ack。",
+        "evidence": [
+          "manuscripts/B/b-proof-000186.md",
+          "stmt:000027",
+          "v-000006",
+          "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+          "stmt:000025",
+          "stmt:000000",
+          "stmt:000028",
+          "stmt:000013",
+          "stmt:000001",
+          "stmt:000012"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "复审 manuscripts/B/b-proof-000186.md（stmt:000027 #p7）判「成立」、零 finding，悬空引用已消，v-000006 已落台账。",
+          "body": "## 复审对象\n`manuscripts/B/b-proof-000186.md`（stmt:000027 的 path_group 7 副本；正文 sha `851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46`），按写成后的样子整体重读。\n\n## 两态结论\n**成立**，findings 为空（零 finding）。台账落点：`verifications/000027.jsonl#v-000006`。\n\n## 上一轮 v-000004 的修复核对\n- 第 1 步已把不在 statements 台账的 `stmt:000004` 换成在册定义 `stmt:000028`（K_3-因子）；依据行 =（stmt:000025、stmt:000000、stmt:000028）；依赖表 = `| stmt:000028 | 第 1 步 |`。\n- `verify.cited_surface` 回 6 条：000025(pre_theorem)、000000(pre_theorem)、000028(定义 not_applicable)、000013(pre_theorem)、000001(pre_theorem)、000012(pre_theorem)；`not_in_ledger` 空、`problems` 空 ⇒ 悬空引用已消。\n- stmt:000028 等级 not_applicable 是因为它是定义（五元位不适用）；正文只用它给 K_3-因子立名、不当作定理引，不构成 inadmissible。\n\n## 六条角度\n①前提：第 3、4 步对 stmt:000013(2) / stmt:000001 的前提逐条对上，无暗中加强；第 11 步 n=3 退化情形单独处理。②计算：第 5 步两种同余情形的显式值与 t*(n)∈K_n 的界核对无误；第 12 步 t_cand=2 与 k_min=3/4 的分情形一致。③逻辑：第 6、7 步两方向与第 8、9 步唯一性双向穷尽、量词无换序、无循环依赖。④强度：结论与 ## 命题 逐句一致，无 `stronger_than_source`。⑤台账一致：手稿 ## 命题 与 statements 000027 的 statement_full 字面一致。⑥依赖面：6 条引用都写进 ## 依赖 表，依据行与依赖表步号对得上。硬禁令（无条件前提 / 无依据步骤 / 显然类缝 / 引到不干净命题）逐条查过，均未出现。\n\n## 需要你做的一件事\n板上 t-000040 点的那条收录义务归你侧：把该 sha 的正文收进 `statements`（stmt:000027）并置 reviewed=true（逐份口径，#p7 不借 #p1–#p6 的光）。我不对别人的板项 ack。签的落位按框架按台账现数，不由我宣布。",
+          "refs": [
+            "stmt:000027",
+            "stmt:000028",
+            "stmt:000025",
+            "stmt:000000",
+            "stmt:000013",
+            "stmt:000001",
+            "stmt:000012",
+            "v-000006"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'v-000006' 立不住：引用的前序手稿 'v-000006' 不在盘上 ⇒ 不许凭空引用（溯源链断了）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 53504,
+        "prompt_cache_miss_tokens": 5338,
+        "tokens_in": 58842,
+        "tokens_out": 2156,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000034"
+    }
+  ],
+  "final": "复审 manuscripts/B/b-proof-000186.md（stmt:000027 的 path_group 7 副本，正文 sha 851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46）已做完，结论：成立（零 finding）。\n\n【上一轮 v-000004 的 finding 的修复核对】第 1 步已把当时不在 statements 台账的 stmt:000004 换成在册定义 stmt:000028（K_3-因子），依据行改为（stmt:000025、stmt:000000、stmt:000028），依赖表那一行改为 | stmt:000028 | 第 1 步 |。verify.cited_surface 现回 6 条引用（000025 pre_theorem、000000 pre_theorem、000028 定义 not_applicable、000013 pre_theorem、000001 pre_theorem、000012 pre_theorem），not_in_ledger 为空、problems 为空 —— 悬空引用已消。以 not_applicable 等级引定义（K_3-因子）只用于术语立名、不充当定理，不是 inadmissible。\n\n【六条角度逐条过，无一处要改】① 前提：第 3、4 步对 stmt:000013(2) 与 stmt:000001 的前提（n≥6、3|n；k∈K_n ⇒ 2≤k≤n−1 且 nk 偶；k≥2n/3 与 k<2n/3）逐条对上，没有暗中加强条件；第 11 步 n=3 退化情形单独处理。② 计算：第 5 步两种情形（n≡0 / n≡3 mod 6）的显式值 2n/3−1 与 2n/3−2、以及 t*(n)∈K_n 的界（≥2、≤n−1）逐个代入核对无误；第 12 步 t_cand(n)=2 与 k_min(n)=3/4 的分情形一致。③ 逻辑：第 6、7 步把 (a)(b) 推向全称/存在两边，第 8、9 步双向唯一性（t<t* 用 stmt:000001 造反例、t>t* 用 stmt:000013(2) 加 (b) 的存在性）划分穷尽、量词顺序正确，无循环依赖。④ 强度：结论与命题 ## 命题 逐句比对一致，没有多出更强的部分，t*(n) 的显式值与唯一性都落在命题要求的范围内。⑤ 台账一致：手稿 ## 命题 与 statements 000027 的 statement_full 字面一致（仅取段截断观测，不是差异）。⑥ 依赖面：正文点名到的 stmt:000025 / 000000 / 000028 / 000013 / 000001 / 000012 全部写进 ## 依赖 表，且各步依据行与依赖表步号对得上，没有该引而未引的。\n\n【硬禁令】无条件前提、无依据的步骤、「易证/显然/trivial」类缝、引用到不干净命题：逐条查过，均未出现。\n\n台账已落：verifications/000027.jsonl#v-000006（verdict=成立，findings=[]，defect_step=null，proof_sha256=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46）。签的落位由收方秘书按台账现数决定、不由我宣布；我这侧只给判断。另：板上 t-000040 那条（把该 sha 的正文收进 statements、置 reviewed=true）是收方 B 的收录义务，不属于我这一侧的活，我没有对它做 ack。",
+  "evidence": [
+    "manuscripts/B/b-proof-000186.md",
+    "stmt:000027",
+    "v-000006",
+    "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+    "stmt:000025",
+    "stmt:000000",
+    "stmt:000028",
+    "stmt:000013",
+    "stmt:000001",
+    "stmt:000012"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 7,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000040"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 1,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 11,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p401",
+    "role": "V",
+    "prompt_sha256": "7f512fa9dfa1317d6a8871fb0717d18ee8cbf70ab06d0484bd26268b689b098b",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 5,
+    "tokens_in": 244565,
+    "tokens_out": 27544,
+    "usd": 0.041658,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 5,
+    "no_request_calls": 0,
+    "hit": 220288,
+    "miss": 24277,
+    "unknown_calls": 0,
+    "tokens_in": 244565,
+    "hit_rate": 0.9007,
+    "mismatched_calls": 0,
+    "saved_usd": 0.064764,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 143.703,
+  "end_ts": "2026-12-21T17:40:30+08:00",
+  "notes": [
+    "收工没有可用 notify 表（notify.refs 里的 'v-000006' 立不住：引用的前序手稿 'v-000006' 不在盘上 ⇒ 不许凭空引用（溯源链断了））⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 220288 / 未命中 24277 token，命中率 90.1%（5 次调用）；按 modelcost 口径估算可省 约 0.064764 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000042（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "复审 manuscripts/B/b-proof-000186.md（stmt:000027 的 path_group 7 副本，正文 sha 851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46）已做完，结论：成立（零 finding）。\n\n【上一轮 v-000004 的 finding 的修复核对】第 1 步已把当时不在 statements 台账的 stmt:000004 换成在册定义 stmt:000028（K_3-因子），依据行改为（stmt:000025、stmt:000000、stmt:000028），依赖表那一行改为 | stmt:000028 | 第 1 步 |。verify.cited_surface 现回 6 条引用（000025 pre_theorem、000000 pre_theorem、000028 定义 not_applicable、000013 pre_theorem、000001 pre_theorem、000012 pre_theorem），not_in_ledger 为空、problems 为空 —— 悬空引用已消。以 not_applicable 等级引定义（K_3-因子）只用于术语立名、不充当定理，不是 inadmissible。\n\n【六条角度逐条过，无一处要改】① 前提：第 3、4 步对 stmt:000013(2) 与 stmt:000001 的前提（n≥6、3|n；k∈K_n ⇒ 2≤k≤n−1 且 nk 偶；k≥2n/3 与 k<2n/3）逐条对上，没有暗中加强条件；第 11 步 n=3 退化情形单独处理。② 计算：第 5 步两种情形（n≡0 / n≡3 mod 6）的显式值 2n/3−1 与 2n/3−2、以及 t*(n)∈K_n 的界（≥2、≤n−1）逐个代入核对无误；第 12 步 t_cand(n)=2 与 k_min(n)=3/4 的分情形一致。③ 逻辑：第 6、7 步把 (a)(b) 推向全称/存在两边，第 8、9 步双向唯一性（t<t* 用 stmt:000001 造反例、t>t* 用 stmt:000013(2) 加 (b) 的存在性）划分穷尽、量词顺序正确，无循环依赖。④ 强度：结论与命题 ## 命题 逐句比对一致，没有多出更强的部分，t*(n) 的显式值与唯一性都落在命题要求的范围内。⑤ 台账一致：手稿 ## 命题 与 statements 000027 的 statement_full 字面一致（仅取段截断观测，不是差异）。⑥ 依赖面：正文点名到的 stmt:000025 / 000000 / 000028 / 000013 / 000001 / 000012 全部写进 ## 依赖 表，且各步依据行与依赖表步号对得上，没有该引而未引的。\n\n【硬禁令】无条件前提、无依据的步骤、「易证/显然/trivial」类缝、引用到不干净命题：逐条查过，均未出现。\n\n台账已落：verifications/000027.jsonl#v-000006（verdict=成立，findings=[]，defect_step=null，proof_sha256=851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46）。签的落位由收方秘书按台账现数决定、不由我宣布；我这侧只给判断。另：板上 t-000040 那条（把该 sha 的正文收进 statements、置 reviewed=true）是收方 B 的收录义务，不属于我这一侧的活，我没有对它做 ack。",
+    "evidence": [
+      "manuscripts/B/b-proof-000186.md",
+      "stmt:000027",
+      "v-000006",
+      "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
+      "stmt:000025",
+      "stmt:000000",
+      "stmt:000028",
+      "stmt:000013",
+      "stmt:000001",
+      "stmt:000012"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "复审 manuscripts/B/b-proof-000186.md（stmt:000027 #p7）判「成立」、零 finding，悬空引用已消，v-000006 已落台账。",
+      "body": "## 复审对象\n`manuscripts/B/b-proof-000186.md`（stmt:000027 的 path_group 7 副本；正文 sha `851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46`），按写成后的样子整体重读。\n\n## 两态结论\n**成立**，findings 为空（零 finding）。台账落点：`verifications/000027.jsonl#v-000006`。\n\n## 上一轮 v-000004 的修复核对\n- 第 1 步已把不在 statements 台账的 `stmt:000004` 换成在册定义 `stmt:000028`（K_3-因子）；依据行 =（stmt:000025、stmt:000000、stmt:000028）；依赖表 = `| stmt:000028 | 第 1 步 |`。\n- `verify.cited_surface` 回 6 条：000025(pre_theorem)、000000(pre_theorem)、000028(定义 not_applicable)、000013(pre_theorem)、000001(pre_theorem)、000012(pre_theorem)；`not_in_ledger` 空、`problems` 空 ⇒ 悬空引用已消。\n- stmt:000028 等级 not_applicable 是因为它是定义（五元位不适用）；正文只用它给 K_3-因子立名、不当作定理引，不构成 inadmissible。\n\n## 六条角度\n①前提：第 3、4 步对 stmt:000013(2) / stmt:000001 的前提逐条对上，无暗中加强；第 11 步 n=3 退化情形单独处理。②计算：第 5 步两种同余情形的显式值与 t*(n)∈K_n 的界核对无误；第 12 步 t_cand=2 与 k_min=3/4 的分情形一致。③逻辑：第 6、7 步两方向与第 8、9 步唯一性双向穷尽、量词无换序、无循环依赖。④强度：结论与 ## 命题 逐句一致，无 `stronger_than_source`。⑤台账一致：手稿 ## 命题 与 statements 000027 的 statement_full 字面一致。⑥依赖面：6 条引用都写进 ## 依赖 表，依据行与依赖表步号对得上。硬禁令（无条件前提 / 无依据步骤 / 显然类缝 / 引到不干净命题）逐条查过，均未出现。\n\n## 需要你做的一件事\n板上 t-000040 点的那条收录义务归你侧：把该 sha 的正文收进 `statements`（stmt:000027）并置 reviewed=true（逐份口径，#p7 不借 #p1–#p6 的光）。我不对别人的板项 ack。签的落位按框架按台账现数，不由我宣布。",
+      "refs": [
+        "stmt:000027",
+        "stmt:000028",
+        "stmt:000025",
+        "stmt:000000",
+        "stmt:000013",
+        "stmt:000001",
+        "stmt:000012",
+        "v-000006"
+      ]
+    }
+  },
+  "task_id": "t-000034"
+}

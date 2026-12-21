@@ -4,194 +4,287 @@
     {
       "doc_id": "000000",
       "kind": "paper",
-      "title": "Four extremal thresholds for triangle orientations of regular graphs",
+      "title": "Four Extremal Problems for Triangle Orientations and K_3-Factors in Regular Graphs",
       "markdown_path": "manuscripts/G/000000.md",
       "sections": [
         {
-          "heading": "Abstract",
-          "body": "Four extremal thresholds for triangle orientations of regular graphs."
-        },
-        {
           "heading": "1 Introduction",
-          "body": "Problem, related work, contributions."
+          "body": "We study four extremal quantities attached to triangle orientations of regular graphs: T_strong(n), T_weak(n), K_min^strong(n), K_min^weak(n). The equivalence between global triangle orientations and K_3-factors (stmt:000000) is the backbone; the four extremal results branch off it."
         },
         {
           "heading": "2 Definitions and notation",
-          "body": "Feasible degree set F_n, strong and weak triangle orientations, thresholds."
+          "body": "Definitions follow the registered concepts: K_3-factor (000028), global triangle orientation (000029), weak triangle orientation (000030), feasible degree set K_n (000031), k_min (000032), T_strong(n) (000033), T_weak(n) (000034), K_min^strong(n) (000035), K_min^weak(n) (000036)."
         },
         {
           "heading": "3 Main results",
-          "body": "Sections 3.1-3.5: equivalence, strong threshold for 3 not dividing n and for 3 dividing n, weak threshold, minimal feasible weak degree."
+          "body": "Main equivalence (stmt:000000), sharp thresholds T_strong(n) (stmt:000027 for 3|n, stmt:000023 for 3 not dividing n), T_weak(n) (stmt:000024), K_min^strong(n) (stmt:000025), K_min^weak(n) (stmt:000026). Supporting lemmas: stmt:000020, stmt:000002, stmt:000014, stmt:000013, stmt:000001, stmt:000017, stmt:000016. Statement stmt:000012 is registered but its V signature is not yet in place and is not used as an established result."
         },
         {
-          "heading": "4 Discussion",
-          "body": "Summary table of the four extremal functions, boundary cases, open problems."
+          "heading": "4 Discussion and open problems",
+          "body": "The dependency chains of stmt:000024 and stmt:000026 are not closed in the ledger (no dependency edges recorded); the two halves are stmt:000016 / stmt:000017. The V signature of stmt:000012 is pending. Exhaustive computations (exp:000001 among others) support the equivalence in small orders."
         }
       ],
       "claims": [
         {
-          "text": "For every finite simple graph G on n >= 1 vertices, G admits a global (equivalently strong) triangle orientation if and only if G has a K_3-factor; in particular, if 3 does not divide n then no such orientation exists.",
+          "text": "The Hajnal–Szemerédi theorem and its directed, discrepancy and Ramsey–Turán variants form the background for perfect K_r-packings and triangle factors in (di)graphs.",
           "citations": [
-            "stmt:000000"
+            "lit:000000",
+            "lit:000001",
+            "lit:000002"
           ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.1",
+          "evidence_kind": "heuristic",
+          "section": "1",
           "claim_id": "claim-1",
           "is_negative": false,
           "negation_kind": null
         },
         {
-          "text": "If an orientation D of a finite simple graph satisfies c_D(v) = 1 for every vertex v, then the directed 3-cycles of D are pairwise vertex-disjoint and cover V(G), they form a K_3-factor of G, and 3 divides n.",
+          "text": "Our treatment of the K_3-factor threshold at delta(G) >= 2n/3 follows the potential-function argument of the short proof of the Hajnal–Szemerédi theorem.",
           "citations": [
-            "stmt:000020"
+            "lit:000003"
           ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.1",
+          "evidence_kind": "heuristic",
+          "section": "3",
           "claim_id": "claim-2",
           "is_negative": false,
           "negation_kind": null
         },
         {
-          "text": "Every n-vertex simple graph with n >= 6, 3 | n and minimum degree at least 2n/3 contains a K_3-factor; the same holds for d-regular graphs with d >= 2n/3 and nd even.",
+          "text": "A finite simple graph G admits a global triangle orientation if and only if G admits a K_3-factor; in particular no global triangle orientation exists when 3 does not divide |V(G)|.",
           "citations": [
-            "stmt:000013"
+            "stmt:000000"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.1",
+          "section": "3",
           "claim_id": "claim-3",
           "is_negative": false,
           "negation_kind": null
         },
         {
-          "text": "For n >= 6, 2 <= k <= n-1 with nk even and k < 2n/3 there exists an n-vertex simple, connected, bridgeless k-regular graph with no K_3-factor.",
-          "citations": [
-            "stmt:000001"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.1",
-          "claim_id": "claim-4",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "If 3 does not divide n (n >= 3), then under the literal definition of the strong threshold condition (a) is vacuously true and the unique admissible value is t = n-1; under the non-vacuous reading (a') no admissible value exists, so the strong threshold is void.",
+          "text": "For 3 not dividing n the sharp threshold T_strong(n) degenerates: under the literal definition n-1 is the unique t satisfying conditions (a) and (b), while under the non-vacuous modification no such t exists.",
           "citations": [
             "stmt:000023"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.2",
-          "claim_id": "claim-5",
+          "section": "3",
+          "claim_id": "claim-4",
           "is_negative": false,
           "negation_kind": null
         },
         {
-          "text": "For n >= 3 with 3 | n the minimal feasible strong degree satisfies k_min(3) = 2, k_min(n) = 3 for n >= 6 with n = 0 mod 6, and k_min(n) = 4 for n >= 6 with n = 3 mod 6; in the last case no 3-regular simple graph on n vertices exists.",
-          "citations": [
-            "stmt:000012"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.3",
-          "claim_id": "claim-6",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "Let S(n) be the set of feasible degrees realised by a strong triangle orientation. Then K_min^strong(n) equals the minimum of k in S(n) with all larger feasible degrees in S(n); when 3 | n the set S(n) equals {k in F_n : k >= k_min(n)} and is upward closed, so K_min^strong(n) = k_min(n), while for 3 not dividing n both quantities are void.",
-          "citations": [
-            "stmt:000025"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.3",
-          "claim_id": "claim-7",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "For 3 | n: the strong threshold is void at n = 3, and for n >= 6 it equals t*(n) = max{k in F_n : k < 2n/3}, namely 2n/3 - 1 when n = 0 mod 6 and 2n/3 - 2 when n = 3 mod 6; the candidate formula max{k in F_n : k < k_min(n)} always returns 2 and is wrong, refuted at n = 6 by K_{3,3} where the threshold equals 3.",
+          "text": "For 3 dividing n, T_strong(3) is empty, and for n >= 6 it equals 2n/3 - 1 when n = 0 mod 6 and 2n/3 - 2 when n = 3 mod 6.",
           "citations": [
             "stmt:000027"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.3",
-          "claim_id": "claim-8",
+          "section": "3",
+          "claim_id": "claim-5",
           "is_negative": false,
           "negation_kind": null
         },
         {
-          "text": "If G is an n-vertex simple k-regular graph with k > n/2, then G admits a weak triangle orientation.",
-          "citations": [
-            "stmt:000016"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.4",
-          "claim_id": "claim-9",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "For every n, k with 2 <= k <= n-1, nk even and k <= n/2 there exists an n-vertex simple, connected, bridgeless k-regular graph such that every orientation has a vertex lying in no directed 3-cycle.",
-          "citations": [
-            "stmt:000017"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.4",
-          "claim_id": "claim-10",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "For n >= 4 the weak threshold equals t* = max{k in F_n : k <= n/2}, i.e. n/2 for even n, (n-1)/2 for n = 1 mod 4 and (n-3)/2 for n = 3 mod 4; for n = 3 and for n <= 2 the weak threshold is void.",
+          "text": "For n >= 4 the weak threshold T_weak(n) equals max{k in K_n : k <= n/2}, namely n/2 for even n, (n-1)/2 for n = 1 mod 4 and (n-3)/2 for n = 3 mod 4; T_weak(3) and T_weak(n) for n <= 2 are empty.",
           "citations": [
             "stmt:000024"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.4",
-          "claim_id": "claim-11",
+          "section": "3",
+          "claim_id": "claim-6",
           "is_negative": false,
           "negation_kind": null
         },
         {
-          "text": "The minimal feasible weak degree satisfies K_min^weak(3) = 2, K_min^weak(n) = 3 for even n >= 4, K_min^weak(n) = 4 for odd n >= 5, and K_min^weak(n) is void for n <= 2.",
+          "text": "The set S(n) of feasible degrees admitting a global triangle orientation is upward closed when 3 divides n, and K_min^strong(n) = k_min(n); when 3 does not divide n, S(n) is empty.",
+          "citations": [
+            "stmt:000025"
+          ],
+          "evidence_kind": "proof_review",
+          "disclaimer": "逐行审阅过的证明，未经机器检查",
+          "section": "3",
+          "claim_id": "claim-7",
+          "is_negative": false,
+          "negation_kind": null
+        },
+        {
+          "text": "K_min^weak(3) = 2; K_min^weak(n) = 3 for even n >= 4; K_min^weak(n) = 4 for odd n >= 5; K_min^weak(n) is empty for n <= 2.",
           "citations": [
             "stmt:000026"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.5",
+          "section": "3",
+          "claim_id": "claim-8",
+          "is_negative": false,
+          "negation_kind": null
+        },
+        {
+          "citations": [
+            "stmt:000025"
+          ],
+          "claim_id": "claim-9",
+          "evidence_kind": "heuristic",
+          "section": "3",
+          "text": "The paper does not evaluate k_min(n): the minimal feasible strong degree K_min^strong(n) is described through the parameter k_min(n) and the feasible-degree set S(n), and the explicit values of k_min(n) are quoted for orientation only without being used in any result.",
+          "is_negative": false,
+          "negation_kind": null
+        },
+        {
+          "text": "For n >= 6 and k < 2n/3 with nk even, there exists a simple connected bridgeless k-regular n-vertex graph with no K_3-factor.",
+          "citations": [
+            "stmt:000001"
+          ],
+          "evidence_kind": "proof_review",
+          "disclaimer": "逐行审阅过的证明，未经机器检查",
+          "section": "3",
+          "claim_id": "claim-10",
+          "is_negative": false,
+          "negation_kind": null
+        },
+        {
+          "text": "For 2 <= k <= n-1 with nk even and k <= n/2, there exists a simple connected bridgeless k-regular n-vertex graph such that every orientation leaves some vertex in no directed 3-cycle.",
+          "citations": [
+            "stmt:000017"
+          ],
+          "evidence_kind": "proof_review",
+          "disclaimer": "逐行审阅过的证明，未经机器检查",
+          "section": "3",
+          "claim_id": "claim-11",
+          "is_negative": false,
+          "negation_kind": null
+        },
+        {
+          "text": "A simple n-vertex graph with delta(G) >= 2n/3 and 3 dividing n has a K_3-factor; the same holds for d-regular graphs with d >= 2n/3 and nd even.",
+          "citations": [
+            "stmt:000013"
+          ],
+          "evidence_kind": "proof_review",
+          "disclaimer": "逐行审阅过的证明，未经机器检查",
+          "section": "3",
           "claim_id": "claim-12",
+          "is_negative": false,
+          "negation_kind": null
+        },
+        {
+          "text": "Every n-vertex simple graph with n in {3,6} and delta(G) >= 2n/3 has a K_3-factor.",
+          "citations": [
+            "stmt:000014"
+          ],
+          "evidence_kind": "proof_review",
+          "disclaimer": "逐行审阅过的证明，未经机器检查",
+          "section": "3",
+          "claim_id": "claim-13",
+          "is_negative": false,
+          "negation_kind": null
+        },
+        {
+          "text": "A triangle-free n-vertex simple graph has at most floor(n^2/4) edges, with equality at K_{s,s} when n = 2s; and delta(G) >= 2n/3 forces a triangle.",
+          "citations": [
+            "stmt:000002"
+          ],
+          "evidence_kind": "proof_review",
+          "disclaimer": "逐行审阅过的证明，未经机器检查",
+          "section": "3",
+          "claim_id": "claim-14",
+          "is_negative": false,
+          "negation_kind": null
+        },
+        {
+          "text": "If c_D(v) = 1 for every vertex v, then the directed 3-cycles of D are pairwise vertex-disjoint and cover V, hence form a K_3-factor and 3 divides n.",
+          "citations": [
+            "stmt:000020"
+          ],
+          "evidence_kind": "proof_review",
+          "disclaimer": "逐行审阅过的证明，未经机器检查",
+          "section": "3",
+          "claim_id": "claim-15",
+          "is_negative": false,
+          "negation_kind": null
+        },
+        {
+          "text": "If G is an n-vertex k-regular simple graph with k > n/2, then G has a weak triangle orientation.",
+          "citations": [
+            "stmt:000016"
+          ],
+          "evidence_kind": "proof_review",
+          "disclaimer": "逐行审阅过的证明，未经机器检查",
+          "section": "3",
+          "claim_id": "claim-16",
+          "is_negative": false,
+          "negation_kind": null
+        },
+        {
+          "claim_id": "claim-17",
+          "text": "Exhaustive computer search over connected bridgeless k-regular simple graphs for the 17 admissible pairs (n,k) with n in {6,9,12,15} supports the equivalence of K_3-factor and global triangle orientation in every case; the search is reported in Appendix A and is numerical evidence in small orders only.",
+          "citations": [
+            "exp:000001"
+          ],
+          "evidence_kind": "heuristic",
+          "section": "A",
           "is_negative": false,
           "negation_kind": null
         }
       ],
-      "open_problems": [],
+      "open_problems": [
+        "Record the V signature for stmt:000012 (exact values of k_min(n)).",
+        "Record the missing dependency edges for stmt:000024 and stmt:000026 (stmt:000016, stmt:000017)."
+      ],
       "status": "accepted",
-      "review_rounds": 5,
-      "review_verdict": "成立",
-      "reviewed_at": "2026-12-20T15:56:54+08:00",
+      "review_rounds": 16,
+      "review_verdict": "有毛病",
+      "reviewed_at": "2026-12-22T00:00:40+08:00",
       "reviewed_by": "agent-H",
-      "reviewed_paper_sha256": "f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9",
+      "reviewed_paper_sha256": "c331c137c53931b878e35b5692460fcc474780572bcfa9334183c878a874dbef",
       "reviewed_paper_path": "out/package/main.tex",
-      "created_at": "2026-12-20T14:56:56+08:00",
-      "updated_at": "2026-12-20T14:56:56+08:00",
+      "created_at": "2026-12-21T18:13:59+08:00",
+      "updated_at": "2026-12-21T21:35:22+08:00",
+      "revision": 4,
+      "content_sha256": "dcea9d6faf2a4232063fc217ea943b001cb179a9d8f5f768d5b862cd1d628568",
+      "owner_task": "t-000081",
+      "owner_instance": "g-paper",
+      "owner_instance_code": "t-000081",
+      "created_by": "agent-G-g-paper",
+      "reviewer_instance_code": "t-000462",
+      "reviewer_task_id": "t-000462"
+    },
+    {
+      "doc_id": "000001",
+      "kind": "research",
+      "title": "D 初步研究报告（2 个研究问题）",
+      "markdown_path": "manuscripts/D/d-research-000000.md",
+      "sections": [
+        {
+          "heading": "000000. 对每个整数 n≥1，四种极值 T_强(n)、T_弱(n)、K_min^强(n)、K_min^弱(n)（定义见 stmt:000033–000036）是否都已被在册命题（stmt:000023、000027、000024、000012+000025、000026）唯一确定或显式取空值？判定口径：对给定 (n, 极值)，若存在一条以该 n 为前提、给出唯一取值或显式取空值的在册命题，则该格记「闭合」，否则记「未闭合」。待判的具体格：(i) n∈{1,2} 时四个极值取空值；(ii) 3∤n 时 T_强(n)=n−1 的退化支（(a) 空洞成立）；(iii) 3|n 时 T_强(n) 与 K_min^强(n) 之间是否存在闭式关系。",
+          "body": "本轮未进入研究步骤（status=open）⇒ 没有分析、没有结论"
+        },
+        {
+          "heading": "000001. 对每个整数 n ≥ 6 且 3 | n：是否有 T_强(n) ≥ K_min^强(n)，其中 T_强(n)=max{k ∈ K_n : k < 2n/3}（stmt:000027(2)）、K_min^强(n)=k_min(n)（stmt:000012(b)(c) + stmt:000025(2)），且等号成立当且仅当 n ∈ {6,9}？另判定：24 条 experiments 中是否有任一行覆盖 n ≥ 15 且非 H2(15,·) 构造族的 k-正则无桥图？可判形式：对给定 n 代入两式数值比较（n≡0 mod 6 取 k_min=3，n≡3 mod 6 取 k_min=4），并逐行读 experiments.params 的 n 值。",
+          "body": "本轮未进入研究步骤（status=open）⇒ 没有分析、没有结论"
+        }
+      ],
+      "claims": [],
+      "open_problems": [
+        "000000：本轮未进入研究步骤（status=open）⇒ 未形成结论，不落断言（这份报告对它只交了问题本身，不是「查过了、没有证据」）",
+        "000001：本轮未进入研究步骤（status=open）⇒ 未形成结论，不落断言（这份报告对它只交了问题本身，不是「查过了、没有证据」）"
+      ],
+      "status": "draft",
+      "review_rounds": 0,
+      "review_verdict": "",
+      "reviewed_at": "",
+      "reviewed_by": "",
+      "reviewed_paper_sha256": "",
+      "reviewed_paper_path": "",
+      "created_at": "2026-12-21T18:59:20+08:00",
+      "updated_at": "2026-12-21T18:59:20+08:00",
       "revision": 1,
-      "content_sha256": "df7b178c81e6de9bc67d079c7c71d8d657c25b2c458e8fec40343987276294e6",
-      "owner_task": "t-000005",
-      "owner_instance": "G1",
-      "owner_instance_code": "t-000005",
-      "created_by": "agent-G-G1",
-      "reviewer_instance_code": "t-000036",
-      "reviewer_task_id": "t-000036"
+      "content_sha256": "89608de68c4d1e09d5ba0339525c850239528049774d232895212cb3cbb6fc4d",
+      "owner_task": "t-000127",
+      "owner_instance": "D1",
+      "owner_instance_code": "t-000127",
+      "created_by": "agent-D-D1"
     }
   ]
 }

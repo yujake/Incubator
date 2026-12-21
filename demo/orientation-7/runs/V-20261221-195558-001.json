@@ -1,0 +1,1070 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 重签 manuscripts/B/b-proof-000256.md：它是 stmt:000065（H-packing，kind=concept）的良定义证明稿。上一签 v-000001 判「有毛病」、缺陷步 3（量词域「m=0 时为空」与「量词域明确且非空」自相矛盾）—— B 已按 finding 改掉那两处（删「且非空」、写明 m=0 时空下标域合法、G 与 H 允许取空图），正文已变（新 sha e9f2b82b0efa36c5b2f5fb7bdb780e0ab40987ecd39e052d2792bc0815d39136）。请按改后的全文重新逐条查四件良定性（存在 / 与选择无关 / 范围与类型 / 无循环）与硬禁令，给两态结论；签请盖在这份新正文上（proof_manuscript=manuscripts/B/b-proof-000256.md，statement_id=000065，在册也给稿）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000256.md"
+        },
+        "why": "读被审证明稿全文（改后新正文）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：An arbitrary collection of vertex-disjoint copies of H in G.\n\n- 标签：H-packing\n- 稿族：b-proof\n- 产出者：t-000221\n- 正文sha：d6808d85cc69c9ab8d940403fe3aee1e0f8a8a27cd159fc89aadebf584084552\n- 命题指纹：48ecf273c854279b15e9f2ceefb7109657ef72acf65a30d753f9f7fbd09ccd36\n- 登记时间：2026-12-21T19:49:12+08:00\n- 版本：2026-12-21T19:49:12+08:00@d6808d85cc69c9ab8d940403fe3aee1e0f8a8a27cd159fc89aadebf584084552\n\n## 命题\n\nAn arbitrary collection of vertex-disjoint copies of H in G.\n\n## 证明\n\n1. 存在。设 G=(V,E) 为有限简单图，H 为固定的有限简单图。G 的一个 H-packing 指 G 的一族子图 {H_1,…,H_m}，其中每个 H_i 都与 H 同构，且各顶点集 V(H_i) 两两不交。固定 G 与 H 后，同构于 H 的子图只有有限多个（H 的顶点集到 V 的单射只有有限多个，每个单射至多确定一个子图），故这些子图的全体系是一个有限集；于是它的任一子族（m=0 时取空族）都给出候选。m=0 的空族恒满足条件（顶点两两不交是空条件），故对任意 G 与 H 该对象都存在，且「{H_1,…,H_m} 是 G 的 H-packing」是有确定真值的判定。\n\n2. 与选择无关。定义只涉及「H_i 与 H 同构」与「V(H_i) 两两不交」两条性质。把下标重排 i↦π(i) 不改变所论的族；「H_i 与 H 同构」只判定是否存在同构映射，而不指定取哪一个映射，故换一个同构映射不改变 H_i 这个子图，也不改变判定结果。因此所指对象与判定值由 G、H 唯一确定，与任何代表元或排序的选取无关。\n\n3. 范围与类型。G=(V,E) 为有限简单图（V 有限，E 由 2 元子集组成，无自环与重边）；H 为固定的有限简单图（当 H=K_3 时 H-packing 即 triangle packing）；m 为非负整数，下标域 {1,…,m} 在 m=0 时为空；每个 H_i 是 G 的子图，V(H_i) ⊆ V 是有限集且 |V(H_i)|=|V(H)|。各符号的类型与量词域都已写明，且这里不要求量词域非空：m=0 时下标域 {1,…,m} 为空，空族正是其合法取值（第 1 步已说明此时两条条件皆成立）；m≥1 时下标域非空。G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种，上述判据照样适用，各符号类型不变。\n\n4. 无循环。定义只用到有限简单图、子图、同构、顶点集、两两不交与族这些更原始的概念；被定义项「H-packing」只出现在被定义的一侧，条件中不再出现它或其同义记号，定义不依赖被定义项本身，也不借用尚未定义的记号。综上，H-packing 这一概念在存在、与选择无关、范围与类型、无循环四件上均良定义。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000256.md",
+          "encoding": "utf-8",
+          "bytes_read": 2974,
+          "total_bytes": 2974,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 30,
+          "total_lines": 30,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 30 行",
+          "file_chars": 1527,
+          "shown_chars": 1527,
+          "line_range": [
+            1,
+            30
+          ],
+          "sha256": "e9f2b82b0efa36c5b2f5fb7bdb780e0ab40987ecd39e052d2792bc0815d39136"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1403,
+        "tokens_in": 39163,
+        "tokens_out": 253,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000244"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000065"
+        },
+        "why": "读在册那一行命题正文与等级"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000065",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "H-packing",
+          "statement_text": "An arbitrary collection of vertex-disjoint copies of H in G.",
+          "statement_full": "An arbitrary collection of vertex-disjoint copies of H in G.",
+          "proof_text": "",
+          "source_lit_id": "000017",
+          "page_range": {
+            "start": 1,
+            "end": 1,
+            "label": "p. 1"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000017",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-21T19:37:49+08:00",
+          "created_by": "t-000221",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000256.md"
+          },
+          "manuscript_sha256": {
+            "1": "c2e0af15740708601b747bb572798d754d0b52d6e5d4088057a6b138281f621a"
+          },
+          "manuscript_id": "000256",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000065",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000244"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000256.md"
+        },
+        "why": "读这一份稿的被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000256.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功；第 3 条 verify.cited_surface 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 2,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功；第 3 条 verify.cited_surface 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              0,
+              1,
+              2
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000244"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000065",
+          "limit": 10
+        },
+        "why": "读上一签 v-000001 的结论与缺陷步，核 B 这次改动是否对上那条 finding"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 1,
+          "items": [
+            {
+              "at": "2026-12-21T19:51:44+08:00",
+              "citation_checks": [],
+              "defect_step": 3,
+              "findings": [
+                {
+                  "detail": "第3步原文称“下标域 {1,…,m} 在 m=0 时为空”，紧接着又称“量词域明确且非空”；同一个下标量词域不可能既可为空又非空，而且 G、H 按文中定义也未必非空。应删去“且非空”，或明确说明这里指的是哪个非空参数域，并单独说明 m=0 时的空下标域如何处理。",
+                  "kind": "量词域陈述自相矛盾",
+                  "level": "error",
+                  "step": 3
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000256.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000256.md",
+              "object_sha256": "c2e0af15740708601b747bb572798d754d0b52d6e5d4088057a6b138281f621a",
+              "producer_code": "t-000221",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 814,
+              "proof_sha256": "d6808d85cc69c9ab8d940403fe3aee1e0f8a8a27cd159fc89aadebf584084552",
+              "quote": "量词域明确且非空",
+              "review_call": "1e47c60b1cc4",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000235",
+              "reviewer_task_id": "t-000235",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "回复逐条指到第3步，指出“m=0 时下标域为空”与“量词域明确且非空”自相矛盾，并要求修改，这是对证明链的一处实质指摘。",
+                "report_gap": ""
+              },
+              "statement_id": "000065",
+              "stmt_id": "000065",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V-wd-065",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "量词域明确且非空",
+                    "why": "第3步出现该断言，与同一段关于 m=0 时下标域为空的说明相冲突，是本次指出的问题核心。"
+                  },
+                  {
+                    "quote": "第3步原文称“下标域 {1,…,m} 在 m=0 时为空”，紧接着又称“量词域明确且非空”",
+                    "why": "该句直接并列了空下标域与非空量词域两种说法，说明量词域陈述自相矛盾。"
+                  },
+                  {
+                    "quote": "而且 G、H 按文中定义也未必非空",
+                    "why": "原文进一步指出图中对象未必非空，说明“非空”的断言不仅与 m=0 冲突，也不准确。"
+                  },
+                  {
+                    "quote": "应删去“且非空”，或明确说明这里指的是哪个非空参数域，并单独说明 m=0 时的空下标域如何处理。",
+                    "why": "给出可执行的修改方向：删除非空断言或限定其指向，并补充 m=0 的处理。"
+                  }
+                ],
+                "text": "第3步：这一轮指出一处需要修改的表述。文中先说明 m=0 时下标域 {1,…,m} 为空，随后又断言量词域非空；按文中对有限简单图的定义，也不能排除空图。因此，量词域的范围与类型表述前后冲突，且不准确。下一步修改：删去“且非空”，或明确被断言非空的是哪一个参数域，并单独说明 m=0 时空下标域如何处理。"
+              },
+              "why": "第3步先说明 m=0 时下标域 {1,…,m} 为空，随后又断言量词域非空，且有限简单图并未排除空图，故范围与类型的断言自相矛盾、不准确，需要修改。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 1 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 3219,
+        "tokens_in": 41619,
+        "tokens_out": 5607,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000244"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000065",
+          "defect_scope": "proof",
+          "readonly_facts": "命题（statements 000065，kind=concept，label=H-packing，grade=not_applicable，evidence_kind=heuristic，source_lit_id=000017）：An arbitrary collection of vertex-disjoint copies of H in G. 手稿 manuscripts/B/b-proof-000256.md（fs.read 整文件 sha256=e9f2b82b0efa36c5b2f5fb7bdb780e0ab40987ecd39e052d2792bc0815d39136）：## 命题 与 statements.statement_full 逐字一致；## 证明 共 4 步（1 存在 / 2 与选择无关 / 3 范围与类型 / 4 无循环）；## 依赖 段为空表；verify.cited_surface 读数 checked=true、surface_n=0、not_in_ledger=[]、problems=[]（正文无 stmt: 引用，无被引命题可核）。上一签 v-000001（旧正文 proof_sha256=d6808d85cc69c9ab8d940403fe3aee1e0f8a8a27cd159fc89aadebf584084552）判「有毛病」、defect_step=3：指第 3 步「下标域 {1,…,m} 在 m=0 时为空」与「量词域明确且非空」自相矛盾。本次第 3 步已删去「且非空」，改写为「各符号的类型与量词域都已写明，且这里不要求量词域非空：m=0 时下标域 {1,…,m} 为空，空族正是其合法取值（第 1 步已说明此时两条条件皆成立）；m≥1 时下标域非空」——旧 finding 所指自相矛盾已消除。本次逐条核查的事实：第 3 步末段写「G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种，上述判据照样适用，各符号类型不变」。按文中第 1 步给出的判据（子图同构于 H 需 |V(H_i)|=|V(H)|）：V=V(H)=∅ 与 V(H)=∅、V≠∅ 两种子情形下确恰有一个同构于 H 的子图（空子图）；但在 V=∅ 且 V(H)≠∅ 这一被括号明文包含的子情形下，G 的子图只有空子图，而空子图满足 |V(H_i)|=0≠|V(H)|，不与 H 同构，故此时同构于 H 的子图一个也没有，并非「只有空子图一种」。该句不影响第 1 步的存在性结论（零个副本时仍取空族 m=0，两条条件空成立），故缺陷落在第 3 步这句范围/退化情形的陈述本身，最小修法是改为「此时同构于 H 的子图至多只有空子图一种（V=∅ 且 V(H)≠∅ 时一个也没有）」。其余各步（第 1 步有限性论证：V(H)→V 的单射有限多个、每个单射至多确定一个子图；第 2 步下标重排与同构映射选取不影响判定；第 4 步只用更原始概念、被定义项只出现在被定义一侧）未见无依据步骤、无条件前提或「显然/易证」缝。无引到在册命题的步骤（被引面为空）。"
+        },
+        "why": "按改后全文重读 manuscripts/B/b-proof-000256.md，逐条查四件良定性与硬禁令，落一条可回查的验证记录（缺陷在第 3 步、非命题层，故 defect_scope=proof）"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "proof_manuscript_required",
+          "statement_id": "000065",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "proof_text_needs_a_manuscript",
+          "detail": "这一趟没有给手稿（`proof_manuscript`），也没有正文 ⇒ 不审、不落签：V 审的是盘上那一份稿文件里的 `## 证明`，不审内存里的字符串。处置：把这一份正文落成按号命名的稿（`manuscripts/<角色>/{f,e,b}-proof-<号>.md`，三节 `## 命题` / `## 证明` / `## 依赖`），再带 `proof_manuscript=<那个路径>` 送审。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000065"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "000065",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40832,
+        "prompt_cache_miss_tokens": 2657,
+        "tokens_in": 43489,
+        "tokens_out": 11337,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000244"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000065",
+          "proof_manuscript": "manuscripts/B/b-proof-000256.md",
+          "defect_scope": "proof",
+          "readonly_facts": "被审稿 manuscripts/B/b-proof-000256.md 整文件 sha256=e9f2b82b0efa36c5b2f5fb7bdb780e0ab40987ecd39e052d2792bc0815d39136，稿头正文sha=d6808d85cc69c9ab8d940403fe3aee1e0f8a8a27cd159fc89aadebf584084552；statements 000065：kind=concept、label=H-packing、statement_full=「An arbitrary collection of vertex-disjoint copies of H in G.」、grade=not_applicable；verify.cited_surface checked=true、surface_n=0、not_in_ledger=[]、problems=[]（正文无 stmt: 引用）。上一签 v-000001 判有毛病、defect_step=3、secretary axis=fault（旧正文 proof_sha256=d6808d85…）。本轮逐条重读改后四步（1 存在 / 2 与选择无关 / 3 范围与类型 / 4 无循环）：旧 finding 的两处确已改掉（「量词域明确且非空」已删、写明 m=0 时空下标域合法且空族合法）；第 1、2、4 步与硬禁令（无条件前提 / 无依据步骤 / 显然类缝 / 引到不干净的命题）未发现问题。第 3 步新见一处不实断言：取 G 为空图（V=∅）而 H 非空（如 H=K_2）时，同构于 H 的子图是 0 个（空子图与 H 不同构，|V(H)|≠0），故「此时同构于 H 的子图只有空子图一种」在该情形下为假；需拆成 V(H)=∅ 与「V=∅ 且 V(H)≠∅」两情形分别陈述。",
+          "why": "按改后第 3 步的正文重审整篇、给出两态结论"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000065",
+          "verification_id": "v-000002",
+          "verdict": "有毛病",
+          "defect_step": 3,
+          "findings": [
+            {
+              "level": "error",
+              "step": 3,
+              "kind": "不实断言/边界情形未拆分",
+              "detail": "第 3 步原句「G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种」在 G 为空图（V=∅）且 H 非空（如 H=K_2）时为假：空子图与 H 不同构，且同构于 H 的子图为 0 个。需将 V(H)=∅ 与「V=∅ 且 V(H)≠∅」分列陈述；这不影响前面关于空族存在与判定的论证，但该句本身须改。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "1380b06f9fe03822936c47a57a6e4c2a87650afd2112ec1ae2b06fbb83b3a327",
+          "proof_chars": 945,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 存在。设 G=(V,E) 为有限简单图，H 为固定的有限简单图。G 的一个 H-packing 指 G 的一族子图 {H_1,…,H_m}，其中每个 H_i 都与 H 同构，且各顶点集 V(H_i) 两两不交。固定 G 与 H 后，同构于 H 的子图只有有限多个（H 的顶点集到 V 的单射只有有限多个，每个单射至多确定一个子图），故这些子图的全体系是一个有限集；于是它的任一子族（m=0 时取空族）都给出候选。m=0 的空族恒满足条件（顶点两两不交是空条件），故对任意 G 与 H 该对象都存在，且「{H_1,…,H_m} 是 G 的 H-packing」是有确定真值的判定。\n\n2. 与选择无关。定义只涉及「H_i 与 H 同构」与「V(H_i) 两两不交」两条性质。把下标重排 i↦π(i) 不改变所论的族；「H_i 与 H 同构」只判定是否存在同构映射，而不指定取哪一个映射，故换一个同构映射不改变 H_i 这个子图，也不改变判定结果。因此所指对象与判定值由 G、H 唯一确定，与任何代表元或排序的选取无关。\n\n3. 范围与类型。G=(V,E) 为有限简单图（V 有限，E 由 2 元子集组成，无自环与重边）；H 为固定的有限简单图（当 H=K_3 时 H-packing 即 triangle packing）；m 为非负整数，下标域 {1,…,m} 在 m=0 时为空；每个 H_i 是 G 的子图，V(H_i) ⊆ V 是有限集且 |V(H_i)|=|V(H)|。各符号的类型与量词域都已写明，且这里不要求量词域非空：m=0 时下标域 {1,…,m} 为空，空族正是其合法取值（第 1 步已说明此时两条条件皆成立）；m≥1 时下标域非空。G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种，上述判据照样适用，各符号类型不变。\n\n4. 无循环。定义只用到有限简单图、子图、同构、顶点集、两两不交与族这些更原始的概念；被定义项「H-packing」只出现在被定义的一侧，条件中不再出现它或其同义记号，定义不依赖被定义项本身，也不借用尚未定义的记号。综上，H-packing 这一概念在存在、与选择无关、范围与类型、无循环四件上均良定义。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000065",
+            "proof_no": 1,
+            "proof_sha256": "1380b06f9fe03822936c47a57a6e4c2a87650afd2112ec1ae2b06fbb83b3a327",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000002）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000015",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000015.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000245",
+                "key": "v-review@v-review-000015",
+                "role": "B",
+                "parent_task_id": "t-000221",
+                "reason": "已投给 t-000221 的板项 t-000245",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000015.md`\n- 被审稿：`manuscripts/B/b-proof-000256.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000065.jsonl#v-000002`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000015.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000065.jsonl#v-000002",
+          "reason": "v-000002：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "回复明确指出第 3 步在 G 为空图而 H 非空时的断言为假，属于证明链上的数学缺陷。",
+            "basis": [
+              "第 3 步把 V=∅ 与 V(H)=∅ 合并断言，但当 V=∅ 而 V(H)≠∅ 时，G 中不存在与 H 同构的子图，而非只有空子图一种。",
+              "第 3 步原句「G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种」在 G 为空图（V=∅）且 H 非空（如 H=K_2）时为假：空子图与 H 不同构，且同构于 H 的子图为 0 个。"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "001178",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 1120,
+              "prompt_sha256": "042385fd20b41f4c282528ff263ddbffbddf5bb1b0042ef470f5cd87cd040077",
+              "tokens": 2333,
+              "usd": 0.000472
+            },
+            "verdict": "有毛病",
+            "defect_step": 3,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000065",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\":\"有毛病\",\"defect_step\":3,\"quote\":\"G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种，上述判据照样适用，各符号类型不变。\",\"why\":\"第 3 步把 V=∅ 与 V(H)=∅ 合并断言，但当 V=∅ 而 V(H)≠∅ 时，G 中不存在与 H 同构的子图，而非只有空子图一种。\",\"findings\":[{\"level\":\"error\",\"step\":3,\"kind\":\"不实断言/边界情形未拆分\",\"detail\":\"第 3 步原句「G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种」在 G 为空图（V=∅）且 H 非空（如 H=K_2）时为假：空子图与 H 不同构，且同构于 H 的子图为 0 个。需将 V(H)=∅ 与「V=∅ 且 V(H)≠∅」分列陈述；这不影响前面关于空族存在与判定的论证，但该句本身须改。\"}],\"citation_checks\":[]}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 3
+              }
+            },
+            "defect_scope": "proof",
+            "defect_step_basis": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "math",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/2",
+              "row=v-000002"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000065",
+              "proof_no": 1,
+              "sha": "1380b06f9fe03822936c47a57a6e4c2a87650afd2112ec1ae2b06fbb83b3a327",
+              "verification_id": "v-000002",
+              "verdict": "有毛病",
+              "round": 2,
+              "unresolved_errors": 1,
+              "rows": 2,
+              "proof_rows": 2,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-21T19:51:44+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "d6808d85cc69c9ab8d940403fe3aee1e0f8a8a27cd159fc89aadebf584084552",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第3步先说明 m=0 时下标域 {1,…,m} 为空，随后又断言量词域非空，且有限简单图并未排除空图，故范围与类型的断言自相矛盾、不准确，需要修改。"
+                }
+              ],
+              "superseded_total": 1,
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000065.jsonl",
+              "why": "000065#p1 的现行正文（sha 1380b06f9fe0…）最近一签是 v-000002：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：第 3 步把 V=∅ 与 V(H)=∅ 合并断言，但当 V=∅ 而 V(H)≠∅ 时，G 中不存在与 H 同构的子图，而非只有空子图一种。）；更早的 1 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000065"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000002",
+              "review_call": "22139f0f11ee",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000065",
+            "manuscript_id": "000256",
+            "row_manuscript_id": "000256",
+            "matched_by": "manuscript_id",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "稿号 000256 == stmt:000065 行上的 `manuscript_id` ⇒ 这是这一条命题的稿"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000065",
+            "rows": 1,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "验证者指出第 3 步有问题：该步把 G 为空图（V=∅）与 H 为空图（V(H)=∅）放在同一断言中处理，并称此时同构于 H 的子图只有空子图；当 V=∅ 而 V(H)≠∅（例如 H=K_2）时，空子图与 H 不同构，G 中与 H 同构的子图为 0 个，因此该断言不成立。下一步需将 V(H)=∅ 与「V=∅ 且 V(H)≠∅」分列陈述，并修改该句；前面关于空族存在与判定的论证不受此影响。",
+            "findings": [
+              {
+                "quote": "G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种，上述判据照样适用，各符号类型不变。",
+                "why": "该句把两种空图情形合并断言，未拆分 V=∅ 且 V(H)≠∅ 的边界情形；在该情形下同构于 H 的子图为 0 个，而非只有空子图一种。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：1 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "验证者指出第 3 步有问题：该步把 G 为空图（V=∅）与 H 为空图（V(H)=∅）放在同一断言中处理，并称此时同构于 H 的子图只有空子图；当 V=∅ 而 V(H)≠∅（例如 H=K_2）时，空子图与 H 不同构，G 中与 H 同构的子图为 0 个，因此该断言不成立。下一步需将 V(H)=∅ 与「V=∅ 且 V(H)≠∅」分列陈述，并修改该句；前面关于空族存在与判定的论证不受此影响。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\":\"有毛病\",\"defect_step\":3,\"quote\":\"G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种，上述判据照样适用，各符号类型不变。\",\"why\":\"第 3 步把 V=∅ 与 V(H)=∅ 合并断言，但当 V=∅ 而 V(H)≠∅ 时，G 中不存在与 H 同构的子图，而非只有空子图一种。\",\"findings\":[{\"level\":\"error\",\"step\":3,\"kind\":\"不实断言/边界情形未拆分\",\"detail\":\"第 3 步原句「G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种」在 G 为空图（V=∅）且 H 非空（如 H=K_2）时为假：空子图与 H 不同构，且同构于 H 的子图为 0 个。需将 V(H)=∅ 与「V=∅ 且 V(H)≠∅」分列陈述；这不影响前面关于空族存在与判定的论证，但该句本身须改。\"}],\"citation_checks\":[]}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 3
+              },
+              "label": ""
+            },
+            "statement_id": "000065",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42624,
+        "prompt_cache_miss_tokens": 2401,
+        "tokens_in": 45025,
+        "tokens_out": 6603,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000244"
+    },
+    {
+      "index": 6,
+      "shape": "final",
+      "payload": {
+        "final": "复签结论：有毛病（v-000002 已落 verifications/000065.jsonl；秘书判定 axis=fault ⇒ 这一签不签发，签仍停在 v-000001 的「有毛病」上）。\n\n【上一签那一条已消】v-000001 指的第 3 步量词域自相矛盾（「m=0 时下标域为空」与「量词域明确且非空」并列），改后的正文已删「且非空」，并写明 m=0 时 {1,…,m} 为空、空族是其合法取值、m≥1 时非空 —— 这一处核对通过。\n\n【本次新出现的一处缺陷，defect_step=3】\n原文逐字：「G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种，上述判据照样适用，各符号类型不变。」\n为何不成立：它把两种退化情形并成一句。V(H)=∅（H 为空图）时，同构于 H 的子图确实只有空子图一种；但 V=∅ 而 V(H)≠∅ 时（例 G 为空图、H=K_2），V(H) 到 V 没有单射，同构于 H 的子图为 0 个，空子图与 H 也不同构 ⇒「只有空子图一种」在只把 V 取为空图的分支上为假。这不影响第 1 步关于空族存在与其判定有确定真值的论证（空族在 m=0 时仍满足两条条件），但该句本身须改。\n最小补法：把这一句拆成两支 —— 「V(H)=∅ ⇒ 同构于 H 的子图只有空子图一种；V=∅ 且 V(H)≠∅ ⇒ 同构于 H 的子图为 0 个（此时 m=0 的空族仍是合法 H-packing）」；其余文字不动。\n\n【其余逐条核对记录（均通过）】\n- 存在：第 1 步「H 的顶点集到 V 的单射只有有限多个、每个单射至多确定一个子图」方向正确（有限性只需上界），故 H 的拷贝集有限；m=0 空族使条件真空成立 ⇒ 存在性成立，判定有确定真值。\n- 与选择无关：第 2 步只依赖「同构存在」与「顶点集两两不交」两条性质，不指定同构映射、与下标重排无关，成立。\n- 范围与类型：除上述那一句外，G/H 有限简单图、m 为非负整数、{1,…,m} 在 m=0 时为空、|V(H_i)|=|V(H)|、空图的各符号类型均写明，通过。\n- 无循环：第 4 步被定义项「H-packing」只出现在被定义的一侧，条件只用到有限简单图、子图、同构、顶点集、两两不交与族，通过。\n- 硬禁令：全文无「易证/显然/trivial」类缝、无条件前提、无循环依赖；被引面 verify.cited_surface 读数 checked=true、surface_n=0（正文无 stmt: 引用，无被引命题需核）；## 命题 与 statements 000065 的 statement_full 逐字一致。\n\n【给 B 的下一步】按上面那一句改第 3 步（正文 sha 会变），改完用同一份稿 manuscripts/B/b-proof-000256.md 重新送 V；同一 sha 出现过 fault，不改正文再送签不出来。",
+        "evidence": [
+          "v-000002",
+          "v-000001",
+          "stmt:000065",
+          "manuscripts/B/b-proof-000256.md"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44160,
+        "prompt_cache_miss_tokens": 5428,
+        "tokens_in": 49588,
+        "tokens_out": 3301,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000244"
+    }
+  ],
+  "final": "复签结论：有毛病（v-000002 已落 verifications/000065.jsonl；秘书判定 axis=fault ⇒ 这一签不签发，签仍停在 v-000001 的「有毛病」上）。\n\n【上一签那一条已消】v-000001 指的第 3 步量词域自相矛盾（「m=0 时下标域为空」与「量词域明确且非空」并列），改后的正文已删「且非空」，并写明 m=0 时 {1,…,m} 为空、空族是其合法取值、m≥1 时非空 —— 这一处核对通过。\n\n【本次新出现的一处缺陷，defect_step=3】\n原文逐字：「G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种，上述判据照样适用，各符号类型不变。」\n为何不成立：它把两种退化情形并成一句。V(H)=∅（H 为空图）时，同构于 H 的子图确实只有空子图一种；但 V=∅ 而 V(H)≠∅ 时（例 G 为空图、H=K_2），V(H) 到 V 没有单射，同构于 H 的子图为 0 个，空子图与 H 也不同构 ⇒「只有空子图一种」在只把 V 取为空图的分支上为假。这不影响第 1 步关于空族存在与其判定有确定真值的论证（空族在 m=0 时仍满足两条条件），但该句本身须改。\n最小补法：把这一句拆成两支 —— 「V(H)=∅ ⇒ 同构于 H 的子图只有空子图一种；V=∅ 且 V(H)≠∅ ⇒ 同构于 H 的子图为 0 个（此时 m=0 的空族仍是合法 H-packing）」；其余文字不动。\n\n【其余逐条核对记录（均通过）】\n- 存在：第 1 步「H 的顶点集到 V 的单射只有有限多个、每个单射至多确定一个子图」方向正确（有限性只需上界），故 H 的拷贝集有限；m=0 空族使条件真空成立 ⇒ 存在性成立，判定有确定真值。\n- 与选择无关：第 2 步只依赖「同构存在」与「顶点集两两不交」两条性质，不指定同构映射、与下标重排无关，成立。\n- 范围与类型：除上述那一句外，G/H 有限简单图、m 为非负整数、{1,…,m} 在 m=0 时为空、|V(H_i)|=|V(H)|、空图的各符号类型均写明，通过。\n- 无循环：第 4 步被定义项「H-packing」只出现在被定义的一侧，条件只用到有限简单图、子图、同构、顶点集、两两不交与族，通过。\n- 硬禁令：全文无「易证/显然/trivial」类缝、无条件前提、无循环依赖；被引面 verify.cited_surface 读数 checked=true、surface_n=0（正文无 stmt: 引用，无被引命题需核）；## 命题 与 statements 000065 的 statement_full 逐字一致。\n\n【给 B 的下一步】按上面那一句改第 3 步（正文 sha 会变），改完用同一份稿 manuscripts/B/b-proof-000256.md 重新送 V；同一 sha 出现过 fault，不改正文再送签不出来。",
+  "evidence": [
+    "v-000002",
+    "v-000001",
+    "stmt:000065",
+    "manuscripts/B/b-proof-000256.md"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 7,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 11,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p401",
+    "role": "V",
+    "prompt_sha256": "7f512fa9dfa1317d6a8871fb0717d18ee8cbf70ab06d0484bd26268b689b098b",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 5,
+    "tokens_in": 218884,
+    "tokens_out": 27101,
+    "usd": 0.019138,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 5,
+    "no_request_calls": 0,
+    "hit": 203776,
+    "miss": 15108,
+    "unknown_calls": 0,
+    "tokens_in": 218884,
+    "hit_rate": 0.931,
+    "mismatched_calls": 0,
+    "saved_usd": 0.029956,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 155.687,
+  "end_ts": "2026-12-21T19:55:58+08:00",
+  "notes": [
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000242：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "收工时名下还有 1 条证明没有 V 的签字（读数，不拦收工；明细：000063）",
+    "缓存读数：命中 203776 / 未命中 15108 token，命中率 93.1%（5 次调用）；按 modelcost 口径估算可省 约 0.029956 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000248（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "复签结论：有毛病（v-000002 已落 verifications/000065.jsonl；秘书判定 axis=fault ⇒ 这一签不签发，签仍停在 v-000001 的「有毛病」上）。\n\n【上一签那一条已消】v-000001 指的第 3 步量词域自相矛盾（「m=0 时下标域为空」与「量词域明确且非空」并列），改后的正文已删「且非空」，并写明 m=0 时 {1,…,m} 为空、空族是其合法取值、m≥1 时非空 —— 这一处核对通过。\n\n【本次新出现的一处缺陷，defect_step=3】\n原文逐字：「G 与 H 允许取空图（V=∅ 或 V(H)=∅）：此时同构于 H 的子图只有空子图一种，上述判据照样适用，各符号类型不变。」\n为何不成立：它把两种退化情形并成一句。V(H)=∅（H 为空图）时，同构于 H 的子图确实只有空子图一种；但 V=∅ 而 V(H)≠∅ 时（例 G 为空图、H=K_2），V(H) 到 V 没有单射，同构于 H 的子图为 0 个，空子图与 H 也不同构 ⇒「只有空子图一种」在只把 V 取为空图的分支上为假。这不影响第 1 步关于空族存在与其判定有确定真值的论证（空族在 m=0 时仍满足两条条件），但该句本身须改。\n最小补法：把这一句拆成两支 —— 「V(H)=∅ ⇒ 同构于 H 的子图只有空子图一种；V=∅ 且 V(H)≠∅ ⇒ 同构于 H 的子图为 0 个（此时 m=0 的空族仍是合法 H-packing）」；其余文字不动。\n\n【其余逐条核对记录（均通过）】\n- 存在：第 1 步「H 的顶点集到 V 的单射只有有限多个、每个单射至多确定一个子图」方向正确（有限性只需上界），故 H 的拷贝集有限；m=0 空族使条件真空成立 ⇒ 存在性成立，判定有确定真值。\n- 与选择无关：第 2 步只依赖「同构存在」与「顶点集两两不交」两条性质，不指定同构映射、与下标重排无关，成立。\n- 范围与类型：除上述那一句外，G/H 有限简单图、m 为非负整数、{1,…,m} 在 m=0 时为空、|V(H_i)|=|V(H)|、空图的各符号类型均写明，通过。\n- 无循环：第 4 步被定义项「H-packing」只出现在被定义的一侧，条件只用到有限简单图、子图、同构、顶点集、两两不交与族，通过。\n- 硬禁令：全文无「易证/显然/trivial」类缝、无条件前提、无循环依赖；被引面 verify.cited_surface 读数 checked=true、surface_n=0（正文无 stmt: 引用，无被引命题需核）；## 命题 与 statements 000065 的 statement_full 逐字一致。\n\n【给 B 的下一步】按上面那一句改第 3 步（正文 sha 会变），改完用同一份稿 manuscripts/B/b-proof-000256.md 重新送 V；同一 sha 出现过 fault，不改正文再送签不出来。",
+    "evidence": [
+      "v-000002",
+      "v-000001",
+      "stmt:000065",
+      "manuscripts/B/b-proof-000256.md"
+    ]
+  },
+  "task_id": "t-000244"
+}

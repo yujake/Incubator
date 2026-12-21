@@ -1,0 +1,751 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 走未在册档对 manuscripts/B/b-proof-000194.md 做一次证明级审签：**不传 statement_id**（前八份 000185/000187/000188/000189/000190/000191/000192/000193 走未在册档各拿到成立签；本稿稿号 000194≠命题号 000036，stmt:000036 这一行还没有逐路径记录）。这份稿是 stmt:000036（K_min^弱(n)（弱最小可行度），kind=concept）的良定义证明副本（path_group=2），`## 证明` 写的是良定性四件（1 存在 / 2 与选择无关 / 3 范围与类型 / 4 无循环；第 4 步已显式写出定义句，第 1 步写明 M≠∅ 时 min M 存在且唯一、M=∅ 取空值两支，并给了 n=3 的见证 K_3={2}、2∈M）。正文 sha 以 fs.stat 盘上该稿为准。请按写成后的样子整体重读、逐条查硬禁令与同段依据，给两态结论；成立请签在这份正文上，有毛病请指到步号并给 defect_ref。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000194.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：设 n ≥ 1 为整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n…\n\n- 标签：K_min^弱(n)（弱最小可行度）\n\n## 命题\n\n设 n ≥ 1 为整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G 的定向 D 与顶点 v∈V(G)，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数；若 c_D(v) ≥ 1 对每个 v∈V(G) 成立，称 D 为 G 的弱三角定向。称 k∈K_n 满足弱版本极小存在条件，若 (i) 存在 n 个顶点的简单、连通、无桥的 k-正则图具有弱三角定向，且 (ii) 对每个 k′∈K_n 且 k′ ≥ k，存在 n 个顶点的简单、连通、无桥的 k′-正则图具有弱三角定向；称满足该条件的最小 k∈K_n 为 K_min^弱(n)；若 K_n 中没有满足该条件的 k，则 K_min^弱(n) 取空值。\n\n## 证明\n\n1. 存在。设 n ≥ 1 为整数。K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数} 是有限集（至多 n−2 个元素；n ≤ 2 时为空集）。记 M := {k ∈ K_n : 满足 (i) 且 (ii)}，其中 (i) 存在 n 个顶点的简单、连通、无桥的 k-正则图具有弱三角定向；(ii) 对每个 k′∈K_n 且 k′ ≥ k，存在 n 个顶点的简单、连通、无桥的 k′-正则图具有弱三角定向。对每个 k∈K_n，条件 (i)(ii) 是关于 k 的判定：量化的 k′ 取遍有限集 K_n，量化的图取遍 n 顶点简单、连通、无桥的正则图（固定 n 元顶点集时这样的图只有有限多个），故 M 是 K_n 的确定子集（因而有限）。按定义：M ≠ ∅ 时 K_min^弱(n) := min M（有限的非空整数集有最小元，故存在且唯一）；M = ∅ 时取空值。两支都给出确定的处置。M 并非恒空：n=3 时 K_3 = {2}（3·2=6 为偶数），2 满足 (i)（3 顶点完全图是简单、连通、无桥的 2-正则图，把三条边循环定向时每个顶点恰落在那唯一的有向 3-圈中，c_D(v)=1 ≥ 1）；也满足 (ii)（K_3 中不小于 2 的元只有 2 本身，见证已在 (i) 给出）；故 2 ∈ M，K_min^弱(3)=2。\n\n2. 与选择无关。M 是由判定「k ∈ K_n 且 (i)(ii)」确定的子集；(i)(ii) 都是存在性 / 全称性断言，k 是否属于 M 只取决于 k、n 与图类的定义，与用哪一张见证图、哪一种定向去陈述无关（k′ 的量词域 K_n 由 n 唯一确定）。M ≠ ∅ 时 K_min^弱(n) 是 M 的最小元，最小元由集合本身决定：若 k₁、k₂ 都满足「k ∈ M 且对一切 k′ ∈ M 有 k ≤ k′」，则 k₁ ≤ k₂ 且 k₂ ≤ k₁，故 k₁ = k₂；M = ∅ 时按定义取空值（空集没有最小元），这一支不把 K_min^弱(n) 说成任何集合的元。因此定义与叙述方式的选择无关。\n\n3. 范围与类型。n 是整数且 n ≥ 1；K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数} 有限（n ≤ 2 时为空集）；M ⊆ K_n 有限。K_min^弱(n) 的类型是整数或空值：M ≠ ∅ 时 K_min^弱(n) = min M ∈ M ⊂ K_n ⊂ Z，故 2 ≤ K_min^弱(n) ≤ n−1；M = ∅ 时取空值（定义显式声明）。量词域明确：k 与 k′ 取遍有限集 K_n；图取 n 顶点的简单、连通、无桥的正则图；D 是 E(G) 的一个定向；c_D(v) 是非负整数；「弱三角定向」指 c_D(v) ≥ 1 对每个 v∈V(G) 成立。定义只用到有限简单图、k-正则、连通、无桥、定向与有向 3-圈这些已立概念，不引用任何别的在册条目。\n\n4. 无循环。把定义句写全以便逐项核对：设 n ≥ 1 为整数，K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G 的定向 D 与顶点 v∈V(G)，记 c_D(v) 为 v 所落在的有向 3-圈的个数，若 c_D(v) ≥ 1 对每个 v∈V(G) 成立，称 D 为 G 的弱三角定向。称 k∈K_n 满足弱版本极小存在条件，若 (i) 存在 n 个顶点的简单、连通、无桥的 k-正则图具有弱三角定向，且 (ii) 对每个 k′∈K_n 且 k′ ≥ k，存在 n 个顶点的简单、连通、无桥的 k′-正则图具有弱三角定向…（落档截断，原 2305 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000194.md",
+          "encoding": "utf-8",
+          "bytes_read": 4842,
+          "total_bytes": 4842,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 2305,
+          "shown_chars": 2305,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "7a35852267555244025f87aea1980c98871cc3aa20881a700da8be164b5f9654"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1450,
+        "tokens_in": 39210,
+        "tokens_out": 96,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000116"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "manuscripts/B/b-proof-000194.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/B/b-proof-000194.md",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 4842,
+          "mtime": "2026-12-21T18:27:02+08:00",
+          "mtime_epoch": 1797848822.804,
+          "link_target": null,
+          "sha256": "7a35852267555244025f87aea1980c98871cc3aa20881a700da8be164b5f9654"
+        },
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000194.md",
+          "size": 4842,
+          "sha256": "7a35852267555244025f87aea1980c98871cc3aa20881a700da8be164b5f9654"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.stat 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.stat 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000116"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000036"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "proof_routes"
+          ]
+        },
+        "why": "核对被审稿的 ## 命题 与在册行字面是否一致（角度⑤台账一致）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000036",
+              "label": "K_min^弱(n)（弱最小可行度）",
+              "kind": "concept",
+              "statement_full": "设 n ≥ 1 为整数，记可行度集 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G 的定向 D 与顶点 v∈V(G)，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数；若 c_D(v) ≥ 1 对每个 v∈V(G) 成立，称 D 为 G 的弱三角定向。称 k∈K_n 满足弱版本极小存在条件，若 (i) 存在 n 个顶点的简单、连通、无桥的 k-正则图具有弱三角定向，且 (ii) 对每个 k′∈K_n 且 k′ ≥ k，存在 n 个顶点的简单、连通、无桥的 k′-正则图具有弱三角定向；称满足该条件的最小 k∈K_n 为 K_min^弱(n)；若 K_n 中没有满足该条件的 k，则 K_min^弱(n) 取空值。",
+              "grade": "not_applicable",
+              "proof_routes": {}
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "proof_routes"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 3262,
+        "tokens_in": 41662,
+        "tokens_out": 2446,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000116"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000194.md"
+        },
+        "why": "读这一份稿的被引面（依赖段与 stmt: 引用），核依赖面（角度⑥）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000194.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40832,
+        "prompt_cache_miss_tokens": 2060,
+        "tokens_in": 42892,
+        "tokens_out": 4860,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000116"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000194.md"
+        },
+        "why": "未在册档：不传 statement_id，按正文 sha 对这一份稿（stmt:000036 的良定义证明副本）整体重读并落一条验证记录"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_unregistered_rejected",
+          "statement_id": "",
+          "verification_id": "u-000166",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "level": "warning",
+              "step": 1,
+              "kind": "边界情形上界错误",
+              "detail": "第1步称 K_n“至多 n−2 个元素；n ≤ 2 时为空集”。但 n=1 时 n−2=−1，而空集有 0 个元素，0≤−1 不成立；应写成至多 max(n−2,0) 个元素，或明确“当 n≥2 时至多 n−2 个元素”。"
+            }
+          ],
+          "unresolved_errors": 0,
+          "proof_sha256": "7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "manuscript_signed": false,
+            "manuscript_write": {
+              "written": false,
+              "idempotent": false,
+              "missing": false,
+              "state": "not_attempted",
+              "path": "manuscripts/B/b-proof-000194.md",
+              "line": 0,
+              "reading": {},
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "",
+              "signed_sha256": "",
+              "why": "负判不写手稿块（甲：V 只颁发；块只由收方秘书落）"
+            },
+            "sign_issued": false,
+            "written": false,
+            "filed": "not_read_by_v",
+            "already_signed": false,
+            "reason": "负判不写手稿块（甲：V 只颁发；块只由收方秘书落）",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000009",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000009.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000118",
+                "key": "v-review@v-review-000009",
+                "role": "B",
+                "parent_task_id": "t-000022",
+                "reason": "已投给 t-000022 的板项 t-000118",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000009.md`\n- 被审稿：`manuscripts/B/b-proof-000194.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000009.md"
+            },
+            "registration": {},
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166",
+          "reason": "（未在册）判「有毛病」：负判不写手稿块，判词落 `verifications/pending/`（u-000166）",
+          "detail": "这一份判「有毛病」：负判不写手稿块（甲口径：`draft/178`「V 不写手稿里的签块」，块只由收方秘书落；负判不是签）。判词已落 `verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166`，F 的读数是「未通过」；按缺陷改稿后再送，不签第 3 位、也不写重复块。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "V 明确指出第1步在 n=1 时上界 n−2 为 −1、与空集 0 个元素矛盾，属于证明中的边界情形数学错误。",
+            "basis": [
+              "\"quote\": \"至多 n−2 个元素；n ≤ 2 时为空集\"",
+              "\"why\": \"n=1 时 n−2=−1，而 K_1=∅ 有 0 个元素，故“至多 −1 个元素”不成立；上界需改为 max(n−2,0) 或把该上界限定在 n≥2。\"",
+              "\"level\": \"warning\", \"step\": 1, \"kind\": \"边界情形上界错误\""
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000480",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 460,
+              "prompt_sha256": "84d4b9e430d8ccba97faca76eebdca28eb2078d7ef444f1a3085e0d247ac737d",
+              "tokens": 2109,
+              "usd": 0.000391
+            },
+            "verdict": "有毛病",
+            "defect_step": 1,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"至多 n−2 个元素；n ≤ 2 时为空集\", \"why\": \"n=1 时 n−2=−1，而 K_1=∅ 有 0 个元素，故“至多 −1 个元素”不成立；上界需改为 max(n−2,0) 或把该上界限定在 n≥2。\", \"findings\": [{\"level\": \"warning\", \"step\": 1, \"kind\": \"边界情形上界错误\", \"detail\": \"第1步称 K_n“至多 n−2 个元素；n ≤ 2 时为空集”。但 n=1 时 n−2=−1，而空集有 0 个元素，0≤−1 不成立；应写成至多 max(n−2,0) 个元素，或明确“当 n≥2 时至多 n−2 个元素”。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              }
+            },
+            "defect_scope": "proof",
+            "defect_step_basis": "",
+            "source": "secretary:v_reply_defect"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "verdict": "有毛病",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "unresolved_errors": 0,
+              "defect_step": 1,
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42112,
+        "prompt_cache_miss_tokens": 1600,
+        "tokens_in": 43712,
+        "tokens_out": 4147,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000116"
+    },
+    {
+      "index": 5,
+      "shape": "final",
+      "payload": {
+        "final": "对 manuscripts/B/b-proof-000194.md（未在册档，未传 statement_id；正文 sha256=7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab，盘上 fs.stat 整稿 sha256=7a35852267555244025f87aea1980c98871cc3aa20881a700da8be164b5f9654）整体重读后的结论：**有毛病**，defect_step=1。缺陷：第 1 步称 K_n「至多 n−2 个元素；n ≤ 2 时为空集」——n=1 时 n−2=−1，而 K_1=∅ 有 0 个元素，0≤−1 不成立；应改为「至多 max(n−2,0) 个元素」或把上界限定在 n≥2。其余各步（第 1 步的 M 确定性论证与 n=3 见证 K_3={2}、2∈M；第 2 步最小元唯一性；第 3 步范围与类型含 2≤K_min^弱(n)≤n−1 仅在 M≠∅ 支；第 4 步无循环、定义句写全、条件侧不出现被定义项；依赖段空表与 verify.cited_surface 读数一致）逐条核对过，无别的要改处；硬禁令（无条件前提、无依据步骤、易证类缝隙、引到不干净命题）六条角度都查过，均未触发。按负判规则：不签、不写手稿签块、五元位第 3 位不动；判词落 verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166，V 审阅稿 verifications/reviews/v-review-000009.md 已投给 B（板项 t-000118）。defect_ref：verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166 / v-review-000009。补法：把第 1 步那句上界改成 max(n−2,0) 后重新送审即可。",
+        "evidence": [
+          "manuscripts/B/b-proof-000194.md",
+          "verify.verify_proof#u-000166",
+          "verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166",
+          "verifications/reviews/v-review-000009.md",
+          "verify.cited_surface(surface_n=0)",
+          "stmt:000036"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42880,
+        "prompt_cache_miss_tokens": 3726,
+        "tokens_in": 46606,
+        "tokens_out": 1052,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000116"
+    }
+  ],
+  "final": "对 manuscripts/B/b-proof-000194.md（未在册档，未传 statement_id；正文 sha256=7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab，盘上 fs.stat 整稿 sha256=7a35852267555244025f87aea1980c98871cc3aa20881a700da8be164b5f9654）整体重读后的结论：**有毛病**，defect_step=1。缺陷：第 1 步称 K_n「至多 n−2 个元素；n ≤ 2 时为空集」——n=1 时 n−2=−1，而 K_1=∅ 有 0 个元素，0≤−1 不成立；应改为「至多 max(n−2,0) 个元素」或把上界限定在 n≥2。其余各步（第 1 步的 M 确定性论证与 n=3 见证 K_3={2}、2∈M；第 2 步最小元唯一性；第 3 步范围与类型含 2≤K_min^弱(n)≤n−1 仅在 M≠∅ 支；第 4 步无循环、定义句写全、条件侧不出现被定义项；依赖段空表与 verify.cited_surface 读数一致）逐条核对过，无别的要改处；硬禁令（无条件前提、无依据步骤、易证类缝隙、引到不干净命题）六条角度都查过，均未触发。按负判规则：不签、不写手稿签块、五元位第 3 位不动；判词落 verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166，V 审阅稿 verifications/reviews/v-review-000009.md 已投给 B（板项 t-000118）。defect_ref：verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166 / v-review-000009。补法：把第 1 步那句上界改成 max(n−2,0) 后重新送审即可。",
+  "evidence": [
+    "manuscripts/B/b-proof-000194.md",
+    "verify.verify_proof#u-000166",
+    "verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166",
+    "verifications/reviews/v-review-000009.md",
+    "verify.cited_surface(surface_n=0)",
+    "stmt:000036"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 6,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 10,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p401",
+    "role": "V",
+    "prompt_sha256": "7f512fa9dfa1317d6a8871fb0717d18ee8cbf70ab06d0484bd26268b689b098b",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 5,
+    "tokens_in": 214082,
+    "tokens_out": 12601,
+    "usd": 0.009981,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 5,
+    "no_request_calls": 0,
+    "hit": 201984,
+    "miss": 12098,
+    "unknown_calls": 0,
+    "tokens_in": 214082,
+    "hit_rate": 0.9435,
+    "mismatched_calls": 0,
+    "saved_usd": 0.029692,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 88.594,
+  "end_ts": "2026-12-21T18:28:35+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 201984 / 未命中 12098 token，命中率 94.3%（5 次调用）；按 modelcost 口径估算可省 约 0.029692 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000119（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "对 manuscripts/B/b-proof-000194.md（未在册档，未传 statement_id；正文 sha256=7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab，盘上 fs.stat 整稿 sha256=7a35852267555244025f87aea1980c98871cc3aa20881a700da8be164b5f9654）整体重读后的结论：**有毛病**，defect_step=1。缺陷：第 1 步称 K_n「至多 n−2 个元素；n ≤ 2 时为空集」——n=1 时 n−2=−1，而 K_1=∅ 有 0 个元素，0≤−1 不成立；应改为「至多 max(n−2,0) 个元素」或把上界限定在 n≥2。其余各步（第 1 步的 M 确定性论证与 n=3 见证 K_3={2}、2∈M；第 2 步最小元唯一性；第 3 步范围与类型含 2≤K_min^弱(n)≤n−1 仅在 M≠∅ 支；第 4 步无循环、定义句写全、条件侧不出现被定义项；依赖段空表与 verify.cited_surface 读数一致）逐条核对过，无别的要改处；硬禁令（无条件前提、无依据步骤、易证类缝隙、引到不干净命题）六条角度都查过，均未触发。按负判规则：不签、不写手稿签块、五元位第 3 位不动；判词落 verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166，V 审阅稿 verifications/reviews/v-review-000009.md 已投给 B（板项 t-000118）。defect_ref：verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166 / v-review-000009。补法：把第 1 步那句上界改成 max(n−2,0) 后重新送审即可。",
+    "evidence": [
+      "manuscripts/B/b-proof-000194.md",
+      "verify.verify_proof#u-000166",
+      "verifications/pending/7b7f603ab8d99c335ec8454e3b697964d1b506051653a32262daa0c2175ed1ab.jsonl#u-000166",
+      "verifications/reviews/v-review-000009.md",
+      "verify.cited_surface(surface_n=0)",
+      "stmt:000036"
+    ]
+  },
+  "task_id": "t-000116"
+}

@@ -1,0 +1,18 @@
+\section{Discussion and open problems}
+
+\paragraph{Scope of the equivalence.}
+Theorem~\ref{thm:main} requires no structural hypothesis on the graph: connectedness, bridgelessness, regularity and any parity condition on the number of vertices are all irrelevant. What the equivalence does is to translate every question about global triangle orientations into a question about $K_3$-factors, and conversely. Accordingly the strong threshold and the minimal feasible strong degree are statements about $K_3$-factors that happen to be phrased in the language of orientations.
+
+\paragraph{The case $3\nmid n$.}
+When $3\nmid n$ no graph on $n$ vertices carries a global triangle orientation (Theorem~\ref{thm:main}). The strong universal threshold condition of Definition~\ref{def:tstrong} then degenerates: its part (a) is vacuously true for $t=n-1$, because no feasible degree exceeds $n-1$. Thus the literal definition produces the value $n-1$, which carries no structural information. Replacing (a) by the non-vacuous requirement that some feasible degree above $t$ exists makes the set of admissible $t$ empty (Theorem~\ref{thm:tstrong-nondiv}(5)). We therefore read $T_{\mathrm{strong}}(n)$ as a genuine threshold only for $3\mid n$.
+
+\paragraph{The weak side.}
+For weak triangle orientations the obstruction is a single vertex lying in no triangle: such a vertex can never lie on a directed $3$-cycle, whatever the orientation. This observation produces the witnesses of Theorem~\ref{thm:avoid} below $n/2$ and is the reason why the weak thresholds are governed by $n/2$ rather than by $2n/3$. Above $n/2$ the argument turns into a covering argument on a compatible family of cyclically oriented triangles (Theorem~\ref{thm:weakabove}).
+
+\paragraph{Open problems.}
+\begin{enumerate}
+\item Determine the exact values of $k_{\min}(n)$ for all admissible $n$, and of the values of $K_{\min}^{\mathrm{strong}}(n)$ that are known only conditionally on them.
+\item Determine the corresponding thresholds when the underlying graphs are restricted to be $2$-connected, or to have connectivity bounded below by a function of $n$, instead of merely bridgeless.
+\item Determine the analogue of the four thresholds with $K_3$ replaced by $K_4$, or with directed $3$-cycles replaced by directed cycles of length $\ell$.
+\item Describe the complexity of deciding whether a given regular graph on $n$ vertices with degree $k$ close to the thresholds admits a global triangle orientation.
+\end{enumerate}

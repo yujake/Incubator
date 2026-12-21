@@ -1,0 +1,10 @@
+{"actor": "agent-A-a-lit", "at": "2026-12-21T18:30:58+08:00", "count": 0, "instance": "a-lit", "invalidated": true, "request_id": "r-000001", "slots": []}
+{"actor": "agent-A-a-lit", "at": "2026-12-21T18:31:03+08:00", "count": 7, "instance": "a-lit", "request_id": "r-000001", "slots": ["000000", "000001", "000002", "000003", "000004", "000005", "000006"]}
+{"actor": "agent-A-a-lit", "at": "2026-12-21T18:31:31+08:00", "count": 0, "instance": "a-lit", "invalidated": true, "request_id": "r-000002", "slots": []}
+{"actor": "agent-A-a-lit", "at": "2026-12-21T18:31:35+08:00", "count": 6, "instance": "a-lit", "request_id": "r-000002", "slots": ["000007", "000008", "000009", "000010", "000011", "000012"]}
+{"actor": "agent-A-a-lit", "at": "2026-12-21T18:32:16+08:00", "count": 0, "instance": "a-lit", "invalidated": true, "request_id": "r-000003", "slots": []}
+{"actor": "agent-A-a-lit", "at": "2026-12-21T18:32:20+08:00", "count": 14, "instance": "a-lit", "request_id": "r-000003", "slots": ["000013", "000014", "000015", "000016", "000017", "000018", "000019", "000020", "000021", "000022", "000023", "000024", "000025", "000026"]}
+{"actor": "agent-A-a-lit", "at": "2026-12-21T18:32:54+08:00", "count": 0, "instance": "a-lit", "invalidated": true, "request_id": "r-000003", "slots": []}
+{"actor": "agent-A-a-lit", "at": "2026-12-21T18:33:00+08:00", "count": 14, "instance": "a-lit", "request_id": "r-000003", "slots": ["000013", "000014", "000015", "000016", "000017", "000018", "000019", "000020", "000021", "000022", "000023", "000024", "000025", "000026"]}
+{"actor": "agent-A-A1", "at": "2026-12-21T19:32:07+08:00", "count": 0, "instance": "A1", "invalidated": true, "request_id": "r-000004", "slots": []}
+{"actor": "agent-A-A1", "at": "2026-12-21T19:32:32+08:00", "count": 2, "instance": "A1", "request_id": "r-000004", "slots": ["000027", "000028"]}
