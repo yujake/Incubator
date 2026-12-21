@@ -5309,6 +5309,92 @@ class DefinitionCoverageError(OSError):
     """对应表的台账定义覆盖有缺口（G 的 proof 引用了台账概念/定义，但表里没有 definition 行）。"""
 
 
+class PaperQualityError(OSError):
+    """论文体例/结构红线没过（未使用的引理、定义晚于定理、重复证明步骤、台账元话语等）。"""
+
+
+def paper_quality_problems(tex: str) -> list[str]:
+    """论文正文的体例/结构红线（确定性检查；写前门用，返回逐条问题）。
+
+    这些是 2026-12-21 成文复盘里真出现、且 H 会放过的问题：定义排在引用它的
+    定理之后、从未被引用的引理、几乎重复的证明步骤、把内部台账/审计元话语写进
+    论文正文。只查可复算的结构事实；数学内容的深浅仍交 H 审。
+    """
+    import difflib
+
+    clean = strip_tex_comments(str(tex or ""))
+    if not clean.strip():
+        return []
+    envs = body_envs(clean)
+    out: list[str] = []
+    statementish = ("theorem", "lemma", "proposition", "corollary")
+    first_thm = min((e.start for e in envs if e.kind in statementish), default=-1)
+    if first_thm >= 0:
+        for e in envs:
+            if e.kind == "definition" and e.start > first_thm:
+                out.append(
+                    f"定义 {e.label or '(无 label)'}（第 {e.line} 行）排在第一个定理类环境之后；"
+                    "全部定义必须放在 Definitions and notation 一节、先于任何定理/引理/命题/推论。")
+    ref_labels = [m.group(1).strip() for m in re.finditer(
+        r"\\(?:ref|autoref|cref|Cref)\{([^}]+)\}", clean)]
+    # 只在"是一篇完整论文"的正文上查未使用引理：环境来源判据的小夹具常只放一条
+    # 孤立引理测"首次给出"字样，那不是在交付论文，不能被这条写前门拦住。
+    has_paper_shape = (sum(1 for e in envs if e.kind in statementish) >= 3
+                       and any(e.kind == "theorem" for e in envs))
+    if has_paper_shape:
+        for e in envs:
+            if e.kind == "lemma" and e.label:
+                if e.label not in ref_labels:
+                    out.append(
+                        f"引理 {e.label}（第 {e.line} 行）从未被任何 \\ref 引用；"
+                        "删掉未使用的引理，或让它真正进入证明链。")
+    labels = [e.label for e in envs if e.label]
+    for lab in sorted({x for x in labels if labels.count(x) > 1}):
+        out.append(f"环境 label 重复：{lab}；每个环境必须有唯一 label。")
+
+    # 证明步骤近似重复（同一 proof 内两步文本高度相似；真机出现过同一段证明
+    # 追加成两遍、以及把一个情形同时用两种写法证两遍）。
+    for pm in re.finditer(r"\\begin\{proof\}(.*?)\\end\{proof\}", clean, re.S):
+        body = pm.group(1)
+        steps: list[tuple[int, str]] = []
+        cur: list[str] = []
+        cur_no = 0
+        for line in body.splitlines():
+            s = line.strip()
+            mm = re.match(r"^\((\d+)\)\s*", s)
+            if mm:
+                if cur:
+                    steps.append((cur_no, " ".join(cur)))
+                cur, cur_no = [s], int(mm.group(1))
+            elif s and cur:
+                cur.append(s)
+            elif not s and cur:
+                steps.append((cur_no, " ".join(cur)))
+                cur = []
+        if cur:
+            steps.append((cur_no, " ".join(cur)))
+        prior = [e for e in envs if e.start < pm.start()]
+        where = (prior[-1].label if prior and prior[-1].label
+                 else f"第 {clean.count(chr(10), 0, pm.start()) + 1} 行 proof")
+        for i in range(len(steps)):
+            for j in range(i + 1, len(steps)):
+                a = re.sub(r"\s+", " ", steps[i][1]).strip()
+                b = re.sub(r"\s+", " ", steps[j][1]).strip()
+                if len(a) < 120 or len(b) < 120:
+                    continue
+                ratio = difflib.SequenceMatcher(None, a[:600], b[:600]).ratio()
+                if ratio >= 0.72:
+                    out.append(
+                        f"{where} 的证明第 ({steps[i][0]}) 步与第 ({steps[j][0]}) 步几乎重复"
+                        f"（相似度 {ratio:.2f}）；合并重复论证，保持每条推理只出现一次。")
+    for phrase in ("is not invoked in the proofs", "registered elsewhere in this project"):
+        if phrase in clean:
+            out.append(
+                f"正文出现台账/审计元话语 “{phrase}”；正文只写数学（背景结果用 \\cite，"
+                "不要写内部注册/本稿未使用之类的话）。")
+    return out
+
+
 def write_package(project_root: str | Path, rows: Iterable[Row], *,
                   workspace_root: str | Path | None = None,
                   tex: str | None = None,
@@ -5330,6 +5416,17 @@ def write_package(project_root: str | Path, rows: Iterable[Row], *,
     """
     items = synthesize_experiment_rows(project_root, list(rows),
                                        workspace_root=workspace_root, tex=tex)
+    _paper_text = str(tex) if tex is not None else ""
+    if tex is None:
+        try:
+            _paper_text = (package_dir(project_root) / "main.tex").read_text(encoding="utf-8")
+        except OSError:
+            _paper_text = ""
+    _qc = paper_quality_problems(_paper_text)
+    if _qc:
+        raise PaperQualityError(
+            "论文体例/结构红线未过（写口拒绝，未写任何映射字节）：\n- "
+            + "\n- ".join(_qc))
     # 2026-12-20（O7 G 成文取证）：对应表里每条定理/引理的现行证明若引用了台账
     # kind=concept/definition 的条目（`stmt:<号>`），rows 必须有 kind="definition" 且
     # ledger_id 指向它的行。缺 ⇒ 在任何字节落盘前受控拒绝（`DefinitionCoverageError`
@@ -5338,12 +5435,6 @@ def write_package(project_root: str | Path, rows: Iterable[Row], *,
         from . import definitioncoverage as _DC
         from .store import Store as _Store
 
-        _paper_text = str(tex) if tex is not None else ""
-        if tex is None:
-            try:
-                _paper_text = (package_dir(project_root) / "main.tex").read_text(encoding="utf-8")
-            except OSError:
-                _paper_text = ""
         _cov = _DC.ledger_definition_coverage(
             store=_Store(workspace_root or project_root), rows=items,
             paper_text=_paper_text)

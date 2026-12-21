@@ -102,8 +102,14 @@ class DepsMixin:
                 _single_group = int(body.get("path_group") or 0)
             except (TypeError, ValueError):
                 _single_group = 0
-            proof_plan = [(0, str(body.get("statement_full") or "") + "\n"
-                           + str(body.get("proof_text") or ""))]
+            # 概念/定义只从证明正文扫依赖：statement_full 里的「与 stmt:X 一致」
+            # 是口径对照说明，不是"这条定义依赖命题 X"（2026-12-21 真机：概念
+            # K_min^强 的这句话被扫成 000022→000035 的反向边，C 据此把定义排在
+            # 引用它的定理之后，H 又把它 wontfix 掉）。命题类仍扫定理内容+证明。
+            _text = str(body.get("proof_text") or "")
+            if str(body.get("kind") or "").strip() not in ("concept", "definition"):
+                _text = str(body.get("statement_full") or "") + "\n" + _text
+            proof_plan = [(0, _text)]
             paths = [text for _no, text in proof_plan]
         groups: list[list[dict[str, Any]]] = []
         unmappable: list[dict[str, str]] = []
