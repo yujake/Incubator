@@ -1231,19 +1231,28 @@ def _set_doc_status(
     now = cur
     basis = ""
     if cur == target:
-        # 已经 accepted 的稿子再 review 一次照旧签一条（`pin` 在，就再钉一次这一版）；
-        # 钉不上时如实拒（读到的是"终态未落全"，不是一次成功的接受）。
-        if target == "accepted" and pin is not None and cur_row is not None:
-            pin(cur_row)
-            why = _accept_refusal(store, doc_id, cur_row)
-            if why:
-                return False, why, cur, ""
         # 事实说“不该是这个状态”（例如盘上 accepted 却还有 open error findings）⇒
         # 不许早退，继续走下面的写事务把 status 改对。
         derived = _derive(cur_row if cur_row is not None else {"doc_id": doc_id})
         basis = str(derived.get("reason") or "")
-        if not (derived.get("checked")
-                and str(derived.get("status") or "") != cur):
+        # 2026-12-22（真机 O9 exit5 根因）：status 已经是 accepted 时，H 的
+        # `review.verify_fixes` 正向判词（review_checked=True, review_verdict=成立）
+        # 也要落审核轴。改前这里是"状态没变就 return True"的早退：pin/status 都不动，
+        # 但 review_verdict / reviewed_at / reviewed_paper_sha256 也不写 ⇒ 第 10 轮
+        # 的「有毛病」一直滞留；closing 的 review_verdict 闸据它拦门 ⇒ M final_refused。
+        # 同样，放弃标记/清标记只要本调用要求改动，也不能被这次早退吞掉。
+        _needs_row_write = bool(
+            review_checked or clear_abandon or str(abandon_reason or "").strip())
+        if (not (derived.get("checked")
+                 and str(derived.get("status") or "") != cur)
+                and not _needs_row_write):
+            # 已经 accepted 的稿子再 review 一次照旧签一条（`pin` 在，就再钉一次这一版）；
+            # 钉不上时如实拒（读到的是"终态未落全"，不是一次成功的接受）。
+            if target == "accepted" and pin is not None and cur_row is not None:
+                pin(cur_row)
+                why = _accept_refusal(store, doc_id, cur_row)
+                if why:
+                    return False, why, cur, ""
             return True, None, cur, basis
     try:
         with store.tx("documents", actor=actor, note=f"review status {cur}->{target}") as tx:
@@ -3944,7 +3953,6 @@ def register(
     for _fn, _deps in _WRITE_TOOL_FUNCTIONS:
         registry.register(replace(_fn.__tool_spec__,
                                   handler=partial(_fn, *[_bound[k] for k in _deps])))
-
 
 
 

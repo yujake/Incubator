@@ -627,6 +627,60 @@ def test_verify_fixes_keeps_an_unfixed_finding_open(h_store: Store):
     assert h_store.rows("documents")[0]["status"] == "in_review"
 
 
+def test_verify_fixes_updates_the_review_axis_on_an_already_accepted_document(
+        h_store: Store) -> None:
+    """真机 O9（2026-12-22）回归：accepted 后 `verify_fixes` 的正向判词必须落审核轴。
+
+    现场：第 10 轮负支把 `documents.review_verdict` 写成「有毛病」；之后 H 多轮
+    `review.verify_fixes` 返回 accepted / 成立、status_updated=true，`status` 与
+    `review_rounds` 都进了，但 `_set_doc_status` 在 `cur == target` 且派生状态不变时
+    提前 return ⇒ `review_verdict` / `reviewed_at` / `reviewed_paper_sha256` 一个都不写。
+    收工门 `review_verdict` 闸读到旧「有毛病」⇒ blocker `review_verdict_not_accepted`
+    ⇒ M `final_refused`（exit 5）。这里把现场原样造出来，正向 verify_fixes 后旧裁决
+    必须被「成立」替换。
+    """
+    agent = AgentH(h_store)
+    finding = _seed_overclaim_and_review(agent, h_store)
+    g = AgentG(h_store)
+    fixed = g.compose_claim(
+        "数值抽样支持该结论。",
+        citations=["lit:0000"],
+        evidence_kind="cross_check",
+        section="数值证据",
+        claim_id=str(finding["target"]),
+    )
+    g.revise("0000", fixed_findings=[finding["finding_id"]], new_claims=[fixed],
+             note="删掉过度声称")
+    first = agent.verify_fixes("0000", round_no=2)
+    assert first["verdict"] == "accepted"
+    again = agent.review("0000", dependencies=[])
+    assert again["verdict"] == "accepted"
+    doc = h_store.rows("documents")[0]
+    assert doc["status"] == "accepted" and doc["review_verdict"] == "成立", doc
+
+    # 把第 10 轮负支留下的旧审核轴原样写回（status 仍 accepted）
+    stale_at = "2026-12-22T00:00:40+08:00"
+    with h_store.tx("documents", actor="test", note="simulate stale round10 axis") as tx:
+        row = tx.find("documents", doc_id="0000")
+        row["review_verdict"] = "有毛病"
+        row["reviewed_at"] = stale_at
+        row["reviewed_by"] = "agent-H"
+        tx.upsert("documents", row)
+    stale = h_store.rows("documents")[0]
+    assert stale["status"] == "accepted" and stale["review_verdict"] == "有毛病", stale
+
+    res = agent.verify_fixes("0000", round_no=3)
+    after = h_store.rows("documents")[0]
+    assert res["verdict"] == "accepted" and res["status"] == "accepted", res
+    assert res["status_updated"] is True, res
+    assert after["status"] == "accepted", after
+    assert after["review_verdict"] == "成立", (
+        "status 已 accepted 但 review_verdict 留在旧「有毛病」⇒ closing 必被 review_verdict 闸拦死", after
+    )
+    assert after["reviewed_at"] != stale_at, after
+    assert after["reviewed_by"] == "agent-H", after
+
+
 # ============================================================ [12] 终止性（没有计数器）
 
 
