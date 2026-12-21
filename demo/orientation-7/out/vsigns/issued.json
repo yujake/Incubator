@@ -74,6 +74,18 @@
       "verdict": "成立"
     },
     {
+      "archived_at": "2026-12-19T00:35:26+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/B/b-proof-000002.md",
+      "artifact_sha": "274bfa794f2f923fb14febaa38c0b1244d7cff00460a20eb27969ca0eee5fb80",
+      "at": "2026-12-19T00:35:26+08:00",
+      "need": 3,
+      "statement_id": "000003",
+      "statement_id_from_ledger": true,
+      "streak": 3,
+      "verdict": "成立"
+    },
+    {
       "archived_at": "2026-12-19T00:37:47+08:00",
       "archived_by": "agentflow.vsigns.archive",
       "artifact_path": "manuscripts/B/b-proof-000003.md",
@@ -226,6 +238,18 @@
       "need": 3,
       "statement_id": "",
       "statement_id_from_ledger": false,
+      "streak": 3,
+      "verdict": "成立"
+    },
+    {
+      "archived_at": "2026-12-19T10:37:28+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/B/b-proof-000011.md",
+      "artifact_sha": "1dd1e9a82eca4755472649acf3a14aa385d4a0a9f3963846b22659c792602c2a",
+      "at": "2026-12-19T10:37:28+08:00",
+      "need": 3,
+      "statement_id": "000013",
+      "statement_id_from_ledger": true,
       "streak": 3,
       "verdict": "成立"
     },
@@ -434,6 +458,30 @@
       "verdict": "成立"
     },
     {
+      "archived_at": "2026-12-19T21:27:43+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/F/f-proof-000011.md",
+      "artifact_sha": "c1ae10a112a78233b3e18718dbb13335a299eb2093b502b8bcf7b5d016e9a430",
+      "at": "2026-12-19T21:27:43+08:00",
+      "need": 3,
+      "statement_id": "",
+      "statement_id_from_ledger": false,
+      "streak": 3,
+      "verdict": "成立"
+    },
+    {
+      "archived_at": "2026-12-19T22:05:54+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/B/b-proof-000022.md",
+      "artifact_sha": "3cae4486cca585a17fe160da3de0c71b2facabbbdd90d6aab973bcb7718cd787",
+      "at": "2026-12-19T22:05:54+08:00",
+      "need": 3,
+      "statement_id": "000021",
+      "statement_id_from_ledger": true,
+      "streak": 3,
+      "verdict": "成立"
+    },
+    {
       "archived_at": "2026-12-19T22:19:16+08:00",
       "archived_by": "agentflow.vsigns.archive",
       "artifact_path": "manuscripts/B/b-proof-000023.md",
@@ -482,6 +530,18 @@
       "verdict": "成立"
     },
     {
+      "archived_at": "2026-12-20T01:05:48+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/B/b-proof-000028.md",
+      "artifact_sha": "15a5d19ef5b945015c4d5b386c8750a0f14c8463772a1dc2d4d89ab9e444c7a7",
+      "at": "2026-12-20T01:05:48+08:00",
+      "need": 3,
+      "statement_id": "000000",
+      "statement_id_from_ledger": true,
+      "streak": 3,
+      "verdict": "成立"
+    },
+    {
       "archived_at": "2026-12-20T01:37:31+08:00",
       "archived_by": "agentflow.vsigns.archive",
       "artifact_path": "manuscripts/B/b-proof-000027.md",
@@ -525,6 +585,18 @@
       "at": "2026-12-20T04:03:23+08:00",
       "need": 3,
       "statement_id": "000009",
+      "statement_id_from_ledger": true,
+      "streak": 3,
+      "verdict": "成立"
+    },
+    {
+      "archived_at": "2026-12-20T04:04:24+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/B/b-proof-000032.md",
+      "artifact_sha": "b24a64553ce4e28e4fa2ce7d079c9069e568c927d97fb3ede09c40faaed99a03",
+      "at": "2026-12-20T04:04:24+08:00",
+      "need": 3,
+      "statement_id": "000010",
       "statement_id_from_ledger": true,
       "streak": 3,
       "verdict": "成立"
@@ -662,6 +734,18 @@
       "verdict": "成立"
     },
     {
+      "archived_at": "2026-12-20T05:00:37+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/B/b-proof-000040.md",
+      "artifact_sha": "09722393c089b51f05153987af39df11f908cc1544b3a158252c06ae1cb91c2f",
+      "at": "2026-12-20T05:00:37+08:00",
+      "need": 3,
+      "statement_id": "000003",
+      "statement_id_from_ledger": true,
+      "streak": 3,
+      "verdict": "成立"
+    },
+    {
       "archived_at": "2026-12-20T05:05:28+08:00",
       "archived_by": "agentflow.vsigns.archive",
       "artifact_path": "manuscripts/B/b-proof-000042.md",
@@ -743,6 +827,18 @@
       "statement_id": "",
       "statement_id_from_ledger": false,
       "streak": 1,
+      "verdict": "成立"
+    },
+    {
+      "archived_at": "2026-12-20T09:28:57+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/B/b-proof-000047.md",
+      "artifact_sha": "5241b23f824d50a4cd62fb2db12ed5f591c54e5a26d8b50fe545840ff0a40cbd",
+      "at": "2026-12-20T09:28:57+08:00",
+      "need": 3,
+      "statement_id": "000004",
+      "statement_id_from_ledger": true,
+      "streak": 3,
       "verdict": "成立"
     },
     {
@@ -878,6 +974,18 @@
       "verdict": "成立"
     },
     {
+      "archived_at": "2026-12-20T15:24:51+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/B/b-proof-000104.md",
+      "artifact_sha": "4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473",
+      "at": "2026-12-20T15:24:51+08:00",
+      "need": 3,
+      "statement_id": "000003",
+      "statement_id_from_ledger": true,
+      "streak": 3,
+      "verdict": "成立"
+    },
+    {
       "archived_at": "2026-12-20T15:34:01+08:00",
       "archived_by": "agentflow.vsigns.archive",
       "artifact_path": "manuscripts/B/b-proof-000109.md",
@@ -885,6 +993,18 @@
       "at": "2026-12-20T15:34:01+08:00",
       "need": 3,
       "statement_id": "000005",
+      "statement_id_from_ledger": true,
+      "streak": 3,
+      "verdict": "成立"
+    },
+    {
+      "archived_at": "2026-12-20T15:36:22+08:00",
+      "archived_by": "agentflow.vsigns.archive",
+      "artifact_path": "manuscripts/B/b-proof-000110.md",
+      "artifact_sha": "718c48c5db59524a168ea3ccc0ee90827d5426dde3f3952f0e393b07cf37655d",
+      "at": "2026-12-20T15:36:22+08:00",
+      "need": 3,
+      "statement_id": "000010",
       "statement_id_from_ledger": true,
       "streak": 3,
       "verdict": "成立"
@@ -948,199 +1068,7 @@
       "statement_id_from_ledger": true,
       "streak": 3,
       "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T17:38:24+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000185.md",
-      "artifact_sha": "06a97572c658226103d14f13882aab021ffd1e51059ecb0855db6f985558ce4b",
-      "at": "2026-12-21T17:38:24+08:00",
-      "need": 2,
-      "statement_id": "",
-      "statement_id_from_ledger": false,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T17:40:20+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000186.md",
-      "artifact_sha": "851c27f2cfa18e3fc58f866f8fc2d57cdbd6156befb89b129b56048f54b6cd46",
-      "at": "2026-12-21T17:40:20+08:00",
-      "need": 2,
-      "statement_id": "000027",
-      "statement_id_from_ledger": true,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T17:42:09+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000187.md",
-      "artifact_sha": "922969cc540546d3d6f9cfdc2c0ee4016fff4b12bd2a9cce9650283cc0b8cdef",
-      "at": "2026-12-21T17:42:09+08:00",
-      "need": 2,
-      "statement_id": "",
-      "statement_id_from_ledger": false,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T17:46:55+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000188.md",
-      "artifact_sha": "a738db4c1d31bb69b24af61918ddeb2a42c3318ac0f1c18e218defc70aad8f92",
-      "at": "2026-12-21T17:46:55+08:00",
-      "need": 2,
-      "statement_id": "",
-      "statement_id_from_ledger": false,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T17:52:44+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000189.md",
-      "artifact_sha": "fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de",
-      "at": "2026-12-21T17:52:44+08:00",
-      "need": 2,
-      "statement_id": "",
-      "statement_id_from_ledger": false,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T18:08:43+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000190.md",
-      "artifact_sha": "94f73d39883f8d4b936b428104a7b4537b1a27e1d43d3e836a0914788f6b3729",
-      "at": "2026-12-21T18:08:43+08:00",
-      "need": 2,
-      "statement_id": "",
-      "statement_id_from_ledger": false,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T18:11:43+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000191.md",
-      "artifact_sha": "a7643cc7c74582c2982fd269d94f05f0ef1bfa4c3532863d1443dc876e4b198d",
-      "at": "2026-12-21T18:11:43+08:00",
-      "need": 2,
-      "statement_id": "",
-      "statement_id_from_ledger": false,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T18:23:24+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000192.md",
-      "artifact_sha": "8b5a4a241c0ef247f251983e292d9697022f3f5567deb2df2f9d88fe75780e8d",
-      "at": "2026-12-21T18:23:24+08:00",
-      "need": 2,
-      "statement_id": "",
-      "statement_id_from_ledger": false,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T18:26:16+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000193.md",
-      "artifact_sha": "c5444838f1979ad9043a42f4146e784d1e9373d7dafd0c8dbd985e2b6adc1294",
-      "at": "2026-12-21T18:26:16+08:00",
-      "need": 2,
-      "statement_id": "",
-      "statement_id_from_ledger": false,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T18:29:58+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000194.md",
-      "artifact_sha": "397e0a9070b046f0739b082d3a9f636ab6be70a8d67e6f8a0483cc08f3946d37",
-      "at": "2026-12-21T18:29:58+08:00",
-      "need": 2,
-      "statement_id": "",
-      "statement_id_from_ledger": false,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T18:36:36+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/F/f-proof-000017.md",
-      "artifact_sha": "63de903aced3806dfcdaed67a63789f98cf05aeb4f28fc94b214d7a6c0103e6a",
-      "at": "2026-12-21T18:36:36+08:00",
-      "need": 2,
-      "statement_id": "",
-      "statement_id_from_ledger": false,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T18:40:31+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000163.md",
-      "artifact_sha": "334c3c028c626440a60ef0c96a1688c42b0fd32151d562b404a726f7721afec0",
-      "at": "2026-12-21T18:40:31+08:00",
-      "need": 2,
-      "statement_id": "000020",
-      "statement_id_from_ledger": true,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T18:52:32+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/F/f-proof-000018.md",
-      "artifact_sha": "91b1d4f4440c5b540067e6c71ec52ca37d79e2509ccb763fea24e3a519a0b2a2",
-      "at": "2026-12-21T18:52:32+08:00",
-      "need": 2,
-      "statement_id": "",
-      "statement_id_from_ledger": false,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T19:35:00+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000164.md",
-      "artifact_sha": "ee23595dafb62218e8c5a936080ed2f260cf66ed930be10015e44f63e9e49eca",
-      "at": "2026-12-21T19:35:00+08:00",
-      "need": 2,
-      "statement_id": "000019",
-      "statement_id_from_ledger": true,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-21T20:12:40+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000274.md",
-      "artifact_sha": "5f0c58ca24ca95b9216c2c9f5c91d5f5bed284b02542d3181df5b010973d51b6",
-      "at": "2026-12-21T20:12:40+08:00",
-      "need": 2,
-      "statement_id": "000021",
-      "statement_id_from_ledger": true,
-      "streak": 2,
-      "verdict": "成立"
-    },
-    {
-      "archived_at": "2026-12-22T00:28:36+08:00",
-      "archived_by": "agentflow.vsigns.archive",
-      "artifact_path": "manuscripts/B/b-proof-000300.md",
-      "artifact_sha": "040fb4ded3ef5a0ada4151d97a7220a26f95ea941c4b1228a29d623086fc4fea",
-      "at": "2026-12-22T00:28:36+08:00",
-      "need": 2,
-      "statement_id": "000019",
-      "statement_id_from_ledger": true,
-      "streak": 2,
-      "verdict": "成立"
     }
   ],
-  "updated_at": "2026-12-22T00:28:36+08:00"
+  "updated_at": "2026-12-20T16:19:22+08:00"
 }

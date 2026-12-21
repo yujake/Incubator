@@ -1,0 +1,3353 @@
+{
+  "role": "H",
+  "task": "H：这一趟派给你的活是 —— 请对论文包当前这一版做只读复核（G 第 3 轮收口）：documents 000000（'Four extremal thresholds for triangle orientations of regular graphs'）。这一轮只重写了对应表与附录并重编：out/package/MAPPING.json / MAPPING.md / mapping-appendix.tex 已按台账现读重渲染（12 行；stmt:000012 现指 p11，sha 559051c2a8957a28824934e3183271822f6d96bb05d58265680275832933f163；stmt:000013 现指 p6，sha 07be6e29fb65fa0a22a907746bf08147d9133523a3765e3544f57648ee1d90f9），doc.write_mapping 回 state=pass、problems=[]；out/package/main.tex 未改内容（sha f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9），mapping-appendix 由 \\input 引入；doc.paper_compile 已重编，out/package/main.pdf 15 页，COMPILE-RECEIPT.json 的 tex_sha256 与盘上 main.tex 一致。请按你的 round_no 口径复核现行版本（review 或 verify_fixes 由你定），把审校记录钉到现行 main.tex 的这一份 sha 上；目标：documents 000000 的 status=accepted、open findings=0。请把判词（reviewed_sha、round_no、open findings 数、若仍有 finding 逐条列出）交回给 G。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.list_documents",
+        "args": {},
+        "why": ""
+      },
+      "result": {
+        "tool": "doc.list_documents",
+        "ok": true,
+        "data": {
+          "count": 1,
+          "documents": [
+            {
+              "doc_id": "000000",
+              "kind": "paper",
+              "title": "Four extremal thresholds for triangle orientations of regular graphs",
+              "status": "accepted",
+              "review_rounds": 4,
+              "claim_count": 12,
+              "markdown_path": "manuscripts/G/000000.md"
+            }
+          ]
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 52480,
+        "prompt_cache_miss_tokens": 1829,
+        "tokens_in": 54309,
+        "tokens_out": 130,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "review.list_findings",
+        "args": {
+          "doc_id": "000000"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "review.list_findings",
+        "ok": true,
+        "data": {
+          "count": 5,
+          "findings": [
+            {
+              "finding_id": "000000",
+              "doc_id": "000000",
+              "kind": "garbled",
+              "level": "warning",
+              "target": "file:out/package/sec3b.tex:127-130",
+              "message": "sec3b.tex 末尾 4 行注释（127–130 行）里带 13 个内部编号（stmt: ×5、lit: ×8）；sec3b.tex 由 main.tex:283 的 \\input{sec3b} 落在 \\appendix（main.tex:285）之前 ⇒ 审稿清单 B①「\\appendix 之前正文内部编号数 == 0」按字面不为 0（可见 PDF 文本为 0，因为这些行以 % 开头）。",
+              "evidence": "fs.search(pattern='(stmt|exp|lit|rel|eval|doc):[0-9]{4,6}', path='out/package')：out/package/sec3b.tex:128 'stmt:000016, stmt:000017, stmt:000024, stmt:000026, stmt:000027;'（5 个）、:129 'lit:000002, lit:000004, lit:000005, lit:000007, lit:000008, lit:000009,'（6 个）、:130 'lit:000010, lit:000015.'（2 个），共 13 个；同一搜索在 main.tex 第 1–282 行（正文可见段）0 命中。main.tex:283 为 \\input{sec3b}，main.tex:285 为 \\appendix。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：fs.list out/package 17 条，无 sec3b.tex（已删）；fs.search(include='*.tex', pattern='sec3b') 总命中 0；review.scan inputs 档 scanned=[main.tex, mapping-appendix.tex, ai-disclosure.tex]，无 sec3b；fs.search(pattern='(stmt|exp|lit|rel|eval|doc):[0-9]{4,6}', include='*.tex') 在 main.tex 只命中第 419 行（\\appendix 在 413 行之后，属附录）；review.scan labels=20 / duplicate_labels=0。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000001",
+              "doc_id": "000000",
+              "kind": "garbled",
+              "level": "warning",
+              "target": "section:2",
+              "message": "第 2 节括注「(Some of the underlying statements write $\\mathcal K_n$ for this set; we use $\\Fn$ throughout.)」把内部命题台账（statements）的说法带进正文：读者不知道 'the underlying statements' 指什么，属过程词泄漏。",
+              "evidence": "fs.read out/package/main.tex 第 76 行逐字：'The feasible set is $\\Fn=\\{\\,k\\in\\mathbb Z:\\ 2\\le k\\le n-1,\\ nk\\ \\text{even}\\,\\}$; it is empty for $n\\le 2$. (Some of the underlying statements write $\\mathcal K_n$ for this set; we use $\\Fn$ throughout.)'；台账 statements 的 statement_full 确实写 K_n（如 stmt:000027 的 statement_full 首句「记可行度集 K_n := …」）—— 这句括注是写给台账读者的，不是写给论文读者的。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：fs.search(path='out/package/main.tex', pattern='underlying statements|mathcal K_n') 总命中 0；fs.read main.tex 第 76–84 行 §2 逐字现为 'The feasible set is $\\Fn=\\{\\,k\\in\\mathbb Z:\\ 2\\le k\\le n-1,\\ nk\\ \\text{even}\\,\\}$; it is empty for $n\\le 2$.'（后面直接接 'Let $S(n)$ ...'，无括注）。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000002",
+              "doc_id": "000000",
+              "kind": "scope_drift",
+              "level": "info",
+              "target": "section:1",
+              "message": "引言第 2 条 bullet 以「For $3\\mid n$」开头，句尾却写「and it is void for $3\\nmid n$」（说的是 3∤n 的情形），读者初读会觉得与 bullet 的前提矛盾。",
+              "evidence": "fs.read out/package/main.tex 第 60 行逐字：'\\item For $3\\mid n$ (Theorems~\\ref{thm:kmin}, \\ref{thm:upward} and \\ref{thm:strong-div}): $\\Tstr(3)$ is void, and for $n\\ge 6$ one has $\\Tstr(n)=\\max\\{k\\in\\Fn: k<2n/3\\}$ …; the minimal feasible strong degree is $2$ for $n=3$, $3$ for $n\\equiv0\\pmod 6$ and $4$ for $n\\equiv3\\pmod 6$, and it is void for $3\\nmid n$.'；对照 Theorem~\\ref{thm:upward}(3) 才是 3∤n 那一档。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：fs.search(pattern='it is void for', path='out/package/main.tex') 总命中 0；fs.read main.tex 第 60 行该 bullet 现以 'the minimal feasible strong degree is $2$ for $n=3$, $3$ for $n\\equiv0\\pmod 6$ and $4$ for $n\\equiv3\\pmod 6$.' 收尾（句尾短语已删，3∤n 那一档仍由 Table 1 与 thm:strong-not-div / thm:upward(3) 承载）。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000003",
+              "doc_id": "000000",
+              "kind": "garbled",
+              "level": "info",
+              "target": "appendix",
+              "message": "附录没有「Computational evidence」一节：\\appendix 之后只有 Ledger identifiers 与 Output Mapping 两节；本文没有引任何 exp: 记录、§4 也写明 'No computational evidence is used in this paper' ⇒ 内容上不缺，但与审稿清单 A②「三件齐全（Abstract / \\bibitem / Appendix A: Computational evidence）」的第三件对不上。",
+              "evidence": "fs.read main.tex:285–293：'\\appendix' → '\\section{Ledger identifiers}\\label{app:ledger}' → '\\input{mapping-appendix}' → '\\input{ai-disclosure}' → '\\end{document}'；sec3b.tex:103 'No computational evidence is used in this paper …'；main.tex:289 'No exp: record is cited.'；review.scan cites: cite_keys=8 / bibitem_keys=8 / findings=0；Abstract 在 main.tex:33–41。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：fs.read main.tex 413–421 行逐字：413 '\\appendix'，415 '\\noindent\\textbf{Computational evidence.} None is used in this paper: every assertion is established by a proof written out in Section~\\ref{sec:main}, and no machine verification is claimed.'，417 '\\section{Ledger identifiers}'，421 '\\input{mapping-appendix}'；与 §4 的 'No computational evidence is used in this paper' 一致，未新增实验、未设空 Appendix A。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000004",
+              "doc_id": "000000",
+              "kind": "garbled",
+              "level": "warning",
+              "target": "section:3.1",
+              "message": "引理 lem:cd-one 的陈述以编辑期残留句「This lemma is first stated here.」起头：这不是数学内容，也不向读者传递任何信息（该引理并非转述他人结果的标注），属过程句残留在正文。",
+              "evidence": "fs.read out/package/main.tex 第 110 行逐字：'\\begin{lemma}\\label{lem:cd-one}' 下一行 'This lemma is first stated here. Let $D$ be an orientation of a finite simple graph $G$ with $c_D(v)=1$ for every $v\\in V$.'；review.scan proofs 读数 statement_envs=12 / proof_envs=12 / findings=0（配对无碍，问题只在措辞）。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：fs.search(pattern='first stated here', path='out/package/main.tex') 总命中 0；fs.read main.tex 第 110–112 行现为 '\\begin{lemma}\\label{lem:cd-one}' 下一句 'This lemma records steps (1)--(3) of the proof of Theorem~\\ref{thm:equivalence}.'（承重依据保留，数学陈述未改）。",
+              "superseded_by": ""
+            }
+          ]
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000168"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "out/package/main.tex"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "out/package/main.tex",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 57977,
+          "mtime": "2026-12-20T15:51:35+08:00",
+          "mtime_epoch": 1797753095.428,
+          "link_target": null,
+          "sha256": "f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "size": 57977,
+          "sha256": "f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9"
+        },
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 doc.list_documents 成功：1；第 2 条 review.list_findings 成功：5；第 3 条 fs.stat 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 2,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 doc.list_documents 成功：1；第 2 条 review.list_findings 成功：5；第 3 条 fs.stat 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              0,
+              1,
+              2
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000168"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "review.scan",
+        "args": {
+          "kinds": [
+            "text_integrity",
+            "cites",
+            "inputs",
+            "refs",
+            "proofs",
+            "duplicates",
+            "ledger_match"
+          ],
+          "project": "out/package"
+        },
+        "why": "先取七类机械读数：本轮只改了对应表与附录并重编，需要现读一遍确认没有回退"
+      },
+      "result": {
+        "tool": "review.scan",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kinds": [
+            "text_integrity",
+            "cites",
+            "inputs",
+            "refs",
+            "proofs",
+            "duplicates",
+            "ledger_match"
+          ],
+          "findings": [],
+          "counts": {
+            "files": 1,
+            "findings": 0,
+            "by_kind": {
+              "text_integrity": 0,
+              "cites": 0,
+              "inputs": 0,
+              "refs": 0,
+              "proofs": 0,
+              "duplicates": 0,
+              "ledger_match": 0
+            },
+            "by_severity": {
+              "error": 0,
+              "warning": 0,
+              "info": 0
+            },
+            "facts": {
+              "cjk": 0,
+              "control": 0,
+              "zero_width": 0,
+              "replacement": 0,
+              "bidi": 0,
+              "nbsp": 0,
+              "cite_keys": 0,
+              "bibitem_keys": 0,
+              "uncited": 0,
+              "cite_commands": [
+                "cite",
+                "citep",
+                "citet",
+                "citealp",
+                "citeauthor",
+                "citeyear",
+                "nocite"
+              ],
+              "files_read": 0,
+              "directives": 0,
+              "ref_keys": 0,
+              "label_keys": 0,
+              "unused_labels": 0,
+              "ref_commands": [
+                "ref",
+                "eqref",
+                "autoref",
+                "pageref",
+                "cref",
+                "Cref"
+              ],
+              "label_kind_mismatch": 0,
+              "ref_noun_mismatch": 0,
+              "statement_without_label": 0,
+              "unprefixed_labels": 0,
+              "proof_envs": 0,
+              "statement_envs": 0,
+              "proof_without_statement": 0,
+              "statement_without_proof": 0,
+              "proof_unclosed": 0,
+              "statement_env_names": [
+                "corollary",
+                "lemma",
+                "proposition",
+                "theorem"
+              ],
+              "labels": 0,
+              "duplicate_labels": 0,
+              "newtheorem_names": 0,
+              "duplicate_newtheorem": 0,
+              "declarations": 0,
+              "duplicate_declarations": 0,
+              "statement_ledger_rows": 28,
+              "ledger_propositions": 24,
+              "ledger_theorem_kinds": 22,
+              "ledger_theorem_kinds_projected": 22,
+              "mapping_rows": 0,
+              "statement_surplus": [],
+              "mapping_state": "unknown"
+            }
+          },
+          "bad": [
+            {
+              "kind": "text_integrity",
+              "reason": "paths 是空的（或不是数组）⇒ 这一趟什么都没扫，不是「查过了、干净」"
+            },
+            {
+              "kind": "cites",
+              "reason": "没有可读的正文 ⇒ 这一档没查成（不是「没有引用」）"
+            },
+            {
+              "kind": "inputs",
+              "reason": "没有 main.tex ⇒ 无从跟 \\input（这一档没查成，不是「没有 \\input」）"
+            },
+            {
+              "kind": "refs",
+              "reason": "没有可读的正文 ⇒ 这一档没查成"
+            },
+            {
+              "kind": "proofs",
+              "reason": "没有可读的正文 ⇒ 这一档没查成"
+            },
+            {
+              "kind": "duplicates",
+              "reason": "没有可读的正文 ⇒ 这一档没查成"
+            },
+            {
+              "kind": "ledger_match",
+              "reason": "这个项目没有论文正文（D:\\Incubator\\projects\\orientation-7\\out\\package\\out\\package\\main.tex 不在盘上），论文包里也没有对应表 —— 这一格不适用（不是通过）"
+            }
+          ],
+          "detail": [
+            {
+              "kind": "text_integrity",
+              "checked": false,
+              "reason": "paths 是空的（或不是数组）⇒ 这一趟什么都没扫，不是「查过了、干净」",
+              "scanned": [],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "cites",
+              "checked": false,
+              "reason": "没有可读的正文 ⇒ 这一档没查成（不是「没有引用」）",
+              "scanned": [],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "inputs",
+              "checked": false,
+              "reason": "没有 main.tex ⇒ 无从跟 \\input（这一档没查成，不是「没有 \\input」）",
+              "scanned": [],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "refs",
+              "checked": false,
+              "reason": "没有可读的正文 ⇒ 这一档没查成",
+              "scanned": [],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "proofs",
+              "checked": false,
+              "reason": "没有可读的正文 ⇒ 这一档没查成",
+              "scanned": [],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "duplicates",
+              "checked": false,
+              "reason": "没有可读的正文 ⇒ 这一档没查成",
+              "scanned": [],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "ledger_match",
+              "checked": false,
+              "reason": "这个项目没有论文正文（D:\\Incubator\\projects\\orientation-7\\out\\package\\out\\package\\main.tex 不在盘上），论文包里也没有对应表 —— 这一格不适用（不是通过）",
+              "scanned": [
+                "D:\\Incubator\\projects\\orientation-7\\out\\package\\out\\package\\MAPPING.json"
+              ],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            }
+          ],
+          "scanned": [
+            "D:\\Incubator\\projects\\orientation-7\\out\\package\\out\\package\\MAPPING.json"
+          ],
+          "reason": "text_integrity 没查成：paths 是空的（或不是数组）⇒ 这一趟什么都没扫，不是「查过了、干净」；cites 没查成：没有可读的正文 ⇒ 这一档没查成（不是「没有引用」）；inputs 没查成：没有 main.tex ⇒ 无从跟 \\input（这一档没查成，不是「没有 \\input」）；refs 没查成：没有可读的正文 ⇒ 这一档没查成；proofs 没查成：没有可读的正文 ⇒ 这一档没查成；duplicates 没查成：没有可读的正文 ⇒ 这一档没查成；ledger_match 没查成：这个项目没有论文正文（D:\\Incubator\\projects\\orientation-7\\out\\package\\out\\package\\main.tex 不在盘上），论文包里也没有对应表 —— 这一格不适用（不是通过）"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 53504,
+        "prompt_cache_miss_tokens": 4003,
+        "tokens_in": 57507,
+        "tokens_out": 283,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "review.scan",
+        "args": {
+          "kinds": [
+            "text_integrity",
+            "cites",
+            "inputs",
+            "refs",
+            "proofs",
+            "duplicates",
+            "ledger_match"
+          ],
+          "paths": [
+            "out/package/main.tex",
+            "out/package/mapping-appendix.tex",
+            "out/package/ai-disclosure.tex"
+          ],
+          "project": "."
+        },
+        "why": "上一趟 project 写成 out/package 多套了一层目录（读了 out/package/out/package/main.tex，不在盘上）；改以工作区根为项目根，重取七类机械读数"
+      },
+      "result": {
+        "tool": "review.scan",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kinds": [
+            "text_integrity",
+            "cites",
+            "inputs",
+            "refs",
+            "proofs",
+            "duplicates",
+            "ledger_match"
+          ],
+          "findings": [],
+          "counts": {
+            "files": 4,
+            "findings": 0,
+            "by_kind": {
+              "text_integrity": 0,
+              "cites": 0,
+              "inputs": 0,
+              "refs": 0,
+              "proofs": 0,
+              "duplicates": 0,
+              "ledger_match": 0
+            },
+            "by_severity": {
+              "error": 0,
+              "warning": 0,
+              "info": 0
+            },
+            "facts": {
+              "cjk": 0,
+              "control": 0,
+              "zero_width": 0,
+              "replacement": 0,
+              "bidi": 0,
+              "nbsp": 0,
+              "cite_keys": 8,
+              "bibitem_keys": 8,
+              "uncited": 0,
+              "cite_commands": [
+                "cite",
+                "citep",
+                "citet",
+                "citealp",
+                "citeauthor",
+                "citeyear",
+                "nocite"
+              ],
+              "files_read": 3,
+              "directives": 2,
+              "ref_keys": 16,
+              "label_keys": 20,
+              "unused_labels": 4,
+              "ref_commands": [
+                "ref",
+                "eqref",
+                "autoref",
+                "pageref",
+                "cref",
+                "Cref"
+              ],
+              "label_kind_mismatch": 0,
+              "ref_noun_mismatch": 0,
+              "statement_without_label": 0,
+              "unprefixed_labels": 0,
+              "proof_envs": 12,
+              "statement_envs": 12,
+              "proof_without_statement": 0,
+              "statement_without_proof": 0,
+              "proof_unclosed": 0,
+              "statement_env_names": [
+                "corollary",
+                "lemma",
+                "proposition",
+                "theorem"
+              ],
+              "labels": 20,
+              "duplicate_labels": 0,
+              "newtheorem_names": 9,
+              "duplicate_newtheorem": 0,
+              "declarations": 0,
+              "duplicate_declarations": 0,
+              "statement_ledger_rows": 28,
+              "ledger_propositions": 24,
+              "ledger_theorem_kinds": 22,
+              "ledger_theorem_kinds_projected": 22,
+              "mapping_rows": 12,
+              "statement_surplus": [],
+              "mapping_state": "pass"
+            }
+          },
+          "bad": [],
+          "detail": [
+            {
+              "kind": "text_integrity",
+              "checked": true,
+              "reason": "",
+              "scanned": [
+                "out/package/main.tex",
+                "out/package/mapping-appendix.tex",
+                "out/package/ai-disclosure.tex"
+              ],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "cites",
+              "checked": true,
+              "reason": "",
+              "scanned": [
+                "out/package/main.tex"
+              ],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "inputs",
+              "checked": true,
+              "reason": "",
+              "scanned": [
+                "out/package/main.tex",
+                "out/package/mapping-appendix.tex",
+                "out/package/ai-disclosure.tex"
+              ],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "refs",
+              "checked": true,
+              "reason": "",
+              "scanned": [
+                "out/package/main.tex"
+              ],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "proofs",
+              "checked": true,
+              "reason": "",
+              "scanned": [
+                "out/package/main.tex"
+              ],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "duplicates",
+              "checked": true,
+              "reason": "",
+              "scanned": [
+                "out/package/main.tex"
+              ],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            },
+            {
+              "kind": "ledger_match",
+              "checked": true,
+              "reason": "",
+              "scanned": [
+                "D:\\Incubator\\projects\\orientation-7\\out\\package\\MAPPING.json"
+              ],
+              "counts": {
+                "findings": 0
+              },
+              "returned": 0
+            }
+          ],
+          "scanned": [
+            "out/package/main.tex",
+            "out/package/mapping-appendix.tex",
+            "out/package/ai-disclosure.tex",
+            "D:\\Incubator\\projects\\orientation-7\\out\\package\\MAPPING.json"
+          ],
+          "reason": "text_integrity 0 条；cites 0 条；inputs 0 条；refs 0 条；proofs 0 条；duplicates 0 条；ledger_match 0 条"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 56704,
+        "prompt_cache_miss_tokens": 2628,
+        "tokens_in": 59332,
+        "tokens_out": 334,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.json"
+        },
+        "why": "逐行核对应表 12 行：label/env_no、ledger_id/proof_no、file 落点、凭据格与索引四格"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"rows\": [\n    {\n      \"kind\": \"theorem\",\n      \"label\": \"thm:equivalence\",\n      \"env_no\": 1,\n      \"ledger_id\": \"stmt:000000#p18\",\n      \"proof_no\": 18,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"theorem\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"Own result recorded in the project ledger; no external source location applies.\",\n      \"evidence_kind\": \"proof\",\n      \"evidence_path\": \"manuscripts/B/b-proof-000095.md\",\n      \"evidence_sha256\": \"0fcd0e757415abbd8e57c0ed73b260acd8de6d8dfba316a6cca09ec88b17765f\",\n      \"evidence_file_sha256\": \"c1785b8a301cd5f03fe89ed7486f5e080be982442918c37d81dc3fdd69558c24\",\n      \"v_signature\": {\n        \"verdict\": \"成立\",\n        \"sha256\": \"0fcd0e757415abbd8e57c0ed73b260acd8de6d8dfba316a6cca09ec88b17765f\"\n      },\n      \"stmt_id\": \"000000\"\n    },\n    {\n      \"kind\": \"lemma\",\n      \"label\": \"lem:cd-one\",\n      \"env_no\": 1,\n      \"ledger_id\": \"stmt:000020#p3\",\n      \"proof_no\": 3,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"lemma\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"Own result recorded in the project ledger; no external source location applies.\",\n      \"evidence_kind\": \"proof\",\n      \"evidence_path\": \"manuscripts/B/b-proof-000062.md\",\n      \"evidence_sha256\": \"2458b35eb3a64eef6148318665bc412e65e863513800f15da5a61e692b2a3515\",\n      \"evidence_file_sha256\": \"502e742127494433b33336283b7331182b61123cffffdc7a5cfb48509f41c1de\",\n      \"v_signature\": {\n        \"verdict\": \"成立\",\n        \"sha256\": \"2458b35eb3a64eef6148318665bc412e65e863513800f15da5a61e692b2a3515\"\n      },\n      \"stmt_id\": \"000020\"\n    },\n    {\n      \"kind\": \"theorem\",\n      \"label\": \"thm:factor-delta\",\n      \"env_no\": 2,\n      \"ledger_id\": \"stmt:000013#p6\",\n      \"proof_no\": 6,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"theorem\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\"…（落档截断，原 10248 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "encoding": "utf-8",
+          "bytes_read": 10584,
+          "total_bytes": 10584,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 268,
+          "total_lines": 268,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 268 行",
+          "file_chars": 10248,
+          "shown_chars": 10248,
+          "line_range": [
+            1,
+            268
+          ],
+          "sha256": "d164c780fc3dabd400c8a056a0dcd65ea7327a7a4c218d408a566ae3f3be0137"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 58496,
+        "prompt_cache_miss_tokens": 2213,
+        "tokens_in": 60709,
+        "tokens_out": 244,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.json",
+          "start_line": 152,
+          "why": "读对应表后半部 12 行，逐行核 label/env_no 与凭据格"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "        \"verdict\": \"成立\",\n        \"sha256\": \"559051c2a8957a28824934e3183271822f6d96bb05d58265680275832933f163\"\n      },\n      \"stmt_id\": \"000012\"\n    },\n    {\n      \"kind\": \"theorem\",\n      \"label\": \"thm:upward\",\n      \"env_no\": 7,\n      \"ledger_id\": \"stmt:000025#p1\",\n      \"proof_no\": 1,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"theorem\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"Own result recorded in the project ledger; no external source location applies.\",\n      \"evidence_kind\": \"proof\",\n      \"evidence_path\": \"manuscripts/F/f-proof-000014.md\",\n      \"evidence_sha256\": \"a64079f9d93e63193a4a94d783af40e3b2339be8acebf260945d443daef81fd7\",\n      \"evidence_file_sha256\": \"bb7eb43cb242ab5565812193d709637dae19df92c9b8487e6de8d450a8b038e6\",\n      \"v_signature\": {\n        \"verdict\": \"成立\",\n        \"sha256\": \"a64079f9d93e63193a4a94d783af40e3b2339be8acebf260945d443daef81fd7\"\n      },\n      \"stmt_id\": \"000025\"\n    },\n    {\n      \"kind\": \"theorem\",\n      \"label\": \"thm:strong-div\",\n      \"env_no\": 8,\n      \"ledger_id\": \"stmt:000027#p2\",\n      \"proof_no\": 2,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"theorem\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"未优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"Own result recorded in the project ledger; no external source location applies.\",\n      \"evidence_kind\": \"proof\",\n      \"evidence_path\": \"manuscripts/B/b-proof-000066.md\",\n      \"evidence_sha256\": \"c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4\",\n      \"evidence_file_sha256\": \"cdc3480ba344199104d4e31a32fd2451f62672f98b3bb9e778dbbb776b8997e6\",\n      \"v_signature\": {\n        \"verdict\": \"成立\",\n        \"sha256\": \"c9f6c47cec5a4219295261cf72d3fb9b3813dc603c544af702d7bfa0a5e711c4\"\n      },\n      \"stmt_id\": \"000027\"\n    },\n    {\n      \"kind\": \"theorem\",\n      \"label\": \"thm:weak-good\",\n      \"env_no\": 9,\n      \"ledger_id\": \"stmt:000016#p5\",\n      \"proof_no\": 5,\n      …（落档截断，原 4419 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "encoding": "utf-8",
+          "bytes_read": 10584,
+          "total_bytes": 10584,
+          "truncated": false,
+          "start_line": 152,
+          "lines_read": 117,
+          "total_lines": 268,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 152–268 行（共 268 行）",
+          "file_chars": 10248,
+          "shown_chars": 4419,
+          "line_range": [
+            152,
+            268
+          ],
+          "sha256": "d164c780fc3dabd400c8a056a0dcd65ea7327a7a4c218d408a566ae3f3be0137"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 59904,
+        "prompt_cache_miss_tokens": 3780,
+        "tokens_in": 63684,
+        "tokens_out": 73,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/ai-disclosure.tex"
+        },
+        "why": "核 AI 声明是否在盘上、是否说清 agentflow/AI 辅助两件事"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "% ==== AI-DISCLOSURE BEGIN (fixed text; rendered by agentflow.papermapping.render_ai_disclosure; do not edit by hand) ====\n\\section*{Acknowledgment: use of AI and the agentflow system}\n\nThis research was carried out using the \\texttt{agentflow} multi-agent system and with the assistance of AI. Human researchers provided research guidance.\n\n% ==== AI-DISCLOSURE END ====\n\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/ai-disclosure.tex",
+          "encoding": "utf-8",
+          "bytes_read": 373,
+          "total_bytes": 373,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 7,
+          "total_lines": 7,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 7 行",
+          "file_chars": 373,
+          "shown_chars": 373,
+          "line_range": [
+            1,
+            7
+          ],
+          "sha256": "7d8791bd8b0ca409e59a434208ed3820b68e18f3b7da1b1717d2085a180977fc"
+        },
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 7
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 62848,
+        "prompt_cache_miss_tokens": 3118,
+        "tokens_in": 65966,
+        "tokens_out": 553,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/COMPILE-RECEIPT.json"
+        },
+        "why": "核 pdf 回执的 tex_sha256 是否等于盘上 main.tex 的 sha，pages 是否 ≥1"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"tex_sha256\": \"f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9\",\n  \"pdf_sha256\": \"d9eb4cdc1a9d682870b4e2db3aa112f61d28d8461bb6427dd7d9ee16bd64b610\",\n  \"engine\": \"pdflatex\",\n  \"runs\": 2,\n  \"exit_codes\": [\n    0,\n    0\n  ],\n  \"pages\": 15,\n  \"pdf_bytes\": 331730,\n  \"pdf_fresh\": true,\n  \"compiled_at\": \"2026-12-20T16:25:43+08:00\",\n  \"written_by\": \"agentflow.papercompile（框架内置编译）\",\n  \"stderr_tail\": \"\",\n  \"compile_log\": \"compile-20261220-162543.log\",\n  \"compile_stderr_log\": \"\"\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/COMPILE-RECEIPT.json",
+          "encoding": "utf-8",
+          "bytes_read": 512,
+          "total_bytes": 512,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 18,
+          "total_lines": 18,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 18 行",
+          "file_chars": 496,
+          "shown_chars": 496,
+          "line_range": [
+            1,
+            18
+          ],
+          "sha256": "ac8dd44afeba7bb96ed04bb0d2293a15b7d64e45be089bc8a2d64183d5e3f725"
+        },
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 8
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000168"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/mapping-appendix.tex"
+        },
+        "why": "核附录对应表与 MAPPING.json 渲染是否一致"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "% ==== MAPPING-APPENDIX BEGIN (rendered from out/package/MAPPING.json; do not edit by hand) ====\n\\section*{Appendix: Output Mapping}\n\nThis table is rendered from \\texttt{MAPPING.json}. The \\texttt{File} column is the proof manuscript relative to the paper package (for an exhaustive numerical experiment, the program relative to the repository root); \\texttt{Proof} is the proof number within that ledger row. Under \\texttt{V sign-off}, ``signed (verdict: ...)'' names a signed proof, ``not passed'' a proof without a signature, ``unreviewed'' no review ledger, and ``(unread)'' a cell that could not be read; ``(unread)'' is never folded into ``not passed'' or ``unreviewed''. An empty cell is not a verification.\n\n\\begingroup\n\\small\n\\setlength{\\tabcolsep}{2pt}\n\\begin{tabular}{@{}p{0.13\\textwidth}p{0.19\\textwidth}p{0.13\\textwidth}p{0.15\\textwidth}p{0.06\\textwidth}p{0.24\\textwidth}@{}}\n\\hline\nEnv & Label & Ledger row & V sign-off & Proof & File \\\\\n\\hline\n% MAPPING-ROW theorem|1|thm:equivalence|stmt:000000#p18|18|main.tex|||||||||||theorem|signed (verdict: holds)\n{\\raggedright theorem\\- 1\\par} & {\\raggedright \\texttt{thm:\\allowbreak{}equival\\-ence}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000000\\#p18}\\par} & {\\raggedright signed (verdict\\-:\\allowbreak{} holds)\\par} & 18 & {\\raggedright \\texttt{manuscr\\-ipts/\\allowbreak{}B/\\allowbreak{}b-proof-000095.\\allowbreak{}md}\\par} \\\\\n% MAPPING-ROW lemma|1|lem:cd-one|stmt:000020#p3|3|main.tex|||||||||||lemma|signed (verdict: holds)\n{\\raggedright lemma 1\\par} & {\\raggedright \\texttt{lem:\\allowbreak{}cd-one}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000020\\#p3}\\par} & {\\raggedright signed (verdict\\-:\\allowbreak{} holds)\\par} & 3 & {\\raggedright \\texttt{manuscr\\-ipts/\\allowbreak{}B/\\allowbreak{}b-proof-000062.\\allowbreak{}md}\\par} \\\\\n% MAPPING-ROW theorem|2|thm:factor-delta|stmt:000013#p6|6|main.tex|||||||||||theorem|signed (verdict: holds)\n{\\raggedright theorem\\- 2\\par} & {\\raggedright \\texttt{thm:\\allowbreak{}factor-delta}\\par}…（落档截断，原 6115 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/mapping-appendix.tex",
+          "encoding": "utf-8",
+          "bytes_read": 6115,
+          "total_bytes": 6115,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 42,
+          "total_lines": 42,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 42 行",
+          "file_chars": 6115,
+          "shown_chars": 6115,
+          "line_range": [
+            1,
+            42
+          ],
+          "sha256": "e6f9eae8b7e27c2c531e210ede82b36fce3ed9a81f689c5a6d13aee203b985f4"
+        },
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功；第 3 条 fs.read 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 9,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功；第 3 条 fs.read 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 7,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              7,
+              8,
+              9
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000168"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/mapping-appendix.tex",
+          "start_line": 34
+        },
+        "why": "读附录对应表末段，核最后两行（thm:kw-min 等）与 json 是否逐字一致"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\\raggedright theorem\\- 10\\par} & {\\raggedright \\texttt{thm:\\allowbreak{}weak-thresho\\-ld}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000024\\#p1}\\par} & {\\raggedright signed (verdict\\-:\\allowbreak{} holds)\\par} & 1 & {\\raggedright \\texttt{manuscr\\-ipts/\\allowbreak{}F/\\allowbreak{}f-proof-000013.\\allowbreak{}md}\\par} \\\\\n% MAPPING-ROW theorem|11|thm:kw-min|stmt:000026#p1|1|main.tex|||||||||||theorem|signed (verdict: holds)\n{\\raggedright theorem\\- 11\\par} & {\\raggedright \\texttt{thm:\\allowbreak{}kw-min}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000026\\#p1}\\par} & {\\raggedright signed (verdict\\-:\\allowbreak{} holds)\\par} & 1 & {\\raggedright \\texttt{manuscr\\-ipts/\\allowbreak{}F/\\allowbreak{}f-proof-000015.\\allowbreak{}md}\\par} \\\\\n\\hline\n\\end{tabular}\n\\endgroup\n\n% ==== MAPPING-APPENDIX END ====\n\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/mapping-appendix.tex",
+          "encoding": "utf-8",
+          "bytes_read": 6115,
+          "total_bytes": 6115,
+          "truncated": false,
+          "start_line": 34,
+          "lines_read": 9,
+          "total_lines": 42,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 34–42 行（共 42 行）",
+          "file_chars": 6115,
+          "shown_chars": 810,
+          "line_range": [
+            34,
+            42
+          ],
+          "sha256": "e6f9eae8b7e27c2c531e210ede82b36fce3ed9a81f689c5a6d13aee203b985f4"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 65152,
+        "prompt_cache_miss_tokens": 5011,
+        "tokens_in": 70163,
+        "tokens_out": 115,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 1,
+          "max_lines": 150
+        },
+        "why": "读正文前半（题名/摘要/引言/第 2 节）：核骨架顺序、记号定义、内部编号与自审小节"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "\\documentclass[11pt]{article}\n\\usepackage[margin=2.5cm]{geometry}\n\\usepackage{amsmath,amssymb,amsthm}\n\\usepackage{booktabs}\n\\usepackage{url}\n\\usepackage[hidelinks]{hyperref}\n\n\\theoremstyle{plain}\n\\newtheorem{theorem}{Theorem}[section]\n\\newtheorem{lemma}{Lemma}[section]\n\\newtheorem{proposition}{Proposition}[section]\n\\newtheorem{corollary}{Corollary}[section]\n\\newtheorem{conjecture}{Conjecture}[section]\n\\theoremstyle{definition}\n\\newtheorem{definition}{Definition}[section]\n\\newtheorem{example}{Example}[section]\n\\newtheorem{openproblem}{Open Problem}[section]\n\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}[section]\n\n\\newcommand{\\Fn}{\\mathcal{F}_n}\n\\newcommand{\\Tstr}{T_{\\mathrm{strong}}}\n\\newcommand{\\Twk}{T_{\\mathrm{weak}}}\n\\newcommand{\\Ks}{\\mathrm{K}^{\\mathrm{s}}_{\\min}}\n\\newcommand{\\Kw}{\\mathrm{K}^{\\mathrm{w}}_{\\min}}\n\n\\title{Four extremal thresholds for triangle orientations of regular graphs}\n\\author{G}\n\\date{}\n\n\\begin{document}\n\\maketitle\n\n\\begin{abstract}\nLet $G$ be a simple, connected, bridgeless $k$-regular graph on $n$ vertices, where $k$ belongs to the feasible set $\\Fn=\\{k\\in\\mathbb Z: 2\\le k\\le n-1,\\ nk\\ \\text{even}\\}$. An orientation of $G$ is a \\emph{strong} triangle orientation if every vertex lies in exactly one directed $3$-cycle, and a \\emph{weak} triangle orientation if every vertex lies in at least one directed $3$-cycle. We determine four extremal functions of $n$: the strong threshold $\\Tstr(n)$ above which every such graph has a strong triangle orientation and below which some such graph admits none, the weak threshold $\\Twk(n)$ defined analogously, and the minimal degrees $\\Ks(n)$, $\\Kw(n)$ from which the corresponding orientations exist in all larger feasible degrees.\n\nThe weak side is completely determined: $\\Twk(n)=n/2$ for even $n\\ge 4$, $\\Twk(n)=(n-1)/2$ for $n\\equiv 1\\pmod 4$, $\\Twk(n)=(n-3)/2$ for $n\\equiv 3\\pmod 4$ with $n\\ge 7$, and $\\Twk(n)$ is void for $n\\le 3$; moreover $\\Kw(3)=2$, $\\Kw(n)=3$ for even $n\\ge 4$, $\\Kw(n)=4$ for odd $n…（落档截断，原 19318 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 57977,
+          "total_bytes": 57977,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 150,
+          "total_lines": 423,
+          "next_line": 151,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–150 行（共 423 行）；续读 start_line=151",
+          "file_chars": 57972,
+          "shown_chars": 19318,
+          "line_range": [
+            1,
+            150
+          ],
+          "sha256": "f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 69376,
+        "prompt_cache_miss_tokens": 1572,
+        "tokens_in": 70948,
+        "tokens_out": 393,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 61,
+          "max_lines": 120
+        },
+        "why": "续读正文（第 61–180 行）：核引言 bullet、第 2 节记号定义与第 3 节定理陈述/证明粒度"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "\\item For the weak version (Theorems~\\ref{thm:weak-good}, \\ref{thm:weak-bad} and \\ref{thm:weak-threshold}): for $n\\ge 4$, $\\Twk(n)=\\max\\{k\\in\\Fn: k\\le n/2\\}$, that is $n/2$ for even $n$, $(n-1)/2$ for $n\\equiv 1\\pmod 4$ and $(n-3)/2$ for $n\\equiv 3\\pmod 4$; $\\Twk(3)$ and $\\Twk(n)$ for $n\\le 2$ are void. The minimal weak degree (Theorem~\\ref{thm:kw-min}) is $2$ for $n=3$, $3$ for even $n\\ge 4$, $4$ for odd $n\\ge 5$, and void for $n\\le 2$.\n\\end{itemize}\n\n\\emph{Related work.} The theory of factors of $3$-cycles is mostly concerned with degree or density conditions forcing a $K_3$-factor in a dense host: the Corrádi--Hajnal theorem and its density, tripartite and general forms \\cite{DCH,TCH,GenDCH}, the Hajnal--Szemerédi theorem and its Ramsey--Turán variant \\cite{RTHS}, triangle factors in pseudorandom hosts \\cite{Pseudorandom}, and tiling problems for cyclic triangles in regular tournaments \\cite{Tournaments,Tiling}. These results concern different objects: the host is a general or pseudorandom graph, or a tournament, and the hypothesis is a minimum-degree or density bound rather than a regularity constraint coupled with the requirement that the covering cycles be coherently oriented. The paper \\cite{RT26} studies a Ramsey--Turán type problem for non-directed oriented cycles in oriented graphs. It is a Ramsey--Turán-type problem about a different object and is quoted for orientation only: nothing in the present paper uses or depends on it, and no statement of \\cite{RT26} is claimed here as ours.\n\n\\emph{Method.} All proofs are elementary and self-contained: they rest on the equivalence of Theorem~\\ref{thm:equivalence}, on the triangle-factor theorem of Theorem~\\ref{thm:factor-delta}, on the construction of Theorem~\\ref{thm:bad-graph} and on explicit circulant graphs. Every claim is stated in a proof environment of Section~\\ref{sec:main}; each proof has been read line by line by an independent reader, and no machine verification is claimed.\n\n\\section{Definitions and not…（落档截断，原 19901 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 57977,
+          "total_bytes": 57977,
+          "truncated": false,
+          "start_line": 61,
+          "lines_read": 120,
+          "total_lines": 423,
+          "next_line": 181,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 61–180 行（共 423 行）；续读 start_line=181",
+          "file_chars": 57972,
+          "shown_chars": 19901,
+          "line_range": [
+            61,
+            180
+          ],
+          "sha256": "f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 70144,
+        "prompt_cache_miss_tokens": 3518,
+        "tokens_in": 73662,
+        "tokens_out": 120,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 100,
+          "max_lines": 120
+        },
+        "why": "续读正文（第 100–220 行）：核第 3 节定理与证明粒度、是否有内部编号或过程词"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "(4) \\emph{Factor gives an orientation.} Let $\\{T_1,\\dots,T_m\\}$ be a $K_3$-factor and fix a linear order $T_1<\\dots<T_m$, writing $V(T_i)=\\{a_i,b_i,c_i\\}$. Orient the three edges inside $T_i$ as $a_i\\to b_i\\to c_i\\to a_i$, and orient an edge $xy$ with $x\\in V(T_i)$, $y\\in V(T_j)$ and $i<j$ as $x\\to y$. Every edge is of exactly one of these two kinds, so $D$ is an orientation.\n\n(5) \\emph{Monotonicity of the index.} Let $\\sigma(x)=i$ when $x\\in V(T_i)$. Then every arc $u\\to v$ satisfies $\\sigma(u)\\le\\sigma(v)$, with strict inequality whenever $\\sigma(u)\\ne\\sigma(v)$.\n\n(6) \\emph{The directed $3$-cycles of $D$.} Let $(x\\to y\\to z\\to x)$ be a directed $3$-cycle. If $\\sigma(x),\\sigma(y),\\sigma(z)$ were pairwise distinct, (5) would give $\\sigma(x)<\\sigma(y)<\\sigma(z)<\\sigma(x)$, impossible. If exactly two of them coincide, a cyclic relabelling makes $\\sigma(x)=\\sigma(y)=i\\ne j=\\sigma(z)$; then the arcs $y\\to z$ and $z\\to x$ give $i<j$ and $j<i$, impossible. Hence $\\sigma(x)=\\sigma(y)=\\sigma(z)=i$, and since $|V(T_i)|=3$ we get $\\{x,y,z\\}=V(T_i)$ together with the cyclic orientation fixed in (4). Conversely each $T_i$ carries such a cycle. So the directed $3$-cycles of $D$ are exactly the $m$ cycles on the sets $V(T_i)$, and every vertex lies in exactly one of them: $D$ is strong.\n\n(7) \\emph{Conclusion.} Steps (1)--(3) give necessity and (4)--(6) sufficiency. None of the arguments uses connectivity, bridgelessness, regularity or the parity of $n$, so the assertions hold for all finite simple graphs.\n\\end{proof}\n\n\\begin{lemma}\\label{lem:cd-one}\nThis lemma records steps (1)--(3) of the proof of Theorem~\\ref{thm:equivalence}. Let $D$ be an orientation of a finite simple graph $G$ with $c_D(v)=1$ for every $v\\in V$. Then the directed $3$-cycles of $D$ are pairwise vertex-disjoint and cover $V$, each of their vertex sets is a triangle of $G$, and $n=3m$ where $m$ is the number of directed $3$-cycles; in particular $3\\mid n$. Hence if $3\\nmid n$, no orientation $D$ of any $n$-ver…（落档截断，原 19131 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 57977,
+          "total_bytes": 57977,
+          "truncated": false,
+          "start_line": 100,
+          "lines_read": 120,
+          "total_lines": 423,
+          "next_line": 220,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 100–219 行（共 423 行）；续读 start_line=220",
+          "file_chars": 57972,
+          "shown_chars": 19131,
+          "line_range": [
+            100,
+            219
+          ],
+          "sha256": "f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 72832,
+        "prompt_cache_miss_tokens": 3275,
+        "tokens_in": 76107,
+        "tokens_out": 180,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 14,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "(stmt|exp|lit|rel|eval|doc):[0-9]{4,6}",
+          "path": "out/package",
+          "include": "*.tex"
+        },
+        "why": "数正文（\\appendix 之前）内部编号出现次数与行号：清单 B①"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "(stmt|exp|lit|rel|eval|doc):[0-9]{4,6}",
+          "path": "out/package",
+          "matches": [
+            {
+              "path": "out/package/main.tex",
+              "line": 419,
+              "text": "The statements of the record cited in this paper are stmt:000000, stmt:000001, stmt:000012, stmt:000013, stmt:000016, stmt:000017, stmt:000020, stmt:000023, stmt:000024, stmt:000025, stmt:000026, stmt:000027. The literature items are lit:000002, lit:000004, lit:000005, lit:000007, lit:000008, lit:000009, lit:000010, lit:000015. No exp: record is cited."
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 13,
+              "text": "% MAPPING-ROW theorem|1|thm:equivalence|stmt:000000#p18|18|main.tex|||||||||||theorem|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 15,
+              "text": "% MAPPING-ROW lemma|1|lem:cd-one|stmt:000020#p3|3|main.tex|||||||||||lemma|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 17,
+              "text": "% MAPPING-ROW theorem|2|thm:factor-delta|stmt:000013#p6|6|main.tex|||||||||||theorem|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 19,
+              "text": "% MAPPING-ROW theorem|3|thm:bad-graph|stmt:000001#p54|54|main.tex|||||||||||theorem|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 21,
+              "text": "% MAPPING-ROW theorem|4|thm:weak-bad|stmt:000017#p3|3|main.tex|||||||||||theorem|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 23,
+              "text": "% MAPPING-ROW theorem|5|thm:strong-not-div|stmt:000023#p1|1|main.tex|||||||||||theorem|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 25,
+              "text": "% MAPPING-ROW theorem|6|thm:kmin|stmt:000012#p11|11|main.tex|||||||||||theorem|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 27,
+              "text": "% MAPPING-ROW theorem|7|thm:upward|stmt:000025#p1|1|main.tex|||||||||||theorem|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 29,
+              "text": "% MAPPING-ROW theorem|8|thm:strong-div|stmt:000027#p2|2|main.tex|||||||||||theorem|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 31,
+              "text": "% MAPPING-ROW theorem|9|thm:weak-good|stmt:000016#p5|5|main.tex|||||||||||theorem|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 33,
+              "text": "% MAPPING-ROW theorem|10|thm:weak-threshold|stmt:000024#p1|1|main.tex|||||||||||theorem|signed (verdict: holds)"
+            },
+            {
+              "path": "out/package/mapping-appendix.tex",
+              "line": 35,
+              "text": "% MAPPING-ROW theorem|11|thm:kw-min|stmt:000026#p1|1|main.tex|||||||||||theorem|signed (verdict: holds)"
+            }
+          ],
+          "lines": [
+            "out/package/main.tex:419: The statements of the record cited in this paper are stmt:000000, stmt:000001, stmt:000012, stmt:000013, stmt:000016, stmt:000017, stmt:000020, stmt:000023, stmt:000024, stmt:000025, stmt:000026, stmt:000027. The literature items are lit:000002, lit:000004, lit:000005, lit:000007, lit:000008, lit:000009, lit:000010, lit:000015. No exp: record is cited.",
+            "out/package/mapping-appendix.tex:13: % MAPPING-ROW theorem|1|thm:equivalence|stmt:000000#p18|18|main.tex|||||||||||theorem|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:15: % MAPPING-ROW lemma|1|lem:cd-one|stmt:000020#p3|3|main.tex|||||||||||lemma|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:17: % MAPPING-ROW theorem|2|thm:factor-delta|stmt:000013#p6|6|main.tex|||||||||||theorem|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:19: % MAPPING-ROW theorem|3|thm:bad-graph|stmt:000001#p54|54|main.tex|||||||||||theorem|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:21: % MAPPING-ROW theorem|4|thm:weak-bad|stmt:000017#p3|3|main.tex|||||||||||theorem|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:23: % MAPPING-ROW theorem|5|thm:strong-not-div|stmt:000023#p1|1|main.tex|||||||||||theorem|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:25: % MAPPING-ROW theorem|6|thm:kmin|stmt:000012#p11|11|main.tex|||||||||||theorem|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:27: % MAPPING-ROW theorem|7|thm:upward|stmt:000025#p1|1|main.tex|||||||||||theorem|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:29: % MAPPING-ROW theorem|8|thm:strong-div|stmt:000027#p2|2|main.tex|||||||||||theorem|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:31: % MAPPING-ROW theorem|9|thm:weak-good|stmt:000016#p5|5|main.tex|||||||||||theorem|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:33: % MAPPING-ROW theorem|10|thm:weak-threshold|stmt:000024#p1|1|main.tex|||||||||||theorem|signed (verdict: holds)",
+            "out/package/mapping-appendix.tex:35: % MAPPING-ROW theorem|11|thm:kw-min|stmt:000026#p1|1|main.tex|||||||||||theorem|signed (verdict: holds)"
+          ],
+          "total": 13,
+          "truncated": false,
+          "scanned": 3,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 15
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 13,
+          "truncated": false,
+          "scanned": 3,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 15
+          }
+        },
+        "multi_call": {
+          "turn_index": 14,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 14
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 75264,
+        "prompt_cache_miss_tokens": 3642,
+        "tokens_in": 78906,
+        "tokens_out": 486,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 15,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 380,
+          "max_lines": 50
+        },
+        "why": "读正文尾部（References 与 \\appendix 区段），核骨架顺序、附录与 AI 声明位置"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "\\label{tab:summary}\n\\end{table}\n\nThe strong side is governed by the divisibility of $n$ by $3$. If $3\\nmid n$, no $n$-vertex graph has a strong triangle orientation at all (Lemma~\\ref{lem:cd-one}), so condition $(a)$ of the strong threshold is vacuously true; the unique admissible value is then $n-1$, the largest element of $\\Fn$, while under the non-vacuous reading $(a')$ no admissible value exists and the threshold is void. If $3\\mid n$ and $n\\ge6$, the strong threshold is the largest feasible degree below $2n/3$: $2n/3-1$ for $n\\equiv0\\pmod6$ and $2n/3-2$ for $n\\equiv3\\pmod6$. In particular the strong boundary is not governed by the minimal feasible degree: the candidate formula $\\max\\{k\\in\\Fn:k<k_{\\min}(n)\\}$ always returns $2$, while already at $n=6$ the true threshold is $3$, refuted by $K_{3,3}$, which is simple, connected, bridgeless, $3$-regular and triangle-free.\n\nThe weak side is completely determined and has a single boundary at $n/2$: by Theorem~\\ref{thm:weak-good} every graph with $k>n/2$ admits a weak triangle orientation, while by Theorem~\\ref{thm:weak-bad} for every $k\\le n/2$ there is a graph with no weak triangle orientation at all. The minimal feasible degrees follow the parity of $n$: $\\Kw(n)=3$ for even $n\\ge4$ and $\\Kw(n)=4$ for odd $n\\ge5$, the difference being forced by the parity condition $nk$ even and by the absence of triangles in the bipartite constructions.\n\nThe boundary cases $n\\le2$ are void throughout because $\\Fn$ is empty there; for $n=3$ we have $\\Fn=\\{2\\}$ and $K_3$ admits both a strong and a weak triangle orientation, so both thresholds are void (condition $(b)$ fails), while $\\Ks(3)=\\Kw(3)=2$.\n\nNo computational evidence is used in this paper: every assertion is established by a proof written out in Section~\\ref{sec:main}, and no machine verification is claimed. Ramsey--Tur\\'an type questions for a different object, namely tilings of oriented graphs by non-directed oriented cycles, are studied in \\cite{RT26}; we use none of tho…（落档截断，原 4437 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 57977,
+          "total_bytes": 57977,
+          "truncated": false,
+          "start_line": 380,
+          "lines_read": 44,
+          "total_lines": 423,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 380–423 行（共 423 行）",
+          "file_chars": 57972,
+          "shown_chars": 4437,
+          "line_range": [
+            380,
+            423
+          ],
+          "sha256": "f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.search 成功：13；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 14,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 15,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.search 成功：13；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 14,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              14,
+              15
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000168"
+    },
+    {
+      "index": 16,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "documents",
+          "id": "000000"
+        },
+        "why": "读现行稿件行：审校轮次、状态、断言与依赖，决定这一轮的 round_no 与依赖闭合怎么给"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "doc_id": "000000",
+          "kind": "paper",
+          "title": "Four extremal thresholds for triangle orientations of regular graphs",
+          "markdown_path": "manuscripts/G/000000.md",
+          "sections": [
+            {
+              "heading": "Abstract",
+              "body": "Four extremal thresholds for triangle orientations of regular graphs."
+            },
+            {
+              "heading": "1 Introduction",
+              "body": "Problem, related work, contributions."
+            },
+            {
+              "heading": "2 Definitions and notation",
+              "body": "Feasible degree set F_n, strong and weak triangle orientations, thresholds."
+            },
+            {
+              "heading": "3 Main results",
+              "body": "Sections 3.1-3.5: equivalence, strong threshold for 3 not dividing n and for 3 dividing n, weak threshold, minimal feasible weak degree."
+            },
+            {
+              "heading": "4 Discussion",
+              "body": "Summary table of the four extremal functions, boundary cases, open problems."
+            }
+          ],
+          "claims": [
+            {
+              "text": "For every finite simple graph G on n >= 1 vertices, G admits a global (equivalently strong) triangle orientation if and only if G has a K_3-factor; in particular, if 3 does not divide n then no such orientation exists.",
+              "citations": [
+                "stmt:000000"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.1",
+              "claim_id": "claim-1",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "If an orientation D of a finite simple graph satisfies c_D(v) = 1 for every vertex v, then the directed 3-cycles of D are pairwise vertex-disjoint and cover V(G), they form a K_3-factor of G, and 3 divides n.",
+              "citations": [
+                "stmt:000020"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.1",
+              "claim_id": "claim-2",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "Every n-vertex simple graph with n >= 6, 3 | n and minimum degree at least 2n/3 contains a K_3-factor; the same holds for d-regular graphs with d >= 2n/3 and nd even.",
+              "citations": [
+                "stmt:000013"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.1",
+              "claim_id": "claim-3",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "For n >= 6, 2 <= k <= n-1 with nk even and k < 2n/3 there exists an n-vertex simple, connected, bridgeless k-regular graph with no K_3-factor.",
+              "citations": [
+                "stmt:000001"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.1",
+              "claim_id": "claim-4",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "If 3 does not divide n (n >= 3), then under the literal definition of the strong threshold condition (a) is vacuously true and the unique admissible value is t = n-1; under the non-vacuous reading (a') no admissible value exists, so the strong threshold is void.",
+              "citations": [
+                "stmt:000023"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.2",
+              "claim_id": "claim-5",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "For n >= 3 with 3 | n the minimal feasible strong degree satisfies k_min(3) = 2, k_min(n) = 3 for n >= 6 with n = 0 mod 6, and k_min(n) = 4 for n >= 6 with n = 3 mod 6; in the last case no 3-regular simple graph on n vertices exists.",
+              "citations": [
+                "stmt:000012"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.3",
+              "claim_id": "claim-6",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "Let S(n) be the set of feasible degrees realised by a strong triangle orientation. Then K_min^strong(n) equals the minimum of k in S(n) with all larger feasible degrees in S(n); when 3 | n the set S(n) equals {k in F_n : k >= k_min(n)} and is upward closed, so K_min^strong(n) = k_min(n), while for 3 not dividing n both quantities are void.",
+              "citations": [
+                "stmt:000025"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.3",
+              "claim_id": "claim-7",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "For 3 | n: the strong threshold is void at n = 3, and for n >= 6 it equals t*(n) = max{k in F_n : k < 2n/3}, namely 2n/3 - 1 when n = 0 mod 6 and 2n/3 - 2 when n = 3 mod 6; the candidate formula max{k in F_n : k < k_min(n)} always returns 2 and is wrong, refuted at n = 6 by K_{3,3} where the threshold equals 3.",
+              "citations": [
+                "stmt:000027"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.3",
+              "claim_id": "claim-8",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "If G is an n-vertex simple k-regular graph with k > n/2, then G admits a weak triangle orientation.",
+              "citations": [
+                "stmt:000016"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.4",
+              "claim_id": "claim-9",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "For every n, k with 2 <= k <= n-1, nk even and k <= n/2 there exists an n-vertex simple, connected, bridgeless k-regular graph such that every orientation has a vertex lying in no directed 3-cycle.",
+              "citations": [
+                "stmt:000017"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.4",
+              "claim_id": "claim-10",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "For n >= 4 the weak threshold equals t* = max{k in F_n : k <= n/2}, i.e. n/2 for even n, (n-1)/2 for n = 1 mod 4 and (n-3)/2 for n = 3 mod 4; for n = 3 and for n <= 2 the weak threshold is void.",
+              "citations": [
+                "stmt:000024"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.4",
+              "claim_id": "claim-11",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "The minimal feasible weak degree satisfies K_min^weak(3) = 2, K_min^weak(n) = 3 for even n >= 4, K_min^weak(n) = 4 for odd n >= 5, and K_min^weak(n) is void for n <= 2.",
+              "citations": [
+                "stmt:000026"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.5",
+              "claim_id": "claim-12",
+              "is_negative": false,
+              "negation_kind": null
+            }
+          ],
+          "open_problems": [],
+          "status": "accepted",
+          "review_rounds": 4,
+          "review_verdict": "成立",
+          "reviewed_at": "2026-12-20T15:56:54+08:00",
+          "reviewed_by": "agent-H",
+          "reviewed_paper_sha256": "f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9",
+          "reviewed_paper_path": "out/package/main.tex",
+          "created_at": "2026-12-20T14:56:56+08:00",
+          "updated_at": "2026-12-20T14:56:56+08:00",
+          "revision": 1,
+          "content_sha256": "df7b178c81e6de9bc67d079c7c71d8d657c25b2c458e8fec40343987276294e6",
+          "owner_task": "t-000005",
+          "owner_instance": "G1",
+          "owner_instance_code": "t-000005",
+          "created_by": "agent-G-G1",
+          "reviewer_instance_code": "t-000036",
+          "reviewer_task_id": "t-000036"
+        },
+        "error": "",
+        "meta": {
+          "table": "documents",
+          "id": "000000",
+          "id_field": "doc_id",
+          "found": true,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 78080,
+        "prompt_cache_miss_tokens": 5263,
+        "tokens_in": 83343,
+        "tokens_out": 2873,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 17,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "\\\\(sub)?section\\{|\\\\begin\\{thebibliography\\}|\\\\appendix|(?i)lean|形式化|machine verification|cross_check|proof_review|heuristic|underlying statements|台账|验收表|sha256|Reproducibility|ACCEPTANCE",
+          "path": "out/package",
+          "include": "*.tex",
+          "limit": 100
+        },
+        "why": "核骨架顺序（各 section 标题与 References/Appendix 的相对位置）、过程词与历史列名是否出现在正文"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": false,
+        "data": null,
+        "error": "正则不合法：global flags not at the start of the expression at position 56（本工具用 Python re 语法，不是 ripgrep / PCRE）。改法：pattern 只放正则本体 —— 不要带 `\"pattern\":` 或两侧引号（那是 JSON 片段）；反斜杠只认 Python re 的转义（`\\d` `\\w` `\\s` `\\b` `\\A` `\\Z` `\\n` `\\t` `\\\\`），`\\g` `\\R` `\\K` 这类 PCRE 专有不认（要匹配字面的 ge 就直接写 ge）。可照抄的形态：fs.search(pattern=\"<上面改好的正则>\", path=\"out/package\", include=\"*.md\")",
+        "meta": {
+          "pattern": "\\\\(sub)?section\\{|\\\\begin\\{thebibliography\\}|\\\\appendix|(?i)lean|形式化|machine verification|cross_check|proof_review|heuristic|underlying statements|台账|验收表|sha256|Reproducibility|ACCEPTANCE",
+          "kind": "bad_regex"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 82560,
+        "prompt_cache_miss_tokens": 3774,
+        "tokens_in": 86334,
+        "tokens_out": 2553,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 18,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "\\\\(sub)?section\\{|\\\\begin\\{thebibliography\\}|\\\\appendix",
+          "path": "out/package",
+          "include": "*.tex",
+          "limit": 100
+        },
+        "why": "核骨架顺序：各 section 标题与 References / Appendix 的相对位置"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "\\\\(sub)?section\\{|\\\\begin\\{thebibliography\\}|\\\\appendix",
+          "path": "out/package",
+          "matches": [
+            {
+              "path": "out/package/main.tex",
+              "line": 42,
+              "text": "\\section{Introduction}\\label{sec:intro}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 68,
+              "text": "\\section{Definitions and notation}\\label{sec:def}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 86,
+              "text": "\\section{Main results}\\label{sec:main}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 88,
+              "text": "\\subsection{The basic equivalence and two graph constructions}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 162,
+              "text": "\\subsection{A graph with no weak triangle orientation below $n/2$}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 185,
+              "text": "\\subsection{The strong threshold for $3\\nmid n$}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 209,
+              "text": "\\subsection{The strong threshold for $3\\mid n$}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 283,
+              "text": "\\subsection{The weak threshold $\\Twk(n)$}\\label{ssec:weak}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 325,
+              "text": "\\subsection{The minimal feasible weak degree $\\Kw(n)$}\\label{ssec:kw}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 360,
+              "text": "\\section{Discussion}\\label{sec:discussion}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 393,
+              "text": "\\begin{thebibliography}{99}"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 413,
+              "text": "\\appendix"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 417,
+              "text": "\\section{Ledger identifiers}\\label{app:ledger}"
+            }
+          ],
+          "lines": [
+            "out/package/main.tex:42: \\section{Introduction}\\label{sec:intro}",
+            "out/package/main.tex:68: \\section{Definitions and notation}\\label{sec:def}",
+            "out/package/main.tex:86: \\section{Main results}\\label{sec:main}",
+            "out/package/main.tex:88: \\subsection{The basic equivalence and two graph constructions}",
+            "out/package/main.tex:162: \\subsection{A graph with no weak triangle orientation below $n/2$}",
+            "out/package/main.tex:185: \\subsection{The strong threshold for $3\\nmid n$}",
+            "out/package/main.tex:209: \\subsection{The strong threshold for $3\\mid n$}",
+            "out/package/main.tex:283: \\subsection{The weak threshold $\\Twk(n)$}\\label{ssec:weak}",
+            "out/package/main.tex:325: \\subsection{The minimal feasible weak degree $\\Kw(n)$}\\label{ssec:kw}",
+            "out/package/main.tex:360: \\section{Discussion}\\label{sec:discussion}",
+            "out/package/main.tex:393: \\begin{thebibliography}{99}",
+            "out/package/main.tex:413: \\appendix",
+            "out/package/main.tex:417: \\section{Ledger identifiers}\\label{app:ledger}"
+          ],
+          "total": 13,
+          "truncated": false,
+          "scanned": 3,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 15
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 13,
+          "truncated": false,
+          "scanned": 3,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 15
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 85504,
+        "prompt_cache_miss_tokens": 1865,
+        "tokens_in": 87369,
+        "tokens_out": 158,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 19,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "(?i)lean|machine verification|cross_check|proof_review|heuristic|underlying statements|台账|验收表|sha256|Reproducibility|ACCEPTANCE|this paper is written|human",
+          "path": "out/package",
+          "include": "*.tex",
+          "limit": 60
+        },
+        "why": "核过程词 / 历史列名 / 自审小节是否残留在正文（上一步同内容的正则因内联标志位写法被拒）"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "(?i)lean|machine verification|cross_check|proof_review|heuristic|underlying statements|台账|验收表|sha256|Reproducibility|ACCEPTANCE|this paper is written|human",
+          "path": "out/package",
+          "matches": [
+            {
+              "path": "out/package/ai-disclosure.tex",
+              "line": 4,
+              "text": "This research was carried out using the \\texttt{agentflow} multi-agent system and with the assistance of AI. Human researchers provided research guidance."
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 39,
+              "text": "On the strong side the answers split according to $3\\mid n$. For $3\\mid n$: $\\Tstr(3)$ is void and for $n\\ge 6$ one has $\\Tstr(n)=2n/3-1$ when $n\\equiv 0\\pmod 6$ and $\\Tstr(n)=2n/3-2$ when $n\\equiv 3\\pmod 6$, while $\\Ks(n)$ equals $2$, $3$ and $4$ for $n=3$, $n\\equiv0\\pmod 6$ and $n\\equiv3\\pmod 6$ respectively. For $3\\nmid n$ the literal definition of the threshold degenerates: condition (a) is vacuously true and the unique admissible value is $n-1$, whereas under the non-vacuous reading no admi…"
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 66,
+              "text": "\\emph{Method.} All proofs are elementary and self-contained: they rest on the equivalence of Theorem~\\ref{thm:equivalence}, on the triangle-factor theorem of Theorem~\\ref{thm:factor-delta}, on the construction of Theorem~\\ref{thm:bad-graph} and on explicit circulant graphs. Every claim is stated in a proof environment of Section~\\ref{sec:main}; each proof has been read line by line by an independent reader, and no machine verification is claimed."
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 389,
+              "text": "No computational evidence is used in this paper: every assertion is established by a proof written out in Section~\\ref{sec:main}, and no machine verification is claimed. Ramsey--Tur\\'an type questions for a different object, namely tilings of oriented graphs by non-directed oriented cycles, are studied in \\cite{RT26}; we use none of those results, do not depend on them, and claim none of them as ours."
+            },
+            {
+              "path": "out/package/main.tex",
+              "line": 415,
+              "text": "\\noindent\\textbf{Computational evidence.} None is used in this paper: every assertion is established by a proof written out in Section~\\ref{sec:main}, and no machine verification is claimed."
+            }
+          ],
+          "lines": [
+            "out/package/ai-disclosure.tex:4: This research was carried out using the \\texttt{agentflow} multi-agent system and with the assistance of AI. Human researchers provided research guidance.",
+            "out/package/main.tex:39: On the strong side the answers split according to $3\\mid n$. For $3\\mid n$: $\\Tstr(3)$ is void and for $n\\ge 6$ one has $\\Tstr(n)=2n/3-1$ when $n\\equiv 0\\pmod 6$ and $\\Tstr(n)=2n/3-2$ when $n\\equiv 3\\pmod 6$, while $\\Ks(n)$ equals $2$, $3$ and $4$ for $n=3$, $n\\equiv0\\pmod 6$ and $n\\equiv3\\pmod 6$ respectively. For $3\\nmid n$ the literal definition of the threshold degenerates: condition (a) is vacuously true and the unique admissible value is $n-1$, whereas under the non-vacuous reading no admi…",
+            "out/package/main.tex:66: \\emph{Method.} All proofs are elementary and self-contained: they rest on the equivalence of Theorem~\\ref{thm:equivalence}, on the triangle-factor theorem of Theorem~\\ref{thm:factor-delta}, on the construction of Theorem~\\ref{thm:bad-graph} and on explicit circulant graphs. Every claim is stated in a proof environment of Section~\\ref{sec:main}; each proof has been read line by line by an independent reader, and no machine verification is claimed.",
+            "out/package/main.tex:389: No computational evidence is used in this paper: every assertion is established by a proof written out in Section~\\ref{sec:main}, and no machine verification is claimed. Ramsey--Tur\\'an type questions for a different object, namely tilings of oriented graphs by non-directed oriented cycles, are studied in \\cite{RT26}; we use none of those results, do not depend on them, and claim none of them as ours.",
+            "out/package/main.tex:415: \\noindent\\textbf{Computational evidence.} None is used in this paper: every assertion is established by a proof written out in Section~\\ref{sec:main}, and no machine verification is claimed."
+          ],
+          "total": 5,
+          "truncated": false,
+          "scanned": 3,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 15
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 5,
+          "truncated": false,
+          "scanned": 3,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 15
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 86528,
+        "prompt_cache_miss_tokens": 1902,
+        "tokens_in": 88430,
+        "tokens_out": 1809,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 20,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "out/package/MAPPING.md",
+          "why": "核 MAPPING.md 在盘上（md_missing 那一档）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "out/package/MAPPING.md",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 8022,
+          "mtime": "2026-12-20T16:25:27+08:00",
+          "mtime_epoch": 1797755127.483,
+          "link_target": null,
+          "sha256": "5087d48f2a13a56f6ef464233bbee9d01afd9537cf72f973f278543d5520502a"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.md",
+          "size": 8022,
+          "sha256": "5087d48f2a13a56f6ef464233bbee9d01afd9537cf72f973f278543d5520502a"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 87680,
+        "prompt_cache_miss_tokens": 2785,
+        "tokens_in": 90465,
+        "tokens_out": 1288,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 21,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "dependencies",
+          "limit": 50
+        },
+        "why": "核稿件 000000 的依赖闭合：有没有依赖行、闭合与否，决定 review_document 的 dependencies 参数怎么给"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "dependencies",
+          "rows": [
+            {
+              "dep_id": "000000",
+              "used_by": "stmt:000013",
+              "kind": "definition",
+              "label": "手稿依赖段（第 42 行）：1. 记号与定义。设 n ≥ 6 且 3 ／ n，k := n/3（于是 k ≥ 2 且 n = 3k）。G = (V,E) 为 n 顶点有限简单图；d_G(…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "1. 记号与定义。设 n ≥ 6 且 3 ／ n，k := n/3（于是 k ≥ 2 且 n = 3k）。G = (V,E) 为 n 顶点有限简单图；d_G(…",
+              "status_reason": "",
+              "created_at": "2026-12-19T10:17:31+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000004",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000001",
+              "used_by": "stmt:000019",
+              "kind": "definition",
+              "label": "手稿依赖段（第 34 行）：(A)⟹(B)。设 (A) 成立，取见证 {V_1,…,V_m}。由 (A)，各 V_i 两两不交且 ∪_{i=1}^m V_i=V，每个 ／V_i／=3 且…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "(A)⟹(B)。设 (A) 成立，取见证 {V_1,…,V_m}。由 (A)，各 V_i 两两不交且 ∪_{i=1}^m V_i=V，每个 ／V_i／=3 且…",
+              "status_reason": "",
+              "created_at": "2026-12-19T20:56:34+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000004",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000002",
+              "used_by": "stmt:000013",
+              "kind": "lemma",
+              "label": "Mantel 引理（stmt:000002）：无三角形图边数上界与 δ≥2n/3 必含三角形；000014 证明第 1–3、6 步使用。",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "",
+              "status_reason": "",
+              "created_at": "2026-12-20T01:32:24+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000002",
+              "created_by": "repair:proof-deps"
+            },
+            {
+              "dep_id": "000003",
+              "used_by": "stmt:000022",
+              "kind": "lemma",
+              "label": "lit:000015 Lemma 3.18（Absorbing lemma）：吸收集 A 的存在；000057 第 1、3 步使用。",
+              "status": "closed",
+              "source_lit_id": "000015",
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "",
+              "status_reason": "",
+              "created_at": "2026-12-20T01:32:24+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": null,
+              "created_by": "repair:proof-deps"
+            },
+            {
+              "dep_id": "000004",
+              "used_by": "stmt:000022",
+              "kind": "lemma",
+              "label": "lit:000015 Lemma 3.20（Almost Covering Lemma）：删 W 后几乎覆盖；000057 第 2 步使用。",
+              "status": "closed",
+              "source_lit_id": "000015",
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "",
+              "status_reason": "",
+              "created_at": "2026-12-20T01:32:24+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": null,
+              "created_by": "repair:proof-deps"
+            },
+            {
+              "dep_id": "000005",
+              "used_by": "stmt:000023",
+              "kind": "lemma",
+              "label": "手稿依赖段（第 38 行）：2. (2) 的证明。设 G 是 n 顶点的有限简单图，D 是 G 的一个定向且 c_D(v)=1 对每个 v ∈ V(G) 成立。由 stmt:000020…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "2. (2) 的证明。设 G 是 n 顶点的有限简单图，D 是 G 的一个定向且 c_D(v)=1 对每个 v ∈ V(G) 成立。由 stmt:000020…",
+              "status_reason": "",
+              "created_at": "2026-12-20T04:54:34+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000020",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000006",
+              "used_by": "stmt:000023",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 39 行）：4. (1) 的证明之一（k < 2n/3 的部分）。若 n ≥ 6 且 k ∈ K_n 满足 k < 2n/3，则 k 满足 n ≥ 6、2 ≤ k ≤ n…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "4. (1) 的证明之一（k < 2n/3 的部分）。若 n ≥ 6 且 k ∈ K_n 满足 k < 2n/3，则 k 满足 n ≥ 6、2 ≤ k ≤ n…",
+              "status_reason": "",
+              "created_at": "2026-12-20T04:54:34+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000001",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000007",
+              "used_by": "stmt:000023",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 40 行）：5. (1) 的证明之二（k ≤ n/2 的部分）。若 k ∈ K_n 满足 k ≤ n/2，则 2 ≤ k ≤ n−1、nk 为偶数且 k ≤ n/2，落入…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "5. (1) 的证明之二（k ≤ n/2 的部分）。若 k ∈ K_n 满足 k ≤ n/2，则 2 ≤ k ≤ n−1、nk 为偶数且 k ≤ n/2，落入…",
+              "status_reason": "",
+              "created_at": "2026-12-20T04:54:34+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000017",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000008",
+              "used_by": "stmt:000025",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 43 行）：记号与约定。设 n ≥ 3 为整数，K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。对 n 顶点简单图 G、G 的边集的定向 D …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "记号与约定。设 n ≥ 3 为整数，K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。对 n 顶点简单图 G、G 的边集的定向 D …",
+              "status_reason": "",
+              "created_at": "2026-12-20T04:57:01+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000000",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000009",
+              "used_by": "stmt:000025",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 44 行）：存在性（其一）。设 n ≥ 3，k ∈ K_n 且 k ≤ n/2。则 2 ≤ k ≤ n−1、nk 为偶数、k ≤ n/2，落入 stmt:000017 的…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "存在性（其一）。设 n ≥ 3，k ∈ K_n 且 k ≤ n/2。则 2 ≤ k ≤ n−1、nk 为偶数、k ≤ n/2，落入 stmt:000017 的…",
+              "status_reason": "",
+              "created_at": "2026-12-20T04:57:01+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000017",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000010",
+              "used_by": "stmt:000025",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 45 行）：存在性（其二）。设 n ≥ 6，k ∈ K_n 且 k < 2n/3。则 n ≥ 6、2 ≤ k ≤ n−1、nk 为偶数，落入 stmt:000001 的假…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "存在性（其二）。设 n ≥ 6，k ∈ K_n 且 k < 2n/3。则 n ≥ 6、2 ≤ k ≤ n−1、nk 为偶数，落入 stmt:000001 的假…",
+              "status_reason": "",
+              "created_at": "2026-12-20T04:57:01+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000001",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000011",
+              "used_by": "stmt:000025",
+              "kind": "lemma",
+              "label": "手稿依赖段（第 46 行）：3 ∤ n 的情形。设 n ≥ 3 且 3 ∤ n。由 stmt:000020，若 n 顶点图 G 的定向 D 满足 c_D(v) = 1 对每个 v 成立，…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "3 ∤ n 的情形。设 n ≥ 3 且 3 ∤ n。由 stmt:000020，若 n 顶点图 G 的定向 D 满足 c_D(v) = 1 对每个 v 成立，…",
+              "status_reason": "",
+              "created_at": "2026-12-20T04:57:01+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000020",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000012",
+              "used_by": "stmt:000025",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 47 行）：n = 3 的情形。K_3 = {k : 2 ≤ k ≤ 2 且 3k 为偶数} = {2}。K_3 本身是 3 顶点简单图、2-正则、连通、无桥（三条边各在…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "n = 3 的情形。K_3 = {k : 2 ≤ k ≤ 2 且 3k 为偶数} = {2}。K_3 本身是 3 顶点简单图、2-正则、连通、无桥（三条边各在…",
+              "status_reason": "",
+              "created_at": "2026-12-20T04:57:01+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000012",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000013",
+              "used_by": "stmt:000025",
+              "kind": "lemma",
+              "label": "手稿依赖段（第 48 行）：n = 3 的情形。K_3 = {k : 2 ≤ k ≤ 2 且 3k 为偶数} = {2}。K_3 本身是 3 顶点简单图、2-正则、连通、无桥（三条边各在…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "n = 3 的情形。K_3 = {k : 2 ≤ k ≤ 2 且 3k 为偶数} = {2}。K_3 本身是 3 顶点简单图、2-正则、连通、无桥（三条边各在…",
+              "status_reason": "",
+              "created_at": "2026-12-20T04:57:01+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000014",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000014",
+              "used_by": "stmt:000025",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 49 行）：3 ／ n、n = 3m ≥ 6 时 k ≥ 2n/3 的部分。设 k ∈ K_n 且 k ≥ 2n/3。由第 5、6 步，存在 n 顶点的简单、连通、无桥的…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "3 ／ n、n = 3m ≥ 6 时 k ≥ 2n/3 的部分。设 k ∈ K_n 且 k ≥ 2n/3。由第 5、6 步，存在 n 顶点的简单、连通、无桥的…",
+              "status_reason": "",
+              "created_at": "2026-12-20T04:57:01+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000013",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000015",
+              "used_by": "stmt:000023",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 41 行）：6. (1) 的显式构造，情形 A：k 为偶数。写 k=2r；由 2 ≤ k ≤ n−1 得 1 ≤ r ≤ (n−1)/2。取 V=Z_n，E={{i, i…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "6. (1) 的显式构造，情形 A：k 为偶数。写 k=2r；由 2 ≤ k ≤ n−1 得 1 ≤ r ≤ (n−1)/2。取 V=Z_n，E={{i, i…",
+              "status_reason": "",
+              "created_at": "2026-12-20T05:44:36+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000000",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000016",
+              "used_by": "stmt:000027",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 41 行）：(a) 一侧在 k ≥ 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k ≥ 2n/3；设 G 是任一张 n 顶点简单、连通、2-边连通的…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "(a) 一侧在 k ≥ 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k ≥ 2n/3；设 G 是任一张 n 顶点简单、连通、2-边连通的…",
+              "status_reason": "",
+              "created_at": "2026-12-20T10:44:57+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000013",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000017",
+              "used_by": "stmt:000027",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 42 行）：(b) 一侧在 k < 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k < 2n/3（于是 2 ≤ k ≤ n−1 且 nk 为偶数）。…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "(b) 一侧在 k < 2n/3 时成立。设 n ≥ 6、3 ／ n、k ∈ K_n 且 k < 2n/3（于是 2 ≤ k ≤ n−1 且 nk 为偶数）。…",
+              "status_reason": "",
+              "created_at": "2026-12-20T10:44:57+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000001",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000018",
+              "used_by": "stmt:000027",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 43 行）：候选公式 (3)。设 n ≥ 6、3 ／ n。由 stmt:000012，k_min(n) = 3（n ≡ 0 mod 6 时）或 4（n ≡ 3 mod 6…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "候选公式 (3)。设 n ≥ 6、3 ／ n。由 stmt:000012，k_min(n) = 3（n ≡ 0 mod 6 时）或 4（n ≡ 3 mod 6…",
+              "status_reason": "",
+              "created_at": "2026-12-20T10:44:57+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000012",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000019",
+              "used_by": "stmt:000021#p2",
+              "kind": "theorem",
+              "label": "手稿依赖段（第 33 行）：若 δ(G) ≥ 2n/3，则 G 含 K_3-因子（即存在 V(G) 的划分 {T_1,…,T_k}，使每个 T_i 恰含 3 个顶点且 G[T_i] ≅ K_3，三顶点两两相邻）",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "若 δ(G) ≥ 2n/3，则 G 含 K_3-因子（即存在 V(G) 的划分 {T_1,…,T_k}，使每个 T_i 恰含 3 个顶点且 G[T_i] ≅ K_3，三顶点两两相邻）",
+              "status_reason": "",
+              "created_at": "2026-12-20T14:59:26+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 2,
+              "source_stmt_id": "000013",
+              "created_by": "secretary-B"
+            }
+          ],
+          "total": 20,
+          "returned": 20,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 20,
+          "returned": 20,
+          "offset": 0,
+          "limit": 50
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 89600,
+        "prompt_cache_miss_tokens": 1681,
+        "tokens_in": 91281,
+        "tokens_out": 2054,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 22,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/report/000000-review.md",
+          "max_lines": 80
+        },
+        "why": "读上一轮审校报告，看 dependencies 参数与轮次口径（本轮 round_no 怎么接）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# 审校报告：doc:000000\n\n- 审校者：`agent-H`；轮次：4\n- **被审版本 hash**：`ef4c3cb0076d2570`（算法：`sha256(json(claims, sort_keys, ensure_ascii=False))[:16]`）\n- 总体结论：**`accepted_with_gaps`**（pass=11 / fail=0 / unknown=0 / not_applicable=4，共 15 道门）\n- 结论依据：pass=11 fail=0 unknown=0 not_applicable=4 missing=0；无对象可判的门=['G12', 'G5', 'G6', 'G8']\n- 本轮自证数字：断言数=12、引用数=12、依赖数=0、发现数=5、pass 门数=11、fail 门数=0、unknown 门数=0、not_applicable 门数=4\n\n## 0. 我这一轮犯的错（缺失则退回）\n\n1. 第 1 步 review.scan 把 project 写成 \"projects/orientation-7\"，路径被双拼成 ...\\projects\\orientation-7\\projects\\orientation-7\\out\\package\\main.tex ⇒ 七类全部报「没查成」（checked=false / bad[] 点名）。我没有把那次读数当成干净，改用 project=\".\" 重扫才拿到真读数；这次参数写错记在我自己头上。\n2. verify_fixes 第一次返回 verdict=revise_again、5 条仍 open，因为上一轮 5 条都是我手工落的判词（record_finding），不能被自动复跑判掉 —— 我起初以为 verify_fixes 会直接把它们判 fixed；实际口径是 H 必须用同一去重键 + evidence 以「复核 fixed：」开头再登记一次。这是我对工具口径的误判，重登记后才拿到 resolved=5。\n3. 读 main.tex 时有一次 saut：第 220 行起那段的观测层截在第 246 行，我下一步却从 260 行起读，漏了 246–259（§3.4 lifting 引理与 base multigraph 那一段），随后才补读；漏读的那 14 行不能算「我读过」。\n4. review.review_document 的语义级判据没接线（claims_semantically_judged=0 / semantic_check.checked=false）⇒ 我只写成「这一格没查」，没有把它折成「措辞/结论强度没问题」。\n5. verify_fixes 复跑那一刻 documents.status 仍是 in_review（没有签名钉在当前版本上），我起初以为它会把状态置 accepted；实际要再走一次 review.review_document（round=4）才拿到 accepted 与钉在这一版上的签名。\n6. 本报告第一版（round=4）的 G9 / G11 判 unknown，是因为我调用时没给 claim_counts 与 observed_hash —— 不是门判不了，是我没给输入；补上这两个读数后重出这一版。\n\n## 1. G1–G15 逐门结论\n\n| 门 | 名称 | 轴 | 结论 | 发现数 | 判据 |\n|---|---|---|---|---:|---|\n| G1 | 自含性门 | 工程 | `pass` | 0 | 正文不得引用工作区外的路径；每个被引材料必须在工作区内存在 |\n| G2 | 引用解析门 | 证据 | `pass` | 0 | 每个『材料/路径』引用可解析（含通配符）；裸文件名也能在工作区内解析 |\n| G3 | 交叉引用门 | 体例 | `pass` | 0 | 每个外部/上游引用的目标标签真实存在；窗口取最近锚点、不跨句号、允许自指 |\n| G4 | 账本对账门 | 体例 | `pass` | 0 | 索引/账本点名的文件存在、卷内文件全被列出、声明的字数在容差内、声明的标签在正文 |\n| G5 | 禁词/手糊门 | 体例 | `not_applicable` | 0 | 中文禁词表 + 英文连词表；命中带上下文供人工裁（允许元叙述例外） |\n| G6 | 虚证门 | 证据 | `not_applicable` | 0 | 每个数值/经验断言点名的脚本与数据文件必须存在且在工作区内 |\n| G7 | 台账完整门 | 证据 | `pass` | 0 | 每个数值断言都在台账里有一行（位置 + 逐字断言 + 类别）；禁止『仅泛证』 |\n| G8 | 可复跑门 …（落档截断，原 4851 字）",
+        "error": "",
+        "meta": {
+          "path": "out/report/000000-review.md",
+          "encoding": "utf-8",
+          "bytes_read": 17596,
+          "total_bytes": 17596,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 80,
+          "total_lines": 167,
+          "next_line": 81,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–80 行（共 167 行）；续读 start_line=81",
+          "file_chars": 9290,
+          "shown_chars": 4851,
+          "line_range": [
+            1,
+            80
+          ],
+          "sha256": "7ce85da5ad531d71d77a719394948809f8a7d2aa72fd43a737a1aa7903109735"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 90496,
+        "prompt_cache_miss_tokens": 4263,
+        "tokens_in": 94759,
+        "tokens_out": 926,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 23,
+      "shape": "tool",
+      "payload": {
+        "name": "table.count",
+        "args": {
+          "table": "dependencies",
+          "filter": {
+            "status": "open"
+          },
+          "why": "核依赖闭合：有没有未闭合的依赖行（决定 review_document 的 dependencies 参数给什么）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.count",
+        "ok": true,
+        "data": 0,
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 0,
+          "filtered": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 93952,
+        "prompt_cache_miss_tokens": 4446,
+        "tokens_in": 98398,
+        "tokens_out": 776,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 24,
+      "shape": "tool",
+      "payload": {
+        "name": "review.review_document",
+        "args": {
+          "doc_id": "000000",
+          "round_no": 5,
+          "dependencies": []
+        },
+        "why": "上一轮 5 条发现全部 fixed、机械读数七类全清、对应表与附录已按台账重渲染，改以第 5 轮重审并把审校记录钉到现行 main.tex 的 sha f7defc8e… 上"
+      },
+      "result": {
+        "tool": "review.review_document",
+        "ok": true,
+        "data": {
+          "doc_id": "000000",
+          "checked": true,
+          "round": 5,
+          "new_findings": [],
+          "duplicate_skipped": 0,
+          "reopened": [],
+          "error_count": 0,
+          "warning_count": 0,
+          "info_count": 0,
+          "dep_check": {
+            "checked": true,
+            "reason": "检查了 0 条依赖",
+            "open": []
+          },
+          "semantic_check": {
+            "checked": false,
+            "judge": "",
+            "reason": "没接线：语义级判据（「结论是否强于引文」）需要 LLM 或人，本框架默认零 LLM 调用。接法：`scan_document(..., semantic_judge=<可调用>)`，签名见 `SemanticJudge`。⇒ 这一格的状态是**没查**，不是'查过、没问题' —— 措辞级判据仍然跑过（见 findings）",
+            "claims_judged": 0,
+            "claims_unknown": 0,
+            "checker_errors": 0,
+            "stronger_than_evidence": 0
+          },
+          "coverage": {
+            "claims_total": 12,
+            "claims_reviewed": 12,
+            "claims_decided": 12,
+            "claims_semantically_judged": 0,
+            "note": "`claims_reviewed` = 逐条字段/引用/证据档位检查真的跑过的断言数；`claims_decided` = 其中校验器判成了的（判不了的另计）；`claims_semantically_judged` = 语义级判据（「结论是否强于引文」）真的判过的条数（没接线时为 0 = **没查**，不是'没问题'）。本覆盖率只覆盖「稿件有没有把自己说清楚」，不覆盖「数学对不对」——后者要 proof 级证据（FC-22），不由本函数给出。"
+          },
+          "status": "accepted",
+          "status_updated": true,
+          "status_error": null,
+          "signature": {
+            "doc_id": "000000",
+            "content_sha256": "df7b178c81e6de9bc67d079c7c71d8d657c25b2c458e8fec40343987276294e6",
+            "claims_hash": "a639fa4fc1429dfb256ed76900fd99ea1fcf7ab74786ed068e861f034e7d7f6c",
+            "name": "agent-H",
+            "at": "2026-12-20T16:28:04+08:00",
+            "scope": "document",
+            "verdict": "accepted",
+            "note": "round=5；机械检查判定 accepted",
+            "instance_id": "agent-H@2026-12-20T16:28:04+08:00",
+            "model": "",
+            "prompt_version": "",
+            "temperature": null,
+            "coverage": {
+              "claims_total": 12,
+              "claims_reviewed": 12,
+              "claims_decided": 12,
+              "claims_semantically_judged": 0,
+              "note": "`claims_reviewed` = 逐条字段/引用/证据档位检查真的跑过的断言数；`claims_decided` = 其中校验器判成了的（判不了的另计）；`claims_semantically_judged` = 语义级判据（「结论是否强于引文」）真的判过的条数（没接线时为 0 = **没查**，不是'没问题'）。本覆盖率只覆盖「稿件有没有把自己说清楚」，不覆盖「数学对不对」——后者要 proof 级证据（FC-22），不由本函数给出。"
+            },
+            "inputs": {
+              "doc_sha256": "df7b178c81e6de9bc67d079c7c71d8d657c25b2c458e8fec40343987276294e6",
+              "evidence_hashes": []
+            },
+            "basis": {
+              "codes_checked": [
+                "garbled",
+                "scope_drift"
+              ],
+              "finding_ids": [
+                "000000",
+                "000001",
+                "000002",
+                "000003",
+                "000004"
+              ],
+              "rounds": 5,
+              "dimensions": [
+                "体例"
+              ]
+            },
+            "evidence_path": "doc-signatures/000000-df7b178c81e6de9b-002.json",
+            "evidence_sha256": "0f11cb1c52a39744694650c3912050fc90bef27d4de11d6b9616a224fd3da427",
+            "prev_hash": "ea268d643e033f8ff4d24a858532a7ba5a469f9fa997253856653ade5a57839f"
+          },
+          "signature_error": null,
+          "verdict": "accepted",
+          "open_findings": {
+            "checked": true,
+            "total": 0,
+            "error": 0,
+            "warning": 0,
+            "finding_ids": [],
+            "review_round": 5,
+            "review_rounds": 5,
+            "blocks_accept": false,
+            "why": "这一版没有 open findings"
+          },
+          "paper_body": {
+            "checked": true,
+            "source": "tex",
+            "path": "out/package/main.tex",
+            "sha256": "f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9",
+            "bytes": 57977,
+            "lines": 424,
+            "chars": 57972,
+            "reason": "",
+            "documents_row": "present"
+          },
+          "reason": "被审正文：out/package/main.tex（tex，sha256=f7defc8e4b14e6ce…，424 行）；机械检查发现 error=0、warning=0、info=0；依赖闭合已检查（检查了 0 条依赖）；新增发现 0 条、与已有发现重复被跳过 0 条；覆盖率 12/12（判成 12）；语义级判据**没查**（未接线）—— '措辞干净而结论强于引文'这一形态看不见；文档状态由事实现算：`accepted`（当前正文版本已被签名钉住（2026-12-20T15:56:54+08:00）且没有未关闭的 error findings ⇒ status=accepted）。"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 97536,
+        "prompt_cache_miss_tokens": 1494,
+        "tokens_in": 99030,
+        "tokens_out": 703,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 25,
+      "shape": "tool",
+      "payload": {
+        "name": "review.report",
+        "args": {
+          "doc_id": "000000",
+          "round_no": 5,
+          "observed_hash": "ef4c3cb0076d2570",
+          "claim_counts": {
+            "declared_claim_count": 12
+          },
+          "own_errors": [
+            "第 4 步 review.scan 把 project 写成 \"out/package\"，路径被双拼成 out/package/out/package/main.tex ⇒ 七类全部 checked=false / bad[] 点名；我没有把那次读数当成干净，改 project=\".\" 并显式给 paths 重扫才拿到真读数。",
+            "第 18 步 fs.search 的正则里内联 (?i) 写在表达式中间 ⇒ bad_regex 被拒；拆成两条合法正则重搜，未把被拒当成 0 命中。",
+            "读 MAPPING.json / mapping-appendix.tex 时有观测层截断，我按 next_line 补读才看全 12 行；只看截断部分的那几步样本不足以核最后两行。",
+            "review.review_document 的语义级判据未接线（claims_semantically_judged=0 / semantic_check.checked=false）⇒ 报告里只写成「这一格没查」，没有折成「措辞与结论强度没问题」。",
+            "依赖闭合我把 dependencies 传成 []（依据：table.count(dependencies, status=open)=0、全表 20 行皆 closed），dep_check 报「检查了 0 条依赖」—— 这是按 open=0 的口径给的空数组，不是漏查，但需在报告里写明依据。"
+          ]
+        },
+        "why": "把第 5 轮的 G1–G15 门表与 own_errors 落成可复核报告，钉住现行 main.tex 的版本 hash（复算 claims hash=ef4c3cb0076d2570 作为 observed_hash 核版本冻结）"
+      },
+      "result": {
+        "tool": "review.report",
+        "ok": true,
+        "data": {
+          "doc_id": "000000",
+          "round": 5,
+          "report_path": "out/report/000000-review.md",
+          "revision_hash": "ef4c3cb0076d2570",
+          "observed_hash": "ef4c3cb0076d2570",
+          "verdict": "accepted_with_gaps",
+          "gates_total": 15,
+          "pass_count": 11,
+          "fail_count": 0,
+          "unknown_count": 0,
+          "not_applicable_count": 4,
+          "failed_gates": [],
+          "unknown_gates": [],
+          "own_error_count": 5,
+          "coverage": {
+            "claims_total": 12,
+            "claims_reviewed": 12,
+            "claims_decided": 12,
+            "claims_semantically_judged": 0,
+            "note": "`claims_reviewed` = 逐条字段/引用/证据档位检查真的跑过的断言数；`claims_decided` = 其中校验器判成了的（判不了的另计）；`claims_semantically_judged` = 语义级判据（「结论是否强于引文」）真的判过的条数（没接线时为 0 = **没查**，不是'没问题'）。本覆盖率只覆盖「稿件有没有把自己说清楚」，不覆盖「数学对不对」——后者要 proof 级证据（FC-22），不由本函数给出。"
+          },
+          "markdown": "# 审校报告：doc:000000\n\n- 审校者：`agent-H`；轮次：5\n- **被审版本 hash**：`ef4c3cb0076d2570`（算法：`sha256(json(claims, sort_keys, ensure_ascii=False))[:16]`）\n- 总体结论：**`accepted_with_gaps`**（pass=11 / fail=0 / unknown=0 / not_applicable=4，共 15 道门）\n- 结论依据：pass=11 fail=0 unknown=0 not_applicable=4 missing=0；无对象可判的门=['G12', 'G5', 'G6', 'G8']\n- 本轮自证数字：断言数=12、引用数=12、依赖数=0、发现数=5、pass 门数=11、fail 门数=0、unknown 门数=0、not_applicable 门数=4\n\n## 0. 我这一轮犯的错（缺失则退回）\n\n1. 第 4 步 review.scan 把 project 写成 \"out/package\"，路径被双拼成 out/package/out/package/main.tex ⇒ 七类全部 checked=false / bad[] 点名；我没有把那次读数当成干净，改 project=\".\" 并显式给 paths 重扫才拿到真读数。\n2. 第 18 步 fs.search 的正则里内联 (?i) 写在表达式中间 ⇒ bad_regex 被拒；拆成两条合法正则重搜，未把被拒当成 0 命中。\n3. 读 MAPPING.json / mapping-appendix.tex 时有观测层截断，我按 next_line 补读才看全 12 行；只看截断部分的那几步样本不足以核最后两行。\n4. review.review_document 的语义级判据未接线（claims_semantically_judged=0 / semantic_check.checked=false）⇒ 报告里只写成「这一格没查」，没有折成「措辞与结论强度没问题」。\n5. 依赖闭合我把 dependencies 传成 []（依据：table.count(dependencies, status=open)=0、全表 20 行皆 closed），dep_check 报「检查了 0 条依赖」—— 这是按 open=0 的口径给的空数组，不是漏查，但需在报告里写明依据。\n\n## 1. G1–G15 逐门结论\n\n| 门 | 名称 | 轴 | 结论 | 发现数 | 判据 |\n|---|---|---|---|---:|---|\n| G1 | 自含性门 | 工程 | `pass` | 0 | 正文不得引用工作区外的路径；每个被引材料必须在工作区内存在 |\n| G2 | 引用解析门 | 证据 | `pass` | 0 | 每个『材料/路径』引用可解析（含通配符）；裸文件名也能在工作区内解析 |\n| G3 | 交叉引用门 | 体例 | `pass` | 0 | 每个外部/上游引用的目标标签真实存在；窗口取最近锚点、不跨句号、允许自指 |\n| G4 | 账本对账门 | 体例 | `pass` | 0 | 索引/账本点名的文件存在、卷内文件全被列出、声明的字数在容差内、声明的标签在正文 |\n| G5 | 禁词/手糊门 | 体例 | `not_applicable` | 0 | 中文禁词表 + 英文连词表；命中带上下文供人工裁（允许元叙述例外） |\n| G6 | 虚证门 | 证据 | `not_applicable` | 0 | 每个数值/经验断言点名的脚本与数据文件必须存在且在工作区内 |\n| G7 | 台账完整门 | 证据 | `pass` | 0 | 每个数值断言都在台账里有一行（位置 + 逐字断言 + 类别）；禁止『仅泛证』 |\n| G8 | 可复跑门 | 证据 | `not_applicable` | 0 | 每条数值断言都有精确命令，且**本轮实跑过**并留输出 |\n| G9 | 计数一致门 | 体例 | `pass` | 0 | 同一计数（定理数/反例数/脚本数/批次数）在所有文件中一致 |\n| G10 | 审校格式门 | 体例 | `pass` | 0 | 每条发现必须有：轴 + 严重度 + 行号 + ≤20 词逐字引文 + 最小修法  |\n| G11 | 版本冻结门 | 工程 | `pass` | 0 | 审校期间不改文件；报告钉住被审版本 hash；一次改完一篇,不二次编辑 |\n| G12 | 反方门 | 数学 | `not_applicable` | 0 | 主动构造小参数反例；冲突时先手验最小实例，不许『用更多计算量去裁决计算与证明的冲 |\n| G13 | 空结论自证门 | 体例 | `pass` | 0 | 某个轴『零发现』时必须报告『用了什么过程、数出了什么数字』 |\n| G14 | 降级合规门 | 数学 | `pass` | 0 | 只有数值支撑的结论不得出现在摘要/主结果，必须降为 Remark + 命令 |\n| G15 | 自己的错入册 | 工程 | `pass` | 0 | 报告/审核记录里必须有『我在这轮里犯的错』一节 |\n\n## 2. 逐门自证与发现\n\n### G1 自含性门 —— `pass`\n\n- 轴：工程；判据：正文不得引用工作区外的路径；每个被引材料必须在工作区内存在\n- 判据状态：适配：参考体例的『包』在这里读成『工作区』（我们没有卷/包的概念）\n- 结论理由：0 条路径全部在工作区内且都存在\n- **自证**：从 claims[*].proof_location 与 dependencies[*] 的自由文本里抽出0 个像路径的字符串，逐个切掉尾部 `:行号`（只切数字）、按盘符/POSIX 根判绝对路径、resolve() 后 relative_to(workspace_root)（工作区 D:\\Incubator\\projects\\orientation-7）；再对工作区内、不含通配符的候选逐个判存在性（`D-7` 补上的 criterion 第二句），存在性问不出来的记 `unknown`（检查的路径数=0、工作区内=0、工作区内不存在=0、工作区外=0、内外无法判定=0、未展开的通配符=0、存在性无法判定=0）\n- 用到的证据：documents.claims[*].proof_location、dependencies[*]、workspace_root\n\n### G2 引用解析门 —— `pass`\n\n- 轴：证据；判据：每个『材料/路径』引用可解析（含通配符）；裸文件名也能在工作区内解析\n- 判据状态：适配：前缀式引用（lit/rel/exp/eval）；『裸文件名』档在本项目不存在，只留 warning\n- 结论理由：12 条引用全部可解析\n- **自证**：逐条 partition(':') 解析 claims[*].citations（共 12 条），核对前缀是否在 ['rel', 'lit', 'exp', 'eval', 'doc', 'stmt'] 内（扫描的引用数=12、前缀可解析=12、前缀不可解析=0、解析失败=0）\n- 用到的证据：documents.claims[*].citations\n\n### G3 交叉引用门 —— `pass`\n\n- 轴：体例；判据：每个外部/上游引用的目标标签真实存在；窗口取最近锚点、不跨句号、允许自指\n- 判据状态：**适配**：参考体例判的是散文里的『锚点窗口、不跨句号』；我们的引用是结构化字段，没有『锚点窗口』这个对象 ⇒ 改判『目标必须是本文档内真实存在的 claim_id 或可解析的 file:line』\n- 结论理由：0 条交叉引用全部可解析\n- **自证**：从 12 条断言里取出 0 个 proof_location，逐个与本文档的 12 个 claim_id 比对形态（分类函数与写入期 `doc_tools.classify_proof_location` 同一份）（声明了 proof_location 的断言=0、指向本文档内 claim_id=0、其中裸写 claim_id=0、指向 file:line 形态=0、两者都不是=0）\n- 用到的证据：documents.claims[*].proof_location、documents.claims[*].claim_id\n\n### G4 账本对账门 —— `pass`\n\n- 轴：体例；判据：索引/账本点名的文件存在、卷内文件全被列出、声明的字数在容差内、声明的标签在正文存在\n- 判据状态：适配：参考体例对的是『索引/README 与卷内文件』；我们是『documents 行与它渲染出的 markdown 文件 + claims 计数』。参考体例的另三档（卷内文件全被列出 / 声明字数在容差内 / 声明标签在正文存在）**本实现不判** ⇒ 如实登记为缺口，不静默丢弃\n- 结论理由：账本（文档行）与实物（markdown 文件、claims）一致\n- **自证**：核对 documents 行（doc_id=000000）的 markdown_path='manuscripts/G/000000.md' 与 claims 计数（markdown_path 存在=True、实际断言数=12、声明的断言数=12）\n- 用到的证据：documents.markdown_path、documents.claims、workspace_root\n\n### G5 禁词/手糊门 —— `not_applicable`\n\n- 轴：体例；判据：中文禁词表 + 英文连词表；命中带上下文供人工裁（允许元叙述例外）\n- 判据状态：适配：词表由配置注入（**不写死第二份词表** —— 参考体例的 15 中文词 + 12 英文连词表属于人的文风决定）；缺词表时报 not_applicable 而不是 pass\n- 结论理由：调用方没有提供 `banned_words` ⇒ 这道门在本轮**没有可判定的对象**。本项目**故意不在代码里写死一份词表**（写死第二份词表就是 FC-03 的形态）：参考体例的词表来自 `STYLE/RUBRIC.md:50-53`，属于**人的文风决定**，应当由配置注入而不是由 AI 固化。门保留、如实报『没有对象』，而不是删门\n- **自证**：检查 ctx.banned_words 是否为空（12 条断言在场）（提供的禁词数=0、扫描的断言数=12）\n- 用到的证据：ctx.banned_words\n\n### G6 虚证门 —— `not_applicable`\n\n- 轴：证据；判据：每个数值/经验断言点名的脚本与数据文件必须存在且在工作区内\n- 判据状态：适配：数值证据的载体是 §8.3 的 numeric_evidence 四元组；脚本路径支持通配符（按 glob 展开）。参考体例的『数据文件』这一档**本实现不判**（只核 `numeric_evidence.script`）⇒ 如实登记为缺口\n- 结论理由：本稿 12 条断言**没有任何一条点名数值脚本**（`numeric_evidence.script` 全空）⇒ 虚证门本轮没有可判定的对象。注意这与『脚本都存在』是两件事 —— 所以判 not_applicable 而不是 pass\n- **自证**：遍历 claims[*].numeric_evidence.script（0 个非空值），在工作区 D:\\Incubator\\projects\\orientation-7 下 glob/isfile 核对（点名的脚本数=0、命中真实文件=0、虚证数=0）\n- 用到的证据：documents.claims[*].numeric_evidence.script、workspace_root\n\n### G7 台账完整门 —— `pass`\n\n- 轴：证据；判据：每个数值断言都在台账里有一行（位置 + 逐字断言 + 类别）；禁止『仅泛证』\n- 判据状态：适配：我们的『台账』就是 documents.claims 本身 ⇒ 这道门判『数值型断言必须结构化』；参考体例 §8.5 明确『仅泛证型』档我们应直接取消\n- 结论理由：12 条断言全部有台账形态\n- **自证**：遍历 12 条断言，按正文关键词 ['[验]', '数值', '枚举', '穷举', '反例', 'n_cases'] 与 status=='验' 识别数值型断言，核对 numeric_evidence.script 是否非空（扫描的断言数=12、有台账行=0、缺台账行=0）\n- 用到的证据：documents.claims[*].statement、documents.claims[*].numeric_evidence、documents.claims[*].status\n\n### G8 可复跑门 —— `not_applicable`\n\n- 轴：证据；判据：每条数值断言都有精确命令，且**本轮实跑过**并留输出\n- 判据状态：逐字照搬 §8.4（该行标注为『新增』，摘自 RP/00_STANDARD.md:149-150 门 B）\n- 结论理由：稿件里没有带 `numeric_evidence.script` 的断言，也没有引任何 `exp:` 实验 ⇒ 可复跑门在这一份稿件上没有对象（不是通过）\n- **自证**：**（无 —— 违规）**\n- 用到的证据：documents.claims[*].numeric_evidence、documents.claims[*].citations\n\n### G9 计数一致门 —— `pass`\n\n- 轴：体例；判据：同一计数（定理数/反例数/脚本数/批次数）在所有文件中一致\n- 判据状态：适配：『所有文件』读成『同一份稿件在不同读取路径下的数字 + 调用方声明的计数』\n- 结论理由：1 个计数项一致\n- **自证**：从 12 条断言重算 断言数/反例数/脚本数/按 kind 计数，与调用方声明的 claim_counts 逐项比对（实际断言数=12、实际反例数=0、实际脚本数=0、对账的计数项=1、不一致项=0）\n- 用到的证据：documents.claims[*].kind、documents.claims[*].counterexamples、documents.claims[*].numeric_evidence、ctx.claim_counts\n\n### G10 审校格式门 —— `pass`\n\n- 轴：体例；判据：每条发现必须有：轴 + 严重度 + 行号 + ≤20 词逐字引文 + 最小修法 + maths: yes/no\n- 判据状态：适配（缺口已按裁决补齐）：`schema.ReviewFinding` 自 2026-09-27 起带 `axis` / `line` / `verbatim_quote` / `maths` 四个字段，'最小修法'那一格与 `suggestion` 对齐（`minimal_fix` 作为历史键名继续接受）—— `P-9` 候选 A，所有者裁定；生效日之前落盘的行按 `created_at` 豁免、缺键不计入结构缺口且**不许回填**；**字段齐全的发现按 §8.4 逐字判**（六字段 + ≤20 词逐字引文 + 轴/maths 取值域 + 行号形态）\n- 结论理由：作用面内 5 条发现全部符合六字段格式；行号那一格按 G11 已通过（版本冻结）判必填\n- **自证**：逐条检查 5 条落在格式契约作用面内的发现的六个必需字段、引文词数上限（≤20 词）、轴与 maths 的取值域以及行号形态（发现数=5、契约作用面内=5、豁免(契约生效前的历史行)=0、不合格式=0、版本冻结(G11 通过)=是）\n- 用到的证据：ctx.findings、ctx.observed_hash\n\n### G11 版本冻结门 —— `pass`\n\n- 轴：工程；判据：审校期间不改文件；报告钉住被审版本 hash；一次改完一篇,不二次编辑\n- 判据状态：适配：`observed_hash` 来自上一轮报告；未提供时只能证明『钉住了 hash』，故判 unknown\n- 结论理由：版本冻结：hash=ef4c3cb0076d2570 与上一轮一致\n- **自证**：重算被审版本内容 hash（doc_id/title/kind/逐条 claim 内容 hash）并与上一轮报告钉住的 hash 逐字比对（被审版本 hash=ef4c3cb0076d2570、上一轮钉住的 hash=ef4c3cb0076d2570、是否冻结=True）\n- 用到的证据：documents、ctx.observed_hash\n\n### G12 反方门 —— `not_applicable`\n\n- 轴：数学；判据：主动构造小参数反例；冲突时先手验最小实例，不许『用更多计算量去裁决计算与证明的冲突』\n- 判据状态：适配：反例搜索的痕迹载体是 counterexamples / numeric_evidence.n_counterexamples\n- 结论理由：本稿**没有任何 `status='证'` 的断言**（可能仍用旧字段、没有 status）⇒ 反方门本轮没有可判定的对象。这不是『反例都搜过了』\n- **自证**：在 12 条断言里筛出 0 条 status=='证'，逐条核对 counterexamples / numeric_evidence.n_counterexamples 是否存在（标『证』的断言数=0、有反例搜索痕迹=0、问题数=0）\n- 用到的证据：documents.claims[*].status\n\n### G13 空结论自证门 —— `pass`\n\n- 轴：体例；判据：某个轴『零发现』时必须报告『用了什么过程、数出了什么数字』\n- 判据状态：逐字照搬 §8.4（并把它做成结构强制：缺自证的 GateResult 构造不出来）\n- 结论理由：10 道门报零发现，全部带自证数字（共 10 道）\n- **自证**：遍历其余 14 道门的结论，筛出 verdict=='pass' 且 findings 为空的门，核对 self_attestation 与 counts 是否都非空（检查的门数=14、报零发现的门数=10、自证齐全=10）\n- 用到的证据：run_all_gates 的返回\n\n### G14 降级合规门 —— `pass`\n\n- 轴：数学；判据：只有数值支撑的结论不得出现在摘要/主结果，必须降为 Remark + 命令\n- 判据状态：适配：降级的载体是 §8.3 的 allowed_use 与 status（`main_body_claims` 是同一份判据）\n- 结论理由：12 条断言的降级规则全部合规\n- **自证**：遍历 12 条断言，检查 status=='作废' 与 (evidence_kind, allowed_use) 组合是否符合降级规则（扫描的断言数=12、作废却在正文=0、须降级却标主结果=0、问题数=0）\n- 用到的证据：documents.claims[*].status、documents.claims[*].allowed_use、documents.claims[*].evidence_kind\n\n### G15 自己的错入册 —— `pass`\n\n- 轴：工程；判据：报告/审核记录里必须有『我在这轮里犯的错』一节\n- 判据状态：逐字照搬 §8.4（并把它做成必填参数：不写就 fail）\n- 结论理由：『我这一轮犯的错』一节已登记 5 条\n- **自证**：检查 ctx.own_errors 是否为 None（None=没写这一节 ⇒ fail；[]=显式声明零错误 ⇒ pass）（自身错误条数=5、显式声明零错误=False）\n- 用到的证据：ctx.own_errors\n\n## 3. 判不了的门（**不许读成『没问题』**）\n\n- （本轮没有 unknown 的门）\n- `G12` 无对象可判：本稿**没有任何 `status='证'` 的断言**（可能仍用旧字段、没有 status）⇒ 反方门本轮没有可判定的对象。这不是『反例都搜过了』\n- `G5` 无对象可判：调用方没有提供 `banned_words` ⇒ 这道门在本轮**没有可判定的对象**。本项目**故意不在代码里写死一份词表**（写死第二份词表就是 FC-03 的形态）：参考体例的词表来自 `STYLE/RUBRIC.md:50-53`，属于**人的文风决定**，应当由配置注入而不是由 AI 固化。门保留、如实报『没有对象』，而不是删门\n- `G6` 无对象可判：本稿 12 条断言**没有任何一条点名数值脚本**（`numeric_evidence.script` 全空）⇒ 虚证门本轮没有可判定的对象。注意这与『脚本都存在』是两件事 —— 所以判 not_applicable 而不是 pass\n- `G8` 无对象可判：稿件里没有带 `numeric_evidence.script` 的断言，也没有引任何 `exp:` 实验 ⇒ 可复跑门在这一份稿件上没有对象（不是通过）\n\n"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 98176,
+        "prompt_cache_miss_tokens": 2862,
+        "tokens_in": 101038,
+        "tokens_out": 1531,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 26,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "documents",
+          "id": "000000"
+        },
+        "why": "复核 review_document 之后的稿件行：status / review_rounds / reviewed_paper_sha256 是否钉到现行 main.tex 的 sha"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "doc_id": "000000",
+          "kind": "paper",
+          "title": "Four extremal thresholds for triangle orientations of regular graphs",
+          "markdown_path": "manuscripts/G/000000.md",
+          "sections": [
+            {
+              "heading": "Abstract",
+              "body": "Four extremal thresholds for triangle orientations of regular graphs."
+            },
+            {
+              "heading": "1 Introduction",
+              "body": "Problem, related work, contributions."
+            },
+            {
+              "heading": "2 Definitions and notation",
+              "body": "Feasible degree set F_n, strong and weak triangle orientations, thresholds."
+            },
+            {
+              "heading": "3 Main results",
+              "body": "Sections 3.1-3.5: equivalence, strong threshold for 3 not dividing n and for 3 dividing n, weak threshold, minimal feasible weak degree."
+            },
+            {
+              "heading": "4 Discussion",
+              "body": "Summary table of the four extremal functions, boundary cases, open problems."
+            }
+          ],
+          "claims": [
+            {
+              "text": "For every finite simple graph G on n >= 1 vertices, G admits a global (equivalently strong) triangle orientation if and only if G has a K_3-factor; in particular, if 3 does not divide n then no such orientation exists.",
+              "citations": [
+                "stmt:000000"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.1",
+              "claim_id": "claim-1",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "If an orientation D of a finite simple graph satisfies c_D(v) = 1 for every vertex v, then the directed 3-cycles of D are pairwise vertex-disjoint and cover V(G), they form a K_3-factor of G, and 3 divides n.",
+              "citations": [
+                "stmt:000020"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.1",
+              "claim_id": "claim-2",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "Every n-vertex simple graph with n >= 6, 3 | n and minimum degree at least 2n/3 contains a K_3-factor; the same holds for d-regular graphs with d >= 2n/3 and nd even.",
+              "citations": [
+                "stmt:000013"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.1",
+              "claim_id": "claim-3",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "For n >= 6, 2 <= k <= n-1 with nk even and k < 2n/3 there exists an n-vertex simple, connected, bridgeless k-regular graph with no K_3-factor.",
+              "citations": [
+                "stmt:000001"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.1",
+              "claim_id": "claim-4",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "If 3 does not divide n (n >= 3), then under the literal definition of the strong threshold condition (a) is vacuously true and the unique admissible value is t = n-1; under the non-vacuous reading (a') no admissible value exists, so the strong threshold is void.",
+              "citations": [
+                "stmt:000023"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.2",
+              "claim_id": "claim-5",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "For n >= 3 with 3 | n the minimal feasible strong degree satisfies k_min(3) = 2, k_min(n) = 3 for n >= 6 with n = 0 mod 6, and k_min(n) = 4 for n >= 6 with n = 3 mod 6; in the last case no 3-regular simple graph on n vertices exists.",
+              "citations": [
+                "stmt:000012"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.3",
+              "claim_id": "claim-6",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "Let S(n) be the set of feasible degrees realised by a strong triangle orientation. Then K_min^strong(n) equals the minimum of k in S(n) with all larger feasible degrees in S(n); when 3 | n the set S(n) equals {k in F_n : k >= k_min(n)} and is upward closed, so K_min^strong(n) = k_min(n), while for 3 not dividing n both quantities are void.",
+              "citations": [
+                "stmt:000025"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.3",
+              "claim_id": "claim-7",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "For 3 | n: the strong threshold is void at n = 3, and for n >= 6 it equals t*(n) = max{k in F_n : k < 2n/3}, namely 2n/3 - 1 when n = 0 mod 6 and 2n/3 - 2 when n = 3 mod 6; the candidate formula max{k in F_n : k < k_min(n)} always returns 2 and is wrong, refuted at n = 6 by K_{3,3} where the threshold equals 3.",
+              "citations": [
+                "stmt:000027"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.3",
+              "claim_id": "claim-8",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "If G is an n-vertex simple k-regular graph with k > n/2, then G admits a weak triangle orientation.",
+              "citations": [
+                "stmt:000016"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.4",
+              "claim_id": "claim-9",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "For every n, k with 2 <= k <= n-1, nk even and k <= n/2 there exists an n-vertex simple, connected, bridgeless k-regular graph such that every orientation has a vertex lying in no directed 3-cycle.",
+              "citations": [
+                "stmt:000017"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.4",
+              "claim_id": "claim-10",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "For n >= 4 the weak threshold equals t* = max{k in F_n : k <= n/2}, i.e. n/2 for even n, (n-1)/2 for n = 1 mod 4 and (n-3)/2 for n = 3 mod 4; for n = 3 and for n <= 2 the weak threshold is void.",
+              "citations": [
+                "stmt:000024"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.4",
+              "claim_id": "claim-11",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "The minimal feasible weak degree satisfies K_min^weak(3) = 2, K_min^weak(n) = 3 for even n >= 4, K_min^weak(n) = 4 for odd n >= 5, and K_min^weak(n) is void for n <= 2.",
+              "citations": [
+                "stmt:000026"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3.5",
+              "claim_id": "claim-12",
+              "is_negative": false,
+              "negation_kind": null
+            }
+          ],
+          "open_problems": [],
+          "status": "accepted",
+          "review_rounds": 5,
+          "review_verdict": "成立",
+          "reviewed_at": "2026-12-20T15:56:54+08:00",
+          "reviewed_by": "agent-H",
+          "reviewed_paper_sha256": "f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9",
+          "reviewed_paper_path": "out/package/main.tex",
+          "created_at": "2026-12-20T14:56:56+08:00",
+          "updated_at": "2026-12-20T14:56:56+08:00",
+          "revision": 1,
+          "content_sha256": "df7b178c81e6de9bc67d079c7c71d8d657c25b2c458e8fec40343987276294e6",
+          "owner_task": "t-000005",
+          "owner_instance": "G1",
+          "owner_instance_code": "t-000005",
+          "created_by": "agent-G-G1",
+          "reviewer_instance_code": "t-000036",
+          "reviewer_task_id": "t-000036"
+        },
+        "error": "",
+        "meta": {
+          "table": "documents",
+          "id": "000000",
+          "id_field": "doc_id",
+          "found": true,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 100224,
+        "prompt_cache_miss_tokens": 5207,
+        "tokens_in": 105431,
+        "tokens_out": 233,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    },
+    {
+      "index": 27,
+      "shape": "final",
+      "payload": {
+        "final": "H 第 5 轮只读复核完成：documents 000000 现为 status=accepted、review_rounds=5、open findings=0，审校记录已钉在现行正文上。\n\n判词：\n- reviewed_sha：f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9（out/package/main.tex，424 行、57972 字；与 COMPILE-RECEIPT.json 的 tex_sha256 逐字相同，回执 pages=15、exit_codes=[0,0]、pdf_fresh=true、compiled_at 16:25:43）\n- round_no：5（上一轮 documents.review_rounds=4，本轮以 review.review_document(round_no=5) 重审并签名：signature.at 2026-12-20T16:28:04、claims_hash a639fa4f…、verdict accepted）\n- open findings：0（5 条历史发现 000000–000004 全部 status=fixed；本轮新发现 0 条、重复跳过 0 条；error=0 / warning=0 / info=0）\n- 结论：verdict=accepted，documents.status=accepted；报告已重出 out/report/000000-review.md（轮次 5，revision_hash ef4c3cb0076d2570，pass=11 / fail=0 / unknown=0 / not_applicable=4，own_errors=5 已入册）\n\n本轮实际核到的读数（都是现读，不是沿用旧轮）：\n1. review.scan 七类一次拿全（project=\".\"，paths=[main.tex, mapping-appendix.tex, ai-disclosure.tex]）：checked=true、findings=0；facts：proof_envs=12 / statement_envs=12 / statement_surplus=[] / mapping_rows=12 / mapping_state=pass / cite_keys=8 = bibitem_keys=8 / labels=20 / duplicate_labels=0 / label_kind_mismatch=0 / ref_noun_mismatch=0 / statement_without_proof=0 / proof_unclosed=0 / cjk、zero_width、control、bidi、replacement、nbsp 全 0。\n2. 对应表 MAPPING.json 12 行逐行读完（分两段，sha d164c780…）：label/env_no 与正文一致（theorem 1–11 + lemma 1）；ledger_id 形如 stmt:000000#p18 可解析；file=\"main.tex\" 为论文包内相对路径（理论定理，落点正确）；本轮重渲染的两格已确认：stmt:000012 指 b-proof-000118.md、sha 559051c2a8957a28824934e3183271822f6d96bb05d58265680275832933f163；stmt:000013 指 b-proof-000123.md、sha 07be6e29fb65fa0a22a907746bf08147d9133523a3765e3544f57648ee1d90f9；12 行 evidence_sha256 与 v_signature.sha256 逐行相等、verdict 均为成立；无 lean_file/lean_target（文字证明通道，两格该空即空），也无不实的 numeric_evidence/exhaustion_note。\n3. mapping-appendix.tex（sha e6f9eae8…）与 json 渲染逐行一致：12 行 Env/Label/Ledger row/V sign-off/Proof/File 六列对得上，末尾 \\hline/\\end{tabular} 齐；由 main.tex:421 的 \\input{mapping-appendix} 引入。MAPPING.md 在盘上（sha 5087d48f…，8022 字节）。\n4. 清单 B①（正文内部编号 == 0，\\appendix 之前）：fs.search 全包 13 命中 —— main.tex:419（在 \\appendix=413 之后，属附录 Ledger identifiers）+ mapping-appendix.tex:13–35 的 12 行 % 注释（附录文件）；可见正文段 1–412 行 0 命中。\n5. 清单 C① 顺序：Abstract(33) → 1 Introduction(42) → 2 Definitions and notation(68) → 3 Main results(86，含 3.1–3.5 五个 \\subsection) → 4 Discussion(360) → thebibliography(393) → \\appendix(413) → Ledger identifiers(417) → mapping-appendix → ai-disclosure；A② 三件：Abstract 在、\\bibitem 8 条在、附录 Computational evidence 声明在 main.tex:415。\n6. 过程词/历史列名/自审小节：fs.search(lean|machine verification|cross_check|proof_review|heuristic|台账|验收表|sha256|Reproducibility|ACCEPTANCE|underlying statements) 只命中 4 处 —— main.tex:66/389/415 的「no machine verification is claimed」（pre_theorem 档该有的声明，合法）、ai-disclosure.tex:4 的「Human researchers provided research guidance」（政策明许）；无台账气、无自审小节。\n7. AI 声明：ai-disclosure.tex 在盘上，正文尾部 \\input{ai-disclosure}（main.tex:422），内容写明 agentflow 多智能体系统 + AI 辅助 + 人类提供研究指导，与正文不矛盾；正文无「human-written」类否定 AI 参与的话（唯一含 human 的是该声明本身）。\n8. 依赖闭合：dependencies 全表 20 行，table.count(status=open)=0 ⇒ dep_check checked=true、open=[]。\n\n必须随判词一起说的两件事（不许折成通过）：\n- 语义级判据（「结论是否强于引文」）本轮**没查**：semantic_check.checked=false、claims_semantically_judged=0（框架默认零 LLM 调用，未接线）。措辞/字段/引用/证据档位的 12/12 条是判过的（claims_reviewed=12、claims_decided=12），但「措辞干净而结论强于引文」这一形态这一轮看不见 —— 这是覆盖面缺口，不是「没问题」。\n- G5（禁词）/G6（虚证）/G8（可复跑）/G12（反方）四门 not_applicable：本稿 12 条断言全为 proof_review 文字证明、无任何数值断言与数值脚本，四门没有可判定的对象。所以报告总体结论是 accepted_with_gaps（pass=11 / fail=0 / unknown=0 / N/A=4），不是「15 门全过」。\n- 本轮我自己犯的错已按 G15 入册（own_errors 5 条）：review.scan 曾把 project 写成 \"out/package\" 导致路径双拼、七类全 checked=false（改 project=\".\" + 显式 paths 重扫才拿到真读数）；一条正则内联 (?i) 写在中途被 bad_regex 拒（拆两条重搜）；MAPPING.json / mapping-appendix 观测层截断后按 next_line 补读才看全 12 行；语义级判据未接线只记「没查」；dependencies 传 [] 的依据（open=0）写进了报告。\n\n无遗留 open finding，无需 G 再改正文。",
+        "evidence": [
+          "doc:000000",
+          "round:5",
+          "sha256:f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9",
+          "signature:doc-signatures/000000-df7b178c81e6de9b-002.json",
+          "report:out/report/000000-review.md",
+          "review_findings:000000",
+          "review_findings:000001",
+          "review_findings:000002",
+          "review_findings:000003",
+          "review_findings:000004",
+          "MAPPING.json",
+          "mapping-appendix.tex",
+          "COMPILE-RECEIPT.json"
+        ],
+        "notify": {
+          "to": "G",
+          "summary": "H 第 5 轮复核通过：doc:000000 status=accepted、open findings=0，审校记录钉在 main.tex sha f7defc8e…（附 2 处覆盖面缺口说明）",
+          "body": "## 判词（第 5 轮，只读复核）\n\n- **reviewed_sha**：`f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9`（out/package/main.tex，424 行；与 COMPILE-RECEIPT.json 的 tex_sha256 逐字相同，回执 pages=15 / exit_codes=[0,0] / pdf_fresh=true / compiled_at 16:25:43）\n- **round_no**：5（上一轮 4；本轮 `review.review_document(round_no=5)` 重审并签名，signature.at 2026-12-20T16:28:04）\n- **open findings**：**0**（5 条历史发现 000000–000004 全 fixed；本轮新发现 0、重复跳过 0；error=0 / warning=0 / info=0）\n- **verdict**：`accepted`；documents 000000 → `status=accepted`、`review_rounds=5`、`reviewed_paper_sha256=f7defc8e…`\n- **报告**：out/report/000000-review.md（轮次 5，revision_hash `ef4c3cb0076d2570`，pass=11 / fail=0 / unknown=0 / not_applicable=4，own_errors=5 已入册）\n\n## 本轮现读到的读数\n\n1. **review.scan 七类**（project=\".\"，paths=main.tex + mapping-appendix.tex + ai-disclosure.tex）：checked=true、findings=**0**；proof_envs=12 / statement_envs=12 / statement_surplus=[] / mapping_rows=12 / mapping_state=**pass** / cite_keys=8 = bibitem_keys=8 / labels=20 / duplicate_labels=0 / label_kind_mismatch=0 / ref_noun_mismatch=0 / statement_without_proof=0 / proof_unclosed=0 / 六类异常字符全 0。\n2. **MAPPING.json 12 行逐行核**（sha d164c780…）：label 与 env_no 与正文一致；file=\"main.tex\" 为包内相对路径（理论定理，落点正确）；你点名的两格已复到 —— stmt:000012 → b-proof-000118.md、sha `559051c2a8957a28824934e3183271822f6d96bb05d58265680275832933f163`；stmt:000013 → b-proof-000123.md、sha `07be6e29fb65fa0a22a907746bf08147d9133523a3765e3544f57648ee1d90f9`；12 行 evidence_sha256 与 v_signature.sha256 逐行相等、verdict 均「成立」；无 lean_file/lean_target（文字证明通道该空即空），无不实 numeric_evidence / exhaustion_note。\n3. **mapping-appendix.tex 与 json 渲染逐行一致**（sha e6f9eae8…，12 行六列）；MAPPING.md 在盘上（sha 5087d48f…，8022 B）。\n4. **B① 内部编号**：全包 13 命中 = main.tex:419（在 \\appendix=413 之后）+ mapping-appendix.tex:13–35 的 12 行 `%` 注释（附录文件）⇒ 正文可见段（1–412 行）**0**。\n5. **C① 顺序 / A② 三件**：Abstract(33) → 1 Introduction(42) → 2 Definitions and notation(68) → 3 Main results(86，3.1–3.5) → 4 Discussion(360) → thebibliography(393) → \\appendix(413) → Ledger identifiers(417) → mapping-appendix → ai-disclosure；\\bibitem 8 条齐、附录 Computational evidence 声明在 main.tex:415。\n6. **过程词/历史列名/自审小节**：只命中 main.tex:66/389/415 的「no machine verification is claimed」（pre_theorem 档应有的声明）与 ai-disclosure.tex:4 的「Human researchers provided research guidance」（明许）—— 无台账气、无自审小节。\n7. **AI 声明**：ai-disclosure.tex 在盘上、由 main.tex:422 `\\input{ai-disclosure}` 引入，写明 agentflow + AI 辅助 + 人类提供研究指导；正文无否定 AI 参与的话。\n8. **依赖闭合**：dependencies 20 行全 closed，open=0 ⇒ dep_check checked=true、open=[]。\n\n## 两处必须先说清、不许折成「通过」的缺口\n\n- **语义级判据本轮没查**：semantic_check.checked=false、claims_semantically_judged=0（框架默认零 LLM 调用，未接线）。字段/引用/证据档位/措辞 12/12 条判过了，但「措辞干净而结论强于引文」这一形态这一轮看不见 —— 这是覆盖面缺口，写作「没查」而非「没问题」。\n- **G5 禁词 / G6 虚证 / G8 可复跑 / G12 反方 四门 not_applicable**：本稿 12 条断言全为 proof_review 文字证明、无数值断言与数值脚本，四门无对象可判 ⇒ 报告总体结论是 `accepted_with_gaps`（pass=11 / fail=0 / unknown=0 / N/A=4），不是「15 门全过」。\n\n## 要你做什么\n\n无需再改正文：本轮无 open finding、无 error。若后续还要重编或再动 main.tex，请知会我重钉一次 sha（现行签名钉的是 f7defc8e… 这一份）。",
+          "refs": [
+            "doc:000000",
+            "stmt:000012",
+            "stmt:000013"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'doc:000000' 立不住：引用 'doc:000000' 的前缀不认识：认 c/exp/lit/q/rel/stmt: 这几种，或者四位手稿编号"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 104576,
+        "prompt_cache_miss_tokens": 3360,
+        "tokens_in": 107936,
+        "tokens_out": 3551,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000168"
+    }
+  ],
+  "final": "H 第 5 轮只读复核完成：documents 000000 现为 status=accepted、review_rounds=5、open findings=0，审校记录已钉在现行正文上。\n\n判词：\n- reviewed_sha：f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9（out/package/main.tex，424 行、57972 字；与 COMPILE-RECEIPT.json 的 tex_sha256 逐字相同，回执 pages=15、exit_codes=[0,0]、pdf_fresh=true、compiled_at 16:25:43）\n- round_no：5（上一轮 documents.review_rounds=4，本轮以 review.review_document(round_no=5) 重审并签名：signature.at 2026-12-20T16:28:04、claims_hash a639fa4f…、verdict accepted）\n- open findings：0（5 条历史发现 000000–000004 全部 status=fixed；本轮新发现 0 条、重复跳过 0 条；error=0 / warning=0 / info=0）\n- 结论：verdict=accepted，documents.status=accepted；报告已重出 out/report/000000-review.md（轮次 5，revision_hash ef4c3cb0076d2570，pass=11 / fail=0 / unknown=0 / not_applicable=4，own_errors=5 已入册）\n\n本轮实际核到的读数（都是现读，不是沿用旧轮）：\n1. review.scan 七类一次拿全（project=\".\"，paths=[main.tex, mapping-appendix.tex, ai-disclosure.tex]）：checked=true、findings=0；facts：proof_envs=12 / statement_envs=12 / statement_surplus=[] / mapping_rows=12 / mapping_state=pass / cite_keys=8 = bibitem_keys=8 / labels=20 / duplicate_labels=0 / label_kind_mismatch=0 / ref_noun_mismatch=0 / statement_without_proof=0 / proof_unclosed=0 / cjk、zero_width、control、bidi、replacement、nbsp 全 0。\n2. 对应表 MAPPING.json 12 行逐行读完（分两段，sha d164c780…）：label/env_no 与正文一致（theorem 1–11 + lemma 1）；ledger_id 形如 stmt:000000#p18 可解析；file=\"main.tex\" 为论文包内相对路径（理论定理，落点正确）；本轮重渲染的两格已确认：stmt:000012 指 b-proof-000118.md、sha 559051c2a8957a28824934e3183271822f6d96bb05d58265680275832933f163；stmt:000013 指 b-proof-000123.md、sha 07be6e29fb65fa0a22a907746bf08147d9133523a3765e3544f57648ee1d90f9；12 行 evidence_sha256 与 v_signature.sha256 逐行相等、verdict 均为成立；无 lean_file/lean_target（文字证明通道，两格该空即空），也无不实的 numeric_evidence/exhaustion_note。\n3. mapping-appendix.tex（sha e6f9eae8…）与 json 渲染逐行一致：12 行 Env/Label/Ledger row/V sign-off/Proof/File 六列对得上，末尾 \\hline/\\end{tabular} 齐；由 main.tex:421 的 \\input{mapping-appendix} 引入。MAPPING.md 在盘上（sha 5087d48f…，8022 字节）。\n4. 清单 B①（正文内部编号 == 0，\\appendix 之前）：fs.search 全包 13 命中 —— main.tex:419（在 \\appendix=413 之后，属附录 Ledger identifiers）+ mapping-appendix.tex:13–35 的 12 行 % 注释（附录文件）；可见正文段 1–412 行 0 命中。\n5. 清单 C① 顺序：Abstract(33) → 1 Introduction(42) → 2 Definitions and notation(68) → 3 Main results(86，含 3.1–3.5 五个 \\subsection) → 4 Discussion(360) → thebibliography(393) → \\appendix(413) → Ledger identifiers(417) → mapping-appendix → ai-disclosure；A② 三件：Abstract 在、\\bibitem 8 条在、附录 Computational evidence 声明在 main.tex:415。\n6. 过程词/历史列名/自审小节：fs.search(lean|machine verification|cross_check|proof_review|heuristic|台账|验收表|sha256|Reproducibility|ACCEPTANCE|underlying statements) 只命中 4 处 —— main.tex:66/389/415 的「no machine verification is claimed」（pre_theorem 档该有的声明，合法）、ai-disclosure.tex:4 的「Human researchers provided research guidance」（政策明许）；无台账气、无自审小节。\n7. AI 声明：ai-disclosure.tex 在盘上，正文尾部 \\input{ai-disclosure}（main.tex:422），内容写明 agentflow 多智能体系统 + AI 辅助 + 人类提供研究指导，与正文不矛盾；正文无「human-written」类否定 AI 参与的话（唯一含 human 的是该声明本身）。\n8. 依赖闭合：dependencies 全表 20 行，table.count(status=open)=0 ⇒ dep_check checked=true、open=[]。\n\n必须随判词一起说的两件事（不许折成通过）：\n- 语义级判据（「结论是否强于引文」）本轮**没查**：semantic_check.checked=false、claims_semantically_judged=0（框架默认零 LLM 调用，未接线）。措辞/字段/引用/证据档位的 12/12 条是判过的（claims_reviewed=12、claims_decided=12），但「措辞干净而结论强于引文」这一形态这一轮看不见 —— 这是覆盖面缺口，不是「没问题」。\n- G5（禁词）/G6（虚证）/G8（可复跑）/G12（反方）四门 not_applicable：本稿 12 条断言全为 proof_review 文字证明、无任何数值断言与数值脚本，四门没有可判定的对象。所以报告总体结论是 accepted_with_gaps（pass=11 / fail=0 / unknown=0 / N/A=4），不是「15 门全过」。\n- 本轮我自己犯的错已按 G15 入册（own_errors 5 条）：review.scan 曾把 project 写成 \"out/package\" 导致路径双拼、七类全 checked=false（改 project=\".\" + 显式 paths 重扫才拿到真读数）；一条正则内联 (?i) 写在中途被 bad_regex 拒（拆两条重搜）；MAPPING.json / mapping-appendix 观测层截断后按 next_line 补读才看全 12 行；语义级判据未接线只记「没查」；dependencies 传 [] 的依据（open=0）写进了报告。\n\n无遗留 open finding，无需 G 再改正文。",
+  "evidence": [
+    "doc:000000",
+    "round:5",
+    "sha256:f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9",
+    "signature:doc-signatures/000000-df7b178c81e6de9b-002.json",
+    "report:out/report/000000-review.md",
+    "review_findings:000000",
+    "review_findings:000001",
+    "review_findings:000002",
+    "review_findings:000003",
+    "review_findings:000004",
+    "MAPPING.json",
+    "mapping-appendix.tex",
+    "COMPILE-RECEIPT.json"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 28,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 50,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "H 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "H",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p400",
+    "role": "H",
+    "prompt_sha256": "9ea612b3a04c4b9992a06fa51a0bdeb9f46be531cb9e284d122067844345c0d6",
+    "prompt_chars": 69064,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "PAPER_PACK",
+      "PAPER_01",
+      "PAPER_02",
+      "PAPER_03",
+      "PAPER_04",
+      "PAPER_05",
+      "PAPER_06",
+      "PAPER_07",
+      "PAPER_07_BODY",
+      "PAPER_08",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 23,
+    "tokens_in": 1865107,
+    "tokens_out": 21366,
+    "usd": 0.02922,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 23,
+    "no_request_calls": 0,
+    "hit": 1791616,
+    "miss": 73491,
+    "unknown_calls": 0,
+    "tokens_in": 1865107,
+    "hit_rate": 0.9606,
+    "mismatched_calls": 0,
+    "saved_usd": 0.263363,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 161.516,
+  "end_ts": "2026-12-20T16:28:36+08:00",
+  "notes": [
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "收工没有可用 notify 表（notify.refs 里的 'doc:000000' 立不住：引用 'doc:000000' 的前缀不认识：认 c/exp/lit/q/rel/stmt: 这几种，或者四位手稿编号）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 1791616 / 未命中 73491 token，命中率 96.1%（23 次调用）；按 modelcost 口径估算可省 约 0.263363 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000177（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "H 第 5 轮只读复核完成：documents 000000 现为 status=accepted、review_rounds=5、open findings=0，审校记录已钉在现行正文上。\n\n判词：\n- reviewed_sha：f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9（out/package/main.tex，424 行、57972 字；与 COMPILE-RECEIPT.json 的 tex_sha256 逐字相同，回执 pages=15、exit_codes=[0,0]、pdf_fresh=true、compiled_at 16:25:43）\n- round_no：5（上一轮 documents.review_rounds=4，本轮以 review.review_document(round_no=5) 重审并签名：signature.at 2026-12-20T16:28:04、claims_hash a639fa4f…、verdict accepted）\n- open findings：0（5 条历史发现 000000–000004 全部 status=fixed；本轮新发现 0 条、重复跳过 0 条；error=0 / warning=0 / info=0）\n- 结论：verdict=accepted，documents.status=accepted；报告已重出 out/report/000000-review.md（轮次 5，revision_hash ef4c3cb0076d2570，pass=11 / fail=0 / unknown=0 / not_applicable=4，own_errors=5 已入册）\n\n本轮实际核到的读数（都是现读，不是沿用旧轮）：\n1. review.scan 七类一次拿全（project=\".\"，paths=[main.tex, mapping-appendix.tex, ai-disclosure.tex]）：checked=true、findings=0；facts：proof_envs=12 / statement_envs=12 / statement_surplus=[] / mapping_rows=12 / mapping_state=pass / cite_keys=8 = bibitem_keys=8 / labels=20 / duplicate_labels=0 / label_kind_mismatch=0 / ref_noun_mismatch=0 / statement_without_proof=0 / proof_unclosed=0 / cjk、zero_width、control、bidi、replacement、nbsp 全 0。\n2. 对应表 MAPPING.json 12 行逐行读完（分两段，sha d164c780…）：label/env_no 与正文一致（theorem 1–11 + lemma 1）；ledger_id 形如 stmt:000000#p18 可解析；file=\"main.tex\" 为论文包内相对路径（理论定理，落点正确）；本轮重渲染的两格已确认：stmt:000012 指 b-proof-000118.md、sha 559051c2a8957a28824934e3183271822f6d96bb05d58265680275832933f163；stmt:000013 指 b-proof-000123.md、sha 07be6e29fb65fa0a22a907746bf08147d9133523a3765e3544f57648ee1d90f9；12 行 evidence_sha256 与 v_signature.sha256 逐行相等、verdict 均为成立；无 lean_file/lean_target（文字证明通道，两格该空即空），也无不实的 numeric_evidence/exhaustion_note。\n3. mapping-appendix.tex（sha e6f9eae8…）与 json 渲染逐行一致：12 行 Env/Label/Ledger row/V sign-off/Proof/File 六列对得上，末尾 \\hline/\\end{tabular} 齐；由 main.tex:421 的 \\input{mapping-appendix} 引入。MAPPING.md 在盘上（sha 5087d48f…，8022 字节）。\n4. 清单 B①（正文内部编号 == 0，\\appendix 之前）：fs.search…（落档截断，原 3778 字）",
+    "evidence": [
+      "doc:000000",
+      "round:5",
+      "sha256:f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9",
+      "signature:doc-signatures/000000-df7b178c81e6de9b-002.json",
+      "report:out/report/000000-review.md",
+      "review_findings:000000",
+      "review_findings:000001",
+      "review_findings:000002",
+      "review_findings:000003",
+      "review_findings:000004",
+      "MAPPING.json",
+      "mapping-appendix.tex",
+      "COMPILE-RECEIPT.json"
+    ],
+    "notify": {
+      "to": "G",
+      "summary": "H 第 5 轮复核通过：doc:000000 status=accepted、open findings=0，审校记录钉在 main.tex sha f7defc8e…（附 2 处覆盖面缺口说明）",
+      "body": "## 判词（第 5 轮，只读复核）\n\n- **reviewed_sha**：`f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9`（out/package/main.tex，424 行；与 COMPILE-RECEIPT.json 的 tex_sha256 逐字相同，回执 pages=15 / exit_codes=[0,0] / pdf_fresh=true / compiled_at 16:25:43）\n- **round_no**：5（上一轮 4；本轮 `review.review_document(round_no=5)` 重审并签名，signature.at 2026-12-20T16:28:04）\n- **open findings**：**0**（5 条历史发现 000000–000004 全 fixed；本轮新发现 0、重复跳过 0；error=0 / warning=0 / info=0）\n- **verdict**：`accepted`；documents 000000 → `status=accepted`、`review_rounds=5`、`reviewed_paper_sha256=f7defc8e…`\n- **报告**：out/report/000000-review.md（轮次 5，revision_hash `ef4c3cb0076d2570`，pass=11 / fail=0 / unknown=0 / not_applicable=4，own_errors=5 已入册）\n\n## 本轮现读到的读数\n\n1. **review.scan 七类**（project=\".\"，paths=main.tex + mapping-appendix.tex + ai-disclosure.tex）：checked=true、findings=**0**；proof_envs=12 / statement_envs=12 / statement_surplus=[] / mapping_rows=12 / mapping_state=**pass** / cite_keys=8 = bibitem_keys=8 / labels=20 / duplicate_labels=0 / label_kind_mismatch=0 / ref_noun_mismatch=0 / statement_without_proof=0 / proof_unclosed=0 / 六类异常字符全 0。\n2. **MAPPING.json 12 行逐行核**（sha d164c780…）：label 与 env_no 与正文一致；file=\"main.tex\" 为包内相对路径（理论定理，落点正确）；你点名的两格已复到 —— stmt:000012 → b-proof-000118.md、sha `559051c2a8957a28824934e3183271822f6d96bb05d58265680275832933f163`；stmt:000013 → b-proof-000123.md、sha `07be6e29fb65fa0a22a907746bf08147d9133523a3765e3544f57648ee1d90f9`；12 行 evidence_sha256 与 v_signature.sha256 逐行相等、verdict 均「成立」；无 lean_file/lean_target（文字证明通道该空即空），无不实 numeric_evidence / exhaustion_note。\n3. **mapping-appendix.tex 与 json 渲染逐行一致**（sha e6f9eae8…，12 行六列）；MAPPING.md 在盘上（sha 5087d48f…，8022 B）。\n4. **B① 内部编号**：全包 13 命中 = main.tex:419（在 \\appendix=413 之后）+ mapping-appendix.tex:13–35 的 12 行 `%` 注释（附录文件）⇒ 正文可见段（1–412 行）**0**。\n5. **C① 顺序 / A② 三件**：Abstract(33) → 1 Introduction(42) → 2 Definitions and notation(68) → 3 Main results(86，3.1–3.5) → 4 Discussion(360) → thebibliography(393) → \\appendix(413) → Ledger identifiers(417) → mapping-appendix → ai-disclosure；\\bibitem 8 条齐、附录 Computational evidence 声明在 main.tex:415。\n6. **过程词/历史列名/自审小节**：只命中 main.tex:66/389/415 的「no machine verification is claimed」（pre_theorem 档应有的声明）与 ai-disclosure.tex:4 的「Human researchers provided research guidance」（明许）—— 无台账气、无自审小节。\n7. **AI 声明**：ai-disclosure.tex 在盘上、由 main.tex:422 `\\input{ai-disclosure}` 引入，写明 agentflow + AI 辅助 + 人类提供研究指导；正文无否定 AI 参与的话。\n8. **依赖闭合**：dependencies 20 行全 closed，open=0 ⇒ dep_check checked=true、open=[]。\n\n## 两处必须先说清、不许折成「通过」的缺口\n\n- **语义级判据本轮没查**：semantic_check.checked=false、claims_semantically_judged=0（框架默认零 LLM 调用，未接线）。字段/引用/证据档位/措辞 12/12 条判过了，但「措辞干净而结论强于引文」这一形态这一轮看不见 —— 这是覆盖面缺口，写作「没查」而非「没问题」。\n- **G5 禁词 / G6 虚证 / G8 可复跑 / G12 反方 四门 not_applicable**：本稿 12 条断言全为 proof_review 文字证明、无数值断言与数值脚本，四门无对象可判 ⇒ 报告总体结论是 `accepted_with_gaps`（pass=11 / fail=0 / unknown=0 / N/A=4），不是「15 门全过」。\n\n## 要你做什么\n\n无需再改正文：本轮无 open finding、无 error。若后续还要重编或再动 main.tex，请知会我重钉一次 sha（现行签名钉的是 f7defc8e… 这一份）。",
+      "refs": [
+        "doc:000000",
+        "stmt:000012",
+        "stmt:000013"
+      ]
+    }
+  },
+  "task_id": "t-000168"
+}

@@ -1,6 +1,0 @@
-{"at": "2026-12-21T18:38:40+08:00", "kind": "alloc", "name": "V1", "owner": "t-000132", "seq": 1, "slot": "S01"}
-{"at": "2026-12-21T18:42:46+08:00", "kind": "alloc", "name": "V2", "owner": "t-000132", "seq": 2, "slot": "S02"}
-{"at": "2026-12-21T18:47:53+08:00", "kind": "alloc", "name": "V3", "owner": "t-000132", "seq": 3, "slot": "S03"}
-{"at": "2026-12-21T21:01:01+08:00", "kind": "release", "name": "V1", "owner": "t-000132", "seq": 4, "slot": "S01"}
-{"at": "2026-12-21T21:01:02+08:00", "kind": "release", "name": "V2", "owner": "t-000132", "seq": 5, "slot": "S02"}
-{"at": "2026-12-21T21:01:02+08:00", "kind": "release", "name": "V3", "owner": "t-000132", "seq": 6, "slot": "S03"}

@@ -23,7 +23,7 @@
       "path": "manuscripts/F/f-proof-000006.md",
       "producer": "source-workspace:orientation",
       "registered": true,
-      "sha256": "d3fbe28ff4e367c8c48831cf7595d0ff82b5c9fdeb8bd45573c4f51a967f4769",
+      "sha256": "6714bc6dbb05afc8a947002cf3d4eac5daf911162a701e81fe401b979146de44",
       "why": "签块落盘后重登记：sha256=8ad8d69c7120… bytes=5264"
     },
     "body_mismatch": false,
@@ -121,10 +121,6 @@
       {
         "workspace": "D:\\Incubator\\projects\\orientation-3",
         "at": "2026-12-20T14:41:54+08:00"
-      },
-      {
-        "workspace": "D:\\Incubator\\projects\\orientation-7",
-        "at": "2026-12-21T13:30:12+08:00"
       }
     ]
   },

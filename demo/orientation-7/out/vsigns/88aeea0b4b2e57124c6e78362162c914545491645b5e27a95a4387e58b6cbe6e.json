@@ -23,7 +23,7 @@
       "path": "manuscripts/F/f-proof-000012.md",
       "producer": "source-workspace:orientation-3",
       "registered": true,
-      "sha256": "776f93581b0f81a368b79a5a462e0b32d9ef2b87c98767d62b01074d62f3c271",
+      "sha256": "a0115ab2d3c9ad7d3080a1573e3101006d8195c0015044fe23cd7a7a014251b5",
       "why": "签块落盘后重登记：sha256=1e0afee167ab… bytes=9438"
     },
     "body_mismatch": false,
@@ -112,13 +112,7 @@
     },
     "producer": {
       "producer": "agent-F-F2"
-    },
-    "relayed": [
-      {
-        "workspace": "D:\\Incubator\\projects\\orientation-7",
-        "at": "2026-12-21T13:30:12+08:00"
-      }
-    ]
+    }
   },
   "proof_no": 1
 }

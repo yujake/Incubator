@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-20T14:52:48+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2024,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：有毛病（不签发）。台账已落 `verifications/000021.jsonl#v-000011`（proof_sha256 7cc92f3f…c191a，稿 manuscripts/B/b-proof-000022.md）。\\n\\n纯推导路线的数学部分本身站得住（八对 (n,k) 逐对核过：n∈{6,9,12} ⇒ n≥6 且 3|n；n=6 的 2n/3=4（k=4,5）、n=9 的 6（k=6,8）、n=12 的 8（k=8,9,10,11），八对皆 k≥2n/3；k-正则 ⇒ δ(G)=k；代入 stmt:000013（grade=pre_theorem，可引，条件与结论用法一致，非 stronger/weaker）即得 K_3-因子。(9,7) 因 9·7 为奇数不可行，故命题「全部可行对」的自述也无误）。但稿面有一处必须改：\\n\\n1. 第 3 步（error）：该段实质引用已登记命题 stmt:000013（原句「把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。」），而本稿 `## 依赖` 表是空的，未登记这一被引命题（verify.cited_surface 回的 dep_quote 为空）。按六条角度第 ⑥ 条（依赖面）判缺陷：需在 `## 依赖` 补出 stmt:000013 的依赖行；稿内自带的提示语「表与正文对不上」本身也指这一处。\\n2. 第 2 步（info）：命题假设里的「连通」「无桥」两条在整篇证明中从未被用到（证明只用 k-正则得 δ(G)=k）。按 H-5：删去，或在证明中写明为何保留（例如作为本命题族后续版本的定位）。\\n3. 附读数：citation_level_unreadable —— 盘上没有 `manuscripts/F/f-proof-000013.md`，V 读不到 stmt:000013 的稿面正文与签（只能凭台账读数认其 pre_theorem 等级）。这不是本份证明的推导错误，但补依赖行时顺带让 F 一侧把 000013 的稿落齐。\\n\\ndefect_step = 3（承重在依赖表那一条）。改完（补依赖行 + 处理未用假设）把同一份稿重送即可。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-145248-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 4, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "df485e0c152453249ad992544b8681642aca20df08eb235e4455b128f8b3ccad",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000014"
+}

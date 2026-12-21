@@ -1,25 +1,18 @@
 {
   "schema_version": 2,
   "counters": {
-    "manuscript": 19,
-    "bmanuscript": 302,
+    "manuscript": 18,
+    "bmanuscript": 160,
     "emanuscript": 11,
-    "enummanuscript": 17,
-    "dep": 48,
-    "experiment": 28,
-    "lit": 18,
-    "stmt": 96,
-    "usage": 2108,
-    "cmanuscript": 5,
-    "report": 5,
-    "doc": 2,
-    "candidate": 29,
-    "amanuscript": 4,
-    "question": 2,
-    "plan": 2,
-    "conjecture": 7,
-    "relation": 69,
-    "dmanuscript": 1,
-    "finding": 17
+    "enummanuscript": 13,
+    "dep": 20,
+    "experiment": 24,
+    "lit": 16,
+    "stmt": 28,
+    "usage": 1028,
+    "doc": 1,
+    "finding": 5,
+    "plan": 3,
+    "conjecture": 2
   }
 }

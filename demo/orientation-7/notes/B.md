@@ -1,0 +1,1 @@
+- [2026-12-20 14:55:57] b-proof-000022 已重写成纯推导路线（走 stmt:000013），sha cc78fc80。V v-000011 判有毛病：依赖表空白 + 连通/无桥未用。已加「关于假设的说明」段；land_manuscript 的 dependencies 入参七八次都 rows=0（source=稿的##依赖段），改试 table.create 写 dependencies 行。

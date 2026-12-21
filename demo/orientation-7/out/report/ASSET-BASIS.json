@@ -1,25 +1,21 @@
 {
-  "at": "2026-12-21T17:56:00+08:00",
-  "goal": "完善四种极值（T_强(n)、T_弱(n)、K_min^强(n)、K_min^弱(n)）的研究并产出论文",
   "sufficient": true,
-  "why": "四种极值的承重命题在册且带 V 签（grade=pre_theorem）：stmt:000000（强/弱等价主定理）、stmt:000023 与 stmt:000027（T_强(n) 两支）、stmt:000024（T_弱(n)，由 stmt:000016/stmt:000017 两半夹出）、stmt:000025（K_min^强(n) 的正则图可行度集与强最小度刻画）、stmt:000026（K_min^弱(n) 分情形取值定理）。论文所需的核心定义已自产并登记为 12 条 concept（stmt 000028 起：K_3-因子、全局三角定向、弱三角定向、可行度集、k_min、T_强(n)、T_弱(n)、K_min^强(n)、K_min^弱(n)）。证明链已由 C 核过：analysis_reports 5 行（report 000004 + 分读数 000000-000003），000023/000025/000027 三链闭合（11 节点 7 根 15 边，off_path_ratio=0）。台账规模：statements 34、dependencies 18、experiments 24、literature 16、documents 0（待 G 成文）。",
-  "scope": {
-    "paper_title_direction": "K_3-因子 / 三角定向的四种极值：T_强(n)、T_弱(n)、K_min^强(n)、K_min^弱(n)",
-    "load_bearing_statements": ["000000", "000023", "000027", "000024", "000016", "000017", "000012", "000025", "000026"],
-    "definitions": ["K_3-因子", "全局三角定向", "弱三角定向", "可行度集", "k_min", "T_强(n)", "T_弱(n)", "K_min^强(n)", "K_min^弱(n)"],
-    "caveats": [
-      "stmt:000012（全局三角定向的 k_min(n) 取值定理）在册 pre_theorem 但缺 V 签（statements_unsigned 4 条之一）：论文中若引用它，必须如实标注「该条 V 签未落」，不得写成已签定理；K_min^强(n) 的承重表述以已签的 stmt:000025 为主。",
-      "stmt:000024 与 stmt:000026 的证明链在 C 的核查里报告为「链不闭合（缺依赖边 + 签只在 pending）」；论文引用时按台账 grade（pre_theorem）如实写，并写明依赖面缺口。",
-      "论文只写台账里在册的命题与 experiments 里的数值/穷举证据；无 Lean 形式化（形式化是用户指定档，本会话未指定），文字证明一律带 disclaimer「逐行审阅过的证明，未经机器检查」。"
-    ]
-  },
+  "why": "在册 28 条 statements 全部 bits.reviewed=true：24 条非概念（kind=theorem/lemma，grade=pre_theorem，全部有证明稿与 V 签）+ 4 条 concept。四条极值结果全部在册：T_强(3|n)=stmt:000027（配 stmt:000023 的 3∤n 分支）、T_弱=stmt:000024（由 stmt:000016 与 stmt:000017 两半夹出）、K_min^强=stmt:000012 + stmt:000025、K_min^弱=stmt:000026。无未落定方向、无待签承重命题，资产够写成论文。",
+  "scope": "四条极值（T_强 / T_弱 / K_min^强 / K_min^弱）+ 支撑框架：全局三角定向⇔K_3-因子等价（stmt:000000）、限定 (n,k) 的等价定理（stmt:000005）、连通无桥 k-正则图的等价性（stmt:000011）、k_min(n) 取值定理（stmt:000012）、K_3-因子存在定理（stmt:000013，配 stmt:000014）、弱版本两半（stmt:000016、stmt:000017）、S(n) 向上闭（stmt:000025）、3∤n 分支（stmt:000023）、3|n 分支（stmt:000027）。本轮只重新成文，不重新证明、不重跑 E 的实验、不改 statements/verifications/vsigns。",
   "writes": [
-    "out/package/main.tex（G 自己写正文）",
-    "out/package/main.pdf（G 调 doc.paper_compile 编译）",
-    "out/package/COMPILE-RECEIPT.json（编译回执）",
-    "out/package/MAPPING.json（G 调 doc.write_mapping 落）",
-    "out/package/ACCEPTANCE-TARGETS.json + out/package/ACCEPTANCE.md（M 落）",
-    "documents 一行（G 的稿件行，送 H 审）",
-    "out/report/<doc_id>-review.md（H 审校报告）"
+    {"stmt_id": "000000", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000000.md"},
+    {"stmt_id": "000002", "kind": "lemma", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000002.md"},
+    {"stmt_id": "000005", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000005.md"},
+    {"stmt_id": "000011", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000011.md"},
+    {"stmt_id": "000012", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000003.md"},
+    {"stmt_id": "000013", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000005.md"},
+    {"stmt_id": "000014", "kind": "lemma", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000004.md"},
+    {"stmt_id": "000016", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000006.md"},
+    {"stmt_id": "000017", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000007.md"},
+    {"stmt_id": "000023", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000012.md"},
+    {"stmt_id": "000024", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000013.md"},
+    {"stmt_id": "000025", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000014.md"},
+    {"stmt_id": "000026", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000015.md"},
+    {"stmt_id": "000027", "kind": "theorem", "grade": "pre_theorem", "manuscript": "manuscripts/F/f-proof-000016.md"}
   ]
 }

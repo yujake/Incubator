@@ -1,1 +1,0 @@
-{"at": "2026-12-21T20:00:36+08:00", "first": true, "kind": "bind", "name": "B-verify-256", "owner": "t-000258", "role": "B", "seq": 1, "task_id": "t-000262", "task_text": "用你的写口把现行 manuscripts/B/b-proof-000256.md 正式送 V 审（verify_proof，proof_manuscript=manuscripts/B/b-proof-000256.md，不传 proof_no、不传命题号），并查明为何「verifications/000065.jsonl 里已有 v-000003 成立」却仍读成未签：要看到签落在可核的那一格（m"}

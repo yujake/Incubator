@@ -1,0 +1,2 @@
+{"at": "2026-12-20T16:55:41+08:00", "first": true, "kind": "bind", "name": "v-fix-000017", "owner": "t-000188", "role": "V", "seq": 1, "task_id": "t-000198", "task_text": "审这一份证明稿 manuscripts/F/f-proof-000017.md（稿号 000017，现行正文 sha 375b095d7cbc3184f82aa549bf1b5a867f621b464754eb2dc31c356a9c9180ce）：按 M 板项 t-000187 的处置，本版已把第 2 步（2-switch 连通定理）与第 3 步（canonical 形是完备同构不变量）改写成自"}
+{"at": "2026-12-20T17:09:19+08:00", "kind": "retire", "name": "v-fix-000017", "owner": "t-000188", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "seq": 2, "task_id": "t-000198", "task_ids": ["t-000198"]}

@@ -1,1 +1,0 @@
-{"at": "2026-12-21T20:39:41+08:00", "first": true, "kind": "bind", "name": "H1", "owner": "t-000218", "role": "H", "seq": 1, "task_id": "t-000334", "task_text": "复核 doc:000000 的现行版并逐条复核 12 条 open findings（用 H.verify_fixes，按台账里的现行 round 复核，round_no 你自己从 documents.review_rounds 读，别猜）。被审对象是盘上这一份：out/package/main.tex（sha256 bcc43445e9b423c8e28e88a24d6ed400cb78c4fc"}
