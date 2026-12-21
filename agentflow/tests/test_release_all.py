@@ -4456,6 +4456,10 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                            "`allocate_tables`（号全由既有分配器现场发，不写 counters）+ "
                            "引用重写（路径 / 裸号格 / `前缀:号` / 稿头格；单趟替换，避免"
                            "重编号链被连改两次）—— 被 V 签绑定的正文保持原字节并留读数",
+    "inherit_preserve.py": "经验继承（源号保护，2026-12-21）：`preserve_manuscripts` / "
+                           "`preserve_tables`（空目标单源首次继承保留源号、只抬计数器）+ "
+                           "`stale_stmt_ref_collisions`（重编号旧引用碰撞受控拒）+ "
+                           "`proof_dep_text`（概念/定义只扫 proof_text）",
     "inherit_land.py": "经验继承（落盘半）：一笔事务写七张表 + 两阶段搬文件 + "
                        "签凭据与签索引路径同步 —— 不猜名字、不产生编号，只按算好的映射写",
     # 2026-12-16（决策 11/12）：继承基线锚点落盘辅助 + 失败回滚 + 旧工作区一次性补录。

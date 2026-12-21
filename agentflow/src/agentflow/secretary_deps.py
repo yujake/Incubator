@@ -22,6 +22,7 @@ from __future__ import annotations
 from . import proofloc as _PL
 from . import schema as S
 from . import statementledger as SL
+from . import inherit_preserve as _PRES
 from typing import Mapping
 
 from .secretary_decl import (  # noqa: F401 — 这些名字由 secretary_decl 定义
@@ -40,7 +41,6 @@ from .secretary_wash import (  # noqa: F401 — 这些名字由 secretary_wash �
     _dep_ref,
     _stmt_edge_count,
 )
-
 
 class DepsMixin:
     """依赖面（不少一环）（从 secretary.py 搬出的混入类）。"""
@@ -102,14 +102,7 @@ class DepsMixin:
                 _single_group = int(body.get("path_group") or 0)
             except (TypeError, ValueError):
                 _single_group = 0
-            # 概念/定义只从证明正文扫依赖：statement_full 里的「与 stmt:X 一致」
-            # 是口径对照说明，不是"这条定义依赖命题 X"（2026-12-21 真机：概念
-            # K_min^强 的这句话被扫成 000022→000035 的反向边，C 据此把定义排在
-            # 引用它的定理之后，H 又把它 wontfix 掉）。命题类仍扫定理内容+证明。
-            _text = str(body.get("proof_text") or "")
-            if str(body.get("kind") or "").strip() not in ("concept", "definition"):
-                _text = str(body.get("statement_full") or "") + "\n" + _text
-            proof_plan = [(0, _text)]
+            proof_plan = [(0, _PRES.proof_dep_text(body))]
             paths = [text for _no, text in proof_plan]
         groups: list[list[dict[str, Any]]] = []
         unmappable: list[dict[str, str]] = []
@@ -483,7 +476,6 @@ class DepsMixin:
 
         return dict(_DS.empty_table_problem(proof_text=proof_text))
 
-
 def _assign_path_group_in_tx(tx: Any, *, root: Any, statement_id: str,
                              manuscript: str = "", body_sha: str = "") -> dict:
     """在事务内分配「第几条证明路径」（业主口径：路径号归 B 的秘书）。
@@ -514,7 +506,6 @@ def _assign_path_group_in_tx(tx: Any, *, root: Any, statement_id: str,
     got.setdefault("manuscript", rel)
     got.setdefault("body_sha", str(body_sha or ""))
     return got
-
 
 def _existing_path_group_in_tx(tx: Any, *, root: Any, statement_id: str,
                                path_group: int, manuscript: str = "",
@@ -621,7 +612,6 @@ def _existing_path_group_in_tx(tx: Any, *, root: Any, statement_id: str,
                        "这一份稿要先拿 V 签，再按它自己那条路径回填"))
     return out
 
-
 def _path_material_numbers(groups: Any) -> list[int]:
     """依赖组里"材料说这是第几条路径"的那几个号（手稿依赖表第 4 列 / 显式给的组号）。
 
@@ -640,7 +630,6 @@ def _path_material_numbers(groups: Any) -> list[int]:
                 seen.add(no)
     return sorted(seen)
 
-
 def _note_path_material(out: dict, material: list[int], *, decided: int) -> None:
     """材料号与秘书定的号不一致 ⇒ 在回执里点名（读的人要看得出"谁说了算"）。"""
     if not material or all(int(x) == int(decided) for x in material):
@@ -651,7 +640,6 @@ def _note_path_material(out: dict, material: list[int], *, decided: int) -> None
         "why": (f"材料说 {[int(x) for x in material]}、秘书定为 {int(decided)}"
                 "（最终号以秘书分配为准；材料只作参考）"),
     }
-
 
 def _stamp_path_number(steps: Any, *, path_group: int, proof_no: int,
                        single_group: bool = True) -> list[dict]:
@@ -676,7 +664,6 @@ def _stamp_path_number(steps: Any, *, path_group: int, proof_no: int,
                 one["path_group"] = int(path_group)
         out.append(one)
     return out
-
 
 def _deps_missing_reading(*, proof_text: Any, deps_written: int,
                           derived_from: Any = (), stmt_id: str = "",
@@ -744,7 +731,6 @@ def _deps_missing_reading(*, proof_text: Any, deps_written: int,
             "（`stmt:` / `lit:` / `exp:` / `doc:`）再交一次，或在证明正文里逐条点名；"
             "如果它确实自足，这一格就是如实的「零依赖」")
     return out
-
 
 def _resolve_dep_steps(groups: Iterable[Iterable[Mapping[str, Any]]],
                        tx: Any) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:

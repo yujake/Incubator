@@ -50,6 +50,7 @@ from . import manuscriptfamily as MF
 from . import manuscriptids as MIDS
 from . import schema as S
 from . import inherit_signers as SIGNS
+from . import inherit_preserve as _PRES
 from .inherit_closure import INHERIT_TABLES, _as_rel
 
 #: 引用前缀 → 它指向哪张表（`schema.CITATION_PREFIXES` 的唯一声明面，这里只做反转）。
@@ -134,12 +135,10 @@ SIGN_CELL_RE = re.compile(r"(手稿号=)(\d{6})")
 
 # ---------------------------------------------------------------- 确定性顺序
 
-
 def _id_sort_key(value: Any) -> tuple[int, str]:
     """旧号升序；非数字号排最后、按字符串（确定性，不猜）。"""
     text = str(value or "")
     return (int(text) if text.isdigit() else 1 << 30, text)
-
 
 def allocation_order(closure: Mapping[str, Any]) -> dict[str, Any]:
     """领号的确定性顺序（只排序、不发号；发号在 :func:`allocate_*`）。
@@ -183,9 +182,7 @@ def allocation_order(closure: Mapping[str, Any]) -> dict[str, Any]:
         },
     }
 
-
 # ---------------------------------------------------------------- 发号（唯一分配口）
-
 
 def _known(known: Mapping[str, Any], *keys: str) -> Mapping[str, Any]:
     """从台账视图里取一格映射（不存在 ⇒ 空映射，不猜）。"""
@@ -196,15 +193,16 @@ def _known(known: Mapping[str, Any], *keys: str) -> Mapping[str, Any]:
         node = node.get(key)
     return node if isinstance(node, Mapping) else {}
 
-
 def allocate_manuscripts(order: Mapping[str, Any], *, root: Any,
-                         known: Mapping[str, Any],
-                         preserve_ids: bool = False) -> dict[str, dict[str, str]]:
+                         known: Mapping[str, Any], preserve_ids: bool = False
+                         ) -> dict[str, dict[str, str]]:
     """逐族逐份调 :func:`manuscriptids.next_manuscript_id` 领新号。
 
     `known` 是"这个源以前继承过哪些稿"（目标台账里的 `manuscripts`）：已经继承过的
     不重领 —— 第二次继承不重压已继承行。返回值只含这一趟新领的号。
     """
+    if preserve_ids:
+        return _PRES.preserve_manuscripts(order, root=root, known=known)
     out: dict[str, dict[str, str]] = {}
     for family in MF.FAMILY_ORDER:
         held = (order.get("families") or {}).get(family) or []
@@ -212,23 +210,20 @@ def allocate_manuscripts(order: Mapping[str, Any], *, root: Any,
         for old in held:
             if old in already:
                 continue
-            if preserve_ids:
-                MIDS.raise_manuscript_counter(root, family=family, used_id=old)
-                out.setdefault(family, {})[old] = old
-                continue
             new = MIDS.next_manuscript_id(root, family=family)
             out.setdefault(family, {})[old] = new
     return out
 
-
 def allocate_tables(tx: Any, order: Mapping[str, Any], *,
-                    known: Mapping[str, Any],
-                    preserve_ids: bool = False) -> dict[str, dict[str, str]]:
+                    known: Mapping[str, Any], preserve_ids: bool = False
+                    ) -> dict[str, dict[str, str]]:
     """逐表逐行调 `tx.alloc_id` 领新号（七类号各走自己那条计数器）。
 
     `alloc_id` 自己会跳过目标里已占用的号、自己把 `counters` 推到最终号 + 1 ——
     所以继承不写 `counters` 一个字节。返回值只含这一趟新领的号。
     """
+    if preserve_ids:
+        return _PRES.preserve_tables(tx, order, known=known)
     out: dict[str, dict[str, str]] = {}
     for table in ID_TABLES:
         kind = S.TABLES[table]["id_kind"]
@@ -236,19 +231,13 @@ def allocate_tables(tx: Any, order: Mapping[str, Any], *,
         for old, _row in (order.get("tables") or {}).get(table) or []:
             if old in already:
                 continue
-            if preserve_ids:
-                tx.raise_counter_to(kind, old)
-                out.setdefault(table, {})[old] = old
-                continue
             new = tx.alloc_id(kind, segment=_segment_for(kind, old))
             out.setdefault(table, {})[old] = new
     return out
 
-
 def _segment_for(kind: str, old: Any) -> str:
     """这个旧号落在哪一段（`schema.ID_SEGMENTS`）；没登记号段的类别 ⇒ 空串。"""
     return S.segment_of_id(kind, old)
-
 
 def merge_maps(*maps: Mapping[str, Mapping[str, str]]) -> dict[str, dict[str, str]]:
     """把多份 `{键: {旧: 新}}` 叠成一份（后写覆盖前写；键按出现顺序）。"""
@@ -258,7 +247,6 @@ def merge_maps(*maps: Mapping[str, Mapping[str, str]]) -> dict[str, dict[str, st
             out.setdefault(key, {}).update(mapping)
     return out
 
-
 def merge_nested(base: Mapping[str, Any], extra: Mapping[str, Any]) -> dict[str, dict]:
     """`{键: {旧: 新}}` 叠加（后写覆盖前写）；不改入参。"""
     out: dict[str, dict] = {key: dict(value) for key, value in (base or {}).items()}
@@ -266,9 +254,7 @@ def merge_nested(base: Mapping[str, Any], extra: Mapping[str, Any]) -> dict[str,
         out.setdefault(key, {}).update(value)
     return out
 
-
 # ---------------------------------------------------------------- 映射（路径与号）
-
 
 def _family_and_id(rel: str) -> tuple[str, str]:
     """这份稿属于哪一族、旧号是多少（只认族目录；旧落点的 e-num 也认）。
@@ -284,14 +270,12 @@ def _family_and_id(rel: str) -> tuple[str, str]:
         return "e-num", str(reading.get("manuscript_id") or "")
     return "", ""
 
-
 def _id_of_rel(rel: str) -> str:
     """规范手稿路径 ⇒ 裸稿号（认不出 ⇒ 空串，不猜）。"""
     reading = MF.classify_manuscript(rel)
     if reading.get("tier") == MF.TIER_FAMILY:
         return str(reading.get("manuscript_id") or "")
     return ""
-
 
 def rel_map_of(files: Iterable[str], *,
                ms_maps: Mapping[str, Mapping[str, str]],
@@ -321,7 +305,6 @@ def rel_map_of(files: Iterable[str], *,
                 out[rel] = f"library/{new_lit}/" + rel[len(prefix):]
     return out
 
-
 def ledger_paths(tables: Mapping[str, list[dict]],
                  by_table: Mapping[str, Mapping[str, str]]) -> dict[str, str]:
     """复核台账 `verifications/<命题号>.jsonl` 随命题号改名（旧号 ⇒ 新号）。
@@ -343,7 +326,6 @@ def ledger_paths(tables: Mapping[str, list[dict]],
         out[f"verifications/{old}.jsonl"] = f"verifications/{new}.jsonl"
     return out
 
-
 def filing_paths(tables: Mapping[str, list[dict]],
                  by_table: Mapping[str, Mapping[str, str]]) -> dict[str, str]:
     """成文按自己的号命名时（`documents` / `analysis_reports`）的文件改名。"""
@@ -362,7 +344,6 @@ def filing_paths(tables: Mapping[str, list[dict]],
                 out[rel] = rel[:-len(name)] + f"{new}.md"
     return out
 
-
 def renamed_readings(ms_maps: Mapping[str, Mapping[str, str]],
                      order: Mapping[str, Any]) -> dict[str, list[dict[str, str]]]:
     """逐族"哪几份真的换了号"（旧号≠新号才进；同号是正常的，不刷读数）。"""
@@ -378,9 +359,7 @@ def renamed_readings(ms_maps: Mapping[str, Mapping[str, str]],
                  "target": MF.relpath(family, new)})
     return out
 
-
 # ---------------------------------------------------------------- 重写（唯一实现）
-
 
 def _sub_paths(text: str, rel_map: Mapping[str, str]) -> str:
     """把一段自由文本里逐字等于旧稿路径的串换成新路径（单趟、最长优先）。
@@ -398,7 +377,6 @@ def _sub_paths(text: str, rel_map: Mapping[str, str]) -> str:
                             for old in sorted(olds, key=len, reverse=True))
     pattern = re.compile(r"(?<![\w./-])(?:" + alternatives + r")(?![\w/-])")
     return pattern.sub(lambda match: rel_map[match.group(0)], text)
-
 
 def rewrite_text(text: str, rel_map: Mapping[str, str],
                  id_maps: Mapping[str, Mapping[str, str]]) -> str:
@@ -421,7 +399,6 @@ def rewrite_text(text: str, rel_map: Mapping[str, str],
         out = CITATION_RE.sub(_swap, out)
     return _sub_paths(out, rel_map)
 
-
 def rewrite_obj(obj: Any, rel_map: Mapping[str, str],
                 id_maps: Mapping[str, Mapping[str, str]]) -> Any:
     """递归重写一段 JSON（字符串与字典键都改；结构不变）。"""
@@ -436,7 +413,6 @@ def rewrite_obj(obj: Any, rel_map: Mapping[str, str],
             out[new_key] = rewrite_obj(value, rel_map, id_maps)
         return out
     return obj
-
 
 def _walk_cell(node: Any, parts: list[str], fn: Callable[[Any], Any]) -> None:
     """按格路径就地改值；路径不存在就什么都不做（不新建格）。"""
@@ -473,13 +449,11 @@ def _walk_cell(node: Any, parts: list[str], fn: Callable[[Any], Any]) -> None:
         else:
             node[head] = fn(node[head])
 
-
 def _map_bare(value: Any, mapping: Mapping[str, str]) -> Any:
     """裸号格：命中映射就换，否则原样（不猜一个号出来）。"""
     if isinstance(value, str) and value in mapping:
         return mapping[value]
     return value
-
 
 def _derive_manuscript_id(row: Mapping[str, Any]) -> tuple[str, str]:
     """从 `manuscripts` 反推 `(裸稿号, 族)` —— `manuscripts` 是唯一真相。
@@ -503,7 +477,6 @@ def _derive_manuscript_id(row: Mapping[str, Any]) -> tuple[str, str]:
         return str(reading.get("manuscript_id") or ""), str(reading.get("family") or "")
     return "", ""
 
-
 def _old_primary_id(row: Mapping[str, Any]) -> str:
     """这一行的现行稿（按 `proof_no`；没有 `proof_no` 的旧行退回最大证明号）的旧裸稿号。"""
     from . import statementrowcells as SRC   # 惰性：现行稿选择的唯一实现
@@ -511,7 +484,6 @@ def _old_primary_id(row: Mapping[str, Any]) -> str:
     picked = SRC.current_manuscript(row)
     rel = _as_rel(picked.get("path"))
     return _id_of_rel(rel) if rel else ""
-
 
 def _iter_cells(node: Any, parts: list[str],
                 prefix: tuple[Any, ...] = ()) -> Iterable[tuple[tuple[Any, ...], Any]]:
@@ -538,7 +510,6 @@ def _iter_cells(node: Any, parts: list[str],
     if isinstance(node, dict) and head in node:
         yield from _iter_cells(node[head], rest, prefix + (head,))
 
-
 def _cell_label(parts: Iterable[Any]) -> str:
     """具体路径 ⇒ 读数里的格名（`proofs[0].text` / `proof_history[1].text`）。"""
     out = ""
@@ -549,14 +520,12 @@ def _cell_label(parts: Iterable[Any]) -> str:
             out = f"{out}.{part}" if out else str(part)
     return out
 
-
 def _set_cell(root: Any, parts: tuple[Any, ...], value: Any) -> None:
     """把具体路径上的那一格写回原值（形状由 `rewrite_obj` 保持，路径一定存在）。"""
     node = root
     for part in parts[:-1]:
         node = node[part]
     node[parts[-1]] = value
-
 
 def _restore_signed_cells(got: dict, src: Mapping[str, Any],
                           rel_map: Mapping[str, str],
@@ -583,7 +552,6 @@ def _restore_signed_cells(got: dict, src: Mapping[str, Any],
                     {"cell": _cell_label(path), "before": str(original),
                      "after": would, "why": why})
             _set_cell(got, path, original)
-
 
 def rewrite_row(table: str, row: Mapping[str, Any], ctx: Mapping[str, Any],
                 audits: list[dict[str, str]] | None = None) -> dict[str, Any]:
@@ -738,7 +706,6 @@ def rewrite_row(table: str, row: Mapping[str, Any], ctx: Mapping[str, Any],
                            "why": cell["why"]})
     return got
 
-
 def _rewrite_library_path(path: str, old_id: str, new_id: str) -> str:
     """`literature.path` 相对 `library/`；文献号变了就换目录名（两个形状都认）。"""
     if not path or old_id == new_id:
@@ -748,9 +715,7 @@ def _rewrite_library_path(path: str, old_id: str, new_id: str) -> str:
             return new_id + "/" + path[len(head):]
     return path
 
-
 # ---------------------------------------------------------------- 稿头（文件字节）
-
 
 def rewrite_manuscript_bytes(raw: bytes, *, old_id: str, new_id: str,
                              rel_map: Mapping[str, str],
@@ -795,7 +760,6 @@ def rewrite_manuscript_bytes(raw: bytes, *, old_id: str, new_id: str,
     if out == text:
         return raw              # 没改就交回原字节（换行风格 / BOM 一律不碰）
     return out.encode("utf-8")
-
 
 def _proof_section_line(text: str, lines: list[str]) -> int | None:
     """`## 证明` 那一节标题所在的行下标（0 基）；没有这一节 ⇒ `None`。

@@ -86,6 +86,7 @@ from . import schema as S
 from . import inherit_filter as FILTER
 from . import inherit_guard as GUARD
 from . import inherit_land as LAND
+from . import inherit_preserve as _PRES
 from . import inheritbaseline as _IB
 from .inherit_assets import (_family_files, cited_manuscript_paths,  # noqa: F401
                              manuscript_assets, wellformed_preview)
@@ -105,14 +106,10 @@ from .store import Store, StoreError
 #: 继承台账（目标工作区自己的账，不是表）：`{schema_version, sources: {源: {...}}}`。
 LEDGER_REL = "data/inherit-ledger.json"
 
-
 # ---------------------------------------------------------------- 台账（幂等）
-
 def _source_key(source: Path) -> str:
     """台账按源工作区绝对路径分段（同一份源、同一份目标才复用已继承的号）。"""
     return str(Path(source).expanduser().resolve())
-
-
 def _read_ledger(root: Path) -> dict[str, Any]:
     """读目标工作区的继承台账；没有 ⇒ 空台账；有但读不成 ⇒ 受控失败（三态）。"""
     path = Path(root) / LEDGER_REL
@@ -132,8 +129,6 @@ def _read_ledger(root: Path) -> dict[str, Any]:
                 "problems": [f"{LEDGER_REL} 里没有 sources 字典 —— 不能当成'没继承过'"],
                 "doc": {"sources": {}}}
     return {"checked": True, "problems": [], "doc": doc}
-
-
 def _write_ledger(root: Path, source: Path, view: Mapping[str, Any]) -> str:
     """把这一趟的继承记进台账（按源分段覆盖）；返回写进去的相对路径。"""
     path = Path(root) / LEDGER_REL
@@ -151,18 +146,15 @@ def _write_ledger(root: Path, source: Path, view: Mapping[str, Any]) -> str:
                                default=str) + "\n", encoding="utf-8", newline="\n")
     return LEDGER_REL
 
-
 def _view_of(known: Mapping[str, Any]) -> dict[str, Any]:
     """台账里某一份源的三段读数（缺 ⇒ 空映射）。"""
     return {"tables": dict(known.get("tables") or {}),
             "manuscripts": dict(known.get("manuscripts") or {}),
             "files": dict(known.get("files") or {})}
 
-
 def _merge_nested(base: Mapping[str, Any], extra: Mapping[str, Any]) -> dict[str, dict]:
     """`{键: {旧: 新}}` 叠加（后写覆盖前写）；不改入参。"""
     return merge_nested(base, extra)
-
 
 # ---------------------------------------------------------------- 入口
 
@@ -192,7 +184,6 @@ def inherit_workspace(source_root: str | Path, target_root: str | Path, *,
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
-
 def preflight(source_root: str | Path, target_root: str | Path, *,
               force: bool = False) -> dict[str, Any]:
     """继承前的守卫读数（目标必须空 / 同源可再继承 / 源与目标同版）。
@@ -202,7 +193,6 @@ def preflight(source_root: str | Path, target_root: str | Path, *,
     （`inherit_guard.preflight`），`:func:`_inherit_into` 里再调一次是防御深度。
     """
     return GUARD.preflight(source_root, target_root, force=force)
-
 
 def _scratch_from(target: Path) -> Path:
     """按目标的当前状态造一个临时工作区（只拷 `data/` 与小文件的形状）。"""
@@ -220,7 +210,6 @@ def _scratch_from(target: Path) -> Path:
         (scratch / "runs").mkdir(parents=True, exist_ok=True)
         shutil.copy2(claims, scratch / "runs" / "manuscript-claims.json")
     return scratch
-
 
 def _inherit_into(source: Path, work: Path, *, force: bool, dry_run: bool,
                   preserve_ids: bool = False) -> dict[str, Any]:
@@ -259,11 +248,7 @@ def _inherit_into(source: Path, work: Path, *, force: bool, dry_run: bool,
                 "written": {}, "readings": {}}
     known = _view_of((ledger["doc"].get("sources") or {}).get(_source_key(source)) or {})
     if preserve_ids and (known.get("tables") or known.get("manuscripts")):
-        return {"checked": False,
-                "problems": ["preserve_ids 只支持空目标的单源首次继承："
-                             "目标里已有该源的继承账，保留旧号会与已继承行/新号冲突"],
-                "closure": closure, "plan": order, "counters": {}, "ledger": {},
-                "written": {}, "readings": {}}
+        return _PRES.preserve_refusal(closure, order)
     audits: list[dict[str, str]] = []
     # ---- 旧继承工作区的追加继承：有台账无锚点、快照里还有行 ⇒ 先补录基线再追加（决策 11）
     baseline_problems = _IB.append_baseline_problems(store, ledger["doc"])
@@ -273,12 +258,9 @@ def _inherit_into(source: Path, work: Path, *, force: bool, dry_run: bool,
                 "guard": guard}
 
     # ---- ① 手稿号：逐族逐份 `next_manuscript_id`（它自己推 counters，发完落盘）
-    if preserve_ids:
-        ms_alloc = allocate_manuscripts(order, root=work, known=known,
-                                        preserve_ids=True)
-    else:
-        # 兼容既有测试/调用方对 allocate_manuscripts 的打桩签名（不传新关键字）。
-        ms_alloc = allocate_manuscripts(order, root=work, known=known)
+    # 兼容既有测试/调用方对 allocate_manuscripts 的打桩签名（不传新关键字）。
+    ms_alloc = allocate_manuscripts(order, root=work, known=known,
+                                    **({"preserve_ids": True} if preserve_ids else {}))
     ms_maps = _merge_nested(known.get("manuscripts") or {}, ms_alloc)
     # ---- ② 台账号 + 映射 + 行/稿头重写 + 落盘（在 `inherit_land` 里；与搬文件同一处）
     triage = FILTER.triage_summary(closure.get("triage") or {})
@@ -294,17 +276,7 @@ def _inherit_into(source: Path, work: Path, *, force: bool, dry_run: bool,
                               audits=audits, ledger_write=_write_landing_ledger,
                               ledger_rel=LEDGER_REL, preserve_ids=preserve_ids)
     except LAND.InheritStaleReferences as exc:
-        return {"checked": False,
-                "problems": [
-                    "inherit_stale_references：重编号后，签绑定证明正文里的旧 stmt 引用会"
-                    "撞上语义不同的新行（静默保留会造成概念错位）—— "
-                    + "；".join(f"stmt:{one['stmt_id']} 的正文引用 `{one['ref']}`，"
-                               f"但新 `{one['ref']}` 是旧 {one['new_owner']} 的行"
-                               for one in exc.collisions)
-                    + "。默认编号申领不允许这种静默错位：改用 `--preserve-ids` 保留源号"
-                      "（空目标单源首次继承），或先修订源证明正文再继承。"],
-                "closure": closure, "plan": order, "counters": {}, "ledger": {},
-                "written": {}, "readings": {"stale_references": exc.collisions}}
+        return _PRES.stale_refusal(exc, closure, order)
     except LAND.InheritFileCollision as exc:
         return {"checked": False,
                 "problems": [

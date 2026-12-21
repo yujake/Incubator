@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 from . import inherit_signers as SIGNS   # 签者格写成源工作区（业主 2026-12-12 裁定）
 from . import inherit_vsigns as VSIGNS   # 签文件的改写与「源盘已判 fault」标记
+from .inherit_preserve import (InheritStaleReferences,
+                               stale_stmt_ref_collisions as _stale_stmt_ref_collisions)
 from .inherit_proofpaths import credential_proof_no
 # 门面兼容：`_rewrite_sign` 的实现在 `inherit_vsigns.rewrite_sign`（2026-12-13 拆出去），
 # 但 `inherit.py` 的出口表与既有判据按老名字取它 —— 这里保留同一个名字，不另写一份实现。
@@ -34,9 +35,7 @@ from .inheritbaseline import (ARTIFACTS_REL, CLAIMS_REL, baseline_table_keys,
                               staged_collisions)
 from .store import StoreError
 
-
 # ---------------------------------------------------------------- 落盘
-
 
 #: 签的派生归档（`out/vsigns/issued.json`）。它「不按文件复制」：搬完侧文件之后
 #: 从目标盘上现算（`vsigns.rebuild_index`），多源追加时两份来源的签自然都在。
@@ -52,7 +51,6 @@ SIGN_INDEX_REL = "out/vsigns/issued.json"
 #: 落点与追加格式仍归秘书那一半（`secretary_ledger.nontriviality_path` /
 #: `secretary_tier_ledger.append_nontriviality` 的同一套键），本模块只负责"跟着命题搬"。
 TIER_LEDGER_REL: str = "/".join(SECRETARY_DIR) + "/" + NONTRIVIALITY_LEDGER
-
 
 def _read_tier_ledger(path: Path) -> tuple[list[dict[str, Any]], int, str]:
     """读一份档位台账：`(行, 坏行数, 读不成原因)`；坏行跳过但计数，不折成「没有行」。
@@ -82,7 +80,6 @@ def _read_tier_ledger(path: Path) -> tuple[list[dict[str, Any]], int, str]:
         rows.append(row)
     return rows, bad, ""
 
-
 def _tier_row_keys(path: Path) -> tuple[set[tuple[str, int, str]], str]:
     """目标盘上已有的档位行键 `(命题号, 路径号, 判料 sha)`；读不成 ⇒ `(空, 原因)`。
 
@@ -101,7 +98,6 @@ def _tier_row_keys(path: Path) -> tuple[set[tuple[str, int, str]], str]:
         return set(), why
     return {(str(r.get("stmt_id") or "").strip(), _row_path_group(r),
              str(r.get("judged_body_sha256") or "")) for r in rows}, ""
-
 
 def _tier_rows_for_inherit(source: Path, work: Path, tables: Mapping[str, Any],
                            rewritten: Mapping[str, Any],
@@ -210,7 +206,6 @@ def _tier_rows_for_inherit(source: Path, work: Path, tables: Mapping[str, Any],
     reading["by_state"] = dict(by_state)
     return out, reading
 
-
 def _append_tier_rows(work: Path, rows: Sequence[Mapping[str, Any]]) -> int:
     """把算好的档位行追加进目标台账（append-only、显式 LF）。
 
@@ -227,8 +222,6 @@ def _append_tier_rows(work: Path, rows: Sequence[Mapping[str, Any]]) -> int:
             handle.write(json.dumps(dict(row), ensure_ascii=False, sort_keys=True,
                                     default=str) + "\n")
     return len(rows)
-
-
 
 def _rebuild_sign_index(root: Path) -> dict[str, Any]:
     """从目标盘上的全部侧文件重建 `out/vsigns/issued.json`（产品唯一实现）。
@@ -251,23 +244,19 @@ def _rebuild_sign_index(root: Path) -> dict[str, Any]:
             "error": str(got.get("error") or ""),
             "problems": list(got.get("problems") or [])}
 
-
 def _dump_json(doc: Any) -> str:
     return json.dumps(doc, ensure_ascii=False, indent=2, sort_keys=False,
                       default=str) + "\n"
-
 
 def _dump_jsonl(rows: Iterable[Mapping[str, Any]]) -> str:
     return "".join(json.dumps(dict(row), ensure_ascii=False, sort_keys=False,
                               default=str) + "\n"
                    for row in rows)
 
-
 #: 台账行上"指向命题号"的裸号格（不带 `stmt:` 前缀 ⇒ `rewrite_text` 的引用记号
 #: 正则认不到它们）。文件名按号改名了而行里没改，同一本台账就会"文件名一个号、
 #: `statement_id` 另一个号"：读的人按号取到的是别人的判词（2026-12-09 实测）。
 _STATEMENT_CELLS: tuple[str, ...] = ("statement_id", "stmt_id")
-
 
 def _rewrite_statement_ids(row: Mapping[str, Any],
                            id_maps: Mapping[str, Mapping[str, str]],
@@ -309,7 +298,6 @@ def _rewrite_statement_ids(row: Mapping[str, Any],
             rewritten.append(entry)
         got["citation_checks"] = rewritten
     return got
-
 
 def _rewrite_pending(path: Path, rel_map: Mapping[str, str],
                      id_maps: Mapping[str, Mapping[str, str]],
@@ -357,7 +345,6 @@ def _rewrite_pending(path: Path, rel_map: Mapping[str, str],
         rows.append(got)
     return rows
 
-
 def _rewrite_verification(path: Path, rel_map: Mapping[str, str],
                           id_maps: Mapping[str, Mapping[str, str]],
                           copied_source: Mapping[str, str],
@@ -400,7 +387,6 @@ def _rewrite_verification(path: Path, rel_map: Mapping[str, str],
         rows.append(got)
     return rows
 
-
 def _stage_and_move(target: Path, staged: Mapping[str, bytes]) -> int:
     """两阶段落盘：先写进 `target/.inherit-staging/`，再逐份 `os.replace` 进最终落点。
 
@@ -429,7 +415,6 @@ def _stage_and_move(target: Path, staged: Mapping[str, bytes]) -> int:
 
 # ---------------------------------------------------------------- 编排落盘（一笔事务 + 两阶段搬文件）
 
-
 #: 追加继承的落点撞车（同一目标路径已经有一份「内容不同」的文件）。
 #: 多源追加时这个名字不会自动分家（例如两个源都有 `code/exp/exp-000001.py`）——
 #: 静默 `os.replace` 就是"追加"变成"替换"，而命题台账看起来还是两套。
@@ -439,38 +424,6 @@ class InheritFileCollision(Exception):
     def __init__(self, collisions: list[dict[str, Any]]) -> None:
         super().__init__("inherit_file_collision")
         self.collisions = collisions
-
-
-class InheritStaleReferences(Exception):
-    """重编号后旧引用会撞到语义不同的新行（受控失败；一个字节都不写）。
-
-    2026-12-21：O7→O8 把未继承的旧 000004（K3-factor）删掉后重编号，旧 000006
-    color class 变成新 000004；签绑定证明正文不重写，正文里的 `stmt:000004`
-    仍指旧 K3-factor，却撞上新 color class。静默保留就是语义错位。默认继承
-    遇到这种碰撞应受控拒绝；需要保留源号时用 `--preserve-ids`。
-    """
-
-    def __init__(self, collisions: list[dict[str, Any]]) -> None:
-        super().__init__("inherit_stale_references")
-        self.collisions = collisions
-
-
-def _stale_stmt_ref_collisions(tables: Mapping[str, Any],
-                               by_table: Mapping[str, Mapping[str, str]]) -> list[dict[str, str]]:
-    """当前证明正文里引用的旧 stmt 号：未继承、却恰好被别的源行领到同一个新号。"""
-    stmt_map = dict(by_table.get("statements") or {})
-    new_ids = set(stmt_map.values())
-    out: list[dict[str, str]] = []
-    for row in (tables.get("statements") or []):
-        text = str(row.get("proof_text") or "")
-        for old in sorted(set(re.findall(r"stmt:(\d{6})", text))):
-            if old in stmt_map or old not in new_ids:
-                continue
-            owner = next((o for o, n in stmt_map.items() if n == old), "")
-            out.append({"stmt_id": str(row.get("stmt_id") or ""), "ref": f"stmt:{old}",
-                        "new_owner": owner})
-    return out
-
 
 def _drop_uninherited_ledgers(files: dict[str, str],
                               statements: Mapping[str, str],
@@ -498,7 +451,6 @@ def _drop_uninherited_ledgers(files: dict[str, str],
                        "why": "这一条命题没有继承 ⇒ 它的复核台账不落盘"})
     return dropped
 
-
 def _experiment_report_paths(files: Mapping[str, Any],
                              by_table: Mapping[str, Mapping[str, str]]) -> dict[str, str]:
     """②③ 报告按实验号命名：实验重编号时整目录跟着改（行上 path 走同一份 rel_map）。"""
@@ -511,7 +463,6 @@ def _experiment_report_paths(files: Mapping[str, Any],
             if rel.startswith(prefix):
                 out[rel] = f"out/experiments/{new_eid}/" + rel[len(prefix):]
     return out
-
 
 def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any],
                             source: Path, copied_source: Mapping[str, str],
@@ -577,7 +528,6 @@ def _stage_sign_credentials(*, files: Mapping[str, str], prior: Mapping[str, Any
             # 已退役（不要求、也不参与认签），这里不改写签文件的 proof_no。
             staged[dest_rel] = _dump_json(got).encode("utf-8")
 
-
 def _finish_landing(work: Path, *, staged: Mapping[str, bytes],
                     tier_rows: Sequence[Mapping[str, Any]],
                     ledger_view: Mapping[str, Any],
@@ -598,7 +548,6 @@ def _finish_landing(work: Path, *, staged: Mapping[str, bytes],
     (work / ARTIFACTS_REL).write_text("", encoding="utf-8", newline="\n")
     ledger_result = ledger_write(ledger_view) if ledger_write is not None else {}
     return moved, tier_written, issued, dict(ledger_result or {})
-
 
 def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                work: Path, source: Path, *, dry_run: bool,
@@ -785,7 +734,6 @@ def write_plan(closure: Mapping[str, Any], order: Mapping[str, Any], store: Any,
                          "allocated": plan["readings"]["allocated"]},
             "ledger": ledger_result}
 
-
 def _issued_bytes(path: Path, rel_map: Mapping[str, str],
                   id_maps: Mapping[str, Mapping[str, str]],
                   copied_sha: Mapping[str, str],
@@ -821,7 +769,6 @@ def _issued_bytes(path: Path, rel_map: Mapping[str, str],
                            + ("；丢掉的幽灵行：" + "、".join(one[:12] for one in dropped)
                               if dropped else "；没有幽灵行"))})
     return _dump_json(doc).encode("utf-8")
-
 
 def counters_of(root: Path) -> dict[str, int]:
     """目标工作区当前的 `counters.json` 读数（分配器维护的那一份，原样读）。"""
