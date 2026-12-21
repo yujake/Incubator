@@ -77,6 +77,53 @@ def _manuscript_rows(
             rel = str(val or "").strip()
             if rel:
                 out.setdefault(rel, []).append(row)
+        # 2026-12-21：证据面补两处 blind spot —— 审阅载体 bits.reviewed_by.manuscript
+        # （f-proof-000011 只在这里）与 experiments.manuscript（由 _experiment_rows 另并）。
+        bits = row.get("bits") if isinstance(row.get("bits"), Mapping) else {}
+        reviewed = bits.get("reviewed_by")
+        if not isinstance(reviewed, Mapping):
+            ev = bits.get("evidence") if isinstance(bits.get("evidence"), Mapping) else {}
+            reviewed = ev.get("reviewed_by") if isinstance(ev.get("reviewed_by"), Mapping) else {}
+        rel_r = str((reviewed or {}).get("manuscript") or "").strip()
+        if rel_r and row not in out.get(rel_r, []):
+            out.setdefault(rel_r, []).append(row)
+    return out
+
+
+def _experiment_rows(
+    experiments: Sequence[Mapping[str, Any]],
+) -> dict[str, list[Mapping[str, Any]]]:
+    """活跃实验的 `manuscript` 也是"这份稿有主了"的证据（e-num-000013..016）。"""
+    out: dict[str, list[Mapping[str, Any]]] = {}
+    for row in experiments:
+        rel = str(row.get("manuscript") or "").strip()
+        if not rel or str(row.get("status") or "") != "active":
+            continue
+        out.setdefault(rel, []).append({"stmt_id": "", "status": "active",
+                                        "bits": {"reviewed": True},
+                                        "experiment_id": row.get("experiment_id")})
+    return out
+
+
+def orphan_claim_closure(store: Any, rel: Any) -> dict[str, Any]:
+    """孤儿稿占用是否已有盘上事实可结算（与板项收口同一套 `_closure_for` 口径）。"""
+    out = {"settled": False, "close": "", "why": ""}
+    if store is None or not str(rel or "").strip():
+        return out
+    try:
+        statements = [dict(r) for r in store.rows("statements")]
+        experiments = [dict(r) for r in store.rows("experiments")]
+    except Exception as exc:  # noqa: BLE001 —— 读不出来不结算（fail-closed）
+        out["why"] = f"台账读不出来：{type(exc).__name__}: {exc}"
+        return out
+    by_rel = _manuscript_rows(statements)
+    for k, v in _experiment_rows(experiments).items():
+        by_rel.setdefault(k, []).extend(v)
+    plan = _closure_for({"input_key": f"{ORPHAN_PREFIX}@{str(rel).strip()}", "detail": ""},
+                        by_id={str(r.get("stmt_id") or ""): r for r in statements},
+                        by_rel=by_rel)
+    if plan is not None:
+        out.update(settled=True, close=plan[0], why=plan[1])
     return out
 
 
@@ -166,6 +213,7 @@ def reconcile_resolved_board_items(
     out: dict[str, Any] = {
         "checked": False, "scanned": 0, "closed": [], "expired": [],
         "planned": [], "left": 0, "problems": [], "by_rule": {},
+        "claims_released": [],
         "reason": "",
     }
     if store is None:
@@ -181,6 +229,10 @@ def reconcile_resolved_board_items(
     except Exception as exc:  # noqa: BLE001
         out["reason"] = f"statements 读不出来（{type(exc).__name__}: {exc}）⇒ 没查成"
         return out
+    try:
+        experiments = [dict(r) for r in store.rows("experiments")]
+    except Exception:  # noqa: BLE001 —— 实验表读不到只是少一路证据，不冒充"都查过"
+        experiments = []
 
     items = [r for r in rows
              if str(r.get("kind") or "") and _BR.row_is_open(r)]
@@ -198,6 +250,8 @@ def reconcile_resolved_board_items(
 
     by_id = {str(r.get("stmt_id") or ""): r for r in statements}
     by_rel = _manuscript_rows(statements)
+    for k, v in _experiment_rows(experiments).items():
+        by_rel.setdefault(k, []).extend(v)
     out["checked"] = True
     for item in items:
         plan = _closure_for(item, by_id=by_id, by_rel=by_rel)
@@ -224,6 +278,27 @@ def reconcile_resolved_board_items(
         out[bucket].append(tid)
         out["by_rule"].setdefault(rule, {})
         out["by_rule"][rule][close] = out["by_rule"][rule].get(close, 0) + 1
+        if rule == ORPHAN_PREFIX and "@" in str(item.get("input_key") or ""):
+            # 2026-12-21：通知收口了，占用还挂在已收工实例名下 ⇒ 下次同实例退场又
+            # 重开同一条 orphan。凭同一份证据把占用也退休（活主仍飞时不抢）。
+            try:
+                from . import manuscriptids as _MID
+                from .manuscriptclaims import release_claims_for
+                from .manuscriptresponsibility import _holder_state
+
+                rel = str(item.get("input_key") or "").split("@", 1)[1]
+                ws_root = root or str(getattr(store, "root", "") or "")
+                claims, ok_c = _MID._read_claims(ws_root)
+                holder = dict((claims or {}).get(rel) or {}) if ok_c else {}
+                st = _holder_state(store, holder)
+                if holder and not st.get("live") and str(holder.get("instance_code") or ""):
+                    rel_got = release_claims_for(
+                        ws_root, instance_code=str(holder.get("instance_code") or ""),
+                        task_id="", reason=why, by="staleboard", store=store,
+                        only_rels=[rel])
+                    out["claims_released"].extend(rel_got.get("released") or [])
+            except Exception:  # noqa: BLE001 —— 板项已收口；占用退休失败不改判它
+                pass
 
     out["reason"] = (
         f"扫到 {out['scanned']} 条开着的板项：凭证据收口 {len(out['closed']) + len(out['expired'])} 条"

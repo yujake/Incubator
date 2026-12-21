@@ -33,12 +33,49 @@ def _task_rows(store: Any) -> tuple[list[dict[str, Any]], str]:
         return [], f"`tasks` 读不出来（{type(exc).__name__}: {exc}）"
 
 
+def _other_live_same_instance(store: Any, *, code: str, mine_task: str) -> bool:
+    """同一实例是否还有别的在飞任务（有 ⇒ 占用仍归该实例，不该按"收工"转走）。
+
+    2026-12-21 O9 现场：B2 一个实例有 119 条任务；任一 B2 任务结束都把整实例的
+    claims 按"收工"去转交/标无主，而别的 B2 任务还在飞（adopt 必拒
+    `adopt_held_by_live_owner`），同一批稿被反复开 orphan 任务。
+    """
+    if not code or store is None:
+        return False
+    try:
+        rows = [dict(r) for r in store.rows("tasks")]
+    except Exception:  # noqa: BLE001 —— 读不出来不猜"没有别的任务"；按原路走
+        return False
+    from .conductor import UNFINISHED_STATUSES
+    from . import identity as _ID
+
+    for row in rows:
+        if str(row.get("kind") or ""):
+            continue
+        if str(row.get("status") or "") not in UNFINISHED_STATUSES:
+            continue
+        if str(row.get("task_id") or "") == str(mine_task or ""):
+            continue
+        try:
+            got = _ID.absolute_identity(
+                store, str(row.get("role") or ""),
+                task_id=str(row.get("task_id") or ""),
+                instance=str(row.get("instance") or "") or None)
+        except Exception:  # noqa: BLE001 —— 判不了的行不算"在飞"
+            continue
+        if str(got.get("instance_code") or "") == str(code):
+            return True
+    return False
+
+
 def _same_family_peer(store: Any, *, family: str, exclude_code: str,
                       exclude_task: str) -> dict[str, Any]:
-    """找这一族唯一的活接盘者（同族活实例 → 同族活父实例；唯一才转）。
+    """找这一族的活接盘者（同族活实例 → 同族活父实例；多个按实例码定序选一个）。
 
-    跨族一律不返回：接盘者的角色必须逐字等于这一族的产出角色。`found=False` 时
-    `candidates` 列出同层多个码，`why` 说明没有同族活实例。
+    跨族一律不返回：接盘者的角色必须逐字等于这一族的产出角色。2026-12-21：
+    多个同族活实例不再判"无法唯一确定"（那会把 B2 的全部稿反复标无主）；
+    按实例码定序取第一个，并把候选全列在 `candidates` 里。`found=False` 只表示
+    真没有同族活实例（或活实例全是跨族）。
     """
     role = _producer_role(family)
     out: dict[str, Any] = {"found": False, "code": "", "task_id": "", "role": role,
@@ -88,9 +125,18 @@ def _same_family_peer(store: Any, *, family: str, exclude_code: str,
                    why=f"同族（{role}）的活实例 {code}（{row.get('task_id')}）")
         return out
     if len(hits) > 1:
-        out["candidates"] = sorted(hits)
-        out["why"] = (f"同族（{role}）的活实例有 {len(hits)} 个"
-                      f"（{'、'.join(sorted(hits))}）⇒ 不能唯一确定接盘者")
+        code = sorted(hits)[0]
+        pairs = hits[code]
+        row, ident = sorted(pairs, key=lambda x: str(x[0].get("started_at") or ""))[-1]
+        display = dict(ident.get("display") or {})
+        out.update(found=True, code=code, task_id=str(row.get("task_id") or ""),
+                   instance=str(display.get("instance") or ""),
+                   actor=str(display.get("actor") or ""), kind="same_family",
+                   candidates=sorted(hits),
+                   why=(f"同族（{role}）的活实例有 {len(hits)} 个"
+                        f"（{'、'.join(sorted(hits))}）⇒ 按实例码定序选 {code}"
+                        f"（{row.get('task_id')}）接盘"))
+        return out
     by_task = {str(r.get("task_id") or ""): r for r in rows}
     leaving = by_task.get(str(exclude_task or "")) or {}
     parent = str(leaving.get("parent_task_id") or "")
@@ -452,7 +498,8 @@ def hand_over_claims_for(root: Any, *, instance_code: Any = "", task_id: Any = "
     `claim_for_write` 对别的写者仍读 other，`adopt_claim` 可接手）。
     """
     out: dict[str, Any] = {"checked": True, "handed_over": [], "orphaned": [],
-                           "rows": [], "count": 0, "wake_items": [],
+                           "settled": [], "retire": {}, "rows": [], "count": 0,
+                           "wake_items": [],
                            "obligation_items": [], "problems": [],
                            "audit_problem": "", "why": ""}
     mid = _ids()
@@ -463,6 +510,10 @@ def hand_over_claims_for(root: Any, *, instance_code: Any = "", task_id: Any = "
         out.update(checked=False,
                    why="没有实例级绝对编码 / 没有点名稿件 ⇒ 不知道转交谁的占用")
         return out
+    if code and not only and _other_live_same_instance(store, code=code, mine_task=mine_task):
+        out.update(why=(f"实例 {code} 还有别的在飞任务 ⇒ 占用仍归该实例；"
+                        "本次不收尾它的 claims（不转交、不标无主）"))
+        return out
     claims, ok = mid._read_claims(root)
     if not ok:
         out.update(checked=False,
@@ -470,12 +521,56 @@ def hand_over_claims_for(root: Any, *, instance_code: Any = "", task_id: Any = "
                         "（不是「没有占用」）"))
         return out
     audit: list[dict[str, Any]] = []
+    # 2026-12-21 根因：写权占用没有"已结算"终态 —— 稿已经进入已签命题 / 已放弃
+    # 命题 / 活跃实验后，占用仍挂在该实例名下；每次同实例再收工都重开 orphan
+    # 通知。先按 staleboard 的同一套证据口径结算这些占用（写 released 墓碑），
+    # 它们不再进入转交/无主。
+    retire_rels: dict[str, str] = {}
+    if store is not None:
+        from . import staleboard as _SB
+
+        for rel, holder in sorted(claims.items()):
+            if not isinstance(holder, Mapping):
+                continue
+            if str(holder.get("purpose") or "") or str(holder.get("released_at") or "").strip():
+                continue
+            if only and rel not in only:
+                continue
+            held_code = str(holder.get("instance_code") or "").strip()
+            held_task = str(holder.get("task_id") or "").strip()
+            if code:
+                if held_code:
+                    if not _same_code(held_code, code):
+                        continue
+                elif held_task and mine_task and held_task != mine_task:
+                    continue
+                elif not held_task:
+                    continue
+            got = _SB.orphan_claim_closure(store, rel)
+            if got.get("settled"):
+                retire_rels[rel] = str(got.get("why") or "稿已结算")
+    if retire_rels:
+        from .manuscriptclaims import release_claims_for
+
+        retired = release_claims_for(
+            root, instance_code=code, task_id=mine_task, role=role,
+            reason="settled: 稿已进入已签命题 / 已放弃命题 / 活跃实验证据面，写权占用退休",
+            by=str(by or "handover"), store=store, only_rels=list(retire_rels))
+        out["retire"] = retired
+        done = set(retired.get("released") or [])
+        for rel in retire_rels:
+            if rel in done:
+                out["settled"].append(rel)
+                out["rows"].append({"rel": rel, "kind": "settled",
+                                    "why": retire_rels[rel]})
     for rel, holder in sorted(claims.items()):
         if not isinstance(holder, Mapping):
             continue
         if str(holder.get("purpose") or ""):
             continue
         if only and rel not in only:
+            continue
+        if rel in out["settled"]:
             continue
         if str(holder.get("released_at") or "").strip():
             continue
@@ -531,7 +626,8 @@ def hand_over_claims_for(root: Any, *, instance_code: Any = "", task_id: Any = "
         out["audit_problem"] = _append_event_audit(root, audit)
     out["count"] = len(out["handed_over"]) + len(out["orphaned"])
     out["write_count"] = len(out["handed_over"])
-    out["why"] = ("没有要转交的写权占用" if not out["count"] else
+    out["why"] = ("没有要转交的写权占用" if not (out["count"] or out["settled"]) else
                   f"转交 {len(out['handed_over'])} 条、无主 {len(out['orphaned'])} 条"
+                  + (f"、已结算退休 {len(out['settled'])} 条" if out["settled"] else "")
                   + (f"（实例 {code}）" if code else ""))
     return out

@@ -440,6 +440,13 @@ def adopt_claim(root: Any, rel: Any, *, owner: Any, task_id: Any, role: Any, why
                     and str(state.get("code") or "") == str(leaving_code).strip())):
             state = {**state, "live": False, "state": "terminal",
                      "why": "这一趟正在收工（退场转交）"}
+        # 2026-12-21：同一名册实例（同 instance_code）再被召唤时，挡住它认领自己的
+        # 旧占用的「活主」其实是它自己正在跑的这一趟（O9 B2 t-000352 连拒 5 次）；
+        # 同一实例接回自己的占用不是抢。别的实例仍在飞时照旧拒。
+        if (state.get("live") and str(code or "").strip()
+                and str(state.get("code") or "") == str(code).strip()):
+            state = {**state, "live": False, "state": "terminal",
+                     "why": f"同一实例 {code} 接回自己的占用（不是抢别人的活主）"}
         if not state.get("checked"):
             return _refusal(
                 "claim_unchecked",
