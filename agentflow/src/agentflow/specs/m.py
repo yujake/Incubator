@@ -366,7 +366,6 @@ SPEC = AgentSpec(
             # `stage_two.unwashed`）—— M 没有那一格读数；改用 M 真读得到的两个口：
             # `conductor.closing` 的 `statements_unoptimized` 与 `conductor.watch` 的
             # `recent_steps`。
-            "新口径：自动仅无真V签/概念。"
             "**B 交回机械录入的回执 ⇒ 先看它自己有没有接着做；只有它停了才轮到你派它做这一批的第二阶段（逐个优化）**："
             "**收录之后要优化、优化要重签**（证明进了台账不等于优化过；优化过的证明才有资格替换在册正文，"
             "替换前 V 的签必须盖住这一版）。还欠几次优化，读 `conductor.closing` 的 "

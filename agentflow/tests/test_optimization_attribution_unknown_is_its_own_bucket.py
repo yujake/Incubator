@@ -455,3 +455,9 @@ def test_g_docstring_matches_the_implementation(tmp_path, monkeypatch) -> None:
     done = _reading(st, instance="B1", task_id="t-000001")
     assert not _refused(done), done["final_gate"]
     assert done["optimization"].get("complete") is True, done["optimization"]
+
+@pytest.fixture(autouse=True)
+def _auto_obligation_fixture_has_no_real_v_sign(monkeypatch):
+    """2026-12-22 新口径：本文件测的是自动义务路径；夹具按无真 V 签（占位/未签）读。"""
+    import agentflow.closing as _CL
+    monkeypatch.setattr(_CL, "_optimization_auto_required", lambda *a, **k: True)

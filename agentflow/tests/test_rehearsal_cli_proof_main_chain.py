@@ -363,23 +363,15 @@ def test_the_proof_main_chain_runs_from_the_cli_with_only_the_wire_replaced(
     assert set(by_role) == {"M", "B", "V"}, sorted(by_role)
     assert str(by_role["B"].get("called_by")) == "M"
     assert str(by_role["V"].get("called_by")) == "B" and str(by_role["V"].get("outcome")) == "ok"
-    # ---- B 的收工：本批（2026-11-29 业主裁定）新增「欠优化 ⇒ B 本实例不能收工」。
-    # 这条彩排的 B 只走到「从 F 的稿收录」——收录之后 stmt:000000 的优化态仍是 false，
-    # 于是 B 的 final 被收工门受控拒（`b_optimization_pending`），循环以 `final_refused`
-    # 收尾、任务行按三档映射写 `done/no_result`。改前这里断言 `ok`：那是在新门之前
-    # 写的，现在它会把"B 被门挡住"读成通过。主链的判据没有放宽：
-    # ① 收录这件事仍然逐盘断言（statements 1 行 + 正文 + 非平凡度 T2 + 依赖面，见下）；
-    # ② B 为什么收不了工被逐格钉住（下方 stop_reason / notes 点名「欠优化」与那一行）；
-    # ③ "优化之后 B 能收工"由 `test_optalign_optimization_is_the_b_closing_blocker`
-    #    的正控 c（改正文 → V 重签 → 优化线收录 ⇒ 放行）与反真空 e 单独钉。
+    # ---- B 的收工：2026-12-22 新口径 —— 已带真 V 签的 F 稿不再自动进入二阶段、
+    # 不拦 B 收工（点名优化才由 G/C→D→B 按未优化打开）。这条彩排的 B 从 F 的稿收录后
+    # 可直接 final：任务行 `done/ok`、`stop_reason=final`，不再被 `b_optimization_pending`
+    # 挡住。收录仍逐盘断言（statements / 正文 / T2 / 依赖面见下）。
     assert str(by_role["B"].get("status")) == "done", by_role["B"]
-    assert str(by_role["B"].get("outcome")) == "no_result", by_role["B"]
+    assert str(by_role["B"].get("outcome")) == "ok", by_role["B"]
     b_run = _run_artifact(ws, "B")
-    assert str(b_run.get("stop_reason") or "") == "final_refused", b_run.get("stop_reason")
-    assert str(b_run.get("final") or "") == "", "final 被拒了却留下了 final 正文"
-    notes = "\n".join(str(x) for x in (b_run.get("notes") or ()))
-    assert "欠优化" in notes and "stmt:000000" in notes, notes[-800:]
-    assert "statements_optimization_candidates" in notes, notes[-800:]
+    assert str(b_run.get("stop_reason") or "") == "final", b_run.get("stop_reason")
+    assert str(b_run.get("final") or "") != "", "B 正常收工却没有 final 正文"
 
     # ---- 送审 + 三签：V 的 verify.verify_proof 三转全 clean，签块落回稿
     verdict = _tool_result(_events(ws), role="V", tool="verify.verify_proof")
@@ -639,11 +631,3 @@ def test_the_same_chain_runs_with_lean_on(
     assert _session_problems(_session_split(ws)) == [], _session_split(ws)["elsewhere"]
     assert _one_row_per_call_problems(_ledger_identity(ws, st)) == [], (
         _ledger_identity(ws, st))
-
-@pytest.fixture(autouse=True)
-def _auto_obligation_fixture_has_no_real_v_sign(monkeypatch):
-    """2026-12-22 新口径：自动二阶段只保留给「无真 V 签」的稿（占位签/未签/概念）；
-    本文件原有自动路径判据的夹具都按无真签读，真 V 签自产稿的免自动判据见
-    tests/test_optimization_targeted_policy.py。"""
-    import agentflow.closing as _CL
-    monkeypatch.setattr(_CL, "_optimization_auto_required", lambda *a, **k: True)

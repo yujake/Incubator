@@ -2226,10 +2226,15 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
                "note": "抬版本 p402（2026-12-21，统一口径「台账引用只在 MAPPING 和附录」）：G 段/H 段与 "
                        "tool returns（fs.write / fs.edit / doc.write_mapping）改口径；facts 落点一格未动 ⇒ "
                        "facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
-              {"version": "p403", "count": 15,
-               "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
-               "note": "抬版本 p403（2026-12-21，p402 定稿）：G 段口径压短为「只在 MAPPING 和附录」、"
-                       "H 段还原（`\\appendix` 之前零编号、附录 A 不计已是现口径）；摘要重算，facts 键集未变"}
+               {"version": "p403", "count": 15,
+                "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+                "note": "抬版本 p403（2026-12-21，p402 定稿）：G 段口径压短为「只在 MAPPING 和附录」、"
+                        "H 段还原（`\\appendix` 之前零编号、附录 A 不计已是现口径）；摘要重算，facts 键集未变"},
+               {"version": "p405", "count": 15,
+                "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+                "note": "抬版本 p405（2026-12-22，点名优化/自动二阶段仅无真V签/概念）：B policy 新口径；"
+                        "agent_surface_snapshot / f_prompt_literals / prompt_cache_warm 重冻；"
+                        "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
       )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

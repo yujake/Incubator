@@ -427,26 +427,18 @@ def _chain_problems(reading: dict[str, Any]) -> list[str]:
     if deps:
         problems.append(f"稿声明自足却落了依赖行：{deps}")
     # 路径号：载体是这份 F 稿（号由 B 的收录事务分配，D 与稿都没写）。
-    # 2026-12-11（01f4791c）：收录落成那一刻也跑一次二阶段自驱，给这条命题开出优化
-    # 副本 `manuscripts/B/b-proof-<稿号>.md`；副本按既有设计登记成下一条路径（口径同
-    # `tests/test_b_ingest_marks_submitted.py::_path_fixture` 的 docstring）。
-    # 旧事实：路径读数恰好 1 条（F 的那份稿）。新事实：2 条 —— 第 1 条是 F 稿，
-    # 第 2 条是 B 的优化副本；D 仍然只递指针（副本不是 D 写的）。
+    # 2026-12-22 新口径：已有真 V 签的稿不再自动进入二阶段 ⇒ 路径读数恰好 1 条
+    # （F 的那份稿）；B 的优化副本只在被点名优化时才开。D 仍然只递指针。
     path = MP.path_reading(reading["store"], ws, statement_id=sid)
     groups = {int(p.get("path_group") or 0): dict(p)
               for p in (path.get("paths") or [])}
-    if int(path.get("count") or 0) != 2:
-        problems.append(f"path_reading.count 不是 2：{path.get('count')!r}")
+    if int(path.get("count") or 0) != 1:
+        problems.append(f"path_reading.count 不是 1：{path.get('count')!r}")
     else:
-        if sorted(groups) != [1, 2]:
-            problems.append(f"路径号不是 [1, 2]：{sorted(groups)}")
+        if sorted(groups) != [1]:
+            problems.append(f"路径号不是 [1]：{sorted(groups)}")
         if str((groups.get(1) or {}).get("manuscript") or "") != rel:
             problems.append(f"第 1 条路径的载体不是 {rel}：{groups.get(1)!r}")
-        copy_rel = f"manuscripts/B/b-proof-{mid}.md"
-        if str((groups.get(2) or {}).get("manuscript") or "") != copy_rel:
-            problems.append(f"第 2 条路径的载体不是优化副本 {copy_rel}：{groups.get(2)!r}")
-        if not (ws / copy_rel).is_file():
-            problems.append(f"第 2 条路径点名的优化副本不在盘上：{copy_rel}")
     # D 的报告里那一笔"交给 B"的回执：B 收下 1 条（D 自己渲染的读数，交叉核对）。
     if "B 收下 1 条" not in report:
         problems.append("D 的报告里没有「B 收下 1 条」那一笔")

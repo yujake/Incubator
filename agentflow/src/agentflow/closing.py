@@ -10438,31 +10438,23 @@ def _optimization_auto_required(row: Mapping[str, Any], unoptimized: Sequence[An
 
 def statements_optimization_candidates(store: Any) -> dict[str, Any]:
     """未优化清单（候选面）：哪些命题该开一份优化稿 —— 一般性规定，不按 kind 挑。
-
     ## 业主 2026-11-14 的口径（逐字）
-
     「系统取未优化的命题号及相关信息、命题类型、原证明稿，自动注册 B 侧稿号并给出
     初始稿（就是原证明稿的复制版），针对不同命题类型给 B 发送定制的优化提示词。」
-
     所以这一格逐条给五样：`stmt_id` / `kind` / 原稿（`draft`）/ `optimized_state` /
     `prompt_class` / `next_step`。它不是"概念欠良定义论证"的专项读数：概念只是
     `prompt_class == "well_defined"` 那一档（`by_prompt_class` 里看得见）。
-
     ## 与 `statements_unoptimized_reading` 的分工（两个问题，不许折平）
-
     - 那一格是作业面：已经有正文、还没洗的那几份（按证明号逐份）；
     - 这一格是候选面：该开稿的那几条命题（按命题，含"还没有原稿"的）。
       一条概念没有良定义论证时仍在候选面上：非命题类无源稿读成 `draft.source ==
       "blank"`（系统会渲染一份空白 b 稿，2026-11-30 业主「定义类至少在优化轮会给
       良定性证明」），定理 / 穷举 / 数值类仍读成 `"none"`；它不在作业面上 —— 后者按
       正文排除，见 `statements_unoptimized_reading` 的 docstring。
-
     ## 判据与三态
-
     候选 = 未放弃 / 未退休，且「没有原稿」或「至少一份正文的优化态不是 true /
     hard_to_prove」。`hard_to_prove` 不候选（业主 2026-11-13：它不是等洗）。
     `statements` 读不出来 ⇒ `checked=False` + `reason`（没查成不是"一条都不欠"）。
-
     `optimization_open` 判"这一条是不是已经开过优化稿"（来源记录在 `tasks.artifacts`
     的 `mss:…#kind=polish#source=…`）—— 三态，读不到就 `checked=False`，绝不折成
     "没开过"再让人重复开。`source_key` 与开稿那一笔写的 `source` 是同一枚记号。
@@ -10471,7 +10463,6 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
     from . import statementabandon as _SA
     from . import verifications as _VR
     from . import vsigns as _VS
-
     out: dict[str, Any] = {"checked": False, "count": 0, "scanned": 0,
                            "rows": [], "by_prompt_class": {}, "by_origin": {},
                            # G3（2026-12-02）：把“欠优化”这一个数拆成两栏 ——
@@ -10490,12 +10481,10 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
         return out
     root = str(getattr(store, "root", "") or "")
     from .agent_b.open_polish_copy import opened_polish_sources as _opened
-
     opened = _opened(store)
     signed_paths = _optimization_signed_paths(root, _VS)
     #: 优化副本的路径集合（`tasks.artifacts` 的 `kind=polish` 记录；同一枚读口）。
     from .open_polish_read import _polish_tokens as _polish_tokens_reading
-
     _tokens = _polish_tokens_reading(store)
     polish_copy_paths = {str(t.get("path") or "").strip().replace("\\", "/")
                          for t in (_tokens.get("tokens") or ()) if t.get("path")}

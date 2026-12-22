@@ -43,7 +43,7 @@ from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDE
 # conductor.stop 出现 0 次，M 收到停意后只做 closing/final（final_refused，exit 5）。
 # p400 -> p401（2026-12-20）：V 审稿 proof_no 完全退场（工具面无该参数、签不写不读；
 # 提示词/手册同口径），重冻提示词摘要与 F 字面冻结面。
-PROMPT_VERSION = "p403"
+PROMPT_VERSION = "p405"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：

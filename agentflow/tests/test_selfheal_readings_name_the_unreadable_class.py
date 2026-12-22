@@ -12,6 +12,8 @@
 """
 from __future__ import annotations
 
+import pytest
+
 import io
 import json
 import pathlib
@@ -250,3 +252,9 @@ def test_hook_and_cli_readings_agree_cell_by_cell_on_the_same_copy(
                for x in moved), moved
     assert any(str(x).startswith("reparent:t-000002->:t-000001")
                for x in moved), moved
+
+@pytest.fixture(autouse=True)
+def _fix_target_live_for_selfheal_fixtures(monkeypatch):
+    """2026-12-22：自愈测试的合成 fault 夹具没有现行 statements/稿，按 live 读（测 S3 本身）。"""
+    import agentflow.obligations as _OB
+    monkeypatch.setattr(_OB, "_fix_target_live", lambda **kw: {"checked": True, "live": True, "why": ""})

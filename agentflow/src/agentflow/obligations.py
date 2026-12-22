@@ -5383,15 +5383,14 @@ def _fix_target_live(*, store: Any, root: str | Path, sid: str, sha: str,
     got = _SL.by_id(store, stmt_id=sid)
     if not got.get("checked"):
         return {"checked": False, "live": False, "why": "statements 读不出来"}
-    if not got.get("found"):
-        return {"checked": True, "live": False, "why": f"stmt:{sid} 不在现行台账"}
-    row = dict(got.get("row") or {})
-    cur = set()
-    for _no, text in _VR.proof_list(row):
-        if str(text).strip():
-            cur.add(_PR.proof_sha(str(text)))
-    if sha in cur:
-        return {"checked": True, "live": True, "why": ""}
+    if got.get("found"):
+        row = dict(got.get("row") or {})
+        cur = set()
+        for _no, text in _VR.proof_list(row):
+            if str(text).strip():
+                cur.add(_PR.proof_sha(str(text)))
+        if sha in cur:
+            return {"checked": True, "live": True, "why": ""}
     rel = str(manuscript or "").strip().replace("\\", "/")
     if rel:
         path = Path(root) / rel
@@ -5402,6 +5401,8 @@ def _fix_target_live(*, store: Any, root: str | Path, sid: str, sha: str,
                 body = ""
             if body and _PR.proof_sha(body) == sha:
                 return {"checked": True, "live": True, "why": ""}
+    if not got.get("found"):
+        return {"checked": True, "live": False, "why": f"stmt:{sid} 不在现行台账"}
     return {"checked": True, "live": False,
             "why": "目标正文/载体不在现行证明清单或盘上（已被换下/放弃/取代）"}
 

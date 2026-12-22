@@ -157,7 +157,7 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
             1797867519743260500,
-           "5277f54479fc9aec667076e19aecae232af6b0dd91601bd76b31bff80cee90bd"),
+           "b9dae5110089fcfa7da9d6b2e3e3683a664d469d94ec3c6373671c9c8f2cb8cd"),
     "tests/golden/tool_surface_snapshot.json": (
             1797862471550105900,
            "f4b3761f5be31dd554c83baac36843e48f67e582986eff9f3f0bcd64790a2039"),
@@ -166,7 +166,7 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
            "9175bd05faa4fcd19072af16d4339aac1e317b130eabdc5c87f5eb367aa53ac0"),
     "tests/fixtures/f_prompt_literals.json": (
             1797867536753014800,
-           "4461e5aaa1255af6afd5d9bac14c5c5ca867e733e779a76653a29ec751c21868"),
+           "0fbaa220b569aec1a1932ade66f76c3870bcdbb12f281e9c8992ddbf22e5cff4"),
     "tests/test_agent_surface_snapshot.py": (
         1796930947774857700,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),

@@ -514,25 +514,17 @@ def _chain_problems(reading: dict[str, Any]) -> list[str]:
         if nos != [1]:
             problems.append(f"proof_list 不是 [1]：{nos}")
         path = MSUB.path_reading(st, root, statement_id=str(row.get("stmt_id") or ""))
-        # 2026-12-11（01f4791c）：收录落成那一刻也跑一次二阶段自驱，给这条命题开出
-        # 优化副本 `manuscripts/B/b-proof-<稿号>.md`；副本按既有设计登记成下一条路径
-        # （口径同 `tests/test_b_ingest_marks_submitted.py::_path_fixture` 的 docstring）。
-        # 旧事实：路径读数恰好 1 条（收录进来的那一份 E 稿）。
-        # 新事实：2 条 —— 第 1 条的载体是 E 的穷举稿，第 2 条是 B 的优化副本。
+        # 2026-12-22 新口径：已有真 V 签的稿不再自动二阶段 ⇒ 路径读数恰好 1 条
+        # （收录进来的那一份 E 稿）；优化副本只在被点名优化时才开。
         groups = {int(p.get("path_group") or 0): dict(p)
                   for p in (path.get("paths") or [])}
-        if path.get("checked") is not True or int(path.get("count") or 0) != 2:
-            problems.append(f"路径读数不是 2 条：{path}")
+        if path.get("checked") is not True or int(path.get("count") or 0) != 1:
+            problems.append(f"路径读数不是 1 条：{path}")
         else:
-            if sorted(groups) != [1, 2]:
-                problems.append(f"路径号不是 [1, 2]：{sorted(groups)}")
+            if sorted(groups) != [1]:
+                problems.append(f"路径号不是 [1]：{sorted(groups)}")
             if str((groups.get(1) or {}).get("manuscript") or "") != proof_rel:
                 problems.append(f"第 1 条路径的载体不是 E 稿 {proof_rel}：{groups.get(1)!r}")
-            copy_rel = f"manuscripts/B/b-proof-{str(row.get('manuscript_id') or '')}.md"
-            if str((groups.get(2) or {}).get("manuscript") or "") != copy_rel:
-                problems.append(f"第 2 条路径的载体不是优化副本 {copy_rel}：{groups.get(2)!r}")
-            if not (root / copy_rel).is_file():
-                problems.append(f"第 2 条路径点名的优化副本不在盘上：{copy_rel}")
 
     # 7. 回执也要对得上（交叉核对，不作为主判据）。
     if not reading["reviewed"].get("ok"):

@@ -12048,19 +12048,15 @@ class AgentLoop:
         「一个 B 实例它自己负责提交的那批稿件欠洗稿（**应该叫优化**）则它**不能收工**。」
 
         ## 口径只有一处，不另立一族
-
         「欠优化」= `closing.statements_optimization_candidates`（候选面：未放弃 /
         未退休，且「没有原稿」或「至少一份正文的优化态不是 true / hard_to_prove」）。
         它与收工读数 `readings.statements_optimization_candidates` 是同一份函数，
         也是「系统自动抓待优化稿 → 开 B 稿」的那一处清单（`B.open_optimization_drafts`）。
         本门不新造命题号身份、不开义务族，只把这一份清单与「我提交的那批」取交集。
-
         ## 范围 = 本实例自己负责提交的那批（不是全工作区）
-
         逐条用 :func:`optimization_submitter` 判归属（产物台账的
         `producer_instance` / 收编占用的 `instance`，两处都是既有的实例痕迹）：
         标签相同的才算我的。读数拆成**四格互斥**（每一格各自带条数 + 逐条点名）：
-
         - `pending`：我提交的那批还欠优化 ⇒ 收工受控拒；
         - `not_mine`：查过了，提交者是**另一个实例**（两处痕迹里有实例级标签）——
           别人的欠账不是我的欠账（与 K8 的「我名下」同一取舍）；
@@ -12071,16 +12067,13 @@ class AgentLoop:
           「另有 N 条归属不明（没有实例标签），未计入你的欠优化：…」；
         - `unattributed`：候选没有原稿 —— 它不欠优化，欠的是产出方的稿
           （没有可归属的稿，不按「归属不明」算）。
-
         ## 三态
-
         `statements_optimization_candidates` 读不出来 ⇒ `checked=False` +
         `complete=False`（收工受控拒）：拿"没查成"当"没有待优化"就是把没查成折成通过。
         归属**读不出来**（`optimization_submitter.checked=False`）也走这一档 ——
         不知道这一份是不是我提交的，就不许当成"不是我的"。
         「归属不明」（`attribution_known=False`）是**查过了、两处痕迹都没有实例标签**，
         不是"没查成"：它进 `attribution_unknown` 单列，不拒收工。
-
         返回 `{applicable, checked, complete, role, instance, candidates,
         candidates_checked, pending, pending_count, not_mine, not_mine_count,
         attribution_unknown, attribution_unknown_count, unattributed,
@@ -12130,13 +12123,11 @@ class AgentLoop:
         #: （`identity.actor_for` 是这枚字符串的唯一格式定义 —— `agent-B` /
         #: `agent-B-B1`）。收编占用与产物台账里写的都是同一族标签。
         from . import identity as _IDENTITY
-
         my_actor = str(me.get("actor") or "") or _IDENTITY.actor_for(
             "B", my_instance)
         out["instance"] = my_instance or my_actor
         try:
             from . import closing as _CL
-
             cand = _CL.statements_optimization_candidates(store)
         except Exception as exc:  # noqa: BLE001 —— 读不成按「没查成」挡
             out.update(applicable=True, checked=False, complete=False,
