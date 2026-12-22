@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **525 个 `.py`、415,882 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,982 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **525 个 `.py`、416,131 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,982 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1346,7 +1346,7 @@
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
-| `inherit.py` | 299 | 经验继承的入口与编排：`inherit_workspace` 按引用闭包把源工作区里被台账引用的文献 / 命题 / 手稿 / 程序复制进空工作区；追加注册（多源）与筛选口径都在这里编排，细节在实现半 | 第 1 层 · 数据面（2026-11-30 新建；判据 `tests/test_inherit_multi_source.py` 等） |
+| `inherit.py` | 301 | 经验继承的入口与编排：`inherit_workspace` 按引用闭包把源工作区里被台账引用的文献 / 命题 / 手稿 / 程序复制进空工作区；追加注册（多源）与筛选口径都在这里编排，细节在实现半 | 第 1 层 · 数据面（2026-11-30 新建；判据 `tests/test_inherit_multi_source.py` 等） |
 | `inherit_assets.py` | 206 | 逐族资产清点读数 `on_disk / cited / signed / uncited`（给 M 的 `conductor.state` 用；三态：读不到给 null，不折成 0） | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_closure.py` | 800 | 引用闭包：从台账的路径格与编号格出发决定哪些文件要复制（只读）；`_read_tables` / `_build_closure` 拆开，供"筛选之后的行"复用同一段闭包；留存 proof 实验行的 V 凭据显式随行 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_filter.py` | 799 | 继承的筛选口径（唯一入口）：只继承有真 V 签的命题（问 `vsigns.sign_reading`）；refuted / 猜想 / 假 V 签占位各有拒因；非命题行随行；拒因落进继承台账；实验行筛选由 `inherit_experiment_filter` 接入 | 第 1 层 · 数据面（2026-12-02 新建；判据 `tests/test_inherit_multi_source.py`） |
@@ -1420,7 +1420,7 @@
 | `reviewaccept_cost.py` | 167 | 审稿验收的「成本上限」实现半：会话事件里的花销读数与 `_c_cost`（账本 / 会话两头看的上限判据，含三态处置）——从 `reviewaccept.py` 逐字搬出 | 第 4 层 · 收工判据零件（`reviewaccept.py` 拆出；宿主末尾按名字回引） |
 | `attackround_budget.py` | 137 | F 一轮推理的「预算与花钱前闸门」实现半：三句代价读数口径 + `pre_spend_gate`（I9）/ `budget_decision`（I16）/ `pick_parallel_routes`（第 6 条）——从 `attackround.py` 逐字搬出 | 第 4 层 · F 的推理零件（`attackround.py` 拆出；宿主末尾按名字回引） |
 | `bmanuscript_read.py` | 249 | B 改写手稿的「来源稿与依赖面」纯读侧：`source_manuscript_reading` 的四种读数 / `dependency_rows` 与 `dependency_rows_param` / `header_reading` / 路径形状谓词——从 `bmanuscript.py` 逐字搬出 | 第 5 层 · 稿面零件（`bmanuscript.py` 拆出；只读、不写盘） |
-| `open_polish_read.py` | 303 | B 优化副本来源记录的读侧：`_polish_tokens` 唯一解析口与三个读口（`polish_copies_of_statement` / `polish_source_reading` / `opened_polish_sources`）——从 `agent_b/open_polish_copy.py` 逐字搬出 | 第 4 层 · B 的优化零件（`agent_b/open_polish_copy.py` 拆出；只读 `tasks.artifacts` 与 `statements`） |
+| `open_polish_read.py` | 541 | B 优化副本来源记录的读侧：`_polish_tokens` 唯一解析口与三个读口（`polish_copies_of_statement` / `polish_source_reading` / `opened_polish_sources`）——从 `agent_b/open_polish_copy.py` 逐字搬出 | 第 4 层 · B 的优化零件（`agent_b/open_polish_copy.py` 拆出；只读 `tasks.artifacts` 与 `statements`） |
 
 ---
 
@@ -1531,7 +1531,7 @@
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
-| `selfheal.py` | 791 | 启动自愈清扫：S1 死父未消项转交最近存活祖先（`Conductor.reparent_item` + 叫醒项）/ S2 终态占用**转交**同族活实例（`manuscripthandover.hand_over_claims_for`），没有同族活实例才标 `orphaned` 并开义务（不是静默释放）/ S3 缺陷补开修复义务（`obligations.ensure_fix_defect`）/ S4 空载体签（显式入口回填 `signcarrierrepair.repair_pending_carrier`；自动钩子只报告，记 `report_only` + 逐条 `planned`）；S2/S4 另带只读的 `adoptable` 一格（rel + 家族 + 正文 sha），S1–S3 逐条 `healed` / `unrepairable` / `nothing`（S2 另有 `orphaned`），写前快照、写后回读、`selfheal-ledger.jsonl`（工作区 `data/` 下）记账，第二遍不重复写 | 第 1 层 · 数据面（启动钩在 `agent_loop.run_role` 的 M 顶趟认下之后；人工入口 `repair --selfheal` 与 `start --selfheal`；判据 `tests/test_selfheal_sweep.py`） |
+| `selfheal.py` | 800 | 启动自愈清扫：S1 死父未消项转交最近存活祖先（`Conductor.reparent_item` + 叫醒项）/ S2 终态占用**转交**同族活实例（`manuscripthandover.hand_over_claims_for`），没有同族活实例才标 `orphaned` 并开义务（不是静默释放）/ S3 缺陷补开修复义务（`obligations.ensure_fix_defect`）/ S4 空载体签（显式入口回填 `signcarrierrepair.repair_pending_carrier`；自动钩子只报告，记 `report_only` + 逐条 `planned`）；S2/S4 另带只读的 `adoptable` 一格（rel + 家族 + 正文 sha），S1–S3 逐条 `healed` / `unrepairable` / `nothing`（S2 另有 `orphaned`），写前快照、写后回读、`selfheal-ledger.jsonl`（工作区 `data/` 下）记账，第二遍不重复写 | 第 1 层 · 数据面（启动钩在 `agent_loop.run_role` 的 M 顶趟认下之后；人工入口 `repair --selfheal` 与 `start --selfheal`；判据 `tests/test_selfheal_sweep.py`） |
 | `selfheal_concept.py` | 120 | 启动自愈 S5：继承依赖面里的未签概念（active 且 bits.reviewed 不为真）逐条开 `selfheal:concept-proof@<stmt>` 工作项给唯一 M 顶趟（kind=notice / expects=work，派 D/F 补良定义证明送 V）；每次启动都跑、幂等；dry-run 只读 | 第 1 层 · 数据面（启动钩在 `agent_loop.run_role` 的 M 顶趟认下之后；与 `selfheal.py` 共用三态读数；判据 `tests/test_selfheal_dispatches_unsigned_inherited_concepts.py`） |
 | `staleboard.py` | 310 | 按盘上证据收口已失效的旧板项：orphan 稿已签、废弃命题的通知、已满足的收录义务；只认 detail 稿路径/命题号，不把 b-register 编号当命题；逐条给 reason/收口清单（不删 raw 行） | 第 1 层 · 数据面（`obligations.reconcile` 第 ⑧ 件调用；判据 `tests/test_stale_board_items_are_reconciled.py`） |
 

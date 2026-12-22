@@ -40,7 +40,6 @@
 显式入口的 dry-run 对「候选唯一」那一档也记 `planned`（可定未写），只有真正写盘
 （`--apply`）才记 `healed`；于是同一份盘上自动钩子与 CLI dry-run 的类级 `counts`
 逐格一致。
-
 ### 读不成不是 nothing
 
 台账 / 占用登记 / pending 目录读不出来时，这一类记 `checked=False`、类级 `state`
@@ -625,6 +624,16 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
     classes[-1]["snapshot"] = s5.get("snapshot") or {}
     classes[-1]["readback"] = []
     classes[-1]["write_count"] = int(s5.get("write_count") or 0)
+    try:
+        from .open_polish_read import reconcile_optimizing_on_startup as _rec_opt
+        s6 = _rec_opt(store, conductor, root=workspace, apply=apply)
+    except Exception as exc:  # noqa: BLE001
+        s6 = {"checked": False, "rows": [], "why": f"S6 抛了（{type(exc).__name__}: {exc}）"}
+    classes.append(_summary("S6", list(s6.get("rows") or [])))
+    classes[-1].update(checked=bool(s6.get("checked")), why=_text(s6.get("why")),
+                       snapshot=s6.get("snapshot") or {}, readback=list(s6.get("readback") or []),
+                       write_count=int(s6.get("write_count") or 0),
+                       returned=list(s6.get("returned") or []), reset=list(s6.get("reset") or []))
     for c in classes:
         if not c.get("checked"):
             c["state"] = UNREADABLE

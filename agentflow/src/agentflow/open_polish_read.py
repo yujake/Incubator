@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import json
 from pathlib import Path
 from typing import Any
 
@@ -236,6 +237,72 @@ OPTIMIZING_TASK_STATES = frozenset({
     "pending", "queued", "running", "waiting", "blocked", "in_progress", "assigned",
 })
 
+OPTIMIZE_RESUME_PREFIX = "b-optimize-resume@"
+
+
+def _token_state(token: Mapping[str, Any]) -> str:
+    return str(token.get("state") or "optimizing")
+
+
+def _set_token_state(text: str, state: str) -> str:
+    """把一条 `mss:..#kind=polish..#state=..` 记号的 state 改写（append if absent）。"""
+    parts = str(text or "").split("#")
+    out = [parts[0]]
+    seen = False
+    for p in parts[1:]:
+        if p.startswith("state="):
+            out.append(f"state={state}"); seen = True
+        else:
+            out.append(p)
+    if not seen:
+        out.append(f"state={state}")
+    return "#".join(out)
+
+
+def _roster_live_names(root: Any) -> dict[str, Any]:
+    """名册里仍未销号的实例名（`out/roster/<owner>.jsonl` 折叠；retired 名单里的算已销号）。"""
+    out: dict[str, Any] = {"checked": False, "live": set(), "why": ""}
+    base = Path(str(root or ""))
+    folder = base / "out" / "roster"
+    if not str(root or "") or not folder.is_dir():
+        # 还没建过名册 ⇒ 没有在册实例（空集，不是“没查成”）；有 token 的 B 不在册 ⇒ 复位未优化。
+        out.update(checked=True, live=set(), why="名册目录不在盘上（按无在册实例）")
+        return out
+    try:
+        from .secretary_roster_read import _fold_roster
+
+        live: set[str] = set()
+        retired: set[str] = set()
+        for p in sorted(folder.glob("*.jsonl")):
+            name = p.name
+            if name.endswith(("-index.jsonl", "-retired.jsonl", "-surfaces.jsonl")):
+                continue
+            try:
+                rows = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+            except Exception:  # noqa: BLE001
+                continue
+            for item in _fold_roster(rows):
+                nm = str(item.get("name") or "")
+                if not nm:
+                    continue
+                if item.get("retired"):
+                    retired.add(nm)
+                else:
+                    live.add(nm)
+        for p in sorted(folder.glob("*-retired.jsonl")):
+            try:
+                rows = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+            except Exception:  # noqa: BLE001
+                continue
+            for r in rows:
+                nm = str(r.get("name") or "")
+                if nm:
+                    retired.add(nm)
+        out.update(checked=True, live=live - retired)
+    except Exception as exc:  # noqa: BLE001
+        out["why"] = f"名册读不出来（{type(exc).__name__}: {exc}）"
+    return out
+
 
 def polish_progress(store: Any, *, keys: Any = (), statement_id: Any = "",
                     source_key: Any = "", optimized: bool = False) -> dict[str, Any]:
@@ -279,25 +346,196 @@ def polish_progress(store: Any, *, keys: Any = (), statement_id: Any = "",
         out["why"] = f"`tasks` 读不出来（{type(exc).__name__}: {exc}）⇒ 没查成"
         return out
     status = {str(r.get("task_id") or ""): str(r.get("status") or "") for r in tasks}
+    root = str(getattr(store, "root", "") or "")
+    roster = _roster_live_names(root)
+    live_names = roster.get("live") or set()
     picked = [t for t in (tokens.get("tokens") or [])
               if str(t.get("source") or "") in key_set]
     active = [t for t in picked
-              if status.get(str(t.get("task_id") or ""), "") in OPTIMIZING_TASK_STATES]
+              if _token_state(t) != "unoptimized"
+              and status.get(str(t.get("task_id") or ""), "") in OPTIMIZING_TASK_STATES]
+    returned: list[str] = []
+    for r in tasks:
+        key = str(r.get("input_key") or "")
+        if not key.startswith(OPTIMIZE_RESUME_PREFIX):
+            continue
+        if str(r.get("item_state") or "") == "done" or str(r.get("status") or "") == "done":
+            continue
+        payload = key[len(OPTIMIZE_RESUME_PREFIX):]
+        src, _sep, mid = payload.partition("@")
+        inst = str(r.get("instance") or "")
+        if (src in key_set or mid in key_set) and inst and inst in live_names:
+            returned.append(str(r.get("task_id") or ""))
     out.update(
         checked=True,
         copies=sorted({str(t.get("mid") or "") for t in picked if t.get("mid")}),
         active_copies=sorted({str(t.get("mid") or "") for t in active if t.get("mid")}),
         active_tasks=sorted({str(t.get("task_id") or "") for t in active
-                             if t.get("task_id")}),
+                             if t.get("task_id")} | {x for x in returned if x}),
     )
     if optimized:
         out.update(state="optimized", label="已完成")
-    elif active:
+    elif active or returned:
         out.update(state="optimizing", label="优化中")
     else:
         out.update(state="unoptimized", label="未优化")
     out["why"] = (
         f"{out['label']}：来源记录 {len(picked)} 份、仍活着的优化任务 {out['active_tasks'] or '无'}"
+        + ("（续跑：优化义务已送回对应 B，板项 %s）" % "、".join(returned) if returned else "")
         + ("（承接的 B 已收工/被停且仍未洗，接受新的开优化请求）" if picked and not active
-           and not optimized else ""))
+           and not returned and not optimized else ""))
+    return out
+
+
+def reset_inherited_optimization_state(store: Any) -> dict[str, Any]:
+    """继承落盘后：任何 polish 记号的 state 一律写回 `unoptimized`（继承不携带“优化中”）。"""
+    out: dict[str, Any] = {"checked": False, "reset": [], "write_count": 0, "why": ""}
+    if store is None:
+        out["why"] = "没有 store"
+        return out
+    try:
+        rows = [dict(r) for r in store.rows("tasks")]
+    except Exception as exc:  # noqa: BLE001
+        out["why"] = f"tasks 读不出来（{type(exc).__name__}: {exc}）"
+        return out
+    todo: list[tuple[str, list[str]]] = []
+    for r in rows:
+        arts = list(r.get("artifacts") or ())
+        new = [_set_token_state(a, "unoptimized") if str(a).startswith("mss:") and "#kind=polish" in str(a) else a for a in arts]
+        if new != arts:
+            todo.append((str(r.get("task_id") or ""), new))
+    if todo:
+        try:
+            with store.tx("tasks", actor="inherit", note="inherit: 优化中→未优化") as tx:
+                for tid, arts in todo:
+                    cur = tx.find("tasks", task_id=tid)
+                    if cur is not None:
+                        cur["artifacts"] = arts
+                        tx.upsert("tasks", cur)
+        except Exception as exc:  # noqa: BLE001
+            out["why"] = f"复位写盘失败（{type(exc).__name__}: {exc}）"
+            return out
+    out.update(checked=True, reset=[tid for tid, _ in todo], write_count=len(todo))
+    return out
+
+
+def reconcile_optimizing_on_startup(store: Any, conductor: Any, *, root: Any = "",
+                                    apply: bool = True) -> dict[str, Any]:
+    """自愈 S6（续跑）：台账里“优化中”的 polish 记号 ——
+
+    - 对应 B 仍在名册（未销号）⇒ 把义务送回给它（开 `b-optimize-resume@<source>@<mid>`
+      板项，定向到该 B 实例；状态保持 优化中）；
+    - 对应 B 已销号/不在名册/无实例 ⇒ 复位 token state=unoptimized（状态变未优化，
+      允许重新接单）；
+    - 名册读不出来 ⇒ 不猜、不改（checked=False）。
+    """
+    out: dict[str, Any] = {"checked": False, "rows": [], "returned": [], "reset": [],
+                           "snapshot": {}, "readback": [], "write_count": 0, "why": ""}
+    tokens = _polish_tokens(store)
+    if not tokens.get("checked"):
+        out["why"] = str(tokens.get("why") or "tasks.artifacts 没查成")
+        return out
+    base = str(root or getattr(store, "root", "") or "")
+    roster = _roster_live_names(base)
+    if not roster.get("checked"):
+        out["why"] = str(roster.get("why") or "名册读不出来 ⇒ 续跑不猜")
+        return out
+    live = roster.get("live") or set()
+    try:
+        tasks = [dict(r) for r in store.rows("tasks")]
+    except Exception as exc:  # noqa: BLE001
+        out["why"] = f"tasks 读不出来（{type(exc).__name__}: {exc}）"
+        return out
+    by = {str(r.get("task_id") or ""): r for r in tasks}
+    seen: set[str] = set()
+    for t in tokens.get("tokens") or []:
+        if _token_state(t) == "unoptimized":
+            continue
+        source = str(t.get("source") or "").strip()
+        mid = str(t.get("mid") or "").strip()
+        if not source or not mid:
+            continue
+        key_pair = f"{source}@{mid}"
+        if key_pair in seen:
+            continue
+        seen.add(key_pair)
+        task = by.get(str(t.get("task_id") or ""), {})
+        inst = str(task.get("instance") or "").strip()
+        key = OPTIMIZE_RESUME_PREFIX + key_pair
+        if inst and inst in live:
+            existing = next((r for r in tasks
+                             if str(r.get("input_key") or "") == key
+                             and str(r.get("item_state") or "") != "done"
+                             and str(r.get("status") or "") != "done"), None)
+            if existing is not None:
+                out["returned"].append({"source": source, "mid": mid, "instance": inst,
+                                        "item_id": str(existing.get("task_id") or ""),
+                                        "existing": True})
+                out["rows"].append({"status": "nothing", "key": key,
+                                    "why": f"续跑义务已在板上（{existing.get('task_id')}）"})
+                continue
+            if not apply:
+                out["rows"].append({"status": "planned", "key": key,
+                                    "why": f"计划把优化义务送回 B {inst}"})
+                continue
+            if conductor is None:
+                out["rows"].append({"status": "unrepairable", "key": key,
+                                    "why": "没有 conductor ⇒ 续跑义务送不回"})
+                continue
+            item = conductor.open_item(
+                kind="notice", role="B", expects="work", action="notice",
+                summary=f"续跑：把优化义务送回给 B {inst}（源 {source} / 副本 {mid}）",
+                called_by="selfheal", parent_task_id=None, depth=1,
+                input_key=key, recipient_instance=inst)
+            body = (f"续跑自愈：源稿 `{source}` 的优化副本 `{mid}` 在上一趟/台账里处于"
+                    f"「优化中」，承接的 B 实例 `{inst}` 仍在名册（未销号）。按续跑口径，"
+                    "这份优化义务送回给你：请继续在这份副本上优化 → 送 V 重签 → 精准替换；"
+                    "不要另开第二份副本（状态仍是优化中）。")
+            conductor.set_item_detail(item, body)
+            out["returned"].append({"source": source, "mid": mid, "instance": inst,
+                                    "item_id": item, "existing": False})
+            out["write_count"] = int(out["write_count"]) + 1
+            out["rows"].append({"status": "healed", "key": key, "item_id": item,
+                                "why": f"续跑：优化义务已送回 B {inst}"})
+        else:
+            if not apply:
+                out["rows"].append({"status": "planned", "key": key,
+                                    "why": f"B {inst or '(无实例)'} 已销号/不在册 ⇒ 计划复位未优化"})
+                continue
+            tid = str(t.get("task_id") or "")
+            row = by.get(tid)
+            if row is None:
+                out["rows"].append({"status": "unrepairable", "key": key,
+                                    "why": "来源 token 的任务行不在账 ⇒ 复位不了"})
+                continue
+            arts = list(row.get("artifacts") or ())
+            new = [_set_token_state(a, "unoptimized")
+                   if str(a).startswith(f"mss:{mid}#") and "#kind=polish" in str(a)
+                   and "#source=" in str(a) and f"#source={source}" in str(a) else a
+                   for a in arts]
+            if new == arts:
+                out["rows"].append({"status": "nothing", "key": key,
+                                    "why": "token 已是未优化（无需复位）"})
+                continue
+            try:
+                with store.tx("tasks", actor="selfheal", note="selfheal S6: 优化中→未优化") as tx:
+                    cur = tx.find("tasks", task_id=tid)
+                    if cur is not None:
+                        cur["artifacts"] = new
+                        tx.upsert("tasks", cur)
+            except Exception as exc:  # noqa: BLE001
+                out["rows"].append({"status": "unrepairable", "key": key,
+                                    "why": f"复位写盘失败（{type(exc).__name__}: {exc}）"})
+                continue
+            out["reset"].append({"source": source, "mid": mid,
+                                 "instance": inst or "(无实例)", "key": key})
+            out["write_count"] = int(out["write_count"]) + 1
+            out["rows"].append({"status": "healed", "key": key,
+                                "why": f"B {inst or '(无实例)'} 已销号/不在册 ⇒ 优化中复位为未优化"})
+    out["checked"] = True
+    if out["returned"] or out["reset"]:
+        out["why"] = (f"续跑：送回 {len(out['returned'])} 条给在册 B，"
+                      f"复位 {len(out['reset'])} 条为未优化")
+    else:
+        out["why"] = "没有需要续跑处理的优化中 token"
     return out
