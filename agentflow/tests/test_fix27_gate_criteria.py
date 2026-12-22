@@ -374,7 +374,9 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # ⇒ 按判据失败信息各补 1 行（243 → 245）。只改数字 pin，判据与核对面一格未动。
     # 2026-12-16（决策 6）：`THREE_STATES` 被 L 的 record 入口校验接成生产读者 ⇒ 从基线删行，245 → 244。
     # 只改数字 pin，判据与核对面一格未动。
-    assert len(rows) == 244, len(rows)
+    # 2026-12-22：`opened_polish_sources` 被 open_polish_path 接成生产读者（优化归属/来源校验）
+    # ⇒ 从基线删行，244 → 243。只改数字 pin，判据与核对面一格未动。
+    assert len(rows) == 243, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:

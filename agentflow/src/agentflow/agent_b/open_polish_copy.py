@@ -144,30 +144,18 @@ class _OpenPolishCopy(_OpenPolishPath):
                    signed_before=(src_sign == "signed"),
                    matched_by=str(picked.get("matched_by") or ""))
 
-        # 2026-12-22：责任归提交该稿的 B 实例；已有“优化中”副本的源稿不再开第二份。
+        # 2026-12-22：责任归提交该稿的 B 实例；“优化中”的源稿不再开第二份（状态直连 tasks）。
         _src_key = str(out.get("source_manuscript_id") or "") or f"stmt:{sid}"
         _own = self._polish_owner_reading(sid=sid, source_path=src_rel)
-        if not _own.get("checked"):
-            return self._polish_refusal(
-                out, "owner_unreadable",
-                why=("这一份源稿的提交者读不出来（%s）⇒ 不替别人开优化稿"
-                     % (_own.get("why") or "没有读数")))
-        if not _own.get("allow"):
-            return self._polish_refusal(
-                out, "source_not_mine",
-                why=("这一份源稿的提交者是 %s（实例 %s）⇒ 只有提交它的 B 实例负责优化；"
-                     "本实例 %s 不替它开优化稿"
-                     % (_own.get("owner") or "另一实例", _own.get("owner") or "?",
-                        _own.get("instance") or "?")))
+        if not _own.get("checked") or not _own.get("allow"):
+            return self._polish_refusal(out, "owner_unreadable" if not _own.get("checked") else "source_not_mine",
+                why=(("这一份源稿的提交者读不出来（%s）⇒ 不替别人开优化稿" % (_own.get("why") or "没有读数")) if not _own.get("checked")
+                     else ("这一份源稿的提交者是 %s（实例 %s）⇒ 只有提交它的 B 实例负责优化；本实例 %s 不替它开优化稿" % (_own.get("owner") or "另一实例", _own.get("owner") or "?", _own.get("instance") or "?"))))
         _prog = self._polish_in_progress(sid=sid, source_key=_src_key)
         if not _prog.get("checked", True):
-            return self._polish_refusal(out, "optimization_state_unreadable", why=("优化状态读不出来（%s）⇒ 不猜是否已在优化中，不重复开" % str(_prog.get("why") or "没有读数")))
+            return self._polish_refusal(out, "optimization_state_unreadable", why="优化状态读不出来（%s）⇒ 不猜是否已在优化中，不重复开" % str(_prog.get("why") or "没有读数"))
         if _prog.get("in_progress"):
-            return self._polish_refusal(
-                out, "optimization_in_progress",
-                why=("这一份源稿已在优化中（状态：优化中；已有副本 %s）⇒ 一份稿只开一份优化，"
-                     "不重复开；等这一份洗/签/收录完再继续"
-                     % "、".join(_prog.get("copies") or [])))
+            return self._polish_refusal(out, "optimization_in_progress", why="这一份源稿已在优化中（状态：优化中；已有副本 %s）⇒ 一份稿只开一份优化，不重复开" % "、".join(_prog.get("copies") or []))
 
         # ---- ③ 注册成 B 号（先发号：发不出来就不该动盘） -------------------------
         try:
