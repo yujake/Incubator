@@ -430,6 +430,7 @@ def _reconcile_optimizing_on_startup(store: Any, conductor: Any, *, root: Any = 
     - 名册读不出来 ⇒ 不猜、不改（checked=False）。
     """
     out: dict[str, Any] = {"checked": False, "rows": [], "returned": [], "reset": [],
+                           "expired_resume": [],
                            "snapshot": {}, "readback": [], "write_count": 0, "why": ""}
     tokens = _polish_tokens(store)
     if not tokens.get("checked"):
@@ -565,6 +566,24 @@ def _reconcile_optimizing_on_startup(store: Any, conductor: Any, *, root: Any = 
             # 下一条 token 复位时基于最新 artifacts 合并；否则后写覆盖前写，只剩最后一条复位。
             row["artifacts"] = new
             by[tid] = row
+            # 对应 B 已销号/不在册：旧续跑板项也不许留在板上冒充待办（否则 60 条 pending 永不消）。
+            if conductor is not None:
+                for r0 in tasks:
+                    if (str(r0.get("input_key") or "") == key
+                            and str(r0.get("item_state") or "") != "done"
+                            and str(r0.get("status") or "") != "done"):
+                        try:
+                            exp = conductor.expire_item(
+                                str(r0.get("task_id") or ""),
+                                why=("对应 B 已销号/不在册 ⇒ 优化中复位为未优化，"
+                                     "续跑义务撤回"),
+                                by_task_id=str(t.get("task_id") or ""))
+                            out["expired_resume"].append(
+                                {"item_id": str(r0.get("task_id") or ""),
+                                 "state": str(exp.get("state") or ""),
+                                 "closed": bool(exp.get("closed"))})
+                        except Exception:  # noqa: BLE001
+                            pass
             out["rows"].append({"status": "healed", "key": key,
                                 "why": f"B {inst or '(无实例)'} 已销号/不在册 ⇒ 优化中复位为未优化"})
     out["checked"] = True

@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **525 个 `.py`、416,204 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,982 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **525 个 `.py`、416,223 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,982 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1420,7 +1420,7 @@
 | `reviewaccept_cost.py` | 167 | 审稿验收的「成本上限」实现半：会话事件里的花销读数与 `_c_cost`（账本 / 会话两头看的上限判据，含三态处置）——从 `reviewaccept.py` 逐字搬出 | 第 4 层 · 收工判据零件（`reviewaccept.py` 拆出；宿主末尾按名字回引） |
 | `attackround_budget.py` | 137 | F 一轮推理的「预算与花钱前闸门」实现半：三句代价读数口径 + `pre_spend_gate`（I9）/ `budget_decision`（I16）/ `pick_parallel_routes`（第 6 条）——从 `attackround.py` 逐字搬出 | 第 4 层 · F 的推理零件（`attackround.py` 拆出；宿主末尾按名字回引） |
 | `bmanuscript_read.py` | 249 | B 改写手稿的「来源稿与依赖面」纯读侧：`source_manuscript_reading` 的四种读数 / `dependency_rows` 与 `dependency_rows_param` / `header_reading` / 路径形状谓词——从 `bmanuscript.py` 逐字搬出 | 第 5 层 · 稿面零件（`bmanuscript.py` 拆出；只读、不写盘） |
-| `open_polish_read.py` | 576 | B 优化副本来源记录的读侧：`_polish_tokens` 唯一解析口与三个读口（`polish_copies_of_statement` / `polish_source_reading` / `opened_polish_sources`）——从 `agent_b/open_polish_copy.py` 逐字搬出 | 第 4 层 · B 的优化零件（`agent_b/open_polish_copy.py` 拆出；只读 `tasks.artifacts` 与 `statements`） |
+| `open_polish_read.py` | 595 | B 优化副本来源记录的读侧：`_polish_tokens` 唯一解析口与三个读口（`polish_copies_of_statement` / `polish_source_reading` / `opened_polish_sources`）——从 `agent_b/open_polish_copy.py` 逐字搬出 | 第 4 层 · B 的优化零件（`agent_b/open_polish_copy.py` 拆出；只读 `tasks.artifacts` 与 `statements`） |
 
 ---
 

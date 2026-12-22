@@ -92,6 +92,11 @@ def test_b_retired_b_resets_optimizing_to_unoptimized(tmp_path, monkeypatch):
         "task_id": "t-000001"}, ensure_ascii=False) + "\n", encoding="utf-8")
     rec = OPR._reconcile_optimizing_on_startup(st, cond, root=str(st.root), apply=True)
     assert rec.get("checked") is True and rec.get("reset"), rec
+    # B 销号后，旧续跑板项一并收成 expired，不许留在板上冒充待办。
+    old_item = first["returned"][0]["item_id"]
+    old_row = next(dict(r) for r in st.rows("tasks") if r.get("task_id") == old_item)
+    assert old_row.get("item_state") == "done" and old_row.get("item_close") == "expired", old_row
+    assert any(x.get("item_id") == old_item for x in (rec.get("expired_resume") or [])), rec
     toks = _tokens(st)
     assert all(t.get("state") == "unoptimized" for t in toks), toks
     prog = OPR.polish_progress(st, statement_id=a["sid"])
