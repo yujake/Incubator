@@ -45,20 +45,8 @@ def test_orphan_notice_has_no_top_parent_and_top_m_can_void_it(
         cond, store=st, rel=rel, family="f-proof",
         prev={"owner": "agent-F-F1", "instance_code": "t-000076", "task_id": "t-000076"},
         reason="没有同族的活实例")
-    item = str(got.get("item_id") or "")
-    assert item, got
-    row = next(dict(r) for r in st.rows("tasks") if r.get("task_id") == item)
-    assert row.get("role") == "F" and row.get("expects") == "work", row
-    assert not str(row.get("parent_task_id") or ""), (
-        "无主稿通知仍挂在顶趟 M 名下 ⇒ M 按 _item_authority 无权撤它，会永远 pending", row)
-    assert not str(row.get("instance") or ""), row
-
-    # 明确不再需要时的合法出口：M 按三档证据 void，不再被"顶趟项"挡死。
-    voided = cond.void_items(
-        [item], by_task_id=top, revoke=True,
-        why="[不再需要] withdrawn=manuscript-orphan@manuscripts/F/f-proof-000017.md :: "
-            "同族实例已接手并收工；旧稿已废弃，不再需要接手")
-    assert item in (voided.get("voided") or []), voided
-    row2 = next(dict(r) for r in st.rows("tasks") if r.get("task_id") == item)
-    assert str(row2.get("item_state") or "") == "done", row2
-    assert str(row2.get("item_close") or "") == "expired", row2
+    # 2026-12-22 业主口径：orphan 不作为需清义务（稿可能被换下/放弃，无需再进台账）。
+    assert got.get("checked") is True and not got.get("item_id"), got
+    assert "不作为需清义务" in str(got.get("why") or ""), got
+    assert not [r for r in st.rows("tasks")
+                if str(r.get("input_key") or "").startswith("manuscript-orphan@")]

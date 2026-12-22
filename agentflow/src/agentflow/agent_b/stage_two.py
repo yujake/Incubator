@@ -158,6 +158,8 @@ class _StageTwoSelfDrive:
                            and str(open_state.get("state") or "optimizing") != "unoptimized"),
                 "next_step": str(row.get("next_step") or ""),
             }
+            if not bool(row.get("optimization_required", True)):
+                continue  # 已有真 V 签的自产稿：不自动二阶段，等成文阶段点名优化
             if not unoptimized:
                 # 非命题类无源稿：没有正文可洗，但这一拍该给它开一份空白 b 稿
                 # （`closing._blank_optimization_source` 是唯一判据）。`blank` 只收

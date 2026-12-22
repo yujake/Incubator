@@ -692,3 +692,11 @@ def test_i_the_stock_workspace_still_reads_the_seven_unoptimized_theorems() -> N
     before = (STOCK / "out" / "package" / "ACCEPTANCE.md").stat().st_size
     CL.acceptance_numbers_reading(st)
     assert (STOCK / "out" / "package" / "ACCEPTANCE.md").stat().st_size == before
+
+@pytest.fixture(autouse=True)
+def _auto_obligation_fixture_has_no_real_v_sign(monkeypatch):
+    """2026-12-22 新口径：自动二阶段只保留给「无真 V 签」的稿（占位签/未签/概念）；
+    本文件原有自动路径判据的夹具都按无真签读，真 V 签自产稿的免自动判据见
+    tests/test_optimization_targeted_policy.py。"""
+    import agentflow.closing as _CL
+    monkeypatch.setattr(_CL, "_optimization_auto_required", lambda *a, **k: True)

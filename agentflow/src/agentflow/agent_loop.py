@@ -12092,8 +12092,9 @@ class AgentLoop:
             "candidates": 0, "candidates_checked": False,
             "pending": [], "pending_count": 0,
             "not_mine": [], "not_mine_count": 0,
-            "attribution_unknown": [], "attribution_unknown_count": 0,
-            "unattributed": [], "unattributed_count": 0,
+             "attribution_unknown": [], "attribution_unknown_count": 0,
+             "unattributed": [], "unattributed_count": 0,
+             "not_required": [], "not_required_count": 0,
             "notes": [],
             "code": "", "why": "", "reason": "",
         }
@@ -12185,11 +12186,17 @@ class AgentLoop:
             one = {"stmt_id": sid, "kind": str(row.get("kind") or ""),
                    "prompt_class": str(row.get("prompt_class") or ""),
                    "optimized_state": str(row.get("optimized_state") or ""),
+                   "optimization_required": bool(row.get("optimization_required")),
+                   "optimization_obligation": str(row.get("optimization_obligation") or ""),
+                   "proof_source": str(row.get("proof_source") or ""),
                    "manuscript": rel, "draft_source": str(draft.get("source") or ""),
                    "unoptimized_proofs": list(row.get("unoptimized_proofs") or ())}
             bucket = optimization_bucket(who, has_manuscript=bool(rel),
                                          kind=str(one.get("kind") or ""))
-            if bucket == "pending":
+            if bucket == "pending" and not bool(row.get("optimization_required")):
+                # 2026-12-22 业主口径：真有 V 签的自产稿不再自动进入二阶段；只留点名优化。
+                out["not_required"].append(one)
+            elif bucket == "pending":
                 out["pending"].append(one)
             elif bucket == "not_mine":
                 out["not_mine"].append({**one,
@@ -12206,6 +12213,7 @@ class AgentLoop:
         out["not_mine_count"] = len(out["not_mine"])
         out["attribution_unknown_count"] = len(out["attribution_unknown"])
         out["unattributed_count"] = len(out["unattributed"])
+        out["not_required_count"] = len(out["not_required"])
         if out["attribution_unknown_count"]:
             note = optimization_attribution_note(out["attribution_unknown"])
             if note:
@@ -12216,6 +12224,7 @@ class AgentLoop:
                 f"（全工作区候选 {out['candidates']} 条，其中 "
                 f"{out['not_mine_count']} 条是别的实例的、"
                 f"{out['attribution_unknown_count']} 条归属不明（没有实例标签）、"
+                f"{out['not_required_count']} 条已有真 V 签不欠自动优化、"
                 f"{out['unattributed_count']} 条还没有原稿）")
             return out
         names = "；".join(

@@ -183,9 +183,9 @@ def test_e_the_exit_hook_hands_the_claim_to_a_same_family_peer(
     assert any("退场转交写权占用" in n for n in run.notes), run.notes
 
 
-def test_e2_without_a_same_family_peer_the_exit_marks_orphaned_and_opens_an_obligation(
+def test_e2_without_a_same_family_peer_the_exit_marks_orphaned_without_an_obligation(
         tmp_path: pathlib.Path) -> None:
-    """e2：真没有同族活实例 ⇒ orphaned + 义务，不是 owner=None 且没有任何读数。"""
+    """e2：真没有同族活实例 ⇒ 记 orphaned；2026-12-22 起 orphan 不作为需清义务（不开板项）。"""
     st = _ws(tmp_path)
     _row(st, CODE)
     _claim(st)
@@ -198,5 +198,5 @@ def test_e2_without_a_same_family_peer_the_exit_marks_orphaned_and_opens_an_obli
     assert holder.get("instance_code") == CODE, holder
     ob = [r for r in st.rows("tasks")
           if str(r.get("input_key") or "").startswith("manuscript-orphan@")]
-    assert len(ob) == 1 and ob[0].get("expects") == "work", ob
+    assert ob == [], "orphan 不作为需清义务"
     assert any("无主 1 条" in n for n in run.notes), run.notes

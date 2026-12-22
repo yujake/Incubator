@@ -370,3 +370,11 @@ def test_the_numeric_proof_shape_is_family_not_kind(tmp_path) -> None:
     # 普通数值那一档的凭据口袋（bits.evidence.numeric）在数值证明类上是空的：
     # 它的凭据是 experiments 那一行 + V 的签，不是第 1 位。
     assert dict((row.get("bits") or {}).get("evidence") or {}).get("numeric") in (None, {}), row
+
+@pytest.fixture(autouse=True)
+def _auto_obligation_fixture_has_no_real_v_sign(monkeypatch):
+    """2026-12-22 新口径：自动二阶段只保留给「无真 V 签」的稿（占位签/未签/概念）；
+    本文件原有自动路径判据的夹具都按无真签读，真 V 签自产稿的免自动判据见
+    tests/test_optimization_targeted_policy.py。"""
+    import agentflow.closing as _CL
+    monkeypatch.setattr(_CL, "_optimization_auto_required", lambda *a, **k: True)

@@ -189,6 +189,8 @@ def test_s3_a_standing_fault_opens_a_fix_obligation_and_is_idempotent(
     _task(st, "t-000001", detail="顶层那一趟")
     monkeypatch.setattr(SH._OB, "_standing_fault_rows",
                         lambda _root: ([_fault_row()], []))
+    monkeypatch.setattr(SH._OB, "_fix_target_live",
+                        lambda **kw: {"checked": True, "live": True, "why": ""})
     out = SH.sweep(st.root, store=st, conductor=_conductor(st), apply=True)
     s3 = next(c for c in out["classes"] if c["class"] == "S3")
     assert s3["counts"]["healed"] == 1 and s3["counts"]["unrepairable"] == 0, s3
@@ -199,6 +201,22 @@ def test_s3_a_standing_fault_opens_a_fix_obligation_and_is_idempotent(
     again = SH.sweep(st.root, store=st, conductor=_conductor(st), apply=True)
     s3_again = next(c for c in again["classes"] if c["class"] == "S3")
     assert s3_again["counts"]["healed"] == 0, s3_again
+
+
+def test_s3_obsolete_target_is_skipped_not_opened_or_reopened(
+        tmp_path: pathlib.Path, monkeypatch) -> None:
+    """2026-12-22：旧稿已被换下/放弃 ⇒ 目标 obsolete，不再开/重开修复义务。"""
+    st = _ws(tmp_path)
+    _task(st, "t-000001", detail="顶层那一趟")
+    monkeypatch.setattr(SH._OB, "_standing_fault_rows",
+                        lambda _root: ([_fault_row()], []))
+    monkeypatch.setattr(SH._OB, "_fix_target_live",
+                        lambda **kw: {"checked": True, "live": False, "why": "旧稿已换下"})
+    out = SH.sweep(st.root, store=st, conductor=_conductor(st), apply=True)
+    s3 = next(c for c in out["classes"] if c["class"] == "S3")
+    assert s3["counts"]["healed"] == 0, s3
+    assert not [r for r in st.rows("tasks")
+                if str(r.get("input_key") or "").startswith(("fix-defect@", "fix-reopen@"))]
 
 
 def test_s3_without_a_standing_fault_no_obligation_is_opened(

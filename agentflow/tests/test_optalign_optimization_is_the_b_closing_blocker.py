@@ -32,6 +32,8 @@
 """
 from __future__ import annotations
 
+import pytest
+
 import ast
 import pathlib
 
@@ -412,3 +414,11 @@ def test_h_the_candidates_caliber_is_the_same_as_the_closing_reading(tmp_path) -
     assert after.get("count") == 0, after
     assert after.get("proofs_total") == 1
     assert after.get("washed_count") == 1
+
+@pytest.fixture(autouse=True)
+def _auto_obligation_fixture_has_no_real_v_sign(monkeypatch):
+    """2026-12-22 新口径：自动二阶段只保留给「无真 V 签」的稿（占位签/未签/概念）；
+    本文件原有自动路径判据的夹具都按无真签读，真 V 签自产稿的免自动判据见
+    tests/test_optimization_targeted_policy.py。"""
+    import agentflow.closing as _CL
+    monkeypatch.setattr(_CL, "_optimization_auto_required", lambda *a, **k: True)

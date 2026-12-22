@@ -5372,6 +5372,40 @@ def _fix_reopen_body(*, label: str, detail: Mapping[str, Any], role: str,
             (body + note)[:int(BOARD_DETAIL_CHARS)])
 
 
+def _fix_target_live(*, store: Any, root: str | Path, sid: str, sha: str,
+                     manuscript: str = "") -> dict[str, Any]:
+    """修复目标 liveness（2026-12-22）：旧稿被换下/放弃/取代 ⇒ obsolete，不再开/重开修复义务。"""
+    from . import proofregistry as _PR
+    from . import statementledger as _SL
+    from . import verifications as _VR
+    from . import vsigns as _VS
+
+    got = _SL.by_id(store, stmt_id=sid)
+    if not got.get("checked"):
+        return {"checked": False, "live": False, "why": "statements 读不出来"}
+    if not got.get("found"):
+        return {"checked": True, "live": False, "why": f"stmt:{sid} 不在现行台账"}
+    row = dict(got.get("row") or {})
+    cur = set()
+    for _no, text in _VR.proof_list(row):
+        if str(text).strip():
+            cur.add(_PR.proof_sha(str(text)))
+    if sha in cur:
+        return {"checked": True, "live": True, "why": ""}
+    rel = str(manuscript or "").strip().replace("\\", "/")
+    if rel:
+        path = Path(root) / rel
+        if path.is_file():
+            try:
+                body = _VS.manuscript_proof_body(path.read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                body = ""
+            if body and _PR.proof_sha(body) == sha:
+                return {"checked": True, "live": True, "why": ""}
+    return {"checked": True, "live": False,
+            "why": "目标正文/载体不在现行证明清单或盘上（已被换下/放弃/取代）"}
+
+
 def ensure_fix_defect(*, store: Any, root: str | Path, label: str,
                       verification_id: str, detail: Mapping[str, Any],
                       at: str = "") -> dict[str, Any]:
@@ -5411,6 +5445,16 @@ def ensure_fix_defect(*, store: Any, root: str | Path, label: str,
         out.update(state="skipped",
                    reason=(f"{term.get('why')} ⇒ 不开修复义务（放弃/推翻/被取代的命题"
                            "不再欠任何人一次改稿）"))
+        return out
+    live = _fix_target_live(store=store, root=root, sid=sid, sha=sha,
+                            manuscript=str(detail.get("manuscript") or ""))
+    if not live.get("checked"):
+        out.update(state="skipped",
+                   reason=f"修复目标 liveness 没查成（{live.get('why')}）⇒ 不猜")
+        return out
+    if not live.get("live"):
+        out.update(checked=True, state="skipped",
+                   reason=f"{live.get('why')} ⇒ 目标已 obsolete，不再开/重开修复义务")
         return out
     cleared = resubmit_cleared(root=root, label=label, proof_sha=sha)
     if not cleared.get("checked"):

@@ -588,3 +588,11 @@ def test_g_a_numeric_proof_row_is_on_the_candidate_face_and_opens_as_exhaustive(
     assert len(opened) == 1, stage
     assert str(opened[0].get("prompt_class")) == "exhaustive", opened[0]
     assert "搜索空间" in str((opened[0].get("prompt") or {}).get("prompt") or "")
+
+@pytest.fixture(autouse=True)
+def _auto_obligation_fixture_has_no_real_v_sign(monkeypatch):
+    """2026-12-22 新口径：自动二阶段只保留给「无真 V 签」的稿（占位签/未签/概念）；
+    本文件原有自动路径判据的夹具都按无真签读，真 V 签自产稿的免自动判据见
+    tests/test_optimization_targeted_policy.py。"""
+    import agentflow.closing as _CL
+    monkeypatch.setattr(_CL, "_optimization_auto_required", lambda *a, **k: True)

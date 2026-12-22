@@ -144,16 +144,13 @@ class _OpenPolishCopy(_OpenPolishPath):
                    signed_before=(src_sign == "signed"),
                    matched_by=str(picked.get("matched_by") or ""))
 
-        # 2026-12-22：责任归提交该稿的 B 实例；“优化中”的源稿不再开第二份（状态直连 tasks）。
+        # 2026-12-22：点名优化只看“是否已优化/优化中”；自动入口的提交者归属由批量层先筛。
         _src_key = str(out.get("source_manuscript_id") or "") or f"stmt:{sid}"
-        _own = self._polish_owner_reading(sid=sid, source_path=src_rel)
-        if not _own.get("checked") or not _own.get("allow"):
-            return self._polish_refusal(out, "owner_unreadable" if not _own.get("checked") else "source_not_mine",
-                why=(("这一份源稿的提交者读不出来（%s）⇒ 不替别人开优化稿" % (_own.get("why") or "没有读数")) if not _own.get("checked")
-                     else ("这一份源稿的提交者是 %s（实例 %s）⇒ 只有提交它的 B 实例负责优化；本实例 %s 不替它开优化稿" % (_own.get("owner") or "另一实例", _own.get("owner") or "?", _own.get("instance") or "?"))))
         _prog = self._polish_in_progress(sid=sid, source_key=_src_key)
         if not _prog.get("checked", True):
             return self._polish_refusal(out, "optimization_state_unreadable", why="优化状态读不出来（%s）⇒ 不猜是否已在优化中，不重复开" % str(_prog.get("why") or "没有读数"))
+        if _prog.get("optimized"):
+            return self._polish_refusal(out, "already_optimized", why="这一条已经优化过（无需重开）⇒ 跳过")
         if _prog.get("in_progress"):
             return self._polish_refusal(out, "optimization_in_progress", why="这一份源稿已在优化中（状态：优化中；已有副本 %s）⇒ 一份稿只开一份优化，不重复开" % "、".join(_prog.get("copies") or []))
 
@@ -298,7 +295,7 @@ class _OpenPolishCopy(_OpenPolishPath):
         out: dict[str, Any] = {
             "checked": False, "enabled": False, "count": 0,
             "opened": [], "refused": [], "skipped_open": [], "skipped_no_draft": [],
-            "skipped_not_mine": [],
+            "skipped_not_mine": [], "skipped_not_required": [],
             "by_prompt_class": {}, "why": "",
         }
         store = getattr(self, "store", None)
@@ -317,6 +314,11 @@ class _OpenPolishCopy(_OpenPolishPath):
             return out
         out["checked"] = True
         rows = list(cand.get("rows") or [])
+        out["skipped_not_required"] = [
+            {"stmt_id": str(r.get("stmt_id") or ""),
+             "why": "已有真 V 签（或来源非占位）：不自动二阶段，等成文阶段点名优化"}
+            for r in rows if not bool(r.get("optimization_required", True))]
+        rows = [r for r in rows if bool(r.get("optimization_required", True))]
         cap = int(self.OPTIMIZATION_ROUND_MAX if limit is None else limit or 0)
         # 2026-12-19：轮预算只数「这一轮新开的」，不能先拿已开过的行占满名额。
         # 真机 projects/orientation：候选按 stmt_id 排，前 20 个位置被 18 条已开

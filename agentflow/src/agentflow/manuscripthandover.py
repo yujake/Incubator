@@ -252,6 +252,9 @@ def _open_orphan_obligation(conductor: Any, *, store: Any, rel: str, family: str
                             prev: Mapping[str, Any], reason: str) -> dict[str, Any]:
     """无主稿开一条义务：给能接的人（同族角色；M 顶趟点名收件人）。"""
     out = {"checked": False, "item_id": "", "why": "", "code": HANDOVER_NO_SAME_FAMILY_PEER}
+    # 2026-12-22 业主口径：orphan 不作为需清义务（稿可能被换下/放弃，无需再进台账）。
+    out.update(checked=True, why="orphan 不作为需清义务：稿可能被换下/放弃，无需再进台账")
+    return out
     if conductor is None:
         out["why"] = "这一趟没有 conductor ⇒ 无主义务开不了（orphaned 已落盘）"
         return out

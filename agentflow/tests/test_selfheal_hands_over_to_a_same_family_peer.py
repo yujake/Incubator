@@ -121,7 +121,7 @@ def test_b_only_a_live_other_family_peer_marks_orphaned_not_cross_family(
     assert holder.get("instance_code") != "t-000009", holder
     ob = [r for r in st.rows("tasks")
           if str(r.get("input_key") or "") == f"manuscript-orphan@{REL}"]
-    assert len(ob) == 1 and ob[0].get("expects") == "work", ob
+    assert ob == [], "orphan 不作为需清义务（2026-12-22 业主口径）"
     row = next(r for r in s2["rows"] if r.get("rel") == REL)
     assert row.get("code") == "handover_no_same_family_peer", row
     text = str(row.get("why") or "")

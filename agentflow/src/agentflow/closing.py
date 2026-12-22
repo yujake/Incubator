@@ -10424,6 +10424,18 @@ def _optimization_columns(by_origin: Mapping[str, Any]) -> dict[str, Any]:
     return columns
 
 
+def _optimization_auto_required(row: Mapping[str, Any], unoptimized: Sequence[Any], *,
+                                real_signed: Mapping[Any, Any] | None = None,
+                                nonprop: bool = False) -> bool:
+    """自动二阶段的判据（2026-12-22 业主口径）：
+    已有**真 V 签**的自产稿不自动进入（改由成文阶段点名优化）；没有真 V 签的稿
+    （未签 / V 签占位稿 / 良定义证明尚未签的概念空白稿）仍自动进入。"""
+    if not unoptimized:
+        return True  # 没有证明正文 ⇒ 必然没有真 V 签（概念走良定义；定理走缺稿）
+    signed = real_signed if real_signed is not None else _EB.reviewed_by_proof(row)
+    return any(not bool(signed.get(int(no))) for no in unoptimized)
+
+
 def statements_optimization_candidates(store: Any) -> dict[str, Any]:
     """未优化清单（候选面）：哪些命题该开一份优化稿 —— 一般性规定，不按 kind 挑。
 
@@ -10512,6 +10524,21 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
             1 for state in states.values() if state == "true")
         unoptimized = [no for no, state in sorted(states.items())
                        if state in ("false", "not_recorded")]
+        _ev = (row.get("bits") or {}).get("evidence") or {}
+        _proof_source = str(_ev.get("proof_source") or "")
+        from . import schema as _SCHEMA
+        _nonprop = kind in _SCHEMA.STATEMENT_NON_PROPOSITION_KINDS
+        _real_signed = _EB.reviewed_by_proof(row)
+        _auto_required = _optimization_auto_required(
+            row, unoptimized, real_signed=_real_signed, nonprop=_nonprop)
+        if unoptimized:
+            _optimization_obligation = (
+                "well_defined" if _nonprop else
+                ("placeholder_v" if _proof_source == "citation" else
+                 ("unsigned_v" if _auto_required else "targeted_only")))
+        else:
+            _optimization_obligation = "well_defined" if _nonprop else "unsigned_v"
+        _optimization_required = bool(_auto_required)
         if proofs and not unoptimized:
             # 每一份都洗过了（或只剩「难以自证」）⇒ 不候选。
             continue
@@ -10559,6 +10586,9 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
         out["rows"].append({
             "stmt_id": sid, "kind": kind, "origin": origin,
             "created_by": str(row.get("created_by") or ""),
+            "proof_source": _proof_source,
+            "optimization_required": _optimization_required,
+            "optimization_obligation": _optimization_obligation,
             "status": status_now, "prompt_class": prompt_class,
             "optimized_state": _optimization_state_of(states),
             "draft": draft, "proofs": [no for no, _t in proofs],

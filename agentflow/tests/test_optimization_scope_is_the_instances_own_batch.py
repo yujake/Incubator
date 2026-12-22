@@ -31,6 +31,8 @@
 """
 from __future__ import annotations
 
+import pytest
+
 import json
 import pathlib
 
@@ -201,17 +203,20 @@ def test_j_only_the_submitting_instance_opens_and_optimizes_its_own_draft(
     b2 = _b(st, actor="agent-B-B2")
     with CND.calling_as("t-000002", "B", instance="B2"):
         got2 = b2.open_optimization_drafts()
-        direct = b2.open_polish_copy(statement_id=a["sid"])
     assert got2.get("count") == 0 and not got2.get("opened"), got2
     assert a["sid"] in [str(x.get("stmt_id")) for x in (got2.get("skipped_not_mine") or [])], got2
-    assert direct.get("ok") is False and direct.get("refused") == "source_not_mine", direct
     b1 = _b(st, actor="agent-B-B1")
     with CND.calling_as("t-000001", "B", instance="B1"):
         got1 = b1.open_optimization_drafts()
         again = b1.open_optimization_drafts()
+        again_direct = b1.open_polish_copy(statement_id=a["sid"])
+    with CND.calling_as("t-000002", "B", instance="B2"):
+        direct2 = b2.open_polish_copy(statement_id=a["sid"])
     assert got1.get("count") == 1, got1
     assert got1["opened"][0]["stmt_id"] == a["sid"], got1["opened"][0]
     assert again.get("count") == 0 and again.get("skipped_open"), again
+    assert again_direct.get("refused") == "optimization_in_progress", again_direct
+    assert direct2.get("refused") == "optimization_in_progress", direct2
     # 承接优化义务的 B1 已收工、稿仍未洗 ⇒ 优化中回到“未优化”，B2 可接单再开。
     with st.tx("tasks", actor="fixture") as tx:
         trow = tx.find("tasks", task_id="t-000001")
@@ -415,3 +420,11 @@ def test_i_unreadable_instance_identity_refuses(tmp_path, monkeypatch) -> None:
     assert _refused(got), got["final_gate"]
     assert got["final_gate"].get("checked") is False, got["final_gate"]
     assert "实例身份" in str(got["final_gate"].get("why") or ""), got["final_gate"]
+
+@pytest.fixture(autouse=True)
+def _auto_obligation_fixture_has_no_real_v_sign(monkeypatch):
+    """2026-12-22 新口径：自动二阶段只保留给「无真 V 签」的稿（占位签/未签/概念）；
+    本文件原有自动路径判据的夹具都按无真签读，真 V 签自产稿的免自动判据见
+    tests/test_optimization_targeted_policy.py。"""
+    import agentflow.closing as _CL
+    monkeypatch.setattr(_CL, "_optimization_auto_required", lambda *a, **k: True)

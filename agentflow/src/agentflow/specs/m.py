@@ -29,7 +29,6 @@ from ..agentspec import (
 #: 门自己的读数、这份政策、以及 M 的手册渲染的都是同一份字符串 —— 这里只引用，不另写一份。
 #: 为什么不住在本文件：那句话是收工读数的一部分，改它的人应当同时看得见它渲染到哪。
 from ..closing import LITERATURE_QUEUES_NOTE as _LQ_NOTE
-
 #: 用户声明文件的形状（工作区根 `RELIABLE-REFERENCES.json`）：M 只把用户**明确授权**当
 #: 参考文献的文件/目录逐字抄进 `paths`，`verbatim` 留那一句授权原话 —— 只是被点名来消化的
 #: 材料不进这份声明（点名 ≠ 授权）。文件名与匹配语义的真身在
@@ -367,6 +366,7 @@ SPEC = AgentSpec(
             # `stage_two.unwashed`）—— M 没有那一格读数；改用 M 真读得到的两个口：
             # `conductor.closing` 的 `statements_unoptimized` 与 `conductor.watch` 的
             # `recent_steps`。
+            "新口径：自动仅无真V签/概念。"
             "**B 交回机械录入的回执 ⇒ 先看它自己有没有接着做；只有它停了才轮到你派它做这一批的第二阶段（逐个优化）**："
             "**收录之后要优化、优化要重签**（证明进了台账不等于优化过；优化过的证明才有资格替换在册正文，"
             "替换前 V 的签必须盖住这一版）。还欠几次优化，读 `conductor.closing` 的 "

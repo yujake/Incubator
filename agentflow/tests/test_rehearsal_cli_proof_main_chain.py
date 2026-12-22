@@ -639,3 +639,11 @@ def test_the_same_chain_runs_with_lean_on(
     assert _session_problems(_session_split(ws)) == [], _session_split(ws)["elsewhere"]
     assert _one_row_per_call_problems(_ledger_identity(ws, st)) == [], (
         _ledger_identity(ws, st))
+
+@pytest.fixture(autouse=True)
+def _auto_obligation_fixture_has_no_real_v_sign(monkeypatch):
+    """2026-12-22 新口径：自动二阶段只保留给「无真 V 签」的稿（占位签/未签/概念）；
+    本文件原有自动路径判据的夹具都按无真签读，真 V 签自产稿的免自动判据见
+    tests/test_optimization_targeted_policy.py。"""
+    import agentflow.closing as _CL
+    monkeypatch.setattr(_CL, "_optimization_auto_required", lambda *a, **k: True)

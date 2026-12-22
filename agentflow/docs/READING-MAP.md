@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **525 个 `.py`、415,806 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,982 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **525 个 `.py`、415,902 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,991 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1547,7 +1547,7 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `manuscriptresponsibility.py` | 521 | 写权责任链的认领半：`adopt_claim`（合法 / 真实 / 同族 / 无活主四条在写口里判；记 `adopted_from` + `chain` + `runs/` 下的认领审计台账）/ `adoptable_readings`（S2/S4 的 `adoptable` 一格，只读）；与 `claim_for_write` 同一份占用登记、同一把锁 | 第 2 层 · 声明面（B/E/F 经 `manuscripts.adopt_claim` 用；判据 `tests/test_manuscript_responsibility_chain.py`） |
-| `manuscripthandover.py` | 653 | 写权责任链的收工转交半：`hand_over_claims_for`（同族活实例唯一才转；写 `handed_over_from` + `chain` 并叫醒接盘者；没有同族活实例才标 `orphaned` 并开义务，跨族不许） | 第 1 层 · 数据面（`agent_loop._settle_items_at_exit` 与 `selfheal` 的 S2 共用；判据同上） |
+| `manuscripthandover.py` | 656 | 写权责任链的收工转交半：`hand_over_claims_for`（同族活实例唯一才转；写 `handed_over_from` + `chain` 并叫醒接盘者；没有同族活实例才标 `orphaned` 并开义务，跨族不许） | 第 1 层 · 数据面（`agent_loop._settle_items_at_exit` 与 `selfheal` 的 S2 共用；判据同上） |
 
 ### §1.20 2026-12-14 新落的模块：回合类型判据
 

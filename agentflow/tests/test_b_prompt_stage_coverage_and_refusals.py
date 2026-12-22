@@ -243,7 +243,13 @@ def refusals(tmp_path_factory: pytest.TempPathFactory) -> dict[str, dict]:
     st = OPT._ws(base / "opt")
     sid, rel, _mid = OPT._register(st)
     OPT._seed_task(st)
-    gate = OPT._Shell(st).reading(OPT._Run())
+    import agentflow.closing as _CL
+    _orig_auto = _CL._optimization_auto_required
+    _CL._optimization_auto_required = lambda *a, **k: True
+    try:
+        gate = OPT._Shell(st).reading(OPT._Run())
+    finally:
+        _CL._optimization_auto_required = _orig_auto
     out["optimization_gate"] = {
         "code": str(gate.get("code") or ""), "text": str(gate.get("why") or ""),
         "人话名": "收工闸（欠优化）",
@@ -347,7 +353,13 @@ def refusals(tmp_path_factory: pytest.TempPathFactory) -> dict[str, dict]:
     st = OPT._ws(base / "path")
     sid, _rel, _mid = OPT._register(st)
     OPT._seed_task(st)
-    drafts = OPT._b(st).open_optimization_drafts(limit=0)
+    import agentflow.closing as _CL
+    _orig_auto = _CL._optimization_auto_required
+    _CL._optimization_auto_required = lambda *a, **k: True
+    try:
+        drafts = OPT._b(st).open_optimization_drafts(limit=0)
+    finally:
+        _CL._optimization_auto_required = _orig_auto
     assert drafts.get("count") == 1, drafts
     copy_rel = str(drafts["opened"][0].get("path") or "")
     copy_path = pathlib.Path(st.root) / copy_rel
@@ -506,3 +518,11 @@ def test_g_prompt_and_refusals_tell_the_same_story(b_face, refusals) -> None:
     assert not bad, "\n".join(bad)
     # 冲突面：提示词不许再说「欠优化不是闸」（拒信按闸拦，两处必须同一件事）。
     assert "不是闸" not in b_face, "提示词里还写着「不是闸」—— 与欠优化收工闸冲突"
+
+@pytest.fixture(autouse=True)
+def _auto_obligation_fixture_has_no_real_v_sign(monkeypatch):
+    """2026-12-22 新口径：自动二阶段只保留给「无真 V 签」的稿（占位签/未签/概念）；
+    本文件原有自动路径判据的夹具都按无真签读，真 V 签自产稿的免自动判据见
+    tests/test_optimization_targeted_policy.py。"""
+    import agentflow.closing as _CL
+    monkeypatch.setattr(_CL, "_optimization_auto_required", lambda *a, **k: True)
