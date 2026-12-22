@@ -119,7 +119,7 @@ TIERS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
 )
 
 #: 手册那一节的标题（指针要落到它上面；剪掉它 = 反真空 g）。
-MANUAL_HEADING = "### 换号时把理由给清：四档"
+MANUAL_HEADING = "### 换号时把理由给清：五档"
 
 #: 三个受控码（审计 V6：四档名字与拒信码在一次渲染里仍各有 ≥1 处命中）。
 ABANDON_CODES: tuple[str, ...] = (

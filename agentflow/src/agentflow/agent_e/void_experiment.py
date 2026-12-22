@@ -54,6 +54,8 @@ _REASON_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
      ("重复登记", "重复提交", "重复", "同一脚本", "同一个脚本", "同份脚本")),
     (S.VOID_REASON_CODE_SUPERSEDED,
      ("取代", "替代", "supersed", "重登记", "新版本", "新一轮", "换档")),
+    (S.VOID_REASON_CODE_NO_LONGER_NEEDED,
+     ("不再需要", "不再需要了", "已无必要", "不需要了")),
     (S.VOID_REASON_CODE_RUN_FAILED,
      ("跑失败", "没跑成", "跑不过", "超时", "崩溃", "失败")),
     (S.VOID_REASON_CODE_REFUTED_BY_V,
@@ -94,7 +96,7 @@ def void_trail_for(*, row: Mapping[str, Any], reason_code: str, why: str,
     没有实例码（直调 / 夹具）⇒ 不写身份格，不拿 actor / 动作号顶替。
 
     `why`（模型给的那一句人话）落两处：`void_reason_note` 永远是原文；`void_reason`
-    在 `code_changed` 档是 canonical 串（两个 64 位 sha），其余四档就是这句原文。
+    在 `code_changed` 档是 canonical 串（两个 64 位 sha），其余各档就是这句原文。
     `code_changed` 档若不另立这一格，人话就没有落点（2026-12-11 修）。
     """
     code = str(reason_code or "").strip()
@@ -193,7 +195,7 @@ class _VoidExperiment:
             refused = _RS.write_refusal(
                 "experiments", row, op="update", role=who["role"],
                 task_id=who["task_id"], instance=who["instance"],
-                code=str(who.get("code") or ""))
+                code=str(who.get("code") or ""), store=self.store)
             if refused is not None:
                 raise ExperimentError(f"受控拒（{refused[0]}）：{refused[1]}")
             row_hash = str(row.get("code_hash") or "").strip().lower()
@@ -221,6 +223,7 @@ class _VoidExperiment:
                         f"{S.VOID_REASON_CODE_DUPLICATE_REGISTRATION!r} / "
                         f"{S.VOID_REASON_CODE_SUPERSEDED!r} / "
                         f"{S.VOID_REASON_CODE_RUN_FAILED!r} / "
+                        f"{S.VOID_REASON_CODE_NO_LONGER_NEEDED!r} / "
                         f"{S.VOID_REASON_CODE_REFUTED_BY_V!r}")
                 code_to = disk_hash
             else:

@@ -20,7 +20,7 @@
 | c | 拒信给可照抄的完整 64 位期望串，不再拿截断路径当 sha | 路径 / 16 位两种输入各一次，且都不许按截断值拼期望 |
 | d | 旧 `table.update` 对「缺五格」仍受控拒，并指回专用写口 | 五格齐、但 sha 形态错的旧路也受控拒（边界不是"一刀切封死"） |
 | e | 反真空：把 `void_trail_for` 摘成空 ⇒ 专用写口必须拒、行不许动 | 正控在同一工作区的孪生行上是绿的 |
-| f | 五档理由码同时进 schema 词表 / E 的 system_prompt / `table.schema` 读侧 | 64 位 sha 形态与可照抄例子在读侧也在 |
+| f | 六档理由码同时进 schema 词表 / E 的 system_prompt / `table.schema` 读侧 | 64 位 sha 形态与可照抄例子在读侧也在 |
 """
 from __future__ import annotations
 
@@ -270,9 +270,9 @@ def test_e_anti_vacuum_without_the_computed_trail_the_write_path_must_refuse(
 # ---------------------------------------------------------------- f：可见面
 def test_f_the_reason_codes_and_the_64_bit_sha_are_visible_on_every_face(
         tmp_path: pathlib.Path) -> None:
-    """f：五档同时进 schema 词表 / E 的 system_prompt / table.schema 读侧。"""
+    """f：六档同时进 schema 词表 / E 的 system_prompt / table.schema 读侧。"""
     expected = ("code_changed", "duplicate_registration", "superseded",
-                "run_failed", "refuted_by_v")
+                "no_longer_needed", "run_failed", "refuted_by_v")
     assert tuple(S.VOID_REASON_CODES) == expected, S.VOID_REASON_CODES
 
     st = _store(tmp_path)

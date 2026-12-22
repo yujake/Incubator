@@ -1,5 +1,5 @@
 {
-  "note": "工具说明压缩（业主批准的打法之一）的**改前基线**，2026-10-20 按「压缩批次」口径重冻。declarations 是每件工具的声明契约（params/returns/side_effect/external/roles/tags/handler_name），逐键冻结：判据 ① 用它证明「只改了说明」。compression_cohort 是压缩那一批的 85 个名字；baseline_summary_chars 是**这批人**压缩前的 summary 字符总数（必须逐件等于 summary_lens_before 之和），判据 ② 只在 cohort 上算比例并要求 ≤ 75% —— 后来新增的工具既不在分子也不在分母。added_after_compression 登记的是 2026-10-20 新增的 8 件（lit.* 七件与 conductor.escalate），它们的说明从来没被压过，不计入压缩比例。contract_amendments 是「契约合法演进」的内容寻址台账：差异必须与某条的 edits 逐项相等才算记过 reason，否则判据 ① 一律红。needles 是 tests 里 `assert X in <声明面>` 形态的字面量 X 中、压缩前逐字出现在该工具 summary 里的那些，判据 ④ 要求一条不少。重冻这张表 = 宣布「契约可以变了」，必须由人逐格看过（与 tests/golden/* 同一纪律）。2026-10-26 这一轮做了四件事，逐件登记、没有改门槛：① verify.check_formal 整条退场（裁定 2026-10-23 晚，真身迁到 formal.check_formal），它从 declarations / compression_cohort / summary_lens_before / needles 四处一起退出，baseline_summary_chars 因此少了它那 301 字符 —— 名额少一件，不是把分母改小；② 20 件新工具登记为 added_after_compression（不计入比例）；③ 26 件老工具的 46 处契约演进记进 contract_amendments（其中两条是 G9 已记过、这一轮只认账，一条 verify.verify_proof.returns 是链式两次演进、并成一条从基线一步记到现值）；④ verify.run_experiment 的 needle formal 随它的来源断言退役。max_ratio 仍是 0.75，MAX_RATIO 那一行判据一个字没动。 2026-10-31 这一轮把基线追到 HEAD：8 处契约演进逐项登记（conductor.board.returns / conductor.closing.params / conductor.closing.returns / conductor.patrol.returns / conductor.retire_child.returns / conductor.state.returns / conductor.watch.returns / trace.children.returns），其中 conductor.state 那条在原记录上补第三次演进、按现值重记；max_ratio 仍是 0.75，MAX_RATIO 一个字没动，也没有改断言或删项。 2026-11-01 这一轮：业主「将 H 的所有机械扫描工具统一成一个方便 H 使用」⇒ 新增 review.scan（七类 kinds 的统一入口，read，roles=H）⇒ n_tools 122 → 123，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，所以分子分母都不动）；既有 122 件的契约一个字未改，contract_amendments 因此不新增。 2026-11-04 这一轮：业主 2026-11-04 放权动禁改区 · FC-27 ⇒ 新增只读工具 doc.mapping_cells（roles=G，side_effect=read；按命题号取对应表那一行该填的每一格），n_tools 123 → 124，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，所以分子分母都不动）；既有 123 件的契约一个字未改，contract_amendments 因此不新增。「按现值重记」的是这一件新工具的说明与声明面，不是把任何一条判据放宽。 2026-11-04 晚（两态写进声明面）：verify.verify_proof 的 `returns` 说明补「`verdict` 是两态之一：`成立` / `有毛病`」，返回键集合一格未动⇒ 该格 amendment 的 `to` 按现值重记；max_ratio 与任何判据一个字未动。 2026-11-05（p242 契约台账追账）：补记七格新演进（table.list.params / table.list.returns / table.search.params / table.search.returns 的字段投影与 meta 那一格；fs.write / fs.edit 的失败 kind；doc.mapping_cells 的空串两种含义），按现值重记四格（doc.write_mapping.params / returns、verify.run_experiment.params、verify.verify_proof.returns —— 前三条与第四条各自把 2026-10-26 / 2026-11-04 的旧账合入），清掉两条过期账（lit_candidates 那条的差异已烘进基线、doc.write_mapping.params 的 2026-10-26 那条被现值重记完全覆盖），并给 search.shelf / search.literature 两条补上原日期。declarations / n_tools / 分母 / 名单 / MAX_RATIO 一格未动。 2026-11-05（`conductor.escalate` 的 `side_effect` 说真，业主裁定「乙」）：它往父的收件箱与会话事件流追加 `agent_message` + `agent_escalation` ⇒ 通信事件也是工作区写，声明从 `read` 改 `write_local`，`contract_amendments` 增一条（内容寻址：`side_effect` 的 `read → write_local`）；可达性不受影响（`UNIVERSAL_TOOLS` 不按副作用等级剥离，既有先例 `clock.timer_start`），`READONLY_CALL_EXCEPTIONS` 与 `READ_ONLY_WRITE_EXCEPTIONS` 一格未动，登记写集仍是空集。declarations / n_tools / 分母 / 名单 / MAX_RATIO 一格未动。 2026-11-08 p262：verify.verify_proof.params 按现值重记 —— `readonly_facts` 的说明改成手稿事实（命题正文 / 证明 / 依赖 / 签块）；同一格其余演进不变，MAX_RATIO / 分母 / 名单一格未动。 2026-11-08 p262：verify.run_experiment.params 按现值重记 —— `claim` 多一格 description（summary 里那句「自报 proof 降 cross_check / 崩溃记 inconclusive」挪到参数面，summary 腾出位置写两类 E 手稿）；MAX_RATIO / 分母 / 名单一格未动。 2026-11-10 p264：`conductor.status_report.side_effect` read→write_local 记一条 amendment（与 review.report 同类对齐）；压缩批次总量 6473→6343（73.49%），MAX_RATIO / 分母 / 名单一格未动。 2026-11-10：doc.build_document.returns 补 eval:（citation_coverage 把 eval_results 数进去，业主裁定 ③）。 2026-11-11 p277：新增只读工具 manuscripts.submission_reading（roles=全部可召唤角色，side_effect=read；读一份证明稿的提交状态：产出方 / 已签 / 已提交 / 时刻 / via，E/F 走收工自动提交、B 走收录；「未提交」与「没查成」分开报）⇒ n_tools 126 → 127，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，所以分子分母都不动）。同一批两件既有工具的 `returns` 按现值重记（attack.step 补 4 格收工自动提交读数、verify.verify_proof 去掉退役的 proof_no；同一格只留一条账，见 contract_amendments 的 date_amended）。既有 126 件其余契约一格未动，MAX_RATIO / 分母 / 压缩批次名单一格未动。 2026-11-11 丙（真机裁定「有 open findings 就不许 accepted」的连带）：review.review_document.returns 再补一格 open_findings（这一轮读到的未关闭 finding 条数，只加不减），该格 amendment 的 to 按现值重记并记 date_amended；declarations / n_tools / MAX_RATIO / 分母 / 压缩批次名单一格未动。 2026-11-15（p282 追账：DC·甲 / DC·丁 / D1·甲 / K1 四笔在基线之外改了声明面）这一轮：① `conjecture.register_conjecture` 整条退场（业主 2026-11-13 裁定，D1·甲）⇒ n_tools 128 → 127，declarations 与 added_after_compression 两处一起退出并登记进 `removed_after_compression`；它不在 compression_cohort 里、也没有 needle ⇒ 分母 / 名单 / `baseline_summary_chars` / `summary_lens_before` 一格未动。② 六格契约演进：三格按现值重记（conductor.closing::params 的「八格→七格」、conductor.closing::returns 的七格与 paper 落 readings.paper、verify.run_experiment::returns 的 `conjecture_ledger`），三格新记（doc.build_document / doc.list_documents / doc.register_dependency 的 kind 枚举各删一个死取值）。③ `max_ratio` 仍是 0.75，MAX_RATIO 与任何断言强度一个字没动。 2026-11-16 这一轮：`conductor.broadcast` 整件退场（业主逐字「广播工具…全面退场」），n_tools 127 → 126、n_cohort 85 → 84、baseline_summary_chars 8631 → 8523（逐件减去它压缩前的 108 字符）；声明、cohort、lens、needles 与那条 L-roles amendment 的 tools 名单一起清掉。MAX_RATIO 与 max_ratio 一个字没动。 2026-11-19 BATCH5 重冻（收 BATCH4 报的既有红）：`attack.create_plan.returns` 与 `attack.step.returns` 两格按**现值**重记 —— 两笔都是 BATCH3（`c7b2e7e9`）改了契约却漏记的账，不是本轮的新改动；同一格只留一条账，`to` 逐字等于现盘值（`value_edits` 现算），`from` 与既有那条账的其余字段一字未动。declarations / n_tools / 分母 / 压缩批次名单 / MAX_RATIO 一格未动，任何判据与断言强度也一个字未动。 2026-11-19 REPAIR66：三格 `returns` 按现值登记（`doc.build_document` 把 2026-11-10 的 `eval:` 那条与 K11 的归属两格合并重记；`verify.evidence_for` / `verify.list_experiments` 新记 `scope`）—— 三笔都是实现先返回、声明漏写的补齐，declarations / n_tools / 分母 / 名单 / MAX_RATIO 与任何判据强度一格未动。 2026-11-22 REDFIX-2（追 ADDR 的账）：`221f9ab2` 把 `manuscripts.list` 的 `to` 说明改成「角色名 + 广播退场」，同一句也进了它的 summary（60 → 95 字符，+35）⇒ 压缩批次比例 6407 / 8523 = 75.17% > 75%（超 15 字符）。处置：① `to` 的契约演进按现值登记一条 `contract_amendments`（`declarations` 未改）；② 那 35 字符是**新必读语义**（广播写入已退场、老行仍可读），2026-10-20 压缩前那份说明里没有对应句子可压 —— 按 2026-11-16 那一轮「名单/内容变了就逐件改分母」的同一口径，`summary_lens_before[\"manuscripts.list\"]` 78 → 113、`baseline_summary_chars` 8523 → 8558（只加这一笔的 35，其余 83 件一格未动），现量 6407 / 8558 = 74.87%。`MAX_RATIO` 与 `max_ratio` 一个字没动（0.75 还是 0.75），cohort 名单、declarations、needles 也一格未动 —— 这是「把新必读内容记进分母」，不是「把门槛调松」；任何新增长（含把这条说明再写胖）仍会照旧顶红。 2026-11-22 REFUSAL-TEXT-2：把拒信面两处说明演进按现值登记 —— ① `fs.write` 的`path` 说明里 `e-num-` 那句由「只对 D 拒」改成「`work/E/e-num-*` 只有 E 自己能写；别的角色一律拒」（原句会被读反，实测见 `temp/refusaltext2/REPORT.md`），该格既有amendment 的 `edits` 按现值重记；② `fs.edit` 的 `path` 说明由短句改成与 `fs.write` 共用 `RESERVED_PATH_HINT`，新记一条 amendment。`declarations` / n_tools / 分母 / cohort 名单 / MAX_RATIO 一格未动，任何判据强度也一个字未动。 2026-11-22 TOOLFACE-CLEAN（业主逐字：「角色不需要知道工具的具体实现，只需要知道工具能干什么以及怎么用工具，具体实现的描述仅可保留在代码注释」）：把模型可见面上的实现细节搬进 handler 的代码注释 —— 该轮动了 5 处契约格，逐条按现值记进 contract_amendments：clock.now.params（`include_wakes`「唤醒标记」→「唤醒通知」）、lit.stage_list.returns（`counts` 那句的词表常量名 → 「三态那三档」）、search.ingest_local.params（dry_run 去掉「不进事务」）、table.search.params（query 里 `textutil.normalize` → 「做归一化后」）、table.update.params（space 里 `numericproof._space_reading` → 「那一行那三格的既有规模字段」）。`declarations` / n_tools / 分母 / 压缩批次名单 / needles / MAX_RATIO 一格未动。`summary` 不在契约格里 —— 它变短只会让 ② 的比例更绿，不构成放宽。 2026-11-23 p319 冻结笔：三格契约演进按现值登记（`doc.build_document.params` 的 `kind` 退掉 `reproduction_report` 并按现值重记 `out_path` 说明；`fs.write.returns` / `fs.edit.returns` 各补 `standalone_appendix`）。`declarations` / n_tools / 分母 / cohort 名单 / needles / MAX_RATIO 一格未动。 2026-11-23 p319 同格旧账清理：`doc.build_document.params` 原有三条账（2026-11-15 删死取值；2026-11-22 下标链重记；2026-11-23 现值重记），其中 2026-11-15 / 2026-11-22 两条按现值重记后已退不回去 —— 2026-11-22 那条用 `replace_item` 下标链假设 `kind` 有 4 个取值，而 p319 合并笔把 `reproduction_report` 真的退掉后只剩 3 个，退到 idx=3 越界（正向判据当场 IndexError）。处置按本基线既有纪律「同一格只留一条账」：清掉这两条，保留 2026-11-23 那条完整账；两条的历史（2026-11-15 DC·甲 删死取值 / 2026-11-22 两笔既定变更）逐字留在这段话里。`declarations` 一格未动。 2026-11-23 p323：`fs.write.params` / `fs.edit.params` 的 `path` 描述按现值重记（PERM-MATRIX：保留面按名字判、五段分族拒绝面）；`declarations` / n_tools / 分母 / cohort 名单 / needles / MAX_RATIO 一格未动。 2026-11-23 p326：`conductor.state.returns` 与 `lit.stage_add.params` 两格按现值重记（state 的墙钟/预算/名册拒信读数；`lit.stage_add` 的 `url_origin` 取值域）；`declarations` / n_tools / 分母 / cohort 名单 / needles / MAX_RATIO 一格未动。 2026-11-27 CEDT-OWN（业主：「C 需要对自己的分析报告负责，如遇不合理的地方需要 edit 这个报告」＋「C 能读台账，就应该能读到逐命题逐证明路径的非平凡度档位」）：① 新增 `analysis.edit_report`（roles=C，side_effect=write_local，落点仍是 `analysis_reports` 一张表 —— 只改 created_by 归一等自己的那一行、`reason` 必填、留痕 `_report_amendments` 追加式）⇒ n_tools 126 → 127，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，分子分母都不动）；② `ledger.expand` / `ledger.resolve` 两格的 `returns` 各加一格 `nontriviality`（逐证明路径的档位，数据经 secretary_tier_ledger 现读；读不到即 checked=false）⇒ 两条 contract_amendments 逐项记。既有 126 件其余契约一格未动，MAX_RATIO / 分母 / 压缩批次名单 / needles 一格未动。 2026-12-09 追账：① 新增 `verify.void_experiment`（roles=E，side_effect=write_local；撤销一行实验的专用写口，五格留痕由框架现算）⇒ n_tools 128 → 129，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，分子分母都不动）；② `verify.verify_proof.returns` 按现值重记那条既有 amendment（`790e5521` / `45127e41` 把返回面扩到整条调用链的读数）；declarations / n_cohort / baseline_summary_chars / 压缩批次名单 / needles / MAX_RATIO 一格未动。 2026-12-09 TWO-POINTERS 追账：`doc.mapping_cells.returns` 按现值重记一格 —— `e5de18f8` 新增的 `evidence_status`（稿 / 正文 / 签是否同版）实跑已返回、声明面漏写，这一轮补进 `returns` 并记一条 amendment；declarations / n_tools / 分母 / 名单 / MAX_RATIO 一格未动。 2026-12-09 归属面追账：`doc.register_dependency.returns` 补 `owner_task` / `owner_instance` 两格（`1de847f4` 落库行已带，声明面漏写）；与同轮 `doc.mapping_cells` 的 `evidence_status` 一起逐格记 amendment。declarations / n_tools / 分母 / 名单 / MAX_RATIO 一格未动。",
+  "note": "工具说明压缩（业主批准的打法之一）的**改前基线**，2026-10-20 按「压缩批次」口径重冻。declarations 是每件工具的声明契约（params/returns/side_effect/external/roles/tags/handler_name），逐键冻结：判据 ① 用它证明「只改了说明」。compression_cohort 是压缩那一批的 85 个名字；baseline_summary_chars 是**这批人**压缩前的 summary 字符总数（必须逐件等于 summary_lens_before 之和），判据 ② 只在 cohort 上算比例并要求 ≤ 75% —— 后来新增的工具既不在分子也不在分母。added_after_compression 登记的是 2026-10-20 新增的 8 件（lit.* 七件与 conductor.escalate），它们的说明从来没被压过，不计入压缩比例。contract_amendments 是「契约合法演进」的内容寻址台账：差异必须与某条的 edits 逐项相等才算记过 reason，否则判据 ① 一律红。needles 是 tests 里 `assert X in <声明面>` 形态的字面量 X 中、压缩前逐字出现在该工具 summary 里的那些，判据 ④ 要求一条不少。重冻这张表 = 宣布「契约可以变了」，必须由人逐格看过（与 tests/golden/* 同一纪律）。2026-10-26 这一轮做了四件事，逐件登记、没有改门槛：① verify.check_formal 整条退场（裁定 2026-10-23 晚，真身迁到 formal.check_formal），它从 declarations / compression_cohort / summary_lens_before / needles 四处一起退出，baseline_summary_chars 因此少了它那 301 字符 —— 名额少一件，不是把分母改小；② 20 件新工具登记为 added_after_compression（不计入比例）；③ 26 件老工具的 46 处契约演进记进 contract_amendments（其中两条是 G9 已记过、这一轮只认账，一条 verify.verify_proof.returns 是链式两次演进、并成一条从基线一步记到现值）；④ verify.run_experiment 的 needle formal 随它的来源断言退役。max_ratio 仍是 0.75，MAX_RATIO 那一行判据一个字没动。 2026-10-31 这一轮把基线追到 HEAD：8 处契约演进逐项登记（conductor.board.returns / conductor.closing.params / conductor.closing.returns / conductor.patrol.returns / conductor.retire_child.returns / conductor.state.returns / conductor.watch.returns / trace.children.returns），其中 conductor.state 那条在原记录上补第三次演进、按现值重记；max_ratio 仍是 0.75，MAX_RATIO 一个字没动，也没有改断言或删项。 2026-11-01 这一轮：业主「将 H 的所有机械扫描工具统一成一个方便 H 使用」⇒ 新增 review.scan（七类 kinds 的统一入口，read，roles=H）⇒ n_tools 122 → 123，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，所以分子分母都不动）；既有 122 件的契约一个字未改，contract_amendments 因此不新增。 2026-11-04 这一轮：业主 2026-11-04 放权动禁改区 · FC-27 ⇒ 新增只读工具 doc.mapping_cells（roles=G，side_effect=read；按命题号取对应表那一行该填的每一格），n_tools 123 → 124，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，所以分子分母都不动）；既有 123 件的契约一个字未改，contract_amendments 因此不新增。「按现值重记」的是这一件新工具的说明与声明面，不是把任何一条判据放宽。 2026-11-04 晚（两态写进声明面）：verify.verify_proof 的 `returns` 说明补「`verdict` 是两态之一：`成立` / `有毛病`」，返回键集合一格未动⇒ 该格 amendment 的 `to` 按现值重记；max_ratio 与任何判据一个字未动。 2026-11-05（p242 契约台账追账）：补记七格新演进（table.list.params / table.list.returns / table.search.params / table.search.returns 的字段投影与 meta 那一格；fs.write / fs.edit 的失败 kind；doc.mapping_cells 的空串两种含义），按现值重记四格（doc.write_mapping.params / returns、verify.run_experiment.params、verify.verify_proof.returns —— 前三条与第四条各自把 2026-10-26 / 2026-11-04 的旧账合入），清掉两条过期账（lit_candidates 那条的差异已烘进基线、doc.write_mapping.params 的 2026-10-26 那条被现值重记完全覆盖），并给 search.shelf / search.literature 两条补上原日期。declarations / n_tools / 分母 / 名单 / MAX_RATIO 一格未动。 2026-11-05（`conductor.escalate` 的 `side_effect` 说真，业主裁定「乙」）：它往父的收件箱与会话事件流追加 `agent_message` + `agent_escalation` ⇒ 通信事件也是工作区写，声明从 `read` 改 `write_local`，`contract_amendments` 增一条（内容寻址：`side_effect` 的 `read → write_local`）；可达性不受影响（`UNIVERSAL_TOOLS` 不按副作用等级剥离，既有先例 `clock.timer_start`），`READONLY_CALL_EXCEPTIONS` 与 `READ_ONLY_WRITE_EXCEPTIONS` 一格未动，登记写集仍是空集。declarations / n_tools / 分母 / 名单 / MAX_RATIO 一格未动。 2026-11-08 p262：verify.verify_proof.params 按现值重记 —— `readonly_facts` 的说明改成手稿事实（命题正文 / 证明 / 依赖 / 签块）；同一格其余演进不变，MAX_RATIO / 分母 / 名单一格未动。 2026-11-08 p262：verify.run_experiment.params 按现值重记 —— `claim` 多一格 description（summary 里那句「自报 proof 降 cross_check / 崩溃记 inconclusive」挪到参数面，summary 腾出位置写两类 E 手稿）；MAX_RATIO / 分母 / 名单一格未动。 2026-11-10 p264：`conductor.status_report.side_effect` read→write_local 记一条 amendment（与 review.report 同类对齐）；压缩批次总量 6473→6343（73.49%），MAX_RATIO / 分母 / 名单一格未动。 2026-11-10：doc.build_document.returns 补 eval:（citation_coverage 把 eval_results 数进去，业主裁定 ③）。 2026-11-11 p277：新增只读工具 manuscripts.submission_reading（roles=全部可召唤角色，side_effect=read；读一份证明稿的提交状态：产出方 / 已签 / 已提交 / 时刻 / via，E/F 走收工自动提交、B 走收录；「未提交」与「没查成」分开报）⇒ n_tools 126 → 127，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，所以分子分母都不动）。同一批两件既有工具的 `returns` 按现值重记（attack.step 补 4 格收工自动提交读数、verify.verify_proof 去掉退役的 proof_no；同一格只留一条账，见 contract_amendments 的 date_amended）。既有 126 件其余契约一格未动，MAX_RATIO / 分母 / 压缩批次名单一格未动。 2026-11-11 丙（真机裁定「有 open findings 就不许 accepted」的连带）：review.review_document.returns 再补一格 open_findings（这一轮读到的未关闭 finding 条数，只加不减），该格 amendment 的 to 按现值重记并记 date_amended；declarations / n_tools / MAX_RATIO / 分母 / 压缩批次名单一格未动。 2026-11-15（p282 追账：DC·甲 / DC·丁 / D1·甲 / K1 四笔在基线之外改了声明面）这一轮：① `conjecture.register_conjecture` 整条退场（业主 2026-11-13 裁定，D1·甲）⇒ n_tools 128 → 127，declarations 与 added_after_compression 两处一起退出并登记进 `removed_after_compression`；它不在 compression_cohort 里、也没有 needle ⇒ 分母 / 名单 / `baseline_summary_chars` / `summary_lens_before` 一格未动。② 六格契约演进：三格按现值重记（conductor.closing::params 的「八格→七格」、conductor.closing::returns 的七格与 paper 落 readings.paper、verify.run_experiment::returns 的 `conjecture_ledger`），三格新记（doc.build_document / doc.list_documents / doc.register_dependency 的 kind 枚举各删一个死取值）。③ `max_ratio` 仍是 0.75，MAX_RATIO 与任何断言强度一个字没动。 2026-11-16 这一轮：`conductor.broadcast` 整件退场（业主逐字「广播工具…全面退场」），n_tools 127 → 126、n_cohort 85 → 84、baseline_summary_chars 8631 → 8523（逐件减去它压缩前的 108 字符）；声明、cohort、lens、needles 与那条 L-roles amendment 的 tools 名单一起清掉。MAX_RATIO 与 max_ratio 一个字没动。 2026-11-19 BATCH5 重冻（收 BATCH4 报的既有红）：`attack.create_plan.returns` 与 `attack.step.returns` 两格按**现值**重记 —— 两笔都是 BATCH3（`c7b2e7e9`）改了契约却漏记的账，不是本轮的新改动；同一格只留一条账，`to` 逐字等于现盘值（`value_edits` 现算），`from` 与既有那条账的其余字段一字未动。declarations / n_tools / 分母 / 压缩批次名单 / MAX_RATIO 一格未动，任何判据与断言强度也一个字未动。 2026-11-19 REPAIR66：三格 `returns` 按现值登记（`doc.build_document` 把 2026-11-10 的 `eval:` 那条与 K11 的归属两格合并重记；`verify.evidence_for` / `verify.list_experiments` 新记 `scope`）—— 三笔都是实现先返回、声明漏写的补齐，declarations / n_tools / 分母 / 名单 / MAX_RATIO 与任何判据强度一格未动。 2026-11-22 REDFIX-2（追 ADDR 的账）：`221f9ab2` 把 `manuscripts.list` 的 `to` 说明改成「角色名 + 广播退场」，同一句也进了它的 summary（60 → 95 字符，+35）⇒ 压缩批次比例 6407 / 8523 = 75.17% > 75%（超 15 字符）。处置：① `to` 的契约演进按现值登记一条 `contract_amendments`（`declarations` 未改）；② 那 35 字符是**新必读语义**（广播写入已退场、老行仍可读），2026-10-20 压缩前那份说明里没有对应句子可压 —— 按 2026-11-16 那一轮「名单/内容变了就逐件改分母」的同一口径，`summary_lens_before[\"manuscripts.list\"]` 78 → 113、`baseline_summary_chars` 8523 → 8558（只加这一笔的 35，其余 83 件一格未动），现量 6407 / 8558 = 74.87%。`MAX_RATIO` 与 `max_ratio` 一个字没动（0.75 还是 0.75），cohort 名单、declarations、needles 也一格未动 —— 这是「把新必读内容记进分母」，不是「把门槛调松」；任何新增长（含把这条说明再写胖）仍会照旧顶红。 2026-11-22 REFUSAL-TEXT-2：把拒信面两处说明演进按现值登记 —— ① `fs.write` 的`path` 说明里 `e-num-` 那句由「只对 D 拒」改成「`work/E/e-num-*` 只有 E 自己能写；别的角色一律拒」（原句会被读反，实测见 `temp/refusaltext2/REPORT.md`），该格既有amendment 的 `edits` 按现值重记；② `fs.edit` 的 `path` 说明由短句改成与 `fs.write` 共用 `RESERVED_PATH_HINT`，新记一条 amendment。`declarations` / n_tools / 分母 / cohort 名单 / MAX_RATIO 一格未动，任何判据强度也一个字未动。 2026-11-22 TOOLFACE-CLEAN（业主逐字：「角色不需要知道工具的具体实现，只需要知道工具能干什么以及怎么用工具，具体实现的描述仅可保留在代码注释」）：把模型可见面上的实现细节搬进 handler 的代码注释 —— 该轮动了 5 处契约格，逐条按现值记进 contract_amendments：clock.now.params（`include_wakes`「唤醒标记」→「唤醒通知」）、lit.stage_list.returns（`counts` 那句的词表常量名 → 「三态那三档」）、search.ingest_local.params（dry_run 去掉「不进事务」）、table.search.params（query 里 `textutil.normalize` → 「做归一化后」）、table.update.params（space 里 `numericproof._space_reading` → 「那一行那三格的既有规模字段」）。`declarations` / n_tools / 分母 / 压缩批次名单 / needles / MAX_RATIO 一格未动。`summary` 不在契约格里 —— 它变短只会让 ② 的比例更绿，不构成放宽。 2026-11-23 p319 冻结笔：三格契约演进按现值登记（`doc.build_document.params` 的 `kind` 退掉 `reproduction_report` 并按现值重记 `out_path` 说明；`fs.write.returns` / `fs.edit.returns` 各补 `standalone_appendix`）。`declarations` / n_tools / 分母 / cohort 名单 / needles / MAX_RATIO 一格未动。 2026-11-23 p319 同格旧账清理：`doc.build_document.params` 原有三条账（2026-11-15 删死取值；2026-11-22 下标链重记；2026-11-23 现值重记），其中 2026-11-15 / 2026-11-22 两条按现值重记后已退不回去 —— 2026-11-22 那条用 `replace_item` 下标链假设 `kind` 有 4 个取值，而 p319 合并笔把 `reproduction_report` 真的退掉后只剩 3 个，退到 idx=3 越界（正向判据当场 IndexError）。处置按本基线既有纪律「同一格只留一条账」：清掉这两条，保留 2026-11-23 那条完整账；两条的历史（2026-11-15 DC·甲 删死取值 / 2026-11-22 两笔既定变更）逐字留在这段话里。`declarations` 一格未动。 2026-11-23 p323：`fs.write.params` / `fs.edit.params` 的 `path` 描述按现值重记（PERM-MATRIX：保留面按名字判、五段分族拒绝面）；`declarations` / n_tools / 分母 / cohort 名单 / needles / MAX_RATIO 一格未动。 2026-11-23 p326：`conductor.state.returns` 与 `lit.stage_add.params` 两格按现值重记（state 的墙钟/预算/名册拒信读数；`lit.stage_add` 的 `url_origin` 取值域）；`declarations` / n_tools / 分母 / cohort 名单 / needles / MAX_RATIO 一格未动。 2026-11-27 CEDT-OWN（业主：「C 需要对自己的分析报告负责，如遇不合理的地方需要 edit 这个报告」＋「C 能读台账，就应该能读到逐命题逐证明路径的非平凡度档位」）：① 新增 `analysis.edit_report`（roles=C，side_effect=write_local，落点仍是 `analysis_reports` 一张表 —— 只改 created_by 归一等自己的那一行、`reason` 必填、留痕 `_report_amendments` 追加式）⇒ n_tools 126 → 127，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，分子分母都不动）；② `ledger.expand` / `ledger.resolve` 两格的 `returns` 各加一格 `nontriviality`（逐证明路径的档位，数据经 secretary_tier_ledger 现读；读不到即 checked=false）⇒ 两条 contract_amendments 逐项记。既有 126 件其余契约一格未动，MAX_RATIO / 分母 / 压缩批次名单 / needles 一格未动。 2026-12-09 追账：① 新增 `verify.void_experiment`（roles=E，side_effect=write_local；撤销一行实验的专用写口，五格留痕由框架现算）⇒ n_tools 128 → 129，declarations 加它一行并登记进 added_after_compression（它不进压缩批次，分子分母都不动）；② `verify.verify_proof.returns` 按现值重记那条既有 amendment（`790e5521` / `45127e41` 把返回面扩到整条调用链的读数）；declarations / n_cohort / baseline_summary_chars / 压缩批次名单 / needles / MAX_RATIO 一格未动。 2026-12-09 TWO-POINTERS 追账：`doc.mapping_cells.returns` 按现值重记一格 —— `e5de18f8` 新增的 `evidence_status`（稿 / 正文 / 签是否同版）实跑已返回、声明面漏写，这一轮补进 `returns` 并记一条 amendment；declarations / n_tools / 分母 / 名单 / MAX_RATIO 一格未动。 2026-12-09 归属面追账：`doc.register_dependency.returns` 补 `owner_task` / `owner_instance` 两格（`1de847f4` 落库行已带，声明面漏写）；与同轮 `doc.mapping_cells` 的 `evidence_status` 一起逐格记 amendment。declarations / n_tools / 分母 / 名单 / MAX_RATIO 一格未动。 2026-12-23 B2 run19（工具面契约追账）：5 处参数声明按现值登记 —— ① `conductor.board.params`：`limit` description 的默认值 20 → 200（pending 多时传 500 或按 board_open_count 调大）；② `table.list.params`：`fields` 的描述追写键名规则（必须取真实键、不要猜别名，猜错 param_error 并列出可投影字段）；③ `table.search.params`：`select` 的描述同步追写键名规则（它仍不参与搜索）；④ `table.update.params`：`abandon_kind` 的 enum 与描述由四档扩到五档（追加 `no_longer_needed`），`abandon_basis` / `patch` 的措辞由四档改为五档；⑤ `verify.void_experiment.params`：`experiment_id` 承接 adopt_claim 的老 E 实例责任面，`reason_code` 追加 `no_longer_needed` 并写明 why 要写清理由。其中 table.list / table.search / table.update 三格按既有纪律「按现值重记」更新了各自的旧账（并把 2026-11-05 / 2026-11-15 / 2026-11-22 几条同步到现值，历史逐字留在 reason 里）；conductor.board / verify.void_experiment 各新记一条。`declarations` / n_tools / 分母 / cohort 名单 / needles / MAX_RATIO 一格未动。",
   "assembly": "build_registry(store=Store(ws), workspace_root=ws, roles=tuple(ROLES), strict=True).registry ⇒ 114 件工具（与 tests/test_tool_summary_readings.py 同一口径）；compression_cohort 是压缩那一批的 85 件",
   "n_tools": 129,
   "n_cohort": 84,
@@ -6401,7 +6401,7 @@
         "table.list"
       ],
       "key": "params",
-      "reason": "068cc9d9（工具面 · 字段投影，2026-11-05）：`table.list` 加 `fields` —— 查台账不必读整本（statements 的 proof_text 全文动辄数千字符）；省略 = 整行，与改前逐字相同。它是可选投影，不新增语义。",
+      "reason": "068cc9d9（工具面 · 字段投影，2026-11-05）：`table.list` 加 `fields` —— 查台账不必读整本（statements 的 proof_text 全文动辄数千字符）；省略 = 整行，与改前逐字相同。它是可选投影，不新增语义。｜ 2026-12-23 B2 run19 按现值重记：本条的 `add_key` 值随 `fields` 的 description 更新（键名必须取 `table.schema` / `table.get` 返回的真实键，不要猜别名；猜错会 param_error 并列出该表可投影字段）。该格完整现值账见 2026-11-22 那条。",
       "date": "2026-11-05",
       "edits": [
         {
@@ -6413,10 +6413,11 @@
               "type": "string"
             },
             "minItems": 1,
-            "description": "字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）"
+            "description": "字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）。**键名必须取 `table.schema` 或 `table.get` 返回的真实键，不要猜别名**（如 `manuscripts` / `content_read` 不是列）；猜错会 param_error 并列出该表可投影的字段，按返回的清单重交。"
           }
         }
-      ]
+      ],
+      "date_amended": "2026-12-23"
     },
     {
       "tools": [
@@ -6439,7 +6440,7 @@
         "table.search"
       ],
       "key": "params",
-      "reason": "068cc9d9（工具面 · 字段投影，2026-11-05）：`table.search` 加 `select`（与 table.list 的 `fields` 是同一件事：只回这几个键）；它不参与搜索 —— 搜哪些字段仍由 `fields` 决定。两个名字分工不同，说明里写清才不会被当成同义词。",
+      "reason": "068cc9d9（工具面 · 字段投影，2026-11-05）：`table.search` 加 `select`（与 table.list 的 `fields` 是同一件事：只回这几个键）；它不参与搜索 —— 搜哪些字段仍由 `fields` 决定。两个名字分工不同，说明里写清才不会被当成同义词。｜ 2026-12-23 B2 run19 按现值重记：本条的 `add_key` 值随 `select` 的 description 更新（键名必须取自 `table.schema` / 真实行键；未知列会受控拒并列出可投影字段）。该格完整现值账见 2026-11-22 那条。",
       "date": "2026-11-05",
       "edits": [
         {
@@ -6451,10 +6452,11 @@
               "type": "string"
             },
             "minItems": 1,
-            "description": "字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定"
+            "description": "字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；键名必须取自 `table.schema` / 真实行键，不要猜别名（未知列会受控拒并列出可投影字段）；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定"
           }
         }
-      ]
+      ],
+      "date_amended": "2026-12-23"
     },
     {
       "tools": [
@@ -6541,7 +6543,7 @@
         "table.update"
       ],
       "key": "params",
-      "reason": "2026-11-07 p256（放弃理由四档）：`table.update` 的 `params` 从「五格」补到七格 —— 新增 `experiment_id`（counterexample 档：`experiments` 里那条真跑过、`result=refutes`、带非空反例、且检验的是被放弃这一条的反例实验）与 `space`（space_too_large 档：枚举参数与规模，取 `numericproof._space_reading` 的既有字段），并把 `abandon_kind` 的 enum / description 与 `abandon_basis` 的 description 从两档写成四档。七键逐项登记；其余 123 件工具的契约一个字未动；`summary` 在压缩批次内等量压缩（本件 123 → 177 字符，批次总量 6470/8631 = 74.9623%，≤75%）。 2026-11-15（p283）：`salvaged` 从「difficulty 档必填且非空」改成「可选」（业主语义：放弃之后按正常流程注册新命题是主路径，事后要记成可取之处再给）；同一批的 `specs/d.py` / `f.py` / `m.py` 与本工具说明同步。",
+      "reason": "2026-11-07 p256（放弃理由四档）：`table.update` 的 `params` 从「五格」补到七格 —— 新增 `experiment_id`（counterexample 档：`experiments` 里那条真跑过、`result=refutes`、带非空反例、且检验的是被放弃这一条的反例实验）与 `space`（space_too_large 档：枚举参数与规模，取 `numericproof._space_reading` 的既有字段），并把 `abandon_kind` 的 enum / description 与 `abandon_basis` 的 description 从两档写成四档。七键逐项登记；其余 123 件工具的契约一个字未动；`summary` 在压缩批次内等量压缩（本件 123 → 177 字符，批次总量 6470/8631 = 74.9623%，≤75%）。 2026-11-15（p283）：`salvaged` 从「difficulty 档必填且非空」改成「可选」（业主语义：放弃之后按正常流程注册新命题是主路径，事后要记成可取之处再给）；同一批的 `specs/d.py` / `f.py` / `m.py` 与本工具说明同步。｜ 2026-12-23 B2 run19 按现值重记：本条的 `add_key` 值随 `abandon_kind`（四档 → 五档，追加 `no_longer_needed`）、`abandon_basis` 等 description 更新。该格完整现值账见 2026-11-29 那条。",
       "date": "2026-11-15",
       "edits": [
         {
@@ -6549,7 +6551,7 @@
           "path": "params/properties/abandon_basis",
           "value": {
             "type": "string",
-            "description": "换号理由正文：math_error 点名错在第几步、错是什么；difficulty 说清难在哪；counterexample 写清哪一个参数组让它假；space_too_large 写清为什么在合理成本内做不到。只在 patch.status=abandoned 时用，且那时必填。"
+            "description": "换号理由正文：math_error 点名错在第几步、错是什么；difficulty 说清难在哪；counterexample 写清哪一个参数组让它假；space_too_large 写清为什么在合理成本内做不到；no_longer_needed 写清为什么对核心理论成果不再需要（不要拿它掩盖数学错误或困难）。只在 patch.status=abandoned 时用，且那时必填。"
           }
         },
         {
@@ -6561,9 +6563,10 @@
               "math_error",
               "difficulty",
               "counterexample",
-              "space_too_large"
+              "space_too_large",
+              "no_longer_needed"
             ],
-            "description": "换号理由的档（四档）：math_error（命题有实质数学错误）/ difficulty（证明遇到难以逾越的困难）/ counterexample（发现反例）/ space_too_large（枚举空间过于宏大）。只在 patch.status=abandoned 时用，且那时必填。"
+            "description": "换号理由的档（五档）：math_error（命题有实质数学错误）/ difficulty（证明遇到难以逾越的困难）/ counterexample（发现反例）/ space_too_large（枚举空间过于宏大）/ no_longer_needed（命题没错，只是对核心理论成果不再需要：贡献度/相关度不足、已被新命题替代、论文/文档未引用）。只在 patch.status=abandoned 时用，且那时必填。"
           }
         },
         {
@@ -6621,14 +6624,14 @@
           }
         }
       ],
-      "date_amended": "2026-11-22"
+      "date_amended": "2026-12-23"
     },
     {
       "tools": [
         "table.search"
       ],
       "key": "params",
-      "reason": "2026-11-09 两把尺统一后的声明面收口：`table.search` 的 `query` / `fields` 两条 description 改成真口径 —— statements 表按命题语义面匹配（`label` / `statement_full` 经 `textutil.normalize` 归一后包含），`fields` 省略时 statements = 这两列、其它表 = 全部标量字符串字段；点名内容面之外的字段与归一后为空的查询都是受控拒绝。旧文案说「省略=全部标量字符串字段」，在 statements 上已与实现相反。本条的编辑清单里还带着 2026-11-05 那条 `select` add_key（内容逐字相同、两条 amendment 各自成立）：判据按「整份差异逐项对上」匹配，所以整份记在这里。结构 / 枚举 / required / 默认值一字未动，其余 123 件工具的契约一个字未动。",
+      "reason": "2026-11-09 两把尺统一后的声明面收口：`table.search` 的 `query` / `fields` 两条 description 改成真口径 —— statements 表按命题语义面匹配（`label` / `statement_full` 经 `textutil.normalize` 归一后包含），`fields` 省略时 statements = 这两列、其它表 = 全部标量字符串字段；点名内容面之外的字段与归一后为空的查询都是受控拒绝。旧文案说「省略=全部标量字符串字段」，在 statements 上已与实现相反。本条的编辑清单里还带着 2026-11-05 那条 `select` add_key（内容逐字相同、两条 amendment 各自成立）：判据按「整份差异逐项对上」匹配，所以整份记在这里。结构 / 枚举 / required / 默认值一字未动，其余 123 件工具的契约一个字未动。｜ 2026-12-23 B2 run19 按现值重记：本条的 `add_key` 值随 `select` 的 description 更新（键名必须取自 `table.schema` / 真实行键；未知列会受控拒并列出可投影字段）。该格完整现值账见 2026-11-22 那条。",
       "date": "2026-11-09",
       "edits": [
         {
@@ -6652,11 +6655,11 @@
               "type": "string"
             },
             "minItems": 1,
-            "description": "字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定"
+            "description": "字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；键名必须取自 `table.schema` / 真实行键，不要猜别名（未知列会受控拒并列出可投影字段）；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定"
           }
         }
       ],
-      "date_amended": "2026-11-22"
+      "date_amended": "2026-12-23"
     },
     {
       "tools": [
@@ -7417,7 +7420,7 @@
         "table.list"
       ],
       "key": "params",
-      "reason": "两笔既定变更 + 一格新增可选参数：① 2026-11-22 `eval_results` 退役 ⇒ `table` 描述 17→16、enum 少一项；② `table.list` 新增可选的字段投影 `fields`（只回这几个键；省略 = 整行、与改前逐字相同）—— `table_tools.py` 里 `_PROJECTION_PROP` 是它的声明，`table.list` 的 returns 与 handler 形参都已接上。新增的是一格**可选**属性（`required` 没加它），所以旧调用形状逐字不变。",
+      "reason": "两笔既定变更 + 一格新增可选参数：① 2026-11-22 `eval_results` 退役 ⇒ `table` 描述 17→16、enum 少一项；② `table.list` 新增可选的字段投影 `fields`（只回这几个键；省略 = 整行、与改前逐字相同）—— `table_tools.py` 里 `_PROJECTION_PROP` 是它的声明，`table.list` 的 returns 与 handler 形参都已接上。新增的是一格**可选**属性（`required` 没加它），所以旧调用形状逐字不变。｜ 2026-12-23 B2 run19（字段投影措辞）：`fields` 的 description 追写键名规则 —— 键名必须取 `table.schema` 或 `table.get` 返回的真实键，不要猜别名（`manuscripts` / `content_read` 不是列）；猜错会 `param_error` 并列出该表可投影的字段。只改参数说明，不新增 / 不删键，`required` 未变；本条 `add_key` 的 value 按现值重记，整格 edits = 基线 → 现值（含前一笔 `eval_results` 退役 17→16）。",
       "date": "2026-11-22",
       "edits": [
         {
@@ -7429,7 +7432,7 @@
               "type": "string"
             },
             "minItems": 1,
-            "description": "字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）"
+            "description": "字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）。**键名必须取 `table.schema` 或 `table.get` 返回的真实键，不要猜别名**（如 `manuscripts` / `content_read` 不是列）；猜错会 param_error 并列出该表可投影的字段，按返回的清单重交。"
           }
         },
         {
@@ -7443,14 +7446,15 @@
           "path": "params/properties/table/enum",
           "item": "eval_results"
         }
-      ]
+      ],
+      "date_amended": "2026-12-23"
     },
     {
       "tools": [
         "table.search"
       ],
       "key": "params",
-      "reason": "两笔既定变更 + 一格新增可选参数：① 2026-11-22 `eval_results` 退役 ⇒ `table` 描述 17→16、enum 少一项；② `table.search` 新增可选 `select`（字段投影，与 `table.list` 的 `fields` 是同一件事、且不参与搜索），并把 `fields` / `query` 的说明更新成 statements 表按内容面匹配的口径（`label` / `statement_full` 经 `textutil.normalize` 归一后包含，归一后为空 ⇒ 受控拒绝）—— `table_tools.py` 里与 `normalized_keywords` / `matched_keywords` 是同一把尺。新增键是可选的，`required` 没动。",
+      "reason": "两笔既定变更 + 一格新增可选参数：① 2026-11-22 `eval_results` 退役 ⇒ `table` 描述 17→16、enum 少一项；② `table.search` 新增可选 `select`（字段投影，与 `table.list` 的 `fields` 是同一件事、且不参与搜索），并把 `fields` / `query` 的说明更新成 statements 表按内容面匹配的口径（`label` / `statement_full` 经 `textutil.normalize` 归一后包含，归一后为空 ⇒ 受控拒绝）—— `table_tools.py` 里与 `normalized_keywords` / `matched_keywords` 是同一把尺。新增键是可选的，`required` 没动。｜ 2026-12-23 B2 run19（`_SELECT_PROP` 措辞）：`select` 的 description 追写键名规则 —— 键名必须取自 `table.schema` / 真实行键，不要猜别名（未知列会受控拒并列出可投影字段）；它仍不参与搜索（搜哪些字段由 `fields` 决定）。`fields` / `query` 的说明与 2026-11-22 那一轮一致；表 17→16 与 `eval_results` 退役同前。本条 edits 按基线 → 现值逐项重记。",
       "date": "2026-11-22",
       "edits": [
         {
@@ -7474,7 +7478,7 @@
               "type": "string"
             },
             "minItems": 1,
-            "description": "字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定"
+            "description": "字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；键名必须取自 `table.schema` / 真实行键，不要猜别名（未知列会受控拒并列出可投影字段）；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定"
           }
         },
         {
@@ -7489,14 +7493,14 @@
           "item": "eval_results"
         }
       ],
-      "date_amended": "2026-11-22"
+      "date_amended": "2026-12-23"
     },
     {
       "tools": [
         "table.update"
       ],
       "key": "params",
-      "reason": "2026-11-22 两笔既定变更：① `eval_results` 退役 ⇒ `table` 描述 17→16、enum 少一项；② 换号（abandon）那一支把四档理由的证据面写进参数声明：新增 `abandon_kind`（四档，词表是 `table_tools` 用的 `ABANDON_KINDS`）、`abandon_basis`、`defect_ref`（math_error 档）、`difficulty` 与可选 `salvaged`（difficulty 档，业主 2026-11-15：放弃时可以不指向任何引理）、`experiment_id`（counterexample 档）、`space`（space_too_large 档）。七格全是新增的**可选**属性（`required` 未变），handler 形参已逐格接上。",
+      "reason": "2026-11-22 两笔既定变更：① `eval_results` 退役 ⇒ `table` 描述 17→16、enum 少一项；② 换号（abandon）那一支把四档理由的证据面写进参数声明：新增 `abandon_kind`（四档，词表是 `table_tools` 用的 `ABANDON_KINDS`）、`abandon_basis`、`defect_ref`（math_error 档）、`difficulty` 与可选 `salvaged`（difficulty 档，业主 2026-11-15：放弃时可以不指向任何引理）、`experiment_id`（counterexample 档）、`space`（space_too_large 档）。七格全是新增的**可选**属性（`required` 未变），handler 形参已逐格接上。｜ 2026-12-23 B2 run19 按现值重记：`abandon_kind` 的 enum 由四档增到五档（追加 `no_longer_needed`）并改五档描述；`abandon_basis` 补 `no_longer_needed` 一句。该格完整现值账见 2026-11-29 那条。",
       "date": "2026-11-22",
       "edits": [
         {
@@ -7504,7 +7508,7 @@
           "path": "params/properties/abandon_basis",
           "value": {
             "type": "string",
-            "description": "换号理由正文：math_error 点名错在第几步、错是什么；difficulty 说清难在哪；counterexample 写清哪一个参数组让它假；space_too_large 写清为什么在合理成本内做不到。只在 patch.status=abandoned 时用，且那时必填。"
+            "description": "换号理由正文：math_error 点名错在第几步、错是什么；difficulty 说清难在哪；counterexample 写清哪一个参数组让它假；space_too_large 写清为什么在合理成本内做不到；no_longer_needed 写清为什么对核心理论成果不再需要（不要拿它掩盖数学错误或困难）。只在 patch.status=abandoned 时用，且那时必填。"
           }
         },
         {
@@ -7516,9 +7520,10 @@
               "math_error",
               "difficulty",
               "counterexample",
-              "space_too_large"
+              "space_too_large",
+              "no_longer_needed"
             ],
-            "description": "换号理由的档（四档）：math_error（命题有实质数学错误）/ difficulty（证明遇到难以逾越的困难）/ counterexample（发现反例）/ space_too_large（枚举空间过于宏大）。只在 patch.status=abandoned 时用，且那时必填。"
+            "description": "换号理由的档（五档）：math_error（命题有实质数学错误）/ difficulty（证明遇到难以逾越的困难）/ counterexample（发现反例）/ space_too_large（枚举空间过于宏大）/ no_longer_needed（命题没错，只是对核心理论成果不再需要：贡献度/相关度不足、已被新命题替代、论文/文档未引用）。只在 patch.status=abandoned 时用，且那时必填。"
           }
         },
         {
@@ -7587,7 +7592,7 @@
           "item": "eval_results"
         }
       ],
-      "date_amended": "2026-11-22"
+      "date_amended": "2026-12-23"
     },
     {
       "tools": [
@@ -8246,7 +8251,7 @@
         "table.update"
       ],
       "key": "params",
-      "reason": "2026-11-29 修路（业主口径：V 判命题层 fault 之后，不许把改述版挂成同一命题的第二份证明继续 active；正确流程是 B 以数学错误理由判错 / 放弃，并补证伪论证）：`table.update` 的 `patch` 声明补 `statements` 的七个格 —— `status` / `kind` / `quote_reason`（`STATEMENT_META_PATCH_KEYS`）与 `construction` / `counterexample_valid` / `hard_to_prove` / `proof_no`（`STATEMENT_RETIRE_PATCH_KEYS`），四格证据键与终态白名单逐键对齐；`patch` 的 description 写清「判错写 `patch={\"status\":\"refuted\"}` + 三选一证据：`defect_ref` / `experiment_id` 走顶层、`construction` 写 patch」。这是把**已有的写口**补进声明面（不是新增写路）：handler 形参仍是 `table` / `id` / `patch` + 放弃七格，`construction` 等四格本来就走 `patch` 被 `Secretary.amend_statement_meta` 收下。`params` 其余格 / `returns` / `roles` / `tags` / `handler_name` 一字未动；`summary` 仍 ≤100 字、压缩批次比例仍 ≤75%。 2026-11-30 收口（p347 之后按现值重记）：本批六条修法又动了这一格的说明/枚举/新增键，按「同一格只留一条账、to 逐字等于现盘值」的既有纪律把这条账的 edits 重记到现值；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。",
+      "reason": "2026-11-29 修路（业主口径：V 判命题层 fault 之后，不许把改述版挂成同一命题的第二份证明继续 active；正确流程是 B 以数学错误理由判错 / 放弃，并补证伪论证）：`table.update` 的 `patch` 声明补 `statements` 的七个格 —— `status` / `kind` / `quote_reason`（`STATEMENT_META_PATCH_KEYS`）与 `construction` / `counterexample_valid` / `hard_to_prove` / `proof_no`（`STATEMENT_RETIRE_PATCH_KEYS`），四格证据键与终态白名单逐键对齐；`patch` 的 description 写清「判错写 `patch={\"status\":\"refuted\"}` + 三选一证据：`defect_ref` / `experiment_id` 走顶层、`construction` 写 patch」。这是把**已有的写口**补进声明面（不是新增写路）：handler 形参仍是 `table` / `id` / `patch` + 放弃七格，`construction` 等四格本来就走 `patch` 被 `Secretary.amend_statement_meta` 收下。`params` 其余格 / `returns` / `roles` / `tags` / `handler_name` 一字未动；`summary` 仍 ≤100 字、压缩批次比例仍 ≤75%。 2026-11-30 收口（p347 之后按现值重记）：本批六条修法又动了这一格的说明/枚举/新增键，按「同一格只留一条账、to 逐字等于现盘值」的既有纪律把这条账的 edits 重记到现值；declarations / n_tools / 分母 / cohort 名单 / MAX_RATIO 与任何判据强度一格未动。｜ 2026-12-23 B2 run19（放弃五档）：`abandon_kind` 的 enum 追加 `no_longer_needed`（放弃理由四档 → 五档；该档 = 命题没错，只是对核心理论成果不再需要：贡献度 / 相关度不足、已被新命题替代、论文 / 文档未引用）；`abandon_kind` / `abandon_basis` 的 description 同步补第五档（`abandon_basis` 还写明不要拿它掩盖数学错误或困难）；`patch` 的 description 「顶层四档理由」→「顶层五档理由」。`patch/properties` 与其余 `add_key` 值未变；本条 edits 按基线 → 现值逐项重记。",
       "date": "2026-11-30",
       "edits": [
         {
@@ -8254,7 +8259,7 @@
           "path": "params/properties/abandon_basis",
           "value": {
             "type": "string",
-            "description": "换号理由正文：math_error 点名错在第几步、错是什么；difficulty 说清难在哪；counterexample 写清哪一个参数组让它假；space_too_large 写清为什么在合理成本内做不到。只在 patch.status=abandoned 时用，且那时必填。"
+            "description": "换号理由正文：math_error 点名错在第几步、错是什么；difficulty 说清难在哪；counterexample 写清哪一个参数组让它假；space_too_large 写清为什么在合理成本内做不到；no_longer_needed 写清为什么对核心理论成果不再需要（不要拿它掩盖数学错误或困难）。只在 patch.status=abandoned 时用，且那时必填。"
           }
         },
         {
@@ -8266,9 +8271,10 @@
               "math_error",
               "difficulty",
               "counterexample",
-              "space_too_large"
+              "space_too_large",
+              "no_longer_needed"
             ],
-            "description": "换号理由的档（四档）：math_error（命题有实质数学错误）/ difficulty（证明遇到难以逾越的困难）/ counterexample（发现反例）/ space_too_large（枚举空间过于宏大）。只在 patch.status=abandoned 时用，且那时必填。"
+            "description": "换号理由的档（五档）：math_error（命题有实质数学错误）/ difficulty（证明遇到难以逾越的困难）/ counterexample（发现反例）/ space_too_large（枚举空间过于宏大）/ no_longer_needed（命题没错，只是对核心理论成果不再需要：贡献度/相关度不足、已被新命题替代、论文/文档未引用）。只在 patch.status=abandoned 时用，且那时必填。"
           }
         },
         {
@@ -8299,7 +8305,7 @@
           "op": "set_scalar",
           "path": "params/properties/patch/description",
           "from": "只写要改的字段",
-          "to": "只写要改的字段。改 `statements` 时：`status` / `kind` / `quote_reason` 就地改；**放弃**写 `{\"status\":\"abandoned\"}` + 顶层四档理由。**命题判错不在这里改**：`refuted` 只能经证伪通道（证伪论证稿 → 证伪形态 V 签 → `own.refute_by_sign`）；写 `{\"status\":\"refuted\"}` 或任何证伪证据格都会得到受控拒与指路（一个字节都不写）。"
+          "to": "只写要改的字段。改 `statements` 时：`status` / `kind` / `quote_reason` 就地改；**放弃**写 `{\"status\":\"abandoned\"}` + 顶层五档理由。**命题判错不在这里改**：`refuted` 只能经证伪通道（证伪论证稿 → 证伪形态 V 签 → `own.refute_by_sign`）；写 `{\"status\":\"refuted\"}` 或任何证伪证据格都会得到受控拒与指路（一个字节都不写）。"
         },
         {
           "op": "add_key",
@@ -8377,7 +8383,8 @@
           "path": "params/properties/table/enum",
           "item": "eval_results"
         }
-      ]
+      ],
+      "date_amended": "2026-12-23"
     },
     {
       "tools": [
@@ -8838,6 +8845,49 @@
           "path": "returns",
           "from": "{'path','bytes','sha256','created'}",
           "to": "{'path','bytes','sha256','created'}；失败：ok=False + kind(reserved_framework_artifact/reserved_framework_ledger/path_denied/exists/too_large/not_observed/stale_version/standalone_appendix/dangling_citation/proof_evidence_not_found) + data=None"
+        }
+      ]
+    },
+    {
+      "tools": [
+        "conductor.board"
+      ],
+      "key": "params",
+      "reason": "2026-12-23 B2 run19（看板分页默认值）：`conductor.board` 的 `limit` description 由「最多列几项（默认 20）」改为「最多列几项（默认 200；pending 多时传 500 或按 board_open_count 调大）」—— 与 `Conductor.board_view` / `conductor_board` 的默认值 200 对齐，并告诉模型 pending 多时怎么调大。只改参数说明，参数名 / 类型 / required 未动，`declarations` 不重冻；本条 edits 由 `value_edits()` 从基线现算。",
+      "date": "2026-12-23",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "params/properties/limit/description",
+          "from": "最多列几项（默认 20）",
+          "to": "最多列几项（默认 200；pending 多时传 500 或按 board_open_count 调大）"
+        }
+      ]
+    },
+    {
+      "tools": [
+        "verify.void_experiment"
+      ],
+      "key": "params",
+      "reason": "2026-12-23 B2 run19（老实例责任面 + 「不再需要」第五档）：① `experiment_id` 的 description 扩成「本写者名下仍 active 的行，或本实例已用 `manuscripts.adopt_claim` 接手其 manuscript 的老 E 实例行」—— 承接 manuscripts.adopt_claim 的责任面；② `reason_code` 的 enum 追加 `no_longer_needed`（结果没错但对核心理论成果不再需要：贡献度 / 相关度不足、已被替代、论文未引用），description 同步写清该档与「why 写清理由」，其余档位措辞不变。只改参数声明，`required` 未动；`declarations` 不重冻，本条 edits 由 `value_edits()` 从基线现算。",
+      "date": "2026-12-23",
+      "edits": [
+        {
+          "op": "set_scalar",
+          "path": "params/properties/experiment_id/description",
+          "from": "要撤销的那一行实验号（如 '000038'）；只能是本写者名下、仍 active 的行。",
+          "to": "要撤销的那一行实验号（如 '000038'）；本写者名下仍 active 的行，或本实例已用 manuscripts.adopt_claim 接手其 manuscript 的老 E 实例行。"
+        },
+        {
+          "op": "set_scalar",
+          "path": "params/properties/reason_code/description",
+          "from": "可选；不给就按「脚本是否真的变了 + 关键词」判一档，判不出来会拒。code_changed=脚本改了；duplicate_registration=同脚本同命题重复登记；superseded=被新实验取代；run_failed=实验没跑成；refuted_by_v=V 的会审/签否定。",
+          "to": "可选；不给就按「脚本是否真的变了 + 关键词」判一档，判不出来会拒。code_changed=脚本改了；duplicate_registration=同脚本同命题重复登记；superseded=被新实验取代；no_longer_needed=结果没错但对核心理论成果不再需要（贡献度/相关度不足、已被替代、论文未引用），why 写清理由；run_failed=实验没跑成；refuted_by_v=V 的会审/签否定。"
+        },
+        {
+          "op": "append_item",
+          "path": "params/properties/reason_code/enum",
+          "item": "no_longer_needed"
         }
       ]
     }

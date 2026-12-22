@@ -1538,6 +1538,8 @@ EXPERIMENT_STATUSES = (EXPERIMENT_ACTIVE, EXPERIMENT_VOIDED)
 #:   * `duplicate_registration` —— 同一份脚本 + 同一命题被重复登记了两行
 #:     （真机 exp:000038 / exp:000042 同 path、同 hash、同 claim_key 双 active）；
 #:   * `superseded` —— 这一行被新的一行取代（例如档位从 proof 改记 cross_check）；
+#:   * `no_longer_needed` —— 这一行/结果本身没被指错，只是已不再需要（对核心理论成果
+#:     的贡献度/相关度不足、已有替代、或论文/文档不再引用）；由 E 按价值判断放弃；
 #:   * `run_failed` —— 那一趟实验没跑成，它的读数不该再算证据；
 #:   * `refuted_by_v` —— V 的会审/签给出了否定结论，原登记不再算数。
 #:
@@ -1545,12 +1547,15 @@ EXPERIMENT_STATUSES = (EXPERIMENT_ACTIVE, EXPERIMENT_VOIDED)
 VOID_REASON_CODE_CHANGED = "code_changed"
 VOID_REASON_CODE_DUPLICATE_REGISTRATION = "duplicate_registration"
 VOID_REASON_CODE_SUPERSEDED = "superseded"
+#: 2026-12-23（业主口径：放弃理由「不再需要」扩充给 B 和 E）：结果没错，但不再需要。
+VOID_REASON_CODE_NO_LONGER_NEEDED = "no_longer_needed"
 VOID_REASON_CODE_RUN_FAILED = "run_failed"
 VOID_REASON_CODE_REFUTED_BY_V = "refuted_by_v"
 VOID_REASON_CODES = (
     VOID_REASON_CODE_CHANGED,
     VOID_REASON_CODE_DUPLICATE_REGISTRATION,
     VOID_REASON_CODE_SUPERSEDED,
+    VOID_REASON_CODE_NO_LONGER_NEEDED,
     VOID_REASON_CODE_RUN_FAILED,
     VOID_REASON_CODE_REFUTED_BY_V,
 )
@@ -2519,10 +2524,11 @@ class Experiment:
                     raise ValueError(
                         "理由码 code_changed 不成立：code_hash 与 voided_code_to 是同一份"
                         "脚本的指纹（脚本没变）。改档位 / 重复登记 / 被取代 / 没跑成 / "
-                        "V 判否请分别用 reason_code="
+                        "不再需要 / V 判否请分别用 reason_code="
                         f"{VOID_REASON_CODE_DUPLICATE_REGISTRATION!r} / "
                         f"{VOID_REASON_CODE_SUPERSEDED!r} / "
                         f"{VOID_REASON_CODE_RUN_FAILED!r} / "
+                        f"{VOID_REASON_CODE_NO_LONGER_NEEDED!r} / "
                         f"{VOID_REASON_CODE_REFUTED_BY_V!r}")
                 _want = experiment_void_reason(code_hash_from=self.code_hash,
                                                code_hash_to=self.voided_code_to)

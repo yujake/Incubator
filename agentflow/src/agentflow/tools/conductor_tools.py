@@ -2050,7 +2050,7 @@ def conductor_status_report(_conductor, since: str = "", out_dir: str = "") -> T
     "conductor.board",
     '只读：板上还挂着什么。一行 = 一个工作项；expects=ack 读过算完，expects=work 交付算完。读不成是 checked=false，不是空板',
     {"type": "object",
-     "properties": {"limit": {"type": "number", "description": "最多列几项（默认 20）"}},
+     "properties": {"limit": {"type": "number", "description": "最多列几项（默认 200；pending 多时传 500 或按 board_open_count 调大）"}},
      "required": [], "additionalProperties": False},
     side_effect="read",
     roles=("M",),
@@ -2062,7 +2062,7 @@ def conductor_status_report(_conductor, since: str = "", out_dir: str = "") -> T
     example='看板：回 board_open_items / board_open_count 与合成项',
     example_code='conductor.board(limit=50)',
 )
-def conductor_board(_conductor, limit: int = 20) -> ToolResult:
+def conductor_board(_conductor, limit: int = 200) -> ToolResult:
     """工具体：转发 `Conductor.board_view`（工具只做适配层，权限判定不在这一层）。
 
     "读不成"必须显式报错而不是回一个空板：`checked=False` 说明没查成，

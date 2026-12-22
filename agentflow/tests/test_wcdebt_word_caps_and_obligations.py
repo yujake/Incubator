@@ -477,7 +477,7 @@ OBLIGATIONS: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
                           "说清难在哪，**不指任何引理也可以**"), "四档前两档"),
     ("D18-07", "D_ITEM", ("`counterexample`**：给 `experiment_id`",
                           "`space_too_large`**：给 `space`"), "四档后两档"),
-    ("D18-08", "D_ITEM", ("逐档填法见手册「换号时把理由给清：四档」", "只给接口"), "指针到手册"),
+    ("D18-08", "D_ITEM", ("逐档填法见手册「换号时把理由给清：五档」", "只给接口"), "指针到手册"),
     ("D18-09", "D_ITEM", ("`abandon_reason_missing`", "`abandon_difficulty_not_genuine`",
                           "`abandon_salvaged_not_reviewable`"), "三个受控码"),
     ("D18-10", "D_ITEM", ("非正文三格", "会触发作废", "`v-resubmit` 项随之 `done` + `expired`",
@@ -697,7 +697,7 @@ DELETED: tuple[tuple[str, str, str, str, str, str], ...] = (
      "**每一档那几格要填成什么才算数**（`defect_ref` 的形状与它指的那一行、反例实验的三个条件、`space` 的规模读数、`salvaged` 可选但要满足什么、`quote_reason` 怎么拼）逐条在手册「换号时把理由给清：四档」那一节 —— 那才是这一档的填法权威，这一段只给接口。",
      "重复", "上一批 D6 已把逐档填法的唯一权威收进手册那一节，政策只留接口；"
      "这段又把五处填法逐条列了一遍，正是 `test_fixmrest_three_dedups.py` 的 "
-     "D_FILL_FINGERPRINTS 要防的第二份正文。", "逐档填法见手册「换号时把理由给清：四档」"),
+     "D_FILL_FINGERPRINTS 要防的第二份正文。", "逐档填法见手册「换号时把理由给清：五档」"),
     ("D-D18-b", "D", "看到被 V 打回的证明，两条路选一条", "矛盾",
      "新增的证伪段说「命题本身被判错 ⇒ 走证伪通道，不是放弃」；旧句却把任何「被 V 打回」"
      "都塞进「重送 / 放弃」两条路。改成「被 V 打回、错在某一步的」，把命题级判错让给证伪段。",

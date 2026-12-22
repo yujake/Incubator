@@ -6854,7 +6854,19 @@ class Conductor:
             if not self._is_board_item(row):
                 return "", f"{task_id} 不是板项（kind 为空）⇒ 它的状态不由状态机管", False
             cur = str(row.get("item_state") or "queued")
-            move = self.item_move(cur, state)
+            # 2026-12-23（真机 triangle-close2 证据）：`stopctl.block_remaining_tasks`
+            # 在用户优雅停机时把未完成的板项翻成 `block`；`block` 在 `ITEM_MOVES`
+            # 没有出边，于是**框架凭证据收口**（`close_item_by_evidence`：重送已有
+            # 干净签/命题已放弃 / 收录已有行…）也撞 `back` 永远关不掉 ——
+            # t-000065 等 13 条 v-resubmit 在 V 重签+B 收录后仍 `item_state=block`，
+            # M 的 ack 被 obligation_needs_evidence 拒、void 被 not_authorized 拒、
+            # wake_blocked 因 owner=M 自己在飞而 skip ⇒ 收工门永远卡 v_sign_obligations。
+            # 只给 `by_evidence=True` 的框架证据收口开 `block → done`；角色侧
+            # ack/void/状态机（`item_move` 仍返回 back）一个字节都不放宽。
+            if by_evidence and cur == "block" and state == "done":
+                move = self.ITEM_MOVE_FORWARD
+            else:
+                move = self.item_move(cur, state)
             if move == self.ITEM_MOVE_BACK:
                 return "", f"{task_id} 已经到过 {cur!r}（不许倒退或重复迁移）", False
             if (state == "done" and not by_evidence
@@ -9443,7 +9455,7 @@ class Conductor:
                 "by_state": by_state, "by_close": by_close,
                 "old_instance_rows": len(self._tasks()) - len(rows)}
 
-    def board_view(self, *, limit: int = 20, by_task_id: str = "") -> dict[str, Any]:
+    def board_view(self, *, limit: int = 200, by_task_id: str = "") -> dict[str, Any]:
         """给主控/父级看的"还挂着什么"（只读，不含建议）。
 
         口径（甲形态的一条硬约束）：`tasks` 现在有两类行 —— 板项（`kind` 非空）与老实例行

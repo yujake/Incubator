@@ -154,7 +154,8 @@ def _rows(ctx: TableContext, table: str, *,
     if _RS.owned(table):
         who = _RS.caller(ctx.store)
         return _RS.scope_rows(table, rows, role=who["role"], task_id=who["task_id"],
-                              instance=who["instance"], code=who.get("code") or "")
+                              instance=who["instance"], code=who.get("code") or "",
+                              store=ctx.store)
     return rows
 
 
@@ -1115,9 +1116,11 @@ _PROJECTION_PROP = {
     "type": "array",
     "items": {"type": "string"},
     "minItems": 1,
-    "description": ("字段投影：只回这几个键（例如 statements 的 "
-                    "stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，"
-                    "含 proof_text 全文）"),
+      "description": ("字段投影：只回这几个键（例如 statements 的 "
+                       "stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，"
+                       "含 proof_text 全文）。**键名必须取 `table.schema` 或 `table.get` "
+                       "返回的真实键，不要猜别名**（如 `manuscripts` / `content_read` 不是列）；"
+                       "猜错会 param_error 并列出该表可投影的字段，按返回的清单重交。"),
 }
 #: 同一件事在 `table.search` 那一格的名字叫 `select`：它的 `fields` 已经是"搜哪些字段"，
 #: 两个含义不能共用一个参数名（改 `fields` 的语义就是改既有调用方的行为）。
@@ -1126,8 +1129,10 @@ _SELECT_PROP = {
     "type": "array",
     "items": {"type": "string"},
     "minItems": 1,
-    "description": ("字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；"
-                    "省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定"),
+      "description": ("字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；"
+                       "键名必须取自 `table.schema` / 真实行键，不要猜别名（未知列会受控拒"
+                       "并列出可投影字段）；省略=整行。注意它不参与搜索：搜哪些字段仍由 "
+                       "`fields` 决定"),
 }
 
 
@@ -2910,7 +2915,8 @@ def table_get(ctx: TableContext, *, table: str, id: str) -> ToolResult:
             if _RS.owned(table) and not _RS.visible(table, target, role=who["role"],
                                                     task_id=who["task_id"],
                                                     instance=who["instance"],
-                                                    code=who.get("code") or ""):
+                                                    code=who.get("code") or "",
+                                                    store=ctx.store):
                 return fail(
                     (f"{_RS.ROW_NOT_VISIBLE}：`{table}` 里确实有主键 {id}，但它归另一支笔"
                      "（同一角色的另一个实例）⇒ 这次调用读不到它。"
@@ -3206,13 +3212,35 @@ def _void_route_hint(table: str, row: Mapping[str, Any]) -> str:
             "（谁撤的 / 事务时刻 / 64 位 sha / 理由 / 码），不要在这里手填。")
 
 
+def _responsibility_reown_refusal(table: str, current: Mapping[str, Any],
+                                  patch: Mapping[str, Any], who: Mapping[str, Any],
+                                  store: Any) -> tuple[str, str] | None:
+    """责任面（接手老 e-proof 稿）只放行读/改/作废，不许改 experiments 行的归属格：
+    否则接手人可把 owner_instance_code 改成自己，释放占用后仍永久拥有该行。"""
+    cells = {"owner_instance_code", "owner_task", "owner_instance"}
+    if str(table or "") != "experiments" or not any(str(k) in cells for k in (patch or {})):
+        return None
+    cur_code = str(_RS.owner_of(current).get("code") or "")
+    my_code = str((who or {}).get("code") or "")
+    if (cur_code and my_code and cur_code != my_code
+            and _RS._claim_responsible("experiments", current,
+                                       role=str((who or {}).get("role") or ""),
+                                       code=my_code, store=store)):
+        return ("row_owner_readonly",
+                "row_owner_readonly：你凭接手的 e-proof 稿对这个 experiments 行只有读/改/作废的"
+                "临时责任面，不能改归属格（owner_task / owner_instance / owner_instance_code）"
+                "——归属是历史事实；释放占用后责任面即失效，不能靠自改归属永久接管。"
+                "要改归属只能走人工/修复审计口。")
+    return None
+
+
 # TOOLFACE-CLEAN（业主 2026-11-22：实现只留在代码注释里）
 # 原文（旧 param space）：「取 numericproof._space_reading 的既有字段」。规模读数的内部函数名属实现；模型要知道的是「可以直接给区间 / 枚举例数 / 那一行那三格」。
 # 判据：`tests/test_tool_face_three_segments.py` 钉住这条 needle（'_space_reading'）
 # 仍在注释里、且不在模型可见面上。
 @tool(
     "table.update",
-    "改一行：statements 改 status/kind/quote_reason；放弃按四档给证据；"
+    "改一行：statements 改 status/kind/quote_reason；放弃按五档给证据；"
     "refuted 只经证伪通道：证伪论证稿 + V 签 → own.refute_by_sign。",
     _obj(
         {
@@ -3222,7 +3250,7 @@ def _void_route_hint(table: str, row: Mapping[str, Any]) -> str:
                 "type": "object",
                 "description": ("只写要改的字段。改 `statements` 时：`status` / `kind` / "
                                 "`quote_reason` 就地改；**放弃**写 `{\"status\":\"abandoned\"}`"
-                                " + 顶层四档理由。**命题判错不在这里改**：`refuted` 只能经"
+                                " + 顶层五档理由。**命题判错不在这里改**：`refuted` 只能经"
                                 "证伪通道（证伪论证稿 → 证伪形态 V 签 → "
                                 "`own.refute_by_sign`）；写 `{\"status\":\"refuted\"}` 或任何"
                                 "证伪证据格都会得到受控拒与指路（一个字节都不写）。"),
@@ -3276,15 +3304,19 @@ def _void_route_hint(table: str, row: Mapping[str, Any]) -> str:
             },
             "abandon_kind": {
                 "type": "string", "enum": list(_SA.ABANDON_KINDS),
-                "description": "换号理由的档（四档）：math_error（命题有实质数学错误）/ "
+                "description": "换号理由的档（五档）：math_error（命题有实质数学错误）/ "
                                "difficulty（证明遇到难以逾越的困难）/ counterexample"
-                               "（发现反例）/ space_too_large（枚举空间过于宏大）。只在 "
+                               "（发现反例）/ space_too_large（枚举空间过于宏大）/ "
+                               "no_longer_needed（命题没错，只是对核心理论成果不再需要："
+                               "贡献度/相关度不足、已被新命题替代、论文/文档未引用）。只在 "
                                "patch.status=abandoned 时用，且那时必填。"},
             "abandon_basis": {
                 "type": "string",
                 "description": "换号理由正文：math_error 点名错在第几步、错是什么；difficulty "
                                "说清难在哪；counterexample 写清哪一个参数组让它假；"
-                               "space_too_large 写清为什么在合理成本内做不到。只在 "
+                               "space_too_large 写清为什么在合理成本内做不到；"
+                               "no_longer_needed 写清为什么对核心理论成果不再需要（不要拿它"
+                               "掩盖数学错误或困难）。只在 "
                                "patch.status=abandoned 时用，且那时必填。"},
             "defect_ref": {
                 "type": "string",
@@ -3345,18 +3377,14 @@ def table_update(ctx: TableContext, *, table: str, id: str, patch: Mapping[str, 
                  experiment_id: str = "",
                  space: Mapping[str, Any] | None = None) -> ToolResult:
     """部分更新。
-
     实现上是"读整行 → 覆盖 patch → 整行校验 → 整行写回"，而不是"只写 patch 的字段"：
     后者要先做字段级校验，等于把 `validate()` 的逻辑拆开重写一遍，两套规则迟早会漂移。
     整行验证则天然保证"改完之后这一行仍然是合法的"（比如 `concept_ids` 改完必须仍是
     升序去重的形态 —— 那一档现在由 `schema.normalize_set_fields` 在写前排好序，
     读数落在 `meta.normalized` 上，见 `_hand_typed_id_refusal` 同批的 D5）。
-
     `literature.path` 的两格（M4，2026-11-05）见 `table.create` 的同名一段：归一化只在
     这一笔真的写了 path 时做（patch 里没有 path ⇒ 存量原样保留，不替业主改盘）。
-
     ## `literature` 的两道写侧判据（2026-11-21 BOOKPORT ②）
-
     1. 身份格不许改（`_literature_identity_refusal`）：`title` / `doi` / `year` /
        `authors` / `venue` / `type` / `language` 一出现就受控拒
        （`identity_cell_refused`）。理由与 26 次真机读数见那个函数的 docstring ——
@@ -3373,7 +3401,7 @@ def table_update(ctx: TableContext, *, table: str, id: str, patch: Mapping[str, 
     `experiment_id` / `space` 不是可写的列：它们是"放弃命题"这件事的理由形状。`statements`
     那一笔在下发路由之前把它们并进载荷，于是 `Secretary.amend_statement_meta` 能在写之前判它们
     （受控拒 = 一个字节都不写）。判据本体只有一份（`statementabandon.check_abandon_reason`），
-    四档各有各的证据：math_error 要 `defect_ref`、difficulty 要 `difficulty`（`salvaged`
+    五档各有各的证据：math_error 要 `defect_ref`、difficulty 要 `difficulty`（`salvaged`
     可空：放弃之后按正常流程注册新命题是合法路径）、counterexample 要 `experiment_id`、
     space_too_large 要 `space`。
 
@@ -3474,9 +3502,13 @@ def table_update(ctx: TableContext, *, table: str, id: str, patch: Mapping[str, 
                                               code=_who.get("code") or "")
             if _forged is not None:
                 return fail(_forged[1], table=table, id=id, kind=_forged[0])
+            _reown = _responsibility_reown_refusal(table, current, patch, _who, ctx.store)
+            if _reown is not None:
+                return fail(_reown[1], table=table, id=id, kind=_reown[0])
             _owner_refused = _RS.write_refusal(table, current, op="update",
                                                role=_who["role"], task_id=_who["task_id"],
-                                               instance=_who["instance"], code=_who.get("code") or "")
+                                               instance=_who["instance"], code=_who.get("code") or "",
+                                               store=ctx.store)
             if _owner_refused is not None:
                 return fail(_owner_refused[1], table=table, id=id, kind=_owner_refused[0])
             # ---- `literature` 身份格的写侧判据（BOOKPORT ②）：本口不改"这一行是谁"。
@@ -3614,7 +3646,8 @@ def table_delete(ctx: TableContext, *, table: str, id: str) -> ToolResult:
             _owner_refused = _RS.write_refusal(table, row, op="delete",
                                                role=_who["role"], task_id=_who["task_id"],
                                                instance=_who["instance"],
-                                               code=_who.get("code") or "")
+                                               code=_who.get("code") or "",
+                                               store=ctx.store)
             if _owner_refused is not None:
                 return fail(_owner_refused[1], table=table, id=id,
                             found=True, deleted=False, kind=_owner_refused[0])

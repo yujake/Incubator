@@ -140,6 +140,46 @@ def test_d_a_six_digit_number_that_is_not_a_conjecture_id_is_green(
     assert got.get("violations") == [], got
 
 
+def test_d_prefixed_ids_and_structured_ids_are_not_conjecture_naming(tmp_path: pathlib.Path) -> None:
+    """2026-12-23 真机 triangle：D 派 F 修 b-proof-000001.md / stmt:000001 / exp:000001 时
+    旧的正则把文本里的 6 位号误判成「点名猜想 000001」⇒ 4 次派活被拒。
+    结构化 id 字段与带前缀的对象号（b-proof-/stmt:/exp:/t-）都不算点名猜想。"""
+    st = _workspace(tmp_path)
+    with st.tx("conjectures", actor="agent-D") as tx:
+        for cid in ("000001", "000002", "000003"):
+            tx.upsert("conjectures", {
+                "conjecture_id": cid, "statement": f"猜想 {cid}：夹具。",
+                "form": "universal", "status": "proposed",
+                "testable": {"parameters": {}, "criterion": "枚举到 n=6", "falsified_by": "反例"},
+                "origin": "report:r-1", "created_by": "agent-D",
+            })
+    _dispatch(
+        st,
+        task=("修 b-proof-000001 第 2 步的穷举无据缺陷；核对 stmt:000001、stmt:000002、"
+              "exp:000001；等 t-000222 回执后按 stmt:000003 的依赖重送 V"),
+        params={"stmt_id": "000001", "manuscript": "manuscripts/B/b-proof-000001.md",
+                "obligation_task": "t-000222", "related_exp": "exp:000001",
+                "related_manuscript": "manuscripts/E/e-num-000001.md",
+                "question_id": "000001", "research_question_id": "000002",
+                "experiments": ["000001"], "experiment_ids": ["000001"],
+                "obligation_key": "000003",
+                "repair_items": [{"statement": "000003"}],
+                "proof_sha256": "26d3a2cf8591c8356a63f5d1a0a85a7b03124b5c6e284852c9d7f6dbf7deab0f"},
+    )
+    got = DP.dispatch_text_problems(st.root)
+    assert got.get("checked") is True, got
+    assert got.get("violations") == [], got
+
+
+def test_d_problem_key_naming_a_conjecture_is_still_red(tmp_path: pathlib.Path) -> None:
+    """D-3（审计）：`params.problem_key` 不能成为绕行口——它历史上就是 conjecture_id 的别名。"""
+    st = _workspace(tmp_path)
+    _dispatch(st, task="沿计数增长方向找一条可判定命题", params={"problem_key": CONJ})
+    got = DP.dispatch_text_problems(st.root)
+    assert got.get("checked") is True, got
+    assert [v["conjecture_id"] for v in (got.get("violations") or [])] == [CONJ], got
+
+
 # ============================================================ 反真空
 def test_e_removing_the_id_matcher_turns_the_red_case_green(
         tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:

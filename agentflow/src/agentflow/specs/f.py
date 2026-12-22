@@ -190,6 +190,13 @@ SPEC = AgentSpec(
             "（业主 2026-11-18）：稿没拿到 V 签就一直推进 —— 连续无进展、轮数用尽都不关它；"
             "要提前收场只能 `attack.abandon_plan`。不许用'再建一份"
             "计划'代替推进：同一个 `problem_key` 的重复 `create_plan` 会命中既有计划并把它原样返回 —— 那不是进展（draft/37 §136 的活性判据会把它读出来）。",
+            "**老实例留下的 f 稿与孤儿 plan**：原主已终态/销号时，先 "
+            "`manuscripts.adopt_claim(manuscript=\"manuscripts/F/f-proof-<号>.md\", why=\"原主已终态，我来接手\")` "
+            "把同族 f 稿接进自己的责任面（无活主才可）；接手后该稿归你读写/更新状态。"
+            "孤儿 plan（`created_by_task` 已终态、没有活主）同角色 F 可直接接手处置；"
+            "若它对核心理论成果已不再需要（贡献度/相关度不足、已有替代），用 "
+            "`attack.abandon_plan(reason=\"不再需要\")`（建议给 `basis` 说明为什么不再需要，可选）；"
+            "plan 没毛病、只是不再推进目标所必需才用这一档，不要拿它绕过数学错误或困难。",
             "卡住要落字段：子目标标 `blocked` 时 `blocked_reason` 必填（'不许静默卡住'是 schema 的硬条件）—— 卡在等谁、等哪一件（例如「等 A 完成检索请求 r-000X」）"
             "都写进那一格，别只写在回报的散文里；`attack.status` 读得到它。",
             # V 的结论只剩两态 —— 写侧已经产不出第三态，模型回「看不出来」那一族措辞会被
@@ -286,13 +293,15 @@ SPEC = AgentSpec(
             "全趟的收工报告由收工门判（**是读数，不拦这一趟**）—— 见上面「送审之后这一趟还不能收工」）。"
             "它逐份列「有稿无签」清单（`unsigned_manuscripts`：族 / 号 / sha / 为什么没签）——"
             "清单不是门，但清单上每一份都是下一次委托要重做的活。两条出路：① 重送 V 拿到干净的「成立」；② 这条命题确实攻不动 ⇒ 派 **B** 把它**明确放弃**"
-            "（B 走 `table.update`：`status=abandoned`，理由按四档之一给 —— **`math_error`**：指出错在第几步、错的是什么 ＋ "
+               "（B 走 `table.update`：`status=abandoned`，理由按五档之一给 —— **`math_error`**：指出错在第几步、错的是什么 ＋ "
             "`defect_ref`（`verifications/<号>.jsonl#v-00000N`）；**`difficulty`**：说清难在哪（**命题级**的 "
             "`salvaged` 可以先不指："
             "放弃之后按正常流程注册新命题去攻坚 —— 加强条件版 / 中间逻辑链 / 负面事实 / 其它，不机械；事后要记成可取之处再给 `salvaged`，每条 `label` 与 `stmt_id`、在册且 active/lemma/有正文有证明有经手人。**plan 级 `difficulty` 仍必须给 `salvaged`**"
             "（`attack.abandon_plan` 缺 ⇒ `abandon_salvaged_missing`）；**不要用 `不再需要` 绕过**）；"
             "**`counterexample`**：给 `experiment_id`（那条真跑过、"
-            "`result=refutes` 且检验的是这条命题的反例实验）＋ 说清哪一个参数组让它假；**`space_too_large`**："
+               "`result=refutes` 且检验的是这条命题的反例实验）＋ 说清哪一个参数组让它假；**`space_too_large`**："
+               "**`no_longer_needed`**：写清为什么命题没错但对核心理论成果"
+               "不再需要（贡献度/相关度不足、已有替代、论文未引用），不要拿它掩盖数学错误或困难；"
             "给 `space`（枚举参数与规模）＋ 说清为什么在合理成本内做不到。那一段理由的落盘形状是 "
             "`quote_reason=abandoned@<ISO8601>@<结构化理由>`（标记与时间戳由系统拼，你只给这几档理由那几格）。"
             "理由空着 / `difficulty` 不是真困难 ⇒ 写盘前受控拒"

@@ -5646,3 +5646,49 @@ b2-full15（HEAD 59d01eca，16,391 条）9 红归因：
 未变（15 格）。
 
 本笔 = p405
+
+
+#: p405 → p406（2026-12-23，放弃五档 / 老实例接手 / M 全量 pending 分诊 / 工具面同步）
+
+- 放弃口径扩为五档：新增 `no_longer_needed`（命题没错、但对核心理论成果不再需要；B 命题/概念、E 实验行、
+  F plan 可用；须写清 `abandon_basis`/`why`，不能拿它掩盖数学错误或困难）。B/E/F/D/M 提示词、手册与
+  `table.update`/`verify.void_experiment` 声明同步；D 手册与旧文压缩以守 D_prompt / D_abandon_item 线。
+- 老实例留下的未完成稿：B/F 的稿先 `manuscripts.adopt_claim` 把同族稿接进责任面（原主无活主才可）；
+  E 接手 e-proof/e-num 后对应 experiments 行一并归责任面（可读/改/void）；不接手直接写会被
+  `claim_not_yours`（B/F 稿）或 `row_not_yours`（E 行）拒。rowscope 责任面判据只认 adopt 接手记录。
+- M：`收工-一份权威结论` 的「交差」段改为「交差之前：全量看 pending，按价值分诊」；`conductor.board`
+  默认 limit 20→200；M 教法用 `board_open_count` 只数台账板项、合成项另看 `pending_attack_count` /
+  `pending_search_count`（search 上限 20），并核 `data/tasks.json`；低价值项优先用 `no_longer_needed` 与
+  `conductor.void_items`（expects=work 需 `[不再需要] withdrawn=stmt:… :: 为什么` 三档证据）放弃；
+  M prompt / M_policy 等量压缩守字数线。M 不得在还有子代理/板项/blocker 时以「没有计时器」交差；
+  最后 `conductor.closing(goal_met=True)` 必须 `can_close=true` 且 `machine_pass=true`。
+- 工具面：`conductor.board` limit 默认 200 与 pending 提示、`table.list/search/update` 的投影/放弃参数说明、
+  `verify.void_experiment` 的 `no_longer_needed` 六档与接手责任面说明；契约基线按 amendment 逐项记账。
+- 按规抬 p406：重算 11 格摘要；重冻 `agent_surface_snapshot.json`、`tool_surface_snapshot.json`、
+  `f_prompt_literals.json`；`prompt_cache_warm.json` 两档重跑；`ROLE-GUIDE.md` 重生成；
+  `FROZEN_PINS` / `_VERSION_ARTIFACTS` 同步重钉。
+
+## 键集
+
+未变（15 格）。
+
+本笔 = p406
+
+
+#: p406 → p407（2026-12-23，M 手册可执行性修正 + 重送义务补教 + closing 三态读侧）
+
+- 全量 B2（run20）暴露：M 新收尾册正文点名 `manuscripts.adopt_claim`，但 M 的工具面没有它
+  （`agent_skills.validate()` 红）；改为「同族 B/E/F 先认领（`adopt_claim`）老稿接责任面」。
+- 同次压缩把 M 手册里 `v-resubmit@` 的幂等键/不欠 ack 教法一并删掉了（test_the_unsigned_loop 红）；
+  在新的收尾段补回：重送板项 `v-resubmit@<命题号>@<proof_sha256>` 不欠 ack，只有新的干净「成立」
+  或父/M 显式撤销能收口；M prompt/policy 仍守字数线（M_prompt ≤112250）。
+- closing 新增的 work-void 留痕读侧改调 `lifecycle.state_of_statement`（`_LC.ABANDONED`），不再在
+  closing.py 自发比较 `"abandoned"` 字面（test_lifecycle_three_states g 条）。
+- p406 的 facts 账本两格 + p407 一格；按规抬 p407：重算摘要、重冻 golden/F 字面、两档 warm、
+  重生成文档、重钉 FROZEN_PINS / _VERSION_ARTIFACTS。键集未变（15 格）。
+
+## 键集
+
+未变（15 格）。
+
+本笔 = p407

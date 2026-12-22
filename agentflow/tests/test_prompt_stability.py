@@ -2234,7 +2234,14 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
                 "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
                 "note": "抬版本 p405（2026-12-22，点名优化/自动二阶段仅无真V签/概念）：B policy 新口径；"
                         "agent_surface_snapshot / f_prompt_literals / prompt_cache_warm 重冻；"
-                        "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"}
+                        "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+               {"version": "p406", "count": 15,
+                "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+                "note": "抬版本 p406（2026-12-23）：放弃五档/no_longer_needed、老实例 adopt、M 全量 pending 分诊、工具面；"
+                        "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
+               {"version": "p407", "count": 15,
+                "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+                "note": "抬版本 p407（2026-12-23）：M 手册可执行性/重送教法修正、closing 三态读侧；facts 落点一格未动 ⇒ 键集仍 15 格"}
       )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

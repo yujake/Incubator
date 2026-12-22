@@ -332,8 +332,81 @@ def _all_producer_roles() -> set[str]:
 # ---------------------------------------------------------------- 读侧
 
 
+def _adopted_instance_codes(holder: Mapping[str, Any]) -> set[str]:
+    """这一格占用经 `adopt_claim` 从哪些老实例接手而来（没有接手记录 ⇒ 空集）。
+
+    只认 `adopt_claim` 落下的 `adopted_from` / `chain`（`kind == "adopt"`）；
+    `claim_for_write` 普通续写 / 覆盖留下的 `previous` 不算接手 —— 同一实例的
+    续写也会更新 `previous`。这是责任面与「这一行本来就归我」之间的分界。
+    """
+    codes: set[str] = set()
+    adopted = holder.get("adopted_from")
+    if isinstance(adopted, Mapping):
+        for key in ("instance_code", "task_id"):
+            value = str(adopted.get(key) or "").strip()
+            if value:
+                codes.add(value)
+    chain = holder.get("chain")
+    if isinstance(chain, list):
+        for step in chain:
+            if not isinstance(step, Mapping) or str(step.get("kind") or "") != "adopt":
+                continue
+            origin = step.get("from")
+            if isinstance(origin, Mapping):
+                for key in ("instance_code", "task_id"):
+                    value = str(origin.get(key) or "").strip()
+                    if value:
+                        codes.add(value)
+    return codes
+
+
+def _claim_responsible(table: str, row: Mapping[str, Any] | None, *, role: str = "",
+                       code: str = "", store: Any = None) -> bool:
+    """E 对老实例实验行的「责任面」放行：当前 E 实例已通过
+    `manuscripts.adopt_claim` 接手该行的 `manuscript`（如 `e-proof-000000.md`），
+    且该占用仍活跃（未 released），则视同这一行的责任主。
+
+    只对 `experiments` + E + 行上有 `manuscript` 且占用同 `instance_code` 生效，
+    并且必须是接手来的：行的身份格 `owner_instance_code` 要指着这次接手
+    的来源老实例（`adopted_from` / `chain` 里的那一任），不是当前实例自己的
+    台账号。光有同 `instance_code` 的占用、没有接手记录 ⇒ 不放行：否则把本趟
+    台账号写进身份格的反真空行也会被「责任面」兜过去（判据
+    `test_void_uses_the_callers_own_instance_code.py::test_c`）。
+    归属判据本身不放宽：没有明确接手的人照旧 `row_not_yours` / `row_not_visible`。
+    """
+    if str(table or "") != "experiments" or str(role or "") != "E":
+        return False
+    root = getattr(store, "root", None) or (store if isinstance(store, (str, bytes)) else None)
+    if root is None or not str(code or "").strip():
+        return False
+    rel = str((row or {}).get("manuscript") or "").strip().replace("\\", "/")
+    if not rel:
+        return False
+    try:
+        from . import manuscriptids as _MID
+        claims, ok = _MID._read_claims(root)
+    except Exception:  # noqa: BLE001
+        return False
+    if not ok:
+        return False
+    holder = dict(claims.get(rel) or {})
+    if not holder:
+        return False
+    if str(holder.get("released_at") or "").strip():
+        return False
+    if (str(holder.get("instance_code") or "").strip()
+            != str(code or "").strip()):
+        return False
+    adopted_from = _adopted_instance_codes(holder)
+    if not adopted_from:
+        return False
+    owner_code = str((row or {}).get("owner_instance_code") or "").strip()
+    return bool(owner_code) and owner_code in adopted_from
+
+
 def visible(table: str, row: Mapping[str, Any], *, role: str = "",
-            task_id: str = "", instance: str = "", code: str = "") -> bool:
+            task_id: str = "", instance: str = "", code: str = "",
+            store: Any = None) -> bool:
     """这一行该不该给这个调用者看（判据见模块 docstring 的「读」那一条）。
 
     判据键是 `owner_instance_code`（身份）；`task_id` / `instance` 只在"两边都没有
@@ -346,6 +419,8 @@ def visible(table: str, row: Mapping[str, Any], *, role: str = "",
         # 别的角色：这张表对它们是「证据来源」，整表可读（写权由写侧判据挡着）。
         return True
     got = owner_of(row)
+    if _claim_responsible(table, row, role=mine, code=str(code or ""), store=store):
+        return True
     if got["legacy_role"] and got["legacy_role"] != mine:
         # 同一张表、另一个产出角色（`experiments` 的 E 与 L）：那是它自己的账，
         # 读得到（证据是公共的），但写侧不认（归属判据在 `write_refusal`）。
@@ -375,13 +450,14 @@ def visible(table: str, row: Mapping[str, Any], *, role: str = "",
 
 
 def scope_rows(table: str, rows: Iterable[Mapping[str, Any]], *, role: str = "",
-               task_id: str = "", instance: str = "", code: str = "") -> list[dict]:
+               task_id: str = "", instance: str = "", code: str = "",
+               store: Any = None) -> list[dict]:
     """按可见面收窄一批行（读侧唯一实现：`table.*` 与 E 的台账读口都走它）。"""
     if not owned(table):
         return [dict(r) for r in rows]
     return [dict(r) for r in rows
             if visible(table, r, role=role, task_id=task_id, instance=instance,
-                       code=code)]
+                       code=code, store=store)]
 
 
 # ---------------------------------------------------------------- 写侧
@@ -448,7 +524,7 @@ def forged_owner_fields(payload: Mapping[str, Any], *, role: str = "", task_id: 
 
 def write_refusal(table: str, row: Mapping[str, Any] | None, *, op: str = "update",
                   role: str = "", task_id: str = "", instance: str = "",
-                  code: str = "") -> tuple[str, str] | None:
+                  code: str = "", store: Any = None) -> tuple[str, str] | None:
     """改 / 删一行的判据：`(理由码, 人话)` 或 `None`（放行）。
 
     判据键是 `owner_instance_code`（身份）；`task_id` / `instance` 只在"两边都没有
@@ -459,6 +535,8 @@ def write_refusal(table: str, row: Mapping[str, Any] | None, *, op: str = "updat
     where = f"table.{str(op or 'update')}"
     got = owner_of(row)
     mine = str(role or "")
+    if _claim_responsible(table, row, role=mine, code=str(code or ""), store=store):
+        return None
     my_task = str(task_id or "")
     my_instance = str(instance or "")
     my_code = str(code or "")
@@ -518,7 +596,8 @@ def write_refusal(table: str, row: Mapping[str, Any] | None, *, op: str = "updat
 
 
 def same_writer(row: Mapping[str, Any], *, role: str = "", task_id: str = "",
-                instance: str = "", actor: str = "", code: str = "") -> bool:
+                 instance: str = "", actor: str = "", code: str = "",
+                 store: Any = None, table: str = "experiments") -> bool:
     """这一行是不是「我这一支笔」写下的（撤销 / 比对这类会改动别人证据的动作只认它）。
 
     与 `visible` 的区别不是松紧，而是问的问题不同。判据键同样是 `owner_instance_code`
@@ -532,6 +611,9 @@ def same_writer(row: Mapping[str, Any], *, role: str = "", task_id: str = "",
         # 加归属列之前的老行（只有 `created_by` 的角色级归属）：按角色级旧口径。
         return bool(actor) and str(row.get("created_by") or "").strip() == str(actor).strip()
     if got["code"] or my_code:
+        if got["code"] != my_code and _claim_responsible(
+                table, row, role=str(role or ""), code=my_code, store=store):
+            return True
         return bool(my_code) and got["code"] == my_code
     # ---- 兼容层：两边都没有实例码（直调 / 老盘）
     if got["task"]:

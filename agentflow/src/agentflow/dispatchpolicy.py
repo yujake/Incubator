@@ -41,14 +41,50 @@ __all__ = [
 ]
 
 #: `conj:` / `conj：` 前缀（模型在派活文本里常这么写；台账里的号本身是裸 6 位）。
-CONJECTURE_PREFIX_RE = re.compile(r"conj\s*[:：]\s*(\d{6})", re.IGNORECASE)
-#: 裸 6 位号（前后不能再是数字 —— 长串里的 6 位不算一个号）。
-BARE_ID_RE = re.compile(r"(?<![\d])(\d{6})(?![\d])")
+CONJECTURE_PREFIX_RE = re.compile(r"conj\s*[-:：]\s*(\d{6})", re.IGNORECASE)
+#: 裸 6 位号（前后不能再是字母/数字/标识符连接符 —— 长串、sha、`b-proof-000001.md`、
+#: `stmt:000001` 里的 6 位不算一个猜想号）。2026-12-23 真机 triangle：D 派 F 修
+#: `manuscripts/B/b-proof-000001.md` / `stmt_id=000001`，被旧的正则（只排除数字）
+#: 误判成「点名了猜想 000001」⇒ 4 次派活被拒（dispatch_names_a_conjecture_id）。
+BARE_ID_RE = re.compile(r"(?<![\dA-Za-z_\-:/=.])(\d{6})(?![\dA-Za-z_\-/.])")
 #: 台账里的号就长得这样（`conjecture_ids_of` 用；与上面两条同一种号形）。
 _SIX_DIGIT_RE = re.compile(r"\d{6}")
 
 #: 判据射程：D 的研究侧直属只有 E / F（C 是结构读数面，不在这一条上）。
 _RESEARCH_TARGETS: tuple[str, ...] = ("E", "F")
+
+#: 只装 id / 路径 / 哈希的结构化参数键：这些值里的 6 位号不是「派活文本点名猜想」。
+#: 2026-12-23 真机：D 合理地带 `stmt_id="000001"`、`manuscript=...b-proof-000001.md`、
+#: `obligation_task="t-000222"`、`related_exp="exp:000001"` 等，旧实现把载荷里全部字符串
+#: 摊平后做裸 6 位匹配 ⇒ 与 conjectures 台账里的号撞上就拒。文本面只收自然语言字段
+#: （task/brief/why/problem/...）；结构化 id 字段不进这条判据的文本。
+_NON_NAMING_KEYS: frozenset[str] = frozenset({
+    "stmt_id", "statement_id", "manuscript", "proof_manuscript", "related_manuscript",
+    "proof_sha256", "manuscript_sha256", "code_hash", "code_path", "obligation_task",
+    "task_id", "parent_task_id", "related_exp", "related_task", "verification_ref",
+    "verification_id", "input_key", "instance", "id", "plan_id",
+    "target_task", "target_stmt_id", "target", "to", "refs", "sha256", "path", "sid",
+    "from", "verification", "projection", "key",
+    "question_id", "research_question_id", "experiments", "experiment_ids",
+    "obligation_key", "statement", "experiment", "experiment_id", "target_exp",
+    "stmt_ids", "tier_key", "batch_id",
+})
+
+
+def _naming_strings(value: Any, *, key: str = "") -> list[str]:
+    """派活载荷里用于「有没有点名猜想号」这一问的自然语言文本（跳过结构化 id 字段）。"""
+    if str(key or "") in _NON_NAMING_KEYS:
+        return []
+    out: list[str] = []
+    if isinstance(value, str):
+        out.append(value)
+    elif isinstance(value, Mapping):
+        for k, item in value.items():
+            out.extend(_naming_strings(item, key=str(k)))
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            out.extend(_naming_strings(item, key=key))
+    return out
 
 
 def conjecture_ids_of(rows: Iterable[Mapping[str, Any]]) -> set[str]:
@@ -102,7 +138,7 @@ def _dispatch_rows(events: Iterable[Any]) -> list[dict[str, Any]]:
             "action": str(payload.get("action") or ""),
             "task": str(payload.get("task") or ""),
             "why": str(payload.get("why") or ""),
-            "text": "\n".join(_strings_of(payload)),
+            "text": "\n".join(_naming_strings(payload)),
             "payload": dict(payload),
         })
     return rows
@@ -112,7 +148,8 @@ def d_dispatch_records(root: Any) -> dict:
     """D 的派活记录（唯一读口）⇒ `{checked, sessions, dispatches, reason}`。
 
     每一条 `dispatches` 是 `{sid, index, role, action, task, why, text, payload}`：
-    `text` 是那一次 `summon` 载荷里全部字符串的拼接（判据的输入），`role` 是收件角色。
+    `text` 是那一次 `summon` 载荷里自然语言字段的拼接（跳过 `stmt_id`/`manuscript`/
+    `proof_sha256` 等结构化 id/路径/哈希键；判据的输入），`role` 是收件角色。
     """
     from . import sessions as _SS
 
@@ -455,4 +492,3 @@ def dispatch_directions(root: Any, *, roster: Sequence[Mapping[str, Any]] | None
     else:
         out["reason"] = f"派了 {out['count']} 个 F，各自方向都读得到"
     return out
-

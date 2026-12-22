@@ -675,9 +675,9 @@ def list_experiments(store: Any, *, claim_key: str | None = None, limit: int | N
     rows = [r for r in store.rows("experiments") if claim_key is None or r.get("claim_key") == claim_key]
     who = _RS.caller(store)
     if not all_instances:
-        rows = _RS.scope_rows("experiments", rows, role=who["role"],
-                              task_id=who["task_id"], instance=who["instance"],
-                              code=who.get("code") or "")
+           rows = _RS.scope_rows("experiments", rows, role=who["role"],
+                                 task_id=who["task_id"], instance=who["instance"],
+                                 code=who.get("code") or "", store=store)
     rows.sort(key=lambda r: (str(r.get("created_at") or ""), str(r.get("experiment_id") or "")))
     total = len(rows)
     if lim is not None:
@@ -1427,14 +1427,16 @@ def _verify_cited_surface(_need_store, _cited_surface_reading, proof_manuscript=
 
 @tool(
     "verify.void_experiment",
-    "撤销一行实验：只给实验行与一句为什么，五格留痕（谁 / 何时 / 64 位 sha / 理由 / 码）"
-    "由框架现算；不要用 table.update 手填。",
+    "作废实验行：给实验号与 why（no_longer_needed 等档写清理由）；"
+    "五格（谁/何时/64 位 sha/理由/码）由框架现算；"
+    "自己的行或已接手 e-proof 的老 E 行。",
     {
         "type": "object",
         "properties": {
             "experiment_id": {
                 "type": "string",
-                "description": "要撤销的那一行实验号（如 '000038'）；只能是本写者名下、仍 active 的行。",
+                "description": ("要撤销的那一行实验号（如 '000038'）；本写者名下仍 active 的行，"
+                                "或本实例已用 manuscripts.adopt_claim 接手其 manuscript 的老 E 实例行。"),
             },
             "why": {
                 "type": "string",
@@ -1446,7 +1448,9 @@ def _verify_cited_surface(_need_store, _cited_surface_reading, proof_manuscript=
                 "enum": list(S.VOID_REASON_CODES),
                 "description": ("可选；不给就按「脚本是否真的变了 + 关键词」判一档，判不出来会拒。"
                                 "code_changed=脚本改了；duplicate_registration=同脚本同命题重复登记；"
-                                "superseded=被新实验取代；run_failed=实验没跑成；"
+                                "superseded=被新实验取代；no_longer_needed=结果没错但对核心理论成果"
+                                "不再需要（贡献度/相关度不足、已被替代、论文未引用），why 写清理由；"
+                                "run_failed=实验没跑成；"
                                 "refuted_by_v=V 的会审/签否定。"),
             },
             "replaced_by_experiment_id": {
@@ -1768,8 +1772,6 @@ def register(
     for _fn, _deps in _TOOL_FUNCTIONS:
         registry.register(replace(_fn.__tool_spec__,
                                   handler=partial(_fn, *[_bound[k] for k in _deps])))
-
-
 
 
 

@@ -90,7 +90,7 @@ def _tool_face(spec) -> str:
 def test_a_every_teaching_role_names_all_four_tiers_and_the_two_cells(registry) -> None:
     """a：B / D / F / M 的提示词里，`ABANDON_KINDS` 四档与 `experiment_id` / `space` 全在。"""
     # 反真空：词表本身不能是空的，否则「全在」在空集上成立。
-    assert len(SA.ABANDON_KINDS) == 4, SA.ABANDON_KINDS
+    assert len(SA.ABANDON_KINDS) == 5, SA.ABANDON_KINDS
     for cell in E_SIDE_CELLS:
         assert cell in SA.ABANDON_PARAM_KEYS, (cell, SA.ABANDON_PARAM_KEYS)
 

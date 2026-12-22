@@ -9245,7 +9245,7 @@ def v_sign_obligations_reading(store: Any, project_root: Any = "") -> dict[str, 
             _v_obligation_registration_item(
                 out=out, store=store, root=root, item_id=item_id, key=key,
                 label=label, sha=sha, state=state, close=close, owed=owed,
-                called_by=str(row.get("called_by") or ""))
+                called_by=str(row.get("called_by") or ""), row=row)
         else:
             out["resubmit_items"] += 1
             if not owed:
@@ -9410,10 +9410,52 @@ def h_review_obligations_reading(store: Any) -> dict[str, Any]:
     return out
 
 
+def _work_void_withdrawn_abandonment(*, row: Mapping[str, Any] | None, store: Any) -> dict[str, Any] | None:
+    """M 对 expects=work 的 b-register 项按「不再需要」三档证据 void 后，从留痕里取它点名的已放弃命题。
+
+    真机 triangle 收尾（2026-12-23）：t-000719/t-000784 的签而无行义务，所证陈述已被 B 按
+    no_longer_needed 放弃，同号行是已放弃 concept，B 无法再收录签（写口受控拒）；M 用
+    `void_items(... why="[不再需要] withdrawn=stmt:… :: …")` 作废后，closing 仍把它读成
+    sign_without_row（与板项状态无关）⇒ 收工门永远卡住。只有留痕明确点名、且那些命题确已
+    abandoned + 可解析放弃标记时，才把它归入既有 `voided_after_sign`（只进 delivery_risk，
+    不是 hard blocker；若签早于放弃则仍是 hard 的 `sign_after_abandon`，不被这条放过）。
+    """
+    from . import statementabandon as _SA
+    from . import lifecycle as _LC
+
+    if not row:
+        return None
+    text = " ".join(str(x) for x in (row.get("inputs") or []))
+    if "[不再需要]" not in text or "withdrawn=" not in text:
+        return None
+    m = re.search(r"withdrawn=([^\s]+)", text)
+    if not m:
+        return None
+    for raw in m.group(1).split(","):
+        sid = raw.strip().split(":")[-1] if ":" in raw else raw.strip()
+        if not sid.isdigit():
+            continue
+        got = SL.by_id(store, stmt_id=sid)
+        if not (got.get("checked") and got.get("found")):
+            continue
+        stmt = got.get("row") or {}
+        st_lc = _LC.state_of_statement(stmt)
+        if not st_lc.get("checked") or str(st_lc.get("state") or "") != _LC.ABANDONED:
+            continue
+        parsed = _SA.parse_abandon(stmt.get("quote_reason"))
+        if not parsed.get("checked"):
+            continue
+        return {"statement_id": sid, "abandoned_at": str(parsed.get("at") or ""),
+                "why": (f"命题 {sid} 已被明确放弃（{parsed.get('at')}；"
+                        f"{parsed.get('reason')}）；M 按 [不再需要] 三档证据作废了该签而无行义务")}
+    return None
+
+
 def _v_obligation_registration_item(*, out: dict[str, Any], store: Any, root: str,
                                     item_id: str, key: str, label: str, sha: str,
                                     state: str, close: str, owed: bool,
-                                    called_by: str) -> None:
+                                    called_by: str,
+                                    row: Mapping[str, Any] | None = None) -> None:
     """一条「登记」板项的收录义务读数（写进 `out` 的那几个桶；搬出主函数的整段）。
 
     判据与主函数逐字相同：对账走 `obligations.registration_gap`（与
@@ -9503,6 +9545,18 @@ def _v_obligation_registration_item(*, out: dict[str, Any], store: Any, root: st
             out["settled"].append({**base, "close": close, "why": reason})
         return
     if no_row:
+        voided = _work_void_withdrawn_abandonment(row=row, store=store)
+        if voided:
+            sign_at = _sign_at_of_manuscript(root, label)
+            at = str(voided.get("abandoned_at") or "")
+            entry = {**base, "why": f"{reason}；{voided.get('why') or ''}",
+                     "item_close": close, "abandoned_at": at, "sign_at": sign_at,
+                     "resolved_statement_id": str(voided.get("statement_id") or "")}
+            if sign_at and at and at < sign_at:
+                out["sign_after_abandon"].append(entry)
+            else:
+                out["voided_after_sign"].append(entry)
+            return
         # 先判这一档：`statements` 里根本没有这一行（签而无行）比"作废而义务还在"
         # 更具体 —— 它说的正是"V 签了，而没有任何一行能收下这份签"。
         out["sign_without_row"].append(

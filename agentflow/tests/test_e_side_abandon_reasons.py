@@ -335,7 +335,8 @@ def test_f_the_reading_counts_every_kind_and_the_relabeled_events(tmp_path):
     read = _abandoned(st)
     assert read["checked"] is True and read["count"] == 4, read
     assert read["abandon_kinds"] == {"math_error": 1, "difficulty": 0,
-                                     "counterexample": 1, "space_too_large": 1}, read
+                                     "counterexample": 1, "space_too_large": 1,
+                                     "no_longer_needed": 0}, read
     assert read["unstructured"] == 1, read
     assert read["relabeled"]["repeated"] == 1, read["relabeled"]
     assert read["relabeled"]["kinds"]["math_error"] == 1, read["relabeled"]
@@ -378,4 +379,3 @@ def test_e_removing_the_space_reading_check_makes_b_green(tmp_path, monkeypatch)
     assert got.get("checked") is True, (
         "反真空失效：摘掉读数校验之后仍然被拒 ⇒ 这条用例证明不了那道校验在起作用"
         f"｜读数：{got}")
-

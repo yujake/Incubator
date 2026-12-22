@@ -86,7 +86,7 @@ ABANDON_SEP = "@"
 # `parse_abandon_reason()["structured"]` 为假 —— 于是"这一行的换号理由齐不齐"
 # 在盘上是一个可读的读数，而不是靠人去猜那段散文是什么意思。
 
-#: 换号理由的四档。前两档是 F 侧注册/放弃闸的 1 与 2（`math_error` / `difficulty`）；
+#: 换号理由的五档。前两档是 F 侧注册/放弃闸的 1 与 2（`math_error` / `difficulty`）；
 #: 后两档是同步到 E 侧数值证明路线的两个理由：发现反例、枚举空间过于宏大以致难以
 #: 在合理成本内实现。
 #:
@@ -99,9 +99,13 @@ ABANDON_KIND_COUNTEREXAMPLE = "counterexample"
 #: E 侧第二档：枚举空间过于宏大（必须给可核的 `space` 读数，理由正文说清为什么在合理
 #: 成本内做不到）。
 ABANDON_KIND_SPACE_TOO_LARGE = "space_too_large"
+#: 2026-12-23（业主口径）：命题没错，只是对核心理论成果不再重要/不再需要（B 可用）。
+#: 与 F 的 plan 级 `不再需要` 同义：必须给 `abandon_basis` 说明为什么不再需要。
+ABANDON_KIND_NO_LONGER_NEEDED = "no_longer_needed"
 ABANDON_KINDS: tuple[str, ...] = (ABANDON_KIND_MATH_ERROR, ABANDON_KIND_DIFFICULTY,
                                   ABANDON_KIND_COUNTEREXAMPLE,
-                                  ABANDON_KIND_SPACE_TOO_LARGE)
+                                  ABANDON_KIND_SPACE_TOO_LARGE,
+                                  ABANDON_KIND_NO_LONGER_NEEDED)
 
 
 #: 写口要认的那几个键（两个必填 + 各档按需）。工具声明与白名单都从这里取。
@@ -986,6 +990,11 @@ def check_abandon_reason(store: Any, *, kind: Any, basis: Any, defect_ref: Any =
     if not target_id:
         target_id = str(target.get("stmt_id") or "").strip()
     out["detail"]["statement_id"] = target_id
+    if got_kind == ABANDON_KIND_NO_LONGER_NEEDED:
+        out.update(checked=True,
+                   why=("no_longer_needed：命题本身没有被指错，只是对核心理论成果的"
+                        "贡献度/相关度不足或已不再需要（abandon_basis 已说明理由）"))
+        return out
     if got_kind == ABANDON_KIND_MATH_ERROR:
         ref = str(defect_ref or "").strip()
         if not ref:
@@ -1527,5 +1536,4 @@ def close_resubmits(store: Any, *, statement_id: str, why: str) -> dict[str, Any
                         "problems": [f"{type(exc).__name__}: {exc}"],
                         "reason": "修复义务作废没跑成（放弃这一笔已经落盘）"}
     return got
-
 

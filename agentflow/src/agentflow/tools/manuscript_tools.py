@@ -143,7 +143,8 @@ def manuscripts_submission_reading(store, manuscript: str = "",
 
 @tool(
     "manuscripts.adopt_claim",
-    "接手一份原主已经不干了的证明稿；只在任务确实要你继续、完善或收录它时才用",
+    "接手原主已不干的同族证明稿（B/E/F）：接手后归你读写/更新状态；"
+    "E 接手 e-proof 后对应 experiments 行也归你责任面（可读/改/void）",
     {"type": "object",
      "properties": {
          "manuscript": {"type": "string",

@@ -169,7 +169,13 @@ class StatementMetaMixin:
             return kind
 
         kind_now = _kind_on_disk(row)
-        if _SA.is_abandon_exempt(kind_now):
+        # 2026-12-23（真机 triangle，B t-000748）：concept/definition 行在
+        # `kind_now` 豁免下直接 return {}，但 schema 对**所有** status=abandoned 的行
+        # 仍要求可解析标记 ⇒ 只给结构化理由（abandon_kind/basis，无手写 quote_reason）
+        # 的 B 会收到「quote_reason 不以 abandoned@ 开头」，与手册「标记由系统拼」矛盾。
+        # 豁免只针对「没交结构化理由的旧自由文本路径」；交了 given 就仍走同一道闸，
+        # 由框架把标记拼好（例如不再需要的概念/定义行按 no_longer_needed 放弃）。
+        if _SA.is_abandon_exempt(kind_now) and not given:
             return {}
         already = str(row.get("status") or "") == "abandoned"
         if not given:

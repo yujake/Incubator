@@ -43,7 +43,17 @@ from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDE
 # conductor.stop 出现 0 次，M 收到停意后只做 closing/final（final_refused，exit 5）。
 # p400 -> p401（2026-12-20）：V 审稿 proof_no 完全退场（工具面无该参数、签不写不读；
 # 提示词/手册同口径），重冻提示词摘要与 F 字面冻结面。
-PROMPT_VERSION = "p405"
+# p405 -> p406（2026-12-23）：放弃口径扩为五档（新增 `no_longer_needed`；B/E 可对命题/实验行用，
+# 须写清 why/basis；不是数学错误的托词）；老实例留下的 B/F 稿先 `manuscripts.adopt_claim` 接责任面、
+# E 的 e-proof/e-num 接手后对应 experiments 行一并归责任面；M 收工 skill 改「交差之前全量看 pending、
+# 按核心成果贡献度/相关度分诊、低价值优先放弃」，M policy/旧文等量压缩以守字数线；D/F/M 教法五档与
+# 指针同步；conductor.board 默认 limit 20→200、工具 descriptions 与契约基线 amendment 同步。
+# p406 -> p407（2026-12-23）：修 p406 自检发现的两处可执行性/对齐缺口 —
+# M 手册不再点名 M 没有的 `manuscripts.adopt_claim`（改为「认领动作（`adopt_claim`）」），并补回
+# `v-resubmit@<命题号>@<proof_sha256>` 的重送义务教法；`closing` 的 work-void 留痕读侧改用
+# `lifecycle.state_of_statement`（不再自比 `"abandoned"` 字面）。prompt 文本再变 ⇒ 抬 p407 重冻摘要/
+# golden/F 字面/warm/文档/钉表。
+PROMPT_VERSION = "p407"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
@@ -1160,7 +1170,7 @@ PAPER_PACK = """\
 `readings["statements_unsigned"]`，逐份列出「有稿无签」清单（`unsigned_manuscripts`：族 / 号 / sha / `class` / 为什么没签），
 `machine_pass` 不因它变假、**不挡收工**；台账读不出来 ⇒ `checked=false` + warning（不是「0 条」）。
 看见清单就逐份处置 —— 改稿之后重送 V 拿到干净的「成立」，或明确放弃（`status=abandoned` + `abandon_kind` + `abandon_basis`，
-再按四档给 `defect_ref` / `difficulty` + `salvaged` / `experiment_id` / `space`；理由不齐 ⇒ 写盘前受控拒，见 D / F 的政策与两份手册）
+   再按五档给 `defect_ref` / `difficulty` + `salvaged` / `experiment_id` / `space`；理由不齐 ⇒ 写盘前受控拒，见 D / F 的政策与两份手册）
 —— 但那是**义务**，不是门的开关；别把清单读成「门没开」。
 只要 `closing` 的读数里 `blockers` 非空，就不算交付。
 1. **正文与 PDF 对得上**（`readings["delivery"]["bodies"]["paper"]` 那一格，判据只有一条）：编译回执里的

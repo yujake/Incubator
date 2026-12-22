@@ -156,28 +156,28 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 本表按现值重钉 agent/tool golden 与 tool_declaration_baseline 三格（f_prompt_literals 未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1797867519743260500,
-           "b9dae5110089fcfa7da9d6b2e3e3683a664d469d94ec3c6373671c9c8f2cb8cd"),
+            1797973141994970900,
+           "9cdedfdb23991b76aff878f7b38e56e1e780e5f6bc011c4617db0b3e95848fd4"),
     "tests/golden/tool_surface_snapshot.json": (
-            1797862471550105900,
-           "f4b3761f5be31dd554c83baac36843e48f67e582986eff9f3f0bcd64790a2039"),
+            1797969288919526400,
+           "09fcbf2c3052768999316f65c780ce2134fefb3176ae6a48121f0c44e933d8b4"),
     "tests/fixtures/tool_declaration_baseline.json": (
-            1797867852440499500,
-           "9175bd05faa4fcd19072af16d4339aac1e317b130eabdc5c87f5eb367aa53ac0"),
+            1797968450382334800,
+           "e51b9a07bb0e9fa9ae31253acd44ba5620191922477f1e31eca53c59c4d867fb"),
     "tests/fixtures/f_prompt_literals.json": (
-            1797867536753014800,
-           "0fbaa220b569aec1a1932ade66f76c3870bcdbb12f281e9c8992ddbf22e5cff4"),
+            1797973157748246300,
+           "b2b8a9a7710c3ad16a08be9ea7404d51ad3847c9e64925aa20b1a8cb080825d1"),
     "tests/test_agent_surface_snapshot.py": (
-        1796930947774857700,
+        1797131895344693600,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),
     "tests/test_tool_surface_snapshot.py": (
-        1793549632423476000,
+        1797131913473757800,
         "751ae9637a05b13495bdea18f06381f8b2b7081d1d40b684a0923af759505454"),
     "tests/test_tool_descriptions_are_compressed.py": (
-        1795357661636097200,
+        1797131913399291600,
         "0628f19499f0a8d269bf36d3da89379afc89078ab4cff2545ac409a1cd73b519"),
     "tests/test_the_f_prompt_literals_are_frozen.py": (
-        1796877633695328800,
+        1797131912166987800,
         "444c8bd5171850fc9afbdf45ae7a6a09cb56c6f211b7290fea7a8f78391b9493"),
 }
 

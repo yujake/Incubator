@@ -176,13 +176,9 @@ SPEC = AgentSpec(
             "`table.delete` 改别人的行会被受控拒（`row_not_yours`）；「改脚本即撤销」也只撤"
             "**你名下**的旧行 —— 别人的证据不归你撤。",
             "**撤销实验行走专用写口 `verify.void_experiment`**：你只给 `experiment_id` 与一句 "
-            "`why`，五格留痕（`voided_by` 谁撤的 / `voided_at` 事务时刻 / `voided_code_to` 换成的"
-            "脚本 64 位 sha / `void_reason` 理由 / `void_reason_code` 受控理由码）由框架现算。"
-            "理由码五档：`code_changed`（脚本改了）/ `duplicate_registration`（同一脚本同一命题"
-            "重复登记）/ `superseded`（被新实验取代）/ `run_failed`（实验没跑成）/ "
-            "`refuted_by_v`（V 的会审或签否定）。**不要用 `table.update` 手填这五格** —— "
-            "那条老路对缺格仍受控拒，拒信会把你指回这个写口；`voided_code_to` 要 64 位整串，"
-            "路径与 16 位截断值都不收。",
+            "`why`，五格留痕（谁撤的/时刻/换成的 64 位 sha/理由/理由码）由框架现算。"
+            "六档：`code_changed`/`duplicate_registration`/`superseded`/`no_longer_needed`（不再需要，写 why）"
+            "/`run_failed`/`refuted_by_v`。老实例稿/行先 `manuscripts.adopt_claim` 接手（同族、无活主）；接手后 experiments 行归你，不接手 `row_not_yours`。",
             "你这一岗的凭据是实验与反例；形式化的结论以 V 的签与 B 的台账为准 —— "
             "要不要做由**用户指定**，指定之后由 B 逐条安排、回执由 B 带回。",
             "**证明那一档的判读改走自然语言逐行审阅**：把证明过程逐字写成正文**交 B**（由 **D** 派 B 登记进 "
@@ -425,4 +421,3 @@ NO_LEAN_DROP_LINE_MARKERS: tuple[str, ...] = (
 NO_LEAN_DROP_BLOCKS: tuple[tuple[str, str], ...] = (
     ('- **形式化那一档的凭据长什么样、谁安排**', '- **「形式化已关闭」那一档的替代路线**'),
 )
-

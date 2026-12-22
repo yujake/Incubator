@@ -5892,8 +5892,8 @@ def _sign_gate_b(store: Any, root: str, cands: Mapping[str, Mapping[str, Any]],
             "what": (f"这一份 b-proof 没有现行的 V 签"
                      f"（{str(cand.get('state') or 'unsigned')}），而它对应的命题"
                      "没有明确放弃 ⇒ 两条正路：① 等 V 的签 / 改稿再送；"
-                     "② 明确放弃那一条命题（`table.update`：`status=abandoned` + "
-                     "`quote_reason=abandoned@…` 按四档给理由）"),
+                        "② 明确放弃那一条命题（`table.update`：`status=abandoned` + "
+                        "`quote_reason=abandoned@…` 按五档给理由）"),
         })
 
 

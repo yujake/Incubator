@@ -119,7 +119,7 @@ VOID_REASON_CODE_CHANGED = S.VOID_REASON_CODE_CHANGED
 
 def _existing_experiment_rows(tx: Any, *, role: str = "E", task_id: str = "",
                               instance: str = "",
-                              code: str = "") -> tuple[list[dict] | None, str]:
+                              code: str = "", store: Any = None) -> tuple[list[dict] | None, str]:
     """把「本写者名下的既有登记」读出来：`(行, "")` 或 `(None, 读不出来的原因)`。
 
     ## 键从「整张 experiments 表」改成「本写者名下」（K12，2026-11-19）
@@ -137,7 +137,7 @@ def _existing_experiment_rows(tx: Any, *, role: str = "E", task_id: str = "",
     except Exception as exc:  # noqa: BLE001 - 读不到不是本次实验的错，不许静默
         return None, f"{type(exc).__name__}: {exc}"
     return _RS.scope_rows("experiments", rows, role=role, task_id=task_id,
-                          instance=instance, code=code), ""
+                          instance=instance, code=code, store=store), ""
 
 
 def _same_code_path(row: Mapping[str, Any], code_path: str) -> bool:
@@ -154,7 +154,8 @@ def _same_code_path(row: Mapping[str, Any], code_path: str) -> bool:
 
 def _void_superseded_rows(rows: Sequence[dict], *, code_path: str, code_hash: str,
                           actor: str, at: str,
-                          writer: Mapping[str, Any] | None = None
+                          writer: Mapping[str, Any] | None = None,
+                          store: Any = None
                           ) -> tuple[list[dict], list[dict]]:
     """把「同一脚本的既有有效行、且 `code_hash` 与本次不同」逐条撤销。
 
@@ -191,7 +192,7 @@ def _void_superseded_rows(rows: Sequence[dict], *, code_path: str, code_hash: st
                                        task_id=str(who.get("task_id") or ""),
                                        instance=str(who.get("instance") or ""),
                                        code=str(who.get("code") or ""),
-                                       actor=str(actor or "")):
+                                       actor=str(actor or ""), store=store):
             unclear.append(row)
             continue
         old_hash = str(row.get("code_hash") or "").strip()
@@ -272,7 +273,8 @@ class _RunExperiment:
         who = self._writer()
         return _RS.scope_rows("experiments", self.store.rows("experiments"),
                               role=who["role"], task_id=who["task_id"],
-                              instance=who["instance"], code=who["code"])
+                              instance=who["instance"], code=who["code"],
+                              store=self.store)
 
     def run_experiment(
         self,
@@ -784,7 +786,7 @@ class _RunExperiment:
             _existing, _read_error = _existing_experiment_rows(
                 tx, role=_writer_ident["role"], task_id=_writer_ident["task_id"],
                 instance=_writer_ident["instance"],
-                code=_writer_ident.get("code") or "")
+                code=_writer_ident.get("code") or "", store=self.store)
             if _read_error:
                 # 第三态：读不到既有行 ⇒ 不撤，但必须说出口（不许静默当没有）。
                 notes.append(
@@ -794,7 +796,7 @@ class _RunExperiment:
                 _replaced, _unclear = _void_superseded_rows(
                     _existing, code_path=_prog_rel,
                     code_hash=chash, actor=self.actor, at=S.now_iso(),
-                    writer=_writer_ident)
+                    writer=_writer_ident, store=self.store)
                 for _old in _replaced:
                     tx.upsert(
                         "experiments", _old,
