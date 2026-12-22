@@ -237,7 +237,7 @@ OPTIMIZING_TASK_STATES = frozenset({
     "pending", "queued", "running", "waiting", "blocked", "in_progress", "assigned",
 })
 
-OPTIMIZE_RESUME_PREFIX = "b-optimize-resume@"
+_OPTIMIZE_RESUME_PREFIX = "b-optimize-resume@"
 
 
 def _token_state(token: Mapping[str, Any]) -> str:
@@ -357,11 +357,11 @@ def polish_progress(store: Any, *, keys: Any = (), statement_id: Any = "",
     returned: list[str] = []
     for r in tasks:
         key = str(r.get("input_key") or "")
-        if not key.startswith(OPTIMIZE_RESUME_PREFIX):
+        if not key.startswith(_OPTIMIZE_RESUME_PREFIX):
             continue
         if str(r.get("item_state") or "") == "done" or str(r.get("status") or "") == "done":
             continue
-        payload = key[len(OPTIMIZE_RESUME_PREFIX):]
+        payload = key[len(_OPTIMIZE_RESUME_PREFIX):]
         src, _sep, mid = payload.partition("@")
         inst = str(r.get("instance") or "")
         if (src in key_set or mid in key_set) and inst and inst in live_names:
@@ -387,7 +387,7 @@ def polish_progress(store: Any, *, keys: Any = (), statement_id: Any = "",
     return out
 
 
-def reset_inherited_optimization_state(store: Any) -> dict[str, Any]:
+def _reset_inherited_optimization_state(store: Any) -> dict[str, Any]:
     """继承落盘后：任何 polish 记号的 state 一律写回 `unoptimized`（继承不携带“优化中”）。"""
     out: dict[str, Any] = {"checked": False, "reset": [], "write_count": 0, "why": ""}
     if store is None:
@@ -419,7 +419,7 @@ def reset_inherited_optimization_state(store: Any) -> dict[str, Any]:
     return out
 
 
-def reconcile_optimizing_on_startup(store: Any, conductor: Any, *, root: Any = "",
+def _reconcile_optimizing_on_startup(store: Any, conductor: Any, *, root: Any = "",
                                     apply: bool = True) -> dict[str, Any]:
     """自愈 S6（续跑）：台账里“优化中”的 polish 记号 ——
 
@@ -461,7 +461,7 @@ def reconcile_optimizing_on_startup(store: Any, conductor: Any, *, root: Any = "
         seen.add(key_pair)
         task = by.get(str(t.get("task_id") or ""), {})
         inst = str(task.get("instance") or "").strip()
-        key = OPTIMIZE_RESUME_PREFIX + key_pair
+        key = _OPTIMIZE_RESUME_PREFIX + key_pair
         if inst and inst in live:
             existing = next((r for r in tasks
                              if str(r.get("input_key") or "") == key

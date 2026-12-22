@@ -51,7 +51,7 @@ def _tokens(st):
 def test_a_resume_returns_the_obligation_to_the_live_b_instance(tmp_path, monkeypatch):
     st, a, cp = _scene(tmp_path, monkeypatch)
     cond = conductor_for(st)
-    rec = OPR.reconcile_optimizing_on_startup(st, cond, root=str(st.root), apply=True)
+    rec = OPR._reconcile_optimizing_on_startup(st, cond, root=str(st.root), apply=True)
     assert rec.get("checked") is True, rec
     assert len(rec.get("returned") or []) == 1, rec
     item = rec["returned"][0]["item_id"]
@@ -73,7 +73,7 @@ def test_a_resume_returns_the_obligation_to_the_live_b_instance(tmp_path, monkey
 def test_b_retired_b_resets_optimizing_to_unoptimized(tmp_path, monkeypatch):
     st, a, _cp = _scene(tmp_path, monkeypatch)
     cond = conductor_for(st)
-    first = OPR.reconcile_optimizing_on_startup(st, cond, root=str(st.root), apply=True)
+    first = OPR._reconcile_optimizing_on_startup(st, cond, root=str(st.root), apply=True)
     assert len(first.get("returned") or []) == 1, first
     # B1 销号：写 retired 名单；再跑一次自愈 ⇒ 优化中复位为未优化。
     roster_dir = pathlib.Path(st.root) / "out" / "roster"
@@ -81,7 +81,7 @@ def test_b_retired_b_resets_optimizing_to_unoptimized(tmp_path, monkeypatch):
         "at": S.now_iso(), "branch": "fixture", "name": "B1", "owner": "t-000001",
         "reason": "fixture: B1 销号", "role": "B", "seq": 2,
         "task_id": "t-000001"}, ensure_ascii=False) + "\n", encoding="utf-8")
-    rec = OPR.reconcile_optimizing_on_startup(st, cond, root=str(st.root), apply=True)
+    rec = OPR._reconcile_optimizing_on_startup(st, cond, root=str(st.root), apply=True)
     assert rec.get("checked") is True and rec.get("reset"), rec
     toks = _tokens(st)
     assert all(t.get("state") == "unoptimized" for t in toks), toks
@@ -96,11 +96,11 @@ def test_b_retired_b_resets_optimizing_to_unoptimized(tmp_path, monkeypatch):
 
 
 def test_c_inherit_resets_any_optimizing_token_to_unoptimized(tmp_path, monkeypatch):
-    """inherit 落盘调用 reset_inherited_optimization_state：继承不携带“优化中”。"""
+    """inherit 落盘调用 _reset_inherited_optimization_state：继承不携带“优化中”。"""
     st, a, cp = _scene(tmp_path, monkeypatch)
     toks = _tokens(st)
     assert toks and toks[0].get("state") == "optimizing", toks
-    res = OPR.reset_inherited_optimization_state(st)
+    res = OPR._reset_inherited_optimization_state(st)
     assert res.get("checked") is True and res.get("reset"), res
     toks = _tokens(st)
     assert all(t.get("state") == "unoptimized" for t in toks), toks

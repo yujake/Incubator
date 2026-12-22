@@ -295,7 +295,6 @@ def _inherit_into(source: Path, work: Path, *, force: bool, dry_run: bool,
     got["triage"] = triage
     got.setdefault("readings", {})["triage"] = triage
     got.setdefault("readings", {})["dropped_rows"] = closure.get("filtered") or {}
-    from .open_polish_read import reset_inherited_optimization_state as _reset_opt
-    got["optimization_inherit"] = _reset_opt(store)
+    from .open_polish_read import _reset_inherited_optimization_state as _reset_opt; got["optimization_inherit"] = _reset_opt(store)
     got["guard"] = guard
     return got

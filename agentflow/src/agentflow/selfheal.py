@@ -625,7 +625,7 @@ def sweep(root: str | Path, *, store: Any = None, conductor: Any = None,
     classes[-1]["readback"] = []
     classes[-1]["write_count"] = int(s5.get("write_count") or 0)
     try:
-        from .open_polish_read import reconcile_optimizing_on_startup as _rec_opt
+        from .open_polish_read import _reconcile_optimizing_on_startup as _rec_opt
         s6 = _rec_opt(store, conductor, root=workspace, apply=apply)
     except Exception as exc:  # noqa: BLE001
         s6 = {"checked": False, "rows": [], "why": f"S6 抛了（{type(exc).__name__}: {exc}）"}

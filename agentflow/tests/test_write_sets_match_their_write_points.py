@@ -199,6 +199,7 @@ FUNCTION_WRITE_CHANNELS: dict[str, tuple[tuple[str, ...], str]] = {
 #: 有写点、但不属于任何角色的文件（每条写清"这些写点算谁的 / 为什么不算角色的"）。
 #: 判据 c 要求：`src/agentflow/**` 里每一个有写点的文件都在 `WRITE_CHANNELS` 或这里。
 NOT_ROLE_CHANNELS: dict[str, str] = {
+    "open_polish_read.py": "自愈 S6 续跑把优化义务送回在册 B / 继承复位 polish token 的 state（优化中→未优化）：不是任何角色的动作，不进角色写集；写点只改 tasks.artifacts 的 state 字段",
     "cli.py": "CLI 入口（`agentflow submit` 直接入队一条 search_requests），不是角色动作",
     "pipeline.py": "`agentflow run` 的开发/演示管线（`cli.cmd_run` 调 `run_pipeline`），"
                    "不是任何角色的实现路径",
