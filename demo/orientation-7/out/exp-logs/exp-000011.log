@@ -1,8 +1,0 @@
-# h2-15-9-member-exists
-# 脚本 code/exp/e_15_9.py  sha256=7f2a1cec573c8c2212d58ab7baaa696cad3ad99a8645e6fee91e82975901b5cc
-# exit_code=0  runtime=0.234s
-# claim: 存在 H2(15,9) 的成员：存在 9 顶点 3-正则简单图 N，使 G=H2(15,9)（V={v}∪N∪R，|N|=9、|R|=5、v 与 N 全连、N 与 R 完全二部、v 不邻 R）是一个 9-正则简单图。
------ stdout -----
-PROGRESS: {"stage": "h2_15_9_parity", "sec": 0.0, "classes_of_N": 0}
-REPRO_RESULT: {"result": "refutes", "bound": {"n": 15, "k": 9, "d": 3, "N": 9, "R": 5, "classes_N": 0, "sum_degrees": 27}, "strategy": "handshake-lemma parity obstruction: |N| = k = 9 and d = 2k-n = 3, |N|*d = 27 is odd, so no d-regular simple graph on |N| vertices exists; confirmed by the enumerator returning [] for (9,3) because n*k is odd", "scaling": [{"stage": "h2_15_9_parity", "sec": 0.0}], "observations": {"case": "15_9", "n": 15, "k": 9, "d": 3, "N_size": 9, "R_size": 5, "sum_of_degrees_of_N": 27, "parity_obstruction": true, "classes_of_N": 0, "handshake_lemma": "a 3-regular simple graph on 9 vertices would have degree sum 9*3 = 27, which is odd; sum of degrees = 2|E| is always even, so no such graph exists and the H2 family has NO member at (15,9)", "lib": {"path": "code/exp/h2lib.py", "sha256": "276dc4785c66462e387c9afbd1805bd878a856287c0123cca8c5ff5cfcdc6e92"}}, "counterexample": {"claim_tested": "existence of an H2 member at (n,k) = (15,9)", "parity_certificate": {"N_size": 9, "d": 3, "sum_of_degrees": 27, "odd": true}, "note": "an existential claim is refuted by a non-existence certificate, not by a single witness; handshake: sum of degrees = 2|E| must be even"}}
------ stderr -----

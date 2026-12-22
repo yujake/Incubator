@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "kind": "cache_active",
+  "sid": "triangle-close",
+  "at": "2026-12-22T15:37:52Z",
+  "lean_enabled": true,
+  "tier": "on",
+  "prompt_version": "p405",
+  "pid": 45696,
+  "workspace_root": "D:\\Incubator\\projects\\triangle"
+}

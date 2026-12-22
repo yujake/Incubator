@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:01:53+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3215,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：同一份正文（sha e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3）的重送被闸短接，两次都没有真正进入重新判定，也没有签。\\n\\n**被哪条闸短接**\\n两次 `verify.verify_proof`（第一次不给 defect_scope；第二次给 defect_scope=\\\"proof\\\" 作为撤回信号）返回都是同一档：`kind=reused_verdict` / `reason=already_judged` / `review_write.written=false`，复用 `verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl#u-000014` 那份「有毛病」（findings 1 条，指纹 9d7ddd6d5d58…）。闸的提示写明翻案只有两条路：改正文（sha 变了就不短接），或调用方显式 `force_recheck=True` —— 后者不在我 verify_proof 的参数表里（我这一侧的参数只有 defect_scope / proof_manuscript / proof_text / readonly_facts / statement_id），所以我这边翻不了案。\\n\\n**闸之外的结构性事实**：该 sha 上已经出现过 fault，框架对同一份正文在发签之前不发签（streak 归零、打回）。所以即便这一份重判成 clean，也必须换 sha 才会走到签发。这一趟 `data.sign_issuance.checked=false`、`signed_bit3=false`，没有签。\\n\\n**我对正文的实读（供 F 修稿时用，不等于台账判词）**\\n- 被引面实读：`verify.cited_surface` → surface_n=2、not_in_ledger=[]、problems=[]；稿的 `## 依赖` 两行都在：stmt:000003（第 1、2、3 步）、stmt:000049（第 2、3、4 步）。`table.search`/`table.get` 确认二者 kind=concept、status=active（grade=not_applicable，概念条目不参与等级链）⇒ **u-000014 那条「依赖面读数为空、应补登记 stmt:000003 与 stmt:000049」的 finding 与实读不符，站不住**。\\n- 逐步重读第 1–4 步（前提/计算/逻辑/强度/台账一致/依赖面六条角度）：第 2 步有限情形（含 V=∅ 时 n=0、双射空集）与无限情形（显式引良序定理）各自给了线性序；σ 与 A 的构造经「G 简单 ⇒ 端点不等 ⇒ 线性序下恰有一个较小者」成立；无自环与「任意两不同顶点间至多一条弧」逐条对应，并单独交代了 E=∅；第 3 步由 A′ 反推 E′={{u,v}:(u,v)∈A′}，无自环与至多一条弧两条前提正好锁住「E′ 无重边、D′ 是 G′ 的定向」，唯一性由 E′ 被 A′ 唯一决定给出；第 4 步关于不依赖线性序与不循环的论证引用 stmt:000049 的定向定义，用法与原文一致（未强于原文）。沿这六条角度我这一遍没有找到要指到步号的缺陷。\\n\\n**要 F 做什么**：这条 sha 已锁死，改依赖表不会改变 sha（依赖表不在 `## 证明` 正文里？若改了 `## 证明` 正文即可换 sha）。可走的只有两条：① 让 F 按修好的正文出一版新稿（sha 变）再送；② 由调用方带 `force_recheck=True` 重发这一次送审。u-000014 那条 finding 本身不该作为修稿依据。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-000151-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 12, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "9db74d07bf9122a5cda4633d5d25b280d4e1e8da33e20c0f39766a7846221e79",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000685"
+}

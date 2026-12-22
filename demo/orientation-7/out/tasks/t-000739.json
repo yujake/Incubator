@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:42:13+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2165,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：manuscripts/B/b-proof-000093.md（## 证明 sha afec7c89ffedf6718c8325d855af58a5a6f5764c789765b62e2185454a4aa375）这一趟只落了一行 v-000008：verdict=有毛病、fault_kind=contract、defect_step=3、unresolved_errors=1，signed_bit3=false。该 sha 现处 rejected，不能签、不能收录；同 sha 重调被闸挡住（「打回站住（同一份正文不重复判）」）。fault 是程序性的，不是数学缺陷：第一次 verify.verify_proof 未传 readonly_facts，穷举型会审的七项机械检查需材料在只读读数里；缺材料时工具在第 3 步记 fault（fault 是终止符）。第二次补上 readonly_facts 重调被同一 sha 闸拦下。\\n\\n实质读数（盘上自核）：第 5 步新句与 decide() 一致——sols 为空且截断 ⇒ a_status='undetermined_budget'（计入 undetermined 栏）；sols 为空且未截断 ⇒ a_status='no_exhaustive'，a 保持 False，c 真而 a 假 ⇒ 计入 ce_a；b 同理计入 ce_b（b 保持 False）。该分支 truncated 只可能来自 node_budget（0 解时 max_solutions=30 不触发）。日志 out/exp-logs/exp-000008.log 的 T2 与第 7 步逐字一致（n=4:3/2、5:11/7、6:60/36、7:502/282；undetermined=0；三行汇总 0/0/0）；out/experiments/000008/exhaustion.md 三块齐；脚本 sha 与稿一致；本轮 citation_checks 对 000002/000005/000049 均 consistent。另有一处措辞可在下一版顺带改：第 3 步「exhaustive 顶格布尔 true」——盘上 data/experiments.json 里 exp:000008 的 \\\"exhaustive\\\": true 在 observations 内，不是行顶格。\\n\\n下一步：① F 出一版新稿（至少改一处字，例如把「顶格」改成如实说法），取得新 ## 证明 sha；② 新稿送 V 审时把程序/日志/穷举报告填进 readonly_facts，否则同样判材料缺失；③ 拿到新 sha 的签之前不要 own.ingest_manuscript(path_group=3)——现行 sha afec7c89 没有签。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-004213-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 18, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "527c780d9ab7a080a384e03b06b6536707c472ea63633c8ef3dab1bb81084884",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000739"
+}

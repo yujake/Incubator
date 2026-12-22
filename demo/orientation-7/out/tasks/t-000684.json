@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:02:30+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2537,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"E 的穷举手稿 manuscripts/E/e-proof-000003.md（exp:000008）这一趟**没有收录成功**，卡在一格：V 的签。逐项读数——(1) 稿在盘上、族对（e-proof，穷举型，须 V 签），文件 sha 4e34336f…、`## 证明` 节 sha ef9cd99f…；(2) 签面三处都空：`manuscripts.submission_reading` 给 signed=false / state=unsubmitted，`verifications/` 里搜索 e-proof-000003 与 ef9cd99f 均 0 条，`out/vsigns/` 下两个 sha 的信封都不存在；(3) 我只递指针调 `own.register_statement(proof_manuscript=…, origin=own_result, line_range={label:exp:000008})` ⇒ 受控拒 **manuscript_owner_mismatch**：去重口径把这条命题认成了在册的 **stmt:000001**（同一 claim_key `e-atlas-n7-ws`，来自 e-num-000001 的 strong_conjecture 行，proof_text 空），而 000003 号稿不是 000001 号命题自己的稿；(4) 换收录口 `own.ingest_manuscript(mode=preview/apply, target_stmt_id=000001, cells=[\\\"proof_text\\\"])`：preview 显示可把 `## 证明` 填进 stmt:000001 的 canonical 证明栏（无冲突），但 `manuscript.sign.found=false`，apply 被受控拒 **proof_text_needs_a_manuscript_sign**（原话：「这一份正文（sha ef9cd99f4c4c…）一次都没有被 V 签过 ⇒ 不能进台账」）。结论：**新落一行还是并入 stmt:000001**——按命题同一性判是**同一条命题**，应作为 stmt:000001 的**新一条证明路径**（不是新落一行）；这一步只差 V 签。E 的 V1 已在 t-000676 上审这一份稿，本趟挂钟 `wait_for=task:t-000676` 等它收口，钟是因该任务收口唤醒的；但本回合是监控回合（只许 summon/final/note），我不被允许再读一遍 verifications，所以**没有核实那一签现在落没落**——这是本趟唯一未做的一步。下一步（就地续跑即可）：读一次 verifications/000001.jsonl 或 manuscripts.submission_reading，若已有盖住 ef9cd99f… 的「成立」签，走 `own.ingest_manuscript(mode=preview → apply, target_stmt_id=000001, cells=[\\\"proof_text\\\"]，必要时给 path_group)` 把它收成 stmt:000001 的第 N 条证明路径（每份签各认各的 sha），并把新路径号回给 D / E；若签是「有毛病」或仍未落，就照拒信说的等 V 那一侧，别把它说成收录了。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-000230-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 22, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "2331e934ba30a186f7913b430dcc0bdc4b8766368666a836b9827e632344b885",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000684"
+}

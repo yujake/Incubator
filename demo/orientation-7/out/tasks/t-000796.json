@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T01:31:39+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 5065,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"D｜收尾轮：exp:000004 / exp:000006 两条 stale 穷举行的三条处置路逐条试过，全部阻断 —— load_bearing 未清，根因已定位到具体写口。\\n\\n【现读事实】① out/experiments/000004/exhaustion.md = 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade（3352B，mtime 21:20:30）；ARTIFACTS.jsonl:92 = ebf06e33…（3358B，19:40:36）；experiments/000004 的 observations.exhaustion_report 缓存 sha 同为 ebf06e33。② out/experiments/000006/exhaustion.md = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975（6692B，mtime 21:20:39）；ARTIFACTS.jsonl:108 = e51da325…（6782B，19:47:05）；其缓存 sha 同 e51da325。③ verifications/ 内对现行字节零命中（扫 verifications/**/*.jsonl，只有 pending/0a464123… 一行盖 e51da325 且 verdict=有毛病 defect_step=3；pending/9040a706… 实为 exp:000009 的成立签 u-000021，不是这两条）。\\n\\n【路 (1) 重送 V 会审 → 未清】已两次驱动 E（t-000797：派 V 两份 t-000798/t-000799；t-000807：要原话与拒绝码）。两次返场都是 missing_material：V 读的是「落盘读数」（t-000642/t-000643 detail 与 notes/V-recheck-exp4.md），即 ARTIFACTS.jsonl 与 experiments 行缓存里的旧 sha —— 000004 引 exhaustion_report 缓存、000006 引 ARTIFACTS.jsonl:108，与盘上现字节不符 ⇒ 5 项通过 / 2 项未通过，仅记 missing_material、不留行、不发签。重 land 的写口是 exhaustionreport.land_report（并顺手 artifacts.record），E 面上没有这三件（t-000659/t-000717/t-000797 三次一致）；它唯一的等价写口会新开实验号（已出 exp:000009→u-000021、exp:000008→u-000015），旧行不受影响。\\n\\n【路 (2) 降档 → 未清】E 用 table.update(table='experiments', id=…, patch={'evidence_kind':'cross_check'}) 各试一次，被 row_not_yours 拦（这两行归属 t-000180 / t-000311，是别的 E 实例）；D 自己也写不到（experiments 该表写着 row_scope=写权仍按归属判，WRITE_SETS['D'] 不含 experiments）。\\n\\n【路 (3) 作废 → 未清】E 侧没有能把 void_reason/voided_by 几格写进这两行的动作；即使有也遇同一道 row_not_yours。\\n\\n【根因（确定）】两份 exhaustion.md 在 21:20:30 / 21:20:39 被**原地改写**（改的是修 V 先前 findings 的档位/数字），没有走 E 的 land 写口 ⇒ ARTIFACTS.jsonl 与 experiments.observations.exhaustion_report 缓存的字节 sha 永久滞留在改前版本；而 V 的穷举会审只认落盘登记、不接受盘上现字节 ⇒ 三条路都在同一处卡住：**缺一个能对既有实验行重 land 现行报告的写口（exhaustionreport.land_report 只随新实验号触发）**。旁证：notes/V-recheck-exp4.md（21:30:17）记 000004 七项已全过判「成立」，只是当时 verify.verify_proof 抛 ValueError: negative shift count（该 bug 已按 TASK-CLOSE.txt ",
+ "payload_sha256": "4ddacfd3b911c5fb71c74423b4b340e0d9be6a31254f9b3c3e5c77be290c6ea6",
+ "readings": {},
+ "role": "D",
+ "status": "done",
+ "task_id": "t-000796"
+}

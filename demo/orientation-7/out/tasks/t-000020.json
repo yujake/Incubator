@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T14:57:45+08:00",
+ "at": "2026-12-22T18:54:18+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 3120,
+ "payload_bytes": 2507,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,8 +15,8 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核 manuscripts/B/b-proof-000022.md（命题 000021，正文 sha cc78fc800c6027ef73b9736b3a5d9e39eb0b0c640165853efcdd2208cc75d210）—— 结论：**有毛病**（defect_step = 4；已落台账 v-000012，秘书判定 axis=fault、defect_scope=proof、fault_kind=contract，本轮不签发）。\\n\\n一、数学推理本身核过、成立：\\n- 第 2 段参数核对：八对的 n 均属 {6,9,12} ⇒ n ≥ 6 且 3 | n；逐对 k ≥ 2n/3（6:4,5≥4；9:6,8≥6；12:8,9,10,11≥8）无误。（九顶点处 (9,7) 因 nk=63 为奇数不可行、已被正确排除。）\\n- 第 3 段：k-正则简单图每个顶点度都等于 k ⇒ δ(G)=k ≥ 2n/3，无误。\\n- 第 4 段：被引 stmt:000013 等级 pre_theorem（既定事实，不必再复核），其 (1) 的假设为 n ≥ 6 且 3 | n 且 δ(G) ≥ 2n/3，前两段已逐条核齐 ⇒ 代入得 K_3-因子，用法与那条命题的条件/结论一致（consistent，无 stronger/unrelated/inadmissible）。\\n- 上一轮 v-000011 的第二条（「连通」「无桥」未被用到）本版第 5 段「关于假设的说明」已按 H-5 说明保留理由，且所述「结论对更宽的类成立」与 stmt:000013 字面相符 —— 不再作为缺陷。\\n- 「没记录反例构造尝试」不作缺陷（只作 report_gap），未据此写 finding。\\n\\n二、仍要改的（findings，均已指到步号）：\\n1) step 4 · 依赖面缺行（error）：第 4 段正文以 stmt:000013 为推理依据，而稿内 `## 依赖` 表为空、verify.cited_surface 的 dep_quote 为空 ⇒ 正文点了名的前置没有进依赖表。需补：`## 依赖` 表补一行 stmt:000013，写明用在哪一步（第 4 段，以及第 5 段复述处）。\\n2) step null（引文核查项，error）· citation_level_unreadable：盘上没找到 stmt:000013 对应的手稿，读不到它的正文与签。需补：把该命题的证明落成规范手稿（`manuscripts/<族>/…-proof-<号>.md`，三节齐）后再引。\\n3) step null（引文核查项，error）· deps_table_disagrees_with_proof：表里的引用集合与正文引用集合不一致（表空、正文引 1 条）。改法与第 1 条同一：把表按正文补齐，两处说同一件事。\\n\\n三、退回给作者的最小补法（给 F/B，不重写整篇）：只动 `## 依赖` 一节 —— 补上 stmt:000013 那一行（号 + 用在哪一步），并按需要把该命题的手稿落成；正文第 1–4 段的数学一个字都不用改。若连「## 依赖」这一节自身的那句框架注记也要清掉，须在补行之后重生成该稿。\\n\\n四、附带一处措辞（不单独挡签，但已在有毛病一档内）：第 5 段复述 stmt:000013 时写成「对一切满足 δ(G) ≥ 2n/3 的 n 顶点简单图」，把 n ≥ 6 与 3 | n 两条省略了 —— 前文已立，数学上不致命，但复述被引命题时宜把假设写全。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-145745-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "a4b6731c5f5cee7ffd0058663af65279ddf334eff994bb9731acbebea90a23f4",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"没查成（入口退回），签未颁发 —— 也不能判「成立」。查证读数如下：\\n\\n1) 被审手稿 manuscripts/B/b-proof-000007.md 在盘上不存在：fs.list(manuscripts/B) 只有 b-proof-000000.md（1013B）与 b-proof-000001.md（1380B）；manuscripts/ 递归列全（23 项）也只有 A 的 a-report-*、B 的两份、E 的 e-num-000000/000001，无任何 *proof-000007*。verify.cited_surface 对同一路径回 checked=false（FileNotFoundError）⇒ 被引面也读不出来。\\n\\n2) 命题 stmt:000003 不在 statements 表：table.get(statements, 000003) 回 meta.found=false；table.list(statements) total=2，只有 000000 与 000001（两条都是 kind=conjecture）。所以送审方说的「stmt 000003 是相邻问题/未覆盖阈值命题的定位记录」在工作区台账里没有对应行可核。\\n\\n3) 正式送审读数（verify.verify_proof, statement_id=000003, proof_manuscript=manuscripts/B/b-proof-000007.md）：checked=false，kind=bad_manuscript_name，verdict 为空、verification_id 为空、ledger 为空 —— 入口闸早退，**没有落验证台账那一行，也没有签发**。detail 原话：稿号 000007 与这一签要给的 stmt:000003 不匹配（签盖的必须是命题自己的稿 manuscripts/<角色>/b-proof-<命题号>.md），且 statements 里没有 stmt:000003 这一行，读不出 manuscript_id。\\n\\n结论（按两态口径表述）：这份送审不构成可签的证明 ⇒ 判「有毛病」（退回口径，理由面不在数学内容，而在送审对象缺失/错配）：(a) 稿文件不存在；(b) 命题未登记；(c) 稿号与命题号不一致。不存在可以「沿六条角度逐条过」的正文，任何「成立」都会是假签。\\n\\n给 B 的可操作改法（不涉及数学判断）：先登记 stmt 拿到真号（现表里下一个可用号是 000002 起），再把证明稿落成 manuscripts/B/b-proof-<该号>.md（稿名号 == 命题号），然后重送 verify_proof(statement_id=<该号>, proof_manuscript=manuscripts/B/b-proof-<该号>.md)。若本意是送已有材料，工作区现成的是 statements 000000/000001 与 manuscripts/B/b-proof-000000.md、b-proof-000001.md —— 请 B 明确哪一份是这一趟的送审对象，我再按那一份重审。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-185418-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 11, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "ae3ec97882653e337d81ee1ba2ab642f1ca69c379f19e346112237491107eda2",
  "readings": {},
  "role": "V",
  "status": "done",

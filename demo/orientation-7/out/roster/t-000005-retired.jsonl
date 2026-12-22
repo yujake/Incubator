@@ -1,1 +1,2 @@
-{"at": "2026-12-20T17:07:31+08:00", "branch": "waiting_no_children", "name": "H1", "owner": "t-000005", "reason": "G1 已交差：成文 main.tex/main.pdf、H round5 accepted 钉当前 sha、mapping state=pass；名下无未消项，不再需要；级联销号：随 G1（t-000005） 一起退场", "role": "H", "seq": 1, "task_id": "t-000036"}
+{"at": "2026-12-22T21:26:54+08:00", "branch": "waiting_no_children", "name": "E1", "owner": "t-000005", "reason": "已收工（t-000296：复算与穷举已落 exp:000005），本趟不再需要它接活", "role": "E", "seq": 1, "task_id": "t-000296"}
+{"at": "2026-12-22T21:40:21+08:00", "branch": "waiting_no_children", "name": "A1", "owner": "t-000005", "reason": "D3 下界方向已收口（stmt:000068，V 签成立，q:000001 answered）；阻塞它销号的 t-000005 板项 t-000302 已撤销 ⇒ 现在可按由深到浅级联销号，名字不复用；级联销号：随 D3（t-000005） 一起退场", "role": "A", "seq": 2, "task_id": "t-000010"}

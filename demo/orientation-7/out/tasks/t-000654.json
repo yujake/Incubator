@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T22:43:48+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2630,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本趟 B 侧收尾清账：两条 open_owed b-proof 一条都没签成、一条都没收录；未签稿 9 条已逐条分档（0 签成 / 0 收录）。\\n\\n(1) stmt:000001 — 同 sha，重送必原样打回，未重送。现行 b-proof-000001.md 正文 sha 26d3a2cf8591c8356a63f5d1a0a85a7b03124b5c6e284852c9d7f6dbf7deab0f = verifications/000001.jsonl 末条 v-000005 的 proof_sha256（verdict 有毛病、defect_step 2、level error）；已抄回 findings 第一条。台账未动（proof_text 空、bits.proof=false、reviewed=false、grade strong_conjecture、numeric verified）。\\n\\n(2) stmt:000002（概念 oriented graph）— 已改稿但重送被门受控拒。现行在册稿 manuscript_id=000063 → manuscripts/B/b-proof-000063.md（稿头 正文sha f1e8b92e…；statements 行上 manuscript_sha256 记 f9657417…，落后一版）；manuscripts/B/b-proof-000002.md（正文 sha df4f62a3…）文字上已补两处缺陷（有限线性序给显式构造、写明不含自环），但我走 B→V 重送（statement_id 000002 + proof_manuscript manuscripts/B/b-proof-000002.md）被受控拒：refusal_reason=statement_scope_fault_unamended —— v-000001 归到命题层缺陷、`_statement_amend_history` 0 条改命题记录。门给两条正路：证伪通道 / 明确放弃+另立改述命题。未重试。\\n\\n(3) 未签稿分档：statements_unsigned 四条 — 000001 真欠签（有 b-proof 正文缺有效 V 签，v-000005 有毛病同 sha）；000062 / 000063 / 000069 均为 e-num 数值档合法无 V 签（numeric=verified、proof_text 空、strong_conjecture；000062 另挂的 manuscripts/B/b-proof-000062.md 内容是数值稿复制、无 ## 证明，不构成欠签）。manuscript_unsigned 五份 — b-proof-000001.md 真欠签；b-proof-000063.md 真欠签（且正文点了 stmt:000003 而 ## 依赖 为空，稿尾自标「表与正文对不上」）；e-proof-000000/000001/000002 三份真欠签，卡在框架侧 verify_proof 内部 ValueError: negative shift count（未重试），其中 e-proof-000002 的 ## 证明 一节实质为空（只有「穷举论证：」一句）、结论 inconclusive。\\n\\n(4) 零引用概念读数：external_lit 概念 60 条、零引用 49 条（82%），前 5 号 000004/000006/000007/000008/000009 —— 本轮未登记任何新概念、也未给概念落依赖边；这些零引用概念既不是结论也不是证据。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261222-224348-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 32, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "e896bed362898f44e5a0880de18dd62c76bb565208be206ee85928340c2d7aaa",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000654"
+}

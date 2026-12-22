@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T03:03:13+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2478,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"收口：stmt:000053（regular graph 良定义，修复义务 t-000847 / V 判词 v-000002）的 F 侧修复已尽，框架闸门使 F 无法拿到干净「成立」，故按「明确放弃 + 证据交回」收口（非静默）。\\n\\n① 结构事实：`manuscripts.adopt_claim(manuscripts/B/b-proof-000084.md)` 受控拒 `adopt_family_forbidden`（F 只能接 f-proof）；fs 写口对 b-proof 是 `reserved_framework_artifact`；F 无 statements 写口、F→B 边已裁（越权 summon F 得 `forbidden_edge`）。\\n\\n② 已产出的修复稿：`manuscripts/F/f-proof-000008.md`（plan 000008，命题—证明—依赖三层统一：显式定义 A（stmt:000054）与 A² 并推出 (A²)_{vv}=deg(v)；度条件与对角元判据等价；参数 r 与存在量词分离；依赖面登记 stmt:000054）。正文 sha：`711deaf5845caeb2abcd73565c0c2941b0ecf4a8f305089813c02c3b1f5a0cd9`（首版 6fa5d851…）。\\n\\n③ V 签读数（两道）：首送 V1 判「有毛病」defect_step=6（缺「若 G 正则」限定），台账 `verifications/pending/6fa5d851…jsonl#u-000026`，审阅报告 `verifications/reviews/v-review-000055.md`；已按该 finding 定点改第 6 步（其余七步与命题正文逐字未动），但重送 V 被命题层闸受控拒 `statement_scope_fault_unamended`：「V 上一次把缺陷归到了命题层（v-000002，defect_scope=statement）……改证明改不掉它。而那条判定之后 `_statement_amend_history` 没有新增记录（现有 0 条）」—— 闸是确定性的，重复送同一稿只会撞同一道闸。\\n\\n④ 收口处置：plan 000008 已 `attack.abandon_plan(reason=\\\"不再需要\\\")` → status=abandoned（依据：该 F 侧路线已不是推进所必需，命题层缺陷只能由 B 落 statements；F 侧结构上走不动）。修复包（改正文本 + 闸的原话 + defect_ref）落在 `work/F/fixbrief-000053.md`，并已 message D（m000005）。待 D 携带给 B 落命题层动作（改述另立行，或 `abandon_kind=\\\"math_error\\\"` + `defect_ref=verifications/000053.jsonl#v-000002`）后，重送 V 的闸才解开。\\n\\n⑤ 悬着的等待：timer `tm-000446` 挂着等 D（t-000848，上限 900s），`clock.wait_any` 意图 wa-000029 已记；不空转。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\F-20261223-030313-001.json\", \"messages\": [\"D\"], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 29, \"stop_reason\": \"final\", \"summons\": [\"V\"]}",
+ "payload_sha256": "73fc4824005d85f46bb9c7027587e0c3846e3a76592b5428ea3e96fb33be704e",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000850"
+}

@@ -1,0 +1,12 @@
+这是 triangle 的收尾轮（重启 #3，紧接 close2 优雅停之后）：不是重做研究；数学结论、论文 main.tex/main.pdf/MAPPING/H 审校、ACCEPTANCE 已成，不改数学结论。上一轮已完成：E 接手老 e-proof 并按 no_longer_needed 作废 exp:000004/000006（load_bearing 已 pass）；B 按 no_longer_needed 放弃 4 条非承重 statements_unsigned（000001/000062/000063/000069）；B t-000831 已收工。系统刚修复一个关键状态机缺陷：优雅停翻成 item_state=block 的 work 义务，现在**框架凭证据收口（close_item_by_evidence/reconcile）允许 block→done**；角色 ack/void 仍不能绕（所以不要再用 void_items 撞 expects=work 的 block 项，也不必 ack 它们）。
+
+【第一步】先看全量 + 直接复读收工门
+1. conductor.board(limit=500)；注意 board_open_count 只数台账真板项，合成项另看 pending_attack_count/pending_search_count（search 上限 20）；另用 fs.search/fs.read data/tasks.json 核 item_state。
+2. conductor.closing：新代码会在收口时跑 obligations.reconcile，按盘上证据把已满足的 block v-resubmit 义务收成 done（completed/expired）。预期 v_sign_obligations 从 13 大幅下降（可能只剩 2 条 open_owed + 2 条 sign_without_row 或更少）；load_bearing 应保持 pass。
+3. 如 closing 仍报 v_sign_obligations：读 open_owed / sign_without_row 逐条；有价值的（承重/论文）让 B 收录/收口或补签；不重要的旧命题让 B 先 manuscripts.adopt_claim 接老 b 稿（claim_not_yours 说明未接手）再 table.update status=abandoned + abandon_kind="no_longer_needed" + abandon_basis（系统自动拼 quote_reason，不手写）；不要伪造完成。B 可直接用当前 E/B/F 实例；不再需要 V 重审已放弃项。
+
+【pending 46 selfheal:concept-proof + tier 3 + b-register 2 + d-handoff 1：按价值分诊】
+- 逐个看它们指向什么；对核心理论成果/论文确实需要的概念/定义/证明 ⇒ 派人收（B 收录、V 签、F 改）；不重要的边角概念/旧定义/重复项 ⇒ 优先放弃：B 可按上面的 no_longer_needed 放弃概念/定义行（注意 concept 行在系统给结构化理由时也已能自动拼 marker）；对应板项若允许 void（expects=ack）用 conductor.void_items；expects=work 的 block 用 reconcile/证据，别硬 void。
+- 不要为了清零数字去放弃承重/论文引用的项（论文 MAPPING 的 12 条承重命题必须保持 active/已签）；放弃的每条都要 basis 说明「为什么不再需要」（贡献度/相关度不足、已被替代、论文未引用）。
+- 不新开研究、不改论文内容、不重跑已完成的 E 实验；保留 G 论文/PDF/MAPPING/H 审校与 E 的 void 结果。
+- 清完 blocker 后 conductor.closing 必须 machine_pass=true 再 final；仍有 blocker 就如实回执，不要 pseudo-final。

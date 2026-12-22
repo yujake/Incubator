@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T01:09:44+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4781,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审 manuscripts/F/f-proof-000007.md（稿号 000007，正文 sha e391773a18408c31e175ad7c43772e132e0b05068ba89fc84e33b949ba4c7aeb，10 步）：判 **成立**，findings 为空，defect_step=null。验证台账落 verifications/pending/e391773a18408c31e175ad7c43772e132e0b05068ba89fc84e33b949ba4c7aeb.jsonl#u-000025（第二转，连续 2/2 成立，verdict=成立）；签块由收方秘书 secretary:F 落进稿第 4 行（- V 签：已签=true；判词=成立；连续=2/2；正文sha=e391773a…）。\\n\\n逐条走查（六条角度逐条过，无一处要改）：\\n1) 前提轴：命题自足——4≤n≤7、简单、连通、无桥、两个等价式与 (c)/(W)/(S) 的定义都在 `## 命题` 一行里。第 1 步引 stmt:000005（「A 3-cycle is also called a triangle」）与 stmt:000049（「给图的每条边指定方向所得到的定向」）都是定义类条目（concept，grade=not_applicable，不参与等级链），只作术语约定使用，无「引猜想当定理」之嫌。\\n2) 计算/逻辑轴：第 2 步 (W)⟹(c) 与 (S)⟹(W)⟹(c) 由定义直接成立（有向 3-圈落在三角形上；强连通定向本身是定向）。第 3–4 步的计数 3+11+60+502=576 与日志首行及四条 PROGRESS 的 checked 逐个对上；同构类代表覆盖与同构不变性论证成立。\\n3) 第 5 步（本次定点改稿核心）：原 u-000023 指出的「一一对应」表述已删除，改为存在性（可满足性/可扩展性）等价并明写非一一对应，两方向都给了（全局三角定向 ⇒ 逐顶点取所在有向 3-圈；相容选择 ⇒ 保持已定边、其余任意定向）。该等价成立，故「搜索完整穷尽而无解 ⇒ 不存在满足 (W) 的定向」有据。与代码 decide() 逐条对上：rec 缺省 a=False/b=False/a_status=b_status='no'；uncovered 非空 ⇒ a_status=b_status='no_vertex_no_triangle'、c=False；sols 非空 ⇒ a=True/yes_witness；sols 空 ⇒ a_status='undetermined_budget' if truncated else 'no_exhaustive'。\\n4) 第 6、8 步口径与 main() 的 T2 段逐字对上：undetermined 只数 a_status/b_status 以 'undetermined' 开头者（故 undetermined_budget 计入而 no_exhaustive 不计入）；ce_a/ce_b 按 `r['c'] and not r['a']` / `not r['b']` 无条件收集；result 判定次序 refutes → inconclusive → supports。日志 T2 读数：n=4 nn=3 c=a=b=2；n=5 nn=11 c=a=b=7；n=6 nn=60 c=a=b=36；n=7 nn=502 c=a=b=282；各行 ce_a=ce_b=[]、undetermined=0；表末三行计数全 0；REPRO_RESULT.result=supports。第 8 步所引数字逐格与日志一致。\\n5) 第 7 步 (S) 的判定与 complete_strong/verify_orientation 代码一致：sols 非空时对每解做 4 次强连通补全，仅 verify_orientation（逐点有向 3-圈 + SCC=1）通过才置 b=True/yes_witness，全失败记 'undetermined_no_strong_witness_in_K_sols'（K≤30）；sols 空则不补全、b_status 保持缺省 'no'。\\n6) 第 9–10 步排除法无漏洞：c 真图上 a_status 只剩 yes_witness / undetermined_budget（会进 undetermined 栏，与该栏全 0 矛盾）/ no_exhaustive（会使 ce_a 非空，与 ce_a 空矛盾）三种；b 同理只剩 yes_witness、undetermin",
+ "payload_sha256": "3a5a4c8f6ebfeabd4b1025c3f8004a0c6c8ffef57e36e1804bd2de1a4bc7b611",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000776"
+}

@@ -1,0 +1,3 @@
+{"at": "2026-12-23T04:00:26+08:00", "branch": "waiting_no_children", "name": "A1", "owner": "t-000619", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "A", "seq": 1, "task_id": "t-000627"}
+{"at": "2026-12-23T04:00:27+08:00", "branch": "waiting_no_children", "name": "V-r034", "owner": "t-000619", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "V", "seq": 2, "task_id": "t-000631"}
+{"at": "2026-12-23T04:00:28+08:00", "branch": "waiting_no_children", "name": "V-r027", "owner": "t-000619", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "V", "seq": 3, "task_id": "t-000632"}

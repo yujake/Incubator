@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:49:03+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1734,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"B 收工：F 的主定理合成推论稿 manuscripts/F/f-proof-000003.md 已按「只递指针」登记进 statements。回执 —— ① 命题号 stmt:000067（V 签栏为 reviewed=true，按现行正文 sha 认定）；② 现算等级 pre_theorem（第 2 位：有证明正文，来源 own_result；第 3 位：V 签已认到现行正文；evidence_kind 历史列为 heuristic，kind=corollary，取自稿头「命题类型：corollary」；label 由秘书洗成「k>n/2 的 k-正则图的全局三角定向存在性」）；③ V 签读数：verdict=成立、连续 2/2、正文sha=3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8、时间 2026-12-22T19:45:16+08:00，台账 verifications/pending/3c22bab4….jsonl#u-000009；④ 依赖边 3 条（stmt:000053 / stmt:000064 / stmt:000066），derived_from 同步落盘；⑤ quote_verified=null，并已写 quote_reason（本行来自自产手稿，不是文献摘录，逐字回验不适用）；citation_fit=not_applicable（没有 source_lit_id）；存档 T1。board 上的 b-register@000067@3c22bab4… 义务项（t-000306）已随收录 completed。另：本回合新收到两条 handover 板项 t-000325 / t-000326（manuscripts/B/b-proof-000001.md、b-proof-000063.md 写权转交给我）—— 本回合是监控回合，不能调用 ack，留给下一轮正常回合处理；同样，register 回执里的 stage_two 读数被观测层截断，我这一轮没有据此对二阶段欠优化做处置，下一轮读全再办。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261222-194901-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 7, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "688fe0404bdc38d4d3886caf032e20ec620dec5b36720dc045210f98bc69e0fa",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000319"
+}

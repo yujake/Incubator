@@ -1,0 +1,2732 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审这一份 B 号优化副本 manuscripts/B/b-proof-000001.md（命题 stmt:000001，正文 sha f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4）：按写成后的样子整体重读，判它成立 / 有毛病，给逐条 findings 与结论，并把签块交回这一份稿。这一份是 B 为 stmt:000001（E 的 e-num-000001 数值猜想「4≤n≤7 简单连通无桥图的 (W)/(S) 全局三角定向等价于每顶点在三角形中」）新补写的证明正文（原 e-num 稿只有 `## 数值结果`、无 `## 证明`，收工门 b_optimization_pending 要求洗过并经 V 签再走优化线收录）。证明结构：两个 ⟹ 方向由定义直接得到；(c)⟹(W) 与 (c)⟹(S) 靠对 n≤7 全部 576 个连通无桥图的一次穷举核查（graph_atlas_g 完备性 + 回溯搜索 + 独立核验步骤，反例 0、未定 0，日志 out/exp-logs/exp-000001.log）。请按你一贯的两态口径判（特别注意：这是一份计算机辅助的有限核查论证，请判它作为证明正文是否站得住）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000001.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：设 G 为 4≤n≤7 顶点的简单连通无桥图。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的…\n\n- 标签：4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画\n- 稿族：b-proof\n- 产出者：t-000014\n- 正文sha：f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4\n- 命题指纹：6b0e9b7d28a4109c274d137679323abc2034ba7fa40867fd76d344697fbc3cc6\n- 登记时间：2026-12-22T19:04:58+08:00\n- 版本：2026-12-22T19:04:58+08:00@f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4\n\n## 命题\n\n设 G 为 4≤n≤7 顶点的简单连通无桥图。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。\n\n## 证明\n\n设 G 为 n 顶点的简单连通无桥图，其中 4 ≤ n ≤ 7。记 (c) 为「G 的每个顶点都属于某个三角形」。\n\n第一步，两个「⟹」方向由定义立即得到。(W) 说存在一个定向，使每个顶点 v 都落在某个有向 3-圈 v→a→b→v 上；这时 a、b 都与 v 相邻，且 a 与 b 之间也有边，所以 v、a、b 构成 G 的一个三角形，即 v 属于某个三角形。对每个顶点这样做，就得到 (c)。而 (S) 的要求比 (W) 更强（它多要求整个定向强连通），所以 (S) 蕴含 (W)、而 (W) 蕴含 (c)，(S) 的「⟹」当然也成立。\n\n第二步，剩下的两个方向 (c)⟹(W) 与 (c)⟹(S) 是关于 n ≤ 7 的有限命题，可以用一次穷举核查来判定。之所以可穷举，是因为顶点数不超过 7 的简单图在同构意义下只有有限多个，而 networkx.graph_atlas_g() 对 n ≤ 7 是完备的：它给出这些顶点数上全部互不同构的简单图。程序 code/exp/exp-000001.py 就是这样做的：先对图册里每个图判定连通性与无桥性（无桥的判法是逐条删去每条边后检查图是否仍连通），在 n=4、5、6、7 上分别得到 3、11、60、502 个连通无桥图，合计 576 个；再对这 576 个图逐个判定 (c)、(W)、(S) 三项。\n\n第三步，三项的判定方式如下。对 (c) 只需逐个顶点检查它的邻居里有没有两个相邻的点。对 (W) 用回溯搜索：对每个顶点 v 列出所有含 v 的三角形，每个三角形有两种循环定向（v→a→b→v 与 v→b→a→v）；搜索时每一步挑「可选候选最少」的尚未被覆盖的顶点，为它选一个与已有边方向不冲突的三角形定向，冲突即剪枝；当全部顶点都被覆盖，就把得到的定向交给一个独立的核验步骤，逐条检查每个被指派的三角形是否真的构成有向 3-圈。对 (S) 则在此基础上再要求整体定向强连通：先找一个覆盖全部顶点的三角形定向，再用强连通补全（按当前已定向的边计算强连通分支，不足一个分支时继续给未定边定向）与强连通性核验（求强连通分支数是否为 1），两项都通过才判「存在」。每一次搜索都在设定的节点预算内穷尽，所以每个图上的结论都是「存在」或「确实不存在」，没有悬而未决的情形。\n\n第四步，穷举的结果是：对 n=4 的 3 个连通无桥图，满足 (c) 的有 2 个，满足 (W) 的有 2 个，满足 (S) 的也有 2 个；对 n=5 的 11 个图，三项分别是 7、7、7；对 n=6 的 60 个图，三项分别是 36、36、36；对 n=7 的 502 个图，三项分别是 282、282、282。并且「(c) 真而 (W) 假」的反例 0 个，「(c) 真而 (S) 假」的反例 0 个，「判定未出结果」的图 0 个。程序退出码为 0，完整输出见 out/exp-logs/exp-000001.log。\n\n综上：由第一步，(W) 蕴含 (c) 且 (S) 蕴含 (c)；由第二至第四步，在这 576 个图上 (c) 蕴含 (W) 与 (c) 蕴含 (S) 都成立。故 (W) ⟺ (c) 且 (S) ⟺ (c)，这正是命题所声称的两个等价式。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。…（落档截断，原 2002 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000001.md",
+          "encoding": "utf-8",
+          "bytes_read": 4250,
+          "total_bytes": 4250,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 34,
+          "total_lines": 34,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 34 行",
+          "file_chars": 2002,
+          "shown_chars": 2002,
+          "line_range": [
+            1,
+            34
+          ],
+          "sha256": "fb96fdb79b8ee272ca711f16fe02d906998416cbfc32db38ebc5cb31c647b2fa"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1486,
+        "tokens_in": 39246,
+        "tokens_out": 98,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000041"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000001.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000001.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000041"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py"
+        },
+        "why": "穷举型会审第①②项：核实程序地址存在且可读、代码逻辑与搜索空间"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n# e1_atlas.py -- E: n<=7 全图册扫描 (W)/(S) 判定\n# Source: networkx.graph_atlas_g() (complete for n<=7).\n# For every connected bridgeless simple graph G on n=4..7 vertices decide:\n#   (c) every vertex lies in some triangle\n#   (a) exists a global triangle orientation (every vertex in a directed 3-cycle)\n#   (b) exists a strongly connected global triangle orientation\n# Output: T1 = connected bridgeless k-regular graphs by (n,k);\n#         T2 = all connected bridgeless graphs by n;\n#         counterexample lists.\n# Each n prints PROGRESS; last line prints REPRO_RESULT:<json>\nimport json\nimport random\nimport sys\nimport time\n\nimport networkx as nx\n\n\ndef bridgeless(n, edges):\n    adj = [[] for _ in range(n)]\n    for i, (u, v) in enumerate(edges):\n        adj[u].append((v, i))\n        adj[v].append((u, i))\n    for skip in range(len(edges)):\n        seen = [False] * n\n        seen[0] = True\n        stack = [0]\n        cnt = 1\n        while stack:\n            u = stack.pop()\n            for (w, i) in adj[u]:\n                if i == skip or seen[w]:\n                    continue\n                seen[w] = True\n                cnt += 1\n                stack.append(w)\n        if cnt != n:\n            return False\n    return True\n\n\ndef build_struct(n, edges):\n    adj = [set() for _ in range(n)]\n    for u, v in edges:\n        adj[u].add(v)\n        adj[v].add(u)\n    es = sorted(tuple(sorted(e)) for e in edges)\n    eid = {e: i for i, e in enumerate(es)}\n    return adj, es, eid\n\n\ndef vertex_candidates(n, adj, eid):\n    # per vertex v: list of (cover_mask, {edge_idx: val}) for each cyclic orientation\n    # of each triangle containing v. val=1 means min-endpoint -> max-endpoint.\n    cands = [[] for _ in range(n)]\n    for v in range(n):\n        nb = sorted(adj[v])\n        for i in range(len(nb)):\n            for j in range(i + 1, len(nb)):\n                a, b = nb[i], nb[j]\n                if b not in adj[a]:\n                    continue\n        …（落档截断，原 14058 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 411,
+          "total_lines": 411,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 411 行",
+          "file_chars": 14058,
+          "shown_chars": 14058,
+          "line_range": [
+            1,
+            411
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 2937,
+        "tokens_in": 41337,
+        "tokens_out": 1417,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000041"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "start_line": 189,
+          "max_lines": 240
+        },
+        "why": "续读程序余下部分：核穷尽性、节点预算与未定处理、强连通补全逻辑"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "            return orient\n        has_out = set()\n        has_in = set()\n        for (u, v) in arcs:\n            if comp[u] != comp[v]:\n                has_out.add(comp[u])\n                has_in.add(comp[v])\n        sinks = [x for x in range(c) if x not in has_out]\n        sources = [y for y in range(c) if y not in has_in]\n        progress = False\n        for X in sinks:\n            for ei in range(m):\n                if ei in orient:\n                    continue\n                u, v = es[ei]\n                cu, cv = comp[u], comp[v]\n                if cu == X and cv != X:\n                    orient[ei] = 1\n                    progress = True\n                    break\n                if cv == X and cu != X:\n                    orient[ei] = 0\n                    progress = True\n                    break\n            if progress:\n                break\n        if not progress:\n            for Y in sources:\n                for ei in range(m):\n                    if ei in orient:\n                        continue\n                    u, v = es[ei]\n                    cu, cv = comp[u], comp[v]\n                    if cv == Y and cu != Y:\n                        orient[ei] = 1\n                        progress = True\n                        break\n                    if cu == Y and cv != Y:\n                        orient[ei] = 0\n                        progress = True\n                        break\n                if progress:\n                    break\n        if not progress:\n            return None\n    return None\n\n\ndef verify_orientation(n, es, orient):\n    out = [set() for _ in range(n)]\n    for ei, val in orient.items():\n        u, v = es[ei]\n        a, b = (u, v) if val == 1 else (v, u)\n        out[a].add(b)\n    for v in range(n):\n        ok = False\n        for a in out[v]:\n            for b in out[a]:\n                if v in out[b]:\n                    ok = True\n                    break\n            if ok:\n                break\n        if not ok:\n            return False,…（落档截断，原 8245 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 189,
+          "lines_read": 223,
+          "total_lines": 411,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 189–411 行（共 411 行）",
+          "file_chars": 14058,
+          "shown_chars": 8245,
+          "line_range": [
+            189,
+            411
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40576,
+        "prompt_cache_miss_tokens": 3541,
+        "tokens_in": 44117,
+        "tokens_out": 244,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000041"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "start_line": 353,
+          "max_lines": 80
+        },
+        "why": "读完程序余下部分：核验步骤与报告输出、未定状态的统计方式"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "            d['fails_a'].append(r['graph6'])\n        if r['c'] and not r['b']:\n            d['fails_b'].append(r['graph6'])\n    print('== T1: connected bridgeless k-regular graphs, by (n,k) ==')\n    for key in sorted(t1, key=lambda s: (t1[s]['n'], t1[s]['k'])):\n        print(json.dumps(t1[key], ensure_ascii=False, sort_keys=True))\n\n    t2 = {}\n    for r in recs:\n        d = t2.setdefault(r['n'], {'n': r['n'], 'nn': 0, 'c': 0, 'a': 0, 'b': 0,\n                                   'ce_a': [], 'ce_b': [], 'undetermined': 0})\n        d['nn'] += 1\n        d['c'] += int(r['c'])\n        d['a'] += int(r['a'])\n        d['b'] += int(r['b'])\n        if r['a_status'].startswith('undetermined') or r['b_status'].startswith('undetermined'):\n            d['undetermined'] += 1\n        if r['c'] and not r['a']:\n            d['ce_a'].append(r['graph6'])\n        if r['c'] and not r['b']:\n            d['ce_b'].append(r['graph6'])\n    print('== T2: all connected bridgeless graphs, by n ==')\n    for n in sorted(t2):\n        print(json.dumps(t2[n], ensure_ascii=False, sort_keys=True))\n\n    ce_a = [r['graph6'] for r in recs if r['c'] and not r['a']]\n    ce_b = [r['graph6'] for r in recs if r['c'] and not r['b']]\n    und = [r['graph6'] for r in recs\n           if r['a_status'].startswith('undetermined') or r['b_status'].startswith('undetermined')]\n    print('counterexample c_true_a_false: %d' % len(ce_a))\n    print('counterexample c_true_b_false: %d' % len(ce_b))\n    print('undetermined: %d' % len(und))\n\n    if ce_a or ce_b:\n        res = 'refutes'\n    elif und:\n        res = 'inconclusive'\n    else:\n        res = 'supports'\n    out = {\n        'result': res,\n        'bound': 'n<=7 全部连通无桥简单图 %d 个 (graph_atlas_g 完备)' % len(recs),\n        'strategy': 'graph_atlas_g + witness DFS(MRV) + strong completion + exact verify',\n        'scaling': {'checked': len(recs), 'elapsed_sec': round(time.time() - t0, 2),\n                    'by_n': {str(k): v for k, v in ns.items()}},\n        't1': t1,\n        't2…（落档截断，原 2431 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 353,
+          "lines_read": 59,
+          "total_lines": 411,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 353–411 行（共 411 行）",
+          "file_chars": 14058,
+          "shown_chars": 2431,
+          "line_range": [
+            353,
+            411
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        },
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 0,
+          "calls": 4,
+          "step_index": 4
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43264,
+        "prompt_cache_miss_tokens": 3269,
+        "tokens_in": 46533,
+        "tokens_out": 3071,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000041"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/exp-logs/exp-000001.log"
+        },
+        "why": "读穷举日志：核数字（576、各 n 计数、反例 0、未定 0）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# e-atlas-n7-ws\n# 脚本 code/exp/e1_atlas.py  sha256=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396\n# exit_code=0  runtime=0.86s\n# claim: 设 G 为 4≤n≤7 顶点的简单连通无桥图。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。\n----- stdout -----\ncandidate connected bridgeless graphs (n=4..7): 576\nPROGRESS: {\"n\": 4, \"checked\": 3, \"elapsed_sec\": 0.07}\nPROGRESS: {\"n\": 5, \"checked\": 11, \"elapsed_sec\": 0.07}\nPROGRESS: {\"n\": 6, \"checked\": 60, \"elapsed_sec\": 0.09}\nPROGRESS: {\"n\": 7, \"checked\": 502, \"elapsed_sec\": 0.2}\n== T1: connected bridgeless k-regular graphs, by (n,k) ==\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 4, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 3, \"n\": 4, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 5, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 4, \"n\": 5, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 6, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"no_vertex_no_triangle\": 1, \"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"no_vertex_no_triangle\": 1, \"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 3, \"n\": 6, \"nn\": 2}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 4, \"n\": 6, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 5, \"n\": 6, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": []…（落档截断，原 5420 字）",
+        "error": "",
+        "meta": {
+          "path": "out/exp-logs/exp-000001.log",
+          "encoding": "utf-8",
+          "bytes_read": 5602,
+          "total_bytes": 5602,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 33,
+          "total_lines": 33,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 33 行",
+          "file_chars": 5420,
+          "shown_chars": 5420,
+          "line_range": [
+            1,
+            33
+          ],
+          "sha256": "87891624a78922b6bfa6a357b569088a3864ae4b25c0e4337914525618015052"
+        },
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 1,
+          "calls": 4,
+          "step_index": 5
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000041"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "out/experiments/exp-000001"
+        },
+        "why": "核穷举报告三块是否落地（exhaustion.md）"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": false,
+        "data": null,
+        "error": "路径不存在：out/experiments/exp-000001。`exp-000001` 看着是编号，不是路径名 —— 这一层 `out` 下现在有（按修改时间从新到旧，共 13 项）：clock/、steps/、secretary/、roster/、tasks/、vsigns/、exp-logs/、surfaces/、sysguard/、lit-experience.md、texts/、invalid/…（这里只列最近改动的 12 项）；可照抄：fs.list(path=\"out\") 看全量，再按上面那个真实名字重交。",
+        "meta": {
+          "kind": "path_denied",
+          "tool": "fs_list"
+        },
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 2,
+          "calls": 4,
+          "step_index": 6
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000041"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "experiments",
+          "id": "exp-000001"
+        },
+        "why": "核实验行：exp-000001 是否存在、状态与产物指针"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": null,
+        "error": "",
+        "meta": {
+          "table": "experiments",
+          "id": "exp-000001",
+          "id_field": "experiment_id",
+          "found": false,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        },
+        "warn": "这一步给了 4 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功；第 3 条 fs.list 被拒：路径不存在：out/experiments/exp-000001。`exp-000001` 看着是编…；第 4 条 table.get 成功。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 3,
+          "calls": 4,
+          "step_index": 7,
+          "summary": "这一步给了 4 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功；第 3 条 fs.list 被拒：路径不存在：out/experiments/exp-000001。`exp-000001` 看着是编…；第 4 条 table.get 成功。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 4,
+            "calls": 4,
+            "items": 4,
+            "steps": [
+              4,
+              5,
+              6,
+              7
+            ],
+            "executed": 4,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000041"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "out"
+        },
+        "why": "核 out 下的真实目录名：exhaustion 报告与 exp-logs 落点"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "out",
+          "entries": [
+            {
+              "name": "A",
+              "path": "out/A",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T18:41:19+08:00"
+            },
+            {
+              "name": "clock",
+              "path": "out/clock",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T19:05:43+08:00"
+            },
+            {
+              "name": "exp-logs",
+              "path": "out/exp-logs",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T19:05:43+08:00"
+            },
+            {
+              "name": "invalid",
+              "path": "out/invalid",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T18:48:54+08:00"
+            },
+            {
+              "name": "lit-experience.md",
+              "path": "out/lit-experience.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1695,
+              "mtime": "2026-12-22T18:54:03+08:00"
+            },
+            {
+              "name": "roster",
+              "path": "out/roster",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T19:05:02+08:00"
+            },
+            {
+              "name": "secretary",
+              "path": "out/secretary",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 8192,
+              "mtime": "2026-12-22T19:05:02+08:00"
+            },
+            {
+              "name": "steps",
+              "path": "out/steps",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T19:05:02+08:00"
+            },
+            {
+              "name": "surfaces",
+              "path": "out/surfaces",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T19:01:50+08:00"
+            },
+            {
+              "name": "sysguard",
+              "path": "out/sysguard",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T18:58:12+08:00"
+            },
+            {
+              "name": "tasks",
+              "path": "out/tasks",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T19:04:09+08:00"
+            },
+            {
+              "name": "texts",
+              "path": "out/texts",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T18:51:38+08:00"
+            },
+            {
+              "name": "vsigns",
+              "path": "out/vsigns",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T19:04:01+08:00"
+            }
+          ],
+          "total": 13,
+          "returned": 13,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 13,
+          "returned": 13,
+          "truncated": false
+        },
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 8
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45696,
+        "prompt_cache_miss_tokens": 6634,
+        "tokens_in": 52330,
+        "tokens_out": 8500,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000041"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "experiments",
+          "limit": 20
+        },
+        "why": "看 experiments 表里有无论文 exp-000001 那一行（穷举证据的凭据）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "experiments",
+          "rows": [
+            {
+              "experiment_id": "000000",
+              "claim": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k=2→1, k=4→1；n=6: k=2→1, k=3→2, k=4→1, k=5→1。",
+              "claim_key": "e-probe-atlas-counts",
+              "method": "numeric",
+              "evidence_kind": "cross_check",
+              "result": "supports",
+              "negation_kind": "not_proved",
+              "code_path": "code/exp/exp-000000.py",
+              "code_hash": "bad1c8cd76590ec95bbb13232df4709bb02f5a818be9d0aed21cdd4f9a6a1f93",
+              "params": {
+                "n_range": [
+                  4,
+                  6
+                ],
+                "source": "networkx.graph_atlas_g() if available",
+                "note": "探针: 环境是否可用 networkx + 图册计数核对"
+              },
+              "observations": {
+                "progress": [
+                  {
+                    "n": 4,
+                    "k": 2,
+                    "count": 1,
+                    "graph6": [
+                      "Cl"
+                    ]
+                  },
+                  {
+                    "n": 4,
+                    "k": 3,
+                    "count": 1,
+                    "graph6": [
+                      "C~"
+                    ]
+                  },
+                  {
+                    "n": 5,
+                    "k": 2,
+                    "count": 1,
+                    "graph6": [
+                      "Dhc"
+                    ]
+                  },
+                  {
+                    "n": 5,
+                    "k": 4,
+                    "count": 1,
+                    "graph6": [
+                      "D~{"
+                    ]
+                  },
+                  {
+                    "n": 6,
+                    "k": 2,
+                    "count": 1,
+                    "graph6": [
+                      "EhEG"
+                    ]
+                  },
+                  {
+                    "n": 6,
+                    "k": 3,
+                    "count": 2,
+                    "graph6": [
+                      "EtTg",
+                      "ElUg"
+                    ]
+                  },
+                  {
+                    "n": 6,
+                    "k": 4,
+                    "count": 1,
+                    "graph6": [
+                      "EznW"
+                    ]
+                  },
+                  {
+                    "n": 6,
+                    "k": 5,
+                    "count": 1,
+                    "graph6": [
+                      "E~~w"
+                    ]
+                  }
+                ],
+                "conclusion_source": "line",
+                "toy_example": {
+                  "declared": {
+                    "auto": true,
+                    "source": "progress[4].n",
+                    "n": 6
+                  },
+                  "checked": true,
+                  "within_limit": true,
+                  "n": 6,
+                  "limit": 8,
+                  "executed": true,
+                  "exit_code": 0,
+                  "script_path": "code/exp/exp-000000.py",
+                  "script_sha256": "bad1c8cd76590ec95bbb13232df4709bb02f5a818be9d0aed21cdd4f9a6a1f93",
+                  "why": "由规模自动判定：n=6 都在上限内（n ≤ 8，搜索空间 ≤ 40320，出处 progress[4].n）⇒ 这一条是玩具例子"
+                },
+                "program": {
+                  "rel": "code/exp/exp-000000.py",
+                  "adopted_from": "code/exp/e0_probe.py",
+                  "adopted": true
+                },
+                "e_signature": {
+                  "signed_by": "",
+                  "signer_required": "V",
+                  "review_state": "",
+                  "proof_authors": [
+                    "E"
+                  ],
+                  "method": "numeric",
+                  "evidence_kind": "cross_check",
+                  "proof_reason": "",
+                  "script_path": "",
+                  "script_sha256": "bad1c8cd76590ec95bbb13232df4709bb02f5a818be9d0aed21cdd4f9a6a1f93",
+                  "design": "",
+                  "enumeration": "",
+                  "proof_text": "",
+                  "search_space": null,
+                  "bound_check": {
+                    "verdict": "no_bound",
+                    "cases": null,
+                    "bound_cases": null,
+                    "dimensions": [],
+                    "missing": [
+                      "n_cases",
+                      "search_bound"
+                    ],
+                    "why": "无从比对（缺 n_cases、search_bound）：没有 `n_cases/cases/enumerated_total/n_enumerated` 这一格；界里没有 `[lo, hi]` 形态的整数区间。这一档是'判不了'，不是'一致'，也不是'不一致'"
+                  },
+                  "problems": [
+                    "没有可核的 exhaustive 标记（读到 None，出处 （三处都没有这一格））：穷举证明要的是布尔 true 本身 —— \"true\" / 1 / 缺省都算没说清，而'说不清'不许读成'说过了'",
+                    "缺「程序设计」（design）：要解决什么、按什么结构搜、为什么覆盖全域 ——没有它，那份程序只是'跑过'，读的人不知道它在搜什么",
+                    "缺「穷举论证」（enumeration）：搜索空间多大、怎么算出、对称性/剪枝、为什么不漏、边界怎么处理 —— 没有它，'在 B 内没有反例'与'整个论域没有反例'是两句话，而只有后者能叫证明",
+                    "缺搜索空间（search_bound 或 observations 里的 ('search_space', 'space', 'domain', 'enumerated')）：证书脱离边界就没有意义，读的人无法复核'穷尽了什么'"
+                  ]
+                },
+                "numeric_manuscript": {
+                  "path": "manuscripts/E/e-num-000000.md",
+                  "bytes": 1013,
+                  "sha256": "8cb481f4aae8f9a96ab919ad331db5b66508887f119a214be707bf5c697e4610",
+                  "ok": true,
+                  "problems": [],
+                  "experiment_id": "000000",
+                  "manuscript_id": "000000",
+                  "at": "2026-12-22T10:49:00+00:00",
+                  "claim": {
+                    "checked": true,
+                    "state": "free",
+                    "rel": "manuscripts/E/e-num-000000.md",
+                    "holder": {
+                      "owner": "agent-E-E-enum-1",
+                      "role": "E",
+                      "task_id": "t-000007",
+                      "instance_code": "t-000007",
+                      "instance": "t-000007",
+                      "roster_name": "E-enum-1",
+                      "attributed": true,
+                      "identity_conflict": "",
+                      "purpose": "",
+                      "sha256": "",
+                      "family": "",
+                      "target": "",
+                      "previous": {},
+                      "at": "2026-12-22T18:49:00+08:00"
+                    },
+                    "why": "",
+                    "identity": {
+                      "checked": true,
+                      "role": "E",
+                      "task_id": "t-000007",
+                      "instance": "E-enum-1",
+                      "actor": "agent-E-E-enum-1",
+                      "source": "roster",
+                      "attributed": true,
+                      "conflict": "",
+                      "tasks_instance": "",
+                      "roster_name": "E-enum-1",
+                      "roster_checked": true,
+                      "roster_why": "",
+                      "instance_checked": true,
+                      "instance_code": "t-000007",
+                      "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                      "instance_name": "E-enum-1",
+                      "instance_why": "实例级绝对编码 = 名册项 'E-enum-1'（父 t-000004）的出生号 t-000007；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                    }
+                  }
+                }
+              },
+              "exit_code": 0,
+              "runtime_sec": 0.922,
+              "artifact_paths": [
+                "out/exp-logs/exp-000000.log"
+              ],
+              "counterexample": null,
+              "verifier_output": "",
+              "verifier_subject_key": "",
+              "certificate": null,
+              "search_bound": {},
+              "for_question_id": null,
+              "notes": "[run] exit_code=0，runtime=0.922s，脚本 code/exp/e0_probe.py（sha256 bad1c8cd76590ec95bbb13232df4709bb02f5a818be9d0aed21cdd4f9a6a1f93）\n这一条只给了结论、没有留下界/策略/成本曲线（`REPRO_RESULT` 里没有 `bound`/`strategy`/`scaling`）⇒ 「这一轮搜到哪儿、比上一轮快了多少」不可比较。下一次给脚本补上这三样（`draft/37` §133）；不是把结论改坏，是把进展留下来\n[program] 程序按号落盘 code/exp/exp-000000.py（源 code/exp/e0_probe.py；号 = exp:000000 —— 程序文件的号就是台账行号）；**源草稿已被搬走、原路径不再存在** —— 以后读 / 改这一份程序都用 code/exp/exp-000000.py",
+              "status": "active",
+              "voided_by": "",
+              "voided_at": "",
+              "void_reason": "",
+              "void_reason_note": "",
+              "void_reason_code": "",
+              "voided_code_to": "",
+              "voided_by_instance_code": "",
+              "voided_by_task": "",
+              "owner_task": "t-000007",
+              "owner_instance": "E-enum-1",
+              "owner_instance_code": "t-000007",
+              "created_at": "2026-12-22T18:49:00+08:00",
+              "created_by": "agent-E-E-enum-1",
+              "manuscript": "manuscripts/E/e-num-000000.md",
+              "manuscript_sha256": "8cb481f4aae8f9a96ab919ad331db5b66508887f119a214be707bf5c697e4610"
+            },
+            {
+              "experiment_id": "000001",
+              "claim": "设 G 为 4≤n≤7 顶点的简单连通无桥图。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。",
+              "claim_key": "e-atlas-n7-ws",
+              "method": "numeric",
+              "evidence_kind": "cross_check",
+              "result": "supports",
+              "negation_kind": "not_proved",
+              "code_path": "code/exp/exp-000001.py",
+              "code_hash": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+              "params": {
+                "n_range": [
+                  4,
+                  7
+                ],
+                "source": "networkx.graph_atlas_g() (complete for n<=7)",
+                "coverage": "all connected bridgeless simple graphs, 4<=n<=7",
+                "decides": [
+                  "a: exists global triangle orientation",
+                  "b: exists strongly connected global triangle orientation",
+                  "c: every vertex in a triangle"
+                ]
+              },
+              "observations": {
+                "strategy": "graph_atlas_g + witness DFS(MRV) + strong completion + exact verify",
+                "progress": [
+                  {
+                    "n": 4,
+                    "checked": 3,
+                    "elapsed_sec": 0.07
+                  },
+                  {
+                    "n": 5,
+                    "checked": 11,
+                    "elapsed_sec": 0.07
+                  },
+                  {
+                    "n": 6,
+                    "checked": 60,
+                    "elapsed_sec": 0.09
+                  },
+                  {
+                    "n": 7,
+                    "checked": 502,
+                    "elapsed_sec": 0.2
+                  }
+                ],
+                "conclusion_source": "line",
+                "toy_example": {
+                  "declared": {
+                    "auto": true,
+                    "source": "progress[3].n",
+                    "n": 7
+                  },
+                  "checked": true,
+                  "within_limit": true,
+                  "n": 7,
+                  "limit": 8,
+                  "executed": true,
+                  "exit_code": 0,
+                  "script_path": "code/exp/exp-000001.py",
+                  "script_sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+                  "why": "由规模自动判定：n=7 都在上限内（n ≤ 8，搜索空间 ≤ 40320，出处 progress[3].n）⇒ 这一条是玩具例子"
+                },
+                "program": {
+                  "rel": "code/exp/exp-000001.py",
+                  "adopted_from": "code/exp/e1_atlas.py",
+                  "adopted": true
+                },
+                "e_signature": {
+                  "signed_by": "",
+                  "signer_required": "V",
+                  "review_state": "",
+                  "proof_authors": [
+                    "E"
+                  ],
+                  "method": "numeric",
+                  "evidence_kind": "cross_check",
+                  "proof_reason": "",
+                  "script_path": "",
+                  "script_sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+                  "design": "",
+                  "enumeration": "",
+                  "proof_text": "",
+                  "search_space": null,
+                  "bound_check": {
+                    "verdict": "no_bound",
+                    "cases": null,
+                    "bound_cases": null,
+                    "dimensions": [],
+                    "missing": [
+                      "n_cases",
+                      "search_bound"
+                    ],
+                    "why": "无从比对（缺 n_cases、search_bound）：没有 `n_cases/cases/enumerated_total/n_enumerated` 这一格；界里没有 `[lo, hi]` 形态的整数区间。这一档是'判不了'，不是'一致'，也不是'不一致'"
+                  },
+                  "problems": [
+                    "没有可核的 exhaustive 标记（读到 None，出处 （三处都没有这一格））：穷举证明要的是布尔 true 本身 —— \"true\" / 1 / 缺省都算没说清，而'说不清'不许读成'说过了'",
+                    "缺「程序设计」（design）：要解决什么、按什么结构搜、为什么覆盖全域 ——没有它，那份程序只是'跑过'，读的人不知道它在搜什么",
+                    "缺「穷举论证」（enumeration）：搜索空间多大、怎么算出、对称性/剪枝、为什么不漏、边界怎么处理 —— 没有它，'在 B 内没有反例'与'整个论域没有反例'是两句话，而只有后者能叫证明",
+                    "缺搜索空间（search_bound 或 observations 里的 ('search_space', 'space', 'domain', 'enumerated')）：证书脱离边界就没有意义，读的人无法复核'穷尽了什么'"
+                  ]
+                },
+                "numeric_manuscript": {
+                  "path": "manuscripts/E/e-num-000001.md",
+                  "bytes": 1380,
+                  "sha256": "5b7796b491d417145f361012f4487ead566a79609b01a376cb3cc65d65c3d66f",
+                  "ok": true,
+                  "problems": [],
+                  "experiment_id": "000001",
+                  "manuscript_id": "000001",
+                  "at": "2026-12-22T10:51:42+00:00",
+                  "claim": {
+                    "checked": true,
+                    "state": "free",
+                    "rel": "manuscripts/E/e-num-000001.md",
+                    "holder": {
+                      "owner": "agent-E-E-enum-1",
+                      "role": "E",
+                      "task_id": "t-000007",
+                      "instance_code": "t-000007",
+                      "instance": "t-000007",
+                      "roster_name": "E-enum-1",
+                      "attributed": true,
+                      "identity_conflict": "",
+                      "purpose": "",
+                      "sha256": "",
+                      "family": "",
+                      "target": "",
+                      "previous": {},
+                      "at": "2026-12-22T18:51:42+08:00"
+                    },
+                    "why": "",
+                    "identity": {
+                      "checked": true,
+                      "role": "E",
+                      "task_id": "t-000007",
+                      "instance": "E-enum-1",
+                      "actor": "agent-E-E-enum-1",
+                      "source": "roster",
+                      "attributed": true,
+                      "conflict": "",
+                      "tasks_instance": "",
+                      "roster_name": "E-enum-1",
+                      "roster_checked": true,
+                      "roster_why": "",
+                      "instance_checked": true,
+                      "instance_code": "t-000007",
+                      "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                      "instance_name": "E-enum-1",
+                      "instance_why": "实例级绝对编码 = 名册项 'E-enum-1'（父 t-000004）的出生号 t-000007；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                    }
+                  }
+                }
+              },
+              "exit_code": 0,
+              "runtime_sec": 0.86,
+              "artifact_paths": [
+                "out/exp-logs/exp-000001.log"
+              ],
+              "counterexample": null,
+              "verifier_output": "",
+              "verifier_subject_key": "",
+              "certificate": null,
+              "search_bound": {},
+              "for_question_id": null,
+              "notes": "[run] exit_code=0，runtime=0.86s，脚本 code/exp/e1_atlas.py（sha256 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396）\n[program] 程序按号落盘 code/exp/exp-000001.py（源 code/exp/e1_atlas.py；号 = exp:000001 —— 程序文件的号就是台账行号）；**源草稿已被搬走、原路径不再存在** —— 以后读 / 改这一份程序都用 code/exp/exp-000001.py",
+              "status": "active",
+              "voided_by": "",
+              "voided_at": "",
+              "void_reason": "",
+              "void_reason_note": "",
+              "void_reason_code": "",
+              "voided_code_to": "",
+              "voided_by_instance_code": "",
+              "voided_by_task": "",
+              "owner_task": "t-000007",
+              "owner_instance": "E-enum-1",
+              "owner_instance_code": "t-000007",
+              "created_at": "2026-12-22T18:51:42+08:00",
+              "created_by": "agent-E-E-enum-1",
+              "manuscript": "manuscripts/E/e-num-000001.md",
+              "manuscript_sha256": "5b7796b491d417145f361012f4487ead566a79609b01a376cb3cc65d65c3d66f"
+            },
+            {
+              "experiment_id": "000002",
+              "claim": "设 G 为 n ∈ {8,9,10} 上的简单连通无桥 k-正则图，(n,k) ∈ {(8,3),(8,4),(8,5),(9,4),(9,6),(10,6)}。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。",
+              "claim_key": "e-regular-n8-10-ws",
+              "method": "numeric",
+              "evidence_kind": "cross_check",
+              "result": "supports",
+              "negation_kind": "not_proved",
+              "code_path": "code/exp/exp-000002.py",
+              "code_hash": "3a07655e40bd61a4c98a5e220a35c92a6786057a87e190b7b52b72fc0b1b5467",
+              "params": {
+                "coverage": "own backtracking generator on (n,k) in {(8,3),(8,4),(8,5),(9,4),(9,6),(10,6)}, exhaustion of the (n,k)-regular space (no sampling)",
+                "count_checks": {
+                  "(8,3)": 5,
+                  "(8,4)": 6,
+                  "(9,4)": 16
+                },
+                "decides": [
+                  "a: exists global triangle orientation",
+                  "b: exists strongly connected global triangle orientation",
+                  "c: every vertex in a triangle"
+                ],
+                "dedupe": "triangle-count buckets + networkx VF2 is_isomorphic"
+              },
+              "observations": {
+                "strategy": "backtracking generator + iso dedupe (tri-count buckets + VF2) + MRV DFS triangle-cover search + SCC-guided strong completion + exact verification",
+                "progress": [
+                  {
+                    "n": 6,
+                    "k": 4,
+                    "iso_classes": 1,
+                    "kept": 1,
+                    "elapsed_sec": 0.0
+                  },
+                  {
+                    "n": 8,
+                    "k": 3,
+                    "iso_classes": 6,
+                    "kept": 5,
+                    "elapsed_sec": 0.3
+                  },
+                  {
+                    "n": 8,
+                    "k": 4,
+                    "iso_classes": 6,
+                    "kept": 6,
+                    "elapsed_sec": 0.7
+                  },
+                  {
+                    "n": 8,
+                    "k": 5,
+                    "iso_classes": 3,
+                    "kept": 3,
+                    "elapsed_sec": 0.8
+                  },
+                  {
+                    "n": 9,
+                    "k": 4,
+                    "iso_classes": 16,
+                    "kept": 16,
+                    "elapsed_sec": 8.4
+                  },
+                  {
+                    "n": 9,
+                    "k": 6,
+                    "iso_classes": 4,
+                    "kept": 4,
+                    "elapsed_sec": 9.3
+                  },
+                  {
+                    "n": 10,
+                    "k": 6,
+                    "iso_classes": 21,
+                    "kept": 21,
+                    "elapsed_sec": 375.9
+                  }
+                ],
+                "conclusion_source": "line",
+                "toy_example": {
+                  "declared": {
+                    "auto": true,
+                    "source": "progress[6].n",
+                    "n": 10
+                  },
+                  "checked": true,
+                  "within_limit": false,
+                  "n": 10,
+                  "limit": 8,
+                  "executed": true,
+                  "exit_code": 0,
+                  "script_path": "code/exp/exp-000002.py",
+                  "script_sha256": "3a07655e40bd61a4c98a5e220a35c92a6786057a87e190b7b52b72fc0b1b5467",
+                  "why": "由规模自动判定：n=10 超过玩具例子的上限 8（出处 progress[6].n）⇒ 这一条不是玩具例子（它是一份扫描清单：读数是'扫到哪儿'，不是'这一个数人能手算出来对不上'）"
+                },
+                "program": {
+                  "rel": "code/exp/exp-000002.py",
+                  "adopted_from": "code/exp/e2_regen.py",
+                  "adopted": true
+                },
+                "e_signature": {
+                  "signed_by": "",
+                  "signer_required": "V",
+                  "review_state": "",
+                  "proof_authors": [
+                    "E"
+                  ],
+                  "method": "numeric",
+                  "evidence_kind": "cross_check",
+                  "proof_reason": "",
+                  "script_path": "",
+                  "script_sha256": "3a07655e40bd61a4c98a5e220a35c92a6786057a87e190b7b52b72fc0b1b5467",
+                  "design": "",
+                  "enumeration": "",
+                  "proof_text": "",
+                  "search_space": null,
+                  "bound_check": {
+                    "verdict": "no_bound",
+                    "cases": null,
+                    "bound_cases": null,
+                    "dimensions": [],
+                    "missing": [
+                      "n_cases",
+                      "search_bound"
+                    ],
+                    "why": "无从比对（缺 n_cases、search_bound）：没有 `n_cases/cases/enumerated_total/n_enumerated` 这一格；界里没有 `[lo, hi]` 形态的整数区间。这一档是'判不了'，不是'一致'，也不是'不一致'"
+                  },
+                  "problems": [
+                    "没有可核的 exhaustive 标记（读到 None，出处 （三处都没有这一格））：穷举证明要的是布尔 true 本身 —— \"true\" / 1 / 缺省都算没说清，而'说不清'不许读成'说过了'",
+                    "缺「程序设计」（design）：要解决什么、按什么结构搜、为什么覆盖全域 ——没有它，那份程序只是'跑过'，读的人不知道它在搜什么",
+                    "缺「穷举论证」（enumeration）：搜索空间多大、怎么算出、对称性/剪枝、为什么不漏、边界怎么处理 —— 没有它，'在 B 内没有反例'与'整个论域没有反例'是两句话，而只有后者能叫证明",
+                    "缺搜索空间（search_bound 或 observations 里的 ('search_space', 'space', 'domain', 'enumerated')）：证书脱离边界就没有意义，读的人无法复核'穷尽了什么'"
+                  ]
+                },
+                "numeric_manuscript": {
+                  "path": "manuscripts/E/e-num-000002.md",
+                  "bytes": 1669,
+                  "sha256": "3f9833e481596e4763c8ed7f3f68994288f6681d38bba71fc23b1e9c6b9d29a2",
+                  "ok": true,
+                  "problems": [],
+                  "experiment_id": "000002",
+                  "manuscript_id": "000002",
+                  "at": "2026-12-22T11:03:57+00:00",
+                  "claim": {
+                    "checked": true,
+                    "state": "free",
+                    "rel": "manuscripts/E/e-num-000002.md",
+                    "holder": {
+                      "owner": "agent-E-E-enum-1",
+                      "role": "E",
+                      "task_id": "t-000007",
+                      "instance_code": "t-000007",
+                      "instance": "t-000007",
+                      "roster_name": "E-enum-1",
+                      "attributed": true,
+                      "identity_conflict": "",
+                      "purpose": "",
+                      "sha256": "",
+                      "family": "",
+                      "target": "",
+                      "previous": {},
+                      "at": "2026-12-22T19:03:57+08:00"
+                    },
+                    "why": "",
+                    "identity": {
+                      "checked": true,
+                      "role": "E",
+                      "task_id": "t-000007",
+                      "instance": "E-enum-1",
+                      "actor": "agent-E-E-enum-1",
+                      "source": "roster",
+                      "attributed": true,
+                      "conflict": "",
+                      "tasks_instance": "",
+                      "roster_name": "E-enum-1",
+                      "roster_checked": true,
+                      "roster_why": "",
+                      "instance_checked": true,
+                      "instance_code": "t-000007",
+                      "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                      "instance_name": "E-enum-1",
+                      "instance_why": "实例级绝对编码 = 名册项 'E-enum-1'（父 t-000004）的出生号 t-000007；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                    }
+                  }
+                }
+              },
+              "exit_code": 0,
+              "runtime_sec": 376.687,
+              "artifact_paths": [
+                "out/exp-logs/exp-000002.log"
+              ],
+              "counterexample": null,
+              "verifier_output": "",
+              "verifier_subject_key": "",
+              "certificate": null,
+              "search_bound": {},
+              "for_question_id": null,
+              "notes": "[run] exit_code=0，runtime=376.687s，脚本 code/exp/e2_regen.py（sha256 3a07655e40bd61a4c98a5e220a35c92a6786057a87e190b7b52b72fc0b1b5467）\n[program] 程序按号落盘 code/exp/exp-000002.py（源 code/exp/e2_regen.py；号 = exp:000002 —— 程序文件的号就是台账行号）；**源草稿已被搬走、原路径不再存在** —— 以后读 / 改这一份程序都用 code/exp/exp-000002.py",
+              "status": "active",
+              "voided_by": "",
+              "voided_at": "",
+              "void_reason": "",
+              "void_reason_note": "",
+              "void_reason_code": "",
+              "voided_code_to": "",
+              "voided_by_instance_code": "",
+              "voided_by_task": "",
+              "owner_task": "t-000007",
+              "owner_instance": "E-enum-1",
+              "owner_instance_code": "t-000007",
+              "created_at": "2026-12-22T19:03:57+08:00",
+              "created_by": "agent-E-E-enum-1",
+              "manuscript": "manuscripts/E/e-num-000002.md",
+              "manuscript_sha256": "3f9833e481596e4763c8ed7f3f68994288f6681d38bba71fc23b1e9c6b9d29a2"
+            },
+            {
+              "experiment_id": "000003",
+              "claim": "对 (n,k) ∈ {(9,4),(11,4),(13,6),(15,6)}，D 的奇 n 构造（q:000001 notes 第 (3) 条）所给的图 G 是 n 顶点简单、连通、无桥的 k-正则图，且其顶点 v 不属于任何三角形（从而 G 没有全局三角定向）。",
+              "claim_key": "e-odd-construction-verify",
+              "method": "numeric",
+              "evidence_kind": "cross_check",
+              "result": "supports",
+              "negation_kind": "not_proved",
+              "code_path": "code/exp/exp-000003.py",
+              "code_hash": "009d860765ad0167acfa41a847d5cfef4033429f16d6738385adade2aab8d317",
+              "params": {
+                "coverage": "explicit construction (q:000001 notes item (3)) for (n,k) in {(9,4),(11,4),(13,6),(15,6)}",
+                "checks": [
+                  "simple",
+                  "k-regular",
+                  "connected",
+                  "bridgeless",
+                  "vertex v not in any triangle"
+                ]
+              },
+              "observations": {
+                "strategy": "explicit construction (D odd-n recipe) + Havel-Hakimi bipartite realization + exact checks (simple / k-regular / connected / bridgeless / triangle counts)",
+                "progress": [
+                  {
+                    "n": 9,
+                    "k": 4,
+                    "ok": true,
+                    "elapsed_sec": 0.0
+                  },
+                  {
+                    "n": 11,
+                    "k": 4,
+                    "ok": true,
+                    "elapsed_sec": 0.0
+                  },
+                  {
+                    "n": 13,
+                    "k": 6,
+                    "ok": true,
+                    "elapsed_sec": 0.0
+                  },
+                  {
+                    "n": 15,
+                    "k": 6,
+                    "ok": true,
+                    "elapsed_sec": 0.0
+                  }
+                ],
+                "conclusion_source": "line",
+                "toy_example": {
+                  "declared": {
+                    "auto": true,
+                    "source": "progress[3].n",
+                    "n": 15
+                  },
+                  "checked": true,
+                  "within_limit": false,
+                  "n": 15,
+                  "limit": 8,
+                  "executed": true,
+                  "exit_code": 0,
+                  "script_path": "code/exp/exp-000003.py",
+                  "script_sha256": "009d860765ad0167acfa41a847d5cfef4033429f16d6738385adade2aab8d317",
+                  "why": "由规模自动判定：n=15 超过玩具例子的上限 8（出处 progress[3].n）⇒ 这一条不是玩具例子（它是一份扫描清单：读数是'扫到哪儿'，不是'这一个数人能手算出来对不上'）"
+                },
+                "program": {
+                  "rel": "code/exp/exp-000003.py",
+                  "adopted_from": "code/exp/e4_construction.py",
+                  "adopted": true
+                },
+                "e_signature": {
+                  "signed_by": "",
+                  "signer_required": "V",
+                  "review_state": "",
+                  "proof_authors": [
+                    "E"
+                  ],
+                  "method": "numeric",
+                  "evidence_kind": "cross_check",
+                  "proof_reason": "",
+                  "script_path": "",
+                  "script_sha256": "009d860765ad0167acfa41a847d5cfef4033429f16d6738385adade2aab8d317",
+                  "design": "",
+                  "enumeration": "",
+                  "proof_text": "",
+                  "search_space": null,
+                  "bound_check": {
+                    "verdict": "no_bound",
+                    "cases": null,
+                    "bound_cases": null,
+                    "dimensions": [],
+                    "missing": [
+                      "n_cases",
+                      "search_bound"
+                    ],
+                    "why": "无从比对（缺 n_cases、search_bound）：没有 `n_cases/cases/enumerated_total/n_enumerated` 这一格；界里没有 `[lo, hi]` 形态的整数区间。这一档是'判不了'，不是'一致'，也不是'不一致'"
+                  },
+                  "problems": [
+                    "没有可核的 exhaustive 标记（读到 None，出处 （三处都没有这一格））：穷举证明要的是布尔 true 本身 —— \"true\" / 1 / 缺省都算没说清，而'说不清'不许读成'说过了'",
+                    "缺「程序设计」（design）：要解决什么、按什么结构搜、为什么覆盖全域 ——没有它，那份程序只是'跑过'，读的人不知道它在搜什么",
+                    "缺「穷举论证」（enumeration）：搜索空间多大、怎么算出、对称性/剪枝、为什么不漏、边界怎么处理 —— 没有它，'在 B 内没有反例'与'整个论域没有反例'是两句话，而只有后者能叫证明",
+                    "缺搜索空间（search_bound 或 observations 里的 ('search_space', 'space', 'domain', 'enumerated')）：证书脱离边界就没有意义，读的人无法复核'穷尽了什么'"
+                  ]
+                },
+                "numeric_manuscript": {
+                  "path": "manuscripts/E/e-num-000003.md",
+                  "bytes": 1293,
+                  "sha256": "e0ad3dc01f77aa55fa50b359652e9e6294e4ca07316ca67eac7267e4c01d67b6",
+                  "ok": true,
+                  "problems": [],
+                  "experiment_id": "000003",
+                  "manuscript_id": "000003",
+                  "at": "2026-12-22T11:05:43+00:00",
+                  "claim": {
+                    "checked": true,
+                    "state": "free",
+                    "rel": "manuscripts/E/e-num-000003.md",
+                    "holder": {
+                      "owner": "agent-E-E-enum-1",
+                      "role": "E",
+                      "task_id": "t-000007",
+                      "instance_code": "t-000007",
+                      "instance": "t-000007",
+                      "roster_name": "E-enum-1",
+                      "attributed": true,
+                      "identity_conflict": "",
+                      "purpose": "",
+                      "sha256": "",
+                      "family": "",
+                      "target": "",
+                      "previous": {},
+                      "at": "2026-12-22T19:05:43+08:00"
+                    },
+                    "why": "",
+                    "identity": {
+                      "checked": true,
+                      "role": "E",
+                      "task_id": "t-000007",
+                      "instance": "E-enum-1",
+                      "actor": "agent-E-E-enum-1",
+                      "source": "roster",
+                      "attributed": true,
+                      "conflict": "",
+                      "tasks_instance": "",
+                      "roster_name": "E-enum-1",
+                      "roster_checked": true,
+                      "roster_why": "",
+                      "instance_checked": true,
+                      "instance_code": "t-000007",
+                      "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                      "instance_name": "E-enum-1",
+                      "instance_why": "实例级绝对编码 = 名册项 'E-enum-1'（父 t-000004）的出生号 t-000007；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                    }
+                  }
+                }
+              },
+              "exit_code": 0,
+              "runtime_sec": 0.641,
+              "artifact_paths": [
+                "out/exp-logs/exp-000003.log"
+              ],
+              "counterexample": null,
+              "verifier_output": "",
+              "verifier_subject_key": "",
+              "certificate": null,
+              "search_bound": {},
+              "for_question_id": null,
+              "notes": "[run] exit_code=0，runtime=0.641s，脚本 code/exp/e4_construction.py（sha256 009d860765ad0167acfa41a847d5cfef4033429f16d6738385adade2aab8d317）\n[program] 程序按号落盘 code/exp/exp-000003.py（源 code/exp/e4_construction.py；号 = exp:000003 —— 程序文件的号就是台账行号）；**源草稿已被搬走、原路径不再存在** —— 以后读 / 改这一份程序都用 code/exp/exp-000003.py",
+              "status": "active",
+              "voided_by": "",
+              "voided_at": "",
+              "void_reason": "",
+              "void_reason_note": "",
+              "void_reason_code": "",
+              "voided_code_to": "",
+              "voided_by_instance_code": "",
+              "voided_by_task": "",
+              "owner_task": "t-000007",
+              "owner_instance": "E-enum-1",
+              "owner_instance_code": "t-000007",
+              "created_at": "2026-12-22T19:05:43+08:00",
+              "created_by": "agent-E-E-enum-1",
+              "manuscript": "manuscripts/E/e-num-000003.md",
+              "manuscript_sha256": "e0ad3dc01f77aa55fa50b359652e9e6294e4ca07316ca67eac7267e4c01d67b6"
+            }
+          ],
+          "total": 4,
+          "returned": 4,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "experiments",
+          "total": 4,
+          "returned": 4,
+          "offset": 0,
+          "limit": 20,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        },
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 9
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000041"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000001"
+        },
+        "why": "读在册命题 000001 的字面、等级与路由"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000001",
+          "origin": "own_result",
+          "kind": "conjecture",
+          "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+          "statement_text": "e-atlas-n7-ws",
+          "statement_full": "设 G 为 4≤n≤7 顶点的简单连通无桥图。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。",
+          "proof_text": "",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：普通数值手稿 `manuscripts/E/e-num-000001.md` —— 命题逐字取自 `## 命题`，证明栏空着（业主 2026-11-08：普通数值档不写证明正文），程序在实验行的 `code_path`，引文面不适用",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "cross_check",
+          "bits": {
+            "numeric": "verified",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {
+                "entries": [
+                  {
+                    "script": "code/exp/exp-000001.py",
+                    "range": "",
+                    "n_cases": 0,
+                    "n_counterexamples": 0,
+                    "code_hash": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+                    "exp": "exp:000001"
+                  }
+                ],
+                "experiments": [
+                  "000001"
+                ],
+                "experiment_id": "000001",
+                "script": "code/exp/exp-000001.py",
+                "code_hash": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+                "manuscript": "manuscripts/E/e-num-000001.md",
+                "manuscript_sha256": "5b7796b491d417145f361012f4487ead566a79609b01a376cb3cc65d65c3d66f",
+                "certificate": false
+              },
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "strong_conjecture",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "exp:000001"
+          },
+          "created_at": "2026-12-22T18:52:04+08:00",
+          "created_by": "t-000014",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+            "same_as": "",
+            "basis": "条件：本条为 4≤n≤7 顶点的简单连通无桥图；候选表为空，无可比对条件。；结论：本条给出 (W) 全局三角定向存在性刻画与 (S) 强连通全局三角定向存在性刻画；候选表为空，无可比对结论。；how_to_judge：候选表为空 ⇒ different（没有可并的对象）。；候选表为空，没有可与之合并的候选命题，按规则判为 different。",
+            "reason": "候选表为空，没有可与之合并的候选命题，按规则判为 different。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-22T18:52:04+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000001.md",
+            "2": "manuscripts/B/b-proof-000001.md"
+          },
+          "manuscript_sha256": {
+            "1": "fb96fdb79b8ee272ca711f16fe02d906998416cbfc32db38ebc5cb31c647b2fa",
+            "2": "5b7796b491d417145f361012f4487ead566a79609b01a376cb3cc65d65c3d66f"
+          },
+          "manuscript_id": "000001",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "strong_conjecture"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000001",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.list 成功：13；第 2 条 table.list 成功：4；第 3 条 table.get 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 10,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.list 成功：13；第 2 条 table.list 成功：4；第 3 条 table.get 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 8,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              8,
+              9,
+              10
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000041"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "experiments",
+          "filter": {
+            "experiment_id": "000001"
+          },
+          "fields": [
+            "experiment_id",
+            "observations",
+            "result",
+            "notes",
+            "artifact_paths",
+            "code_path",
+            "code_hash",
+            "evidence_kind",
+            "method",
+            "status",
+            "verifier_output",
+            "search_bound",
+            "exit_code"
+          ]
+        },
+        "why": "核 exp:000001 一行的穷举凭据（observations 里的 design/enumeration/搜索界），看报告的「三块」是否在账上"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "experiments",
+          "rows": [
+            {
+              "experiment_id": "000001",
+              "observations": {
+                "strategy": "graph_atlas_g + witness DFS(MRV) + strong completion + exact verify",
+                "progress": [
+                  {
+                    "n": 4,
+                    "checked": 3,
+                    "elapsed_sec": 0.07
+                  },
+                  {
+                    "n": 5,
+                    "checked": 11,
+                    "elapsed_sec": 0.07
+                  },
+                  {
+                    "n": 6,
+                    "checked": 60,
+                    "elapsed_sec": 0.09
+                  },
+                  {
+                    "n": 7,
+                    "checked": 502,
+                    "elapsed_sec": 0.2
+                  }
+                ],
+                "conclusion_source": "line",
+                "toy_example": {
+                  "declared": {
+                    "auto": true,
+                    "source": "progress[3].n",
+                    "n": 7
+                  },
+                  "checked": true,
+                  "within_limit": true,
+                  "n": 7,
+                  "limit": 8,
+                  "executed": true,
+                  "exit_code": 0,
+                  "script_path": "code/exp/exp-000001.py",
+                  "script_sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+                  "why": "由规模自动判定：n=7 都在上限内（n ≤ 8，搜索空间 ≤ 40320，出处 progress[3].n）⇒ 这一条是玩具例子"
+                },
+                "program": {
+                  "rel": "code/exp/exp-000001.py",
+                  "adopted_from": "code/exp/e1_atlas.py",
+                  "adopted": true
+                },
+                "e_signature": {
+                  "signed_by": "",
+                  "signer_required": "V",
+                  "review_state": "",
+                  "proof_authors": [
+                    "E"
+                  ],
+                  "method": "numeric",
+                  "evidence_kind": "cross_check",
+                  "proof_reason": "",
+                  "script_path": "",
+                  "script_sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+                  "design": "",
+                  "enumeration": "",
+                  "proof_text": "",
+                  "search_space": null,
+                  "bound_check": {
+                    "verdict": "no_bound",
+                    "cases": null,
+                    "bound_cases": null,
+                    "dimensions": [],
+                    "missing": [
+                      "n_cases",
+                      "search_bound"
+                    ],
+                    "why": "无从比对（缺 n_cases、search_bound）：没有 `n_cases/cases/enumerated_total/n_enumerated` 这一格；界里没有 `[lo, hi]` 形态的整数区间。这一档是'判不了'，不是'一致'，也不是'不一致'"
+                  },
+                  "problems": [
+                    "没有可核的 exhaustive 标记（读到 None，出处 （三处都没有这一格））：穷举证明要的是布尔 true 本身 —— \"true\" / 1 / 缺省都算没说清，而'说不清'不许读成'说过了'",
+                    "缺「程序设计」（design）：要解决什么、按什么结构搜、为什么覆盖全域 ——没有它，那份程序只是'跑过'，读的人不知道它在搜什么",
+                    "缺「穷举论证」（enumeration）：搜索空间多大、怎么算出、对称性/剪枝、为什么不漏、边界怎么处理 —— 没有它，'在 B 内没有反例'与'整个论域没有反例'是两句话，而只有后者能叫证明",
+                    "缺搜索空间（search_bound 或 observations 里的 ('search_space', 'space', 'domain', 'enumerated')）：证书脱离边界就没有意义，读的人无法复核'穷尽了什么'"
+                  ]
+                },
+                "numeric_manuscript": {
+                  "path": "manuscripts/E/e-num-000001.md",
+                  "bytes": 1380,
+                  "sha256": "5b7796b491d417145f361012f4487ead566a79609b01a376cb3cc65d65c3d66f",
+                  "ok": true,
+                  "problems": [],
+                  "experiment_id": "000001",
+                  "manuscript_id": "000001",
+                  "at": "2026-12-22T10:51:42+00:00",
+                  "claim": {
+                    "checked": true,
+                    "state": "free",
+                    "rel": "manuscripts/E/e-num-000001.md",
+                    "holder": {
+                      "owner": "agent-E-E-enum-1",
+                      "role": "E",
+                      "task_id": "t-000007",
+                      "instance_code": "t-000007",
+                      "instance": "t-000007",
+                      "roster_name": "E-enum-1",
+                      "attributed": true,
+                      "identity_conflict": "",
+                      "purpose": "",
+                      "sha256": "",
+                      "family": "",
+                      "target": "",
+                      "previous": {},
+                      "at": "2026-12-22T18:51:42+08:00"
+                    },
+                    "why": "",
+                    "identity": {
+                      "checked": true,
+                      "role": "E",
+                      "task_id": "t-000007",
+                      "instance": "E-enum-1",
+                      "actor": "agent-E-E-enum-1",
+                      "source": "roster",
+                      "attributed": true,
+                      "conflict": "",
+                      "tasks_instance": "",
+                      "roster_name": "E-enum-1",
+                      "roster_checked": true,
+                      "roster_why": "",
+                      "instance_checked": true,
+                      "instance_code": "t-000007",
+                      "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                      "instance_name": "E-enum-1",
+                      "instance_why": "实例级绝对编码 = 名册项 'E-enum-1'（父 t-000004）的出生号 t-000007；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                    }
+                  }
+                }
+              },
+              "result": "supports",
+              "notes": "[run] exit_code=0，runtime=0.86s，脚本 code/exp/e1_atlas.py（sha256 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396）\n[program] 程序按号落盘 code/exp/exp-000001.py（源 code/exp/e1_atlas.py；号 = exp:000001 —— 程序文件的号就是台账行号）；**源草稿已被搬走、原路径不再存在** —— 以后读 / 改这一份程序都用 code/exp/exp-000001.py",
+              "artifact_paths": [
+                "out/exp-logs/exp-000001.log"
+              ],
+              "code_path": "code/exp/exp-000001.py",
+              "code_hash": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+              "evidence_kind": "cross_check",
+              "method": "numeric",
+              "status": "active",
+              "verifier_output": "",
+              "search_bound": {},
+              "exit_code": 0
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "experiments",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "experiment_id",
+            "observations",
+            "result",
+            "notes",
+            "artifact_paths",
+            "code_path",
+            "code_hash",
+            "evidence_kind",
+            "method",
+            "status",
+            "verifier_output",
+            "search_bound",
+            "exit_code"
+          ],
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        },
+        "multi_call": {
+          "turn_index": 11,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 11
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 51584,
+        "prompt_cache_miss_tokens": 6900,
+        "tokens_in": 58484,
+        "tokens_out": 26126,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000041"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000001",
+          "limit": 20
+        },
+        "why": "查 stmt:000001 此前的验证台账：有没有旧 fault、上一转归类是哪一档"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 0,
+          "items": [],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 0 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 11,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 12
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000041"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "verify_orientation|undetermined|node_budget|max_solutions|strong_tries|random\\.Random",
+          "path": "code/exp/exp-000001.py",
+          "limit": 60
+        },
+        "why": "取代码原句：核验步骤调用点与「未定」出口、预算常量"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "verify_orientation|undetermined|node_budget|max_solutions|strong_tries|random\\.Random",
+          "path": "code/exp/exp-000001.py",
+          "matches": [
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 122,
+              "text": "def triangle_cover_solutions(n, cands, full_mask, rng, node_budget, max_solutions):"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 127,
+              "text": "if len(solutions) >= max_solutions:"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 131,
+              "text": "if state['nodes'] > node_budget:"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 167,
+              "text": "if len(solutions) >= max_solutions or state['nodes'] > node_budget:"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 237,
+              "text": "def verify_orientation(n, es, orient):"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 260,
+              "text": "def decide(n, edges, rng, node_budget=30000, max_solutions=30, strong_tries=4):"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 272,
+              "text": "n, cands, (1 << n) - 1, rng, node_budget, max_solutions)"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 280,
+              "text": "for _ in range(strong_tries):"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 284,
+              "text": "ok, why = verify_orientation(n, es, o)"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 292,
+              "text": "rec['b_status'] = 'undetermined_no_strong_witness_in_%d_sols' % len(sols)"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 294,
+              "text": "rec['a_status'] = 'undetermined_budget' if truncated else 'no_exhaustive'"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 301,
+              "text": "rng = random.Random(20261222)"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 363,
+              "text": "'ce_a': [], 'ce_b': [], 'undetermined': 0})"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 368,
+              "text": "if r['a_status'].startswith('undetermined') or r['b_status'].startswith('undetermined'):"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 369,
+              "text": "d['undetermined'] += 1"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 381,
+              "text": "if r['a_status'].startswith('undetermined') or r['b_status'].startswith('undetermined')]"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 384,
+              "text": "print('undetermined: %d' % len(und))"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 402,
+              "text": "'undetermined': und[:20],"
+            }
+          ],
+          "lines": [
+            "code/exp/exp-000001.py:122: def triangle_cover_solutions(n, cands, full_mask, rng, node_budget, max_solutions):",
+            "code/exp/exp-000001.py:127: if len(solutions) >= max_solutions:",
+            "code/exp/exp-000001.py:131: if state['nodes'] > node_budget:",
+            "code/exp/exp-000001.py:167: if len(solutions) >= max_solutions or state['nodes'] > node_budget:",
+            "code/exp/exp-000001.py:237: def verify_orientation(n, es, orient):",
+            "code/exp/exp-000001.py:260: def decide(n, edges, rng, node_budget=30000, max_solutions=30, strong_tries=4):",
+            "code/exp/exp-000001.py:272: n, cands, (1 << n) - 1, rng, node_budget, max_solutions)",
+            "code/exp/exp-000001.py:280: for _ in range(strong_tries):",
+            "code/exp/exp-000001.py:284: ok, why = verify_orientation(n, es, o)",
+            "code/exp/exp-000001.py:292: rec['b_status'] = 'undetermined_no_strong_witness_in_%d_sols' % len(sols)",
+            "code/exp/exp-000001.py:294: rec['a_status'] = 'undetermined_budget' if truncated else 'no_exhaustive'",
+            "code/exp/exp-000001.py:301: rng = random.Random(20261222)",
+            "code/exp/exp-000001.py:363: 'ce_a': [], 'ce_b': [], 'undetermined': 0})",
+            "code/exp/exp-000001.py:368: if r['a_status'].startswith('undetermined') or r['b_status'].startswith('undetermined'):",
+            "code/exp/exp-000001.py:369: d['undetermined'] += 1",
+            "code/exp/exp-000001.py:381: if r['a_status'].startswith('undetermined') or r['b_status'].startswith('undetermined')]",
+            "code/exp/exp-000001.py:384: print('undetermined: %d' % len(und))",
+            "code/exp/exp-000001.py:402: 'undetermined': und[:20],"
+          ],
+          "total": 18,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 18,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 table.list 成功：1；第 2 条 verify.list_verifications 成功；第 3 条 fs.search 成功：18。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 11,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 13,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 table.list 成功：1；第 2 条 verify.list_verifications 成功；第 3 条 fs.search 成功：18。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 11,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              11,
+              12,
+              13
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000041"
+    },
+    {
+      "index": 14,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000001",
+          "proof_manuscript": "manuscripts/B/b-proof-000001.md",
+          "defect_scope": "proof",
+          "readonly_facts": "稿 manuscripts/B/b-proof-000001.md（b-proof-000001，正文sha f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4），命题 stmt:000001（grade=strong_conjecture，numeric=verified，proof=false，reviewed=false），## 依赖 段空、cited_surface surface_n=0；证明四步：定义直接得 ⟹；n≤7 有限穷举（576 个连通无桥图：3/11/60/502）；三项判定方式；(c)/(W)/(S) 计数 2/7/36/282 且反例 0、未定 0。程序 code/exp/exp-000001.py 存在可读（sha 0a7566b3…，与 experiments 行 code_hash 一致）：decide(n,edges,rng,node_budget=30000,max_solutions=30,strong_tries=4)（:260），DFS 截断判 unsolved（:131,:294 'undetermined_budget'/'no_exhaustive'），(S) 失败出口 b_status='undetermined_no_strong_witness_in_%d_sols'（:292），complete_strong 用 rng（random.Random(20261222)，:301），verify_orientation（:237）只在 (S) 分支 (:284) 被调用；(W) 的 rec['a']=True 在 if sols: 直接置。日志 out/exp-logs/exp-000001.log：exit_code=0，candidate … 576，T2 各 n 数字与稿第四步一致，counterexample 0/0，undetermined: 0。out/experiments/exp-000001/exhaustion.md 不存在（out/ 下无 experiments 目录）；experiments 行 observations.e_signature.problems 自报缺 design/enumeration/search_space/无 exhaustive 标记。"
+        },
+        "why": "按写成后的样子整体重读这一份 b-proof，落一条可回查的两态验证记录（有毛病、指到第 3 步）：证明正文对 (S)/(W) 判定程序的描述与它引用的 code/exp/exp-000001.py 实况不符"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000001",
+          "verification_id": "v-000001",
+          "verdict": "有毛病",
+          "defect_step": 3,
+          "findings": [
+            {
+              "level": "error",
+              "step": 3,
+              "kind": "穷尽性断言无据/缺穷举报告",
+              "detail": "只读读数明确说 out/experiments/exp-000001/exhaustion.md 不存在，experiments 行自报缺 design/enumeration/search_space 与无 exhaustive 标记；按穷举型证据会审，缺这份报告就无法核第三步至第四步的穷尽性。程序还含 node_budget 截断及 undetermined_budget/no_exhaustive 出口，现有日志的 undetermined: 0 不能替代落盘的穷尽性报告。需补 exhaustion.md 及相关字段后才能支撑原句‘每一次搜索……穷尽……没有悬而未决的情形’。"
+            },
+            {
+              "level": "warning",
+              "step": 3,
+              "kind": "文本与程序不符",
+              "detail": "第三步原句‘当全部顶点都被覆盖，就把得到的定向交给一个独立的核验步骤……’与读数不符：verify_orientation 只在 (S) 分支被调用，(W) 的 rec['a']=True 在 if sols: 直接置；程序另含 undetermined_budget/no_exhaustive 等未定出口。需补上 (W) 的独立核验，或按程序实际行为改写这一步。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4",
+          "proof_chars": 1347,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "设 G 为 n 顶点的简单连通无桥图，其中 4 ≤ n ≤ 7。记 (c) 为「G 的每个顶点都属于某个三角形」。\n\n第一步，两个「⟹」方向由定义立即得到。(W) 说存在一个定向，使每个顶点 v 都落在某个有向 3-圈 v→a→b→v 上；这时 a、b 都与 v 相邻，且 a 与 b 之间也有边，所以 v、a、b 构成 G 的一个三角形，即 v 属于某个三角形。对每个顶点这样做，就得到 (c)。而 (S) 的要求比 (W) 更强（它多要求整个定向强连通），所以 (S) 蕴含 (W)、而 (W) 蕴含 (c)，(S) 的「⟹」当然也成立。\n\n第二步，剩下的两个方向 (c)⟹(W) 与 (c)⟹(S) 是关于 n ≤ 7 的有限命题，可以用一次穷举核查来判定。之所以可穷举，是因为顶点数不超过 7 的简单图在同构意义下只有有限多个，而 networkx.graph_atlas_g() 对 n ≤ 7 是完备的：它给出这些顶点数上全部互不同构的简单图。程序 code/exp/exp-000001.py 就是这样做的：先对图册里每个图判定连通性与无桥性（无桥的判法是逐条删去每条边后检查图是否仍连通），在 n=4、5、6、7 上分别得到 3、11、60、502 个连通无桥图，合计 576 个；再对这 576 个图逐个判定 (c)、(W)、(S) 三项。\n\n第三步，三项的判定方式如下。对 (c) 只需逐个顶点检查它的邻居里有没有两个相邻的点。对 (W) 用回溯搜索：对每个顶点 v 列出所有含 v 的三角形，每个三角形有两种循环定向（v→a→b→v 与 v→b→a→v）；搜索时每一步挑「可选候选最少」的尚未被覆盖的顶点，为它选一个与已有边方向不冲突的三角形定向，冲突即剪枝；当全部顶点都被覆盖，就把得到的定向交给一个独立的核验步骤，逐条检查每个被指派的三角形是否真的构成有向 3-圈。对 (S) 则在此基础上再要求整体定向强连通：先找一个覆盖全部顶点的三角形定向，再用强连通补全（按当前已定向的边计算强连通分支，不足一个分支时继续给未定边定向）与强连通性核验（求强连通分支数是否为 1），两项都通过才判「存在」。每一次搜索都在设定的节点预算内穷尽，所以每个图上的结论都是「存在」或「确实不存在」，没有悬而未决的情形。\n\n第四步，穷举的结果是：对 n=4 的 3 个连通无桥图，满足 (c) 的有 2 个，满足 (W) 的有 2 个，满足 (S) 的也有 2 个；对 n=5 的 11 个图，三项分别是 7、7、7；对 n=6 的 60 个图，三项分别是 36、36、36；对 n=7 的 502 个图，三项分别是 282、282、282。并且「(c) 真而 (W) 假」的反例 0 个，「(c) 真而 (S) 假」的反例 0 个，「判定未出结果」的图 0 个。程序退出码为 0，完整输出见 out/exp-logs/exp-000001.log。\n\n综上：由第一步，(W) 蕴含 (c) 且 (S) 蕴含 (c)；由第二至第四步，在这 576 个图上 (c) 蕴含 (W) 与 (c) 蕴含 (S) 都成立。故 (W) ⟺ (c) 且 (S) ⟺ (c)，这正是命题所声称的两个等价式。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000001",
+            "proof_no": 1,
+            "proof_sha256": "f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000001）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000001",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000001.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000047",
+                "key": "v-review@v-review-000001",
+                "role": "B",
+                "parent_task_id": "t-000014",
+                "reason": "已投给 t-000014 的板项 t-000047",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000001.md`\n- 被审稿：`manuscripts/B/b-proof-000001.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000001.jsonl#v-000001`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000001.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000001.jsonl#v-000001",
+          "reason": "v-000001：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "回复明确指出第三步穷尽性断言缺少穷举报告支撑、与程序实际分支（(W) 未独立核验、存在预算截断出口）不符，属于证明链缺依据。",
+            "basis": [
+              "第三步的穷尽性断言缺少落盘的穷举报告支撑",
+              "verify_orientation 只在 (S) 分支被调用，(W) 的 rec['a']=True 在 if sols: 直接置",
+              "需补 exhaustion.md 及相关字段后才能支撑原句"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000429",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 403,
+              "prompt_sha256": "6e255ea30f02c3b247192b22093c90dcefbe4240861dddc51e3214db2ff060dd",
+              "tokens": 2081,
+              "usd": 0.000283
+            },
+            "verdict": "有毛病",
+            "defect_step": 3,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000001",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\":\"有毛病\",\"defect_step\":3,\"quote\":\"每一次搜索都在设定的节点预算内穷尽，所以每个图上的结论都是「存在」或「确实不存在」，没有悬而未决的情形。\",\"why\":\"第三步的穷尽性断言缺少落盘的穷举报告支撑，且与程序存在预算截断/未定出口及未调用写明的 (W) 独立核验这一读数不符，需要改。\",\"findings\":[{\"level\":\"error\",\"step\":3,\"kind\":\"穷尽性断言无据/缺穷举报告\",\"detail\":\"只读读数明确说 out/experiments/exp-000001/exhaustion.md 不存在，experiments 行自报缺 design/enumeration/search_space 与无 exhaustive 标记；按穷举型证据会审，缺这份报告就无法核第三步至第四步的穷尽性。程序还含 node_budget 截断及 undetermined_budget/no_exhaustive 出口，现有日志的 undetermined: 0 不能替代落盘的穷尽性报告。需补 exhaustion.md 及相关字段后才能支撑原句‘每一次搜索……穷尽……没有悬而未决的情形’。\"},{\"level\":\"warning\",\"step\":3,\"kind\":\"文本与程序不符\",\"detail\":\"第三步原句‘当全部顶点都被覆盖，就把得到的定向交给一个独立的核验步骤……’与读数不符：verify_orientation 只在 (S) 分支被调用，(W) 的 rec['a']=True 在 if sols: 直接置；程序另含 undetermined_budget/no_exhaustive 等未定出口。需补上 (W) 的独立核验，或按程序实际行为改写这一步。\"}],\"citation_checks\":[]}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 3
+              }
+            },
+            "defect_scope": "proof",
+            "defect_step_basis": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "math",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/2",
+              "row=v-000001"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000001",
+              "proof_no": 1,
+              "sha": "f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4",
+              "verification_id": "v-000001",
+              "verdict": "有毛病",
+              "round": 1,
+              "unresolved_errors": 1,
+              "rows": 1,
+              "proof_rows": 1,
+              "problems": [],
+              "superseded": [],
+              "superseded_total": 0,
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000001.jsonl",
+              "why": "000001#p1 的现行正文（sha f62c5ab886f5…）最近一签是 v-000001：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：第三步的穷尽性断言缺少落盘的穷举报告支撑，且与程序存在预算截断/未定出口及未调用写明的 (W) 独立核验这一读数不符，需要改。）",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000001"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "review_call": "524a5cec7896",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000001",
+            "manuscript_id": "000001",
+            "row_manuscript_id": "000001",
+            "matched_by": "manuscript_id",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "稿号 000001 == stmt:000001 行上的 `manuscript_id` ⇒ 这是这一条命题的稿"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000001",
+            "rows": 0,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "指向第 3 步（穷尽性断言及其与第 4 步的衔接）。\n\n1. 指到哪一步：第 3 步，牵涉该步至第 4 步的穷尽性核对。\n2. 问题是什么：\n   (1) 该步「每一次搜索都在节点预算内穷尽、没有悬而未决情形」的断言，缺少已保存的穷举报告支撑。只读读数显示 out/experiments/exp-000001/exhaustion.md 不存在，experiments 行自报缺少 design/enumeration/search_space，且无 exhaustive 标记；按穷举型证据会审，缺这份报告就无法核该步至第 4 步的穷尽性。程序还含 node_budget 截断，以及 undetermined_budget/no_exhaustive 两个未定出口，现有日志中的 undetermined: 0 不能替代已保存的穷尽性报告。\n   (2) 该步文字与程序实际行为不符：verify_orientation 只在 (S) 分支被调用，(W) 分支的 rec['a']=True 是在 if sols: 处直接置上的；程序另有 undetermined_budget/no_exhaustive 等未定出口。\n3. 下一步补什么：补 out/experiments/exp-000001/exhaustion.md 及相应字段（design/enumeration/search_space、exhaustive 标记），使该断言具备可核证据；同时补上 (W) 的独立核验，或按程序实际行为改写这一步的文字。",
+            "findings": [
+              {
+                "quote": "每一次搜索都在设定的节点预算内穷尽，所以每个图上的结论都是「存在」或「确实不存在」，没有悬而未决的情形。",
+                "why": "这是被判定为有毛病的第 3 步原句，其穷尽性断言缺已保存的穷举报告支撑。"
+              },
+              {
+                "quote": "只读读数明确说 out/experiments/exp-000001/exhaustion.md 不存在",
+                "why": "指出了必需的穷举报告未保存。"
+              },
+              {
+                "quote": "程序还含 node_budget 截断及 undetermined_budget/no_exhaustive 出口",
+                "why": "程序存在预算截断与未定出口，与「穷尽、无悬而未决情形」的断言不符。"
+              },
+              {
+                "quote": "现有日志的 undetermined: 0 不能替代落盘的穷尽性报告",
+                "why": "说明日志中的计数不足以支撑穷尽性判断，仍需已保存的报告。"
+              },
+              {
+                "quote": "需补 exhaustion.md 及相关字段后才能支撑原句",
+                "why": "给出了可执行的补齐方向：补报告及相关字段。"
+              },
+              {
+                "quote": "verify_orientation 只在 (S) 分支被调用",
+                "why": "说明 (W) 分支未走独立核验，与第 3 步文字描述不符。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：6 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "指向第 3 步（穷尽性断言及其与第 4 步的衔接）。\n\n1. 指到哪一步：第 3 步，牵涉该步至第 4 步的穷尽性核对。\n2. 问题是什么：\n   (1) 该步「每一次搜索都在节点预算内穷尽、没有悬而未决情形」的断言，缺少已保存的穷举报告支撑。只读读数显示 out/experiments/exp-000001/exhaustion.md 不存在，experiments 行自报缺少 design/enumeration/search_space，且无 exhaustive 标记；按穷举型证据会审，缺这份报告就无法核该步至第 4 步的穷尽性。程序还含 node_budget 截断，以及 undetermined_budget/no_exhaustive 两个未定出口，现有日志中的 undetermined: 0 不能替代已保存的穷尽性报告。\n   (2) 该步文字与程序实际行为不符：verify_orientation 只在 (S) 分支被调用，(W) 分支的 rec['a']=True 是在 if sols: 处直接置上的；程序另有 undetermined_budget/no_exhaustive 等未定出口。\n3. 下一步补什么：补 out/experiments/exp-000001/exhaustion.md 及相应字段（design/enumeration/search_space、exhaustive 标记），使该断言具备可核证据；同时补上 (W) 的独立核验，或按程序实际行为改写这一步的文字。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\":\"有毛病\",\"defect_step\":3,\"quote\":\"每一次搜索都在设定的节点预算内穷尽，所以每个图上的结论都是「存在」或「确实不存在」，没有悬而未决的情形。\",\"why\":\"第三步的穷尽性断言缺少落盘的穷举报告支撑，且与程序存在预算截断/未定出口及未调用写明的 (W) 独立核验这一读数不符，需要改。\",\"findings\":[{\"level\":\"error\",\"step\":3,\"kind\":\"穷尽性断言无据/缺穷举报告\",\"detail\":\"只读读数明确说 out/experiments/exp-000001/exhaustion.md 不存在，experiments 行自报缺 design/enumeration/search_space 与无 exhaustive 标记；按穷举型证据会审，缺这份报告就无法核第三步至第四步的穷尽性。程序还含 node_budget 截断及 undetermined_budget/no_exhaustive 出口，现有日志的 undetermined: 0 不能替代落盘的穷尽性报告。需补 exhaustion.md 及相关字段后才能支撑原句‘每一次搜索……穷尽……没有悬而未决的情形’。\"},{\"level\":\"warning\",\"step\":3,\"kind\":\"文本与程序不符\",\"detail\":\"第三步原句‘当全部顶点都被覆盖，就把得到的定向交给一个独立的核验步骤……’与读数不符：verify_orientation 只在 (S) 分支被调用，(W) 的 rec['a']=True 在 if sols: 直接置；程序另含 undetermined_budget/no_exhaustive 等未定出口。需补上 (W) 的独立核验，或按程序实际行为改写这一步。\"}],\"citation_checks\":[]}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 3
+              },
+              "label": ""
+            },
+            "statement_id": "000001",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 57728,
+        "prompt_cache_miss_tokens": 5386,
+        "tokens_in": 63114,
+        "tokens_out": 13561,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000041"
+    },
+    {
+      "index": 15,
+      "shape": "final",
+      "payload": {
+        "final": "审毕。结论：有毛病（defect_step=3），已落 v-000001（verifications/000001.jsonl），秘书语义判定 axis=fault ⇒ 不签发（streak 0/2，未发签信封，out/vsigns 无本稿签）。\n\n被审：manuscripts/B/b-proof-000001.md（stmt:000001，正文 sha f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4，proof_chars=1347）。\n\n两条 findings（均指第 3 步）：\n1) level=error — 穷尽性断言无据/缺穷举报告：第 3 步原句「每一次搜索都在设定的节点预算内穷尽，所以每个图上的结论都是「存在」或「确实不存在」，没有悬而未决的情形。」只读读数显示 out/experiments/exp-000001/exhaustion.md 不存在（out/ 下连 experiments 目录都没有），experiments 行 exp:000001 自报缺 design / enumeration / search_space 且无 exhaustive 标记；程序 decide() 带 node_budget=30000 截断以及 undetermined_budget / no_exhaustive 两个未定出口，现有日志里 undetermined: 0 是观测结果，不能替代落盘的穷尽性报告（②③ 两块缺）。\n2) level=warning — 文本与程序不符：同一句所述核验流程与代码不一致。verify_orientation(n, es, orient)（:237）只在 (S) 分支（:284）被调用；(W) 分支的 rec['a']=True 是在 if sols: 处直接置上的，没有走那一步「独立的核验步骤」。\n\n证据要点（可核数字对得上）：576 个 4≤n≤7 连通无桥图 = 3 / 11 / 60 / 502，T2 计数 c=a=b = 2 / 7 / 36 / 282，counterexample c_true_a_false = 0、c_true_b_false = 0、undetermined = 0，exit_code=0，与第 4 步文字一致；第一步两个「⟹」方向由定义成立；(c)⟹(W)/(c)⟹(S) 的方向就证据而言是「见证法」（每个 (c) 真图都给出了经 verify_orientation 核过的定向），但第 3 步把它写成了穷尽判定，须改写或补 exhaustion.md 后再送。\n\n给 B（t-000014）的下一步：① 补 out/experiments/exp-000001/exhaustion.md 及 experiments 行的 design/enumeration/search_space/exhaustive 字段；② 按代码实际行为改写第 3 步（(W) 为见证+核验不成立、或补 (W) 的独立核验；(S) 的「确实不存在」出口在程序里不存在，只有 yes_witness / undetermined_no_strong_witness_in_N_sols）。改完同一份稿重新送 V。\n\n（本次审校我这一侧只落 verdict 与 findings；签不落在我手上，本稿被秘书判 fault 故不发签。）",
+        "evidence": [
+          "v-000001",
+          "verifications/000001.jsonl#v-000001",
+          "stmt:000001",
+          "exp:000001",
+          "code/exp/exp-000001.py",
+          "out/exp-logs/exp-000001.log",
+          "manuscripts/B/b-proof-000001.md",
+          "f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4"
+        ],
+        "notify": {
+          "to": "t-000014",
+          "summary": "V 审 b-proof-000001：判有毛病（defect_step=3），不签发；需补 exhaustion.md 或改写第 3 步后重送",
+          "body": "## 结论\n`manuscripts/B/b-proof-000001.md`（stmt:000001，正文 sha f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4）判 **有毛病**，`defect_step=3`，台账 `verifications/000001.jsonl#v-000001`，秘书 axis=fault ⇒ 不签发。\n\n## findings（第 3 步）\n1. **[error] 穷尽性断言无据 / 缺穷举报告**。原句：「每一次搜索都在设定的节点预算内穷尽，所以每个图上的结论都是「存在」或「确实不存在」，没有悬而未决的情形。」只读读数：`out/experiments/exp-000001/exhaustion.md` 不存在（`out/` 下无 experiments 目录）；`experiments` 行 exp:000001 自报缺 design / enumeration / search_space，且无可核 exhaustive 标记；程序 `decide(n,edges,rng,node_budget=30000,max_solutions=30,strong_tries=4)` 带 budget 截断与 `undetermined_budget` / `no_exhaustive` 出口。日志 `undetermined: 0` 是观测值，不能替代穷举报告。\n2. **[warning] 文本与程序不符**。`verify_orientation`（:237）只在 (S) 分支（:284）调用；(W) 的 `rec['a']=True` 在 `if sols:` 直接置位，没有走第 3 步写明的「独立核验步骤」。另：(S) 根本没有「确实不存在」出口，只有 `yes_witness` / `undetermined_no_strong_witness_in_N_sols`。\n\n## 对得上的部分（不必改）\n576 = 3/11/60/502（n=4..7 连通无桥，graph_atlas_g 完备）；T2 c=a=b = 2/7/36/282；counterexample c_true_a_false=0、c_true_b_false=0、undetermined=0；exit_code=0；第一步两个 ⟹ 由定义成立。\n\n## 下一步\n① 补 `out/experiments/exp-000001/exhaustion.md` 与 experiments 行的 design/enumeration/search_space/exhaustive 字段（②③ 缺一块即判没查成，不是成立也不是有毛病）；② 按程序实际行为改写第 3 步（或补 (W) 的独立核验）。改完同一份稿重送 V。",
+          "refs": [
+            "stmt:000001",
+            "exp:000001"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000013",
+          "ok": true,
+          "id": "000013",
+          "path": "work/handoffs.jsonl#000013",
+          "to": "B",
+          "brief": "V 审 b-proof-000001：判有毛病（defect_step=3），不签发；需补 exhaustion.md 或改写第 3 步后重送",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "t-000014",
+            "kind": "parent",
+            "name": "B-reg-1",
+            "task_id": "t-000014",
+            "role": "B",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 B-reg-1（t-000014）",
+            "why": "名册成员（parent）⇒ 手稿写角色 B，通知投实例 t-000014",
+            "delivery": "roster",
+            "manuscript_to": "B",
+            "addressed_by": "task_id"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000051",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 62336,
+        "prompt_cache_miss_tokens": 4872,
+        "tokens_in": 67208,
+        "tokens_out": 2029,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000041"
+    }
+  ],
+  "final": "审毕。结论：有毛病（defect_step=3），已落 v-000001（verifications/000001.jsonl），秘书语义判定 axis=fault ⇒ 不签发（streak 0/2，未发签信封，out/vsigns 无本稿签）。\n\n被审：manuscripts/B/b-proof-000001.md（stmt:000001，正文 sha f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4，proof_chars=1347）。\n\n两条 findings（均指第 3 步）：\n1) level=error — 穷尽性断言无据/缺穷举报告：第 3 步原句「每一次搜索都在设定的节点预算内穷尽，所以每个图上的结论都是「存在」或「确实不存在」，没有悬而未决的情形。」只读读数显示 out/experiments/exp-000001/exhaustion.md 不存在（out/ 下连 experiments 目录都没有），experiments 行 exp:000001 自报缺 design / enumeration / search_space 且无 exhaustive 标记；程序 decide() 带 node_budget=30000 截断以及 undetermined_budget / no_exhaustive 两个未定出口，现有日志里 undetermined: 0 是观测结果，不能替代落盘的穷尽性报告（②③ 两块缺）。\n2) level=warning — 文本与程序不符：同一句所述核验流程与代码不一致。verify_orientation(n, es, orient)（:237）只在 (S) 分支（:284）被调用；(W) 分支的 rec['a']=True 是在 if sols: 处直接置上的，没有走那一步「独立的核验步骤」。\n\n证据要点（可核数字对得上）：576 个 4≤n≤7 连通无桥图 = 3 / 11 / 60 / 502，T2 计数 c=a=b = 2 / 7 / 36 / 282，counterexample c_true_a_false = 0、c_true_b_false = 0、undetermined = 0，exit_code=0，与第 4 步文字一致；第一步两个「⟹」方向由定义成立；(c)⟹(W)/(c)⟹(S) 的方向就证据而言是「见证法」（每个 (c) 真图都给出了经 verify_orientation 核过的定向），但第 3 步把它写成了穷尽判定，须改写或补 exhaustion.md 后再送。\n\n给 B（t-000014）的下一步：① 补 out/experiments/exp-000001/exhaustion.md 及 experiments 行的 design/enumeration/search_space/exhaustive 字段；② 按代码实际行为改写第 3 步（(W) 为见证+核验不成立、或补 (W) 的独立核验；(S) 的「确实不存在」出口在程序里不存在，只有 yes_witness / undetermined_no_strong_witness_in_N_sols）。改完同一份稿重新送 V。\n\n（本次审校我这一侧只落 verdict 与 findings；签不落在我手上，本稿被秘书判 fault 故不发签。）",
+  "evidence": [
+    "v-000001",
+    "verifications/000001.jsonl#v-000001",
+    "stmt:000001",
+    "exp:000001",
+    "code/exp/exp-000001.py",
+    "out/exp-logs/exp-000001.log",
+    "manuscripts/B/b-proof-000001.md",
+    "f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 16,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 23,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000013"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 8,
+    "tokens_in": 412369,
+    "tokens_out": 55046,
+    "usd": 0.039413,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 8,
+    "no_request_calls": 0,
+    "hit": 377344,
+    "miss": 35025,
+    "unknown_calls": 0,
+    "tokens_in": 412369,
+    "hit_rate": 0.9151,
+    "mismatched_calls": 0,
+    "saved_usd": 0.055471,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 247.781,
+  "end_ts": "2026-12-22T19:09:09+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000044：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "缓存读数：命中 377344 / 未命中 35025 token，命中率 91.5%（8 次调用）；按 modelcost 口径估算可省 约 0.055471 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "审毕。结论：有毛病（defect_step=3），已落 v-000001（verifications/000001.jsonl），秘书语义判定 axis=fault ⇒ 不签发（streak 0/2，未发签信封，out/vsigns 无本稿签）。\n\n被审：manuscripts/B/b-proof-000001.md（stmt:000001，正文 sha f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4，proof_chars=1347）。\n\n两条 findings（均指第 3 步）：\n1) level=error — 穷尽性断言无据/缺穷举报告：第 3 步原句「每一次搜索都在设定的节点预算内穷尽，所以每个图上的结论都是「存在」或「确实不存在」，没有悬而未决的情形。」只读读数显示 out/experiments/exp-000001/exhaustion.md 不存在（out/ 下连 experiments 目录都没有），experiments 行 exp:000001 自报缺 design / enumeration / search_space 且无 exhaustive 标记；程序 decide() 带 node_budget=30000 截断以及 undetermined_budget / no_exhaustive 两个未定出口，现有日志里 undetermined: 0 是观测结果，不能替代落盘的穷尽性报告（②③ 两块缺）。\n2) level=warning — 文本与程序不符：同一句所述核验流程与代码不一致。verify_orientation(n, es, orient)（:237）只在 (S) 分支（:284）被调用；(W) 分支的 rec['a']=True 是在 if sols: 处直接置上的，没有走那一步「独立的核验步骤」。\n\n证据要点（可核数字对得上）：576 个 4≤n≤7 连通无桥图 = 3 / 11 / 60 / 502，T2 计数 c=a=b = 2 / 7 / 36 / 282，counterexample c_true_a_false = 0、c_true_b_false = 0、undetermined = 0，exit_code=0，与第 4 步文字一致；第一步两个「⟹」方向由定义成立；(c)⟹(W)/(c)⟹(S) 的方向就证据而言是「见证法」（每个 (c) 真图都给出了经 verify_orientation 核过的定向），但第 3 步把它写成了穷尽判定，须改写或补 exhaustion.md 后再送。\n\n给 B（t-000014）的下一步：① 补 out/experiments/exp-000001/exhaustion.md 及 experiments 行的 design/enumeration/search_space/exhaustive 字段；② 按代码实际行为改写第 3 步（(W) 为见证+核验不成立、或补 (W) 的独立核验；(S) 的「确实不存在」出口在程序里不存在，只有 yes_witness / undetermined_no_strong_witness_in_N_sols）。改完同一份稿重新送 V。\n\n（本次审校我这一侧只落 verdict 与 findings；签不落在我手上，本稿被秘书判 fault 故不发签。）",
+    "evidence": [
+      "v-000001",
+      "verifications/000001.jsonl#v-000001",
+      "stmt:000001",
+      "exp:000001",
+      "code/exp/exp-000001.py",
+      "out/exp-logs/exp-000001.log",
+      "manuscripts/B/b-proof-000001.md",
+      "f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4"
+    ],
+    "notify": {
+      "to": "t-000014",
+      "summary": "V 审 b-proof-000001：判有毛病（defect_step=3），不签发；需补 exhaustion.md 或改写第 3 步后重送",
+      "body": "## 结论\n`manuscripts/B/b-proof-000001.md`（stmt:000001，正文 sha f62c5ab886f59666e9b7e1cc1f666936414198e52443e85d64946cd957db88b4）判 **有毛病**，`defect_step=3`，台账 `verifications/000001.jsonl#v-000001`，秘书 axis=fault ⇒ 不签发。\n\n## findings（第 3 步）\n1. **[error] 穷尽性断言无据 / 缺穷举报告**。原句：「每一次搜索都在设定的节点预算内穷尽，所以每个图上的结论都是「存在」或「确实不存在」，没有悬而未决的情形。」只读读数：`out/experiments/exp-000001/exhaustion.md` 不存在（`out/` 下无 experiments 目录）；`experiments` 行 exp:000001 自报缺 design / enumeration / search_space，且无可核 exhaustive 标记；程序 `decide(n,edges,rng,node_budget=30000,max_solutions=30,strong_tries=4)` 带 budget 截断与 `undetermined_budget` / `no_exhaustive` 出口。日志 `undetermined: 0` 是观测值，不能替代穷举报告。\n2. **[warning] 文本与程序不符**。`verify_orientation`（:237）只在 (S) 分支（:284）调用；(W) 的 `rec['a']=True` 在 `if sols:` 直接置位，没有走第 3 步写明的「独立核验步骤」。另：(S) 根本没有「确实不存在」出口，只有 `yes_witness` / `undetermined_no_strong_witness_in_N_sols`。\n\n## 对得上的部分（不必改）\n576 = 3/11/60/502（n=4..7 连通无桥，graph_atlas_g 完备）；T2 c=a=b = 2/7/36/282；counterexample c_true_a_false=0、c_true_b_false=0、undetermined=0；exit_code=0；第一步两个 ⟹ 由定义成立。\n\n## 下一步\n① 补 `out/experiments/exp-000001/exhaustion.md` 与 experiments 行的 design/enumeration/search_space/exhaustive 字段（②③ 缺一块即判没查成，不是成立也不是有毛病）；② 按程序实际行为改写第 3 步（或补 (W) 的独立核验）。改完同一份稿重送 V。",
+      "refs": [
+        "stmt:000001",
+        "exp:000001"
+      ]
+    }
+  },
+  "task_id": "t-000041"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:36:11+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4184,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"exp:000004 穷举证据七项机械会审（exhaustion_report 档）结论：**有毛病**，defect_step=1。\\n\\n**⑦ 类别格/档位（唯一硬伤，缺陷步 = 第 1 步 · 报告头/稿头那两行）**：`out/experiments/000004/exhaustion.md`（sha256 ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5，size=3358，fs.stat 现取与送审读数一致）头写「结论：supports（档位 cross_check）」；而 `manuscripts/E/e-proof-000000.md` 头写「- 结论：supports（档位 proof）」+「- 命题类型：theorem」，实验行 exp:000004 `evidence_kind=proof`、`proof_reason=exhaustion`。按实际凭据判：这是计算类（exhaustive_search）证据，自报的「proof 级」一律按凭据降级、最多 `strong_conjecture`，`evidence_kind` 只是历史列；且报告与稿头的档位自相矛盾（cross_check vs proof）。要改：以报告头「cross_check」为准，把 e-proof 稿头「档位 proof」与「命题类型：theorem」改掉（命题类型按计算类落，不得写成 theorem），实验行的自报 proof 级按结构降级承认。\\n\\n**① 程序在不在：过**。`code/exp/exp-000004.py` 存在可读（510 行，15820 字节），sha256 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32，与实验行 code_hash、报告头、稿头三处一致。\\n**② 报告三块齐：过**。exhaustion.md 有「程序设计思路 / 穷举论证 / 运行环境」三块；台账 exhaustion_report 字段 blocks design=592, enumeration=532, environment=46, ok=true, missing=[]；含 exit_code=0、runtime=373.078s、程序路径与 sha。\\n**③ 搜索空间与代码对得上：过**。报告与稿写 space={(n,k): 3<=n<=10, 2<=k<=n-1, nk even, 2k>n} × 全部同构类；代码 cases：n=3..9 全合法 k（nk even, 2<=k<=n-1），n=10 取 k∈{6,7,8,9}（n=10 时 2k>n ⇔ k≥6，nk 恒偶）；generator 取 d=min(k,n-1-k)、d<k 时取补得 k-正则，与报告一致；n_max=10。\\n**④ 剪枝理由：过**。`ok_state()` 三条：dw > c−1、度和为奇、度和 > c(c−1) —— 三条都是能补成 d-正则图的必要条件，不丢解；报告说「无其它剪枝」，代码里确实没有别的剪枝（`len(cands) < need` 是显然不可能情形的等价剪枝）。取补是 k-正则 ↔ (n−1−k)-正则的同构类双射；典范证书去重与两两同构去重交叉核（n_gen<=1500 时），日志搜 `\\\"agree\\\": false` 命中 0 条。\\n**⑤ 边界：过**。n 上界 10；n=10 只枚举 k∈{6,7,8,9}；n<=9 的 k<=n/2 图只作读数不进 claim；k=n−1 时 d=0 退化为 K_n（日志 scaling d=0 行）；k=2 为圈；m<=16 另用 2^m 全定向交叉验证（scaling 里 bruteforce_checked 与 bruteforce_agree 逐行相等）。\\n**⑥ 真穷尽不是抽样：过**。固定 N(0)={1..d} 不丢类 + 取补双射 + 典范证书去重 + 连通/无桥过滤，逐 (n,k) 给出 scaling（generated/iso_classes/connected_bridgeless，日志 26 个 (n,k) 全在）；`result=supports` 按代码只在 `unknown` 为空且 `counterexamples` 为空时产出，k_gt_half 46/46 W_true、W_false=0，与「穷尽」相符，未见抽样。\\n\\n**落库失败（程序性，必须修）**：`verify.verify_",
+ "payload_sha256": "bd32733208ce48f905a1a94364a789c6d82e523be1c413849fdfce8133fa00e6",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000472"
+}

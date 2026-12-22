@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:56:52+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1739,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核 manuscripts/B/b-proof-000045.md（stmt:000045，kind=concept，标签 Turán's Theorem）良定义证明：结论「成立」，findings 为空，已落 verifications/000045.jsonl#v-000003；门槛现数 system_count=2 / need=2，秘书判定「签发」，签已落回该稿（proof_sha256=4766cc6304870b70f61376006af0811965d6af8f24f31a95d2a5323b47a2f73c）。逐条核对：① 前提——r≥2、n,r 正整数、量词域为 n 顶点简单图（有限集、含无边图）均写明，无偷偷多用的假设，把范围限到 r≥2 只是缩小定义域、不构成错误；② 计算——无计算，最大边数在有限图上取到故为确定整数，成立；③ 逻辑——与选择无关段说明换标号只重排各部、重排部后 T_r(n) 同构；无循环段未以 Turán 定理自身为定义项，只引 K_{r+1}-free、边数、完全 r-部图、平衡分配等先行概念；④ 强度——明确写「不在本行断言该等式为真」，未夸大，并指出命题行末用法注记不属于定义内容；⑤ 台账一致——稿的 ## 命题 与 statements.statement_full「Turán 定理；正文用于推出 H1 同构于 K1,2,2。」逐字一致，grade=not_applicable（concept 短路）；⑥ 依赖面——## 依赖 为空表且 verify.cited_surface 读数 surface_n=0、problems=[]、not_in_ledger=[]，确为扫过的空，非没扫。六条角度均无一处要改。报告质量读数（不写 finding）：report_gap——未记反例构造尝试的逐关细节。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-205647-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 5, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "9c20789b6e70f8bb9a7ab9a7ddc34721de1248f1f329de57a31d82ea31ad8ebe",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000525"
+}

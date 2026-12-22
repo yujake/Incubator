@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:52:22+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 5193,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"【两态判词】有毛病 —— 缺陷落在第 1 步（承重步）。签字没有下发（不是「没查成」，是这一份正文已被打回）。\\n\\n一、被审对象与身份\\n- 稿：manuscripts/B/b-proof-000027.md，## 证明 节 475 字，正文 sha 64f9ce987bc8301f61894b2fd91515be500efa4c08a692a426fb76044df0f8b7（文件 sha 0cff7071…）；## 依赖 段为空表，verify.cited_surface 零条引用（checked=true，不是没查成）。\\n- 命题 000027 行为 kind=concept、grade=not_applicable（概念不参与等级链，quote_reason 写明定义来自 lit:000000）。\\n\\n二、逐条 findings（按六条角度走完，三条立得住）\\n1. 【第 1 步｜存在性论证漏洞】（承重步）原文：「故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。」有限性不等于存在最大值——有限整数集可以空，而 max 在空集上不存在；括注「约定空集取 0」是一个约定，不是把 max 证到空集上，也没有说该约定就是 ## 命题 里写的 maximum。需先给出「存在 G[A]∪G[B] 的一个 K↻3-free 定向，且 A 与 B 之间边至少有一种与 D 兼容的 K↻3-free 定向」（这一条并非自动成立：A、B 之间边的定向要同时不与 D 的弧合成 K↻3），或把空集情形正式并进定义式（extG(A,B) := 0 when 集合为空）并在命题层写明。\\n2. 【第 3 步｜范围条件缺失】原文：「A、B 为 V(G) 的子集，G 为有限图；值域为非负整数，量词域有限非空。」两处没交代：① 未要求 A∩B=∅ —— 第 1 步里 D 是 G[A]∪G[B] 的定向、「A 与 B 之间边」的定向要与 D 兼容，而 000025 的 compatible orientations 是「两条不相交边集上的定向，其并 K↻3-free」，A∩B 非空时两者的边集会重叠，compatible 按该在册概念就不成立；② 「量词域有限非空」是断言的，非空性正是第 1 步缺的那一条。\\n3. 【第 4 步｜先行概念未定位】原文：「只用到「compatible orientations」「K↻3-free orientation」「greedy/extremal 之前的计数概念」这一层的先行概念，不以 extG 自身为定义项。」只给了类别名目，一个在册 id 都没点名（实际至少用到 stmt:000025 compatible orientations、stmt:000038 K↻3-free orientation 及其身后的 oriented graph），而 ## 依赖 是空表 —— 读者无法核对这些记号的用法与被引概念是否一致。\\n4. 【命题层（挂在第 1 步）｜定义式不完整】## 命题 首句是名词短语，次句述用途，第三句只把该数记作 extG(A, B)，没有把被定义项与「在 G[A]∪G[B] 的 K↻3-free 定向上取兼容扩充数最大值」连成 extG(A,B) := max{…} 等式；且「可扩充为 k 种」未区分恰有 k 种与至少 k 种，令取值判定不唯一。\\n（第 2 步「与选择无关」核对通过：定义只涉及 G、A、B 的邻接与定向，不依赖标号或代表元；我试过在这里构造反例——换顶点标号、换 D 的列举次序，都不改变所定义的最大值，未找到缺陷。另：本条是概念定义稿，没有「没记录反例尝试」这类报告质量项可扣。）\\n\\n三、签字状态（如实报，不是没查成）\\n- 调用 verify.verify_proof(statement_id=000027, proof_manuscript=manuscripts/B/b-proof-000027.md) 回：verdict=有毛病、state=rejected、landed=false、signed_bit3=false、issued_sign={}、verification_id 为空 —— 闸的理由是「这一份正文已经被打回过 ⇒ 不问模型、不落台账行、不签发」。\\n- 原因在台账里看得见：这一份正文 sha 64f9ce98… 已有 v-000002（同样判有毛病，defect_step=1，秘书轴=fault，defect_scope=statement，unresolved_errors=4），v-000001（sha 88c7b3",
+ "payload_sha256": "88eb49d11e5faa60828151e5cb2d536b101a4faf0f8fceedfd7fdad9c315f134",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000632"
+}

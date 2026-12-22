@@ -1,0 +1,867 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 请对穷举型证据 manuscripts/E/e-proof-000000.md（稿头 exp:000004）走 verify_proof 写盘：proof_manuscript='manuscripts/E/e-proof-000000.md'，不给 statement_id（这一条还没在册，签应落 verifications/pending/<正文sha>.jsonl）。上次 t-000607（手稿 000047）七项机械会审全过、判词『成立』，但 verify_proof 写盘时抛框架内部错 ValueError: negative shift count，台账行与签信封都没落；本次是 E 侧的第 1 次重送（上限两次）。若写盘仍抛同一内部错，请把错误原文与调用读数照实带回，不要反复重试。只读读数：experiments 行 exp:000004（method=exhaustive_search，result=supports，code_path code/exp/exp-000004.py，code_hash 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32）；报告 out/experiments/000004/exhaustion.md（sha256 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade，档位 proof；稿 sha256 ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768，## 证明 正文 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3）。请带回：是否判『成立』、签 sha / 签块、落盘路径；若不成立或有毛病给出逐条 findings 与 defect_step。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/E/e-proof-000000.md"
+        },
+        "why": "读被审的穷举证稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# E 的证明手稿：设 G 是 n≤10 顶点的简单连通无桥 k-正则图，2≤k≤n−1，nk 为偶数，且 2k>n；则存在 G 的一个定向…\n\n- 实验号：exp:000004\n- 命题：设 G 是 n≤10 顶点的简单连通无桥 k-正则图，2≤k≤n−1，nk 为偶数，且 2k>n；则存在 G 的一个定向，使得每个顶点都属于某个有向 3-圈。\n- 命题键：E-global-triangle-orientation-k-gt-n-half-n-le-10\n- 程序：code/exp/exp-000004.py（sha256 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32）\n- 命题类型：theorem\n- 搜索空间：{\"algorithm\": \"backtracking generator with N(0)={1..d}, d=min(k,n-1-k), complement when d<k; individualization-refinement canonical-certificate dedupe; complete MRV witness-choice backtracking; brute force over 2^m orientations when m<=16\", \"n_max\": 10, \"space\": \"{(n,k): 3<=n<=10, 2<=k<=n-1, nk even, 2k>n} x all isomorphism classes of simple connected bridgeless k-regular graphs\"}\n- 结论：supports（档位 proof）\n\n## 命题\n\n设 G 是 n≤10 顶点的简单连通无桥 k-正则图，2≤k≤n−1，nk 为偶数，且 2k>n；则存在 G 的一个定向，使得每个顶点都属于某个有向 3-圈。\n\n## 证明\n\n穷举论证：穷举论证：搜索空间 = 所有 (n,k) 满足 3<=n<=10、2<=k<=n-1、nk 偶数且 2k>n，以及每个 (n,k) 的全部同构类。完备性依据：(a) 固定 N(0)={1..d} 不丢类——任一 d-正则图都可把 0 的邻点重标为 1..d；(b) 取补是 k-正则 <-> (n-1-k)-正则的同构类双射；(c) 典范证书按同构不变规则取最小值，同构 <=> 证书相等，每个类恰好留一个代表。剪枝只删『剩余度数超过可能』与『度数和为奇 / 超过 c(c-1) 上限』的状态，这些状态补不成 d-正则图，故不丢解；无其它剪枝。生成的带标号图个数、同构类数、连通无桥类数逐 (n,k) 印在 PROGRESS 与 REPRO_RESULT 的 scaling 表里（generated / iso_classes / connected_bridgeless）。边界：n 上界是 10；n=10 只枚举 k>n/2 的 k in {6,7,8,9}，n<=9 枚举全部合法 k（其中 k<=n/2 的图只作额外读数，不进本 claim）；k=n-1 时 d=0 退化为 K_n；k=2 时是圈；判定对 m<=16 另有 2^m 全定向穷举交叉验证。\n\n## 依赖\n\n| 引用（E 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n（这一份证明没有引用任何在册命题 —— 空表就是声明。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/E/e-proof-000000.md",
+          "encoding": "utf-8",
+          "bytes_read": 2440,
+          "total_bytes": 2440,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 23,
+          "total_lines": 23,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 23 行",
+          "file_chars": 1488,
+          "shown_chars": 1488,
+          "line_range": [
+            1,
+            23
+          ],
+          "sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1579,
+        "tokens_in": 39339,
+        "tokens_out": 183,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000624"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "manuscripts/E/e-proof-000000.md"
+        },
+        "why": "核稿 sha256 与读数是否一致"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/E/e-proof-000000.md",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 2440,
+          "mtime": "2026-12-22T19:40:36+08:00",
+          "mtime_epoch": 1797939636.238,
+          "link_target": null,
+          "sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768"
+        },
+        "error": "",
+        "meta": {
+          "path": "manuscripts/E/e-proof-000000.md",
+          "size": 2440,
+          "sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.stat 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.stat 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000624"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/experiments/000004/exhaustion.md"
+        },
+        "why": "读穷举报告，核对搜索空间数字、对称性剪枝、边界覆盖、穷尽性"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# exp:000004 的数值实验读数（作者：E）\n\n- 命题：设 G 是 n≤10 顶点的简单连通无桥 k-正则图，2≤k≤n−1，nk 为偶数，且 2k>n；则存在 G 的一个定向，使得每个顶点都属于某个有向 3-圈。\n- 命题键：E-global-triangle-orientation-k-gt-n-half-n-le-10\n- 程序：code/exp/exp-000004.py（sha256 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32）\n- 搜索空间：{\"algorithm\": \"backtracking generator with N(0)={1..d}, d=min(k,n-1-k), complement when d<k; individualization-refinement canonical-certificate dedupe; complete MRV witness-choice backtracking; brute force over 2^m orientations when m<=16\", \"n_max\": 10, \"space\": \"{(n,k): 3<=n<=10, 2<=k<=n-1, nk even, 2k>n} x all isomorphism classes of simple connected bridgeless k-regular graphs\"}\n- 结论：supports（档位 proof）\n- 读数落点：out/experiments/000004/exhaustion.md\n\n## 程序设计思路\n\n程序设计思路：判定 2k>n 的每个简单连通无桥 k-正则图是否有全局三角定向。(1) 生成：对每个 (n,k) 取 d=min(k,n-1-k)，先回溯枚举 [0..n-1] 上全部 d-正则带标号图且固定 N(0)={1..d}：按顶点编号从小到大给每个顶点选 deg(v) 个编号更大的未满度邻点，剪枝只保留『剩余活跃顶点度数 <= 活跃数-1、度数和为偶、度数和 <= c(c-1)』的状态。k-正则图与 (n-1-k)-正则图在取补下是双射，故 d<k 时对枚举结果取补即得全部 k-正则图。(2) 去重：对生成图算个体化-细化（individualization-refinement）典范证书，按同构不变的规则选要个体化的颜色类（(size, colour) 最小者），取全部叶子证书的字典序最小值；同构 <=> 证书相等，故每个同构类恰好留一个代表。(3) 过滤：连通（位掩码 BFS）、无桥（逐条边删去后看是否仍连通）。(4) 判定：v 被覆盖 <=> 存在有序对 (a,b)，a,b in N(v)，ab in E，且弧 v->a, a->b, b->v 都在定向里；把『给每个顶点选一个见证对』当 CSP，用 MRV 加前向检查回溯，冲突=同一弧被要求两个方向。一致的见证集可任意补全成定向，故判定完备；m=|E|<=16 的图另用 2^m 穷举全定向交叉验证。\n\n## 穷举论证\n\n穷举论证：搜索空间 = 所有 (n,k) 满足 3<=n<=10、2<=k<=n-1、nk 偶数且 2k>n，以及每个 (n,k) 的全部同构类。完备性依据：(a) 固定 N(0)={1..d} 不丢类——任一 d-正则图都可把 0 的邻点重标为 1..d；(b) 取补是 k-正则 <-> (n-1-k)-正则的同构类双射；(c) 典范证书按同构不变规则取最小值，同构 <=> 证书相等，每个类恰好留一个代表。剪枝只删『剩余度数超过可能』与『度数和为奇 / 超过 c(c-1) 上限』的状态，这些状态补不成 d-正则图，故不丢解；无其它剪枝。生成的带标号图个数、同构类数、连通无桥类数逐 (n,k) 印在 PROGRESS 与 REPRO_RESULT 的 scaling 表里（generated / iso_classes / connected_bridgeless）。边界：n 上界是 10；n=10 只枚举 k>n/2 的 k in {6,7,8,9}，n<=9 枚举全部合法 k（其中 k<=n/2 的图只作额外读数，不进本 claim）；k=n-1 时 d=0 退化为 K_n；k=2 时是圈；判定对 m<=16 另有 2^m 全定向穷举交叉验证。\n\n## 运行环境\n\nPython 3.11.4；exit_code=0；runtime=373.078s\n\n作者：E\n",
+        "error": "",
+        "meta": {
+          "path": "out/experiments/000004/exhaustion.md",
+          "encoding": "utf-8",
+          "bytes_read": 3352,
+          "total_bytes": 3352,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 22,
+          "total_lines": 22,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 22 行",
+          "file_chars": 1936,
+          "shown_chars": 1936,
+          "line_range": [
+            1,
+            22
+          ],
+          "sha256": "47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38528,
+        "prompt_cache_miss_tokens": 2591,
+        "tokens_in": 41119,
+        "tokens_out": 178,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000624"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000004.py",
+          "max_lines": 120
+        },
+        "why": "核穷举程序可读、剪枝与完备性依据是否与报告一致"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\"\"\"E task1: exhaustive enumeration of simple connected bridgeless k-regular\ngraphs for 3<=n<=9 (all valid k) and n=10 (k in {6,7,8,9}), plus exact\ndecision of the global-triangle-orientation property (every vertex lies in\nsome directed 3-cycle).\n\nMethod:\n  * generator: backtracking over labeled d-regular graphs on [0..n-1] with\n    N(0) = {1..d}, d = min(k, n-1-k).  If d < k the complement is taken\n    (k-regular <-> (n-1-k)-regular is a bijection on graph classes).\n  * iso dedupe: individualization-refinement canonical certificate; for small\n    generated counts a pairwise isomorphism check is run as well and the two\n    class counts are compared.\n  * decision: complete backtracking over witness choices (for each vertex an\n    ordered triangle v->a->b->v, consistency = no opposite arc forced),\n    MRV + forward checking.  For m<=16 brute force over all 2^m orientations.\n\nOutput: PROGRESS per (n,k); last line `REPRO_RESULT: {...}`.\nAlso dumps the kept graph list to work/E/enum.json for tasks 2 and 3.\n\"\"\"\nimport itertools\nimport json\nimport os\nimport sys\nimport time\n\nT0 = time.time()\n\n\n# ---------------- k-regular labeled graph generator ----------------\ndef gen_regular_fixed0(n, d):\n    \"\"\"All d-regular labeled graphs on [0..n-1] with N(0) = {1..d}.\"\"\"\n    deg = [d] * n\n    edges = []\n    for j in range(1, d + 1):\n        deg[0] -= 1\n        deg[j] -= 1\n        edges.append((0, j))\n    out = []\n\n    def ok_state():\n        act = [w for w in range(n) if deg[w] > 0]\n        if not act:\n            return True\n        c = len(act)\n        s = 0\n        for w in act:\n            dw = deg[w]\n            if dw > c - 1:\n                return False\n            s += dw\n        return (s % 2 == 0) and (s <= c * (c - 1))\n\n    def rec(v):\n        while v < n and deg[v] == 0:\n            v += 1\n        if v == n:\n            out.append(tuple(edges))\n            return\n        need = deg[v]\n        cands = [w for w in range(v + 1, n…（落档截断，原 3645 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000004.py",
+          "encoding": "utf-8",
+          "bytes_read": 15820,
+          "total_bytes": 15820,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 120,
+          "total_lines": 510,
+          "next_line": 121,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–120 行（共 510 行）；续读 start_line=121",
+          "file_chars": 15820,
+          "shown_chars": 3645,
+          "line_range": [
+            1,
+            120
+          ],
+          "sha256": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40320,
+        "prompt_cache_miss_tokens": 2293,
+        "tokens_in": 42613,
+        "tokens_out": 359,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000624"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000004.py",
+          "start_line": 121,
+          "max_lines": 200
+        },
+        "why": "续读穷举程序：核典范证书去重、判定完备性与剪枝"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "        return tuple(rows)\n\n    def search(col):\n        col = refine(col)\n        cells = {}\n        for v, c in enumerate(col):\n            cells.setdefault(c, []).append(v)\n        cand = [(len(vs), c) for c, vs in cells.items() if len(vs) > 1]\n        if not cand:\n            cc = cert_of(col)\n            if best[0] is None or cc < best[0]:\n                best[0] = cc\n            return\n        cell = cells[min(cand)[1]]\n        lo = min(col) - 1\n        for v in cell:\n            nc = list(col)\n            nc[v] = lo\n            search(tuple(nc))\n\n    search(tuple([0] * n))\n    return best[0]\n\n\ndef cert_to_edges(n, cert):\n    es = []\n    for i, row in enumerate(cert):\n        for j in range(i + 1, n):\n            if (row >> j) & 1:\n                es.append((i, j))\n    return tuple(es)\n\n\ndef dedupe_canonical(n, gen):\n    seen = {}\n    for edges in gen:\n        adj = adj_masks(n, edges)\n        cert = canonical_cert(n, adj)\n        if cert not in seen:\n            seen[cert] = cert_to_edges(n, cert)\n    return list(seen.values())\n\n\n# ---------------- pairwise isomorphism check (small cases) ----------------\ndef tri_counts(n, adj):\n    tc = []\n    for v in range(n):\n        nb = [w for w in range(n) if (adj[v] >> w) & 1]\n        c = 0\n        for i in range(len(nb)):\n            for j in range(i + 1, len(nb)):\n                if (adj[nb[i]] >> nb[j]) & 1:\n                    c += 1\n        tc.append(c)\n    return tc\n\n\ndef is_iso(n, adj1, adj2):\n    tc1 = tri_counts(n, adj1)\n    tc2 = tri_counts(n, adj2)\n    if sorted(tc1) != sorted(tc2):\n        return False\n    order = sorted(range(n), key=lambda v: (-tc1[v], v))\n    mapping = [-1] * n\n    used = [False] * n\n\n    def bt(i):\n        if i == n:\n            return True\n        v = order[i]\n        for w in range(n):\n            if used[w] or tc2[w] != tc1[v]:\n                continue\n            ok = True\n            for j in range(i):\n                u = order[j]\n                if ((adj1[v] >> u) & 1) != ((adj2[…（落档截断，原 5408 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000004.py",
+          "encoding": "utf-8",
+          "bytes_read": 15820,
+          "total_bytes": 15820,
+          "truncated": false,
+          "start_line": 121,
+          "lines_read": 200,
+          "total_lines": 510,
+          "next_line": 321,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 121–320 行（共 510 行）；续读 start_line=321",
+          "file_chars": 15820,
+          "shown_chars": 5408,
+          "line_range": [
+            121,
+            320
+          ],
+          "sha256": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41856,
+        "prompt_cache_miss_tokens": 2570,
+        "tokens_in": 44426,
+        "tokens_out": 192,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000624"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000004.py",
+          "start_line": 321,
+          "max_lines": 200
+        },
+        "why": "续读穷举程序结尾：核判定完备性、scaling 表与申报结论"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "            if bestlist is None or len(vl) < len(bestlist):\n                bestv = v\n                bestlist = vl\n        v = bestv\n        assigned[v] = True\n        for (a, b) in bestlist:\n            saved = out[:]\n            out[v] |= 1 << a\n            out[a] |= 1 << b\n            out[b] |= 1 << v\n            if dfs(cnt + 1):\n                return True\n            out[:] = saved\n        assigned[v] = False\n        return False\n\n    ok = dfs(0)\n    return bool(ok), {}, nodes[0]\n\n\ndef brute_force_W(n, edges, max_m=16):\n    m = len(edges)\n    if m > max_m:\n        return None\n    for mask in range(1 << m):\n        out = [0] * n\n        for i in range(m):\n            u, v = edges[i]\n            if (mask >> i) & 1:\n                out[u] |= 1 << v\n            else:\n                out[v] |= 1 << u\n        inn = [0] * n\n        for u in range(n):\n            mm = out[u]\n            while mm:\n                b = mm & -mm\n                w = b.bit_length() - 1\n                mm ^= b\n                inn[w] |= 1 << u\n        ok = True\n        for v in range(n):\n            mm = out[v]\n            cov = False\n            while mm:\n                b = mm & -mm\n                a = b.bit_length() - 1\n                mm ^= b\n                if out[a] & inn[v]:\n                    cov = True\n                    break\n            if not cov:\n                ok = False\n                break\n        if ok:\n            return True\n    return False\n\n\n# ---------------- main ----------------\ndef main():\n    print(\"cwd=%s\" % os.getcwd())\n    cases = []\n    for n in range(3, 10):\n        for k in range(2, n):\n            if (n * k) % 2 == 0:\n                cases.append((n, k))\n    for k in (6, 7, 8, 9):\n        cases.append((10, k))\n    cases.sort()\n\n    scaling = {}\n    records = []\n    gt_total = gt_true = gt_false = 0\n    le_total = le_true = le_false = 0\n    counterexamples = []\n    failures_le = []\n    unknown = []\n    checks = {}\n\n    for (n, k) in cases:\n        t1 = time…（落档截断，原 6767 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000004.py",
+          "encoding": "utf-8",
+          "bytes_read": 15820,
+          "total_bytes": 15820,
+          "truncated": false,
+          "start_line": 321,
+          "lines_read": 190,
+          "total_lines": 510,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 321–510 行（共 510 行）",
+          "file_chars": 15820,
+          "shown_chars": 6767,
+          "line_range": [
+            321,
+            510
+          ],
+          "sha256": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43648,
+        "prompt_cache_miss_tokens": 2962,
+        "tokens_in": 46610,
+        "tokens_out": 127,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000624"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000004.py",
+          "start_line": 487,
+          "max_lines": 40
+        },
+        "why": "读完程序结尾：核 REPRO_RESULT 字段与 scaling 表落点"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "        \"strategy\": \"backtracking generator N(0)={1..d} d=min(k,n-1-k) + complement when d<k + individualization-refinement canonical dedupe (pairwise iso check cross-checked for small cases) + complete witness-choice backtracking (MRV+forward checking), brute force over 2^m orientations when m<=16\",\n        \"scaling\": scaling,\n        \"k_gt_half\": {\"graphs\": gt_total, \"W_true\": gt_true, \"W_false\": gt_false, \"counterexamples\": counterexamples},\n        \"k_le_half\": {\"graphs\": le_total, \"W_true\": le_true, \"W_false\": le_false, \"sample_failures\": failures_le},\n        \"dedupe_checks\": checks,\n        \"undetermined\": len(unknown),\n        \"total_elapsed_sec\": round(time.time() - T0, 2),\n    }\n    if counterexamples:\n        out[\"counterexample\"] = counterexamples[0]\n\n    payload = {\"cases\": [{\"n\": n, \"k\": k} for (n, k) in cases], \"graphs\": records}\n    try:\n        os.makedirs(\"work/E\", exist_ok=True)\n        with open(\"work/E/enum.json\", \"w\") as f:\n            json.dump(payload, f)\n        print(\"WROTE work/E/enum.json graphs=%d\" % len(records))\n    except Exception as ex:\n        print(\"ENUM_FILE_WRITE_FAILED: %s\" % ex)\n    print(\"REPRO_RESULT: \" + json.dumps(out, ensure_ascii=False))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000004.py",
+          "encoding": "utf-8",
+          "bytes_read": 15820,
+          "total_bytes": 15820,
+          "truncated": false,
+          "start_line": 487,
+          "lines_read": 24,
+          "total_lines": 510,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 487–510 行（共 510 行）",
+          "file_chars": 15820,
+          "shown_chars": 1242,
+          "line_range": [
+            487,
+            510
+          ],
+          "sha256": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45824,
+        "prompt_cache_miss_tokens": 3042,
+        "tokens_in": 48866,
+        "tokens_out": 151,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000624"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/E/e-proof-000000.md"
+        },
+        "why": "核这一份稿的依赖面：确认为空表（不引任何在册命题）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/E/e-proof-000000.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48000,
+        "prompt_cache_miss_tokens": 1722,
+        "tokens_in": 49722,
+        "tokens_out": 2053,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000624"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/E/e-proof-000000.md"
+        },
+        "why": "七项机械会审全过后对穷举证稿走 verify_proof 写盘（未在册，签落 verifications/pending/<正文sha>.jsonl）"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": false,
+        "data": null,
+        "error": "框架内部错误（ValueError: negative shift count）—— 工具没有把它归成「你的输入不合格」那一档，所以这不是你交的东西有问题，换措辞重试也没用（同一份东西再交一次，还会在同一处抛同一个错）。下一步只有两条：① 把这一条报给 M / 人（要修的是框架里抛异常的那一处）；② 如果这一件事还有别的入口，换那个入口继续，并在 note 里写明这一条",
+        "meta": {
+          "tool": "verify.verify_proof",
+          "kind": "unexpected"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48896,
+        "prompt_cache_miss_tokens": 1564,
+        "tokens_in": 50460,
+        "tokens_out": 516,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000624"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl"
+        },
+        "why": "确认写盘失败后 pending 签信封确实没有落盘（不把它说成已落）"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl",
+          "exists": false
+        },
+        "error": "",
+        "meta": {
+          "path": "verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl",
+          "exists": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 49664,
+        "prompt_cache_miss_tokens": 1455,
+        "tokens_in": 51119,
+        "tokens_out": 864,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000624"
+    },
+    {
+      "index": 10,
+      "shape": "final",
+      "payload": {
+        "final": "审阅结论：成立（零 finding），但这一签没有落盘 —— 写盘仍在同一处抛框架内部错。\n\n一、七项机械会审（对象：manuscripts/E/e-proof-000000.md，稿头 exp:000004，正文 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3；手稿 sha ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768，与派活读数一致）\n1. 程序地址存在且可读：code/exp/exp-000004.py 读全 510 行，fs 读回 sha256 = 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32，与稿头、实验行一致。过。\n2. 报告三块齐：out/experiments/000004/exhaustion.md 含「程序设计思路」「穷举论证」「运行环境」，sha256 = 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade，与派活读数一致。过。\n3. 搜索空间数字与代码一致：main() 枚举 n=3..9 的全部合法 k（nk 偶、2≤k≤n−1），n=10 只枚举 k∈{6,7,8,9}，与命题条件 2k>n 一致；k≤n/2 的只作额外读数（k_le_half 分栏），不进本 claim。过。\n4. 对称性/剪枝理由：固定 N(0)={1..d} 不丢类；取补给出 k-正则 ↔ (n−1−k)-正则的同构类双射；典范证书按同构不变规则取最小（个体化—细化），同构 ⇔ 证书相等（n_gen≤1500 另有两两同构交叉核对）；ok_state 只删「剩余度 > 活跃数−1 / 度数和为奇 / 度数和 > c(c−1)」这三类补不成 d-正则图的状态，均为必要条件，不丢解。过。\n5. 边界覆盖：n 上界 10；n=10 只取 k>n/2；k=n−1 时 d=0 退化为 K_n；k=2 是圈；m≤16 另有 2^m 全定向穷举与 decide_W 交叉验证（bf_checked / bf_agree 入 scaling 表）。过。\n6. 穷尽而非抽样：逐 (n,k) 全量生成 + 同构类去重后，对全部连通无桥类逐图判定（decide_W 为 MRV 见证对完备回溯；unknown 非空即判 inconclusive），非抽样。过。\n7. 证明栏末尾类别：命题类型 theorem、结论 supports、档位 proof，配的是可核源码的穷举程序，类别相符。过。\n依赖面：verify.cited_surface 读回 surface_n=0、problems=[] —— 本稿不引任何在册命题（空表即声明）。\n\n二、写盘读数（照实带回，未重试）\n调用：verify.verify_proof(proof_manuscript='manuscripts/E/e-proof-000000.md')（未给 statement_id，未给 proof_text）\n返回：{\"data\": null, \"ok\": false, \"meta.kind\": \"unexpected\", \"meta.tool\": \"verify.verify_proof\", \"error\": \"框架内部错误（ValueError: negative shift count）—— 工具没有把它归成「你的输入不合格」那一档，所以这不是你交的东西有问题，换措辞重试也没用（同一份东西再交一次，还会在同一处抛同一个错）。下一步只有两条：① 把这一条报给 M / 人（要修的是框架里抛异常的那一处）；② 如果这一件事还有别的入口，换那个入口继续，并在 note 里写明这一条\"}\n复核：fs.stat('verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl') → exists=false。\n结论：台账行（verifications/…，pending 那一档）与签信封 out/vsigns/<sha>.json 都没有落；稿上的 `- V 签：` 签块也没有落。判词是「成立」，但**不能**说这一条已经签上了。\n\n三、还缺什么 / 该谁做\n缺的不是材料，是框架里抛异常的那一处（同一份东西第二次在同一处抛同一个错，E 侧第 1 次重送）。这一件没有别的写入口可用（我的写面只有 clock.* / conductor.* 与 verify.verify_proof 这一件，靠改参数绕不过 meta.kind=unexpected）。请框架侧 / M 修 ValueError: negative shift count 那一处；修好之后用同一份稿（正文 sha 9040a706…4bc3，未改一字）重送即可，无需重审措辞。",
+        "evidence": [
+          "manuscripts/E/e-proof-000000.md (sha256 ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768; ## 证明 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3)",
+          "exp:000004 (method=exhaustive_search, result=supports)",
+          "code/exp/exp-000004.py (sha256 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32)",
+          "out/experiments/000004/exhaustion.md (sha256 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade)",
+          "verify.cited_surface(manuscripts/E/e-proof-000000.md) → surface_n=0, problems=[]",
+          "verify.verify_proof → ok=false, meta.kind=unexpected, ValueError: negative shift count",
+          "fs.stat(verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl) → exists=false"
+        ],
+        "notify": {
+          "to": "E",
+          "summary": "e-proof-000000（exp:000004）七项机械会审全过、判词成立，但 verify_proof 写盘第二次抛同一内部错 ValueError: negative shift count，台账行与签信封都没落",
+          "body": "## 复核结论\n\n- 对象：`manuscripts/E/e-proof-000000.md`（稿头 exp:000004）\n- 手稿 sha256：`ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768`\n- `## 证明` 正文 sha256：`9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3`\n- 判词：**成立**（零 finding，`defect_step` 不适用）\n- 七项机械会审逐条过：① 程序 `code/exp/exp-000004.py` 存在可读且 sha 对得上（`2c23b44c…4e32`，读全 510 行）；② 报告 `out/experiments/000004/exhaustion.md` 三块齐（程序设计思路 / 穷举论证 / 运行环境，sha `47e36acb…3ade`）；③ 搜索空间（n=3..9 全合法 k + n=10 的 k∈{6,7,8,9}）与代码 `main()` 的 cases 一致；④ 固定 N(0)={1..d}、取补双射、典范证书去重、ok_state 三类剪枝均为必要条件，不丢解；⑤ 边界（n≤10、2k>n、k=n−1 即 K_n、k=2 即圈、m≤16 另 2^m 交叉验证）覆盖；⑥ 全量穷举非抽样；⑦ 命题类型 theorem / 结论 supports / 档位 proof 与穷举程序类别相符。依赖面 `verify.cited_surface` → surface_n=0、problems=[]。\n\n## 写盘失败（未落盘）\n\n- 调用：`verify.verify_proof(proof_manuscript='manuscripts/E/e-proof-000000.md')`（未给 statement_id，未给 proof_text）\n- 返回：`{\"data\": null, \"ok\": false, \"meta.kind\": \"unexpected\", \"meta.tool\": \"verify.verify_proof\", \"error\": \"框架内部错误（ValueError: negative shift count）—— …换措辞重试也没用…\"}`\n- `fs.stat('verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl')` → `exists=false`\n- 因此：**台账行没有落、`out/vsigns/<sha>.json` 签信封没有落、稿上的 `- V 签：` 签块没有落**。判词成立 ≠ 签上了。\n\n## 要你做什么\n\n1. 这一件是框架侧异常（`meta.kind=unexpected`），不是材料或措辞问题；我没有重试（按派活要求）。请把它报给 M / 框架侧修 `ValueError: negative shift count` 那一处。\n2. 修好之后用**同一份稿、同一正文 sha** 原样重送即可，七项会审不需要重做；稿未改一字。\n3. 若 E 侧另有可用写入口，请告知，我再走那一条。",
+          "refs": [
+            "exp:000004"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000049",
+          "ok": true,
+          "id": "000049",
+          "path": "work/handoffs.jsonl#000049",
+          "to": "E",
+          "brief": "e-proof-000000（exp:000004）七项机械会审全过、判词成立，但 verify_proof 写盘第二次抛同一内部错 ValueError: negative shift count，台账行与签信封都没落",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "E",
+            "kind": "parent",
+            "name": "",
+            "task_id": "t-000623",
+            "role": "E",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 （无名）（t-000623）",
+            "why": "名册成员（parent）⇒ 手稿写角色 E，通知投实例 E",
+            "delivery": "roster",
+            "manuscript_to": "E",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000625",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 50304,
+        "prompt_cache_miss_tokens": 1645,
+        "tokens_in": 51949,
+        "tokens_out": 2963,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000624"
+    }
+  ],
+  "final": "审阅结论：成立（零 finding），但这一签没有落盘 —— 写盘仍在同一处抛框架内部错。\n\n一、七项机械会审（对象：manuscripts/E/e-proof-000000.md，稿头 exp:000004，正文 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3；手稿 sha ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768，与派活读数一致）\n1. 程序地址存在且可读：code/exp/exp-000004.py 读全 510 行，fs 读回 sha256 = 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32，与稿头、实验行一致。过。\n2. 报告三块齐：out/experiments/000004/exhaustion.md 含「程序设计思路」「穷举论证」「运行环境」，sha256 = 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade，与派活读数一致。过。\n3. 搜索空间数字与代码一致：main() 枚举 n=3..9 的全部合法 k（nk 偶、2≤k≤n−1），n=10 只枚举 k∈{6,7,8,9}，与命题条件 2k>n 一致；k≤n/2 的只作额外读数（k_le_half 分栏），不进本 claim。过。\n4. 对称性/剪枝理由：固定 N(0)={1..d} 不丢类；取补给出 k-正则 ↔ (n−1−k)-正则的同构类双射；典范证书按同构不变规则取最小（个体化—细化），同构 ⇔ 证书相等（n_gen≤1500 另有两两同构交叉核对）；ok_state 只删「剩余度 > 活跃数−1 / 度数和为奇 / 度数和 > c(c−1)」这三类补不成 d-正则图的状态，均为必要条件，不丢解。过。\n5. 边界覆盖：n 上界 10；n=10 只取 k>n/2；k=n−1 时 d=0 退化为 K_n；k=2 是圈；m≤16 另有 2^m 全定向穷举与 decide_W 交叉验证（bf_checked / bf_agree 入 scaling 表）。过。\n6. 穷尽而非抽样：逐 (n,k) 全量生成 + 同构类去重后，对全部连通无桥类逐图判定（decide_W 为 MRV 见证对完备回溯；unknown 非空即判 inconclusive），非抽样。过。\n7. 证明栏末尾类别：命题类型 theorem、结论 supports、档位 proof，配的是可核源码的穷举程序，类别相符。过。\n依赖面：verify.cited_surface 读回 surface_n=0、problems=[] —— 本稿不引任何在册命题（空表即声明）。\n\n二、写盘读数（照实带回，未重试）\n调用：verify.verify_proof(proof_manuscript='manuscripts/E/e-proof-000000.md')（未给 statement_id，未给 proof_text）\n返回：{\"data\": null, \"ok\": false, \"meta.kind\": \"unexpected\", \"meta.tool\": \"verify.verify_proof\", \"error\": \"框架内部错误（ValueError: negative shift count）—— 工具没有把它归成「你的输入不合格」那一档，所以这不是你交的东西有问题，换措辞重试也没用（同一份东西再交一次，还会在同一处抛同一个错）。下一步只有两条：① 把这一条报给 M / 人（要修的是框架里抛异常的那一处）；② 如果这一件事还有别的入口，换那个入口继续，并在 note 里写明这一条\"}\n复核：fs.stat('verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl') → exists=false。\n结论：台账行（verifications/…，pending 那一档）与签信封 out/vsigns/<sha>.json 都没有落；稿上的 `- V 签：` 签块也没有落。判词是「成立」，但**不能**说这一条已经签上了。\n\n三、还缺什么 / 该谁做\n缺的不是材料，是框架里抛异常的那一处（同一份东西第二次在同一处抛同一个错，E 侧第 1 次重送）。这一件没有别的写入口可用（我的写面只有 clock.* / conductor.* 与 verify.verify_proof 这一件，靠改参数绕不过 meta.kind=unexpected）。请框架侧 / M 修 ValueError: negative shift count 那一处；修好之后用同一份稿（正文 sha 9040a706…4bc3，未改一字）重送即可，无需重审措辞。",
+  "evidence": [
+    "manuscripts/E/e-proof-000000.md (sha256 ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768; ## 证明 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3)",
+    "exp:000004 (method=exhaustive_search, result=supports)",
+    "code/exp/exp-000004.py (sha256 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32)",
+    "out/experiments/000004/exhaustion.md (sha256 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade)",
+    "verify.cited_surface(manuscripts/E/e-proof-000000.md) → surface_n=0, problems=[]",
+    "verify.verify_proof → ok=false, meta.kind=unexpected, ValueError: negative shift count",
+    "fs.stat(verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl) → exists=false"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 11,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 20,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000049"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 10,
+    "tokens_in": 466223,
+    "tokens_out": 7586,
+    "usd": 0.009098,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 10,
+    "no_request_calls": 0,
+    "hit": 444800,
+    "miss": 21423,
+    "unknown_calls": 0,
+    "tokens_in": 466223,
+    "hit_rate": 0.954,
+    "mismatched_calls": 0,
+    "saved_usd": 0.065388,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 70.218,
+  "end_ts": "2026-12-22T21:43:19+08:00",
+  "notes": [
+    "缓存读数：命中 444800 / 未命中 21423 token，命中率 95.4%（10 次调用）；按 modelcost 口径估算可省 约 0.065388 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "审阅结论：成立（零 finding），但这一签没有落盘 —— 写盘仍在同一处抛框架内部错。\n\n一、七项机械会审（对象：manuscripts/E/e-proof-000000.md，稿头 exp:000004，正文 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3；手稿 sha ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768，与派活读数一致）\n1. 程序地址存在且可读：code/exp/exp-000004.py 读全 510 行，fs 读回 sha256 = 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32，与稿头、实验行一致。过。\n2. 报告三块齐：out/experiments/000004/exhaustion.md 含「程序设计思路」「穷举论证」「运行环境」，sha256 = 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade，与派活读数一致。过。\n3. 搜索空间数字与代码一致：main() 枚举 n=3..9 的全部合法 k（nk 偶、2≤k≤n−1），n=10 只枚举 k∈{6,7,8,9}，与命题条件 2k>n 一致；k≤n/2 的只作额外读数（k_le_half 分栏），不进本 claim。过。\n4. 对称性/剪枝理由：固定 N(0)={1..d} 不丢类；取补给出 k-正则 ↔ (n−1−k)-正则的同构类双射；典范证书按同构不变规则取最小（个体化—细化），同构 ⇔ 证书相等（n_gen≤1500 另有两两同构交叉核对）；ok_state 只删「剩余度 > 活跃数−1 / 度数和为奇 / 度数和 > c(c−1)」这三类补不成 d-正则图的状态，均为必要条件，不丢解。过。\n5. 边界覆盖：n 上界 10；n=10 只取 k>n/2；k=n−1 时 d=0 退化为 K_n；k=2 是圈；m≤16 另有 2^m 全定向穷举与 decide_W 交叉验证（bf_checked / bf_agree 入 scaling 表）。过。\n6. 穷尽而非抽样：逐 (n,k) 全量生成 + 同构类去重后，对全部连通无桥类逐图判定（decide_W 为 MRV 见证对完备回溯；unknown 非空即判 inconclusive），非抽样。过。\n7. 证明栏末尾类别：命题类型 theorem、结论 supports、档位 proof，配的是可核源码的穷举程序，类别相符。过。\n依赖面：verify.cited_surface 读回 surface_n=0、problems=[] —— 本稿不引任何在册命题（空表即声明）。\n\n二、写盘读数（照实带回，未重试）\n调用：verify.verify_proof(proof_manuscript='manuscripts/E/e-proof-000000.md')（未给 statement_id，未给 proof_text）\n返回：{\"data\": null, \"ok\": false, \"meta.kind\": \"unexpected\", \"meta.tool\": \"verify.verify_proof\", \"error\": \"框架内部错误（ValueError: negative shift count）—— 工具没有把它归成「你的输入不合格」那一档，所以这不是你交的东西有问题，换措辞重试也没用（同一份东西再交一次，还会在同一处抛同一个错）。下一步只有两条：① 把这一条报给 M / 人（要修的是框架里抛异常的那一处）；② 如果这一件事还有别的入口，换那个入口继续，并在 note 里写明这一条\"}\n复核：fs.stat('verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl') → exists=false。\n结论：台账行（verifications/…，pending 那一档）与签信封 out/vsigns/<sha>.json 都没有落；稿上的 `- V 签：` 签块也没有落。判词是「成立」，但**不能**说这一条已经签上了。\n\n三、还缺什么 / 该谁做\n缺的不是材料，是框架里抛异常的那一处（同一份东西第二次在同一处抛同一个错，E 侧第 1 次重送）。这一件没有别的写入口可用（我的写面只有 clock.* / conductor.* …（落档截断，原 2152 字）",
+    "evidence": [
+      "manuscripts/E/e-proof-000000.md (sha256 ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768; ## 证明 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3)",
+      "exp:000004 (method=exhaustive_search, result=supports)",
+      "code/exp/exp-000004.py (sha256 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32)",
+      "out/experiments/000004/exhaustion.md (sha256 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade)",
+      "verify.cited_surface(manuscripts/E/e-proof-000000.md) → surface_n=0, problems=[]",
+      "verify.verify_proof → ok=false, meta.kind=unexpected, ValueError: negative shift count",
+      "fs.stat(verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl) → exists=false"
+    ],
+    "notify": {
+      "to": "E",
+      "summary": "e-proof-000000（exp:000004）七项机械会审全过、判词成立，但 verify_proof 写盘第二次抛同一内部错 ValueError: negative shift count，台账行与签信封都没落",
+      "body": "## 复核结论\n\n- 对象：`manuscripts/E/e-proof-000000.md`（稿头 exp:000004）\n- 手稿 sha256：`ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768`\n- `## 证明` 正文 sha256：`9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3`\n- 判词：**成立**（零 finding，`defect_step` 不适用）\n- 七项机械会审逐条过：① 程序 `code/exp/exp-000004.py` 存在可读且 sha 对得上（`2c23b44c…4e32`，读全 510 行）；② 报告 `out/experiments/000004/exhaustion.md` 三块齐（程序设计思路 / 穷举论证 / 运行环境，sha `47e36acb…3ade`）；③ 搜索空间（n=3..9 全合法 k + n=10 的 k∈{6,7,8,9}）与代码 `main()` 的 cases 一致；④ 固定 N(0)={1..d}、取补双射、典范证书去重、ok_state 三类剪枝均为必要条件，不丢解；⑤ 边界（n≤10、2k>n、k=n−1 即 K_n、k=2 即圈、m≤16 另 2^m 交叉验证）覆盖；⑥ 全量穷举非抽样；⑦ 命题类型 theorem / 结论 supports / 档位 proof 与穷举程序类别相符。依赖面 `verify.cited_surface` → surface_n=0、problems=[]。\n\n## 写盘失败（未落盘）\n\n- 调用：`verify.verify_proof(proof_manuscript='manuscripts/E/e-proof-000000.md')`（未给 statement_id，未给 proof_text）\n- 返回：`{\"data\": null, \"ok\": false, \"meta.kind\": \"unexpected\", \"meta.tool\": \"verify.verify_proof\", \"error\": \"框架内部错误（ValueError: negative shift count）—— …换措辞重试也没用…\"}`\n- `fs.stat('verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl')` → `exists=false`\n- 因此：**台账行没有落、`out/vsigns/<sha>.json` 签信封没有落、稿上的 `- V 签：` 签块没有落**。判词成立 ≠ 签上了。\n\n## 要你做什么\n\n1. 这一件是框架侧异常（`meta.kind=unexpected`），不是材料或措辞问题；我没有重试（按派活要求）。请把它报给 M / 框架侧修 `ValueError: negative shift count` 那一处。\n2. 修好之后用**同一份稿、同一正文 sha** 原样重送即可，七项会审不需要重做；稿未改一字。\n3. 若 E 侧另有可用写入口，请告知，我再走那一条。",
+      "refs": [
+        "exp:000004"
+      ]
+    }
+  },
+  "task_id": "t-000624"
+}

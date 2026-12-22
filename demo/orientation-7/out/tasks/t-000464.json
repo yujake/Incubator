@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:08:57+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3209,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"下界方向已收口（本问题唯一未落定方向）。\\n\\n【覆盖了哪些 (n,k) 档 —— 无缺档】三族构造无缝覆盖全部合法 (n,k)（n≥4、2≤k≤n/2、nk 偶）：\\n· G1（n 偶，2≤k≤n/2）：循环二分图 a_i~b_{i+j}，j=0..k−1（模 m=n/2）——二分⇒无三角；k≥2 连通（a_i—b_{i+1}—a_{i+1}）；无桥（桥分支度数和 k|X|−1=k|Y| 不可能，k≥2）。\\n· G2（n 奇、k 偶、n≥3k−2，含 k=2 的 C_n）：循环图 C_n(S)，S={±1,±3,…,±(k−1)}——无三角（x+y+z 奇且 |x+y+z|≤3k−3<n）；连通（1∈S）；无桥（桥分支度数和 k|C|−1 为奇数而 k 偶）。\\n· G3（n 奇、k 偶≥4、2k+1≤n≤3k−3）：V={v}⊔A⊔U⊔B，A,B≅Z_k，U≅Z_{2s}（r=n−2k，s=(r−1)/2）；v~全 A、U~全 A、a_i~b_{i+t}（t=0..k−2s−2）、b_i~b_{i±1..±s} 与 b_i~b_{i+k/2}——各点度数均为 k；N(v)=A 独立 ⇒ v 不在任何三角形中；连通；无桥（k 偶同上）。\\n覆盖性：n 奇 ⇒ k 偶且 2k+1≤n；n≥3k−2 用 G2，2k+1≤n≤3k−3 用 G3（此时 3k−3≥2k+1⇒k≥4 偶），两段互斥且穷尽。**哪一档缺构造：没有缺档。缺的是什么：不缺构造；剩余只缺文献侧（A 的 r-000011 未核到直接对应结论，自产证明+数值佐证）。**\\n\\n【交付链】F-low1（t-000467）落稿 manuscripts/F/f-proof-000004.md（正文 sha 2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f，文件 sha 67315aabdc15efdf53447ecfd7f28e7811ff5c7a77a695cf846f98fd5083f794）→ V2 判「成立」（连续 2/2，verification u-000013）→ B 收录为 stmt:000068（kind=theorem，现算 pre_theorem，status=active，无去重命中、无拒收）。\\n命题：对每个 n≥4、2≤k≤n/2、nk 偶存在 n 顶点简单连通无桥 k-正则图 G，其某顶点不在任何三角形中；再由 stmt:000064（(W)⟺(T)）得 G 没有全局三角定向。合并上界（stmt:000066 + stmt:000065）后**阈值恰为 n/2**。\\n数值佐证：exp:000005（claim_key=e-constr-g1g2g3-verify，code/exp/exp-000005.py，exit_code 0，4≤n≤16 全部合法 (n,k) 共 40/40 对过，稿 manuscripts/E/e-num-000004.md）、exp:000003。\\n手稿与台账：manuscripts/D/RESEARCH.md 已更新（成果概述/已确定的结论新增 C4 目录行四格齐全/尝试与失败/未解问题）；manuscripts/D/d-research-000001.md 已由 write_report 渲染；q:000001 → answered；已 write_note 记第 3 轮。\\n\\n【附带：M 交办的修复义务】已派 F-rep27（t-000563）修 manuscripts/B/b-proof-000027.md 的 V 判缺陷（verifications/000027.jsonl，第 1 步 math）；该子代理 done/no_result —— conductor 因义务 t-000569 已收口而叫停。它名下板项 t-000558 未消，我 void 它被拒（not_authorized：t-000558 不是我的直接下级项），故 F-rep27 暂不能销号 —— 留给 M 处置。\\n\\n名册已清：F-low1（级联 V1、V2）、B-lowreg 已销号。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\D-20261222-210857-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 40, \"stop_reason\": \"final\", \"summons\": [\"F\", \"B\"",
+ "payload_sha256": "6da5cddde41b54403be978a459fe47c43babfde08dd16ca9b9754529e1c21cc7",
+ "readings": {},
+ "role": "D",
+ "status": "done",
+ "task_id": "t-000464"
+}

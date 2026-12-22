@@ -1,0 +1,1520 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审 manuscripts/B/b-proof-000027.md：stmt:000027（概念 extG(A, B)）的良定义证明。判「成立」或「有毛病」，成立即签发。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000027.md"
+        },
+        "why": "读被审证明稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：The maximum, over K↻3-free orientations of G[A]∪G[B], of th…\n\n- 标签：extG(A, B)\n\n## 命题\n\nThe maximum, over K↻3-free orientations of G[A]∪G[B], of the number of compatible K↻3-free orientations of the edges between A and B.；图 G 中集合 A 与 B 之间的扩展数，用于分解计数定向。；The number of extensions between A and B, denoted extG(A, B), which the text bounds in corollaries and lemmas.\n\n## 证明\n\n**存在。** 先把被定义项写成定义式：extG(A, B) := max { k : 存在 G[A]∪G[B] 的一个 K↻3-free 定向 D，使 A 与 B 之间边可扩充为 k 种与 D 兼容的 K↻3-free 定向 }。对固定 (G, A, B)，G[A]∪G[B] 的 K↻3-free 定向只有有限多个，对每个这样的定向，A 与 B 之间边的 compatible K↻3-free 定向也有限多个，故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。\n\n**与选择无关。** 定义只涉及 G、A、B 三者确定的邻接关系与定向，不依赖顶点标号或代表元选取。\n\n**范围与类型。** A、B 为 V(G) 的子集，G 为有限图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「compatible orientations」「K↻3-free orientation」「greedy/extremal 之前的计数概念」这一层的先行概念，不以 extG 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000027.md",
+          "encoding": "utf-8",
+          "bytes_read": 1639,
+          "total_bytes": 1639,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 971,
+          "shown_chars": 971,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "0cff70712c6419facc19ca68f4394da36c521383b50ce8b2a5453aeae4811c3e"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1205,
+        "tokens_in": 38965,
+        "tokens_out": 147,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000516"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000027"
+        },
+        "why": "读命题 000027 的字面与等级"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000027",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "extG(A, B)",
+          "statement_text": "The maximum, over K↻3-free orientations of G[A]∪G[B], of the number of compatible K↻3-free orientations of the edges between A and B.；图 G 中集合 A 与 B 之间的扩展数，用于分解计数定向。；The number of extensions between A and B, denoted extG(A, B), which the text bounds in corollaries and lemmas.",
+          "statement_full": "The maximum, over K↻3-free orientations of G[A]∪G[B], of the number of compatible K↻3-free orientations of the edges between A and B.；图 G 中集合 A 与 B 之间的扩展数，用于分解计数定向。；The number of extensions between A and B, denoted extG(A, B), which the text bounds in corollaries and lemmas.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "extG(u, B)",
+            "extG(v, W)",
+            "extH",
+            "extensions extG(A, B)"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000027.md"
+          },
+          "manuscript_sha256": {
+            "1": "4056bdc97a5e558d89febf5b4ce9259d59cddb7f4e11ba7f0be0d227960c7bf7"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000027",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000516"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000027.md"
+        },
+        "why": "读这一份稿的被引面（依赖段与正文 stmt: 引用）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000027.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38144,
+        "prompt_cache_miss_tokens": 2702,
+        "tokens_in": 40846,
+        "tokens_out": 5859,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000516"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000027",
+          "limit": 10
+        },
+        "why": "查这一条命题此前有没有审过、结论是什么（决定是否受重送闸影响）"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 1,
+          "items": [
+            {
+              "at": "2026-12-22T19:15:30+08:00",
+              "citation_checks": [],
+              "defect_step": 4,
+              "findings": [
+                {
+                  "detail": "第4步只用「compatible orientations」「K↻3-free orientation」「greedy/extremal 之前的计数概念」笼统指称先行概念，却未点名任何在册条目；`## 依赖` 又为空，读者无法核对这些记号的用法与所依赖定义一致。应补出这些先行概念的在册 id 并在依赖表登记，或在本定义之前给出定义。",
+                  "kind": "先行概念未定位",
+                  "level": "error",
+                  "step": 4
+                },
+                {
+                  "detail": "缺陷在命题层：`## 命题` 的第一句只是名词短语，第二句是用途描述，第三句说该数记作 extG(A,B)，但没有明确写出 `extG(A,B) := max{...}` 这一等式；应把被定义项与「在 G[A]∪G[B] 的 K↻3-free 定向上取兼容扩展数最大值」明确连成一个定义式。",
+                  "kind": "命题层定义不完整",
+                  "level": "error",
+                  "step": null
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000027.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000027.md",
+              "object_sha256": "18ad211d6e659b1bfa4efc84d62a333ca84aa63163fd002912cb3327e067db51",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 365,
+              "proof_sha256": "88c7b3bf5fb5aba7b9cf6e8f0451b05b02e307cabb7de1187b86bad6e7d69088",
+              "quote": "只用到「compatible orientations」「K↻3-free orientation」「greedy/extremal 之前的计数概念」这一层的先行概念，不以 extG 自身为定义项。",
+              "review_call": "03a969d1646f",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000057",
+              "reviewer_task_id": "t-000057",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 的回复逐条指出第4步先行概念未点名未登记、且命题未写出 extG(A,B) 的定义等式，属于对证明/定义链的实质缺陷指认，而不是「未发现问题」。",
+                "report_gap": ""
+              },
+              "statement_id": "000027",
+              "stmt_id": "000027",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 2,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V4",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "定义所依赖的先行概念未被点名或在依赖面登记，且命题没有明确写出 extG(A,B) 与所描述最大值之间的等式，范围与依赖未能闭合。",
+                    "why": "总判指出先行概念未点名或未登记，且命题没有明确写出等式，范围与依赖未闭合。"
+                  },
+                  {
+                    "quote": "第4步只用「compatible orientations」「K↻3-free orientation」「greedy/extremal 之前的计数概念」笼统指称先行概念，却未点名任何在册条目；`## 依赖` 又为空，读者无法核对这些记号的用法与所依赖定义一致。",
+                    "why": "说明第4步先行概念未定位且依赖表为空。"
+                  },
+                  {
+                    "quote": "缺陷在命题层：`## 命题` 的第一句只是名词短语，第二句是用途描述，第三句说该数记作 extG(A,B)，但没有明确写出 `extG(A,B) := max{...}` 这一等式；应把被定义项与「在 G[A]∪G[B] 的 K↻3-free 定向上取兼容扩展数最大值」明确连成一个定义式。",
+                    "why": "说明命题层定义式缺失，并给出应补写的定义式内容。"
+                  }
+                ],
+                "text": "- 指到哪一步：第4步；另有涉及 `## 命题` 层的一处。\n- 问题是什么：该定义所用先行概念只以类别名目笼统带过，未落到任何在册条目；`## 依赖` 为空，读者无法核对这些记号的用法是否与所依赖定义一致。命题层首句为名词短语，次句述用途，第三句仅给出记号 extG(A,B)，未把被定义项与「在 G[A]∪G[B] 的 K↻3-free 定向上取兼容扩展数最大值」写成 `extG(A,B) := max{...}` 等式，范围与依赖未闭合。\n- 下一步补什么：补出相关先行概念的在册 id 并登记到依赖表，或在本定义之前先行定义；在命题中把被定义项与上述最大值连成明确等式。"
+              },
+              "why": "定义所依赖的先行概念未被点名或在依赖面登记，且命题没有明确写出 extG(A,B) 与所描述最大值之间的等式，范围与依赖未能闭合。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 1 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40064,
+        "prompt_cache_miss_tokens": 1653,
+        "tokens_in": 41717,
+        "tokens_out": 14609,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000516"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.read_proof",
+        "args": {
+          "statement_id": "000027"
+        },
+        "why": "读回上一轮被审的证明全文与 sha，确认这一份改了什么"
+      },
+      "result": {
+        "tool": "verify.read_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "statement_id": "000027",
+          "proof_text": "**存在。** 先把被定义项写成定义式：extG(A, B) := max { k : 存在 G[A]∪G[B] 的一个 K↻3-free 定向 D，使 A 与 B 之间边可扩充为 k 种与 D 兼容的 K↻3-free 定向 }。对固定 (G, A, B)，G[A]∪G[B] 的 K↻3-free 定向只有有限多个，对每个这样的定向，A 与 B 之间边的 compatible K↻3-free 定向也有限多个，故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。\n\n**与选择无关。** 定义只涉及 G、A、B 三者确定的邻接关系与定向，不依赖顶点标号或代表元选取。\n\n**范围与类型。** A、B 为 V(G) 的子集，G 为有限图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「compatible orientations」「K↻3-free orientation」「greedy/extremal 之前的计数概念」这一层的先行概念，不以 extG 自身为定义项。",
+          "source": "manuscript",
+          "sha256": "64f9ce987bc8301f61894b2fd91515be500efa4c08a692a426fb76044df0f8b7",
+          "proof_chars": 475,
+          "verifications": 1,
+          "last_verdict": "有毛病",
+          "last_verification_id": "v-000001",
+          "problems": [
+            "读不出这一条的稿号（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回按命题号拼手稿名"
+          ],
+          "reason": "从手稿读到了证明全文"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 4
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40960,
+        "prompt_cache_miss_tokens": 2931,
+        "tokens_in": 43891,
+        "tokens_out": 6407,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000516"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "K↻3-free",
+          "limit": 15,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'grade' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.search 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；query: string，必填，要查找的子串（不做正则解释）。statements 表按内容面匹配：label / statement_full 做归一化后包含（全半角 / 大小写 / 标点 / 空白不敏感）；归一后为空 ⇒ 受控拒绝；fields: array，限定扫描字段；省略时：statements 表 = label / statement_full（与命题查口同一把尺），其它表 = 全部标量字符串字段。statements 上点名这两列之外的字段 ⇒ 受控拒绝（要按其它；select: array，字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定；limit: integer（参数表是封闭集合：多传一个键会被拒）",
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.read_proof 成功；第 2 条 table.search 被拒：statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 5,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.read_proof 成功；第 2 条 table.search 被拒：statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 4,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              4,
+              5
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000516"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "orientation",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": "找出「K↻3-free orientation / compatible」这些先行概念在册的条目号，便于把依赖面的缺陷指到具体 id"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "orientation",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000002",
+              "label": "oriented graph",
+              "kind": "concept",
+              "statement_full": "An orientation of a simple graph is referred to as an oriented graph.；A digraph in which there is at most one arc between any pair of vertices; the text uses D as an oriented graph."
+            },
+            {
+              "stmt_id": "000013",
+              "label": "transitive triangle",
+              "kind": "concept",
+              "statement_full": "将无向 3-cycle 的边定向，使其不形成有向三角形而得到的三角形。；A triangle whose vertices x, a, y satisfy xa, xy, ay ∈ A(D), i.e. a transitive orientation."
+            },
+            {
+              "stmt_id": "000021",
+              "label": "H-free orientation",
+              "kind": "concept",
+              "statement_full": "An orientation of a graph G that contains no copy of a given oriented graph H."
+            },
+            {
+              "stmt_id": "000024",
+              "label": "extremal families",
+              "kind": "concept",
+              "statement_full": "Families of n-vertex graphs attaining the extremal number of orientations discussed in the paper."
+            },
+            {
+              "stmt_id": "000025",
+              "label": "compatible orientations",
+              "kind": "concept",
+              "statement_full": "Orientations of two disjoint edge sets S and T whose union is K↻3-free."
+            },
+            {
+              "stmt_id": "000026",
+              "label": "D(G, K↻3)",
+              "kind": "concept",
+              "statement_full": "The number of K↻3-free orientations of a graph G.；图 G 的 K↻3-free orientations 的数量。；图 G 的避免有向三角形 K↻ 3 的定向数。"
+            },
+            {
+              "stmt_id": "000027",
+              "label": "extG(A, B)",
+              "kind": "concept",
+              "statement_full": "The maximum, over K↻3-free orientations of G[A]∪G[B], of the number of compatible K↻3-free orientations of the edges between A and B.；图 G 中集合 A 与 B 之间的扩展数，用于分解计数定向。；The number of extensions between A and B, denoted extG(A, B), which the text bounds in corollaries and lemmas."
+            },
+            {
+              "stmt_id": "000028",
+              "label": "transitive orientation",
+              "kind": "concept",
+              "statement_full": "A K↻3-free orientation of a complete graph, which induces a unique vertex ordering."
+            },
+            {
+              "stmt_id": "000029",
+              "label": "transitive ordering",
+              "kind": "concept",
+              "statement_full": "The unique vertex ordering induced by a transitive orientation of a complete graph, with every edge directed from the earlier to the later vertex."
+            },
+            {
+              "stmt_id": "000038",
+              "label": "K↻3-free orientation",
+              "kind": "concept",
+              "statement_full": "不含 K↻3 的定向；文中计数图 G 的这类定向数记为 D(G, K↻3)。"
+            },
+            {
+              "stmt_id": "000049",
+              "label": "orientations of graphs",
+              "kind": "concept",
+              "statement_full": "给图的每条边指定方向所得到的定向。"
+            }
+          ],
+          "total": 11,
+          "returned": 11
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 11,
+          "returned": 11,
+          "matched_fields": {
+            "000002": [
+              "statement_full"
+            ],
+            "000013": [
+              "statement_full"
+            ],
+            "000021": [
+              "label",
+              "statement_full"
+            ],
+            "000024": [
+              "statement_full"
+            ],
+            "000025": [
+              "label",
+              "statement_full"
+            ],
+            "000026": [
+              "statement_full"
+            ],
+            "000027": [
+              "statement_full"
+            ],
+            "000028": [
+              "label",
+              "statement_full"
+            ],
+            "000029": [
+              "statement_full"
+            ],
+            "000038": [
+              "label"
+            ],
+            "000049": [
+              "label"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43136,
+        "prompt_cache_miss_tokens": 2827,
+        "tokens_in": 45963,
+        "tokens_out": 4058,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000516"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "有向三角形",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ],
+          "limit": 10
+        },
+        "why": "定位定义式里用到的 K↻3 概念在册号，便于把依赖面缺陷指到具体 id"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "有向三角形",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000004",
+              "label": "triangle-free oriented graph",
+              "kind": "concept",
+              "statement_full": "不包含有向三角形的 oriented graph。；An oriented graph that contains no triangle; the text repeatedly uses the condition that D is triangle-free."
+            },
+            {
+              "stmt_id": "000013",
+              "label": "transitive triangle",
+              "kind": "concept",
+              "statement_full": "将无向 3-cycle 的边定向，使其不形成有向三角形而得到的三角形。；A triangle whose vertices x, a, y satisfy xa, xy, ay ∈ A(D), i.e. a transitive orientation."
+            },
+            {
+              "stmt_id": "000026",
+              "label": "D(G, K↻3)",
+              "kind": "concept",
+              "statement_full": "The number of K↻3-free orientations of a graph G.；图 G 的 K↻3-free orientations 的数量。；图 G 的避免有向三角形 K↻ 3 的定向数。"
+            }
+          ],
+          "total": 3,
+          "returned": 3
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 3,
+          "returned": 3,
+          "matched_fields": {
+            "000004": [
+              "statement_full"
+            ],
+            "000013": [
+              "statement_full"
+            ],
+            "000026": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45184,
+        "prompt_cache_miss_tokens": 2450,
+        "tokens_in": 47634,
+        "tokens_out": 11939,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000516"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "literature",
+          "id": "000000"
+        },
+        "why": "查 extG(A,B) 定义出处（lit:000000）的原文，看源定义是否要求 A、B 不相交（disjoint），以核对「范围与类型」缺不漏前提"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "lit_id": "000000",
+          "title": "Counting Graph Orientations with No Directed Triangles",
+          "type": "J",
+          "summary": "Alon and Yuster proved that the number of orientations of any $n$-vertex graph in which every $K_3$ is transitively oriented is at most $2^{\\lfloor n^2/4\\rfloor}$ for $n \\geq 10^4$ and conjectured that the precise lower bound on $n$ should be $n \\geq 8$. We confirm their conjecture and, additionally, characterize the extremal families by showing that the balanced complete bipartite graph with $n$ vertices is the only $n$-vertex graph for which there are exactly $2^{\\lfloor n^2/4\\rfloor}$ such orientations.",
+          "path": "000000/counting-graph-orientations-with-no-directed-triangles.pdf",
+          "processed": true,
+          "source_request_ids": [
+            "r-000001"
+          ],
+          "dedup_key": "doi:10.37236/12923",
+          "doi": "10.37236/12923",
+          "year": 2025,
+          "authors": [],
+          "venue": null,
+          "language": null,
+          "added_at": "2026-12-22T18:50:25+08:00",
+          "download": {
+            "status": "ok",
+            "http_status": null,
+            "bytes": 504205,
+            "sha256": "5e1e22da9ced46ba17a699e3e7d22d7ba3d8d7204ee8d190d9cb3680a78a3e3e",
+            "error": null,
+            "fulltext": "ok",
+            "note": "候选期已抽读：42116 字（指纹 2463aea8d7a8）"
+          },
+          "pages": "",
+          "matched": "",
+          "claimed_by": null,
+          "lease_until": null,
+          "mine_attempts": 1,
+          "last_mine_error": null,
+          "_keys": [
+            "doi:10.37236/12923",
+            "title:counting graph orientations with no directed triangles|2025",
+            "title:counting graph orientations with no directed triangles|*"
+          ]
+        },
+        "error": "",
+        "meta": {
+          "table": "literature",
+          "id": "000000",
+          "id_field": "lit_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46848,
+        "prompt_cache_miss_tokens": 1741,
+        "tokens_in": 48589,
+        "tokens_out": 13212,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000516"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000027",
+          "proof_manuscript": "manuscripts/B/b-proof-000027.md",
+          "defect_scope": "proof",
+          "readonly_facts": "稿 manuscripts/B/b-proof-000027.md（file sha256 0cff7071…，24 行）；stmt 000027 kind=concept、grade=not_applicable（概念不参与等级链，源 lit:000000）；verify.cited_surface：surface_n=0、not_in_ledger=[]、依赖表为空；verify.list_verifications：仅 v-000001（有毛病，defect_step=4，defect_scope=statement，reviewer t-000057）；verify.read_proof 返回正文与现稿 ## 证明 四段逐字一致（存在 / 与选择无关 / 范围与类型 / 无循环），proof_chars=475。在册相关概念：000025 compatible orientations（两个不交边集的定向，其并为 K↻3-free）、000038 K↻3-free orientation、000002 oriented graph、000026 D(G,K↻3)、000021 H-free orientation。核对结论（逐段）：(1) 第1段『该集合是有限整数集，最大值取到』——有限整数集未必有最大值（空集是有限集而无最大值），未证明集合非空即断言最大值取到；且『约定空集取 0』是额外约定，非 max 的空集值，『不影响文中的界』在证明内无依据；(2) 第1段定义式里『A 与 B 之间边』未给出形式定义，『可扩充为 k 种』未区分「恰有 k 种」与「至少有 k 种」；(3) 第3段『范围与类型』未写 A∩B=∅（在册 000025 compatible orientations 要求两定向之边集不交，重叠时 E(A,B) 与 G[A]∪G[B] 的分解不清）；(4) 第4段『无循环』只用类别名目笼统指称先行概念，未点名在册 id（000025 / 000038 / 000002 等），## 依赖 又为空、正文无 stmt: 引用。",
+          "why": "对 b-proof-000027.md 与 stmt:000027 做整体复核并落一行验证记录；本轮缺陷在证明各步，defect_scope 记 proof"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000027",
+          "verification_id": "v-000002",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "level": "error",
+              "step": 1,
+              "kind": "存在性论证漏洞",
+              "detail": "第1段只说明候选整数集有限，未说明其非空，而有限整数集未必有最大值；括注“约定空集取 0”不等同于证明 max 在空集上存在，也未说明该约定是否就是命题所写的 maximum。需先证明存在 G[A]∪G[B] 的 K↻3-free 定向并相应说明其兼容扩充数集合非空，或把空集情形正式纳入定义。"
+            },
+            {
+              "level": "error",
+              "step": 1,
+              "kind": "命题层定义不清",
+              "detail": "定义式中的“A 与 B 之间边”未给出形式定义，在 A∩B 非空时还会与 G[A]∪G[B] 的边重叠；“可扩充为 k 种”未区分恰有 k 种与至少有 k 种，令 extG(A,B) 的判定不唯一。需在命题/定义层补 E(A,B) 的精确含义及计数是“恰好”还是“至少”。"
+            },
+            {
+              "level": "error",
+              "step": 3,
+              "kind": "范围条件缺失",
+              "detail": "第3段只写 A、B 为 V(G) 的子集，未要求 A∩B=∅；在册 000025 的 compatible orientations 要求两定向的边集不交，若 A∩B 非空，则第1段的 D 与 A、B 之间边的定向边集可能重叠，compatible 无法按该概念成立。需补上 A∩B=∅ 并写清 G 的类型及量词域的非空依据。"
+            },
+            {
+              "level": "error",
+              "step": 4,
+              "kind": "缺必要概念依赖",
+              "detail": "第4段只用类别名目笼统说“compatible orientations”“K↻3-free orientation”等，未点名在册条目；同时 ## 依赖 为空。实际用到的在册概念（至少 000025 compatible orientations、000038 K↻3-free orientation，以及所依赖的 oriented graph 定义）必须在依赖表登记并与用法一致。"
+            }
+          ],
+          "unresolved_errors": 4,
+          "proof_sha256": "64f9ce987bc8301f61894b2fd91515be500efa4c08a692a426fb76044df0f8b7",
+          "proof_chars": 475,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 先把被定义项写成定义式：extG(A, B) := max { k : 存在 G[A]∪G[B] 的一个 K↻3-free 定向 D，使 A 与 B 之间边可扩充为 k 种与 D 兼容的 K↻3-free 定向 }。对固定 (G, A, B)，G[A]∪G[B] 的 K↻3-free 定向只有有限多个，对每个这样的定向，A 与 B 之间边的 compatible K↻3-free 定向也有限多个，故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。\n\n**与选择无关。** 定义只涉及 G、A、B 三者确定的邻接关系与定向，不依赖顶点标号或代表元选取。\n\n**范围与类型。** A、B 为 V(G) 的子集，G 为有限图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「compatible orientations」「K↻3-free orientation」「greedy/extremal 之前的计数概念」这一层的先行概念，不以 extG 自身为定义项。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000027",
+            "proof_no": 1,
+            "proof_sha256": "64f9ce987bc8301f61894b2fd91515be500efa4c08a692a426fb76044df0f8b7",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000002）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000041",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000041.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000556",
+                "key": "v-review@v-review-000041",
+                "role": "B",
+                "parent_task_id": "t-000011",
+                "reason": "已投给 t-000011 的板项 t-000556",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000041.md`\n- 被审稿：`manuscripts/B/b-proof-000027.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000027.jsonl#v-000002`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000041.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000027.jsonl#v-000002",
+          "reason": "v-000002：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "回复明确判定“有毛病”，指出第1段仅凭候选整数集有限就断言最大值取到，却没有先证明该集合非空，并指出定义中“A 与 B 之间边”“可扩充为 k 种”等表述不清，属于证明链与命题定义层面的缺陷。",
+            "basis": [
+              "\"verdict\": \"有毛病\"",
+              "第1段仅凭候选整数集有限就断言最大值取到，却未先证明集合非空",
+              "定义式中的“A 与 B 之间边”“可扩充为 k 种”及 A∩B=∅ 条件也未写清，因此定义良定性不成立，缺陷落在命题层与第1段。"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "001782",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 1723,
+              "prompt_sha256": "07e5d037ef88054c1c77b6424eaa7b496bd06b85b18efd8730681c23b3eb1682",
+              "tokens": 2421,
+              "usd": 0.00038
+            },
+            "verdict": "有毛病",
+            "defect_step": 1,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000027",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。\", \"why\": \"第1段仅凭候选整数集有限就断言最大值取到，却未先证明集合非空；而定义式中的“A 与 B 之间边”“可扩充为 k 种”及 A∩B=∅ 条件也未写清，因此定义良定性不成立，缺陷落在命题层与第1段。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"存在性论证漏洞\", \"detail\": \"第1段只说明候选整数集有限，未说明其非空，而有限整数集未必有最大值；括注“约定空集取 0”不等同于证明 max 在空集上存在，也未说明该约定是否就是命题所写的 maximum。需先证明存在 G[A]∪G[B] 的 K↻3-free 定向并相应说明其兼容扩充数集合非空，或把空集情形正式纳入定义。\"}, {\"level\": \"error\", \"step\": 1, \"kind\": \"命题层定义不清\", \"detail\": \"定义式中的“A 与 B 之间边”未给出形式定义，在 A∩B 非空时还会与 G[A]∪G[B] 的边重叠；“可扩充为 k 种”未区分恰有 k 种与至少有 k 种，令 extG(A,B) 的判定不唯一。需在命题/定义层补 E(A,B) 的精确含义及计数是“恰好”还是“至少”。\"}, {\"level\": \"error\", \"step\": 3, \"kind\": \"范围条件缺失\", \"detail\": \"第3段只写 A、B 为 V(G) 的子集，未要求 A∩B=∅；在册 000025 的 compatible orientations 要求两定向的边集不交，若 A∩B 非空，则第1段的 D 与 A、B 之间边的定向边集可能重叠，compatible 无法按该概念成立。需补上 A∩B=∅ 并写清 G 的类型及量词域的非空依据。\"}, {\"level\": \"error\", \"step\": 4, \"kind\": \"缺必要概念依赖\", \"detail\": \"第4段只用类别名目笼统说“compatible orientations”“K↻3-free orientation”等，未点名在册条目；同时 ## 依赖 为空。实际用到的在册概念（至少 000025 compatible orientations、000038 K↻3-free orientation，以及所依赖的 oriented graph 定义）必须在依赖表登记并与用法一致。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              }
+            },
+            "defect_scope": "statement",
+            "defect_step_basis": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "math",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/2",
+              "row=v-000002"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000027",
+              "proof_no": 1,
+              "sha": "64f9ce987bc8301f61894b2fd91515be500efa4c08a692a426fb76044df0f8b7",
+              "verification_id": "v-000002",
+              "verdict": "有毛病",
+              "round": 2,
+              "unresolved_errors": 4,
+              "rows": 2,
+              "proof_rows": 2,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-22T19:15:30+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "88c7b3bf5fb5aba7b9cf6e8f0451b05b02e307cabb7de1187b86bad6e7d69088",
+                  "signed_bit3": false,
+                  "unresolved_errors": 2,
+                  "why": "定义所依赖的先行概念未被点名或在依赖面登记，且命题没有明确写出 extG(A,B) 与所描述最大值之间的等式，范围与依赖未能闭合。"
+                }
+              ],
+              "superseded_total": 1,
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000027.jsonl",
+              "why": "000027#p1 的现行正文（sha 64f9ce987bc8…）最近一签是 v-000002：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=4；why：第1段仅凭候选整数集有限就断言最大值取到，却未先证明集合非空；而定义式中的“A 与 B 之间边”“可扩充为 k 种”及 A∩B=∅ 条件也未写清，因此定义良定性不成立，缺陷落在命题层与第1段。）；更早的 1 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000027"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000002",
+              "review_call": "eb00300568a0",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000027",
+            "manuscript_id": "000027",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "这一次送审自己带 `defect_scope=proof`：V 说缺陷不在命题层 ⇒ 上一次的命题层归类（v-000001）算撤回（出路 (ii)）；这一趟照常判",
+            "statement_id": "000027",
+            "rows": 1,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {
+              "verification_id": "v-000001",
+              "at": "2026-12-22T19:15:30+08:00",
+              "defect_step": 4,
+              "proof_sha256": "88c7b3bf5fb5aba7b9cf6e8f0451b05b02e307cabb7de1187b86bad6e7d69088",
+              "detail": "V 的回复逐条指出第4步先行概念未点名未登记、且命题未写出 extG(A,B) 的定义等式，属于对证明/定义链的实质缺陷指认，而不是「未发现问题」。"
+            },
+            "retraction": {
+              "source": "this_submission",
+              "verification_id": "",
+              "at": "",
+              "axis": "fault",
+              "defect_scope": "proof"
+            },
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "V 判定本轮有毛病，缺陷落在第1步，并列出需在第1、3、4步处理的四项问题。\n1. 第1步（存在性论证）：候选整数集的有限性已说明，但非空性未证明；有限整数集不一定有最大值，括注中的空集取 0 不能替代 max 存在的证明，也未交代该约定是否即命题中的 maximum。下一步需先证明 G[A]∪G[B] 存在 K↻3-free 定向，并说明其兼容扩充数集合非空；或将空集情形正式纳入定义。\n2. 第1步（命题层定义）：定义中“A 与 B 之间边”缺少形式定义，当 A∩B 非空时还与 G[A]∪G[B] 的边重叠；“可扩充为 k 种”未说明是恰好 k 种还是至少 k 种，导致 extG(A,B) 判定不唯一。下一步需在命题/定义层写清 E(A,B) 的精确含义，并明确计数口径为“恰好”或“至少”。\n3. 第3步（范围条件）：该段只规定 A、B 为 V(G) 的子集，未要求二者不交；在册 000025 的 compatible orientations 要求两定向的边集不交，若 A∩B 非空，第1步中的 D 与 A、B 之间边的定向边集可能重叠，compatible 不能按该概念成立。下一步需补 A∩B=∅，并写清 G 的类型和量词域非空的依据。\n4. 第4步（概念依赖）：只用类别名目提到“compatible orientations”“K↻3-free orientation”等，未点名在册条目，且 ## 依赖 为空。下一步需将实际用到的在册概念（至少 000025 compatible orientations、000038 K↻3-free orientation，以及所依赖的 oriented graph 定义）在依赖表登记，并确保与用法一致。",
+            "findings": [
+              {
+                "quote": "第1段只说明候选整数集有限，未说明其非空，而有限整数集未必有最大值；括注“约定空集取 0”不等同于证明 max 在空集上存在，也未说明该约定是否就是命题所写的 maximum。",
+                "why": "指出第1步仅凭候选整数集有限就断言最大值存在，未证明非空，且空集取 0 的约定与 maximum 的关系未交代。"
+              },
+              {
+                "quote": "定义式中的“A 与 B 之间边”未给出形式定义，在 A∩B 非空时还会与 G[A]∪G[B] 的边重叠；“可扩充为 k 种”未区分恰有 k 种与至少有 k 种，令 extG(A,B) 的判定不唯一。",
+                "why": "指出第1步命题层定义不清，需补 E(A,B) 的精确含义及计数是恰好还是至少。"
+              },
+              {
+                "quote": "第3段只写 A、B 为 V(G) 的子集，未要求 A∩B=∅；在册 000025 的 compatible orientations 要求两定向的边集不交，若 A∩B 非空，则第1段的 D 与 A、B 之间边的定向边集可能重叠，compatible 无法按该概念成立。",
+                "why": "指出第3步缺少 A∩B=∅ 条件，并需写明 G 的类型及量词域非空的依据。"
+              },
+              {
+                "quote": "第4段只用类别名目笼统说“compatible orientations”“K↻3-free orientation”等，未点名在册条目；同时 ## 依赖 为空。",
+                "why": "指出第4步未点名实际使用的在册概念，且依赖表为空，需补充登记并与用法一致。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：4 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "V 判定本轮有毛病，缺陷落在第1步，并列出需在第1、3、4步处理的四项问题。\n1. 第1步（存在性论证）：候选整数集的有限性已说明，但非空性未证明；有限整数集不一定有最大值，括注中的空集取 0 不能替代 max 存在的证明，也未交代该约定是否即命题中的 maximum。下一步需先证明 G[A]∪G[B] 存在 K↻3-free 定向，并说明其兼容扩充数集合非空；或将空集情形正式纳入定义。\n2. 第1步（命题层定义）：定义中“A 与 B 之间边”缺少形式定义，当 A∩B 非空时还与 G[A]∪G[B] 的边重叠；“可扩充为 k 种”未说明是恰好 k 种还是至少 k 种，导致 extG(A,B) 判定不唯一。下一步需在命题/定义层写清 E(A,B) 的精确含义，并明确计数口径为“恰好”或“至少”。\n3. 第3步（范围条件）：该段只规定 A、B 为 V(G) 的子集，未要求二者不交；在册 000025 的 compatible orientations 要求两定向的边集不交，若 A∩B 非空，第1步中的 D 与 A、B 之间边的定向边集可能重叠，compatible 不能按该概念成立。下一步需补 A∩B=∅，并写清 G 的类型和量词域非空的依据。\n4. 第4步（概念依赖）：只用类别名目提到“compatible orientations”“K↻3-free orientation”等，未点名在册条目，且 ## 依赖 为空。下一步需将实际用到的在册概念（至少 000025 compatible orientations、000038 K↻3-free orientation，以及所依赖的 oriented graph 定义）在依赖表登记，并确保与用法一致。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。\", \"why\": \"第1段仅凭候选整数集有限就断言最大值取到，却未先证明集合非空；而定义式中的“A 与 B 之间边”“可扩充为 k 种”及 A∩B=∅ 条件也未写清，因此定义良定性不成立，缺陷落在命题层与第1段。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"存在性论证漏洞\", \"detail\": \"第1段只说明候选整数集有限，未说明其非空，而有限整数集未必有最大值；括注“约定空集取 0”不等同于证明 max 在空集上存在，也未说明该约定是否就是命题所写的 maximum。需先证明存在 G[A]∪G[B] 的 K↻3-free 定向并相应说明其兼容扩充数集合非空，或把空集情形正式纳入定义。\"}, {\"level\": \"error\", \"step\": 1, \"kind\": \"命题层定义不清\", \"detail\": \"定义式中的“A 与 B 之间边”未给出形式定义，在 A∩B 非空时还会与 G[A]∪G[B] 的边重叠；“可扩充为 k 种”未区分恰有 k 种与至少有 k 种，令 extG(A,B) 的判定不唯一。需在命题/定义层补 E(A,B) 的精确含义及计数是“恰好”还是“至少”。\"}, {\"level\": \"error\", \"step\": 3, \"kind\": \"范围条件缺失\", \"detail\": \"第3段只写 A、B 为 V(G) 的子集，未要求 A∩B=∅；在册 000025 的 compatible orientations 要求两定向的边集不交，若 A∩B 非空，则第1段的 D 与 A、B 之间边的定向边集可能重叠，compatible 无法按该概念成立。需补上 A∩B=∅ 并写清 G 的类型及量词域的非空依据。\"}, {\"level\": \"error\", \"step\": 4, \"kind\": \"缺必要概念依赖\", \"detail\": \"第4段只用类别名目笼统说“compatible orientations”“K↻3-free orientation”等，未点名在册条目；同时 ## 依赖 为空。实际用到的在册概念（至少 000025 compatible orientations、000038 K↻3-free orientation，以及所依赖的 oriented graph 定义）必须在依赖表登记并与用法一致。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              },
+              "label": ""
+            },
+            "statement_id": "000027",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 47744,
+        "prompt_cache_miss_tokens": 2185,
+        "tokens_in": 49929,
+        "tokens_out": 4634,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000516"
+    },
+    {
+      "index": 10,
+      "shape": "final",
+      "payload": {
+        "final": "V 结论：有毛病（defect_step=1），不签发。\n\n被审：manuscripts/B/b-proof-000027.md（stmt:000027「extG(A, B)」的良定义证明；kind=concept，grade=not_applicable；## 证明 四段、proof_chars=475、proof_sha256 64f9ce98…；被引面为空 surface_n=0，## 依赖 表为空）。已落台账 v-000002（verifications/000027.jsonl），这一转判 fault（秘书语义判定 axis=fault、defect_scope=statement、fault_kind=math），本轮不签发，同一份正文已出现 fault => streak 归零。\n\n说明：此前 v-000001（有毛病，defect_step=4，defect_scope=statement）判在命题层；本次送审带 defect_scope=\"proof\"，按撤回信号放行（statement_scope_gate.blocked=false）。但重读写成后的正文，缺陷仍成立，且承重在存在性那一步。\n\n逐条 findings（指到步号，给最小补法）：\n1. 【第 1 段｜存在性论证漏洞｜error】原文逐字：“故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。”——有限整数集未必有最大值，未先证集合非空就断言“最大值取到”；且“约定空集取 0”是另加的约定，不等于指出该 0 即命题中所写的 maximum。补法：先证明 G[A]∪G[B] 确有 K↻3-free 定向（并说明此时兼容扩充数集合非空），或把空集情形写进定义式（max over ∅ := 0）。\n2. 【第 1 段｜命题层定义不清｜error】定义式里“A 与 B 之间边”未给形式定义（A∩B≠∅ 时会与 G[A]∪G[B] 的边重叠）；“可扩充为 k 种”未区分“恰有 k 种”与“至少 k 种”，extG(A,B) 因此不唯一。补法：在命题/定义层写出 E(A,B) 的精确含义，并明确计数口径。\n3. 【第 3 段｜范围条件缺失｜error】原文只写“A、B 为 V(G) 的子集，G 为有限图”；在册 000025（compatible orientations）要求两侧边集不交，若 A∩B≠∅，第 1 段的 D 与 A、B 之间边的定向边集可能重叠，compatible 按该概念无法成立。补法：补 A∩B=∅，并写清 G 的类型与量词域非空的依据。\n4. 【第 4 段｜概念依赖未定位｜error】原文只用类别名目：“只用到「compatible orientations」「K↻3-free orientation」「greedy/extremal 之前的计数概念」这一层的先行概念”，未点名任何在册条目，## 依赖 又为空。补法：把实际用到的在册概念（至少 000025 compatible orientations、000038 K↻3-free orientation、000002 oriented graph）写进依赖表的 stmt:0000NN 栏并在本段点名。\n\n补上这四处后可再送审。注意：第 2 条属命题层（要改 ## 命题 的字面），与上一轮 v-000001 的同一条同源；若下一轮仍只改证明不改命题，重送闸会挡。",
+        "evidence": [
+          "stmt:000027",
+          "v-000002",
+          "v-000001",
+          "manuscripts/B/b-proof-000027.md",
+          "stmt:000025",
+          "stmt:000038",
+          "stmt:000002",
+          "lit:000000"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "V 对 manuscripts/B/b-proof-000027.md 判「有毛病」（v-000002，defect_step=1），本轮不签发；四处需补：非空性/空集约定、E(A,B) 与「恰有 k 种」的定义精度、A∩B=∅、依赖表点名在册概念。",
+          "body": "## V 复核结论：有毛病（v-000002）\n\n- 被审稿：`manuscripts/B/b-proof-000027.md`（`stmt:000027`，concept，良定义证明；`proof_sha256` `64f9ce98…`，`proof_chars=475`）\n- 台账：`verifications/000027.jsonl#v-000002`，`verdict=有毛病`，`defect_step=1`\n- 这一转的秘书判定：`axis=fault`、`defect_scope=statement`、`fault_kind=math` ⇒ **不签发**；同一份正文已出现 fault，streak 归零。\n- 本次送审带了 `defect_scope=proof`，所以 `statement_scope_gate.blocked=false`（v-000001 那条命题层归类算撤回信号放行）；但按写成后的正文重读，缺陷仍在。\n\n## 四处要补（指到步号）\n\n1. **第 1 段（存在性论证，承重）** 逐字：“故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。”——有限整数集未必有最大值，未先证非空就断言最大值取到；“约定空集取 0”是外加约定，不等于指出该 0 就是命题写的 maximum。补法：先证 G[A]∪G[B] 存在 K↻3-free 定向并说明兼容扩充数集合非空；或把空集情形正式写进定义式（max over ∅ := 0）。\n2. **第 1 段（命题层定义精度）** “A 与 B 之间边”未给形式定义（A∩B≠∅ 时与 G[A]∪G[B] 的边重叠）；“可扩充为 k 种”未分“恰有 k 种”与“至少 k 种”。补法：在命题/定义层写清 E(A,B) 与计数口径。\n3. **第 3 段（范围条件）** 只写“A、B 为 V(G) 的子集，G 为有限图”，未要求 A∩B=∅；在册 `stmt:000025`（compatible orientations）要求两侧边集不交，A∩B≠∅ 时 compatible 按该概念不成立。补法：补 A∩B=∅，写清 G 的类型与量词域非空依据。\n4. **第 4 段（依赖面）** 只用类别名目（“compatible orientations”“K↻3-free orientation”“greedy/extremal 之前的计数概念”）未点名在册条目，`## 依赖` 为空（`verify.cited_surface` 读到 `surface_n=0`）。补法：依赖表登记 `stmt:000025`、`stmt:000038`、`stmt:000002`（oriented graph）等，并在本段点名。\n\n## 我卡在哪\n\n无未决问题；这一份要改（改后正文 sha 变化才算新的一份，重送请走同一份手稿路径）。注意第 2 条属命题层：若只改证明不改 `## 命题` 字面，重送闸（`statement_scope_fault_unamended`）会挡，需 B 先改命题或在送审时显式给 `defect_scope`。",
+          "refs": [
+            "stmt:000027",
+            "stmt:000025",
+            "stmt:000038",
+            "stmt:000002",
+            "lit:000000"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000042",
+          "ok": true,
+          "id": "000042",
+          "path": "work/handoffs.jsonl#000042",
+          "to": "B",
+          "brief": "V 对 manuscripts/B/b-proof-000027.md 判「有毛病」（v-000002，defect_step=1），本轮不签发；四处需补：非空性/空集约定、E(A,B) 与「恰有 k 种」的定义精度、A∩B=∅、依赖表点名在册概念。",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "B",
+            "kind": "parent",
+            "name": "B-digest-1",
+            "task_id": "t-000011",
+            "role": "B",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 B-digest-1（t-000011）",
+            "why": "名册成员（parent）⇒ 手稿写角色 B，通知投实例 B",
+            "delivery": "roster",
+            "manuscript_to": "B",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000562",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 49152,
+        "prompt_cache_miss_tokens": 5112,
+        "tokens_in": 54264,
+        "tokens_out": 2025,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000516"
+    }
+  ],
+  "final": "V 结论：有毛病（defect_step=1），不签发。\n\n被审：manuscripts/B/b-proof-000027.md（stmt:000027「extG(A, B)」的良定义证明；kind=concept，grade=not_applicable；## 证明 四段、proof_chars=475、proof_sha256 64f9ce98…；被引面为空 surface_n=0，## 依赖 表为空）。已落台账 v-000002（verifications/000027.jsonl），这一转判 fault（秘书语义判定 axis=fault、defect_scope=statement、fault_kind=math），本轮不签发，同一份正文已出现 fault => streak 归零。\n\n说明：此前 v-000001（有毛病，defect_step=4，defect_scope=statement）判在命题层；本次送审带 defect_scope=\"proof\"，按撤回信号放行（statement_scope_gate.blocked=false）。但重读写成后的正文，缺陷仍成立，且承重在存在性那一步。\n\n逐条 findings（指到步号，给最小补法）：\n1. 【第 1 段｜存在性论证漏洞｜error】原文逐字：“故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。”——有限整数集未必有最大值，未先证集合非空就断言“最大值取到”；且“约定空集取 0”是另加的约定，不等于指出该 0 即命题中所写的 maximum。补法：先证明 G[A]∪G[B] 确有 K↻3-free 定向（并说明此时兼容扩充数集合非空），或把空集情形写进定义式（max over ∅ := 0）。\n2. 【第 1 段｜命题层定义不清｜error】定义式里“A 与 B 之间边”未给形式定义（A∩B≠∅ 时会与 G[A]∪G[B] 的边重叠）；“可扩充为 k 种”未区分“恰有 k 种”与“至少 k 种”，extG(A,B) 因此不唯一。补法：在命题/定义层写出 E(A,B) 的精确含义，并明确计数口径。\n3. 【第 3 段｜范围条件缺失｜error】原文只写“A、B 为 V(G) 的子集，G 为有限图”；在册 000025（compatible orientations）要求两侧边集不交，若 A∩B≠∅，第 1 段的 D 与 A、B 之间边的定向边集可能重叠，compatible 按该概念无法成立。补法：补 A∩B=∅，并写清 G 的类型与量词域非空的依据。\n4. 【第 4 段｜概念依赖未定位｜error】原文只用类别名目：“只用到「compatible orientations」「K↻3-free orientation」「greedy/extremal 之前的计数概念」这一层的先行概念”，未点名任何在册条目，## 依赖 又为空。补法：把实际用到的在册概念（至少 000025 compatible orientations、000038 K↻3-free orientation、000002 oriented graph）写进依赖表的 stmt:0000NN 栏并在本段点名。\n\n补上这四处后可再送审。注意：第 2 条属命题层（要改 ## 命题 的字面），与上一轮 v-000001 的同一条同源；若下一轮仍只改证明不改命题，重送闸会挡。",
+  "evidence": [
+    "stmt:000027",
+    "v-000002",
+    "v-000001",
+    "manuscripts/B/b-proof-000027.md",
+    "stmt:000025",
+    "stmt:000038",
+    "stmt:000002",
+    "lit:000000"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 11,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 19,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000042"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 9,
+    "tokens_in": 411798,
+    "tokens_out": 62890,
+    "usd": 0.042321,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 9,
+    "no_request_calls": 0,
+    "hit": 388992,
+    "miss": 22806,
+    "unknown_calls": 0,
+    "tokens_in": 411798,
+    "hit_rate": 0.9446,
+    "mismatched_calls": 0,
+    "saved_usd": 0.057184,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 466.406,
+  "end_ts": "2026-12-22T21:00:25+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "缓存读数：命中 388992 / 未命中 22806 token，命中率 94.5%（9 次调用）；按 modelcost 口径估算可省 约 0.057184 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "V 结论：有毛病（defect_step=1），不签发。\n\n被审：manuscripts/B/b-proof-000027.md（stmt:000027「extG(A, B)」的良定义证明；kind=concept，grade=not_applicable；## 证明 四段、proof_chars=475、proof_sha256 64f9ce98…；被引面为空 surface_n=0，## 依赖 表为空）。已落台账 v-000002（verifications/000027.jsonl），这一转判 fault（秘书语义判定 axis=fault、defect_scope=statement、fault_kind=math），本轮不签发，同一份正文已出现 fault => streak 归零。\n\n说明：此前 v-000001（有毛病，defect_step=4，defect_scope=statement）判在命题层；本次送审带 defect_scope=\"proof\"，按撤回信号放行（statement_scope_gate.blocked=false）。但重读写成后的正文，缺陷仍成立，且承重在存在性那一步。\n\n逐条 findings（指到步号，给最小补法）：\n1. 【第 1 段｜存在性论证漏洞｜error】原文逐字：“故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。”——有限整数集未必有最大值，未先证集合非空就断言“最大值取到”；且“约定空集取 0”是另加的约定，不等于指出该 0 即命题中所写的 maximum。补法：先证明 G[A]∪G[B] 确有 K↻3-free 定向（并说明此时兼容扩充数集合非空），或把空集情形写进定义式（max over ∅ := 0）。\n2. 【第 1 段｜命题层定义不清｜error】定义式里“A 与 B 之间边”未给形式定义（A∩B≠∅ 时会与 G[A]∪G[B] 的边重叠）；“可扩充为 k 种”未区分“恰有 k 种”与“至少 k 种”，extG(A,B) 因此不唯一。补法：在命题/定义层写出 E(A,B) 的精确含义，并明确计数口径。\n3. 【第 3 段｜范围条件缺失｜error】原文只写“A、B 为 V(G) 的子集，G 为有限图”；在册 000025（compatible orientations）要求两侧边集不交，若 A∩B≠∅，第 1 段的 D 与 A、B 之间边的定向边集可能重叠，compatible 按该概念无法成立。补法：补 A∩B=∅，并写清 G 的类型与量词域非空的依据。\n4. 【第 4 段｜概念依赖未定位｜error】原文只用类别名目：“只用到「compatible orientations」「K↻3-free orientation」「greedy/extremal 之前的计数概念」这一层的先行概念”，未点名任何在册条目，## 依赖 又为空。补法：把实际用到的在册概念（至少 000025 compatible orientations、000038 K↻3-free orientation、000002 oriented graph）写进依赖表的 stmt:0000NN 栏并在本段点名。\n\n补上这四处后可再送审。注意：第 2 条属命题层（要改 ## 命题 的字面），与上一轮 v-000001 的同一条同源；若下一轮仍只改证明不改命题，重送闸会挡。",
+    "evidence": [
+      "stmt:000027",
+      "v-000002",
+      "v-000001",
+      "manuscripts/B/b-proof-000027.md",
+      "stmt:000025",
+      "stmt:000038",
+      "stmt:000002",
+      "lit:000000"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "V 对 manuscripts/B/b-proof-000027.md 判「有毛病」（v-000002，defect_step=1），本轮不签发；四处需补：非空性/空集约定、E(A,B) 与「恰有 k 种」的定义精度、A∩B=∅、依赖表点名在册概念。",
+      "body": "## V 复核结论：有毛病（v-000002）\n\n- 被审稿：`manuscripts/B/b-proof-000027.md`（`stmt:000027`，concept，良定义证明；`proof_sha256` `64f9ce98…`，`proof_chars=475`）\n- 台账：`verifications/000027.jsonl#v-000002`，`verdict=有毛病`，`defect_step=1`\n- 这一转的秘书判定：`axis=fault`、`defect_scope=statement`、`fault_kind=math` ⇒ **不签发**；同一份正文已出现 fault，streak 归零。\n- 本次送审带了 `defect_scope=proof`，所以 `statement_scope_gate.blocked=false`（v-000001 那条命题层归类算撤回信号放行）；但按写成后的正文重读，缺陷仍在。\n\n## 四处要补（指到步号）\n\n1. **第 1 段（存在性论证，承重）** 逐字：“故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。”——有限整数集未必有最大值，未先证非空就断言最大值取到；“约定空集取 0”是外加约定，不等于指出该 0 就是命题写的 maximum。补法：先证 G[A]∪G[B] 存在 K↻3-free 定向并说明兼容扩充数集合非空；或把空集情形正式写进定义式（max over ∅ := 0）。\n2. **第 1 段（命题层定义精度）** “A 与 B 之间边”未给形式定义（A∩B≠∅ 时与 G[A]∪G[B] 的边重叠）；“可扩充为 k 种”未分“恰有 k 种”与“至少 k 种”。补法：在命题/定义层写清 E(A,B) 与计数口径。\n3. **第 3 段（范围条件）** 只写“A、B 为 V(G) 的子集，G 为有限图”，未要求 A∩B=∅；在册 `stmt:000025`（compatible orientations）要求两侧边集不交，A∩B≠∅ 时 compatible 按该概念不成立。补法：补 A∩B=∅，写清 G 的类型与量词域非空依据。\n4. **第 4 段（依赖面）** 只用类别名目（“compatible orientations”“K↻3-free orientation”“greedy/extremal 之前的计数概念”）未点名在册条目，`## 依赖` 为空（`verify.cited_surface` 读到 `surface_n=0`）。补法：依赖表登记 `stmt:000025`、`stmt:000038`、`stmt:000002`（oriented graph）等，并在本段点名。\n\n## 我卡在哪\n\n无未决问题；这一份要改（改后正文 sha 变化才算新的一份，重送请走同一份手稿路径）。注意第 2 条属命题层：若只改证明不改 `## 命题` 字面，重送闸（`statement_scope_fault_unamended`）会挡，需 B 先改命题或在送审时显式给 `defect_scope`。",
+      "refs": [
+        "stmt:000027",
+        "stmt:000025",
+        "stmt:000038",
+        "stmt:000002",
+        "lit:000000"
+      ]
+    }
+  },
+  "task_id": "t-000516"
+}

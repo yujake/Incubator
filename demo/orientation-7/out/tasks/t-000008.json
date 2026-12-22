@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T18:58:57+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1549,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"A（文献检索·泛化搜索）本趟完成：三条短英文检索式全部终局（r-000008 ok→lit:000002；r-000009 all_rejected；r-000010 ok→lit:000003）；全表待裁清零（94 行候选、pending_total=0）；已派 B（t-000016）收编两篇，回执 statements 19+11=30 行、relations 19+11=30 行（全部 quote_verified=true/verbatim）。三问 (i)(ii)(iii) 均未核到直接对应结论，已核到的近邻 4 条分档如下：推广=无直接推广，最接近 lit:000002（最小半度阈值⇒每顶点在有向长圈中，同型但圈长≥4且不涉『存在定向』）；类比=lit:000000（避免有向三角的定向计数极值 D(n,K↻3)=2^{⌊n²/4⌋}，极图 K_{⌊n/2⌋,⌈n/2⌉}，互补方向）与 lit:000003（正则图 triangle-degree 互异构造，无向侧同域不涉定向）；特例=lit:000001（正则竞赛图 k=n−1 端点的循环三角因子，仅题名级证据，本轮未读正文）。失败如实记录：r-000009 回来的 15 条全是跑题噪声（心脏封堵共识、清真寺建筑、DNA 纳米结构等）全判拒；r-000008/r-000010 各有 2/4 条在入口即被挡（download_unavailable，无下载地址）；下载 6 试 5 成，1 条 http_403（10.1016/j.disc.2009.05.021，all_sources_failed）属源侧拿不到，不等于不存在。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\A-20261222-185857-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 57, \"stop_reason\": \"final\", \"summons\": [\"B\"]}",
+ "payload_sha256": "e816884a559f655ecbd2fce3579e69498fc5f792ec9cb3aa1380f0aa73640df7",
+ "readings": {},
+ "role": "A",
+ "status": "done",
+ "task_id": "t-000008"
+}

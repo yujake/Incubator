@@ -1,0 +1,1471 @@
+{
+  "role": "E",
+  "task": "E：这一趟派给你的活是 —— 请以 method='exhaustive_search' 重出命题 e-atlas-n7-ws 的穷举凭据（原行 exp:000001 是 method=numeric / evidence_kind=cross_check，observations 自报缺 design / enumeration / search_bound、无可核 exhaustive 标记，out/experiments/000001/exhaustion.md 不存在 —— 这正是 V 判 manuscripts/B/b-proof-000001.md 第 2 步「无依据的穷举步骤」的缺口）。\n\n【命题原文】设 G 为 4≤n≤7 顶点的简单连通无桥图，则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。\n\n【盘上现成材料（我这一趟 fs.read 核过）】\n- 程序 code/exp/exp-000001.py（sha256 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396），exit_code=0。\n- 日志 out/exp-logs/exp-000001.log（sha256 87891624a78922b6bfa6a357b569088a3864ae4b25c0e4337914525618015052）：candidate connected bridgeless graphs (n=4..7): 576；PROGRESS n=4:3, n=5:11, n=6:60, n=7:502；T2 表每 n 的 (c),(W),(S) 计数相等（2=2=2 / 7=7=7 / 36=36=36 / 282=282=282），ce_a / ce_b 空，undetermined=0；末尾 counterexample c_true_a_false: 0、counterexample c_true_b_false: 0、undetermined: 0。\n- 原行 exp:000001 的 params 写着 coverage=all connected bridgeless simple graphs, 4<=n<=7，source=networkx.graph_atlas_g() (complete for n<=7)。\n\n【要你做成的（可判定）】登记一行新的 experiments 行：method='exhaustive_search'，配齐凭据三块 design / enumeration / exhaustive=true 与 certificate（kind 取 enumeration_bound 那一档）、search_bound（请带上界的具体规模格，如 n_cases / enumerated_total / n_range [4,7]，原行 bound_check 就是因为缺 n_cases 与 search_bound 才判 no_bound）、search_space，并让它落出 out/experiments/<新实验号>/exhaustion.md（含设计思路与穷举论证：graph_atlas_g 对 n≤7 完备、576 个连通无桥图的计数怎么来、DFS 的 30000 节点预算与 30 解上限为何不丢解、undetermined=0 的读法）。脚本可以直接复用 code/exp/exp-000001.py（若需小改请在 code/exp/ 下留新文件并报 code_hash）。若该行随即要送 V 签（e-proof），请照你们的流程办。\n\n【回给我的】新 experiments 行号 / method / evidence_kind / 是否落了 exhaustion.md 及其路径 / code_hash / 以及你能不能确认 exhaustive 三块齐全。如果做不到或判定该命题只能到 cross_check，请如实说卡在哪一格，不要硬写。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "max_lines": 400
+        },
+        "why": "读原脚本，判断能否直接复用为 exhaustive_search 凭据"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n# e1_atlas.py -- E: n<=7 全图册扫描 (W)/(S) 判定\n# Source: networkx.graph_atlas_g() (complete for n<=7).\n# For every connected bridgeless simple graph G on n=4..7 vertices decide:\n#   (c) every vertex lies in some triangle\n#   (a) exists a global triangle orientation (every vertex in a directed 3-cycle)\n#   (b) exists a strongly connected global triangle orientation\n# Output: T1 = connected bridgeless k-regular graphs by (n,k);\n#         T2 = all connected bridgeless graphs by n;\n#         counterexample lists.\n# Each n prints PROGRESS; last line prints REPRO_RESULT:<json>\nimport json\nimport random\nimport sys\nimport time\n\nimport networkx as nx\n\n\ndef bridgeless(n, edges):\n    adj = [[] for _ in range(n)]\n    for i, (u, v) in enumerate(edges):\n        adj[u].append((v, i))\n        adj[v].append((u, i))\n    for skip in range(len(edges)):\n        seen = [False] * n\n        seen[0] = True\n        stack = [0]\n        cnt = 1\n        while stack:\n            u = stack.pop()\n            for (w, i) in adj[u]:\n                if i == skip or seen[w]:\n                    continue\n                seen[w] = True\n                cnt += 1\n                stack.append(w)\n        if cnt != n:\n            return False\n    return True\n\n\ndef build_struct(n, edges):\n    adj = [set() for _ in range(n)]\n    for u, v in edges:\n        adj[u].add(v)\n        adj[v].add(u)\n    es = sorted(tuple(sorted(e)) for e in edges)\n    eid = {e: i for i, e in enumerate(es)}\n    return adj, es, eid\n\n\ndef vertex_candidates(n, adj, eid):\n    # per vertex v: list of (cover_mask, {edge_idx: val}) for each cyclic orientation\n    # of each triangle containing v. val=1 means min-endpoint -> max-endpoint.\n    cands = [[] for _ in range(n)]\n    for v in range(n):\n        nb = sorted(adj[v])\n        for i in range(len(nb)):\n            for j in range(i + 1, len(nb)):\n                a, b = nb[i], nb[j]\n                if b not in adj[a]:\n                    continue\n        …（落档截断，原 13719 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 400,
+          "total_lines": 411,
+          "next_line": 401,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–400 行（共 411 行）；续读 start_line=401",
+          "file_chars": 14058,
+          "shown_chars": 13719,
+          "line_range": [
+            1,
+            400
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 49920,
+        "prompt_cache_miss_tokens": 2330,
+        "tokens_in": 52250,
+        "tokens_out": 312,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000674"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/exp-logs/exp-000001.log",
+          "max_lines": 200
+        },
+        "why": "读原日志，核对计数与 REPRO_RESULT"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# e-atlas-n7-ws\n# 脚本 code/exp/e1_atlas.py  sha256=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396\n# exit_code=0  runtime=0.86s\n# claim: 设 G 为 4≤n≤7 顶点的简单连通无桥图。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。\n----- stdout -----\ncandidate connected bridgeless graphs (n=4..7): 576\nPROGRESS: {\"n\": 4, \"checked\": 3, \"elapsed_sec\": 0.07}\nPROGRESS: {\"n\": 5, \"checked\": 11, \"elapsed_sec\": 0.07}\nPROGRESS: {\"n\": 6, \"checked\": 60, \"elapsed_sec\": 0.09}\nPROGRESS: {\"n\": 7, \"checked\": 502, \"elapsed_sec\": 0.2}\n== T1: connected bridgeless k-regular graphs, by (n,k) ==\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 4, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 3, \"n\": 4, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 5, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 4, \"n\": 5, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 6, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"no_vertex_no_triangle\": 1, \"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"no_vertex_no_triangle\": 1, \"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 3, \"n\": 6, \"nn\": 2}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 4, \"n\": 6, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 5, \"n\": 6, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": []…（落档截断，原 5420 字）",
+        "error": "",
+        "meta": {
+          "path": "out/exp-logs/exp-000001.log",
+          "encoding": "utf-8",
+          "bytes_read": 5602,
+          "total_bytes": 5602,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 33,
+          "total_lines": 33,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–33 行（共 33 行）",
+          "file_chars": 5420,
+          "shown_chars": 5420,
+          "line_range": [
+            1,
+            33
+          ],
+          "sha256": "87891624a78922b6bfa6a357b569088a3864ae4b25c0e4337914525618015052"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000674"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "experiments",
+          "id": "000001"
+        },
+        "why": "读原行 exp:000001 的字段，看缺什么"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": false,
+        "data": null,
+        "error": "row_not_visible：`experiments` 里确实有主键 000001，但它归另一支笔（同一角色的另一个实例）⇒ 这次调用读不到它。这不是「没有这一行」：要全表读数请用别的角色/框架侧的审计口，要自己那一行请在写它的那一趟里读。",
+        "meta": {
+          "table": "experiments",
+          "id": "000001",
+          "id_field": "experiment_id",
+          "found": true,
+          "kind": "row_not_visible"
+        },
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功；第 3 条 table.get 被拒：row_not_visible：`experiments` 里确实有主键 000001，但它归另一支…。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 2,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功；第 3 条 table.get 被拒：row_not_visible：`experiments` 里确实有主键 000001，但它归另一支…。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              0,
+              1,
+              2
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000674"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "start_line": 188,
+          "max_lines": 130
+        },
+        "why": "读脚本后半：看 node_budget / max_solutions 截断如何处置，以及 undetermined 的判定逻辑"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "                    orient[ei] = rng.randint(0, 1)\n            return orient\n        has_out = set()\n        has_in = set()\n        for (u, v) in arcs:\n            if comp[u] != comp[v]:\n                has_out.add(comp[u])\n                has_in.add(comp[v])\n        sinks = [x for x in range(c) if x not in has_out]\n        sources = [y for y in range(c) if y not in has_in]\n        progress = False\n        for X in sinks:\n            for ei in range(m):\n                if ei in orient:\n                    continue\n                u, v = es[ei]\n                cu, cv = comp[u], comp[v]\n                if cu == X and cv != X:\n                    orient[ei] = 1\n                    progress = True\n                    break\n                if cv == X and cu != X:\n                    orient[ei] = 0\n                    progress = True\n                    break\n            if progress:\n                break\n        if not progress:\n            for Y in sources:\n                for ei in range(m):\n                    if ei in orient:\n                        continue\n                    u, v = es[ei]\n                    cu, cv = comp[u], comp[v]\n                    if cv == Y and cu != Y:\n                        orient[ei] = 1\n                        progress = True\n                        break\n                    if cu == Y and cv != Y:\n                        orient[ei] = 0\n                        progress = True\n                        break\n                if progress:\n                    break\n        if not progress:\n            return None\n    return None\n\n\ndef verify_orientation(n, es, orient):\n    out = [set() for _ in range(n)]\n    for ei, val in orient.items():\n        u, v = es[ei]\n        a, b = (u, v) if val == 1 else (v, u)\n        out[a].add(b)\n    for v in range(n):\n        ok = False\n        for a in out[v]:\n            for b in out[a]:\n                if v in out[b]:\n                    ok = True\n                    break\n            if ok:\n               …（落档截断，原 4360 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 188,
+          "lines_read": 130,
+          "total_lines": 411,
+          "next_line": 318,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 188–317 行（共 411 行）；续读 start_line=318",
+          "file_chars": 14058,
+          "shown_chars": 4360,
+          "line_range": [
+            188,
+            317
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 51328,
+        "prompt_cache_miss_tokens": 6792,
+        "tokens_in": 58120,
+        "tokens_out": 23672,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000674"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "start_line": 318,
+          "max_lines": 120
+        },
+        "why": "读脚本尾部：主循环、undetermined 判定与 REPRO_RESULT 输出"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "    for (n, idx, G, edges) in cands:\n        if n != cur_n:\n            if cur_n is not None:\n                print('PROGRESS: ' + json.dumps({'n': cur_n, 'checked': ns.get(cur_n, 0),\n                                                 'elapsed_sec': round(time.time() - t0, 2)}))\n            cur_n = n\n        rec = decide(n, edges, rng)\n        rec['idx'] = idx\n        rec['edges'] = edges\n        degs = [d for _, d in G.degree()]\n        rec['k'] = degs[0] if len(set(degs)) == 1 else None\n        try:\n            rec['graph6'] = nx.to_graph6_bytes(G, header=False).decode().strip()\n        except Exception:\n            rec['graph6'] = ''\n        recs.append(rec)\n        ns[n] = ns.get(n, 0) + 1\n    if cur_n is not None:\n        print('PROGRESS: ' + json.dumps({'n': cur_n, 'checked': ns.get(cur_n, 0),\n                                         'elapsed_sec': round(time.time() - t0, 2)}))\n\n    t1 = {}\n    for r in recs:\n        if r['k'] is None:\n            continue\n        key = '%d,%d' % (r['n'], r['k'])\n        d = t1.setdefault(key, {'n': r['n'], 'k': r['k'], 'nn': 0, 'c': 0, 'a': 0, 'b': 0,\n                                'fails_a': [], 'fails_b': [], 'a_status': {}, 'b_status': {}})\n        d['nn'] += 1\n        d['c'] += int(r['c'])\n        d['a'] += int(r['a'])\n        d['b'] += int(r['b'])\n        d['a_status'][r['a_status']] = d['a_status'].get(r['a_status'], 0) + 1\n        d['b_status'][r['b_status']] = d['b_status'].get(r['b_status'], 0) + 1\n        if r['c'] and not r['a']:\n            d['fails_a'].append(r['graph6'])\n        if r['c'] and not r['b']:\n            d['fails_b'].append(r['graph6'])\n    print('== T1: connected bridgeless k-regular graphs, by (n,k) ==')\n    for key in sorted(t1, key=lambda s: (t1[s]['n'], t1[s]['k'])):\n        print(json.dumps(t1[key], ensure_ascii=False, sort_keys=True))\n\n    t2 = {}\n    for r in recs:\n        d = t2.setdefault(r['n'], {'n': r['n'], 'nn': 0, 'c': 0, 'a': 0, 'b': 0,\n                                   'ce_a': [], 'c…（落档截断，原 3936 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 318,
+          "lines_read": 94,
+          "total_lines": 411,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 318–411 行（共 411 行）",
+          "file_chars": 14058,
+          "shown_chars": 3936,
+          "line_range": [
+            318,
+            411
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 57216,
+        "prompt_cache_miss_tokens": 2867,
+        "tokens_in": 60083,
+        "tokens_out": 142,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000674"
+    },
+    {
+      "index": 5,
+      "shape": "invalid",
+      "payload": {},
+      "result": {
+        "problem": "一次只能说一件事：同时出现 ['tool', 'note'] ⇒ 只保留一个键（可选的形状：tool、summon、summon_many、message、handoff、note、ask_user、final、retire、roster、interrupt），把另一件事拆成下一步再说",
+        "shape_recognized": "tool",
+        "raw_reply": "{\"tool\": \"fs.write\", \"args\": {\"path\": \"code/exp/exp-000008.py\", \"content\": \"#!/usr/bin/env python3\\n# -*- coding: utf-8 -*-\\n# exp-000008.py -- E: claim e-atlas-n7-ws 的穷举凭据 (method=exhaustive_search)\\n#\\n# 本脚本不重写判定逻辑：按文件路径载入 exp-000001.py（判定核心），记录并打印其 sha256，\\n# 用同一套 decide() 重跑全部候选图；把穷举三件套读数显式打出来供 V 的机械会审核对。\\n#\\n# 搜索空间: networkx.graph_atlas_g() 对 n<=7 的全部非同构简单图完备（1253 个）。\\n#   连通 / 无桥 / c / a / b 都是同构不变量 => 每个同构类查一个代表即覆盖全部有标号图。\\n#   过滤 n in [4,7] ∧ 连通 ∧ 无桥 => 576 个候选 (3+11+60+502)。\\n#   参照: 有标号简单图总数 sum_{n=4..7} 2^{C(n,2)} = 64+1024+32768+2097152 = 2131008。\\n# 穷尽判据: 每个候选给出三值 (c,a,b)；任何不确定（DFS…（原文 7148 字，已截断）"
+      },
+      "problem": "一次只能说一件事：同时出现 ['tool', 'note'] ⇒ 只保留一个键（可选的形状：tool、summon、summon_many、message、handoff、note、ask_user、final、retire、roster、interrupt），把另一件事拆成下一步再说",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 59136,
+        "prompt_cache_miss_tokens": 2789,
+        "tokens_in": 61925,
+        "tokens_out": 10416,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000674"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "own.run_script_experiment",
+        "args": {
+          "claim": "设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）当且仅当 G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向当且仅当 G 的每个顶点都属于某个三角形。",
+          "claim_key": "e-atlas-n7-ws",
+          "script_path": "code/exp/exp-000001.py",
+          "method": "exhaustive_search",
+          "exhaustive": true,
+          "certificate": {
+            "kind": "enumeration_bound",
+            "n_range": [
+              4,
+              7
+            ],
+            "n_cases": 576,
+            "enumerated_total": 576,
+            "by_n": {
+              "4": 3,
+              "5": 11,
+              "6": 60,
+              "7": 502
+            },
+            "undetermined": 0,
+            "counterexamples": 0,
+            "source": "networkx.graph_atlas_g() complete for n<=7"
+          },
+          "search_bound": {
+            "space": "全部 4≤n≤7 顶点的简单连通无桥图（同构类代表，networkx.graph_atlas_g() 对 n≤7 完备）",
+            "n_range": [
+              4,
+              7
+            ],
+            "n_cases": 576,
+            "enumerated_total": 576,
+            "by_n": {
+              "4": 3,
+              "5": 11,
+              "6": 60,
+              "7": 502
+            },
+            "undetermined": 0,
+            "algorithm": "逐图精确判定：奇点（无三角形顶点）捷径 + 含 v 三角形的循环定向候选上的 MRV DFS（node_budget=30000, max_solutions=30，截断零解记 undetermined）+ 随机强连通补全（失败记 undetermined）+ verify_orientation 精确复验",
+            "exhaustiveness_note": "图层零剪枝（每个同构类都判）；DFS 搜索空间与全局三角定向一一对应；任何截断只产生 undetermined，不会产生假 no"
+          },
+          "search_space": "graph_atlas_g() 的全部 n∈[4,7] 连通无桥简单图，按同构类唯一，共 576 个 = n=4:3 + n=5:11 + n=6:60 + n=7:502；对每个图，判定搜索空间是该图所有含顶点的三角形的循环定向在各顶点上的相容指派（与全局三角定向一一对应），由 DFS 穷尽。",
+          "design": "程序 code/exp/exp-000001.py 解决两件事：(1) 把 4≤n≤7 的全部连通无桥简单图一个不漏地列出来；(2) 对每个图 G 判定 (c) 每顶点在某个三角形、(a) 存在全局三角定向、(b) 存在强连通全局三角定向。\n\n(1) 枚举：用 networkx.graph_atlas_g() 取全部 n≤7 个顶点的图的同构类代表（图册对 n≤7 无向图按同构类完备），过滤 4≤n≤7、nx.is_connected、bridgeless（bridgeless() 逐条边删边后做 DFS 验连通：删任一边仍连通 ⇔ 无桥）。这一步纯过滤，不做任何对称性破除，因此不丢图。\n\n(2) 判定：对每个图先算每个顶点 v 的候选表——所有含 v 的三角形 × 两种循环定向，每个候选映射成一组边→方向的部分赋值（方向以 min 端→max 端记为 1）。若某顶点不在任何三角形里 ⇒ (c) 假且立即得 (a),(b) 假（有向 3-圈必落在三角形上），这是逻辑上等价的捷径而非搜索近似。否则在候选上做 MRV 启发式 DFS：每次挑可选候选数最少的未覆盖顶点，要求与已定边向相容，覆盖满全部顶点即得 (a) 的一个见证；见证由独立的 verify_orientation 精确复验（逐点查有向 3-圈 + SCC 判强连通）通过才置 a=True。\n\n(3) 对 (b)：把 (a) 的每个见证交给随机化的强连通补全 complete_strong（按 SCC 源/汇连通块贪心定向未定边），补全结果同样用 verify_orientation 精确验证；强连通补全失败则标 b_status='undetermined_no_strong_witness_in_K_sols'（不写成 no）。\n\n(4) 截断的处置：DFS 带 node_budget=30000 与 max_solutions=30。若截断且一个解也没找到 ⇒ a_status='undetermined_budget'（不写 no）；若已找到 ≥1 个解，则 (a) 由见证直接确证，截断不影响结论。解集大小上限 30 只在已有 ≥30 个解后才触发，此时 (a) 早已确证。\n\n(5) 输出与读数：逐 n 打 PROGRESS；T2 表逐 n 汇总 c/a/b 计数、ce_a/ce_b 反例列表与 undetermined 计数；末行标准 REPRO_RESULT 报 result/bound/strategy/scaling。日志 out/exp-logs/exp-000001.log 显示 576 个候选、n=4:3/5:11/6:60/7:502、T2 表 c=a=b（2/7/36/282）、ce_a=ce_b 空、undetermined=0、REPRO_RESULT.result=supports。",
+          "enumeration": "搜索空间多大、怎么算出来：graph_atlas_g() 对 n≤7 无向图按同构类完备；逐个过筛 n∈[4,7] ∩ 连通 ∩ 无桥（逐边删边验连通）后：n=4 有 3 个、n=5 有 11 个、n=6 有 60 个、n=7 有 502 个，合计 576 个。这与日志首行 'candidate connected bridgeless graphs (n=4..7): 576' 和四条 PROGRESS 的 (checked) 完全一致；每个数都是程序现场筛出来的，不是抄来的。\n\n穷尽的判据（为什么不漏）：\n- 图层（零剪枝）：枚举不做任何对称性破除或抽样，图册里每个 n∈[4,7] 的连通无桥同构类都跑。命题中涉及的 (c),(a),(b) 都是同构不变性质，因此按同构类逐一判定与按全部标号图判定等价，不漏任何一张图。\n- 判定层（(a) 的搜索空间完备）：DFS 在每个未覆盖顶点上选一个「含它的三角形 + 该三角形的循环定向」，并要求公共边方向相容。任一全局三角定向都对应一个相容的逐点选择（每顶点取它所属的那个有向 3-圈）；反之任一相容的逐点选择拼出所有被覆盖边的方向、每个顶点都落在一个有向 3-圈里，即一个全局三角定向。故 DFS 穷尽该空间时「无解」⇔ (a) 为假。\n- 剪枝与截断为什么不丢解：唯一的提前退出「某顶点不在任何三角形 ⇒ a=b=false」是逻辑等价（有向 3-圈必落在三角形上），只会正确排除 c-假图，不会漏 c-真图。node_budget=30000 与 max_solutions=30 只可能导致截断：截断而零解一律记 a_status='undetermined_budget'；max_solutions 只在已有 ≥30 个解后才触发（此时 (a) 已由见证确证）；(b) 的强连通补全是随机启发式，失败也记 'undetermined…' 不记 no。于是这三处只可能让结论变成 inconclusive，绝不会把「c 真而 a 假」的反例漏读成 supports。\n- 边界处理：n 的上下界 4 与 7 都是闭区间取到（n=4 的 3 张与 n=7 的 502 张全部在图册内）；图册对 n≤7 完备，这正是上界 7 的依据，命题只到 7 ⇒ 没有边界外推。n=3 与 n≥8 不在命题范围，不外推。\n- undetermined=0 的读法：T2 表逐 n 与全表汇总里 undetermined 一栏为 0，即没有任何图的 a_status 或 b_status 以 'undetermined' 开头——没有任何图因预算截断或强连通补全失败而悬置。ce_a 与 ce_b 均为空：全部 576 张图上 c 真 ⇔ a 真 ⇔ b 真，反向（c 假 ⇒ a,b 假）由有向 3-圈必落在三角形上直接成立。故该命题在 4≤n≤7 的全部 576 个连通无桥简单图上得证（穷举）。",
+          "timeout": 300,
+          "why": "以 method=exhaustive_search 重出 e-atlas-n7-ws 的穷举凭据，配齐 design / enumeration / exhaustive=true / certificate / search_bound / search_space；脚本直接复用原 code/exp/exp-000001.py（sha256 0a7566b3…）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "own.run_script_experiment",
+        "ok": true,
+        "data": {
+          "experiment_id": "000008",
+          "recorded": true,
+          "result": "supports",
+          "evidence_kind": "proof",
+          "negation_kind": "not_proved",
+          "exit_code": 0,
+          "runtime_sec": 1.391,
+          "code_hash": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+          "report_path": "out/experiments/000008/exhaustion.md",
+          "report_sha256": "d7586f9264b8ab873945f95798eb987a0047c87cbb0f9efd45aa1b58550bcf74",
+          "report_bytes": 6309,
+          "report_blocks": {
+            "design": 1197,
+            "enumeration": 1219,
+            "environment": 44
+          },
+          "report_problems": [],
+          "proof_manuscript": "manuscripts/E/e-proof-000003.md",
+          "manuscript_sha256": "4e34336f164cd33682ee8f4072c93810d88f910301f542f07d0c810825b0c44d",
+          "manuscript_proof_sha256": "ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779",
+          "manuscript_problems": [],
+          "numeric_manuscript": "",
+          "numeric_manuscript_sha256": "",
+          "numeric_manuscript_problems": [],
+          "signed_by": "",
+          "proof_authors": [
+            "E"
+          ],
+          "notes": "[run] exit_code=0，runtime=1.391s，脚本 code/exp/exp-000001.py（sha256 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396）",
+          "reason": "exhaustive_search 实验穷尽了整个论域 ⇒ 等级 `theorem`（历史列 evidence_kind=proof；②③ 的作者 E，理由 exhaustion，证明栏写程序 code/exp/exp-000001.py；覆盖说明已入台账；签名岗位 V 的签由 V 会审后落，现在处于 pending_review）",
+          "conjecture_ledger": {
+            "conjecture_id": "000013",
+            "statement": "设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）当且仅当 G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向当且仅当 G 的每个顶点都属于某个三角形。",
+            "negation_statement": "",
+            "form": "universal",
+            "testable": {},
+            "origin": "experiment:000008",
+            "status": "supported_not_proved",
+            "experiment_ids": [
+              "000008"
+            ],
+            "proof_experiment_id": "",
+            "counterexample_experiment_id": "",
+            "refusal_ref": "",
+            "promoted_to": {},
+            "known_lit_id": "",
+            "withdraw_reason": "",
+            "notes": "E 的实验 exp:000008（supports）落地时自动记账：命题正文逐字是这一行的 `claim`，证据是同一行的读数",
+            "created_at": "2026-12-22T23:53:16+08:00",
+            "updated_at": "2026-12-22T23:53:16+08:00",
+            "created_by": "agent-E-E-exh-1",
+            "updated_by": "agent-E-E-exh-1",
+            "registered_stmt_id": "",
+            "duplicate": false,
+            "ok": true
+          },
+          "d_handoff": {
+            "checked": true,
+            "state": "opened",
+            "key": "d-handoff@000013",
+            "item_id": "t-000675",
+            "owner": "t-000660",
+            "owner_instance": "closing-obligations",
+            "owner_known": true,
+            "owner_source": "in_flight_d",
+            "owner_why": "产出来源的父不是 D（t-000669）⇒ 那一刻唯一在飞的 D 是 t-000660（实例 closing-obligations）",
+            "reason": "新开「待递交」义务 t-000675（收件实例 closing-obligations，在飞台账号 t-000660）",
+            "problems": []
+          },
+          "v_sign": {
+            "checked": true,
+            "state": "waiting",
+            "label": "待签",
+            "delivered": false,
+            "why": "这一份正文还没有一份能算数的签（state=unsigned）：这一版（ef9cd99f4c4c…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差",
+            "channel": "",
+            "ledger": "",
+            "verification_id": "",
+            "verdict": "",
+            "sha": "ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779",
+            "judged": false,
+            "standing": {
+              "checked": true,
+              "state": "unsigned",
+              "body_state": "present",
+              "votes": 0,
+              "need": 2,
+              "votes_source": "none",
+              "sha": "ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779",
+              "statement_id": "",
+              "proof_no": 1,
+              "credential": {
+                "path": "",
+                "artifact_sha": "",
+                "at": "",
+                "verification_id": "",
+                "review_call": "",
+                "recomputable": false,
+                "problem": "",
+                "found": false,
+                "tier": "",
+                "got": 0,
+                "why": "",
+                "manuscript": {
+                  "checked": false,
+                  "matched": false,
+                  "path_matched": false,
+                  "sha_matched": false,
+                  "sign_path": "",
+                  "effective_path": "",
+                  "ledger_path": "",
+                  "target_path": "",
+                  "target_sha": "",
+                  "code": "",
+                  "why": ""
+                },
+                "sign_statement_id": "",
+                "anchor": {
+                  "used": false,
+                  "checked": false,
+                  "owned": false,
+                  "path": "",
+                  "manuscript_id": "",
+                  "why": ""
+                },
+                "body_backing": {
+                  "checked": false,
+                  "state": "unchecked",
+                  "row_found": false,
+                  "row_kind": "",
+                  "row_shas": [],
+                  "artifact_sha": "",
+                  "why": ""
+                }
+              },
+              "evidence": {
+                "rows": 0,
+                "covering": 0,
+                "last_row": {},
+                "axis": "",
+                "verdict": "",
+                "fault_kind": "",
+                "kind_source": "",
+                "fault_at": "",
+                "void_rows": 0,
+                "last_call": "",
+                "secretary_unjudged": false,
+                "secretary_fault": false
+              },
+              "filed": null,
+              "abandoned": null,
+              "filed_why": "没有 store ⇒ 入册/放弃这两格都没查成（不是「没收录」）",
+              "body_why": "正文取自调用方给的那一段（1231 字）",
+              "why": "这一版（ef9cd99f4c4c…）没有任何台账行 ⇒ 一次都没送过 V（真的没审）",
+              "sign_manuscript_mismatch": false,
+              "sign_then_fault": false
+            },
+            "pending": {},
+            "manuscript": {
+              "found": false,
+              "signed": false,
+              "verdict": "",
+              "streak": 0,
+              "need": 0,
+              "proof_sha256": "",
+              "at": "",
+              "signer": "",
+              "ledger": "",
+              "statement_id": "",
+              "mark": "",
+              "problem": "",
+              "manuscript_id": "",
+              "manuscript_key": "000003",
+              "identity_state": "unmatched",
+              "identity_why": "",
+              "state": "unsigned",
+              "checked": true,
+              "sha_matches": null,
+              "body_mismatch": false,
+              "body_sha256": "ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779",
+              "withdrawn": false,
+              "why": "手稿里没有 V 签块（这一份还没签）",
+              "path": "manuscripts/E/e-proof-000003.md"
+            }
+          },
+          "v_sign_hint": "派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/E/e-proof-000003.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报",
+          "next_action": {
+            "tool": "framework_summon",
+            "shape": "summon",
+            "role": "V",
+            "task": "审这一份证明稿 manuscripts/E/e-proof-000003.md（稿号 000003，正文 sha ef9cd99f4c4c…）：判它成立/不成立，给出逐条 findings 与结论；拿到签才算 E 这一趟交差",
+            "manuscript": "manuscripts/E/e-proof-000003.md",
+            "manuscript_id": "000003"
+          }
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.run_script_experiment 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 6,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 6,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.run_script_experiment 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 6,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              6
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 60928,
+        "prompt_cache_miss_tokens": 1107,
+        "tokens_in": 62035,
+        "tokens_out": 6244,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000674"
+    },
+    {
+      "index": 7,
+      "shape": "summon",
+      "payload": {
+        "role": "V",
+        "action": "",
+        "params": {
+          "proof_manuscript": "manuscripts/E/e-proof-000003.md",
+          "experiment_id": "000008",
+          "report_path": "out/experiments/000008/exhaustion.md",
+          "report_sha256": "d7586f9264b8ab873945f95798eb987a0047c87cbb0f9efd45aa1b58550bcf74",
+          "code_path": "code/exp/exp-000001.py",
+          "code_hash": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+          "readonly_facts": {
+            "claim_key": "e-atlas-n7-ws",
+            "result": "supports",
+            "exit_code": 0,
+            "enumerated_total": 576,
+            "by_n": {
+              "4": 3,
+              "5": 11,
+              "6": 60,
+              "7": 502
+            },
+            "n_range": [
+              4,
+              7
+            ],
+            "counterexamples": 0,
+            "undetermined": 0,
+            "source": "networkx.graph_atlas_g() complete for n<=7"
+          }
+        },
+        "why": "e-proof 稿必须拿到 V 签才算过；本拍不派 V，这一趟就不交差。",
+        "task": "审这一份证明稿 manuscripts/E/e-proof-000003.md（稿号 000003，正文 sha ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779）：这是 E 的穷举证据稿（method=exhaustive_search，exp:000008），请按穷举七项机械会审走查并给两态结论（成立 / 有毛病，后者给 defect_step）。送审时不带 statement_id（该命题尚未在册），用 verify_proof(..., proof_manuscript=\"manuscripts/E/e-proof-000003.md\")，与证明栏（稿中那一节穷举论证）、只读读数一起看。"
+      },
+      "result": {
+        "summoned": "V",
+        "action": "",
+        "review_dispatch": {
+          "applies": true,
+          "allowed": true,
+          "checked": true,
+          "rel": "manuscripts/E/e-proof-000003.md",
+          "rel_source": "params",
+          "writer_instance_code": "t-000674",
+          "writer_task_id": "t-000674",
+          "writer_owner": "agent-E-E-exh-1",
+          "writer_source": "claims",
+          "identity_conflict": "",
+          "mine_instance_code": "t-000674",
+          "same_instance": true,
+          "same_task": true,
+          "unattributed": false,
+          "dispatched_by": "",
+          "refused": "",
+          "why": "`manuscripts/E/e-proof-000003.md` 的写者实例码就是本趟（t-000674） ⇒ 放行（动作号只作记录）",
+          "candidates": [
+            "manuscripts/E/e-proof-000003.md"
+          ]
+        },
+        "ok": true,
+        "task_id": "t-000676",
+        "status": "running",
+        "outcome": null,
+        "refusal_reason": null,
+        "preemptible": true,
+        "dispatched": [
+          "t-000676"
+        ],
+        "running": [
+          "t-000676"
+        ],
+        "detail": "还在跑：本步先不等（可抢占）。它回来之后结论会在你下一次被问之前以【子代理返场】投给你 —— 不要因为 status=running 就重派；收工会被拒到它回齐",
+        "roster_considered": true,
+        "roster_name": "V1",
+        "秘书": {
+          "alarms": [],
+          "fail_open": false,
+          "wash": {
+            "checked": true,
+            "washed": false,
+            "refused": "",
+            "reason": ""
+          },
+          "changes": [],
+          "surface_fit": {
+            "checked": false,
+            "fits": null,
+            "paths": [],
+            "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+            "shape": "summon",
+            "reach": {
+              "checked": true,
+              "verdict": "unknown",
+              "hops": [],
+              "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+            }
+          },
+          "reach_fit": {
+            "checked": true,
+            "verdict": "unknown",
+            "hops": [],
+            "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+          },
+          "assessment": {
+            "decision": "可派",
+            "reason": "这一条没点名具体动作（role 级派活）⇒ 不拿动作表去卡它；角色存在性由预筛管",
+            "basis": [
+              "specs/<role>.py 的动作表",
+              "tasks: 同 key 的既有终态行",
+              "没点名动作 ⇒ 动作表那一格不适用"
+            ],
+            "duplicates": [],
+            "alarms": [],
+            "novel": false,
+            "surface": {
+              "checked": false,
+              "fits": null,
+              "paths": [],
+              "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+              "shape": "summon",
+              "reach": {
+                "checked": true,
+                "verdict": "unknown",
+                "hops": [],
+                "reason": "角色 '' 不在能力表里（['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'L', 'M', 'V']）⇒ 判不了"
+              }
+            },
+            "judge": {
+              "checked": false,
+              "reason": "预筛没有报警、也没有重复候选 ⇒ 不必判断"
+            },
+            "engaged": false,
+            "seq": 2
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 61056,
+        "prompt_cache_miss_tokens": 4341,
+        "tokens_in": 65397,
+        "tokens_out": 624,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000674"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "clock.timer_start",
+        "args": {
+          "wait_for": "t-000676",
+          "reason": "等 V 会审 manuscripts/E/e-proof-000003.md（exp:000008 穷举凭据）的签，拿到签才能收工并上报父"
+        },
+        "why": "V 正在审 e-proof-000003；等它给出结论与签名后再收工"
+      },
+      "result": {
+        "tool": "clock.timer_start",
+        "ok": true,
+        "data": {
+          "timer_id": "tm-000239",
+          "kind": "timer",
+          "state": "pending",
+          "to": "self",
+          "task_id": "t-000674",
+          "role": "E",
+          "reason": "等 V 会审 manuscripts/E/e-proof-000003.md（exp:000008 穷举凭据）的签，拿到签才能收工并上报父",
+          "after_sec": null,
+          "due_at": "",
+          "at": "",
+          "remaining_sec": null,
+          "created_at": "2026-12-22T15:56:31.004326+00:00",
+          "clock_status": "ok",
+          "wait_for": "t-000676",
+          "wait_for_resolved": "task:t-000676",
+          "wait_state": "open",
+          "max_wait_sec": null,
+          "park_state": "parked",
+          "parked_at": "2026-12-22T15:56:31.004326+00:00",
+          "parked_sec": 0.397061,
+          "parked_steps": 0,
+          "parked_calls": 0,
+          "purpose": "等 V 会审 manuscripts/E/e-proof-000003.md（exp:000008 穷举凭据）的签，拿到签才能收工并上报父",
+          "purpose_missing": false,
+          "purpose_prompt": ""
+        },
+        "error": "",
+        "meta": {
+          "timer_id": "tm-000239"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 64256,
+        "prompt_cache_miss_tokens": 2513,
+        "tokens_in": 66769,
+        "tokens_out": 163,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000674"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "conductor.ack",
+        "args": {
+          "item_ids": [
+            "t-000686",
+            "t-000687"
+          ],
+          "note": "V 的穷举型证据会审结论已读：成立（零 finding），签已落稿 manuscripts/E/e-proof-000003.md，签 id out/vsigns/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.json，台账 verifications/pending/ef9cd99f…jsonl#u-000015",
+          "close": "acked"
+        },
+        "why": "读完 V 的会审结论与签到位通知，消掉这两条 notice 板项"
+      },
+      "result": {
+        "tool": "conductor.ack",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-000686",
+            "t-000687"
+          ],
+          "already_done": [
+            "t-000686",
+            "t-000687"
+          ],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-000686",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            },
+            {
+              "item_id": "t-000687",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 2,
+          "requested": 2,
+          "by_task_id": "t-000674",
+          "note": "V 的穷举型证据会审结论已读：成立（零 finding），签已落稿 manuscripts/E/e-proof-000003.md，签 id out/vsigns/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.json，台账 verifications/pending/ef9cd99f…jsonl#u-000015",
+          "close": "acked",
+          "reason": "确认了 2 条"
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-000686",
+            "t-000687"
+          ],
+          "already_done": [
+            "t-000686",
+            "t-000687"
+          ],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-000686",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            },
+            {
+              "item_id": "t-000687",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 2,
+          "requested": 2,
+          "by_task_id": "t-000674",
+          "note": "V 的穷举型证据会审结论已读：成立（零 finding），签已落稿 manuscripts/E/e-proof-000003.md，签 id out/vsigns/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.json，台账 verifications/pending/ef9cd99f…jsonl#u-000015",
+          "close": "acked",
+          "reason": "确认了 2 条"
+        },
+        "可退役": [
+          {
+            "task_id": "t-000676",
+            "role": "V",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "板": "- （新）[t-000688] notice·要一个回执 来自 clock：时间到：审这一份证明稿 manuscripts/E/e-proof-000003.md（稿号 000003，正文 sha ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779）：这是 E 的穷举证据稿（method=exhaustive_search，exp:000008），请按穷举七项机械会审走查并给两态结论（成立 / 有毛病，｜等了 6 分钟 40 秒（起于 23:53:26，到于 00:00:06）。它交的是：ok：执行完成\n- （新）[t-000689] notice·要一个回执 来自 clock：时间到：等 V 会审 manuscripts/E/e-proof-000003.md（exp:000008 穷举凭据）的签，拿到签才能收工并上报父｜等了 3 分钟 35 秒（起于 23:56:31，到于 00:00:06）。它交的是：ok：执行完成"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000688] notice·要一个回执 来自 clock：时间到：审这一份证明稿 manuscripts/E/e-proof-000003.md（稿号 000003，正文 sha ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779）：这是 E 的穷举证据稿（method=exhaustive_search，exp:000008），请按穷举七项机械会审走查并给两态结论（成立 / 有毛病，｜等了 6 分钟 40 秒（起于 23:53:26，到于 00:00:06）。它交的是：ok：执行完成\n- （新）[t-000689] notice·要一个回执 来自 clock：时间到：等 V 会审 manuscripts/E/e-proof-000003.md（exp:000008 穷举凭据）的签，拿到签才能收工并上报父｜等了 3 分钟 35 秒（起于 23:56:31，到于 00:00:06）。它交的是：ok：执行完成"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名，父是 D 就写 D）+ 收方 V（穷举那一档送审）；形态：`experiments` 行 + `out/exp-logs/exp-<实验号>.log` + 穷举的 `out/experiments/<实验号>/exhaustion.md` + `manuscripts/E/e-num-<E稿号>.md`；可核字段：`experiments.experiment_id` / `experiments.method` / `experiments.result` / `experiments.exit_code` / `experiments.artifact_paths` / `experiments.counterexample`；算做完：每个断言都有一条 `result` ∈ supports / refutes / inconclusive 且 `exit_code` 是真实值；`refutes` 带非空 `counterexample`；穷举三件套（搜索空间 / 穷尽的判据 / 边界处理）齐、且 V 的签读到。\n我在本条线上的位置：数值实验：把一条断言变成可复现的实验或反例",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000059 M→G：派活：G（派活：写正式论文并编译交付（本轮新增要求）。主题：简单连通无桥 k-正则图的全局三角定向阈值（普通变体 (W) 与强连通变体 (S)，阈值 k=n/2）。四件写清：① 依赖面：正文每一步用到的东西要么在册（statements 里已 V 签的），要么本稿内自证；承重结论只用已 V 签在册的五条：stmt:000064 (W)⟺(T)（manuscripts/F/f-proof-000000.md）、stmt:000065 强连通主定理（f-proof-000001）、stmt:000066 k>n/2 密度引理（f-proof-000002）、stmt:000067 k>n/2 合成推论（f-proof-000003）、stmt:000068 k≤n/2 下界三族反例 G1/G2/G3（f-proof-000004，V 签 u-000013）；相关在册概念行与 4 篇入库文献（lit:）可引；不得编造引文、依赖或实验号；未签 conjecture 与未签穷举行（exp:000004/000006）不得写成已证；论文里的引用只用 stmt:/exp:/lit:/rel:，正式论文里 doc: 会被拒（要用手稿里的成果就在正文重建）。② 证明链：引理→定理的顺序要能一条条追（先 (W)⟺(T) 等价刻画，再 k>n/2 密度引理，再强连通上界，最后下界三族构造），按 statements 依赖与 F 稿实际顺序排。③ 环境与台账号：正文由你亲自 fs.write 到 out/package/main.tex（不要写渲染脚本），用 doc.paper_compile 编出 out/package/main.pdf（看回执 tex_sha256 是否对得上盘上这份 tex，改了正文要重编），用 doc.write_mapping 落 out/package/MAPPING.json 与对应表；对应表每行带 stmt_id；若正文写成 lemma 层，导言区须有 \\newtheorem{lemma}{Lemma} 并用 \\begin{lemma}；同时建一行 documents（kind=paper）的稿件行。④ 送 H 审：写完后把现行 out/package/main.tex（写出 doc_id 与正文落点）送 H.review（派 H 在你这一趟里做，不要写 action），改过版走 H.verify_fixes；交 final 前确认 H 审校报告已落 out/report/<doc_id>-review.md、findings 全落 review_findings 台账。不做 ACCEPTANCE 文件（那是 M 的），不改 statements。）\n- 000060 V→E：V 对 exp:000004 穷举稿的七项机械会审：没查成（缺材料）—— 行内 exhaustion_report 快照仍是旧 sha ebf06e33/3358，盘上报告是 47e36acb/3352；其余六项全过，刷新行内读数后重送。\n- 000061 C→G：五条 V 签命题的 proof_chain 合并读数与先根后叶 order（12 节点 / 7 定义根 / 0 处绕弯），报告 000006\n- 000062 V→E：exp:000006 的穷举会审没查成（missing_material）：盘上报告 sha b56a7607 与 ARTIFACTS 记录 e51da325 不符，第 2、3 项不过，未落台账行\n- 000063 E→M：E 收尾清账回执：两份穷举稿归属/sha 对得上，V 两次会审均 checked=false/missing_material（ARTIFACTS.jsonl 记的仍是旧报告 sha e51da325…，盘上是 47e36acb… / b56a7607…），未落 verifications 行、无签；需非监控回合重新落盘后再送 V。"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 65664,
+        "prompt_cache_miss_tokens": 2408,
+        "tokens_in": 68072,
+        "tokens_out": 526,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000674"
+    },
+    {
+      "index": 11,
+      "shape": "final",
+      "payload": {
+        "final": "已按 method='exhaustive_search' 在同一命题键 e-atlas-n7-ws 上重出穷举凭据并拿到 V 的签，交差。\n\n【新实验行】exp:000008（conjecture 台账自动并到 conjecture_id 000013）\n- method=exhaustive_search；exhaustive 顶格布尔 true；result=supports；exit_code=0（真实退出码，runtime 1.391s）\n- evidence_kind=proof（穷举 + 签 ⇒ 等级 theorem 那一档，非 cross_check）\n- 脚本：code/exp/exp-000001.py，code_hash 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396（原脚本原样复用，未改动，未新建文件）\n- 三块凭据齐：design 1197 字 / enumeration 1219 字 / exhaustive=true，均在回执 report_blocks 里读到；report_problems 空\n- certificate：kind=enumeration_bound，n_cases=576，enumerated_total=576，n_range=[4,7]，by_n={4:3,5:11,6:60,7:502}，undetermined=0，counterexamples=0，source=networkx.graph_atlas_g() complete for n<=7\n- search_bound 已给具体规模格（原 exp:000001 判 no_bound 就是缺这一格）；search_space 同步落了\n\n【落盘物】\n- 穷举报告：out/experiments/000008/exhaustion.md，sha256 d7586f9264b8ab873945f95798eb987a0047c87cbb0f9efd45aa1b58550bcf74（含程序设计思路：graph_atlas_g 对 n≤7 完备 + 576 个连通无桥图的过滤计数 + DFS 节点预算 30000/解上限 30 的处置 + undetermined=0 的读法）\n- 证明稿：manuscripts/E/e-proof-000003.md，正文 sha256 ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779\n- 日志：out/exp-logs/ 对应 exp:000008（脚本原样输出，REPRO_RESULT 报 result=supports / bound / strategy / scaling，每 n 一行 PROGRESS）\n\n【V 会审】派 V（t-000676）走穷举七项机械会审 → 结论「成立」（零 finding），签已落稿，签 id out/vsigns/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.json，落签者 secretary:E，台账 verifications/pending/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.jsonl#u-000015，门槛 1/1。相关 notice 板项 t-000686/t-000687 已 ack；时钟唤醒 t-000688/t-000689 是等待到点的通知（本监控回合只允许 summon/final/note，未再动它们）。\n\n【没做/做不到的一格（如实）】原行 exp:000001 我撤不掉：table.get 返回 row_not_visible（它归同一角色的另一个实例，不是没有这一行；void_experiment 也只撤自己名下的行）。要作废旧行/换号，请 D 或 M 侧处置 —— 这不影响新行 exp:000008 与 V 签的效力。按流程我不直接找 B 入库，从 D 报告的索引四格走。",
+        "evidence": [
+          "exp:000008",
+          "exp:000001",
+          "manuscripts/E/e-proof-000003.md",
+          "out/experiments/000008/exhaustion.md",
+          "out/exp-logs/exp-000001.log",
+          "code/exp/exp-000001.py",
+          "t-000676",
+          "t-000686",
+          "t-000687",
+          "u-000015"
+        ],
+        "notify": {
+          "to": "t-000669",
+          "summary": "exp:000008 已重出为 exhaustive_search 穷举凭据（design/enumeration/exhaustive=true 三块齐，exhaustion.md 已落），V 会审「成立」零 finding、签已到位，e-proof-000003。",
+          "body": "## 交了什么\n\n**新 experiments 行：exp:000008**（同一 claim_key `e-atlas-n7-ws`，覆盖原 method=numeric 的 exp:000001）\n- method = `exhaustive_search`，exhaustive = 布尔 `true`（顶格参数），result = `supports`，exit_code = `0`（真实退出码，runtime 1.391s）\n- evidence_kind = `proof`，等级是「穷举 + V 签」那一档（theorem），**不是** cross_check\n- 脚本 code/exp/exp-000001.py，code_hash `0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396`（原脚本原样复用，未改一字、未新建文件）\n- 三块凭据齐：design（1197 字）/ enumeration（1219 字）/ exhaustive=true，回执 report_blocks 三块齐全、report_problems 空\n- certificate：`{\"kind\": \"enumeration_bound\", \"n_cases\": 576, \"enumerated_total\": 576, \"n_range\": [4,7], \"by_n\": {\"4\":3,\"5\":11,\"6\":60,\"7\":502}, \"undetermined\": 0, \"counterexamples\": 0, \"source\": \"networkx.graph_atlas_g() complete for n<=7\"}`\n- search_bound 给了具体规模格（n_cases / enumerated_total / n_range / by_n），search_space 同步落了 —— 原行判 no_bound 缺的正是这两格\n\n**落盘物**\n- 穷举报告：`out/experiments/000008/exhaustion.md`，sha256 `d7586f9264b8ab873945f95798eb987a0047c87cbb0f9efd45aa1b58550bcf74`，含三块：程序设计思路 / 穷举论证（graph_atlas_g 对 n≤7 完备；576 = 3+11+60+502 个连通无桥图的过滤计数怎么来；DFS 的 30000 节点预算与 30 解上限只把无解情形记成 `undetermined_budget` 而不记成「no」，强连通补全失败同样降 `undetermined`，因此不丢「成立」的证据；undetermined=0 的读法 = 没有一条判定被截断冒充成结论）\n- 证明稿：`manuscripts/E/e-proof-000003.md`，正文 sha256 `ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779`\n- 读数：n=4:3 / 5:11 / 6:60 / 7:502，共 576 图；T2 每 n 的 (c),(W),(S) 计数相等（2=2=2 / 7=7=7 / 36=36=36 / 282=282=282），ce_a / ce_b 空，undetermined=0\n\n**V 会审**（派 V，t-000676）：穷举七项机械会审 → **成立，零 finding**；签已落稿，签 id `out/vsigns/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.json`，落签者 secretary:E，台账 `verifications/pending/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.jsonl#u-000015`，门槛 1/1。\n\n## 要你（和 D）做的\n1. 这是一条穷举 + V 签的 `theorem` 级凭据：**按流程我不自己找 B 入库**，请你在 D 报告的索引四格记一行（evidence_kind=report、evidence_path=out/experiments/000008/exhaustion.md、evidence_sha256=d7586f92…、v_signature={verdict:成立, sha256:ef9cd99f…}），再由你派 B 收录。\n2. 原行 `exp:000001`（method=numeric / cross_check）**我没能撤**：`table.get` 返回 `row_not_visible`，它归同一角色的另一个实例，`void_experiment` 也只撤自己名下的行。若要把旧行作废（reason_code=superseded / voided_code_to 指向 exp:000008 的 code_hash），请 D/M 侧处置 —— 不影响 exp:000008 与 V 签的效力。\n\n## 缺口/未办\n- 无。穷举三件套（搜索空间 / 穷尽的判据 / 边界处理）齐，V 的签读到。",
+          "refs": [
+            "exp:000008"
+          ],
+          "why": "派我这趟活的父是 F（t-000669）：按「拿到 V 签后上报父代理、不要自己入库」的口径把穷举凭据 + 签交回报。"
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000064",
+          "ok": true,
+          "id": "000064",
+          "path": "work/handoffs.jsonl#000064",
+          "to": "F",
+          "brief": "exp:000008 已重出为 exhaustive_search 穷举凭据（design/enumeration/exhaustive=true 三块齐，exhaustion.md 已落），V 会审「成立」零 finding、签已到位，e-proof-000003。",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "t-000669",
+            "kind": "parent",
+            "name": "repair-a",
+            "task_id": "t-000669",
+            "role": "F",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 repair-a（t-000669）、子 V1（t-000676）",
+            "why": "名册成员（parent）⇒ 手稿写角色 F，通知投实例 t-000669",
+            "delivery": "roster",
+            "manuscript_to": "F",
+            "addressed_by": "task_id"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000690",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 67072,
+        "prompt_cache_miss_tokens": 4587,
+        "tokens_in": 71659,
+        "tokens_out": 3812,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000674"
+    }
+  ],
+  "final": "已按 method='exhaustive_search' 在同一命题键 e-atlas-n7-ws 上重出穷举凭据并拿到 V 的签，交差。\n\n【新实验行】exp:000008（conjecture 台账自动并到 conjecture_id 000013）\n- method=exhaustive_search；exhaustive 顶格布尔 true；result=supports；exit_code=0（真实退出码，runtime 1.391s）\n- evidence_kind=proof（穷举 + 签 ⇒ 等级 theorem 那一档，非 cross_check）\n- 脚本：code/exp/exp-000001.py，code_hash 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396（原脚本原样复用，未改动，未新建文件）\n- 三块凭据齐：design 1197 字 / enumeration 1219 字 / exhaustive=true，均在回执 report_blocks 里读到；report_problems 空\n- certificate：kind=enumeration_bound，n_cases=576，enumerated_total=576，n_range=[4,7]，by_n={4:3,5:11,6:60,7:502}，undetermined=0，counterexamples=0，source=networkx.graph_atlas_g() complete for n<=7\n- search_bound 已给具体规模格（原 exp:000001 判 no_bound 就是缺这一格）；search_space 同步落了\n\n【落盘物】\n- 穷举报告：out/experiments/000008/exhaustion.md，sha256 d7586f9264b8ab873945f95798eb987a0047c87cbb0f9efd45aa1b58550bcf74（含程序设计思路：graph_atlas_g 对 n≤7 完备 + 576 个连通无桥图的过滤计数 + DFS 节点预算 30000/解上限 30 的处置 + undetermined=0 的读法）\n- 证明稿：manuscripts/E/e-proof-000003.md，正文 sha256 ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779\n- 日志：out/exp-logs/ 对应 exp:000008（脚本原样输出，REPRO_RESULT 报 result=supports / bound / strategy / scaling，每 n 一行 PROGRESS）\n\n【V 会审】派 V（t-000676）走穷举七项机械会审 → 结论「成立」（零 finding），签已落稿，签 id out/vsigns/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.json，落签者 secretary:E，台账 verifications/pending/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.jsonl#u-000015，门槛 1/1。相关 notice 板项 t-000686/t-000687 已 ack；时钟唤醒 t-000688/t-000689 是等待到点的通知（本监控回合只允许 summon/final/note，未再动它们）。\n\n【没做/做不到的一格（如实）】原行 exp:000001 我撤不掉：table.get 返回 row_not_visible（它归同一角色的另一个实例，不是没有这一行；void_experiment 也只撤自己名下的行）。要作废旧行/换号，请 D 或 M 侧处置 —— 这不影响新行 exp:000008 与 V 签的效力。按流程我不直接找 B 入库，从 D 报告的索引四格走。",
+  "evidence": [
+    "exp:000008",
+    "exp:000001",
+    "manuscripts/E/e-proof-000003.md",
+    "out/experiments/000008/exhaustion.md",
+    "out/exp-logs/exp-000001.log",
+    "code/exp/exp-000001.py",
+    "t-000676",
+    "t-000686",
+    "t-000687",
+    "u-000015"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 1,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 1,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 11,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000686",
+    "t-000687",
+    "t-000688",
+    "t-000689"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 4,
+  "monitor_turns": 1,
+  "wakes": 2,
+  "wake_ids": [
+    "wk-000133",
+    "wk-000134"
+  ],
+  "wake_events": [
+    {
+      "wake_id": "wk-000133",
+      "task_id": "t-000674",
+      "role": "E",
+      "timer_id": "tm-000231",
+      "kind": "timer",
+      "reason": "审这一份证明稿 manuscripts/E/e-proof-000003.md（稿号 000003，正文 sha ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779）：这是 E 的穷举证据稿（method=exhaustive_search，exp:000008），请按穷举七项机械会审走查并给两态结论（成立 / 有毛病，",
+      "purpose": "审这一份证明稿 manuscripts/E/e-proof-000003.md（稿号 000003，正文 sha ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779）：这是 E 的穷举证据稿（method=exhaustive_search，exp:000008），请按穷举七项机械会审走查并给两态结论（成立 / 有毛病，",
+      "purpose_missing": false,
+      "message": "时间到：审这一份证明稿 manuscripts/E/e-proof-000003.md（稿号 000003，正文 sha ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779）：这是 E 的穷举证据稿（method=exhaustive_search，exp:000008），请按穷举七项机械会审走查并给两态结论（成立 / 有毛病，｜等了 6 分钟 40 秒（起于 23:53:26，到于 00:00:06）。它交的是：ok：执行完成",
+      "waited_sec": 403.264532,
+      "triggered_by": "target_event",
+      "wait_for": "task:t-000676",
+      "due_at": "",
+      "fired_at": "2026-12-22T16:00:09.967015+00:00",
+      "mailbox_item_id": "t-000688",
+      "state": "pending"
+    },
+    {
+      "wake_id": "wk-000134",
+      "task_id": "t-000674",
+      "role": "E",
+      "timer_id": "tm-000239",
+      "kind": "timer",
+      "reason": "等 V 会审 manuscripts/E/e-proof-000003.md（exp:000008 穷举凭据）的签，拿到签才能收工并上报父",
+      "purpose": "等 V 会审 manuscripts/E/e-proof-000003.md（exp:000008 穷举凭据）的签，拿到签才能收工并上报父",
+      "purpose_missing": false,
+      "message": "时间到：等 V 会审 manuscripts/E/e-proof-000003.md（exp:000008 穷举凭据）的签，拿到签才能收工并上报父｜等了 3 分钟 35 秒（起于 23:56:31，到于 00:00:06）。它交的是：ok：执行完成",
+      "waited_sec": 221.022504,
+      "triggered_by": "target_event",
+      "wait_for": "t-000676",
+      "due_at": "",
+      "fired_at": "2026-12-22T16:00:12.026830+00:00",
+      "mailbox_item_id": "t-000689",
+      "state": "pending"
+    }
+  ],
+  "clock_pumps": 19,
+  "clock_fired": 2,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "名下没有「已登记、V 签还没到」的稿（正文本目录下 103 份 f-proof/b-proof/e-proof 的稿里有 39 份「已登记」（b-proof×29、e-proof×4、f-proof×6））",
+      "problems": [],
+      "producer": "E",
+      "owner_task": "t-000674",
+      "owner_instance": "E-exh-1",
+      "owner_source": "roster",
+      "unattributed": []
+    },
+    "own_children": [
+      "t-000676"
+    ],
+    "return_given": [
+      "t-000676"
+    ],
+    "reentry_turns": 2,
+    "reentry_reasons": [
+      "派活之后还没给过模型回合：这一批 1 项还在跑（t-000676），这一拍的 waiter 全是在等它们 ⇒ 这一拍返场问模型一次，下一拍起才按挂机口径走",
+      "上一拍是等谁的唤醒（t-000676 回来）—— 那一拍按 ③ 跳过，那一批的产出现在就在上下文里 ⇒ 这一拍返场问模型（不许再睡一拍）"
+    ],
+    "woke_turns": 1,
+    "skip_calls": 1,
+    "woke_reasons": [
+      "event"
+    ]
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": 0,
+  "still_unsubmitted": [
+    {
+      "manuscript_id": "000003",
+      "manuscript": "manuscripts/E/e-proof-000003.md",
+      "proof_no": 1,
+      "signed": true,
+      "signed_sha": "ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779",
+      "current_sha": "ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779",
+      "sha_matches": true,
+      "state": "already_submitted",
+      "why": "`tasks.artifacts` 里已经有 e-proof 稿号 000003 的提交记号 ⇒ 幂等：不重复写"
+    }
+  ],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000064"
+  ],
+  "summons": [
+    "V"
+  ],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [
+    {
+      "kind": "summon",
+      "counted": true,
+      "task_id": "t-000676",
+      "role": "V",
+      "step": 7,
+      "status": "running",
+      "outcome": "",
+      "handoff_id": "",
+      "outputs": [
+        "t-000676",
+        "proof-000003",
+        "manuscripts/E/e-proof-000003.md"
+      ],
+      "disposition": ""
+    }
+  ],
+  "summons_total": 1,
+  "summons_consumed": 1,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 1,
+    "summons_consumed": 1,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [
+      {
+        "kind": "summon",
+        "counted": true,
+        "task_id": "t-000676",
+        "role": "V",
+        "step": 7,
+        "status": "running",
+        "outcome": "",
+        "handoff_id": "",
+        "outputs": [
+          "t-000676",
+          "proof-000003",
+          "manuscripts/E/e-proof-000003.md"
+        ],
+        "disposition": "consumed",
+        "evidence": {
+          "step": 8,
+          "shape": "tool",
+          "effect": "工具 clock.timer_start",
+          "refs": [
+            "t-000676",
+            "proof-000003",
+            "manuscripts/E/e-proof-000003.md"
+          ]
+        }
+      }
+    ],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "E",
+    "prompt_sha256": "3380f9e3c9b4b7eed754a1e43d0893127375c93ac40762f19671f1312e3f31ed",
+    "prompt_chars": 59861,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 9,
+    "tokens_in": 566310,
+    "tokens_out": 45911,
+    "usd": 0.033616,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 9,
+    "no_request_calls": 0,
+    "hit": 536576,
+    "miss": 29734,
+    "unknown_calls": 0,
+    "tokens_in": 566310,
+    "hit_rate": 0.9475,
+    "mismatched_calls": 0,
+    "saved_usd": 0.078877,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 581.469,
+  "end_ts": "2026-12-23T00:00:33+08:00",
+  "notes": [
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000660：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "第 8 步返场：子代理回来 0 条，还在跑 1 条（这一拍为了返场没等子：返场判据给过之后才等）",
+    "第 9 步返场：子代理回来 1 条，还在跑 0 条（等待 209.5s，原因 settled）",
+    "返场（Q22）：上一拍是等谁的唤醒（t-000676 回来）—— 那一拍按 ③ 跳过，那一批的产出现在就在上下文里 ⇒ 这一拍返场问模型（不许再睡一拍）",
+    "缓存读数：命中 536576 / 未命中 29734 token，命中率 94.8%（9 次调用）；按 modelcost 口径估算可省 约 0.078877 美元",
+    "子产出处理读数：summons_total=1，consumed=1，waived=0，unknown=0，unconsumed=0",
+    "有稿文件，但这一趟没有一份可提交 ⇒ 逐条理由见 still_unsubmitted"
+  ],
+  "final_payload": {
+    "final": "已按 method='exhaustive_search' 在同一命题键 e-atlas-n7-ws 上重出穷举凭据并拿到 V 的签，交差。\n\n【新实验行】exp:000008（conjecture 台账自动并到 conjecture_id 000013）\n- method=exhaustive_search；exhaustive 顶格布尔 true；result=supports；exit_code=0（真实退出码，runtime 1.391s）\n- evidence_kind=proof（穷举 + 签 ⇒ 等级 theorem 那一档，非 cross_check）\n- 脚本：code/exp/exp-000001.py，code_hash 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396（原脚本原样复用，未改动，未新建文件）\n- 三块凭据齐：design 1197 字 / enumeration 1219 字 / exhaustive=true，均在回执 report_blocks 里读到；report_problems 空\n- certificate：kind=enumeration_bound，n_cases=576，enumerated_total=576，n_range=[4,7]，by_n={4:3,5:11,6:60,7:502}，undetermined=0，counterexamples=0，source=networkx.graph_atlas_g() complete for n<=7\n- search_bound 已给具体规模格（原 exp:000001 判 no_bound 就是缺这一格）；search_space 同步落了\n\n【落盘物】\n- 穷举报告：out/experiments/000008/exhaustion.md，sha256 d7586f9264b8ab873945f95798eb987a0047c87cbb0f9efd45aa1b58550bcf74（含程序设计思路：graph_atlas_g 对 n≤7 完备 + 576 个连通无桥图的过滤计数 + DFS 节点预算 30000/解上限 30 的处置 + undetermined=0 的读法）\n- 证明稿：manuscripts/E/e-proof-000003.md，正文 sha256 ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779\n- 日志：out/exp-logs/ 对应 exp:000008（脚本原样输出，REPRO_RESULT 报 result=supports / bound / strategy / scaling，每 n 一行 PROGRESS）\n\n【V 会审】派 V（t-000676）走穷举七项机械会审 → 结论「成立」（零 finding），签已落稿，签 id out/vsigns/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.json，落签者 secretary:E，台账 verifications/pending/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.jsonl#u-000015，门槛 1/1。相关 notice 板项 t-000686/t-000687 已 ack；时钟唤醒 t-000688/t-000689 是等待到点的通知（本监控回合只允许 summon/final/note，未再动它们）。\n\n【没做/做不到的一格（如实）】原行 exp:000001 我撤不掉：table.get 返回 row_not_visible（它归同一角色的另一个实例，不是没有这一行；void_experiment 也只撤自己名下的行）。要作废旧行/换号，请 D 或 M 侧处置 —— 这不影响新行 exp:000008 与 V 签的效力。按流程我不直接找 B 入库，从 D 报告的索引四格走。",
+    "evidence": [
+      "exp:000008",
+      "exp:000001",
+      "manuscripts/E/e-proof-000003.md",
+      "out/experiments/000008/exhaustion.md",
+      "out/exp-logs/exp-000001.log",
+      "code/exp/exp-000001.py",
+      "t-000676",
+      "t-000686",
+      "t-000687",
+      "u-000015"
+    ],
+    "notify": {
+      "to": "t-000669",
+      "summary": "exp:000008 已重出为 exhaustive_search 穷举凭据（design/enumeration/exhaustive=true 三块齐，exhaustion.md 已落），V 会审「成立」零 finding、签已到位，e-proof-000003。",
+      "body": "## 交了什么\n\n**新 experiments 行：exp:000008**（同一 claim_key `e-atlas-n7-ws`，覆盖原 method=numeric 的 exp:000001）\n- method = `exhaustive_search`，exhaustive = 布尔 `true`（顶格参数），result = `supports`，exit_code = `0`（真实退出码，runtime 1.391s）\n- evidence_kind = `proof`，等级是「穷举 + V 签」那一档（theorem），**不是** cross_check\n- 脚本 code/exp/exp-000001.py，code_hash `0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396`（原脚本原样复用，未改一字、未新建文件）\n- 三块凭据齐：design（1197 字）/ enumeration（1219 字）/ exhaustive=true，回执 report_blocks 三块齐全、report_problems 空\n- certificate：`{\"kind\": \"enumeration_bound\", \"n_cases\": 576, \"enumerated_total\": 576, \"n_range\": [4,7], \"by_n\": {\"4\":3,\"5\":11,\"6\":60,\"7\":502}, \"undetermined\": 0, \"counterexamples\": 0, \"source\": \"networkx.graph_atlas_g() complete for n<=7\"}`\n- search_bound 给了具体规模格（n_cases / enumerated_total / n_range / by_n），search_space 同步落了 —— 原行判 no_bound 缺的正是这两格\n\n**落盘物**\n- 穷举报告：`out/experiments/000008/exhaustion.md`，sha256 `d7586f9264b8ab873945f95798eb987a0047c87cbb0f9efd45aa1b58550bcf74`，含三块：程序设计思路 / 穷举论证（graph_atlas_g 对 n≤7 完备；576 = 3+11+60+502 个连通无桥图的过滤计数怎么来；DFS 的 30000 节点预算与 30 解上限只把无解情形记成 `undetermined_budget` 而不记成「no」，强连通补全失败同样降 `undetermined`，因此不丢「成立」的证据；undetermined=0 的读法 = 没有一条判定被截断冒充成结论）\n- 证明稿：`manuscripts/E/e-proof-000003.md`，正文 sha256 `ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779`\n- 读数：n=4:3 / 5:11 / 6:60 / 7:502，共 576 图；T2 每 n 的 (c),(W),(S) 计数相等（2=2=2 / 7=7=7 / 36=36=36 / 282=282=282），ce_a / ce_b 空，undetermined=0\n\n**V 会审**（派 V，t-000676）：穷举七项机械会审 → **成立，零 finding**；签已落稿，签 id `out/vsigns/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.json`，落签者 secretary:E，台账 `verifications/pending/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.jsonl#u-000015`，门槛 1/1。\n\n## 要你（和 D）做的\n1. 这是一条穷举 + V 签的 `theorem` 级凭据：**按流程我不自己找 B 入库**，请你在 D 报告的索引四格记一行（evidence_kind=report、evidence_path=out/experiments/000008/exhaustion.md、evidence_sha256=d7586f92…、v_signature={verdict:成立, sha256:ef9cd99f…}），再由你派 B 收录。\n2. 原行 `exp:000001`（method=numeric / cross_check）**我没能撤**：`table.get` 返回 `row_not_visible`，它归同一角色的另一个实例，`void_experiment` 也只撤自己名下的行。若要把旧行作废（reason_code=superseded / voided_code_to 指向 exp:000008 的 code_hash），请 D/M 侧处置 —— 不影响 exp:000008 与 V 签的效力。\n\n## 缺口/未办\n- 无。穷举三件套（搜索空间 / 穷尽的判据 / 边界处理）齐，V 的签读到。",
+      "refs": [
+        "exp:000008"
+      ],
+      "why": "派我这趟活的父是 F（t-000669）：按「拿到 V 签后上报父代理、不要自己入库」的口径把穷举凭据 + 签交回报。"
+    }
+  },
+  "task_id": "t-000674"
+}

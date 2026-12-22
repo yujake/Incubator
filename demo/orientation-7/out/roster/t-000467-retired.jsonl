@@ -1,0 +1,2 @@
+{"at": "2026-12-22T21:08:19+08:00", "branch": "waiting_no_children", "name": "V1", "owner": "t-000467", "reason": "下界证明稿 f-proof-000004.md 已交差并经 V 签、B 收录 stmt:000068，不再用；级联销号：随 F-low1（t-000467） 一起退场", "role": "V", "seq": 1, "task_id": "t-000474"}
+{"at": "2026-12-22T21:08:20+08:00", "branch": "waiting_no_children", "name": "V2", "owner": "t-000467", "reason": "下界证明稿 f-proof-000004.md 已交差并经 V 签、B 收录 stmt:000068，不再用；级联销号：随 F-low1（t-000467） 一起退场", "role": "V", "seq": 2, "task_id": "t-000489"}

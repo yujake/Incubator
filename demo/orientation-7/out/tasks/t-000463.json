@@ -1,0 +1,24 @@
+{
+ "action": "run_once",
+ "at": "2026-12-22T20:23:16+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 827,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"A.run_once（无参）这一趟没有可领的检索请求：skipped_reason=no_pending_request，processed=0，queue_pending=0。全表待裁 0 条（8 个委托 r-000001/02/04/05/06/08/09/10 全部已清表，cleared_at 齐）；literature.processed 全为真，无未消化行；名册无子代理在飞（trace.children count=0）。既有成果不变：literature 4 篇在库（含 lit:000000、lit:000001），statements 概念行 60 / relations 61（上一趟已核），上一趟 r-000012 终局 all_rejected 已收口。这一趟无需再判收、无待提交、无待清表，直接收工。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\A-20261222-202316-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 3, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "7a11923ce4160615a710f8bde6b4c18a55609b85f868f278dd342563227eea9b",
+ "readings": {},
+ "role": "A",
+ "status": "done",
+ "task_id": "t-000463"
+}

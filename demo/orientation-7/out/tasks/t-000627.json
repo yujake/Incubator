@@ -1,0 +1,24 @@
+{
+ "action": "run_once",
+ "at": "2026-12-22T21:50:40+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2253,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"A.run_once（无参）已跑完并清表。领跑 r-000013（for_question_id=000002，submitted_by=agent-D，中文题面「设 n,k 满足 nk 为偶数、2≤k≤n−1…k>n/2 时每个连通无桥 k-正则图是否都有定向使每顶点落在有向 3-圈」）：own.run_once 回执 processed=1, outcome='all_rejected'，openalex 只回 0 条题录（题面式说法所致，不是「这篇不存在」）。换招两次并留痕：① openalex 长串 `cyclic triangle covering every vertex orientation regular graph` → 0 命中（phrase_zero_recall_fallback）；② crossref 短规范词 `directed triangle orientation graph` → 10 条候选，唯一带 pdf_url 的是 Grzesik–Volec《Degree Conditions Forcing Directed Cycles》(IMRN 2022, doi 10.1093/imrn/rnac114) → 暂存槽 000094 → oup 直链 http_403（all_sources_failed，不重试）→ 自拼 arXiv URL 被 url_not_from_candidate 拒 → 按手册换源：openalex precise 按题名重查取 provider 返回的 pdf_url，lit.stage_add 同 DOI 更新原槽 url（updated 000094）→ arxiv.org/pdf/2102.12830 HTTP 200 / 381490 字节 → text.extract 31 页 95240 字 readable → fs.read + fs.search 审内容 → 判 rejected_off_topic（该文研究最小半度阈值强迫有向圈，摘要明言 directed triangle 正是它排除在外的一档，与 q:000002 的「k-正则图全局三角定向」不符；与 r-000006 槽 000044 旧判一致）。收尾：lit.stage_list(r-000013,pending)=0 → lit.stage_reject(000094) → lit.admit_all(request_id=r-000013) 提交清表，报告 manuscripts/A/a-report-000008.md（admitted 0 / not_admitted 1）。全表复核 lit.stage_list(\\\"*\\\",pending)=0：95 行候选 4 admitted / 91 rejected / 0 pending，pending_total=0；无待办检索请求（table.list done=false → 0；回执里的 queue_pending=1 与实查不符，以实查为准）；literature 4 行 processed 全真（无新入库，故本趟不派 B）；名册 0 子在飞；out/lit-experience.md 已追加本趟两条可复用经验。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\A-20261222-215040-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 32, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "0ee03b6b28a07205600d3b63908f4fe5e9b39535af7eaec8241809dd55ecf172",
+ "readings": {},
+ "role": "A",
+ "status": "done",
+ "task_id": "t-000627"
+}

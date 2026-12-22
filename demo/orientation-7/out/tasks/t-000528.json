@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:59:48+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3553,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"这一趟**没能落判词**——`verify.verify_proof` 受控拒（`reason=statement_scope_fault_unamended`，checked=true，blocked=true）：不落台账行、不签发，`verdict` 为空。这不是「成立」，也不是「有毛病」，是第三态「被闸挡、没查成」，我不拿它冒充结论。\\n\\n**闸挡在哪**：v-000002（2026-12-22T19:35:29）把缺陷归到命题层（defect_step 1、defect_scope=statement），而此后 statements 000040 的 `_statement_amend_history` 没有新增任何一条改命题本身的记录（status 未 → abandoned/refuted/superseded，statement_full/label 未改，现有 0 条）。这一版 B 改的是**手稿 `## 命题` 的字面**，不是**台账里在册的命题正文**——闸认的是台账。硬读数：`table.get(statements,000040).statement_full` 仍为「顶点划分为 {v}∪A∪B 的完全三部图。」，而现行手稿（正文 sha c1f53ec7…）`## 命题` 已写成「设 ℓ 为正整数。K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |{v}| = 1 且 |A| = |B| = ℓ、异部之间全连边而部内不连边的完全三部图。」——两者现在**逐字不一致**（同族 000039 / 000005 的惯例是手稿 `## 命题` 与 statement_full 相同）。\\n\\n**我对现行正文的实质读法**（供 B 参考，不构成台账判词）：稿上四段逐一核过——① 存在：取单点集 {v} 与两个两两不交的 ℓ 元集 A、B，异部全连边、部内不添边，对每个正整数 ℓ 成立；② 与选择无关：只改标号，同 ℓ 同构；③ 范围与类型：ℓ 为正整数、量词域正整数集非空且无限、|A|=|B|=ℓ、|{v}|=1、顶点数 1+2ℓ，对固定 ℓ 顶点集有限——前一轮 v-000001 指出的「量词域有限非空」冲突已消；④ 无循环：只用 complete tripartite graph / 顶点划分等先行概念。依赖段空表与 `verify.cited_surface` 读数一致（surface_n=0、problems 空）。沿前提 / 计算 / 逻辑 / 强度 / 依赖面五条角度，**正文里我没有可指到步号的缺陷**；第 ⑤ 条「台账一致」上差的正是上面那一格——该差落在**命题层**，不在证明层。\\n\\n**为什么我不走撤回那一档**：闸给的第二条出路是 V 显式给 `defect_scope=\\\"proof\\\"`（或 `style`）表示「缺陷不在命题层」。我不给——台账里在册的 000040 命题原文没改，下游读到的仍是「顶点划分为 {v}∪A∪B 的完全三部图。」那一句，v-000002 指出的命题层缺陷在册面上仍在，我不能替它说已经不在。\\n\\n**请 B 走第一条出路再重送**：(i) 把 statements 000040 的命题正文按正确表述改到位（在册行正文只读 ⇒ 放弃旧的 + 登记新的，新行 statement_full 写明 ℓ 为正整数、|{v}|=1、|A|=|B|=ℓ、异部全连边部内不连边），并让手稿 `## 命题` 与新 statement_full 对齐；然后重送，这一趟会被闸放行、我照常逐条判。(ii) 若 B 认为 000040 的定义来自 lit:000000、statement_full 不宜改写，那就走「新登记一条概念 + 让手稿命题与它对齐」的同一条路。另请核对 `manuscript_sha256`：台账里记的是旧文件指纹，现行手稿的 fs sha256 是 7627c21d…（正文 sha 为 c1f53ec7…，与送审读数一致）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-205948-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 13, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "dcd6cc23abdf688fb55a0a89a5ee3ddac6a66da84e8a1556272f53995619f976",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000528"
+}

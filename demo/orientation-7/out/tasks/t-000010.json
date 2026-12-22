@@ -1,0 +1,24 @@
+{
+ "action": "run_once",
+ "at": "2026-12-22T21:23:13+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1363,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"这一趟是 M 的手稿 000032 的收口回执 + 两条转交项的处置。① r-000012 已用 own.run_once 认领跑完：done=true，outcome=all_rejected，result_lit_ids=[]——topic 是中文题面，上游返回 0 条题录（last_error=查无此文）；按口径换规范英文术语补查两次（'strongly connected orientation directed triangles' 回 15 条、另一式 2 条），逐条看过与本题无实质交集，未入库。② search_requests 全表 12 行 done=true、outcome 全非 null（r-000001/r-000004/r-000008/r-000010=ok 共 4 篇入库；其余 8 条 all_rejected），**没有 outcome=null 的未终局行**。③ lit_candidates 全表待裁 0（94 行：4 admitted / 90 rejected，逐委托均已清表），收尾三步齐。④ 转交项 t-000603 已消；t-000601 是 B 的写面（statements 000033 为 kind=concept，proof_text 空、reviewed=false，V 签在 manuscripts/B/b-proof-000033.md）——statements 只能由 B 经 own.register_statement / abandon 落，我（A）结构上写不了，如实上报缺口，不代做。⑤ 名册：B-digest-1（t-000011）已静默、in_flight=0。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\A-20261222-212313-001.json\", \"messages\": [\"M\"], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 11, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "017ad964da5a3fa88faad7e25e6ddc05117fe85720f60833f8b1b534c582b051",
+ "readings": {},
+ "role": "A",
+ "status": "done",
+ "task_id": "t-000010"
+}

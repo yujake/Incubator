@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:03:48+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2944,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审 manuscripts/B/b-proof-000036.md（stmt 000036，概念「K−4 graph」，现行正文 sha ec72a1a264e11ba6a363e55aed35c838ac8d41b987ad19096dcd25868f774404）—— 两态判词：成立，findings 为空，defect_step 为 null。\\n\\n按写成后的样子整体重读，六条角度逐条过：\\n① 前提轴：全篇是纯定义型（kind=concept），无隐藏假设；开头「记号约定：K⁻4 指 K4 删去一条边所得的图」把上一轮 v-000001 指出的记号未定义补上了；定义域「顶点集有限非空；可删的边取自 K4 的 6 条边（有限非空）」写明，量词域不再是空话（v-000003 第二条已落实）。\\n② 计算轴：K4 有 6 条边、删一边余 5 条、顶点 4 个，计数与图论事实一致。\\n③ 逻辑轴：第二段把「K4 的边传递」由括号里的断言改成了论证（v-000003 的 defect_step 2 已补）—— e、f 不交（取 σ(a)=c、σ(b)=d 并把余下两点配对）、共顶点（重命名 a=c，固定共同顶点，σ(b)=d 并按双射补全余下点）、e=f（恒等）三情形穷尽；每情形 σ 都是 {1,2,3,4} 上的双射，而 K4 是完备图，任一顶点置换都保持邻接，故 σ 是 K4 自同构且 σ(e)=f，从而 K4−e ≅ K4−f；「无循环」段只用到 K4 与删边等先行概念，无循环依赖。\\n④ 强度轴：结论「按同构唯一、不依赖删哪条边也不依赖顶点标号」与命题「The graph obtained from K4 by removing one edge.」逐字对得上，没有多出比原文更强的断言。\\n⑤ 台账一致：table.get(statements, 000036) 的 statement_full 与稿的 `## 命题` 段字面一致；稿的 `manuscript_sha256` 与稿头「正文sha」一致；kind=concept、grade=not_applicable（概念不进等级链，不涉引用够格问题）。\\n⑥ 依赖面：verify.cited_surface 回 surface_n=0、not_in_ledger 为空，正文无任何 `stmt:` 引用，与稿的 `## 依赖` 空表一致（是「扫了确实是空」）。\\n\\n台账落盘与签的情况（如实报，属没查成、不是有毛病）：本轮 verify.verify_proof 已把两态行落进 verifications/000036.jsonl（现行 sha 下已有 v-000004 / v-000005 两条 成立 行），但秘书的语义判定这一转没接上（judge_bad_json：返回不是合法 JSON），读数 checked=false、state=holding、streak 1/2、issued=false ⇒ 这一签没发出来。这是秘书模型缝的没查成，不是「有毛病」，不许按缺陷打回 F/B；待秘书判定接上之后按同一正文 sha（ec72a1a2…）重签即可，不需要改稿。另注意上一版的 f6175a9e…（v-000003 判有毛病的那一份）与这一份不是同一正文，旧行不折进这一份的签。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-210348-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "67b11892823de075ff622bd7f5cc8fb40dde07f7ef9d50ef8a2dde38a59b6336",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000561"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T03:54:00+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 785,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"triangle 收尾第 5 跑：46 条 selfheal:concept-proof 义务按价值清完 —— 本批 46 条 concept 中 20 条在本趟之前已 abandoned、17 条本趟按 no_longer_needed 放弃（全部走 table.update，回执 routed 成功）、9 条保留且全部 bits.reviewed=true（零缺签）。MAPPING 承重的 4 条如实报缺：000005/000047 已签且 active，000002/000053 早已 abandoned 且无签（非本趟所为，table.update 不可逆，未擅自恢复）。tier 三条（000062/000063/000069）全部早已 abandoned，未再判档位。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-035400-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 45, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "f4a781490876601dbb52822d01210d56c399e8e007082de002c0adff4a45fe2f",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000879"
+}

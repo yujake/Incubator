@@ -1,0 +1,924 @@
+===== page 1 =====
+Counting graph orientations
+with no directed triangles
+Pedro Ara´ujoa
+F´abio Botlerb
+Guilherme Oliveira Motab
+Submitted: Apr 1, 2024; Accepted: Jan 18, 2025; Published: Jul 4, 2025
+c© The authors. Released under the CC BY-ND license (International 4.0).
+Abstract
+Alon and Yuster proved that the number of orientations of any n-vertex graph in
+which every K3 is transitively oriented is at most 2⌊n2/4⌋for n 󰃍104 and conjectured
+that the precise lower bound on n should be n 󰃍8. We conﬁrm their conjecture
+and, additionally, characterize the extremal families by showing that the balanced
+complete bipartite graph with n vertices is the only n-vertex graph for which there
+are exactly 2⌊n2/4⌋such orientations.
+Mathematics Subject Classiﬁcations: 05C35
+1
+Introduction
+Given a graph G and an oriented graph 󰂓H, we say that 󰂓G is an 󰂓H-free orientation of G if
+󰂓G contains no copy of 󰂓H. We denote by D(G, 󰂓H) the family of 󰂓H-free orientations of G
+and we write D(G, 󰂓H) = |D(G, 󰂓H)|. In 1974, Erd˝os [7] posed the problem of determining
+the maximum number of 󰂓H-free orientations of G, for every n-vertex graph G. Formally,
+we deﬁne D(n, 󰂓H) = max{D(G, 󰂓H) : G is an n-vertex graph}.
+Since every orientation of an H-free graph does not contain any orientation 󰂓H of H,
+it is fairly straightforward to see that D(n, 󰂓H) 󰃍2ex(n,H), where ex(n, H) is the maximum
+number of edges in an H-free graph on n vertices. For a tournament 󰂓Tk on k vertices,
+Alon and Yuster [3] proved that D(n, 󰂓Tk) = 2ex(n,Kk) for n 󰃍n0 with a very large n0, as
+they use the Regularity Lemma [9]. For tournaments with three vertices, they avoid using
+the regularity lemma to prove that D(n, T3) = 2⌊n2/4⌋for n 󰃍n0, where n0 is slightly less
+than 10000. Furthermore, for the strongly connected triangle, denoted by K↻
+3 , using a
+computer program they veriﬁed that D(8, K↻
+3 ) = 216 and D(n, K↻
+3 ) = n! for n 󰃑7. In
+view of this, Alon and Yuster posed the following conjecture.
+aInstitute of Computer Science of the Czech Academy of Sciences, Pod Vod´arenskou vˇeˇz´ı 2, 18207,
+Prague, Czech Republic (araujo@cs.cas.cz).
+bInstituto de Matem´atica e Estat´ıstica, Universidade de S˜ao Paulo, S˜ao Paulo, Brazil
+(fbotler@ime.usp.br, mota@ime.usp.br).
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+https://doi.org/10.37236/12923
+===== page 2 =====
+Conjecture 1 (Alon and Yuster [3]). For n 󰃍1, we have D(n, K↻
+3 ) = max{2⌊n2/4⌋, n!}.
+Using a simple exaustive testing, one can check that K4,4 is the only 8-vertex graph
+that maximizes D(8, K↻
+3 ). This fact together with the veriﬁcation made by Alon and
+Yuster for graphs with at most seven vertices implies the following proposition.
+Proposition 2. D(8, K↻
+3 ) = 216 and among all graphs with 8 vertices, D(G, K↻
+3 ) = 216
+if and only if G ≃K4,4. Furthermore, D(n, K↻
+3 ) = n! for 1 󰃑n 󰃑7.
+In this paper we prove the following result that conﬁrms Conjecture 1 and states that
+the balanced complete bipartite graph is the only n-vertex graph for which there are
+exactly 2⌊n2/4⌋orientations with no copy of K↻
+3 .
+Theorem 3. For n 󰃍8, we have D(n, K↻
+3 ) = 2⌊n2/4⌋. Furthermore, among all graphs G
+with n vertices, D(G, K↻
+3 ) = 2⌊n2/4⌋if and only if G ≃K⌊n/2⌋,⌈n/2⌉.
+Overview of the paper. Our proof is divided into two parts. Proposition 15 deals with
+graphs with at most 13 vertices, and its proof is given in the appendix (Section 5); and
+Theorem 3 deals with general graphs (Section 3). The proofs of these results are somehow
+similar and consist of an analysis of the size of a maximum clique of the given graph. In
+each step, we partition the vertices of a graph G into a few parts and, using the results
+presented in Section 2, explore the orientations of the edges between these parts that lead
+to K↻
+3 -free orientations of G. Our proof is then reduced to solving a few equations which,
+in the case of the proof of Proposition 15, can be checked by straightforward computer
+programs. In Section 4 we present some open problems. The reader is referred to [4, 6]
+for standard terminology in this paper.
+2
+Extensions of K↻
+3 -free orientations
+In this section we provide several bounds on the number of ways one can extend a K↻
+3 -free
+orientation of a subgraph of a graph G to a K↻
+3 -free orientation of G.
+Given subgraphs G1 and G2 of G, we write G1 ∪G2 for the subgraph of G with
+vertex set V (G1) ∪V (G2) and edge set E(G1) ∪E(G2). Let 󰂓G1 and 󰂓G2 be orientations,
+respectively, of G1 and G2 with the property that any edge of E(G1) ∩E(G2) gets the
+same orientation in 󰂓G1 and 󰂓G2. We denote by 󰂓G1∪󰂓G2 the orientation of G1∪G2 following
+the orientations 󰂓G1 and 󰂓G2.
+Let G be a graph and S ⊆E(G). For simplicity, we say that an orientation of the
+subgraph G[S] of G induced by the set of edges S is an orientation of S.
+The next
+deﬁnition is a central concept of this paper.
+Deﬁnition 4 (Compatible orientations). Given a graph G, disjoint sets S, T ⊆E(G) and
+orientations 󰂓S of S and 󰂓T of T, we say that 󰂓S and 󰂓T are compatible if 󰂓S ∪󰂓T is K↻
+3 -free.
+Given a graph G and disjoint sets A, B ⊆V (G), denote by EG(A, B) the set of edges
+of G between A and B and by G[A, B] the spanning subgraph of G induced by EG(A, B).
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+2
+===== page 3 =====
+It is useful to have an upper bound on number of K↻
+3 -free orientations of EG(A, B) that
+are compatible with a ﬁxed orientation of G[A] ∪G[B]. This quantity is precisely the
+maximum number of ways one can extend a K↻
+3 -free orientation of G[A] ∪G[B] to a
+K↻
+3 -free orientation of G[A ∪B].
+Deﬁnition 5. Given a graph G and disjoint sets A, B ⊆V (G), let T = G[A]∪G[B]. We
+deﬁne extG(A, B) as follows:
+extG(A, B) =
+max
+󰂓T∈D(T,K↻
+3 )
+|{󰂓S ∈D(G[A, B], K↻
+3 ): 󰂓S and 󰂓T are compatible}|.
+For simplicity, when A = {u}, we write extG(u, B) instead of extG({u}, B). In the rest
+of this section we give upper bounds for extG(A, B) for speciﬁc graphs G and subgraphs
+G[A] and G[B]. If A induces a complete graph with k vertices, then we remark that any
+K↻
+3 -free orientation 󰂓S of G[A] is a transitive orientation, which thus induces a unique
+ordering (v1, . . . , vk) of the vertices of A, called the transitive ordering of 󰂓S, such that
+every edge {vi, vj} (1 󰃑i < j 󰃑k) is oriented from vi to vj in 󰂓S.
+Given a graph G, a vertex v ∈V (G) and a clique W ⊆V (G) \ {v}, we denote
+by dG(v, W) the number of neighbors of v in W. Consider a K↻
+3 -free orientation 󰂓W of
+G[W] and note that if we have a transitive ordering (w1, . . . , wk) of 󰂓W, then there are
+exactly dG(v, W) + 1 ways to extend this ordering to a transitive ordering of v ∪W, as
+it depends only on the position in which we place v in (w1, . . . , wk) with respect to its
+neighbors in W (there are dG(v, W) + 1 such positions). We summarize this discussion in
+the following proposition.
+Proposition 6. Given a graph G, v ∈V (G) and W ⊆V (G)\{v}. If G[W] is a complete
+graph, then extG(v, W) = dG(v, W) + 1.
+In the next two results, we give an upper bound for extG(A, B) when A induces a
+complete graph and B = {u, v} is an edge. We denote by dA(x) the neighborhood of x in
+A and dA(x, y) denotes the number of common neighbors of x and y in A.
+Lemma 7. Let r 󰃍3 be an integer and let G be a graph. If A, B ⊆V (G) induce disjoint
+cliques with |A| = r and B = {u, v} such that dA(u, v) ∕= 0, then
+extG(A, B) 󰃑(dA(u) + 1)(dA(v) + 1) −
+󰀕dA(u, v) + 1
+2
+󰀖
+.
+Proof. Let 󰂓A and 󰂓B be arbitrary K↻
+3 -free orientations of G[A] and G[B] respectively.
+Suppose without loss of generality that 󰂓B assigns the orientation of {u, v} from u to v and
+consider the transitive ordering of 󰂓A. We estimate in how many ways one can include u and
+v in the ordering (v1, . . . , vr) while keeping it transitive. Since {u}∪NA(u) and {v}∪NA(v)
+are cliques, by Proposition 6 we have extG(u, A) 󰃑dA(u) + 1 and extG(v, A) 󰃑dA(v) + 1,
+which gives at most (dA(u) + 1)(dA(v) + 1) positions to put the vertices u and v in
+the transitive ordering of 󰂓A. Note that there are
+󰀃dA(u,v)+1
+2
+󰀄
+ways to place {u, v} in the
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+3
+===== page 4 =====
+transitive ordering of 󰂓A such that u appears after v and a common neighbor of u and
+v appears after v and before u. But each such ordering induces a K↻
+3 . This ﬁnishes
+the proof.
+The following corollary bounds the number of extensions extG(A, B) when A is a
+maximum clique of G and B = {u, v} is an edge.
+Corollary 8. Let r 󰃍2 be an integer and let G be a Kr+1-free graph. If A, B ⊆V (G)
+are disjoint cliques with |A| = r and B = {x, y}, then
+extG(A, B) 󰃑r2 −
+󰀕r −1
+2
+󰀖
+.
+Proof. Let dx = dG(x, A) and dy = dG(y, A), and put d = dx + dy. If d 󰃑r, then by
+applying Proposition 6 twice, with x and y, we have
+extG(A, B) 󰃑(dx + 1)(dy + 1) 󰃑d2
+4 + d + 1 󰃑r2
+4 + r + 1 󰃑r2 −
+󰀕r −1
+2
+󰀖
+.
+Therefore, we assume that d > r. Note that since G is Kr+1-free, we have dx, dy 󰃑r −1.
+Applying Lemma 7 and using the fact that, for d > r, we have dA(x, y) 󰃍d−r, we obtain
+extG(A, B) 󰃑(dx + 1)(dy + 1) −
+󰀕d −r + 1
+2
+󰀖
+󰃑d2
+4 + d + 1 −
+󰀕d −r + 1
+2
+󰀖
+.
+(1)
+One can check that the right-hand side of (1) is a polynomial on d of degree 2 with
+negative leading coeﬃcient and it is a growing function in the interval (−∞, 2r + 1).
+Since d 󰃑2(r −1), we have
+extG(A, B) 󰃑(r −1)2 + 2(r −1) + 1 −
+󰀕r −1
+2
+󰀖
+= r2 −
+󰀕r −1
+2
+󰀖
+.
+Given a graph G, an edge e, and an orientation 󰂓S of E(G) \ {e}, we say that the
+orientation of e is forced if there is only one orientation of e compatible with 󰂓S. In the
+next two lemmas we provide bounds for the number of K↻
+3 -free orientations of K4-free
+graphs. In what follows, denote by K−
+4 the graph obtained from K4 by removing one edge.
+Lemma 9. Let G be a K4-free graph and let A, B ⊆V (G) be disjoint cliques of size 2.
+Then extG(A, B) 󰃑5.
+Proof. First, note that if eG(A, B) 󰃑2, then the trivial bound extG(A, B) 󰃑2e(A,B)
+implies extG(A, B) 󰃑4. Also, since G is K4-free, we have eG(A, B) 󰃑3. Thus, we may
+assume that eG(A, B) = 3, i.e., G[A ∪B] is a K−
+4 . Let A = {u1, u2} and B = {v1, v2} so
+that u2v2 is not an edge and consider an arbitrary orientation of {u1, u2} and {v1, v2}.
+If the oriented edges are u1u2 and v1v2 (or, by symmetry, u2u1 and v2v1), then for the
+two possible orientations of {u1, v1}, the orientation of one of the two remaining edges in
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+4
+===== page 5 =====
+EG(A, B) is forced. Thus, since there is only one edge left to orient in EG(A, B), which
+can be done in two ways, we have extG(A, B) 󰃑4.
+It remains to consider the case where the oriented edges are u1u2 and v2v1 (or, by
+symmetry, u2u1 and v1v2). If {u1, v1} is oriented from v1 to u1, then the orientation of
+the two remaining edges in EG(A, B) are forced, which gives us one K↻
+3 -free orientation.
+On the other hand, if {u1, v1} is oriented from u1 to v1, then one can orient the both
+remaining edges in E(A, B) in two ways, which in total gives that extG(A, B) 󰃑5.
+Lemma 10. Let G be a K4-free graph and let u ∈V (G) and B ⊆V (G)\{u} with |B| = 4.
+If G[B] induces a copy of K−
+4 , then extG(u, B) 󰃑5.
+Proof. Consider an arbitrary orientation of the edges of G[B].
+We may assume that
+dB(u) 󰃍3, as otherwise we have extG(u, B) 󰃑4. Since G is K4-free and G[B] induces a
+copy of K−
+4 , the vertex u must have exactly three neighbors in B, which span an induced
+path v1v2v3.
+By symmetry, we assume that {v1, v2} is oriented from v1 to v2.
+If we
+orient uv1 from u to v1, then the orientation of {u, v2} is forced, which leaves two possible
+orientations for the edge {u, v3}. On the other hand, if we orient uv1 from u to v1, we
+just apply Proposition 6 to conclude that extG(u, {v2, v3}) 󰃑3. Combining the possible
+orientations, we obtain extG(u, B) 󰃑5.
+We now provide an upper bound for extG(A, B) (see Lemma 12 below) in a speciﬁc
+conﬁguration of a K4-free graph G, and subsets of vertices A and B, which is proved using
+the following proposition.
+Proposition 11. Let P be a path abcde, and let T = {ac, bd, ce}. Given an orientation
+󰂓T of T, there are at most eight orientations of E(P) compatible with 󰂓T. Moreover, if
+the edges {a, c} and {b, d} are oriented, respectively, towards a and d, then there are at
+most 7 such orientations.
+Proof. By Proposition 6, there are three orientations of T1 = G[{a, b, c}] (resp. T2 =
+G[{c, d, e}]) compatible with 󰂓T, and hence there are at most nine orientations of E(P)
+compatible with 󰂓T. In these orientations, each direction of {b, c} and {c, d} appears at
+least once. If {b, d} is oriented towards d (resp. towards b), then the orientations in
+which {b, c} and {c, d} are oriented, respectively, towards b and c (resp. c and d) are not
+compatible with 󰂓T. Therefore, there are at most eight orientations of E(P) compatible
+with 󰂓T. Now, suppose that {a, c} and {b, d} are oriented towards a and d. If we orient
+{b, c} towards c (resp. b), then {a, b} must be oriented towards a (resp. {c, d} must be
+oriented towards d), and there are three orientations of E(T2) (resp. four orientations of
+{{a, b}, {d, e}}) from which we can complete a compatible orientation of E(P). Therefore,
+there are at most seven orientations of E(P).
+Lemma 12. Let G be a K4-free graph and let A, B ⊆V (G) be disjoint cliques of size 3.
+Then extG(A, B) 󰃑15.
+Proof. Let A = {x1, x2, x3} and B = {y1, y2, y3}. Since G is K4-free, yi cannot be ad-
+jacent to every vertex of A, for i = 1, 2, 3. This implies that dA(yi) 󰃑2, for i = 1, 2, 3.
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+5
+===== page 6 =====
+x1
+y1
+x2
+y2
+x3
+y3
+(a)
+x1
+y1
+x2
+y2
+x3
+y3
+(b)
+x1
+y1
+x2
+y2
+x3
+y3
+(c)
+x1
+y1
+x2
+y2
+x3
+y3
+(d)
+Figure 1: Compatible orientations between two cliques of size 3 in a K4-free graph.
+Analogously, dB(xi) 󰃑2, for i = 1, 2, 3. Thus the set E of edges in G joining A and B
+induces a set of paths and cycles. Since G is K4-free, E does contain a cycle of length 4.
+If |E| 󰃑3, then extG(A, B) 󰃑2|E| 󰃑8, as desired. If |E| = 4, then some vertex, say
+x1 ∈A, is incident to two edges of E, say {x1, y1} and {x1, y2}, which implies that
+extG(x1, B) 󰃑3, and hence extG(A, B) 󰃑extG(x1, B)·2|E\{{x1,y1},{x1,y2}}| 󰃑12, as desired.
+If |E| = 5, then E induces a path of length 5, say x1y1x2y2x3y3. In this case, {x1, x2} and
+{y1, y2} are disjoint cliques of size 2, and hence, by Lemma 9, extG({x1, x2}, {y1, y2}) 󰃑5.
+Since each edge in E either joins {x1, x2} to {y1, y2}, or is adjacent to x3, we have
+extG(A, B) 󰃑extG({x1, x2}, {y1, y2}) · extG(x3, B) 󰃑15, as desired.
+Thus, we may assume |E| = 6, and hence E induces the cycle x1y1x2y2x3y3x1. By sym-
+metry, we may assume that {x1, x2}, {x1, x3} are both oriented towards x1, and {y1, y3} is
+oriented towards y1. Suppose {y2, y3} is oriented towards y2. If we orient {x1, y1} towards
+y1, then x2y1 must be oriented towards y1, and, since {x1, x3} and {y2, y3} are oriented
+towards x1 and y2, by Proposition 11, there are 7 compatible orientations of the edges
+in the path x2y2x3y3x1 (see Figure 1a). If we orient {x1, y1} towards x1, then {y3, x1}
+must be oriented towards x1, and by Proposition 11, there are 8 compatible orientations
+of the edges in the path y1x2y2x3y3 (see Figure 1b). Thus, there are 15 compatible orien-
+tations of E, as desired. Thus, we may assume that {y2, y3} is oriented towards y3, and
+hence {y1, y2} must be oriented towards y1. If we orient {x1, y1} towards y1, then {x2, y1}
+must be oriented towards y1, and by Proposition 11, there are 8 compatible orientations
+of the edges in the path x2y2x3y3x1 (see Figure 1c). If we orient {x1, y1} towards x1,
+then {y3, x1} must be oriented towards x1, and, since {x1, x3} and {x1, x2} are oriented
+towards x1, regardless of the orientation of {x2, x3}, by Proposition 11, there are 7 com-
+patible orientations of the edges in the path y1x2y2x3y3 (see Figure 1d) Thus, there are
+15 compatible orientations of E, as desired.
+3
+Proof of the main theorem
+In this section we prove our main result, Theorem 3. In order to bound the number
+of K↻
+3 -free orientations of a graph G, we decompose it into disjoint cliques of diﬀerent
+sizes and we use the results of Section 2 to bound the number of extensions of K↻
+3 -free
+orientations between those cliques.
+Before moving to the proof of the main theorem
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+6
+===== page 7 =====
+though, we need bounds on the number of K↻
+3 -free orientations of some small graphs.
+The ﬁrst one concerns the complete tripartite graph K1,ℓ,ℓ.
+Proposition 13. For any positive integer ℓ, we have
+D(K1,ℓ,ℓ, K↻
+3 ) =
+ℓ
+󰁛
+i=0
+ℓ
+󰁛
+j=0
+󰀕ℓ
+i
+󰀖󰀕ℓ
+j
+󰀖
+2(ℓ−i)j+(ℓ−j)i.
+Proof. Let K1,ℓ,ℓbe a complete tripartite graph with vertex partition {v} ∪A ∪B. For
+1 󰃑i, j 󰃑ℓthere are
+󰀃ℓ
+i
+󰀄󰀃ℓ
+j
+󰀄
+orientations of the edges incident to v with exactly i out-
+neighbors of v in A, and j in-neighbors of v in B, sets which we denote by A+ and
+B−respectively.
+For each of those orientations, the edges between A+ and B−and
+between A \ A+ and B \ B−are forced in any K↻
+3 -free orientation. Since any of the other
+(ℓ−i)j + (ℓ−j)i edges can be oriented in two ways, we sum over i and j to get
+D(K1,ℓ,ℓ, K↻
+3 ) =
+ℓ
+󰁛
+i=0
+ℓ
+󰁛
+j=0
+󰀕ℓ
+i
+󰀖󰀕ℓ
+j
+󰀖
+2(ℓ−i)j+(ℓ−j)i.
+In the rest of the paper, we count the number of K↻
+3 -free orientations of a graph
+by decomposing its vertex set and we often use the following inequality without explicit
+reference. For a partition of the vertices of a graph G into sets A and B we have, from
+the deﬁnition of extG(A, B), that
+D(G, K↻
+3 ) 󰃑D(G[A], K↻
+3 ) · extG(A, B) · D(G[B], K↻
+3 ),
+When A is a clique, we deﬁne mA,B = max{|N(v, B)| + 1 : v ∈A} and use the bound
+extG(A, B) 󰃑(mA,B)|A|.
+In the proof of Theorem 3, we ﬁrst show that D(G, K↻
+3 ) < 2⌊n2/4⌋for every graph contain-
+ing a K4. For K4-free graphs we may use Lemma 12 to bound the number of extensions
+between two triangles. But when considering graphs with no two disjoint triangles, we
+need the following result.
+Lemma 14. Let H be a K4-free graph with 7 vertices that contains a triangle T, a
+matching {e1, e2} such that e1 and e2 are not incident to the vertices of T, and that does
+not contains two vertex-disjoint triangles. Then, D(H, K↻
+3 ) < 212.
+Proof. Let H be as in the statement.
+Recall that D(T, K↻
+3 ) = 6 and D(e1, K↻
+3 ) =
+D(e2, K↻
+3 ) = 2.
+Moreover, extH(T, ei) 󰃑8 for i = 1, 2, by Corollary 8.
+Also, since
+H[e1 ∪e2] is triangle-free, EH(e1, e2) 󰃑2 and hence extH(e1, e2) 󰃑4. Throughout the
+proof, we use these bounds unless the structure of H allows us to obtain a better bound.
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+7
+===== page 8 =====
+First note that if there is at most one edge between e1 and e2, then extH(e1, e2) 󰃑2.
+In this case we use the bound
+D(H, K↻
+3 ) 󰃑D(T, K↻
+3 ) · D(e1, K↻
+3 ) · D(e2, K↻
+3 ) · extH(T, e1) · extH(T, e2) · extH(e1, e2),
+to obtain D(H, K↻
+3 ) 󰃑6 · 2 · 2 · 8 · 8 · 2 < 212, which allows us to restrict to graphs H such
+that H[e1 ∪e2] ≃K2,2.
+We
+count
+the
+number
+of
+orientations
+by
+considering
+diﬀerent
+values
+of
+EH(e1 ∪e2, V (T)). In particular, since H is K4-free, we have that EH(ei, V (T)) 󰃑4
+for i = 1, 2. First note that if E(ei, V (T)) = 3 for i = 1, 2, then extH(ei, T) 󰃑6. There-
+fore, if there are at most six edges between H[e1 ∪e2] and T, then either there are at
+most three edges between each ei and T, which implies extG(T, e1), extG(T, e2) 󰃑6; or,
+without loss of generality, there are at most two edges between e1 and T, which implies
+extG(T, e1) 󰃑4. In both cases we have that extG(T, e1)·extG(T, e2) 󰃑36 and consequently
+that D(H, K↻
+3 ) 󰃑6 · 2 · 2 · 36 · 4 < 212.
+Thus, we assume that 7 󰃑EH(e1 ∪e2, V (T)) 󰃑8. Then, without loss of generality,
+we have EH(e1, V (T)) = 4 and, by Tur´an’s Theorem, H1 = H[e1 ∪V (T)] is isomorphic to
+K1,2,2. If EH(e2, V (T)) = 3, the aforementioned bounds and Lemma 13 yields
+D(H, K↻
+3 ) 󰃑D(H1, K↻
+3 ) · extH(e2, T) · ext(e1, e2) 󰃑82 · 8 · 4 < 212.
+Finally, if EH(ei, V (T)) = 4 for both i = 1, 2, then the graphs Hi = H[ei ∪V (T)] are
+isomorphic to K1,2,2 with vi ∈V (T) being the vertex of degree 4 in Hi. Since H does not
+contain two disjoint triangles, then v1 = v2 and since H[e1 ∪e2] ≃K2,2, we have in fact
+H ≃K1,3,3. Finally, Lemma 13 yields D(H, K↻
+3 ) = 2754 < 212.
+In the remainder of this section we prove Theorem 3, which follows by induction on the
+number of vertices. Unfortunately, we need a slightly stronger base of induction than the
+one given by Proposition 2, which is the content of the next proposition. We present its
+proof in the Appendix (Section 5). Recall that the clique number of a graph G, denoted
+by ω(G), is the size of a clique in G with a maximum number of vertices.
+Proposition 15. Let G be an n-vertex graph.
+If 9 󰃑n 󰃑7 + min{ω(G), 8}, then
+D(G, K↻
+3 ) 󰃑2⌊n2/4⌋. Furthermore, D(G, K↻
+3 ) = 2⌊n2/4⌋if and only if G ≃K⌊n/2⌋,⌈n/2⌉.
+We are now ready to prove Theorem 3, which is rewritten as follows:
+Theorem (Theorem 3). Let G be an n-vertex graph. If n 󰃍8, then D(G, K↻
+3 ) 󰃑2⌊n2/4⌋.
+Furthermore, D(G, K↻
+3 ) = 2⌊n2/4⌋if and only if G ≃K⌊n/2⌋,⌈n/2⌉.
+Proof. Let r = ω(G).
+The proof follows by induction on n.
+By Proposition 2, the
+statement holds for n = 8. If 9 󰃑n 󰃑10, then the result follows from Mantel’s Theorem
+(see [8]) for r = 2, and from Proposition 15 for r 󰃍3, as n 󰃑7+min{r, 8}. Thus, assume
+n 󰃍11 and suppose that the statement holds for any graph with less than n vertices (but
+at least 8 vertices).
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+8
+===== page 9 =====
+Let K be a clique of G of size s = min{r, 8}. If n 󰃑7 + s, then the result follows
+from Proposition 15, so we may assume that n−s 󰃍8. Thus, we can apply the induction
+hypothesis for any subgraph of G with at least n −s vertices.
+If r 󰃍8, then we have s = 8. By Proposition 2, we have D(K, K↻
+3 ) 󰃑216 and, by
+Proposition 6, for each vertex v ∈V (G−K) we have extG(v, K) 󰃑9. Therefore, applying
+the induction hypothesis to G −K we have
+D(G, K↻
+3 ) 󰃑D(K, K↻
+3 ) · extG(G −K, K) · D(G −K, K↻
+3 )
+󰃑216 · 9n−8 · 2(n−8)2/4 < 2⌊n2/4⌋,
+(2)
+where we used that n −8 󰃍1. From now on we assume that r 󰃑7 and consequently that
+s = r. Due to the diﬀerent structure of the graphs with small clique numbers, we divide
+the rest of the proof according to the value of r.
+Case r ∈{5, 6, 7}. Let G′ = G −K. Since G is Kr+1-free, every vertex v of V (G′) is
+adjacent to at most r −1 vertices of K. Then, by Proposition 6, we have extG(v, K) 󰃑r
+for every v ∈V (G′). Therefore, the following holds for r ∈{5, 6, 7} and n 󰃍9.
+D(G, K↻
+3 ) 󰃑D(K, K↻
+3 ) · extG(G′, K) · D(G′, K↻
+3 )
+󰃑r! · rn−r · D(G′, K↻
+3 )
+󰃑r! · 2(n−r) log2 r · 2(n−r)2/4
+< 2
+r2+2r(n−r)−1
+4
++ (n−r)2
+4
+󰃑2⌊n2/4⌋.
+(3)
+Case r = 4. Let G′ = G −K. By the induction hypothesis, for any u ∈V (G), we have
+D(G −u, K↻
+3 ) 󰃑2⌊(n−1)2/4⌋. If G contains a vertex u for which d(u) < (n −1)/2, then
+D(G, K↻
+3 ) < D(G −u, K↻
+3 ) · 2d(u) 󰃑2⌊n2/4⌋.
+(4)
+Thus, we may assume that δ(G) 󰃍(n −1)/2. Since n 󰃍11, we have δ(G) 󰃍5 and since
+G is K5-free, each vertex in V (G′) contains at most 3 neighbors in K. Hence, we have
+δ(G′) 󰃍2. Therefore, since |V (G′)| 󰃍7, there is a matching with at least two edges in G′.
+Let y 󰃍2 be the size of a maximum matching M. By Lemma 7, we have extG(e, K) 󰃑
+13, for every e ∈E(G′). Moreover, since every vertex in V (G′) has at most 3 neighbors
+in K, by Proposition 6, we have extG(v, K) 󰃑4 for every v ∈V (G′) \ V (M). Therefore,
+as 3 · (13/16)2 󰃑23/4, we have
+D(G, K↻
+3 ) 󰃑D(K, K↻
+3 ) · extG(V (M), K) · extG(V (G′) \ V (M), K) · D(G′, K↻
+3 )
+󰃑4! · 13y · 4n−4−2y · 2⌊(n−4)2/4⌋
+󰃑3 ·
+󰀕13
+16
+󰀖y
+· 23 · 22(n−4) · 2(n−4)2/4 < 2⌊n2/4⌋.
+(5)
+Case r = 3.
+Let T be a maximum collection of vertex-disjoint triangles of G.
+Set
+G′ = G −∪T∈T V (T), let M be a maximum matching in G′, and let Z = V (G′) \ V (M).
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+9
+===== page 10 =====
+Clearly, G′ is a K3-free graph and Z is an independent set. Set x = |T |, y = |M| and
+z = |Z| and note that n = 3x + 2y + z.
+By Lemma 12, we have extG(T1, T2) 󰃑15 for every T1, T2 ∈T and by Lemma 7 we
+have extG({u, v}, T) 󰃑8 for every {u, v} ∈M and every T ∈T . Moreover, since G is
+K4-free, by Proposition 6, we have extG(v, T) 󰃑3 for every v ∈Z and every T ∈T . Since
+G′ is K3-free, no vertex in Z is adjacent to two vertices of the same edge in M, and hence
+extG(u, {v, w}) 󰃑2 for every u ∈Z and {u, v} ∈M. Finally, note that D(T, K↻
+3 ) 󰃑6 for
+every T ∈T , and since G′ is K3-free, we have D(G[M], K↻
+3 ) 󰃑2(2y)2/4 = 2y2. Therefore,
+we have D(G, K↻
+3 ) 󰃑6x · 15(x
+2) · 8xy · 2y2 · 3xz · 2yz = f(x, y, z).
+Claim 16. f(x, y, z) < 2⌊n2/4⌋when (i) x 󰃍3 or (ii) z 󰃍2.
+Proof. Since n = 3x + 2y + z, we have that
+n2 −1
+4
+= 9x2
+4 + 3xy + y2 + 3
+2xz + yz + −z2 −1
+4
+.
+We are left to prove that x log2 6 +
+󰀃x
+2
+󰀄
+log2 15 + xz log2 3 󰃑9x2/4 + 3xz/2 −(z2 −1)/4.
+By using the bounds log2 15 󰃑3.95, log2 6 󰃑2.6 and log2 3 󰃑1.6 and multiplying the
+previous equation by 4, we are left with the following inequality:
+1.1x2 −2.5x −0.4xz + z2 −1 > 0.
+(6)
+Note that z2 −0.4xz 󰃍−0.04x2 and, moreover, that x2 −2.5x−1 > 0 for every x 󰃍3.
+Finally, we are left with the case x ∈{1, 2} and z 󰃍2, which can be done by replacing
+each value of x in (6) and using that z 󰃍2.
+□
+Therefore, we may assume x 󰃑2 and z 󰃑1. In this case, we need to explore the structure
+of the graph G carefully. Recall that y = |M| and z = |Z|, where M is a maximum
+matching of G′ and Z = V (G′) \ V (M). Since n 󰃍11, we have M ∕= ∅.
+Suppose ﬁrst that x = 2 and let T1 and T2 be the triangles in T .
+Let e be an
+edge of M and H = G[V (T1) ∪V (T2) ∪e ∪Z]. Since |V (H)| ∈{8, 9} and H is not a
+balanced complete bipartite graph, by Proposition 15, we have D(H, K↻
+3 ) < 216+4z. By
+Lemmas 6 and 7 and the fact that G′ is K3-free, we have for every e′ ∈M \ {e}, that
+extG(e′, Z) 󰃑2z, extG(e′, e) 󰃑4 and extG(e′, Ti) 󰃑8 for i = 1, 2. We conclude that
+extG(e′, H) 󰃑2z · 4 · 8 · 8 = 28+z for every e′ ∈M \ {e}. Finally, we have extG(e′, e′′) 󰃑4
+for every two edges e′ and e′′ of M, and there are 2 ways to orient each one of the y −1
+edges of M \ {e}. Therefore,
+D(G, K↻
+3 ) < 216+4z · 2(8+z)(y−1) · 4(y−1
+2 ) · 2y−1 = 2((6+2y+z)2−z)/4 = 2⌊n2/4⌋,
+(7)
+where we used that z2 = z.
+Thus, we may assume that x = 1. Let T be the triangle in T . Since n 󰃍11, we have
+y 󰃍2. Let e1 and e2 be edges of M and put H = G[V (T)∪e1∪e2]. By Lemma 14, we have
+D(H, K↻
+3 ) < 212. For every e ∈M \ {e1, e2} we have extG(e, e1) 󰃑4 and extG(e, e2) 󰃑4,
+and, by Lemma 7, we have extG(e, T) 󰃑8, and hence extG(e, H) 󰃑extG(e, K)·extG(e, e1)·
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+10
+===== page 11 =====
+extG(e, e2) = 128. Also, by Proposition 6, for every vertex u /∈V (T) ∪V (M) we have
+extG(u, T) 󰃑3, and since G′ is K3-free, extG(u, e) 󰃑2 for every e ∈M. Therefore,
+D(G, K↻
+3 ) < 212 · 128y−2 · 2(2y−4)2/4 · (3 · 2y)z 󰃑2((3+2y+z)2−1)/4 < 2⌊n2/4⌋.
+(8)
+Case r = 2. Since G is triangle-free, we have D(G, K↻
+3 ) = 2|E(G)|. Thus, by Mantel’s
+Theorem, if G is not isomorphic to K⌊n/2⌋,⌈n/2⌉, we have
+D(G, K↻
+3 ) < 2⌊n2/4⌋.
+(9)
+Furthermore, D(G, K↻
+3 ) = 2⌊n2/4⌋if and only if G ≃K⌊n/2⌋,⌈n/2⌉. This completes the proof
+that for any n-vertex graph G with n 󰃍8, we have D(G, K↻
+3 ) 󰃑2⌊n2/4⌋. Since inequal-
+ities (2)–(9) are strict, we get that D(G, K↻
+3 ) = 2⌊n2/4⌋if and only if G ≃K⌊n/2⌋,⌈n/2⌉,
+which concludes the proof of the theorem.
+4
+Open problems
+In this section we discuss some open problems and directions for future research. Given an
+oriented graph 󰂓H, recall that D(n, 󰂓H) denotes the maximum number of 󰂓H-free orientations
+of G, for all n-vertex graphs G.
+4.1
+Avoiding an oriented graph
+In this paper we determine D(n, K↻
+3 ) for every possible n. A natural problem is to extend
+our result to estimate the number of orientations of graphs avoiding strongly connected
+cycles C↻
+k for k 󰃍4. As far as we know, the following problem is open even for large n.
+Problem 17. Let k 󰃍4. Determine D(n, C↻
+k ) for every n 󰃍1.
+An interesting problem is to determine D(n, 󰂓H) for any oriented graph 󰂓H.
+For a
+tournament 󰂓Tk on k vertices, D(n, 󰂓Tk) was determined for suﬃciently large n by Alon and
+Yuster [3]. For a moment, we consider edge colorings of graphs. Denote by F(n, k) the
+maximum number of 2-edge colorings of a graph G with no monochromatic Kk, among
+all graphs G on n vertices. The following result was proved by Yuster [10] (for k = 3)
+and Alon, Balogh, Keevash and Sudakov [2] (for k 󰃍4).
+Lemma 18. For any k 󰃍3, there is n0 such that for all n 󰃍n0 we have F(n, k) = 2⌊n2/4⌋.
+Consider now the transitively oriented tournament K󰋵
+k with k vertices. Using a simple
+argument, Alon and Yuster [3] used Lemma 18 to prove that D(n, K󰋵
+3 ) = 2⌊n2/4⌋for n 󰃍1.
+For k 󰃍4, they proved that D(n, K󰋵
+k ) = 2⌊n2/4⌋for a (very) large n. Thus, the following
+problem remains open.
+Problem 19. Let k 󰃍4. Determine D(n, K󰋵
+k ) for every n 󰃍1.
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+11
+===== page 12 =====
+4.2
+Avoiding families of oriented graphs
+Another direction of research arises when, instead of forbidding a ﬁxed oriented graph,
+we forbid families of oriented graphs.
+For example, one may consider orientations of
+graphs that avoid non-transitive tournaments. Denote by Tk(n) the maximum number
+of orientations of a graph G in which every copy of Kk is transitively oriented, for every
+n-vertex graph G. The following problem generalizes Theorem 3.
+Problem 20. Let k 󰃍4. Determine Tk(n) for every n 󰃍1.
+Consider the number of orientations of graphs that avoids strongly connected tourna-
+ments. We denote by Sk(n) the maximum number of orientations of a graph G in which
+no copy of Kk is strongly connected, for every n-vertex graph G.
+Problem 21. Let k 󰃍4. Determine Sk(n) for every n 󰃍1.
+Note that Problem 21 also generalizes Theorem 3. For related problems in the context
+of random graphs, the reader is referred to [1, 5].
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+12
+===== page 13 =====
+5
+Appendix
+Here we prove Proposition 15, which states that for an n-vertex graph G with 9 󰃑n 󰃑
+7 + min{ω(G), 8} we have D(G, K↻
+3 ) 󰃑2⌊n2/4⌋and, furthermore, D(G, K↻
+3 ) = 2⌊n2/4⌋if
+and only if G ≃K⌊n/2⌋,⌈n/2⌉.
+Similarly to the proof of Theorem 3, we explore the structure of the graph G depending
+on the size of its maximum clique. By Mantel’s Theorem, we have D(G, K↻
+3 ) = 2⌊n2/4⌋
+when G is the balanced complete bipartite graph. We show that if this is not the case, then
+D(G, K↻
+3 ) < 2⌊n2/4⌋. To show that this holds we use straightforward computer methods
+to check some inequalities, namely, inequalities (10)–(19).
+Proof of Proposition 15. Let G be an n-vertex graph and for simplicity put r = ω(G).
+Suppose 9 󰃑n 󰃑7 + min{r, 8} and let W be a clique of size |W| = min{r, 8} in G. Put
+G′ = G \ W. Note that if |W| = 8, then Proposition 2 implies D(G′, K↻
+3 ) 󰃑(n −8)!
+and D(G[W], K↻
+3 ) 󰃑216, and Proposition 6 implies extG(v, W) 󰃑9 for every v ∈V (G′).
+Therefore, for every 9 󰃑n 󰃑15 = 7 + min{r, 8} we have
+D(G, K↻
+3 ) 󰃑(n −8)! · 9n−8 · 216 < 2⌊n2/4⌋.
+(10)
+From now on we assume that |W| 󰃑7, which implies |W| = r and, from Proposi-
+tion (2), we have D(G′, K↻
+3 ) 󰃑(n −r)! and D(G[W], K↻
+3 ) 󰃑r!. Note that since G has
+no clique of size r + 1, for each v ∈V (G′) we have dG(v, W) 󰃑r −1, which implies
+from Proposition 6 that extG(v, W) 󰃑r for every v ∈V (G′). Combining these facts, for
+r ∈{6, 7} and 9 󰃑n 󰃑7 + r we have
+D(G, K↻
+3 ) 󰃑(n −r)! · rn−r · r! < 2⌊n2/4⌋.
+(11)
+Therefore, we may assume that r 󰃑5. Due to the diﬀerent structure of the graphs with
+small clique numbers, we divide the rest of the proof according to the value of r.
+Case r = 5. Let M be a maximum matching of G′, say with x edges (0 󰃑x 󰃑⌊(n −
+5)/2⌋), and note that G′′ = G′[V (G′) \ V (M)] is an independent set with n −5 −2x
+vertices. By Corollary 8, we have extG(e, W) 󰃑19 for every e ∈M. Therefore, for
+9 󰃑n 󰃑12 and 2 󰃑x 󰃑⌊(n −5)/2⌋, we have
+D(G, K↻
+3 ) 󰃑(n −5)! · 19x · 5n−5−2x · 5! < 2⌊n2/4⌋.
+(12)
+Thus, we may assume that x 󰃑1. This implies G′ is a star with at most n −6 edges
+or G′ is composed of one triangle and n −8 isolated vertices. Hence, D(G′, K↻
+3 ) 󰃑2n−6.
+Therefore, for 9 󰃑n 󰃑12 and 0 󰃑x 󰃑1, we have
+D(G, K↻
+3 ) 󰃑5! · 19x · 5n−5−2x · 2n−6 < 2⌊n2/4⌋.
+(13)
+Case r = 4.
+First, suppose that G′ contains a clique K with 4 vertices.
+Let G′′ =
+G′[V (G′) \ K] (note that G′′ has n −8 vertices) and let x be the number of edges in a
+maximum matching of G′′ (0 󰃑x 󰃑1). From Proposition 2 we have D(G[W ∪K], K↻
+3 ) <
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+13
+===== page 14 =====
+216 and from Proposition 6, since G has no K5, for every v ∈V (G′′) we have extG(v, K) 󰃑4
+and extG(v, W) 󰃑4. Furthermore, by Corollary 8, for any edge {u, v} of G′′, we have
+extG({u, v}, K) 󰃑13 and extG({u, v}, W) 󰃑13. Therefore, for 9 󰃑n 󰃑11 and 0 󰃑x 󰃑1
+we have
+D(G, K↻
+3 ) < (n −8)! · 132x · 42(n−8−2x) · 216 < 2⌊n2/4⌋.
+(14)
+Thus we may assume that G′ contains no copy of K4. This allows us to use Lemma 12.
+Suppose that G′ contains two vertex-disjoint triangles. In this case, we have n 󰃍10.
+Let V1 and V2 be the vertex sets of these triangles, say V2 = {u, v, w}, and note that,
+since n 󰃑11, there is one vertex that do not belong to V1 ∪V2 in G′ if and only if
+n = 11.
+If n = 11, let z be this vertex.
+In this case, from Proposition 6, we have
+extG(z, V1 ∪V2 ∪W) 󰃑3 · 3 · 4 = 36. Since extG({u, v}, W) 󰃑13 and extG(w, W) 󰃑4, we
+obtain that extG(V2, W) 󰃑52. Note that D(G[W ∪V1], K↻
+3 ) 󰃑7! and D(G[V2], K↻
+3 ) 󰃑6
+and, from Lemma 12 we obtain extG(V1, V2) 󰃑15. Combining the above facts, we have
+D(G, K↻
+3 ) 󰃑6 · 15 · 52 · 7! < 2⌊n2/4⌋,
+for n = 10;
+(15)
+D(G, K↻
+3 ) 󰃑6 · 36 · 15 · 52 · 7! < 2⌊n2/4⌋,
+for n = 11.
+(16)
+Thus, we may assume that G′ contains no two vertex-disjoint triangles. If G′ contains
+a triangle K, then let G′′ = G′[V (G′) \ K] (note that G′′ has n −7 vertices) and let x be
+the number of edges in a maximum matching of G′′ (0 󰃑x 󰃑⌊(n −7)/2)⌋). Therefore,
+for 9 󰃑n 󰃑11 we have
+D(G, K↻
+3 ) 󰃑(2x · 4(x
+2)) · 13x · 8x · 3n−7−2x · 4n−7−2x · 2x(n−7−2x) · 7! < 2⌊n2/4⌋.
+(17)
+Finally, assume that G′ contains no triangles. Then, similarly as before, letting x be
+the number of edges in a maximum matching of G′ (0 󰃑x 󰃑⌊(n−4)/2)⌋), for 9 󰃑n 󰃑11
+we have
+D(G, K↻
+3 ) 󰃑(2x · 4(x
+2)) · 13x · 4n−4−2x · 2x(n−4−2x) · 4! < 2⌊n2/4⌋.
+(18)
+Case r = 3. In this case the graph G has 9 󰃑n 󰃑10 vertices. We start by noticing
+that if G contains three vertex-disjoint triangles, then there are six possible orientations
+of the edges of each triangle and, by Lemma 12, there are at most ﬁfteen ways to orient
+the edges between the triangles. Let y be the number of vertices that are not in these
+triangles. Note that 0 󰃑y 󰃑1 and y = 1 if and only if n = 10. Since G is K4-free, in
+case y = 1, Proposition 6 implies that there are 3 ways to orient the edges between the
+vertex outside the triangles and each of the triangles. Therefore, for 9 󰃑n 󰃑10 we have
+D(G, K↻
+3 ) 󰃑63 · 153 · 33y < 2⌊n2/4⌋.
+(19)
+From the above discussion, we may assume that G contains at most two vertex-disjoint
+triangles. For the rest of the proof we have to analyze the structure of G carefully. Thus
+we consider two possible cases, depending on the number of vertices of G.
+Subcase n = 9. First suppose that δ(G) 󰃑4. Let u be a vertex of minimum degree
+and note that if u is contained in a triangle, then extG(u, G −u) 󰃑3 · 22 < 24 and by
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+14
+===== page 15 =====
+Proposition 2, we have D(G −u, K↻
+3 ) 󰃑216. In case no triangle contains u, Proposition 2
+gives D(G −u, K↻
+3 ) < 216 and extG(u, G −u) 󰃑24. Therefore, we obtain
+D(G, K↻
+3 ) 󰃑D(G −u, K↻
+3 ) · extG(u, G −u) < 220 = 2⌊n2/4⌋.
+(20)
+Thus we may assume δ(G) 󰃍5. Suppose that G contains two vertex-disjoint triangles
+with vertex sets V1 and V2 (recall that G contains at most two vertex-disjoint triangles).
+Let G′ be the subgraph of G induced by the vertices that are not in V1 or V2. Thus, since
+G is K4-free, each vertex of G′ has at most two neighbors in each of V1 and V2. Since
+δ(G) 󰃍5 and G′ is triangle-free, G′ is an induced path of length 2, say uvw. Moreover,
+each of the vertices u and w has two neighbors in V1 and also in V2. The vertex v has
+two neighbors in one of the triangles, say in the set V1. Since G is K4-free, u and v have
+only one common neighbor in V1, which implies that the subgraph H of G induced by the
+vertices V1 ∪{u, v} is a K1,2,2. Thus, by Proposition 13, we have D(H, K↻
+3 ) 󰃑82. Also,
+H′ = G[V2 ∪{w}] is a copy of K−
+4 , and hence D(H′, K↻
+3 ) 󰃑6 · 3 = 18. Finally, applying
+Lemmas 6, 10 and 12, we obtain extG(u, V2) 󰃑3, extG(w, V1) 󰃑3, extG(V1, V2) 󰃑15,
+extG(v, V (H′)) 󰃑5, and hence
+D(G, K↻
+3 ) 󰃑82 · 18 · 15 · 3 · 3 · 5 < 220 = 2⌊n2/4⌋.
+(21)
+Assume that G contains one triangle with vertex set V1 = {u1, u2, u3}, but does not
+contain two vertex-disjoint triangles. Let G′ be the subgraph of G induced by the vertices
+that are not in V1. Since δ(G) 󰃍5 and no vertex in G′ is adjacent to more than two
+vertices in V1, we have δ(G′) 󰃍3. Thus, by Mantel’s Theorem G′ is isomorphic to K3,3.
+It is not hard to show that, since G is K4-free and δ(G) 󰃍5, the graph G is isomorphic
+to the graph K1,4,4. Therefore, by Proposition 13, we have
+D(G, K↻
+3 ) = 271614 < 220 = 2⌊n2/4⌋.
+(22)
+Subcase n = 10. We proceed similarly as in the case above. First suppose that δ(G) 󰃑5
+and let u be a vertex of minimum degree. If u is contained in a triangle, then the previous
+subcase for graphs with 9 vertices gives extG(u, G−u) 󰃑3·23 < 25 and also by the previous
+case (or Mantel’s Theorem in case G−u is K3-free) we have D(G−u, K↻
+3 ) 󰃑220. On the
+other hand, if there is no triangle that contains u, then the previous subcase for graphs
+with 9 vertices gives D(G −u, K↻
+3 ) < 220 because G −u contains a triangle, and hence
+we have extG(u, G −u) 󰃑25. Therefore, we have
+D(G, K↻
+3 ) 󰃑D(G −u, K↻
+3 ) · extG(u, G −u) < 225 = 2⌊n2/4⌋.
+(23)
+Thus, we may assume that δ(G) 󰃍6. Suppose that G contains two vertex-disjoint
+triangles with vertex sets V1 and V2 (recall that G contains at most two vertex-disjoint
+triangles). Let G′ be the subgraph of G induced by the vertices that are not in V1 or
+V2. Note that since G is K4-free and G′ is triangle-free, the graph G′ is a cycle and each
+vertex of G′ has exactly two neighbors in each of V1 and V2. Let a1b1 and a2b2 be two
+non-incident edges of G′ and put Hi = G[Vi∪{ai, bi}], for i ∈{1, 2}. Note that H1 and H2
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+15
+===== page 16 =====
+are isomorphic to K1,2,2. Then, by Proposition 13, we have D(H1, K↻
+3 ), D(H2, K↻
+3 ) 󰃑82.
+Analogous to the subcase for graphs with 9 vertices, we have extG(aibi, V3−i) 󰃑8 for
+1 󰃑i 󰃑2, extG(a1b1, a2b2) 󰃑4, and extG(T1, T2) 󰃑15. Therefore, we have
+D(G, K↻
+3 ) 󰃑822 · 15 · 82 · 4 < 225 = 2⌊n2/4⌋.
+(24)
+Assume that G contains one triangle with vertex-set V1, but does not contain two
+vertex-disjoint triangles. Let G′ = G −V1 and note that G′ is a triangle-free graph with
+seven vertices. Since δ(G) 󰃍6, and every vertex of G′ has at most two neighbors in V1, we
+have δ(G′) 󰃍4, which implies |E(G′)| 󰃍14. On the other hand, by Mantel’s Theorem,
+|E(G′)| 󰃑12, a contradiction.
+Case r = 2. Since G is triangle-free, we have D(G, K↻
+3 ) = 2|E(G)|. Thus, by Mantel’s
+Theorem, if G is not isomorphic to K⌊n/2⌋,⌈n/2⌉, we have
+D(G, K↻
+3 ) < 2⌊n2/4⌋.
+(25)
+Furthermore, D(G, K↻
+3 ) = 2⌊n2/4⌋if and only if G ≃K⌊n/2⌋,⌈n/2⌉, which completes the proof
+that for any n-vertex graph G with 9 󰃑n 󰃑7+min{ω(G), 8} we have D(G, K↻
+3 ) 󰃑2⌊n2/4⌋.
+Since inequalities (10)–(25) are strict, we get that D(G, K↻
+3 ) = 2⌊n2/4⌋if and only if
+G ≃K⌊n/2⌋,⌈n/2⌉, which concludes the proof of the proposition.
+Acknowledgements
+P. Ara´ujo was partially supported by CNPq; F. Botler was partially supported by CNPq
+(Proc. 304315/2022-2), FAPERJ (Proc. 201.334/2022); G. O. Mota was partially sup-
+ported
+by
+CNPq
+(315916/2023-0,
+406248/2021-4)
+and
+FAPESP
+(2018/04876-1,
+2019/13364-7). The research that led to this paper started in WoPOCA 2019, which
+was ﬁnanced by FAPESP (2015/11937-9) and CNPq (425340/2016-3, 423833/2018-9).
+This study was ﬁnanced in part by the Coordena¸c˜ao de Aperfei¸coamento de Pessoal de
+N´ıvel Superior, Brasil (CAPES), Finance Code 001. FAPERJ is the Rio de Janeiro Re-
+search Foundation. FAPESP is the S˜ao Paulo Research Foundation. CNPq is the National
+Council for Scientiﬁc and Technological Development of Brazil.
+References
+[1] P. Allen, Y. Kohayakawa, G. O. Mota, and R. F. Parente. On the number of ori-
+entations of random graphs with no directed cycles of a given length. Electron. J.
+Combin., 21(1):#P1.52, 13, 2014.
+[2] Noga Alon, J´ozsef Balogh, Peter Keevash, and Benny Sudakov. The number of edge
+colorings with no monochromatic cliques. J. London Math. Soc. (2), 70(2):273–288,
+2004.
+[3] Noga Alon and Raphael Yuster. The number of orientations having no ﬁxed tourna-
+ment. Combinatorica, 26(1):1–16, 2006.
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+16
+===== page 17 =====
+[4] B´ela Bollob´as. Extremal graph theory, volume 11 of London Mathematical Society
+Monographs. Academic Press, Inc. [Harcourt Brace Jovanovich, Publishers], London-
+New York, 1978.
+[5] Maur´ıcio Collares, Yoshiharu Kohayakawa, Robert Morris, and Guilherme Oliveira
+Mota. Counting restricted orientations of random graphs. Random Structures &
+Algorithms, 56:1016–1030, 2020.
+[6] Reinhard Diestel.
+Graph theory, volume 173 of Graduate Texts in Mathematics.
+Springer, Heidelberg, 4 edition, 2010.
+[7] P. Erd˝os. Some new applications of probability methods to combinatorial analysis and
+graph theory. In Proceedings of the Fifth Southeastern Conference on Combinatorics,
+Graph Theory and Computing (Florida Atlantic Univ., Boca Raton, Fla., 1974),
+pages 39–51. Congressus Num., No. X, Winnipeg, Man., 1974. Utilitas Math.
+[8] W. Mantel. Problem 28. Wiskundige Opgaven, 10:60–61, 1907.
+[9] Endre Szemer´edi. Regular partitions of graphs. In Probl`emes combinatoires et th´eorie
+des graphes (Colloq. Internat. CNRS, Univ. Orsay, Orsay, 1976), volume 260 of
+Colloq. Internat. CNRS, pages 399–401. CNRS, Paris, 1978.
+[10] Raphael Yuster. The number of edge colorings with no monochromatic triangle. J.
+Graph Theory, 21(4):441–452, 1996.
+the electronic journal of combinatorics 32(3) (2025), #P3.2
+17

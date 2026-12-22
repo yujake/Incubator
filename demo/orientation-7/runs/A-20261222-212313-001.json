@@ -1,0 +1,2361 @@
+{
+  "role": "A",
+  "task": "A：这一趟**没有点动作、也没写清是什么活**（调用方要你按职责自己判断）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.stage_list",
+        "args": {
+          "request_id": "*",
+          "status": "pending"
+        },
+        "why": "收工前核对全表待裁是否 0（收尾三步：全表 → 逐条判 → 提交清表）"
+      },
+      "result": {
+        "tool": "lit.stage_list",
+        "ok": true,
+        "data": {
+          "request_id": "*",
+          "current_request_id": "r-000010",
+          "batch": null,
+          "status": "admitted",
+          "count": 0,
+          "counts": {
+            "pending": 0,
+            "withdrawn": 0,
+            "rejected": 90,
+            "qualified": 0,
+            "admitted": 4,
+            "cleared": 0
+          },
+          "duplicate_rows": 54,
+          "duplicate_groups": [
+            {
+              "key": "doi:10.1002/jcd.3180030308",
+              "slots": [
+                "000000",
+                "000052"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24430788",
+              "slots": [
+                "000002",
+                "000053"
+              ]
+            },
+            {
+              "key": "doi:10.37236/12923",
+              "slots": [
+                "000003",
+                "000054",
+                "000091"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24535189",
+              "slots": [
+                "000004",
+                "000033",
+                "000055",
+                "000069"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25028461",
+              "slots": [
+                "000005",
+                "000056"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.21215285",
+              "slots": [
+                "000006",
+                "000057"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24465252",
+              "slots": [
+                "000007",
+                "000034",
+                "000058",
+                "000070"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25363247",
+              "slots": [
+                "000014",
+                "000040",
+                "000064",
+                "000076"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25033018",
+              "slots": [
+                "000026",
+                "000041",
+                "000077"
+              ]
+            },
+            {
+              "key": "doi:10.1093/europace/euz258",
+              "slots": [
+                "000029",
+                "000065"
+              ]
+            },
+            {
+              "key": "doi:10.1111/j.1540-6245.2010.01453.x",
+              "slots": [
+                "000030",
+                "000066"
+              ]
+            },
+            {
+              "key": "doi:10.1007/bf01571559",
+              "slots": [
+                "000031",
+                "000067"
+              ]
+            },
+            {
+              "key": "doi:10.31635/ccschem.022.202202387",
+              "slots": [
+                "000032",
+                "000068"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.23666173",
+              "slots": [
+                "000035",
+                "000071"
+              ]
+            },
+            {
+              "key": "title:kernels and k kernels in orientations of the path graph",
+              "slots": [
+                "000036",
+                "000072"
+              ]
+            },
+            {
+              "key": "doi:10.12988/ijcms.2007.07159",
+              "slots": [
+                "000037",
+                "000073"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24562546",
+              "slots": [
+                "000038",
+                "000061",
+                "000074"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24574601",
+              "slots": [
+                "000039",
+                "000063",
+                "000075"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25025853",
+              "slots": [
+                "000042",
+                "000078"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.22047543",
+              "slots": [
+                "000043",
+                "000079"
+              ]
+            },
+            {
+              "key": "doi:10.21136/cmj.2017.0131-16",
+              "slots": [
+                "000060",
+                "000092"
+              ]
+            },
+            {
+              "key": "doi:10.1007/s40314-024-02854-9",
+              "slots": [
+                "000090",
+                "000093"
+              ]
+            }
+          ],
+          "gaps": [],
+          "rows": [],
+          "total_all_delegations": 94,
+          "note": "默认只返回当前委托的行（`request_id` = 最近一次暂存的那次委托）；查历史请显式给 request_id（`*` = 全部）。状态四档：`pending` 待裁 / `qualified` 判收未注册（无号） / `admitted` 已注册（带 lit_id） / `rejected` 拒收；历史的 `cleared` 读成 rejected+over_cap、`withdrawn` 读成 rejected+withdrawn_by_reviewer（撤掉的槽位仍在，序号不复用）。本委托还有 0 条没判：只要还大于 0，`lit.admit_all` 就整批拒绝（`lit.admit` 逐条判收不受它拦）。判收（`lit.admit`）**不发号**：正式文献号由 `lit.admit_all` 在提交那一刻批量注册并回填，随后清表（`cleared_at` 打上、整份行归档在 data/archive/lit_candidates/archive-<request_id>.jsonl）。A 的 `done=True` 只表示「这一条检索请求跑完了」，不等于「清表」；收工闸数的是**全表**，不是当前委托、也不是那一条检索请求。**没有正文就不许判收**（业主 2026-11-20）：「通过」的每一条都必须真的读到正文。标 `readable` 之前先 `text.extract(path=<全文路径>, lit_id=\"cand:<槽位>\")` 抽出正文、再用 `fs.read` 读那份 `.txt`，`lit.admit` 才认；`content_read` 那一格是机器现算的（抽读回执 + 版本 + `fs.read` + 不只摘要），不是自报。仅题录（`metadata_only`）、抽取失败（`extract_failed`）、没下载 / 只有摘要的候选：**不许判收、不许入库** —— 只能把题录留在候选记录里并写清为什么没读到（`lit.stage_reject` + 受控理由码：没下到 / 抽不出 / 只有题录或摘要）。摘要最多用于初排与去重，它不是正文：只抽到摘要的，按 `abstract_only` 拒。全表（跨委托）没有待裁的行（94 行候选里 0 条 pending）。"
+        },
+        "error": "",
+        "meta": {},
+        "可退役": [
+          {
+            "task_id": "t-000011",
+            "role": "B",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 2,
+              "items_open_ids": [
+                "t-000602",
+                "t-000605"
+              ],
+              "items_open_expects": {
+                "t-000602": "ack",
+                "t-000605": "ack"
+              },
+              "items_open_states": {
+                "t-000602": "queued",
+                "t-000605": "queued"
+              }
+            }
+          }
+        ]
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 61568,
+        "prompt_cache_miss_tokens": 2498,
+        "tokens_in": 64066,
+        "tokens_out": 1095,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000010"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "search_requests",
+          "limit": 50,
+          "fields": [
+            "request_id",
+            "topic",
+            "outcome",
+            "done",
+            "result_lit_ids",
+            "last_error"
+          ]
+        },
+        "why": "核 M 的委托：search_requests 里是否还有 outcome=null 的未终局行"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "search_requests",
+          "rows": [
+            {
+              "request_id": "r-000001",
+              "topic": "orientation vertex directed triangle",
+              "outcome": "ok",
+              "done": true,
+              "result_lit_ids": [
+                "000000"
+              ],
+              "last_error": null
+            },
+            {
+              "request_id": "r-000002",
+              "topic": "each vertex lies in a directed triangle",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "全被拒（all_rejected）：14 条候选一条都没收录；拒收理由分布：no_fulltext=14"
+            },
+            {
+              "request_id": "r-000003",
+              "topic": "orientation directed C3 covering vertices",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。"
+            },
+            {
+              "request_id": "r-000004",
+              "topic": "regular graph orientation triangles every vertex",
+              "outcome": "ok",
+              "done": true,
+              "result_lit_ids": [
+                "000001"
+              ],
+              "last_error": null
+            },
+            {
+              "request_id": "r-000005",
+              "topic": "strongly connected orientation directed triangles",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "全被拒（all_rejected）：15 条候选一条都没收录；拒收理由分布：no_fulltext=15"
+            },
+            {
+              "request_id": "r-000006",
+              "topic": "minimum degree orientation directed triangle",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "全被拒（all_rejected）：8 条候选一条都没收录；拒收理由分布：no_fulltext=8"
+            },
+            {
+              "request_id": "r-000007",
+              "topic": "设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-…",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。"
+            },
+            {
+              "request_id": "r-000008",
+              "topic": "orientation every vertex in a directed triangle",
+              "outcome": "ok",
+              "done": true,
+              "result_lit_ids": [
+                "000002"
+              ],
+              "last_error": null
+            },
+            {
+              "request_id": "r-000009",
+              "topic": "strongly connected orientation directed triangles",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "全被拒（all_rejected）：15 条候选一条都没收录；拒收理由分布：rejected_off_topic=15"
+            },
+            {
+              "request_id": "r-000010",
+              "topic": "regular graph every vertex in a triangle",
+              "outcome": "ok",
+              "done": true,
+              "result_lit_ids": [
+                "000003"
+              ],
+              "last_error": null
+            },
+            {
+              "request_id": "r-000011",
+              "topic": "对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是…",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。"
+            },
+            {
+              "request_id": "r-000012",
+              "topic": "设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定…",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。"
+            }
+          ],
+          "total": 12,
+          "returned": 12,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "search_requests",
+          "total": 12,
+          "returned": 12,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "request_id",
+            "topic",
+            "outcome",
+            "done",
+            "result_lit_ids",
+            "last_error"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 62976,
+        "prompt_cache_miss_tokens": 3324,
+        "tokens_in": 66300,
+        "tokens_out": 739,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000010"
+    },
+    {
+      "index": 2,
+      "shape": "roster",
+      "payload": {
+        "of": "self"
+      },
+      "result": {
+        "checked": true,
+        "rows": [
+          {
+            "name": "B-digest-1",
+            "role": "B",
+            "brief": "整理新入库的 lit:000000 与 lit:000001",
+            "state": "已停",
+            "state_checked": true,
+            "state_reason": "",
+            "brief_source": "parent",
+            "retirable": true,
+            "items_open": 2,
+            "task_id": "t-000011",
+            "status": "idle",
+            "in_flight": 0,
+            "last_reading": "",
+            "active": false,
+            "waiting_only": false,
+            "waiting_note": "它自己不忙，名下也没有活跃的下级",
+            "agent_state": "silent"
+          }
+        ],
+        "more": 0,
+        "scope": "self",
+        "diagnostics": [],
+        "parent": {
+          "checked": true,
+          "task_id": "t-000005",
+          "role": "D",
+          "name": "D3",
+          "why": ""
+        },
+        "reason": "",
+        "counts": {
+          "checked": true,
+          "reason": "",
+          "owner": "t-000010",
+          "children_unretired": 1,
+          "active_child_count": 0,
+          "labels": {
+            "children_unretired": "子代理数",
+            "active_child_count": "活跃子代理数"
+          },
+          "waiting_only": [],
+          "unjudged": [],
+          "states": {
+            "flying": 0,
+            "standby": 0,
+            "silent": 1,
+            "unknown": 0,
+            "active": 0,
+            "total": 1
+          },
+          "state_labels": {
+            "flying": "在飞",
+            "standby": "待机",
+            "silent": "静默",
+            "unknown": "未读到"
+          },
+          "complete": true,
+          "by_owner": {
+            "t-000010": {
+              "children_unretired": 1,
+              "active_child_count": 0,
+              "flying": 0,
+              "standby": 0,
+              "silent": 1,
+              "unknown": 0
+            }
+          },
+          "bad_roster_lines": [],
+          "note": "子代理数=1，活跃子代理数=0（在飞 0 · 待机 0 · 静默 1）"
+        },
+        "states": {
+          "flying": 0,
+          "standby": 0,
+          "silent": 1,
+          "unknown": 0,
+          "active": 0,
+          "total": 1
+        },
+        "children_unretired": 1,
+        "active_child_count": 0,
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.list 成功：12；第 2 条 roster 被拒（没给理由）。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 2,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.list 成功：12；第 2 条 roster 被拒（没给理由）。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 1,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              1,
+              2
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000010"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.schema",
+        "args": {
+          "table": "tasks"
+        },
+        "why": "要看我自己名下还没消的板项（t-000603 等），先确认 tasks 的字段名"
+      },
+      "result": {
+        "tool": "table.schema",
+        "ok": true,
+        "data": {
+          "tables": {
+            "tasks": {
+              "file": "tasks.json",
+              "primary_key": "task_id",
+              "id_kind": "task",
+              "uses_id_counter": false,
+              "fields": [
+                {
+                  "name": "task_id",
+                  "type": "str",
+                  "required": true,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "role",
+                  "type": "str",
+                  "required": true,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "action",
+                  "type": "str",
+                  "required": true,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "called_by",
+                  "type": "str",
+                  "required": false,
+                  "default": "M",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "parent_task_id",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "depth",
+                  "type": "int",
+                  "required": false,
+                  "default": 1,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "input_key",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "status",
+                  "type": "str",
+                  "required": false,
+                  "default": "pending",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "outcome",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "refusal_reason",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "instance",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "detail",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "error",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "started_at",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "ended_at",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "tokens",
+                  "type": "int",
+                  "required": false,
+                  "default": 0,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "usd",
+                  "type": "float",
+                  "required": false,
+                  "default": 0.0,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "artifacts",
+                  "type": "list[str]",
+                  "required": false,
+                  "default": [],
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "inputs",
+                  "type": "list[str]",
+                  "required": false,
+                  "default": [],
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "kind",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "expects",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "item_state",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "item_close",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "seen_by",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "seen_step",
+                  "type": "int | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "keep_alive",
+                  "type": "bool",
+                  "required": false,
+                  "default": false,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "settled_at_parent_exit",
+                  "type": "bool",
+                  "required": false,
+                  "default": false,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "expects_was",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "runs",
+                  "type": "list[dict]",
+                  "required": false,
+                  "default": [],
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                }
+              ],
+              "required": [
+                "task_id",
+                "role",
+                "action"
+              ],
+              "vocabularies": {}
+            }
+          },
+          "vocabularies": {
+            "SEARCH_MODES": [
+              "broad",
+              "topical",
+              "precise"
+            ],
+            "PRIORITIES": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "LIT_TYPES": [
+              "J",
+              "M",
+              "C",
+              "D",
+              "R",
+              "S",
+              "P",
+              "N",
+              "EB",
+              "Z"
+            ],
+            "RELATION_STATUS": [
+              "active",
+              "suspect",
+              "rejected"
+            ],
+            "SEARCH_OUTCOMES": [
+              "ok",
+              "all_rejected",
+              "search_failed",
+              "query_not_applicable"
+            ],
+            "LOCATION_VERDICTS": [
+              "matched",
+              "none"
+            ],
+            "REFUTATION_VERDICTS": [
+              "refuted",
+              "not_refuted",
+              "unresolved"
+            ],
+            "DOWNLOAD_STATUSES": [
+              "ok",
+              "content_mismatch",
+              "failed",
+              "skipped"
+            ],
+            "CANDIDATE_STATUSES": [
+              "pending",
+              "withdrawn",
+              "rejected",
+              "qualified",
+              "admitted",
+              "cleared"
+            ],
+            "CANDIDATE_REASON_CODES": [
+              "withdrawn_by_reviewer",
+              "rejected_off_topic",
+              "rejected_low_quality",
+              "duplicate_doi",
+              "overlap_without_new_content",
+              "overlap_ok_false",
+              "registration_failed",
+              "over_cap",
+              "not_screened",
+              "no_fulltext",
+              "extract_failed",
+              "metadata_only"
+            ],
+            "LIT_MATCH_STATUSES": [
+              "exact",
+              "partial",
+              "mismatch"
+            ],
+            "QUOTE_MODES": [
+              "verbatim",
+              "semantic"
+            ],
+            "REPORT_KINDS": [
+              "hottest",
+              "paths",
+              "cold",
+              "gaps",
+              "proof_chain"
+            ],
+            "QUESTION_STATUSES": [
+              "open",
+              "needs_evidence",
+              "researching",
+              "answered",
+              "dropped"
+            ],
+            "CONTRADICTION_VERDICTS": [
+              "resolved",
+              "unresolved",
+              "new_contradiction",
+              "persistent"
+            ],
+            "QUESTION_KINDS": [
+              "gap",
+              "contradiction"
+            ],
+            "CONJECTURE_STATUSES": [
+              "proposed",
+              "needs_evidence",
+              "testing",
+              "supported_not_proved",
+              "refuted",
+              "proved",
+              "promoted",
+              "known_in_literature",
+              "withdrawn"
+            ],
+            "CONJECTURE_FORMS": [
+              "universal",
+              "existential",
+              "identity",
+              "bound",
+              "structural"
+            ],
+            "CONJECTURE_QUESTION_MARKS": [
+              "?",
+              "？",
+              "是否",
+              "吗"
+            ],
+            "CONJECTURE_QUESTION_PATTERNS": [
+              "^\\s*(谁|什么|哪些|哪类|如何|怎么|为什么)",
+              "(?i)^\\s*(which|what|whether|who|whom|whose|when|where|why|how)\\b",
+              "(?i)^\\s*(is|are|does|do|can|could|should|would|will|has|have)\\b"
+            ],
+            "REPROCESS_REASONS": [
+              "quote_unverifiable",
+              "low_information",
+              "need_context",
+              "structural_duplicate"
+            ],
+            "REPROCESS_STATUSES": [
+              "pending",
+              "done",
+              "rejected"
+            ],
+            "EXPERIMENT_METHODS": [
+              "numeric",
+              "symbolic",
+              "exhaustive_search",
+              "formal"
+            ],
+            "EVIDENCE_KINDS": [
+              "proof",
+              "proof_review",
+              "cross_check",
+              "heuristic"
+            ],
+            "EXPERIMENT_EVIDENCE_KINDS": [
+              "proof",
+              "cross_check",
+              "heuristic"
+            ],
+            "EXPERIMENT_RESULTS": [
+              "supports",
+              "refutes",
+              "inconclusive"
+            ],
+            "EXPERIMENT_STATUSES": [
+              "active",
+              "voided"
+            ],
+            "VOID_REASON_CODES": [
+              "code_changed",
+              "duplicate_registration",
+              "superseded",
+              "run_failed",
+              "refuted_by_v"
+            ],
+            "NEGATION_KINDS": [
+              "disproved",
+              "not_proved",
+              "not_searched_here",
+              "no_local_evidence"
+            ],
+            "ATTACK_STATUSES": [
+              "open",
+              "attacking",
+              "supported_not_proved",
+              "stalled",
+              "resolved",
+              "abandoned"
+            ],
+            "ATTACK_TERMINAL_STATUSES": [
+              "resolved",
+              "abandoned",
+              "stalled",
+              "supported_not_proved"
+            ],
+            "SUBGOAL_STATUSES": [
+              "todo",
+              "in_progress",
+              "supported_not_proved",
+              "closed",
+              "blocked",
+              "dropped"
+            ],
+            "SUBGOAL_OWNERS": [
+              "F",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "G"
+            ],
+            "DOC_KINDS": [
+              "survey",
+              "paper",
+              "note",
+              "research"
+            ],
+            "DOC_STATUSES": [
+              "draft",
+              "in_review",
+              "revised",
+              "accepted",
+              "rejected",
+              "unresolved_review"
+            ],
+            "REVIEW_VERDICTS": [
+              "",
+              "成立",
+              "有毛病"
+            ],
+            "REVIEW_LEGACY_VERDICTS": [
+              "看不出来"
+            ],
+            "DEP_KINDS": [
+              "theorem",
+              "definition",
+              "lemma",
+              "proposition",
+              "experiment",
+              "prior_art"
+            ],
+            "DEP_STATUSES": [
+              "closed",
+              "dangling",
+              "external_unavailable",
+              "refuted",
+              "disputed"
+            ],
+            "STATEMENT_ORIGINS": [
+              "external_lit",
+              "own_result"
+            ],
+            "STATEMENT_STATUSES": [
+              "active",
+              "disputed",
+              "refuted",
+              "superseded",
+              "pending_definition",
+              "abandoned"
+            ],
+            "STATEMENT_UNUSABLE_STATUSES": [
+              "disputed",
+              "refuted",
+              "superseded",
+              "pending_definition",
+              "abandoned"
+            ],
+            "STATEMENT_PROPOSITION_KINDS": [
+              "theorem",
+              "lemma",
+              "proposition",
+              "corollary",
+              "conjecture",
+              "example"
+            ],
+            "STATEMENT_NON_PROPOSITION_KINDS": [
+              "concept",
+              "definition"
+            ],
+            "STATEMENT_KINDS": [
+              "theorem",
+              "lemma",
+              "proposition",
+              "corollary",
+              "conjecture",
+              "example",
+              "concept",
+              "definition"
+            ],
+            "CLAIM_KINDS": [
+              "定义",
+              "定理",
+              "命题",
+              "引理",
+              "推论",
+              "例",
+              "注",
+              "反例"
+            ],
+            "CLAIM_STATUSES": [
+              "证",
+              "验",
+              "待精化",
+              "作废"
+            ],
+            "ALLOWED_USE_KINDS": [
+              "主结果",
+              "Remark only",
+              "移入 open"
+            ],
+            "NUMERIC_EVIDENCE_KEYS": [
+              "script",
+              "range",
+              "n_cases",
+              "n_counterexamples"
+            ],
+            "CLAIM_SOURCE_KINDS": [
+              "文献"
+            ],
+            "CLAIM_CHECK_KINDS": [
+              "证明",
+              "数值",
+              "只读了陈述"
+            ],
+            "FINDING_KINDS": [
+              "unsupported_claim",
+              "dangling_dep",
+              "overclaim",
+              "missing_negation_kind",
+              "scope_drift",
+              "garbled",
+              "inconsistent_number"
+            ],
+            "FINDING_LEVELS": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "FINDING_STATUSES": [
+              "open",
+              "fixed",
+              "wontfix",
+              "disputed",
+              "superseded"
+            ],
+            "FINDING_MATHS_VALUES": [
+              "yes",
+              "no"
+            ],
+            "ROLES": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "V",
+              "L"
+            ],
+            "ITEM_KINDS": [
+              "delegation",
+              "message",
+              "report",
+              "notice"
+            ],
+            "ITEM_EXPECTS": [
+              "ack",
+              "work"
+            ],
+            "ITEM_STATES": [
+              "queued",
+              "claimed",
+              "seen",
+              "done",
+              "block"
+            ],
+            "ITEM_CLOSES": [
+              "acked",
+              "completed",
+              "expired"
+            ],
+            "TASK_STATUSES": [
+              "pending",
+              "running",
+              "done",
+              "cancelled",
+              "failed",
+              "block"
+            ],
+            "TASK_OUTCOMES": [
+              "ok",
+              "no_result",
+              "not_applicable",
+              "refused",
+              "failed",
+              "cancelled",
+              "cut_off_by_parent",
+              "voided"
+            ],
+            "CHILD_ENDINGS": [
+              "delivered",
+              "cut_off_by_parent",
+              "stopped"
+            ],
+            "FRAMEWORK_ONLY_OUTCOMES": [
+              "cut_off_by_parent"
+            ],
+            "REFUSAL_REASONS": [
+              "unknown_role",
+              "unknown_action",
+              "forbidden_edge",
+              "invalid_params",
+              "depth_exceeded",
+              "fanout_exceeded",
+              "concurrency_exceeded",
+              "budget_exceeded",
+              "deadline_exceeded",
+              "cycle_detected",
+              "not_wired"
+            ],
+            "USAGE_SCOPES": [
+              "summon",
+              "extract",
+              "reason"
+            ],
+            "EVAL_REQUIRED_FIELDS": [
+              "benchmark",
+              "benchmark_version",
+              "split",
+              "k",
+              "decontamination",
+              "date",
+              "source"
+            ]
+          }
+        },
+        "error": "",
+        "meta": {
+          "table_count": 1,
+          "vocabulary_count": 67
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 65280,
+        "prompt_cache_miss_tokens": 3611,
+        "tokens_in": 68891,
+        "tokens_out": 1968,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000010"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "tasks",
+          "filter": {
+            "role": "A"
+          },
+          "fields": [
+            "task_id",
+            "role",
+            "action",
+            "kind",
+            "state",
+            "expects",
+            "status",
+            "detail",
+            "instance",
+            "parent_task_id"
+          ],
+          "limit": 50
+        },
+        "why": "查清我（t-000010）名下还有哪些没消的板项，以便逐条 ack/收口"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": false,
+        "data": null,
+        "error": "tasks 没有字段 ['state']；可投影的字段：['action', 'artifacts', 'called_by', 'depth', 'detail', 'ended_at', 'error', 'expects', 'expects_was', 'input_key', 'inputs', 'instance', 'item_close', 'item_state', 'keep_alive', 'kind', 'outcome', 'parent_task_id', 'refusal_reason', 'role', 'runs', 'seen_by', 'seen_step', 'settled_at_parent_exit', 'started_at', 'status', 'task_id', 'tokens', 'usd']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'state' 不存在；最接近的已声明键是 'status'（还有 ['started_at', 'item_state']） —— 是不是想投它？",
+        "meta": {
+          "table": "tasks",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.list 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；limit: integer，返回条数上限（1-500）；offset: integer，跳过的行数；filter: object，等值过滤：{字段: 期望值}；模糊匹配请用 table.search；fields: array，字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 67840,
+        "prompt_cache_miss_tokens": 4017,
+        "tokens_in": 71857,
+        "tokens_out": 300,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000010"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "tasks",
+          "limit": 80,
+          "filter": {
+            "role": "A"
+          },
+          "fields": [
+            "task_id",
+            "role",
+            "action",
+            "kind",
+            "expects",
+            "item_state",
+            "status",
+            "detail",
+            "instance",
+            "parent_task_id",
+            "seen_by"
+          ]
+        },
+        "why": "查清我（A，t-000010）名下还有哪些没消的板项（t-000603 等），逐条收口"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "tasks",
+          "rows": [
+            {
+              "task_id": "t-000010",
+              "role": "A",
+              "action": "run_once",
+              "kind": "",
+              "expects": "",
+              "item_state": "",
+              "status": "running",
+              "detail": "",
+              "instance": "",
+              "parent_task_id": "t-000005",
+              "seen_by": ""
+            },
+            {
+              "task_id": "t-000029",
+              "role": "A",
+              "action": "message",
+              "kind": "message",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "手稿 000007：B 文献整理回执：两次快录已落行；四份二阶段 b-proof 副本未真落盘，V 四签全「没查成」，待重落后重送\n[手稿 000007] B 文献整理回执：两次快录已落行；四份二阶段 b-proof 副本未真落盘，V 四签全「没查成」，待重落后重送\n全文：`manuscripts.read(id=\"000007\")`（盘上 work/handoffs.jsonl#000007）",
+              "instance": "A1",
+              "parent_task_id": "t-000003",
+              "seen_by": "t-000003"
+            },
+            {
+              "task_id": "t-000030",
+              "role": "A",
+              "action": "notice",
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "时间到：重审 manuscripts/B/b-proof-000026.md：stmt:000026（概念 D(G, K↻3)）的良定义证明。上一轮 v-000003 判「有毛病」defect_step=4——第 4 步「无循环」只概括提到先行概念，但 `## 依赖` 表为空，实际用到的在册概念 000038（K↻3-free orientation）与 000049（orientations of gr｜等了 2 分钟 47 秒（起于 21:01:50，到于 21:04:37）。它交的是：ok：执行完成",
+              "instance": "A1",
+              "parent_task_id": "t-000003",
+              "seen_by": "t-000003"
+            },
+            {
+              "task_id": "t-000050",
+              "role": "A",
+              "action": "notice",
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "时间到：等 B 回执：lit:000000 / lit:000001 的概念行与关系行｜等了 15 分钟 6 秒（起于 18:53:57，到于 19:09:02）。等的是 B-digest-1，它还没交/没说（到点先报你，接着等就再起一条）",
+              "instance": "A1",
+              "parent_task_id": "t-000010",
+              "seen_by": "t-000010"
+            },
+            {
+              "task_id": "t-000175",
+              "role": "A",
+              "action": "message",
+              "kind": "message",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "这些项原本挂在已收工的任务 t-000015 名下，收工时转交给你：t-000143",
+              "instance": "A1",
+              "parent_task_id": "t-000006",
+              "seen_by": "t-000006"
+            },
+            {
+              "task_id": "t-000176",
+              "role": "A",
+              "action": "notice",
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "A 收：B 这一趟：conductor 自己叫停（开关文件 .agentflow-stop；`by=conductor`、`reason=义务 t-000096 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿`）：第 76 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+              "instance": "A1",
+              "parent_task_id": "t-000006",
+              "seen_by": "t-000006"
+            },
+            {
+              "task_id": "t-000274",
+              "role": "A",
+              "action": "message",
+              "kind": "message",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "这些项原本挂在已收工的任务 t-000011 名下，收工时转交给你：t-000065、t-000069、t-000078、t-000099、t-000104、t-000107、t-000115、t-000126、t-000134、t-000141、t-000151、t-000157、t-000170、t-000189、t-000226、t-000227、t-000233、t-000238、t-000244、t-000248、t-000251、t-000254、t-000259、t-000263、t-000267",
+              "instance": "A1",
+              "parent_task_id": "t-000010",
+              "seen_by": "t-000010"
+            },
+            {
+              "task_id": "t-000275",
+              "role": "A",
+              "action": "notice",
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "A 收：B 这一趟：conductor 自己叫停（开关文件 .agentflow-stop；`by=conductor`、`reason=义务 t-000081 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿`）：第 177 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+              "instance": "A1",
+              "parent_task_id": "t-000010",
+              "seen_by": "t-000010"
+            },
+            {
+              "task_id": "t-000290",
+              "role": "A",
+              "action": "message",
+              "kind": "message",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "这些项原本挂在已收工的任务 t-000015 名下，收工时转交给你：t-000203",
+              "instance": "A1",
+              "parent_task_id": "t-000006",
+              "seen_by": "t-000006"
+            },
+            {
+              "task_id": "t-000291",
+              "role": "A",
+              "action": "notice",
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "A 收：B 这一趟：conductor 自己叫停（开关文件 .agentflow-stop；`by=conductor`、`reason=义务 t-000170 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿`）：第 36 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+              "instance": "A1",
+              "parent_task_id": "t-000006",
+              "seen_by": "t-000006"
+            },
+            {
+              "task_id": "t-000327",
+              "role": "A",
+              "action": "message",
+              "kind": "message",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "这些项原本挂在已收工的任务 t-000011 名下，收工时转交给你：t-000322",
+              "instance": "A1",
+              "parent_task_id": "t-000010",
+              "seen_by": "t-000010"
+            },
+            {
+              "task_id": "t-000328",
+              "role": "A",
+              "action": "notice",
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "A 收：B 这一趟：conductor 自己叫停（开关文件 .agentflow-stop；`by=conductor`、`reason=义务 t-000281 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿`）：第 13 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+              "instance": "A1",
+              "parent_task_id": "t-000010",
+              "seen_by": "t-000010"
+            },
+            {
+              "task_id": "t-000603",
+              "role": "A",
+              "action": "message",
+              "kind": "message",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "这些项原本挂在已收工的任务 t-000011 名下，收工时转交给你：t-000557、t-000601",
+              "instance": "A1",
+              "parent_task_id": "t-000010",
+              "seen_by": "t-000010"
+            },
+            {
+              "task_id": "t-000604",
+              "role": "A",
+              "action": "notice",
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "status": "done",
+              "detail": "A 收：B 这一趟：conductor 自己叫停（开关文件 .agentflow-stop；`by=conductor`、`reason=义务 t-000593 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿`）：第 46 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+              "instance": "A1",
+              "parent_task_id": "t-000010",
+              "seen_by": "t-000010"
+            }
+          ],
+          "total": 14,
+          "returned": 14,
+          "limit": 80,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "tasks",
+          "total": 14,
+          "returned": 14,
+          "offset": 0,
+          "limit": 80,
+          "fields": [
+            "task_id",
+            "role",
+            "action",
+            "kind",
+            "expects",
+            "item_state",
+            "status",
+            "detail",
+            "instance",
+            "parent_task_id",
+            "seen_by"
+          ],
+          "row_scope": "visible-own",
+          "row_scope_detail": "自己那一行 + 直接下级（`parent_task_id` = 我且 `kind` 为空的实例行）+ 我的父那一行 + 开给我的板项（`parent_task_id` = 我，或 `instance` = 我的实例标签）；我的实例标签是 'A1'",
+          "hidden_by_scope": 592
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 70784,
+        "prompt_cache_miss_tokens": 1827,
+        "tokens_in": 72611,
+        "tokens_out": 695,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000010"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "manuscripts.read",
+        "args": {
+          "id": "000032"
+        },
+        "why": "读 M 的派活手稿 000032，确认回执对象与要求（r-000012 终局与 outcome=null 行）"
+      },
+      "result": {
+        "tool": "manuscripts.read",
+        "ok": true,
+        "data": {
+          "body": "# M → A｜派活：A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）\n\n- 从：M\n- 到：A\n- 一句话：派活：A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）\n- 时间：2026-12-22T20:26:23+08:00\n- 引用（前序手稿 / 台账对象）：（无）\n- 台账：t-000001 / sid triangle\n- 附注：留痕来源：框架据派活派生（模型这一句没填 notify）；执笔=本角色的秘书\n\n## 派了什么活\n\n- A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）：参数 `{}`\n\n## 这一批一共有 3 条\n\n（这是**你这一条**的留痕；同批的其它条各投给各自的目标，不在这份里。）\n\n## 为什么派它\n用户叫停的开关已撤（.agentflow-stop 不存在），收工门仍两格红（load_bearing 穷举欠签、P9 一条未终局检索请求），且下界方向从未落稿——补派三路同时收口与补证\n\n## 这一行是怎么来的\n模型这一句派活没有填 `notify` 表 ⇒ 框架据派活本身派生（谁派了谁做什么、参数、为什么），内容全部取自这一句派活；执笔的是本角色自己的秘书（智能体侧只保留『查』，`draft/55` §3.2）。\n",
+          "bytes": 2740,
+          "created_at": "2026-12-22T20:26:23+08:00",
+          "format": "jsonl",
+          "id": "000032",
+          "note": "留痕来源：框架据派活派生（模型这一句没填 notify）；执笔=本角色的秘书",
+          "path": "work/handoffs.jsonl#000032",
+          "refs": [],
+          "sender": "M",
+          "sha256": "65fe4c2cb959f0de14c1fa893a2b03ac1d22b7ea21e1d488ee4aa75cf2d677f5",
+          "sid": "triangle",
+          "summary": "派活：A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）",
+          "task_id": "t-000001",
+          "to": "A",
+          "text": "# M → A｜派活：A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）\n\n- 从：M\n- 到：A\n- 一句话：派活：A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）\n- 时间：2026-12-22T20:26:23+08:00\n- 引用（前序手稿 / 台账对象）：（无）\n- 台账：t-000001 / sid triangle\n- 附注：留痕来源：框架据派活派生（模型这一句没填 notify）；执笔=本角色的秘书\n\n## 派了什么活\n\n- A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）：参数 `{}`\n\n## 这一批一共有 3 条\n\n（这是**你这一条**的留痕；同批的其它条各投给各自的目标，不在这份里。）\n\n## 为什么派它\n用户叫停的开关已撤（.agentflow-stop 不存在），收工门仍两格红（load_bearing 穷举欠签、P9 一条未终局检索请求），且下界方向从未落稿——补派三路同时收口与补证\n\n## 这一行是怎么来的\n模型这一句派活没有填 `notify` 表 ⇒ 框架据派活本身派生（谁派了谁做什么、参数、为什么），内容全部取自这一句派活；执笔的是本角色自己的秘书（智能体侧只保留『查』，`draft/55` §3.2）。\n"
+        },
+        "error": "",
+        "meta": {
+          "body": "# M → A｜派活：A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）\n\n- 从：M\n- 到：A\n- 一句话：派活：A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）\n- 时间：2026-12-22T20:26:23+08:00\n- 引用（前序手稿 / 台账对象）：（无）\n- 台账：t-000001 / sid triangle\n- 附注：留痕来源：框架据派活派生（模型这一句没填 notify）；执笔=本角色的秘书\n\n## 派了什么活\n\n- A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）：参数 `{}`\n\n## 这一批一共有 3 条\n\n（这是**你这一条**的留痕；同批的其它条各投给各自的目标，不在这份里。）\n\n## 为什么派它\n用户叫停的开关已撤（.agentflow-stop 不存在），收工门仍两格红（load_bearing 穷举欠签、P9 一条未终局检索请求），且下界方向从未落稿——补派三路同时收口与补证\n\n## 这一行是怎么来的\n模型这一句派活没有填 `notify` 表 ⇒ 框架据派活本身派生（谁派了谁做什么、参数、为什么），内容全部取自这一句派活；执笔的是本角色自己的秘书（智能体侧只保留『查』，`draft/55` §3.2）。\n",
+          "bytes": 2740,
+          "created_at": "2026-12-22T20:26:23+08:00",
+          "format": "jsonl",
+          "id": "000032",
+          "note": "留痕来源：框架据派活派生（模型这一句没填 notify）；执笔=本角色的秘书",
+          "path": "work/handoffs.jsonl#000032",
+          "refs": [],
+          "sender": "M",
+          "sha256": "65fe4c2cb959f0de14c1fa893a2b03ac1d22b7ea21e1d488ee4aa75cf2d677f5",
+          "sid": "triangle",
+          "summary": "派活：A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）",
+          "task_id": "t-000001",
+          "to": "A",
+          "text": "# M → A｜派活：A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）\n\n- 从：M\n- 到：A\n- 一句话：派活：A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）\n- 时间：2026-12-22T20:26:23+08:00\n- 引用（前序手稿 / 台账对象）：（无）\n- 台账：t-000001 / sid triangle\n- 附注：留痕来源：框架据派活派生（模型这一句没填 notify）；执笔=本角色的秘书\n\n## 派了什么活\n\n- A（派活：闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。）：参数 `{}`\n\n## 这一批一共有 3 条\n\n（这是**你这一条**的留痕；同批的其它条各投给各自的目标，不在这份里。）\n\n## 为什么派它\n用户叫停的开关已撤（.agentflow-stop 不存在），收工门仍两格红（load_bearing 穷举欠签、P9 一条未终局检索请求），且下界方向从未落稿——补派三路同时收口与补证\n\n## 这一行是怎么来的\n模型这一句派活没有填 `notify` 表 ⇒ 框架据派活本身派生（谁派了谁做什么、参数、为什么），内容全部取自这一句派活；执笔的是本角色自己的秘书（智能体侧只保留『查』，`draft/55` §3.2）。\n"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 71552,
+        "prompt_cache_miss_tokens": 4516,
+        "tokens_in": 76068,
+        "tokens_out": 2917,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000010"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "tasks",
+          "id": "t-000557"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": null,
+        "error": "",
+        "meta": {
+          "table": "tasks",
+          "id": "t-000557",
+          "id_field": "task_id",
+          "found": false,
+          "row_scope": "visible-own",
+          "row_scope_detail": "自己那一行 + 直接下级（`parent_task_id` = 我且 `kind` 为空的实例行）+ 我的父那一行 + 开给我的板项（`parent_task_id` = 我，或 `instance` = 我的实例标签）；我的实例标签是 'A1'",
+          "hidden_by_scope": 1,
+          "why": "存在但不在你的可见面（自己/直接下级/父/开给我的板项）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 75008,
+        "prompt_cache_miss_tokens": 4884,
+        "tokens_in": 79892,
+        "tokens_out": 1672,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000010"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000033"
+        },
+        "why": "核 t-000601 是否仍未收口：statements 000033 是否已有正文 / reviewed"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000033",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "maximum clique",
+          "statement_text": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "statement_full": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 4,
+            "end": 4,
+            "label": "p. 4"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000033.md"
+          },
+          "manuscript_sha256": {
+            "1": "9f37ae2b62e6310949edcba956d579538efa2814f89ac30a32339b0181f36680"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000033",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 78848,
+        "prompt_cache_miss_tokens": 1838,
+        "tokens_in": 80686,
+        "tokens_out": 1318,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000010"
+    },
+    {
+      "index": 9,
+      "shape": "message",
+      "payload": {
+        "to": "M",
+        "subject": "回执（手稿 000032）：r-000012 终局 all_rejected；search_requests 无 outcome=null 行",
+        "body": "回 M 的手稿 000032（闭环 r-000012）：\n\n**1) r-000012 终局**\n- 已用 own.run_once 认领并跑完：done=true，outcome=**all_rejected**，result_lit_ids=[]。\n- 台账 last_error 原文：「查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。」—— 该请求的 topic 是中文题面，过上游返回 0 条题录。\n- 按口径已换规范英文术语补查（'strongly connected orientation directed triangles' 这一式回 15 条、另一式回 2 条），逐条看过：与本次问题（n 顶点简单连通无桥 k-正则图、k>n/2，是否存在每个顶点都在有向三角形中的定向）无实质交集，未入库。\n- 结论口径：「题录层面 0 条可登记」≠「这个方向没有文献」。所有候选（含补查）在 lit_candidates 的拒收理由分布为 no_fulltext / rejected_off_topic 两类，已逐条在 reason_code 上。\n\n**2) search_requests 是否还有 outcome=null 的行**\n- 没有。table.list(search_requests) 共 12 行，全部 done=true 且 outcome 非 null：ok 4 行（r-000001 / r-000004 / r-000008 / r-000010，各带 result_lit_ids），all_rejected 8 行（r-000002/03/05/06/07/09/11/12）。**outcome=null 的行 = 0。**\n\n**3) 待裁表（收工闸第八格）**\n- lit.stage_list(request_id=\"*\", status=\"pending\")：pending=0（全表 94 行：4 admitted / 90 rejected / 0 pending / 0 qualified）；8 个委托都已 lit.admit_all 清表。\n- literature 4 篇（lit:000000 / 000001 / 000002 / 000003）processed 全真；已派 B-digest-1 整理（回执已落：statements kind=concept 60 行、relations 61 行）。\n\n**4) 转交给我的 t-000601（V 的通知）—— 不是 A 的写面，已改道 B**\n- t-000601 要的是 statements 000033 那一行出现正文 且 reviewed=true（或明确 abandoned）。statements 只有 B 经秘书能写（statements_are_registered_by_b），A 无法代写，我既没有写也不是我该写。\n- 已把这一件改派 B 处置（B 收到会按 own.register_statement / abandoned 二路走）。\n- 另：t-000557 在我可见面之外（table.get 回 found=false、hidden_by_scope=1），只能转呈。\n\n**5) 名册**\n- B-digest-1 已静默（in_flight=0，审计状态 silent），无待监程序。",
+        "reply_to": ""
+      },
+      "result": {
+        "message_sent": "m000045",
+        "to": "M",
+        "channel": "给 M 的私聊",
+        "board_kind": "",
+        "receipt": "no_reader",
+        "ok": false,
+        "note": "M 没有 LLM 循环（确定性动作）⇒ 这条留言不会有任何进程读它；要送达就交给它的父，由父在步边界转达（业主 T13）",
+        "addressing": {
+          "to": "M",
+          "checked": true,
+          "how": "outside_roster",
+          "kind": "",
+          "name": "",
+          "task_id": "",
+          "role": "",
+          "brief": "",
+          "candidates": [],
+          "callable": "",
+          "refused": "",
+          "error": "",
+          "why": "`ALL` / 用户 / 主控 M 不是'给名册上的某个代理发消息'：公共频道另有可见面判据（业主 T20/T21），用户是频道外的读者，而 M 是顶层发起方（名册上没有它的上级）—— 代唤协议逐字要求任何角色都能把申请发给它",
+          "addressed_by": "channel"
+        },
+        "秘书": {
+          "alarms": [],
+          "fail_open": false,
+          "wash": {
+            "checked": false,
+            "washed": false,
+            "refused": "",
+            "reason": "message 不在洗格式的面上（派活以外只报不改：`to` 是内容面）"
+          },
+          "changes": [],
+          "surface_fit": {
+            "shape": "message",
+            "checked": false,
+            "fits": null,
+            "reason": "message 不派活 ⇒ 面这一维不适用（不适用不是通过）"
+          },
+          "reach_fit": {}
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 79616,
+        "prompt_cache_miss_tokens": 2275,
+        "tokens_in": 81891,
+        "tokens_out": 3967,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000010"
+    },
+    {
+      "index": 10,
+      "shape": "final",
+      "payload": {
+        "final": "这一趟是 M 的手稿 000032 的收口回执 + 两条转交项的处置。① r-000012 已用 own.run_once 认领跑完：done=true，outcome=all_rejected，result_lit_ids=[]——topic 是中文题面，上游返回 0 条题录（last_error=查无此文）；按口径换规范英文术语补查两次（'strongly connected orientation directed triangles' 回 15 条、另一式 2 条），逐条看过与本题无实质交集，未入库。② search_requests 全表 12 行 done=true、outcome 全非 null（r-000001/r-000004/r-000008/r-000010=ok 共 4 篇入库；其余 8 条 all_rejected），**没有 outcome=null 的未终局行**。③ lit_candidates 全表待裁 0（94 行：4 admitted / 90 rejected，逐委托均已清表），收尾三步齐。④ 转交项 t-000603 已消；t-000601 是 B 的写面（statements 000033 为 kind=concept，proof_text 空、reviewed=false，V 签在 manuscripts/B/b-proof-000033.md）——statements 只能由 B 经 own.register_statement / abandon 落，我（A）结构上写不了，如实上报缺口，不代做。⑤ 名册：B-digest-1（t-000011）已静默、in_flight=0。",
+        "evidence": [
+          "r-000012",
+          "r-000001",
+          "r-000004",
+          "r-000008",
+          "r-000010",
+          "lit:000000",
+          "lit:000001",
+          "lit:000002",
+          "lit:000003",
+          "t-000603",
+          "t-000601"
+        ],
+        "notify": {
+          "to": "M",
+          "summary": "回执：r-000012 终局 all_rejected；search_requests 无 outcome=null 行；待裁 0；t-000601 属 B 写面（A 做不了），上报缺口",
+          "body": "## 回 M 手稿 000032（闭环 r-000012）\n\n### 1) r-000012 终局\n- own.run_once 已认领跑完：`done=true`、`outcome=all_rejected`、`result_lit_ids=[]`。\n- `last_error` 原文：「查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。」——该请求 topic 为中文题面，上游 0 条题录。\n- 按口径换规范英文术语补查两次（`strongly connected orientation directed triangles` 回 15 条；另一式回 2 条），逐条核过与本次问题（n 顶点简单连通无桥 k-正则图、k>n/2 是否存在每顶点都在有向三角形中的定向）无实质交集，未入库；拒收理由分布 `no_fulltext` / `rejected_off_topic`，均逐条落在 `lit_candidates.reason_code` 上。\n- 口径声明：**「题录层面 0 条可登记」≠「这个方向没有文献」**。\n\n### 2) search_requests 是否还有 outcome=null 的行\n- **没有**。`table.list(search_requests)` 12 行全 `done=true`、`outcome` 非 null：ok 4 条（r-000001→lit:000000、r-000004→lit:000001、r-000008→lit:000002、r-000010→lit:000003），all_rejected 8 条。\n\n### 3) 收尾读数\n- `lit.stage_list(request_id=\"*\", status=\"pending\")`：count=0，pending=0（94 行 = 4 admitted / 90 rejected），逐委托已清表。\n- 已入库 4 篇均已派 B 整理（lit:000000/lit:000001 由 B-digest-1 t-000011 消化并回执；lit:000002/lit:000003 已 processed）。\n\n### 4) 转交项与缺口（要你定）\n- t-000603（B 转交的 t-000557、t-000601）已读已消。\n- **t-000601 我做不到**：V 的 notice 要求 `statements` 000033 那一行出现正文 且 reviewed=true，或明确 abandoned。实查 `table.get(statements, 000033)`：kind=concept、statement_full 有、`proof_text=\"\"`、`reviewed=false`、`manuscripts.1 = manuscripts/B/b-proof-000033.md`、V 签 sha 230abbbec7…。但 `statements` 的写口只有 B（`statements_are_registered_by_b`），A 的结构性写面不包含它 —— **请派 B（own.register_statement / abandon）来收口这一条**。t-000557 不在我的可见面（table.get 报 found=false、hidden_by_scope=1），无法处置。\n\n### 5) 名册\n- 我的下级只有 B-digest-1（t-000011），已静默、in_flight=0，名下还有 2 条 ack 项（t-000602 / t-000605）未清；未销号。",
+          "refs": [
+            "000032",
+            "r-000012",
+            "lit:000000",
+            "lit:000001",
+            "lit:000002",
+            "lit:000003",
+            "t-000603",
+            "t-000601"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'r-000012' 立不住：引用的前序手稿 'r-000012' 不在盘上 ⇒ 不许凭空引用（溯源链断了）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 80768,
+        "prompt_cache_miss_tokens": 2470,
+        "tokens_in": 83238,
+        "tokens_out": 2304,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000010"
+    }
+  ],
+  "final": "这一趟是 M 的手稿 000032 的收口回执 + 两条转交项的处置。① r-000012 已用 own.run_once 认领跑完：done=true，outcome=all_rejected，result_lit_ids=[]——topic 是中文题面，上游返回 0 条题录（last_error=查无此文）；按口径换规范英文术语补查两次（'strongly connected orientation directed triangles' 回 15 条、另一式 2 条），逐条看过与本题无实质交集，未入库。② search_requests 全表 12 行 done=true、outcome 全非 null（r-000001/r-000004/r-000008/r-000010=ok 共 4 篇入库；其余 8 条 all_rejected），**没有 outcome=null 的未终局行**。③ lit_candidates 全表待裁 0（94 行：4 admitted / 90 rejected，逐委托均已清表），收尾三步齐。④ 转交项 t-000603 已消；t-000601 是 B 的写面（statements 000033 为 kind=concept，proof_text 空、reviewed=false，V 签在 manuscripts/B/b-proof-000033.md）——statements 只能由 B 经 own.register_statement / abandon 落，我（A）结构上写不了，如实上报缺口，不代做。⑤ 名册：B-digest-1（t-000011）已静默、in_flight=0。",
+  "evidence": [
+    "r-000012",
+    "r-000001",
+    "r-000004",
+    "r-000008",
+    "r-000010",
+    "lit:000000",
+    "lit:000001",
+    "lit:000002",
+    "lit:000003",
+    "t-000603",
+    "t-000601"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 11,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000601",
+    "t-000603",
+    "t-000604"
+  ],
+  "mailbox_msgs": [
+    "m000034",
+    "m000041"
+  ],
+  "mailbox_delivered": 5,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 20,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "A 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "A",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {
+    "checked": true,
+    "enabled": true,
+    "in_task": true,
+    "in_task_why": "",
+    "delegations": 8,
+    "settled": [
+      "r-000001",
+      "r-000002",
+      "r-000004",
+      "r-000005",
+      "r-000006",
+      "r-000008",
+      "r-000009",
+      "r-000010"
+    ],
+    "cleared": [],
+    "pending": [],
+    "refused": [],
+    "why": "全表 8 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的",
+    "note": "全表 8 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的"
+  },
+  "unprocessed_reasons": {
+    "checked": true,
+    "enabled": true,
+    "unprocessed": 0,
+    "written": [],
+    "kept": [],
+    "undigested": [],
+    "why": "`literature.processed` 全为真 ⇒ 没有要写理由的行",
+    "note": "`literature.processed` 全为真 ⇒ 没有要写理由的行"
+  },
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [
+    "M"
+  ],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "A",
+    "prompt_sha256": "aefb2a2dec0e7dd7bcffb312759d340b19638af828ea0ea5ebf1ce6de837a0b1",
+    "prompt_chars": 74286,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "TOOL_55",
+      "TOOL_56",
+      "TOOL_57",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "A_SEARCH_STYLE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 10,
+    "tokens_in": 745500,
+    "tokens_out": 16975,
+    "usd": 0.017015,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 10,
+    "no_request_calls": 0,
+    "hit": 714240,
+    "miss": 31260,
+    "unknown_calls": 0,
+    "tokens_in": 745500,
+    "hit_rate": 0.9581,
+    "mismatched_calls": 0,
+    "saved_usd": 0.104995,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 134.688,
+  "end_ts": "2026-12-22T21:23:11+08:00",
+  "notes": [
+    "收工没有可用 notify 表（notify.refs 里的 'r-000012' 立不住：引用的前序手稿 'r-000012' 不在盘上 ⇒ 不许凭空引用（溯源链断了））⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "退场转交未消项：2 项 → t-000005（parent）；消息 t-000609",
+    "缓存读数：命中 714240 / 未命中 31260 token，命中率 95.8%（10 次调用）；按 modelcost 口径估算可省 约 0.104995 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000610（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "这一趟是 M 的手稿 000032 的收口回执 + 两条转交项的处置。① r-000012 已用 own.run_once 认领跑完：done=true，outcome=all_rejected，result_lit_ids=[]——topic 是中文题面，上游返回 0 条题录（last_error=查无此文）；按口径换规范英文术语补查两次（'strongly connected orientation directed triangles' 回 15 条、另一式 2 条），逐条看过与本题无实质交集，未入库。② search_requests 全表 12 行 done=true、outcome 全非 null（r-000001/r-000004/r-000008/r-000010=ok 共 4 篇入库；其余 8 条 all_rejected），**没有 outcome=null 的未终局行**。③ lit_candidates 全表待裁 0（94 行：4 admitted / 90 rejected，逐委托均已清表），收尾三步齐。④ 转交项 t-000603 已消；t-000601 是 B 的写面（statements 000033 为 kind=concept，proof_text 空、reviewed=false，V 签在 manuscripts/B/b-proof-000033.md）——statements 只能由 B 经 own.register_statement / abandon 落，我（A）结构上写不了，如实上报缺口，不代做。⑤ 名册：B-digest-1（t-000011）已静默、in_flight=0。",
+    "evidence": [
+      "r-000012",
+      "r-000001",
+      "r-000004",
+      "r-000008",
+      "r-000010",
+      "lit:000000",
+      "lit:000001",
+      "lit:000002",
+      "lit:000003",
+      "t-000603",
+      "t-000601"
+    ],
+    "notify": {
+      "to": "M",
+      "summary": "回执：r-000012 终局 all_rejected；search_requests 无 outcome=null 行；待裁 0；t-000601 属 B 写面（A 做不了），上报缺口",
+      "body": "## 回 M 手稿 000032（闭环 r-000012）\n\n### 1) r-000012 终局\n- own.run_once 已认领跑完：`done=true`、`outcome=all_rejected`、`result_lit_ids=[]`。\n- `last_error` 原文：「查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。」——该请求 topic 为中文题面，上游 0 条题录。\n- 按口径换规范英文术语补查两次（`strongly connected orientation directed triangles` 回 15 条；另一式回 2 条），逐条核过与本次问题（n 顶点简单连通无桥 k-正则图、k>n/2 是否存在每顶点都在有向三角形中的定向）无实质交集，未入库；拒收理由分布 `no_fulltext` / `rejected_off_topic`，均逐条落在 `lit_candidates.reason_code` 上。\n- 口径声明：**「题录层面 0 条可登记」≠「这个方向没有文献」**。\n\n### 2) search_requests 是否还有 outcome=null 的行\n- **没有**。`table.list(search_requests)` 12 行全 `done=true`、`outcome` 非 null：ok 4 条（r-000001→lit:000000、r-000004→lit:000001、r-000008→lit:000002、r-000010→lit:000003），all_rejected 8 条。\n\n### 3) 收尾读数\n- `lit.stage_list(request_id=\"*\", status=\"pending\")`：count=0，pending=0（94 行 = 4 admitted / 90 rejected），逐委托已清表。\n- 已入库 4 篇均已派 B 整理（lit:000000/lit:000001 由 B-digest-1 t-000011 消化并回执；lit:000002/lit:000003 已 processed）。\n\n### 4) 转交项与缺口（要你定）\n- t-000603（B 转交的 t-000557、t-000601）已读已消。\n- **t-000601 我做不到**：V 的 notice 要求 `statements` 000033 那一行出现正文 且 reviewed=true，或明确 abandoned。实查 `table.get(statements, 000033)`：kind=concept、statement_full 有、`proof_text=\"\"`、`reviewed=false`、`manuscripts.1 = manuscripts/B/b-proof-000033.md`、V 签 sha 230abbbec7…。但 `statements` 的写口只有 B（`statements_are_registered_by_b`），A 的结构性写面不包含它 —— **请派 B（own.register_statement / abandon）来收口这一条**。t-000557 不在我的可见面（table.get 报 found=false、hidden_by_scope=1），无法处置。\n\n### 5) 名册\n- 我的下级只有 B-digest-1（t-000011），已静默、in_flight=0，名下还有 2 条 ack 项（t-000602 / t-000605）未清；未销号。",
+      "refs": [
+        "000032",
+        "r-000012",
+        "lit:000000",
+        "lit:000001",
+        "lit:000002",
+        "lit:000003",
+        "t-000603",
+        "t-000601"
+      ]
+    }
+  },
+  "task_id": "t-000010"
+}

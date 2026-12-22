@@ -1,0 +1,1921 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审 manuscripts/B/b-proof-000040.md：stmt:000040（概念 K1,ℓ,ℓ）的良定义证明。判「成立」或「有毛病」，成立即签发。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000040.md"
+        },
+        "why": "读被审证明手稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：顶点划分为 {v}∪A∪B 的完全三部图。\n\n- 标签：K1,ℓ,ℓ\n\n## 命题\n\n顶点划分为 {v}∪A∪B 的完全三部图。\n\n## 证明\n\n**存在。** 定义式：K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |A| = |B| = ℓ（ℓ 取正整数）、异部之间全连边、部内不连边的完全三部图。取单点集 {v} 与两两不交的 ℓ 元集 A、B（三部分两两不交），把异部之间的边全添上、部内不添边，即得 K_{1,ℓ,ℓ}；对每个正整数 ℓ 它都存在。\n\n**与选择无关。** A、B 的具体元素选取只改变标号，同一个 ℓ 得到的图彼此同构，定义不依赖标号。\n\n**范围与类型。** ℓ 取正整数（量词域是正整数集，无限，不写「有限非空」）；|A| = |B| = ℓ，|{v}| = 1，顶点数为 1 + 2ℓ，对每个固定的 ℓ 顶点集是有限集。\n\n**无循环。** 只用到「complete tripartite graph」「顶点划分」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000040.md",
+          "encoding": "utf-8",
+          "bytes_read": 1223,
+          "total_bytes": 1223,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 565,
+          "shown_chars": 565,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "3a26feeab64351c28f89d780692c533f5fe14f88756642111ed4117e1033e02a"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1205,
+        "tokens_in": 38965,
+        "tokens_out": 170,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000522"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000040"
+        },
+        "why": "读命题 000040 的台账行"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000040",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "K1,ℓ,ℓ",
+          "statement_text": "顶点划分为 {v}∪A∪B 的完全三部图。",
+          "statement_full": "顶点划分为 {v}∪A∪B 的完全三部图。",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 7,
+            "end": 7,
+            "label": "p. 7"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000040.md"
+          },
+          "manuscript_sha256": {
+            "1": "c37e21cf5d646079dff8d11a8210a6bed42c005ee4732fc5aff8901684b06de9"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000040",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000522"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000040.md"
+        },
+        "why": "核这一份稿的被引面（依赖段为空的声明是否属实）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000040.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38144,
+        "prompt_cache_miss_tokens": 2450,
+        "tokens_in": 40594,
+        "tokens_out": 2284,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000522"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table_search",
+        "args": {
+          "table": "statements",
+          "query": "完全三部图",
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "kind"
+          ]
+        },
+        "why": "证明的「无循环」段点名用到先行概念「完全三部图」，查台账里是否已有这一条（若有而依赖段为空，则该引而没引）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "完全三部图",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000039",
+              "label": "complete tripartite graph",
+              "statement_full": "完全三部图；正文中 K1,ℓ,ℓ 是其例子。",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000040",
+              "label": "K1,ℓ,ℓ",
+              "statement_full": "顶点划分为 {v}∪A∪B 的完全三部图。",
+              "kind": "concept"
+            }
+          ],
+          "total": 2,
+          "returned": 2
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 2,
+          "returned": 2,
+          "matched_fields": {
+            "000039": [
+              "statement_full"
+            ],
+            "000040": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "kind"
+          ]
+        },
+        "aliased_from": "table_search"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39808,
+        "prompt_cache_miss_tokens": 1539,
+        "tokens_in": 41347,
+        "tokens_out": 4111,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000522"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000039"
+        },
+        "why": "「无循环」段点名先行概念 complete tripartite graph，读它在册的那一行，判断依赖段是否该引它"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000039",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "complete tripartite graph",
+          "statement_text": "完全三部图；正文中 K1,ℓ,ℓ 是其例子。",
+          "statement_full": "完全三部图；正文中 K1,ℓ,ℓ 是其例子。",
+          "proof_text": "**存在。** 对任意正整数 a, b, c，取三个两两不交的有限集 V₁, V₂, V₃（大小分别为 a, b, c），把异部之间的边全添上、部内不添边，所得完全三部图存在，记作 K_{a,b,c}。命题中提及的 K1,ℓ,ℓ 即 (a, b, c) = (1, ℓ, ℓ) 的情形，其中 ℓ 取遍正整数。\n\n**与选择无关。** 三个部的具体顶点选取只改变标号；同一三元组 (a,b,c) 给出的图在重排部之后同构，定义只依赖三部的规模。\n\n**范围与类型。** a, b, c 与 ℓ 均取正整数，量词域是正整数集（非空、无限）；V₁, V₂, V₃ 为有限集，顶点数为 |V₁|+|V₂|+|V₃| = a + b + c；对每个固定的 (a,b,c) 顶点集是有限集。\n\n**无循环。** 只用到「图」「完全二部图」等先行概念。",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 7,
+            "end": 7,
+            "label": "p. 7"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 对任意正整数 a, b, c，取三个两两不交的有限集 V₁, V₂, V₃（大小分别为 a, b, c），把异部之间的边全添上、部内不添边，所得完全三部图存在，记作 K_{a,b,c}。命题中提及的 K1,ℓ,ℓ 即 (a, b, c) = (1, ℓ, ℓ) 的情形，其中 ℓ 取遍正整数。\n\n**与选择无关。** 三个部的具体顶点选取只改变标号；同一三元组 (a,b,c) 给出的图在重排部之后同构，定义只依赖三部的规模。\n\n**范围与类型。** a, b, c 与 ℓ 均取正整数，量词域是正整数集（非空、无限）；V₁, V₂, V₃ 为有限集，顶点数为 |V₁|+|V₂|+|V₃| = a + b + c；对每个固定的 (a,b,c) 顶点集是有限集。\n\n**无循环。** 只用到「图」「完全二部图」等先行概念。",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000006",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000039.jsonl#v-000006",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4",
+                "manuscript": "manuscripts/B/b-proof-000039.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4"
+              },
+              "optimized_by_proof": {
+                "1": true
+              }
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000039.md"
+          },
+          "manuscript_sha256": {
+            "1": "d6525b97eb2538be9171742f910a7fc022d3c313b55506f059d3f600503870c8"
+          },
+          "manuscript_id": "000039",
+          "manuscript_family": "b-proof",
+          "quote_carrier": {
+            "pass": "second",
+            "manuscript_id": "000039",
+            "manuscript": "manuscripts/B/b-proof-000039.md",
+            "body_sha256": "417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4",
+            "at": "2026-12-22T20:51:11+08:00"
+          },
+          "proof_no": 1,
+          "proof_sha256": "417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000039",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40576,
+        "prompt_cache_miss_tokens": 1839,
+        "tokens_in": 42415,
+        "tokens_out": 906,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000522"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000039.md"
+        },
+        "why": "看已完成审过的同族概念稿 000039 的依赖段写法，判断「无循环」段点名的先行概念是否该写进依赖段"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：完全三部图；正文中 K1,ℓ,ℓ 是其例子。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4；时间=2026-12-22T20:50:52+08:00；签名者=secretary:B；台账=verifications/000039.jsonl#v-000006；手稿号=000039\n- 标签：complete tripartite graph\n- 稿族：b-proof\n- 产出者：t-000492\n- 正文sha：417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4\n- 命题指纹：2360b37b96117d2d1ef3de95af83c4c1d9239386e027eaf3d565ba5ac8309c1f\n- 登记时间：2026-12-22T20:47:23+08:00\n- 版本：2026-12-22T20:47:23+08:00@417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4\n\n## 命题\n\n完全三部图；正文中 K1,ℓ,ℓ 是其例子。\n\n## 证明\n\n**存在。** 对任意正整数 a, b, c，取三个两两不交的有限集 V₁, V₂, V₃（大小分别为 a, b, c），把异部之间的边全添上、部内不添边，所得完全三部图存在，记作 K_{a,b,c}。命题中提及的 K1,ℓ,ℓ 即 (a, b, c) = (1, ℓ, ℓ) 的情形，其中 ℓ 取遍正整数。\n\n**与选择无关。** 三个部的具体顶点选取只改变标号；同一三元组 (a,b,c) 给出的图在重排部之后同构，定义只依赖三部的规模。\n\n**范围与类型。** a, b, c 与 ℓ 均取正整数，量词域是正整数集（非空、无限）；V₁, V₂, V₃ 为有限集，顶点数为 |V₁|+|V₂|+|V₃| = a + b + c；对每个固定的 (a,b,c) 顶点集是有限集。\n\n**无循环。** 只用到「图」「完全二部图」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000039.md",
+          "encoding": "utf-8",
+          "bytes_read": 1834,
+          "total_bytes": 1834,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 31,
+          "total_lines": 31,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 31 行",
+          "file_chars": 1084,
+          "shown_chars": 1084,
+          "line_range": [
+            1,
+            31
+          ],
+          "sha256": "46061a4f5135f6a1d9237acf78006c1961eb5985e18b6fb863478711d9400172"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41600,
+        "prompt_cache_miss_tokens": 2961,
+        "tokens_in": 44561,
+        "tokens_out": 1267,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000522"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "完全二部图",
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "kind"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "完全二部图",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000023",
+              "label": "balanced complete bipartite graph",
+              "statement_full": "A complete bipartite graph on n vertices whose two parts have sizes ⌊n/2⌋ and ⌈n/2⌉.；二部两侧顶点数尽可能相等（相差至多 1）的完全二部图。；在 n 个顶点上两部分尽量均衡的完全二部图。",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000044",
+              "label": "Mantel’s Theorem",
+              "statement_full": "Mantel 定理；正文在 r=2 情形引用。；关于无三角图最大边数的极值图论定理。；正文用于限制 triangle-free 图边数的极值图论定理，其极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉。",
+              "kind": "concept"
+            }
+          ],
+          "total": 2,
+          "returned": 2
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 2,
+          "returned": 2,
+          "matched_fields": {
+            "000023": [
+              "statement_full"
+            ],
+            "000044": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "kind"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43776,
+        "prompt_cache_miss_tokens": 2376,
+        "tokens_in": 46152,
+        "tokens_out": 3686,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000522"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.schema",
+        "args": {
+          "table": "dependencies"
+        },
+        "why": "看 dependencies 表字段，判断「无循环段点名的先行概念 complete tripartite graph（stmt:000039）是否该写进依赖段」这一条有没有台账依据"
+      },
+      "result": {
+        "tool": "table.schema",
+        "ok": true,
+        "data": {
+          "tables": {
+            "dependencies": {
+              "file": "dependencies.json",
+              "primary_key": "dep_id",
+              "id_kind": "dep",
+              "uses_id_counter": true,
+              "fields": [
+                {
+                  "name": "dep_id",
+                  "type": "str",
+                  "required": true,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "used_by",
+                  "type": "str",
+                  "required": true,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "kind",
+                  "type": "str",
+                  "required": true,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "label",
+                  "type": "str",
+                  "required": true,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "status",
+                  "type": "str",
+                  "required": false,
+                  "default": "dangling",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": "DEP_STATUSES",
+                  "enum": [
+                    "closed",
+                    "dangling",
+                    "external_unavailable",
+                    "refuted",
+                    "disputed"
+                  ]
+                },
+                {
+                  "name": "source_lit_id",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "source_experiment_id",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "page_range",
+                  "type": "PageRange",
+                  "required": false,
+                  "default": {
+                    "start": null,
+                    "end": null,
+                    "label": ""
+                  },
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "quote",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "status_reason",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "created_at",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "source_doc_id",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "source_claim_id",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "path_group",
+                  "type": "int",
+                  "required": false,
+                  "default": 1,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "source_stmt_id",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "created_by",
+                  "type": "str",
+                  "required": false,
+                  "default": "agent-G",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                }
+              ],
+              "required": [
+                "dep_id",
+                "used_by",
+                "kind",
+                "label"
+              ],
+              "vocabularies": {
+                "status": {
+                  "vocabulary": "DEP_STATUSES",
+                  "values": [
+                    "closed",
+                    "dangling",
+                    "external_unavailable",
+                    "refuted",
+                    "disputed"
+                  ]
+                }
+              }
+            }
+          },
+          "vocabularies": {
+            "SEARCH_MODES": [
+              "broad",
+              "topical",
+              "precise"
+            ],
+            "PRIORITIES": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "LIT_TYPES": [
+              "J",
+              "M",
+              "C",
+              "D",
+              "R",
+              "S",
+              "P",
+              "N",
+              "EB",
+              "Z"
+            ],
+            "RELATION_STATUS": [
+              "active",
+              "suspect",
+              "rejected"
+            ],
+            "SEARCH_OUTCOMES": [
+              "ok",
+              "all_rejected",
+              "search_failed",
+              "query_not_applicable"
+            ],
+            "LOCATION_VERDICTS": [
+              "matched",
+              "none"
+            ],
+            "REFUTATION_VERDICTS": [
+              "refuted",
+              "not_refuted",
+              "unresolved"
+            ],
+            "DOWNLOAD_STATUSES": [
+              "ok",
+              "content_mismatch",
+              "failed",
+              "skipped"
+            ],
+            "CANDIDATE_STATUSES": [
+              "pending",
+              "withdrawn",
+              "rejected",
+              "qualified",
+              "admitted",
+              "cleared"
+            ],
+            "CANDIDATE_REASON_CODES": [
+              "withdrawn_by_reviewer",
+              "rejected_off_topic",
+              "rejected_low_quality",
+              "duplicate_doi",
+              "overlap_without_new_content",
+              "overlap_ok_false",
+              "registration_failed",
+              "over_cap",
+              "not_screened",
+              "no_fulltext",
+              "extract_failed",
+              "metadata_only"
+            ],
+            "LIT_MATCH_STATUSES": [
+              "exact",
+              "partial",
+              "mismatch"
+            ],
+            "QUOTE_MODES": [
+              "verbatim",
+              "semantic"
+            ],
+            "REPORT_KINDS": [
+              "hottest",
+              "paths",
+              "cold",
+              "gaps",
+              "proof_chain"
+            ],
+            "QUESTION_STATUSES": [
+              "open",
+              "needs_evidence",
+              "researching",
+              "answered",
+              "dropped"
+            ],
+            "CONTRADICTION_VERDICTS": [
+              "resolved",
+              "unresolved",
+              "new_contradiction",
+              "persistent"
+            ],
+            "QUESTION_KINDS": [
+              "gap",
+              "contradiction"
+            ],
+            "CONJECTURE_STATUSES": [
+              "proposed",
+              "needs_evidence",
+              "testing",
+              "supported_not_proved",
+              "refuted",
+              "proved",
+              "promoted",
+              "known_in_literature",
+              "withdrawn"
+            ],
+            "CONJECTURE_FORMS": [
+              "universal",
+              "existential",
+              "identity",
+              "bound",
+              "structural"
+            ],
+            "CONJECTURE_QUESTION_MARKS": [
+              "?",
+              "？",
+              "是否",
+              "吗"
+            ],
+            "CONJECTURE_QUESTION_PATTERNS": [
+              "^\\s*(谁|什么|哪些|哪类|如何|怎么|为什么)",
+              "(?i)^\\s*(which|what|whether|who|whom|whose|when|where|why|how)\\b",
+              "(?i)^\\s*(is|are|does|do|can|could|should|would|will|has|have)\\b"
+            ],
+            "REPROCESS_REASONS": [
+              "quote_unverifiable",
+              "low_information",
+              "need_context",
+              "structural_duplicate"
+            ],
+            "REPROCESS_STATUSES": [
+              "pending",
+              "done",
+              "rejected"
+            ],
+            "EXPERIMENT_METHODS": [
+              "numeric",
+              "symbolic",
+              "exhaustive_search",
+              "formal"
+            ],
+            "EVIDENCE_KINDS": [
+              "proof",
+              "proof_review",
+              "cross_check",
+              "heuristic"
+            ],
+            "EXPERIMENT_EVIDENCE_KINDS": [
+              "proof",
+              "cross_check",
+              "heuristic"
+            ],
+            "EXPERIMENT_RESULTS": [
+              "supports",
+              "refutes",
+              "inconclusive"
+            ],
+            "EXPERIMENT_STATUSES": [
+              "active",
+              "voided"
+            ],
+            "VOID_REASON_CODES": [
+              "code_changed",
+              "duplicate_registration",
+              "superseded",
+              "run_failed",
+              "refuted_by_v"
+            ],
+            "NEGATION_KINDS": [
+              "disproved",
+              "not_proved",
+              "not_searched_here",
+              "no_local_evidence"
+            ],
+            "ATTACK_STATUSES": [
+              "open",
+              "attacking",
+              "supported_not_proved",
+              "stalled",
+              "resolved",
+              "abandoned"
+            ],
+            "ATTACK_TERMINAL_STATUSES": [
+              "resolved",
+              "abandoned",
+              "stalled",
+              "supported_not_proved"
+            ],
+            "SUBGOAL_STATUSES": [
+              "todo",
+              "in_progress",
+              "supported_not_proved",
+              "closed",
+              "blocked",
+              "dropped"
+            ],
+            "SUBGOAL_OWNERS": [
+              "F",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "G"
+            ],
+            "DOC_KINDS": [
+              "survey",
+              "paper",
+              "note",
+              "research"
+            ],
+            "DOC_STATUSES": [
+              "draft",
+              "in_review",
+              "revised",
+              "accepted",
+              "rejected",
+              "unresolved_review"
+            ],
+            "REVIEW_VERDICTS": [
+              "",
+              "成立",
+              "有毛病"
+            ],
+            "REVIEW_LEGACY_VERDICTS": [
+              "看不出来"
+            ],
+            "DEP_KINDS": [
+              "theorem",
+              "definition",
+              "lemma",
+              "proposition",
+              "experiment",
+              "prior_art"
+            ],
+            "DEP_STATUSES": [
+              "closed",
+              "dangling",
+              "external_unavailable",
+              "refuted",
+              "disputed"
+            ],
+            "STATEMENT_ORIGINS": [
+              "external_lit",
+              "own_result"
+            ],
+            "STATEMENT_STATUSES": [
+              "active",
+              "disputed",
+              "refuted",
+              "superseded",
+              "pending_definition",
+              "abandoned"
+            ],
+            "STATEMENT_UNUSABLE_STATUSES": [
+              "disputed",
+              "refuted",
+              "superseded",
+              "pending_definition",
+              "abandoned"
+            ],
+            "STATEMENT_PROPOSITION_KINDS": [
+              "theorem",
+              "lemma",
+              "proposition",
+              "corollary",
+              "conjecture",
+              "example"
+            ],
+            "STATEMENT_NON_PROPOSITION_KINDS": [
+              "concept",
+              "definition"
+            ],
+            "STATEMENT_KINDS": [
+              "theorem",
+              "lemma",
+              "proposition",
+              "corollary",
+              "conjecture",
+              "example",
+              "concept",
+              "definition"
+            ],
+            "CLAIM_KINDS": [
+              "定义",
+              "定理",
+              "命题",
+              "引理",
+              "推论",
+              "例",
+              "注",
+              "反例"
+            ],
+            "CLAIM_STATUSES": [
+              "证",
+              "验",
+              "待精化",
+              "作废"
+            ],
+            "ALLOWED_USE_KINDS": [
+              "主结果",
+              "Remark only",
+              "移入 open"
+            ],
+            "NUMERIC_EVIDENCE_KEYS": [
+              "script",
+              "range",
+              "n_cases",
+              "n_counterexamples"
+            ],
+            "CLAIM_SOURCE_KINDS": [
+              "文献"
+            ],
+            "CLAIM_CHECK_KINDS": [
+              "证明",
+              "数值",
+              "只读了陈述"
+            ],
+            "FINDING_KINDS": [
+              "unsupported_claim",
+              "dangling_dep",
+              "overclaim",
+              "missing_negation_kind",
+              "scope_drift",
+              "garbled",
+              "inconsistent_number"
+            ],
+            "FINDING_LEVELS": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "FINDING_STATUSES": [
+              "open",
+              "fixed",
+              "wontfix",
+              "disputed",
+              "superseded"
+            ],
+            "FINDING_MATHS_VALUES": [
+              "yes",
+              "no"
+            ],
+            "ROLES": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "V",
+              "L"
+            ],
+            "ITEM_KINDS": [
+              "delegation",
+              "message",
+              "report",
+              "notice"
+            ],
+            "ITEM_EXPECTS": [
+              "ack",
+              "work"
+            ],
+            "ITEM_STATES": [
+              "queued",
+              "claimed",
+              "seen",
+              "done",
+              "block"
+            ],
+            "ITEM_CLOSES": [
+              "acked",
+              "completed",
+              "expired"
+            ],
+            "TASK_STATUSES": [
+              "pending",
+              "running",
+              "done",
+              "cancelled",
+              "failed",
+              "block"
+            ],
+            "TASK_OUTCOMES": [
+              "ok",
+              "no_result",
+              "not_applicable",
+              "refused",
+              "failed",
+              "cancelled",
+              "cut_off_by_parent",
+              "voided"
+            ],
+            "CHILD_ENDINGS": [
+              "delivered",
+              "cut_off_by_parent",
+              "stopped"
+            ],
+            "FRAMEWORK_ONLY_OUTCOMES": [
+              "cut_off_by_parent"
+            ],
+            "REFUSAL_REASONS": [
+              "unknown_role",
+              "unknown_action",
+              "forbidden_edge",
+              "invalid_params",
+              "depth_exceeded",
+              "fanout_exceeded",
+              "concurrency_exceeded",
+              "budget_exceeded",
+              "deadline_exceeded",
+              "cycle_detected",
+              "not_wired"
+            ],
+            "USAGE_SCOPES": [
+              "summon",
+              "extract",
+              "reason"
+            ],
+            "EVAL_REQUIRED_FIELDS": [
+              "benchmark",
+              "benchmark_version",
+              "split",
+              "k",
+              "decontamination",
+              "date",
+              "source"
+            ]
+          }
+        },
+        "error": "",
+        "meta": {
+          "table_count": 1,
+          "vocabulary_count": 67
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45312,
+        "prompt_cache_miss_tokens": 1871,
+        "tokens_in": 47183,
+        "tokens_out": 5024,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000522"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000040",
+          "limit": 20
+        },
+        "why": "看这一条命题此前审过几轮、结论是什么、归类哪一层"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 2,
+          "items": [
+            {
+              "at": "2026-12-22T19:15:44+08:00",
+              "citation_checks": [],
+              "defect_step": 3,
+              "findings": [
+                {
+                  "detail": "缺陷在命题层：`## 命题` 仅写“顶点划分为 {v}∪A∪B 的完全三部图。”，没有说明被定义项，也没有限制 A、B 为等大的 ℓ 元集；证明第 3 步才补入“ℓ 为正整数，|A|=|B|=ℓ，顶点数为 1+2ℓ”。因此命题作为定义不明确，若按字面理解则证明只覆盖 A、B 等大的子类。",
+                  "kind": "命题层：定义不完整、证明对象与命题不一致",
+                  "level": "error",
+                  "step": 3
+                },
+                {
+                  "detail": "第 3 步已经规定 ℓ 取正整数（其量词域无限），随即却写“量词域有限非空”；若指顶点集则应写顶点集有限非空，不能写作量词域。",
+                  "kind": "范围与量词域表述冲突",
+                  "level": "warning",
+                  "step": 3
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000040.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000040.md",
+              "object_sha256": "a4ba4218bf15b7e3e82643357b737574926faf942f8be3d697ecb86debad5efd",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 246,
+              "proof_sha256": "b1d8f0ea6a1f20ab8f9676b373c3479965c3b49b8bebde4ec1fbac6958736ebd",
+              "quote": "ℓ 为正整数，|A| = |B| = ℓ，顶点数为 1 + 2ℓ；量词域有限非空。",
+              "review_call": "284c4b9ae4f8",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000055",
+              "reviewer_task_id": "t-000055",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "该回复明确指出命题定义不完整、证明第 3 步自行补入条件导致所证对象比命题更窄，并指出“量词域有限非空”与 ℓ 取正整数相冲突。",
+                "report_gap": ""
+              },
+              "statement_id": "000040",
+              "stmt_id": "000040",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V2",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "缺陷在命题层：`## 命题` 仅写“顶点划分为 {v}∪A∪B 的完全三部图。”，没有说明被定义项，也没有限制 A、B 为等大的 ℓ 元集；证明第 3 步才补入“ℓ 为正整数，|A|=|B|=ℓ，顶点数为 1+2ℓ”。因此命题作为定义不明确，若按字面理解则证明只覆盖 A、B 等大的子类。",
+                    "why": "命题未说明被定义项，也未限制 A、B 等大；第 3 步才补入相关条件，导致命题作为定义不明确，且证明对象窄于命题字面。"
+                  },
+                  {
+                    "quote": "第 3 步已经规定 ℓ 取正整数（其量词域无限），随即却写“量词域有限非空”；若指顶点集则应写顶点集有限非空，不能写作量词域。",
+                    "why": "第 3 步对量词域的表述与 ℓ 取正整数相冲突；若限定对象是顶点集，应改为顶点集有限非空，不能写作量词域。"
+                  },
+                  {
+                    "quote": "ℓ 为正整数，|A| = |B| = ℓ，顶点数为 1 + 2ℓ；量词域有限非空。",
+                    "why": "该句同时承载第 3 步自行补入的条件和量词域有限非空的表述。"
+                  }
+                ],
+                "text": "第 3 步——问题：命题层定义不完整。`## 命题` 只给出顶点由 {v}∪A∪B 划分的完全三部图，未交代被定义项，也未把 A、B 限定为各含 ℓ 个元素；证明到第 3 步才补入 ℓ 为正整数、A 与 B 等大、顶点总数为 1+2ℓ 等条件。这样命题作为定义不清楚，按字面理解时证明只覆盖 A、B 等大的情形，所证对象比命题字面更窄。下一步：在命题处补明被定义项，并写入对 ℓ、A、B 大小及顶点数的限定，使命题与证明范围一致。\n第 3 步——问题：量词域表述与 ℓ 取正整数相冲突。第 3 步已规定 ℓ 为正整数，其量词域无限，随后却写成量词域有限非空。下一步：若此处实际指顶点集，应改为顶点集有限非空，不能写成量词域。"
+              },
+              "why": "命题只是未给出被定义项、也未写入 ℓ 与 |A|=|B|=ℓ 的偏正短语，而证明第 3 步自行补入这些条件，导致定义不明确且所证对象比命题字面更窄；该句还称量词域有限非空，与正整数 ℓ 的无限量词域相冲突。"
+            },
+            {
+              "at": "2026-12-22T19:35:29+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第 1 步原文规定“|A| = |B| = ℓ（ℓ 取正整数）”并把这个对象记作 K_{1,ℓ,ℓ}，而 `## 命题`只说划分成 {v}∪A∪B 的完全三部图，未说明 A、B 是否等势、是否限定为有限正整数大小，也未引入 K_{1,ℓ,ℓ}。因此命题没有界定出证明所定义的那个概念，须先补正命题层表述（写明被定义项及 |A|=|B|=ℓ、ℓ 的范围），或使证明处理命题实际定义的范围。",
+                  "kind": "命题层定义对象/范围错位",
+                  "level": "error",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000040.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000040.md",
+              "object_sha256": "3a26feeab64351c28f89d780692c533f5fe14f88756642111ed4117e1033e02a",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 366,
+              "proof_sha256": "9df3a6bbcb47cf08a3fb103d63922853efc1114a586336d5a17eb7cfd6a12e8c",
+              "quote": "定义式：K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |A| = |B| = ℓ（ℓ 取正整数）",
+              "review_call": "665bfd5ac02c",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000212",
+              "reviewer_task_id": "t-000212",
+              "round": 2,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 明确指认命题只写“完全三部图”而第 1 步将其限定为 |A|=|B|=ℓ 的 K_{1,ℓ,ℓ}，属于命题定义与证明对象不一致。",
+                "report_gap": ""
+              },
+              "statement_id": "000040",
+              "stmt_id": "000040",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000002",
+              "verifier": "agent-V-V8",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "定义式：K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |A| = |B| = ℓ（ℓ 取正整数）",
+                    "why": "该定义式把所定义对象限制为 |A|=|B|=ℓ 并记作 K_{1,ℓ,ℓ}，而命题正文未点出 K_{1,ℓ,ℓ} 且未规定 |A|=|B|=ℓ，导致定义对象与命题正文不一致；缺陷位于命题层。"
+                  }
+                ],
+                "text": "指向第 1 步。问题：第 1 步的定义式把所定义对象记作 K_{1,ℓ,ℓ}，并规定 |A|=|B|=ℓ；而 `## 命题` 只写顶点划分为 {v}∪A∪B 的完全三部图，未点出 K_{1,ℓ,ℓ}，也未规定 |A|=|B|=ℓ。定义对象与命题正文不一致，证明覆盖的是更窄的一族对象；该缺陷在命题层，修改证明不能消除。下一步：先补正命题层表述，写明被定义项以及 |A|=|B|=ℓ、ℓ 的范围；或者让证明处理命题实际定义的范围。"
+              },
+              "why": "`## 命题`只写“顶点划分为 {v}∪A∪B 的完全三部图”，既未点出 K_{1,ℓ,ℓ}，也未规定 |A|=|B|=ℓ；第 1 步却把所定义对象限制为 |A|=|B|=ℓ 的完全三部图，证明的是更窄的一族对象，定义对象与命题正文不一致。缺陷在命题层，改证明不能消除。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 2 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46336,
+        "prompt_cache_miss_tokens": 3697,
+        "tokens_in": 50033,
+        "tokens_out": 3396,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000522"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000040",
+          "proof_manuscript": "manuscripts/B/b-proof-000040.md",
+          "defect_scope": "statement"
+        },
+        "why": "按写成后的样子整体重读这一份稿（命题层缺陷是否已修：`## 命题` 仍未写 |A|=|B|=ℓ 与 ℓ 的范围），落一条两态结论"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "",
+          "statement_id": "000040",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "statement_scope_fault_unamended",
+          "detail": "V 上一次把缺陷归到了命题层（v-000002，2026-12-22T19:35:29+08:00）：命题本身不成立 / 表述错 —— 改证明改不掉它。而那条判定之后，这条命题的 `_statement_amend_history` 没有新增一条改命题本身的记录（status→['abandoned', 'refuted', 'superseded'] 或 ['statement_full', 'label'] 任一；现有 0 条）。所以这一趟重送受控拒：不问模型、不落台账行、不签发。出路二选一：(i) 先把命题改了再重送 —— 按正确表述重述并重新登记（在册行的命题正文是只读的；改正文只能「放弃旧的 + 登记新的」，而只改证明正文、命题原文一字不动地重送，正是这条闸要挡的形状）；(ii) 收回归类 —— 这一次送审在 `verify_proof` 里显式给 `defect_scope=\"proof\"`（或 `\"style\"`）就是撤回信号：闸认它、这一趟照常判（那是 V 自己说「缺陷不在命题层」；改前这条出路只能靠再落一行台账实现，而落行要先过这道闸，所以它在带号那一侧根本走不通）。（这一次送审带的就是 `defect_scope=\"statement\"`：它说的是「缺陷仍在命题层」，不是撤回 —— 所以照旧按上面挡。）",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000040"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000040",
+            "manuscript_id": "000040",
+            "row_manuscript_id": "000040",
+            "matched_by": "manuscript_id",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "稿号 000040 == stmt:000040 行上的 `manuscript_id` ⇒ 这是这一条命题的稿"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": true,
+            "refused": "statement_scope_fault_unamended",
+            "why": "V 上一次把缺陷归到了命题层（v-000002，2026-12-22T19:35:29+08:00）：命题本身不成立 / 表述错 —— 改证明改不掉它。而那条判定之后，这条命题的 `_statement_amend_history` 没有新增一条改命题本身的记录（status→['abandoned', 'refuted', 'superseded'] 或 ['statement_full', 'label'] 任一；现有 0 条）。所以这一趟重送受控拒：不问模型、不落台账行、不签发。出路二选一：(i) 先把命题改了再重送 —— 按正确表述重述并重新登记（在册行的命题正文是只读的；改正文只能「放弃旧的 + 登记新的」，而只改证明正文、命题原文一字不动地重送，正是这条闸要挡的形状）；(ii) 收回归类 —— 这一次送审在 `verify_proof` 里显式给 `defect_scope=\"proof\"`（或 `\"style\"`）就是撤回信号：闸认它、这一趟照常判（那是 V 自己说「缺陷不在命题层」；改前这条出路只能靠再落一行台账实现，而落行要先过这道闸，所以它在带号那一侧根本走不通）。（这一次送审带的就是 `defect_scope=\"statement\"`：它说的是「缺陷仍在命题层」，不是撤回 —— 所以照旧按上面挡。）",
+            "statement_id": "000040",
+            "rows": 2,
+            "problems": [],
+            "incoming_scope": "statement",
+            "trigger": {
+              "verification_id": "v-000002",
+              "at": "2026-12-22T19:35:29+08:00",
+              "defect_step": 1,
+              "proof_sha256": "9df3a6bbcb47cf08a3fb103d63922853efc1114a586336d5a17eb7cfd6a12e8c",
+              "detail": "V 明确指认命题只写“完全三部图”而第 1 步将其限定为 |A|=|B|=ℓ 的 K_{1,ℓ,ℓ}，属于命题定义与证明对象不一致。"
+            },
+            "retraction": {},
+            "amend": {
+              "history": 0,
+              "after": [],
+              "revoked": []
+            }
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 49280,
+        "prompt_cache_miss_tokens": 4115,
+        "tokens_in": 53395,
+        "tokens_out": 10784,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000522"
+    },
+    {
+      "index": 10,
+      "shape": "final",
+      "payload": {
+        "final": "没查成——不是成立，也不是有毛病落台账。我按写成后的样子把 manuscripts/B/b-proof-000040.md（正文 sha 3a26feeab64351c28f89d780692c533f5fe14f88756642111ed4117e1033e02a）整体重读后，调 verify.verify_proof(statement_id=000040, proof_manuscript=…, defect_scope=statement)：返回 checked=false、reason=statement_scope_fault_unamended —— 闸门拒绝写入台账行、也不签发，所以这一趟没有产物。闸的理由属实，我核对过：v-000002（2026-12-22T19:35:29，defect_step=1）把缺陷归到命题层，此后 `_statement_amend_history` 仍是 0 条（rows=2、amend history=0），命题原文「顶点划分为 {v}∪A∪B 的完全三部图。」与在册 statement_full 逐字相同，一字未改。我自己的读法与 v-000001/v-000002 一致，不撤回归类：第 1 步的定义「K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |A| = |B| = ℓ（ℓ 取正整数）」把对象限制在等大的 ℓ 元集，而 ## 命题 既不点出被定义项 K_{1,ℓ,ℓ}，也不写 |A|=|B|=ℓ 与 ℓ 的范围 —— 按自足口径，这一行缺参数范围与定义，证明只覆盖其字面更窄的子类；这是命题层，改证明消不掉。证明正文其余四段我逐段核过，未发现缺陷：(1) 存在——ℓ≥1 保证 A、B 非空且三部分两两不交，构造合法；(2) 与选择无关——同一 ℓ 只差标号，同构成立（同构映射即 A→A′、B→B′、v↦v′ 的任意双射）；(3) 范围与类型——|{v}|=1、|A|=|B|=ℓ 得顶点数 1+2ℓ，算术无误，「量词域是正整数集，无限」「对每个固定的 ℓ 顶点集是有限集」与 v-000001 的批评已对上（该处已改好）；(4) 无循环——只点先行概念，未循环。两条出路，选哪一条归 B：(i) 先把命题改了再重送——在册行的命题正文只读，改正文 = 放弃旧的 + 登记新的，例如把命题写成「设 ℓ 为正整数，K_{1,ℓ,ℓ} 指顶点集划分为 {v}∪A∪B、|A|=|B|=ℓ、异部全连边、部内不连边的完全三部图」这样自足的一句，再送审；(ii) 收回归类——在 verify_proof 里显式给 defect_scope=proof 或 style，闸了放行、我照常判 —— 但我不替 B 做这个撤回：我自己的读法是缺陷仍在命题层，填这两档与我的判词不符。另有一条不作为本次判定依据的提示：第 4 段「无循环」点名「complete tripartite graph」，台账里 stmt:000039（已审、成立，v-000006）正是这个概念，而本文 ## 依赖 是空表 —— 证明把定义在文内复述了一遍、逻辑上不需要它，所以我没把它记成 finding；B 改命题重送时可顺手把 stmt:000039 写进依赖段。",
+        "evidence": [
+          "manuscripts/B/b-proof-000040.md",
+          "stmt:000040",
+          "stmt:000039",
+          "v-000001",
+          "v-000002",
+          "v-000006",
+          "verify.verify_proof:statement_scope_fault_unamended"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "b-proof-000040 重送被闸挡（statement_scope_fault_unamended）：命题层缺陷未修，请先改命题（放弃旧的+登记新的）再送审",
+          "body": "## 这一趟的结论：没查成（闸门拒绝写入台账行）\n\n送审对象：`manuscripts/B/b-proof-000040.md`（stmt:000040，概念 K1,ℓ,ℓ 的良定义证明，正文 sha `3a26feeab64351c28f89d780692c533f5fe14f88756642111ed4117e1033e02a`）。\n\n调 `verify.verify_proof(statement_id=\"000040\", proof_manuscript=\"manuscripts/B/b-proof-000040.md\", defect_scope=\"statement\")` 返回 **checked=false、reason=`statement_scope_fault_unamended`**：不问模型、不落台账行、不签发。\n\n### 闸门为何挡（我核对过读数，属实）\n\n- 上一次归到命题层：`v-000002`（2026-12-22T19:35:29，defect_step=1）；\n- 此后 `_statement_amend_history` 仍是 **0 条**（rows=2，amend history=0）；\n- `## 命题`「顶点划分为 {v}∪A∪B 的完全三部图。」与在册 `statement_full` 逐字相同，一字未改。\n\n### 我的独立读法（不撤回归类）\n\n第 1 步：「定义式：K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |A| = |B| = ℓ（ℓ 取正整数）、异部之间全连边、部内不连边的完全三部图。」—— 而 `## 命题` 既不点出被定义项 `K_{1,ℓ,ℓ}`，也不写 `|A|=|B|=ℓ` 与 ℓ 的范围。按自足口径（假设 / 定义 / 参数范围 / 论域都要在那一行里），这一行缺格：命题作为定义不明确，证明只覆盖其字面更窄的子类（A、B 等大）。**这缺陷在命题层，改证明消不掉。**\n\n### 证明正文其余四段：未发现别的缺陷\n\n1. **存在** —— ℓ 为正整数 ⇒ A、B 非空、三部分两两不交，构造合法；\n2. **与选择无关** —— 同一 ℓ 只差标号，同构成立（同构映射即 A→A′、B→B′、v↦v′ 的任意双射）；\n3. **范围与类型** —— |{v}|=1、|A|=|B|=ℓ ⇒ 顶点数 1+2ℓ，算术无误；「量词域是正整数集，无限」「对每个固定的 ℓ 顶点集是有限集」写法自洽（v-000001 就「量词域有限非空」那一条已经改好）；\n4. **无循环** —— 只点先行概念，未循环。\n\n### 两条出路，选哪条归 B\n\n- **(i) 先改命题再重送**（推荐）：在册行命题正文只读 ⇒ 改正文 = 放弃旧的 + 登记新的。建议写成自足的一句，例如「设 ℓ 为正整数，K_{1,ℓ,ℓ} 指顶点集划分为 {v}∪A∪B、|A|=|B|=ℓ、异部全连边、部内不连边的完全三部图。」登记后再送审。\n- **(ii) 收回归类**：在 `verify.verify_proof` 里显式给 `defect_scope=\"proof\"`（或 `\"style\"`）＝撤回信号，闸门放行、我照常判 —— 但我不替 B 做这个撤回：我自己的读法是缺陷仍在命题层，填这两档与我的判词不符。\n\n### 一条附带的观察（不作为本次判定依据）\n\n第 4 段「无循环」点名了「complete tripartite graph」，而台账里 **stmt:000039**（已审、成立，v-000006）正是这个概念，本文 `## 依赖` 却是空表。因为证明把定义在文内复述了一遍、逻辑上并不需要它，我没有把它记成 finding；改命题重送时可顺手把 `stmt:000039` 写进依赖段。",
+          "refs": [
+            "stmt:000040",
+            "stmt:000039",
+            "lit:000000"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000040",
+          "ok": true,
+          "id": "000040",
+          "path": "work/handoffs.jsonl#000040",
+          "to": "B",
+          "brief": "b-proof-000040 重送被闸挡（statement_scope_fault_unamended）：命题层缺陷未修，请先改命题（放弃旧的+登记新的）再送审",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "B",
+            "kind": "parent",
+            "name": "B-digest-1",
+            "task_id": "t-000011",
+            "role": "B",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 B-digest-1（t-000011）",
+            "why": "名册成员（parent）⇒ 手稿写角色 B，通知投实例 B",
+            "delivery": "roster",
+            "manuscript_to": "B",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000543",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 52608,
+        "prompt_cache_miss_tokens": 3051,
+        "tokens_in": 55659,
+        "tokens_out": 7815,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000522"
+    }
+  ],
+  "final": "没查成——不是成立，也不是有毛病落台账。我按写成后的样子把 manuscripts/B/b-proof-000040.md（正文 sha 3a26feeab64351c28f89d780692c533f5fe14f88756642111ed4117e1033e02a）整体重读后，调 verify.verify_proof(statement_id=000040, proof_manuscript=…, defect_scope=statement)：返回 checked=false、reason=statement_scope_fault_unamended —— 闸门拒绝写入台账行、也不签发，所以这一趟没有产物。闸的理由属实，我核对过：v-000002（2026-12-22T19:35:29，defect_step=1）把缺陷归到命题层，此后 `_statement_amend_history` 仍是 0 条（rows=2、amend history=0），命题原文「顶点划分为 {v}∪A∪B 的完全三部图。」与在册 statement_full 逐字相同，一字未改。我自己的读法与 v-000001/v-000002 一致，不撤回归类：第 1 步的定义「K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |A| = |B| = ℓ（ℓ 取正整数）」把对象限制在等大的 ℓ 元集，而 ## 命题 既不点出被定义项 K_{1,ℓ,ℓ}，也不写 |A|=|B|=ℓ 与 ℓ 的范围 —— 按自足口径，这一行缺参数范围与定义，证明只覆盖其字面更窄的子类；这是命题层，改证明消不掉。证明正文其余四段我逐段核过，未发现缺陷：(1) 存在——ℓ≥1 保证 A、B 非空且三部分两两不交，构造合法；(2) 与选择无关——同一 ℓ 只差标号，同构成立（同构映射即 A→A′、B→B′、v↦v′ 的任意双射）；(3) 范围与类型——|{v}|=1、|A|=|B|=ℓ 得顶点数 1+2ℓ，算术无误，「量词域是正整数集，无限」「对每个固定的 ℓ 顶点集是有限集」与 v-000001 的批评已对上（该处已改好）；(4) 无循环——只点先行概念，未循环。两条出路，选哪一条归 B：(i) 先把命题改了再重送——在册行的命题正文只读，改正文 = 放弃旧的 + 登记新的，例如把命题写成「设 ℓ 为正整数，K_{1,ℓ,ℓ} 指顶点集划分为 {v}∪A∪B、|A|=|B|=ℓ、异部全连边、部内不连边的完全三部图」这样自足的一句，再送审；(ii) 收回归类——在 verify_proof 里显式给 defect_scope=proof 或 style，闸了放行、我照常判 —— 但我不替 B 做这个撤回：我自己的读法是缺陷仍在命题层，填这两档与我的判词不符。另有一条不作为本次判定依据的提示：第 4 段「无循环」点名「complete tripartite graph」，台账里 stmt:000039（已审、成立，v-000006）正是这个概念，而本文 ## 依赖 是空表 —— 证明把定义在文内复述了一遍、逻辑上不需要它，所以我没把它记成 finding；B 改命题重送时可顺手把 stmt:000039 写进依赖段。",
+  "evidence": [
+    "manuscripts/B/b-proof-000040.md",
+    "stmt:000040",
+    "stmt:000039",
+    "v-000001",
+    "v-000002",
+    "v-000006",
+    "verify.verify_proof:statement_scope_fault_unamended"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 11,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 20,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000040"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 10,
+    "tokens_in": 460304,
+    "tokens_out": 39443,
+    "usd": 0.028735,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 10,
+    "no_request_calls": 0,
+    "hit": 435200,
+    "miss": 25104,
+    "unknown_calls": 0,
+    "tokens_in": 460304,
+    "hit_rate": 0.9455,
+    "mismatched_calls": 0,
+    "saved_usd": 0.063977,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 331.578,
+  "end_ts": "2026-12-22T20:58:19+08:00",
+  "notes": [
+    "缓存读数：命中 435200 / 未命中 25104 token，命中率 94.5%（10 次调用）；按 modelcost 口径估算可省 约 0.063977 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "没查成——不是成立，也不是有毛病落台账。我按写成后的样子把 manuscripts/B/b-proof-000040.md（正文 sha 3a26feeab64351c28f89d780692c533f5fe14f88756642111ed4117e1033e02a）整体重读后，调 verify.verify_proof(statement_id=000040, proof_manuscript=…, defect_scope=statement)：返回 checked=false、reason=statement_scope_fault_unamended —— 闸门拒绝写入台账行、也不签发，所以这一趟没有产物。闸的理由属实，我核对过：v-000002（2026-12-22T19:35:29，defect_step=1）把缺陷归到命题层，此后 `_statement_amend_history` 仍是 0 条（rows=2、amend history=0），命题原文「顶点划分为 {v}∪A∪B 的完全三部图。」与在册 statement_full 逐字相同，一字未改。我自己的读法与 v-000001/v-000002 一致，不撤回归类：第 1 步的定义「K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |A| = |B| = ℓ（ℓ 取正整数）」把对象限制在等大的 ℓ 元集，而 ## 命题 既不点出被定义项 K_{1,ℓ,ℓ}，也不写 |A|=|B|=ℓ 与 ℓ 的范围 —— 按自足口径，这一行缺参数范围与定义，证明只覆盖其字面更窄的子类；这是命题层，改证明消不掉。证明正文其余四段我逐段核过，未发现缺陷：(1) 存在——ℓ≥1 保证 A、B 非空且三部分两两不交，构造合法；(2) 与选择无关——同一 ℓ 只差标号，同构成立（同构映射即 A→A′、B→B′、v↦v′ 的任意双射）；(3) 范围与类型——|{v}|=1、|A|=|B|=ℓ 得顶点数 1+2ℓ，算术无误，「量词域是正整数集，无限」「对每个固定的 ℓ 顶点集是有限集」与 v-000001 的批评已对上（该处已改好）；(4) 无循环——只点先行概念，未循环。两条出路，选哪一条归 B：(i) 先把命题改了再重送——在册行的命题正文只读，改正文 = 放弃旧的 + 登记新的，例如把命题写成「设 ℓ 为正整数，K_{1,ℓ,ℓ} 指顶点集划分为 {v}∪A∪B、|A|=|B|=ℓ、异部全连边、部内不连边的完全三部图」这样自足的一句，再送审；(ii) 收回归类——在 verify_proof 里显式给 defect_scope=proof 或 style，闸了放行、我照常判 —— 但我不替 B 做这个撤回：我自己的读法是缺陷仍在命题层，填这两档与我的判词不符。另有一条不作为本次判定依据的提示：第 4 段「无循环」点名「complete tripartite graph」，台账里 stmt:000039（已审、成立，v-000006）正是这个概念，而本文 ## 依赖 是空表 —— 证明把定义在文内复述了一遍、逻辑上不需要它，所以我没把它记成 finding；B 改命题重送时可顺手把 stmt:000039 写进依赖段。",
+    "evidence": [
+      "manuscripts/B/b-proof-000040.md",
+      "stmt:000040",
+      "stmt:000039",
+      "v-000001",
+      "v-000002",
+      "v-000006",
+      "verify.verify_proof:statement_scope_fault_unamended"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "b-proof-000040 重送被闸挡（statement_scope_fault_unamended）：命题层缺陷未修，请先改命题（放弃旧的+登记新的）再送审",
+      "body": "## 这一趟的结论：没查成（闸门拒绝写入台账行）\n\n送审对象：`manuscripts/B/b-proof-000040.md`（stmt:000040，概念 K1,ℓ,ℓ 的良定义证明，正文 sha `3a26feeab64351c28f89d780692c533f5fe14f88756642111ed4117e1033e02a`）。\n\n调 `verify.verify_proof(statement_id=\"000040\", proof_manuscript=\"manuscripts/B/b-proof-000040.md\", defect_scope=\"statement\")` 返回 **checked=false、reason=`statement_scope_fault_unamended`**：不问模型、不落台账行、不签发。\n\n### 闸门为何挡（我核对过读数，属实）\n\n- 上一次归到命题层：`v-000002`（2026-12-22T19:35:29，defect_step=1）；\n- 此后 `_statement_amend_history` 仍是 **0 条**（rows=2，amend history=0）；\n- `## 命题`「顶点划分为 {v}∪A∪B 的完全三部图。」与在册 `statement_full` 逐字相同，一字未改。\n\n### 我的独立读法（不撤回归类）\n\n第 1 步：「定义式：K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |A| = |B| = ℓ（ℓ 取正整数）、异部之间全连边、部内不连边的完全三部图。」—— 而 `## 命题` 既不点出被定义项 `K_{1,ℓ,ℓ}`，也不写 `|A|=|B|=ℓ` 与 ℓ 的范围。按自足口径（假设 / 定义 / 参数范围 / 论域都要在那一行里），这一行缺格：命题作为定义不明确，证明只覆盖其字面更窄的子类（A、B 等大）。**这缺陷在命题层，改证明消不掉。**\n\n### 证明正文其余四段：未发现别的缺陷\n\n1. **存在** —— ℓ 为正整数 ⇒ A、B 非空、三部分两两不交，构造合法；\n2. **与选择无关** —— 同一 ℓ 只差标号，同构成立（同构映射即 A→A′、B→B′、v↦v′ 的任意双射）；\n3. **范围与类型** —— |{v}|=1、|A|=|B|=ℓ ⇒ 顶点数 1+2ℓ，算术无误；「量词域是正整数集，无限」「对每个固定的 ℓ 顶点集是有限集」写法自洽（v-000001 就「量词域有限非空」那一条已经改好）；\n4. **无循环** —— 只点先行概念，未循环。\n\n### 两条出路，选哪条归 B\n\n- **(i) 先改命题再重送**（推荐）：在册行命题正文只读 ⇒ 改正文 = 放弃旧的 + 登记新的。建议写成自足的一句，例如「设 ℓ 为正整数，K_{1,ℓ,ℓ} 指顶点集划分为 {v}∪A∪B、|A|=|B|=ℓ、异部全连边、部内不连边的完全三部图。」登记后再送审。\n- **(ii) 收回归类**：在 `verify.verify_proof` 里显式给 `defect_scope=\"proof\"`（或 `\"style\"`）＝撤回信号，闸门放行、我照常判 —— 但我不替 B 做这个撤回：我自己的读法是缺陷仍在命题层，填这两档与我的判词不符。\n\n### 一条附带的观察（不作为本次判定依据）\n\n第 4 段「无循环」点名了「complete tripartite graph」，而台账里 **stmt:000039**（已审、成立，v-000006）正是这个概念，本文 `## 依赖` 却是空表。因为证明把定义在文内复述了一遍、逻辑上并不需要它，我没有把它记成 finding；改命题重送时可顺手把 `stmt:000039` 写进依赖段。",
+      "refs": [
+        "stmt:000040",
+        "stmt:000039",
+        "lit:000000"
+      ]
+    }
+  },
+  "task_id": "t-000522"
+}

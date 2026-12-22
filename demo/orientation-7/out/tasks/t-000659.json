@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T23:48:54+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 485,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"收尾清账·本回合结束：两份穷举稿的归属/sha 已核清并已派 V 会审，但两次会审都返回「没查成（missing_material）」——卡在 ARTIFACTS.jsonl 的落盘 sha 仍是旧版，需在非监控回合重新落盘后再送 V。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\E-20261222-234853-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 27, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "45fa05d8d4820ad5f30b9fb97183986e352c2a0eee740f0fbbd47e7b418268e8",
+ "readings": {},
+ "role": "E",
+ "status": "done",
+ "task_id": "t-000659"
+}

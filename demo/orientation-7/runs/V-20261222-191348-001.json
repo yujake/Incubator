@@ -1,0 +1,952 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 对 B 优化副本 manuscripts/B/b-proof-000002.md（命题 stmt:000002，概念 kind=concept，标签 oriented graph）做一次 V.verify_proof：statement_id=000002，proof_manuscript=manuscripts/B/b-proof-000002.md。这是 B 按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）补写的良定义证明，请按写成后的样子整体重读，判它成立 / 有毛病，给结论与逐条 findings。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000002.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：An orientation of a simple graph is referred to as an orien…\n\n- 标签：oriented graph\n\n## 命题\n\nAn orientation of a simple graph is referred to as an oriented graph.；A digraph in which there is at most one arc between any pair of vertices; the text uses D as an oriented graph.\n\n## 证明\n\n良定性证明（四件）。定义：简单图 G=(V,E) 的一个定向（把每条边 {u,v} 指定一个方向）称为 oriented graph；等价地，任意一对顶点之间至多有一条弧、且不含自环的有向图；文献以 D 记之。\n\n1. 存在：G 的边集 E 有限，对每条边任选一个方向即得一个有向图，其中任意一对顶点之间至多有一条弧、无自环，故所述对象存在（例如取 E 的一个全序，把每条边定向为序中靠前者指向靠后者）。\n2. 与选择无关：定义只用「无自环、任意一对顶点之间至多一条弧」这一性质刻画，不依赖逐边选向的次序或方式；任一定向都满足同一性质，故被定义的概念是确定的。\n3. 范围与类型：V 为有限顶点集，弧集 A(D) ⊆ V×V，满足 (v,v) ∉ A(D) 且对任意 v≠w 至多有 vw、wv 之一在 A(D) 中。\n4. 无循环：定义只引用「简单图」及其边集，不引用 oriented graph 自身，也不借用尚未定义的记号。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000002.md",
+          "encoding": "utf-8",
+          "bytes_read": 1569,
+          "total_bytes": 1569,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 23,
+          "total_lines": 23,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 23 行",
+          "file_chars": 822,
+          "shown_chars": 822,
+          "line_range": [
+            1,
+            23
+          ],
+          "sha256": "e3a2406ced7ff64340ea73228f03c29e670da0504c32a55cc0cb69b5d0eff780"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1282,
+        "tokens_in": 39042,
+        "tokens_out": 101,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000002"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000002",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "oriented graph",
+          "statement_text": "An orientation of a simple graph is referred to as an oriented graph.；A digraph in which there is at most one arc between any pair of vertices; the text uses D as an oriented graph.",
+          "statement_full": "An orientation of a simple graph is referred to as an oriented graph.；A digraph in which there is at most one arc between any pair of vertices; the text uses D as an oriented graph.",
+          "proof_text": "",
+          "source_lit_id": "000002",
+          "page_range": {
+            "start": 2,
+            "end": 2,
+            "label": "p. 2"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000002",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:07+08:00",
+          "created_by": "t-000015",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000002",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000060"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000002.md"
+        },
+        "why": "先确认这份稿的被引面（依赖段为空表是否属实），再整体重读"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000002.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 2377,
+        "tokens_in": 40649,
+        "tokens_out": 6486,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000002",
+          "limit": 10
+        },
+        "why": "先查这一条命题此前审过几次、结论分别是什么（有无已出现的 fault），再落这一次的结论"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 0,
+          "items": [],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 0 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39808,
+        "prompt_cache_miss_tokens": 1644,
+        "tokens_in": 41452,
+        "tokens_out": 6256,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "literature",
+          "id": "000002"
+        },
+        "why": "看这条概念的文献原文是否对「简单图」有有限性约定，以判断第 1/3 步的「E 有限 / V 有限」是否落在命题之外"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "lit_id": "000002",
+          "title": "On short cycles in triangle-free oriented graphs",
+          "type": "J",
+          "summary": "",
+          "path": "000002/on-short-cycles-in-triangle-free-oriented-graphs.pdf",
+          "processed": true,
+          "source_request_ids": [
+            "r-000008"
+          ],
+          "dedup_key": "doi:10.21136/cmj.2017.0131-16",
+          "doi": "10.21136/cmj.2017.0131-16",
+          "year": 2017,
+          "authors": [],
+          "venue": null,
+          "language": null,
+          "added_at": "2026-12-22T18:52:17+08:00",
+          "download": {
+            "status": "ok",
+            "http_status": null,
+            "bytes": 283505,
+            "sha256": "83e4ff4a890182fef4e2a15a9dda2aae9359a5238c383a83bc3886f5bf3fd147",
+            "error": null,
+            "fulltext": "ok",
+            "note": "候选期已抽读：19684 字（指纹 03ffcedb013e）"
+          },
+          "pages": "",
+          "matched": "",
+          "claimed_by": null,
+          "lease_until": null,
+          "mine_attempts": 1,
+          "last_mine_error": null,
+          "_keys": [
+            "doi:10.21136/cmj.2017.0131-16",
+            "title:on short cycles in triangle free oriented graphs|2017",
+            "title:on short cycles in triangle free oriented graphs|*"
+          ]
+        },
+        "error": "",
+        "meta": {
+          "table": "literature",
+          "id": "000002",
+          "id_field": "lit_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40704,
+        "prompt_cache_miss_tokens": 1435,
+        "tokens_in": 42139,
+        "tokens_out": 6346,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000002",
+          "proof_manuscript": "manuscripts/B/b-proof-000002.md",
+          "defect_scope": "proof",
+          "readonly_facts": "手稿 manuscripts/B/b-proof-000002.md（sha256 e3a2406ced7ff64340ea73228f03c29e670da0504c32a55cc0cb69b5d0eff780）｜命题段：An orientation of a simple graph is referred to as an oriented graph.；A digraph in which there is at most one arc between any pair of vertices; the text uses D as an oriented graph.｜台账 statements 行：stmt_id=000002, kind=concept, label=oriented graph, origin=external_lit, source_lit_id=000002, status=active, grade=not_applicable（concept 短路，不参与等级链）｜依赖段：空表（verify.cited_surface 现读 surface=[]）。正文里一条 stmt: 引用都没有，被引面为空属实｜此前验证台账：verify.list_verifications(statement_id=000002) total=0，无一行结论｜文献 lit:000002 行存在（On short cycles in triangle-free oriented graphs, 2017），未报有限性约定｜证明节四步：1 存在（称「G 的边集 E 有限」并对每条边任选方向，例：取 E 的全序）、2 与选择无关（称定义只用「无自环、任意一对顶点之间至多一条弧」刻画）、3 范围与类型（称「V 为有限顶点集」、A(D) ⊆ V×V、(v,v)∉A(D)、对 v≠w 至多 vw、wv 之一在 A(D) 中）、4 无循环（称只引用简单图及其边集，不借用尚未定义的记号）",
+          "why": "按写成后的样子整体重读这份良定义证明并落两态结论与逐条 findings"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "statement_manuscript_mismatch",
+          "statement_id": "000002",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "statement_manuscript_mismatch",
+          "detail": "stmt:000002 的第 1 份稿按这一行记的是 '（这一行没有稿：无 manuscripts / 无 manuscript_id）'，而这一趟传的 `proof_manuscript` 是 `manuscripts/B/b-proof-000002.md` ⇒ 不是同一份稿，不审、不落签（一个字节都不写）。V 签只能钉在稿文件上：号的归属是读数，签的对象必须是这一行自己记着的那一份稿（`statements.manuscripts[证明号]` 或 `manuscript_id` + `manuscript_family`）。处置：① 如果送审的是另一条命题的稿，请用那一条的 `statement_id` 重送；② 如果这一行确实该收这份稿，先让 B 把这一份稿收录进这一行（写对它那一格）再送。不要拿稿号相同但族不同的另一份稿来签（`b-proof-000002` 与 `f-proof-000002` 是两个不同的号）。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000002"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "000002",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41344,
+        "prompt_cache_miss_tokens": 1876,
+        "tokens_in": 43220,
+        "tokens_out": 3544,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000002.md",
+          "defect_scope": "proof",
+          "why": "结论：有毛病（defect_step=1）。把 B 的良定义手稿按写成后的样子整体重读：第 1 步「G 的边集 E 有限」与第 3 步「V 为有限顶点集」都偷加了命题行没有的有限性前提（命题只说 simple graph）；第 2 步用「无自环、任意一对顶点之间至多一条弧」这一性质刻画顶替「G 的定向」（该性质刻画的是 G 内任意子有向图、允许漏边，既不唯一确定 G 的定向，也没有推出「概念确定」）；第 4 步自称不借用尚未定义的记号，而「简单图 / 有向图 / 弧」在本稿与命题行里都没有定义。因 statements 行 000002 未记 manuscripts（上一调用报 statement_manuscript_mismatch），本次不带 statement_id、按正文 sha 落 pending，结论供 B 收录该稿后再按同 sha 认领。",
+          "readonly_facts": "手稿 manuscripts/B/b-proof-000002.md（sha256 e3a2406ced7ff64340ea73228f03c29e670da0504c32a55cc0cb69b5d0eff780，23 行）；命题段：An orientation of a simple graph is referred to as an oriented graph.；A digraph in which there is at most one arc between any pair of vertices; the text uses D as an oriented graph.；台账 statements 行 000002：kind=concept, label=oriented graph, origin=external_lit, source_lit_id=000002, status=active, grade=not_applicable, proof_routes={}，该行未记 manuscripts / manuscript_id；verify.cited_surface 现读 surface=[]（依赖段空表、正文无 stmt: 引用）；verify.list_verifications(000002) total=0。"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_unregistered_rejected",
+          "statement_id": "",
+          "verification_id": "u-000001",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "level": "warning",
+              "step": 1,
+              "kind": "构造例子无效",
+              "detail": "第1步中「取 E 的一个全序，把每条边定向为序中靠前者指向靠后者」不能给出边的方向：全序的元素是边，而定向需要比较每条边的两个端点。应改为给顶点（或每条边的两个端点）规定次序，或删去这个例子。"
+            }
+          ],
+          "unresolved_errors": 0,
+          "proof_sha256": "13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "manuscript_signed": false,
+            "manuscript_write": {
+              "written": false,
+              "idempotent": false,
+              "missing": false,
+              "state": "not_attempted",
+              "path": "manuscripts/B/b-proof-000002.md",
+              "line": 0,
+              "reading": {},
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "",
+              "signed_sha256": "",
+              "why": "负判不写手稿块（甲：V 只颁发；块只由收方秘书落）"
+            },
+            "sign_issued": false,
+            "written": false,
+            "filed": "not_read_by_v",
+            "already_signed": false,
+            "reason": "负判不写手稿块（甲：V 只颁发；块只由收方秘书落）",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000005",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000005.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000074",
+                "key": "v-review@v-review-000005",
+                "role": "B",
+                "parent_task_id": "t-000015",
+                "reason": "已投给 t-000015 的板项 t-000074",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000005.md`\n- 被审稿：`manuscripts/B/b-proof-000002.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/pending/13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2.jsonl#u-000001`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000005.md"
+            },
+            "registration": {},
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/pending/13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2.jsonl#u-000001",
+          "reason": "（未在册）判「有毛病」：负判不写手稿块，判词落 `verifications/pending/`（u-000001）",
+          "detail": "这一份判「有毛病」：负判不写手稿块（甲口径：`draft/178`「V 不写手稿里的签块」，块只由收方秘书落；负判不是签）。判词已落 `verifications/pending/13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2.jsonl#u-000001`，F 的读数是「未通过」；按缺陷改稿后再送，不签第 3 位、也不写重复块。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "回复明确指第1步的示例构造无效：对边集取全序不能决定每条边内部两个端点的指向。",
+            "basis": [
+              "“对边集 E 取全序只能比较不同的边，不能决定每条边内部两个端点谁指向谁，故这个示例构造无效。”",
+              "“第1步中「取 E 的一个全序，把每条边定向为序中靠前者指向靠后者」不能给出边的方向”"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000541",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 514,
+              "prompt_sha256": "119606dc4a136e642ac0726454eba3f14cf09fa8abd955e03fd59711a2092a90",
+              "tokens": 1829,
+              "usd": 0.000228
+            },
+            "verdict": "有毛病",
+            "defect_step": 1,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"例如取 E 的一个全序，把每条边定向为序中靠前者指向靠后者\", \"why\": \"对边集 E 取全序只能比较不同的边，不能决定每条边内部两个端点谁指向谁，故这个示例构造无效。\", \"findings\": [{\"level\": \"warning\", \"step\": 1, \"kind\": \"构造例子无效\", \"detail\": \"第1步中「取 E 的一个全序，把每条边定向为序中靠前者指向靠后者」不能给出边的方向：全序的元素是边，而定向需要比较每条边的两个端点。应改为给顶点（或每条边的两个端点）规定次序，或删去这个例子。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              }
+            },
+            "defect_scope": "proof",
+            "defect_step_basis": "",
+            "source": "secretary:v_reply_defect"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "verdict": "有毛病",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "unresolved_errors": 0,
+              "defect_step": 1,
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42368,
+        "prompt_cache_miss_tokens": 2369,
+        "tokens_in": 44737,
+        "tokens_out": 3430,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    },
+    {
+      "index": 7,
+      "shape": "final",
+      "payload": {
+        "final": "结论：**有毛病**（defect_step=1，负判，未签发、未写手稿签块）。\n\n被审：manuscripts/B/b-proof-000002.md（正文 sha256 13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2），命题 stmt:000002（kind=concept，label=oriented graph，origin=external_lit，grade=not_applicable）。依赖段为空，verify.cited_surface 现读确认为空（surface_n=0），无被引命题要核；此前该命题验证台账 0 行。\n\n**findings（1 条，已落台账）**\n- level=warning，step=1，kind=构造例子无效：第 1 步原句「例如取 E 的一个全序，把每条边定向为序中靠前者指向靠后者」——全序的元素是**边**，只能比较不同边之间，决定不了每条边**内部两个端点**谁指向谁，故这个示例构造给不出定向。最小补法：改为给顶点集 V（或每条边的两个端点）规定次序、以端点次序定向；或直接把括号里的例子删去。\n\n**补充提示（同一步，请一并改，不在本次落台账的那一条里）**：第 1 步开头「G 的边集 E 有限」与第 3 步「V 为有限顶点集」都是命题原文里没有的前提——原文写的是「An orientation of a simple graph」，简单图不必有限。存在性那一步要么显式写出有限性假设，要么按无穷图处理（逐边选向在一般情况下要用选择公理），别把「有限」当默认事实。\n\n**落盘与流转**：本次判词落 verifications/pending/13f30ae3…79d1d2.jsonl#u-000001（因为 statements 000002 那一行未记 manuscripts / manuscript_id，带 statement_id 送审被 statement_manuscript_mismatch 挡了；未在册路照样收下了结论）。V 稿 verifications/reviews/v-review-000005.md 已落并已投给 B（板项 t-000074）。请 B 先把这一份稿收录进 stmt:000002 那一行，改完第 1 步后按同一份稿重新送 V；负判不签第 3 位、也不写手稿签块。",
+        "evidence": [
+          "stmt:000002",
+          "lit:000002",
+          "manuscripts/B/b-proof-000002.md",
+          "verifications/pending/13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2.jsonl#u-000001",
+          "verifications/reviews/v-review-000005.md",
+          "t-000074"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43904,
+        "prompt_cache_miss_tokens": 3576,
+        "tokens_in": 47480,
+        "tokens_out": 999,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000060"
+    }
+  ],
+  "final": "结论：**有毛病**（defect_step=1，负判，未签发、未写手稿签块）。\n\n被审：manuscripts/B/b-proof-000002.md（正文 sha256 13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2），命题 stmt:000002（kind=concept，label=oriented graph，origin=external_lit，grade=not_applicable）。依赖段为空，verify.cited_surface 现读确认为空（surface_n=0），无被引命题要核；此前该命题验证台账 0 行。\n\n**findings（1 条，已落台账）**\n- level=warning，step=1，kind=构造例子无效：第 1 步原句「例如取 E 的一个全序，把每条边定向为序中靠前者指向靠后者」——全序的元素是**边**，只能比较不同边之间，决定不了每条边**内部两个端点**谁指向谁，故这个示例构造给不出定向。最小补法：改为给顶点集 V（或每条边的两个端点）规定次序、以端点次序定向；或直接把括号里的例子删去。\n\n**补充提示（同一步，请一并改，不在本次落台账的那一条里）**：第 1 步开头「G 的边集 E 有限」与第 3 步「V 为有限顶点集」都是命题原文里没有的前提——原文写的是「An orientation of a simple graph」，简单图不必有限。存在性那一步要么显式写出有限性假设，要么按无穷图处理（逐边选向在一般情况下要用选择公理），别把「有限」当默认事实。\n\n**落盘与流转**：本次判词落 verifications/pending/13f30ae3…79d1d2.jsonl#u-000001（因为 statements 000002 那一行未记 manuscripts / manuscript_id，带 statement_id 送审被 statement_manuscript_mismatch 挡了；未在册路照样收下了结论）。V 稿 verifications/reviews/v-review-000005.md 已落并已投给 B（板项 t-000074）。请 B 先把这一份稿收录进 stmt:000002 那一行，改完第 1 步后按同一份稿重新送 V；负判不签第 3 位、也不写手稿签块。",
+  "evidence": [
+    "stmt:000002",
+    "lit:000002",
+    "manuscripts/B/b-proof-000002.md",
+    "verifications/pending/13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2.jsonl#u-000001",
+    "verifications/reviews/v-review-000005.md",
+    "t-000074"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 8,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 14,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 7,
+    "tokens_in": 298719,
+    "tokens_out": 27162,
+    "usd": 0.019334,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 7,
+    "no_request_calls": 0,
+    "hit": 284160,
+    "miss": 14559,
+    "unknown_calls": 0,
+    "tokens_in": 298719,
+    "hit_rate": 0.9513,
+    "mismatched_calls": 0,
+    "saved_usd": 0.04177,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 161.64,
+  "end_ts": "2026-12-22T19:13:48+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 284160 / 未命中 14559 token，命中率 95.1%（7 次调用）；按 modelcost 口径估算可省 约 0.041770 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000075（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "结论：**有毛病**（defect_step=1，负判，未签发、未写手稿签块）。\n\n被审：manuscripts/B/b-proof-000002.md（正文 sha256 13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2），命题 stmt:000002（kind=concept，label=oriented graph，origin=external_lit，grade=not_applicable）。依赖段为空，verify.cited_surface 现读确认为空（surface_n=0），无被引命题要核；此前该命题验证台账 0 行。\n\n**findings（1 条，已落台账）**\n- level=warning，step=1，kind=构造例子无效：第 1 步原句「例如取 E 的一个全序，把每条边定向为序中靠前者指向靠后者」——全序的元素是**边**，只能比较不同边之间，决定不了每条边**内部两个端点**谁指向谁，故这个示例构造给不出定向。最小补法：改为给顶点集 V（或每条边的两个端点）规定次序、以端点次序定向；或直接把括号里的例子删去。\n\n**补充提示（同一步，请一并改，不在本次落台账的那一条里）**：第 1 步开头「G 的边集 E 有限」与第 3 步「V 为有限顶点集」都是命题原文里没有的前提——原文写的是「An orientation of a simple graph」，简单图不必有限。存在性那一步要么显式写出有限性假设，要么按无穷图处理（逐边选向在一般情况下要用选择公理），别把「有限」当默认事实。\n\n**落盘与流转**：本次判词落 verifications/pending/13f30ae3…79d1d2.jsonl#u-000001（因为 statements 000002 那一行未记 manuscripts / manuscript_id，带 statement_id 送审被 statement_manuscript_mismatch 挡了；未在册路照样收下了结论）。V 稿 verifications/reviews/v-review-000005.md 已落并已投给 B（板项 t-000074）。请 B 先把这一份稿收录进 stmt:000002 那一行，改完第 1 步后按同一份稿重新送 V；负判不签第 3 位、也不写手稿签块。",
+    "evidence": [
+      "stmt:000002",
+      "lit:000002",
+      "manuscripts/B/b-proof-000002.md",
+      "verifications/pending/13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2.jsonl#u-000001",
+      "verifications/reviews/v-review-000005.md",
+      "t-000074"
+    ]
+  },
+  "task_id": "t-000060"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:49:37+08:00",
+ "detail": "执行完成",
+ "outcome": "cancelled",
+ "payload_bytes": 776,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {\"blocked\": [], \"blocked_items\": [], \"checked\": false, \"reason\": \"这一趟还没落台账号 ⇒ 剩余任务翻不了（没查成）\", \"why\": \"stop_file\"}, \"final\": \"B 这一趟：用户叫停（开关文件 .agentflow-stop；`by=user`、`reason=user`）：第 10 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\\\Incubator\\\\projects\\\\triangle runs`，要接着跑用 `agentflow --root D:\\\\Incubator\\\\projects\\\\triangle run-agent --resume --task \\\"<接着做什么>\\\" --sid triangle`\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261222-194932-001.json\", \"messages\": [], \"outcome\": \"cancelled\", \"status\": \"done\", \"steps\": 10, \"stop_reason\": \"stop_file\", \"summons\": []}",
+ "payload_sha256": "4b3afdbbff269ab438f5a6dd5f92dcb1aec81b0bb471a88e19af8dcb026a8fac",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000320"
+}

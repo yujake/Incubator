@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T01:27:21+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2593,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"这一趟派的两条 V 会审都发出去了，返场结论都是「没查成」——没有落任何一行 object_sha256 等于现行报告字节 sha 的判词。\\n\\n事实：\\n1) 现行两份报告 sha 已用 fs.stat 对上：out/experiments/000004/exhaustion.md = 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade（3352 字节 / 22 行）；out/experiments/000006/exhaustion.md = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975（6692 字节 / 27 行）。\\n2) 派 V 会审：t-000798（对 000004，proof_manuscript=manuscripts/E/e-proof-000000.md）、t-000799（对 000006，proof_manuscript=manuscripts/E/e-proof-000001.md）。两条都 done/ok，但 checked=false、reason=\\\"missing_material\\\"、missing=[\\\"②③ 的落盘读数\\\"]、verdict=\\\"\\\"，verifications/ 未留行。\\n3) 000004 卡在第 ② 项「报告落盘且三块齐」ok=false，原话：「盘上那份读数的字节数变了（行上记 3358，现在 3352）」。000006 同码；V 手稿 000075 原话：「台账记录的仍是旧报告 sha、手稿仍带 1253/v-000005，需重新 land 并重生成手稿后再送审」。\\n4) 第 3 项核对（只说我核到的）：现行 000006 报告已无 1253/000005，引的参数是 node_budget=30000、max_solutions=30、strong_tries=4；fs.search code/exp/exp-000001.py 命中 L260 `def decide(n, edges, rng, node_budget=30000, max_solutions=30, strong_tries=4):` 及 L122/L127/L131/L167/L272/L280，1253/000005 在程序里 0 命中 ⇒ 「三个数字能在程序里找到对应参数」这一半对得上；其余未核且机器会审在 ② 就停了，不能说第 3 项已过。\\n5) ① 卡点不是 ARTIFACTS.jsonl：V 点名缺的是实验行上的落盘快照（3358→3352、旧 sha / 旧手稿），处方是「重新 land 并重生成手稿」；我搜 ARTIFACTS.jsonl（含 47e36acb|b56a7607）32 条命中的可见窗口里没有这两条现行 sha 的行，读数被截断未逐条看完 ⇒ 不能断言「必须先有登记」。\\n6) ② 没有：我面上只能写 work/E/、notes/、code/ 与本趟 t-000797 名下的实验行；table.get(experiments,\\\"000006\\\") 回 row_not_visible（归另一支笔），verify.list_experiments(claim_key=\\\"e-atlas-n7-ws\\\") 回 own-instance 0 条；ARTIFACTS.jsonl 是工作区根框架账本，不在我写面内。我没有重出新实验号绕。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\E-20261223-012721-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 20, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "84b8ecaeb1b6f4a38204b697acfb2155f51ee170605c9ab6a618244a90996341",
+ "readings": {},
+ "role": "E",
+ "status": "done",
+ "task_id": "t-000797"
+}

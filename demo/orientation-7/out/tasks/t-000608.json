@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:24:13+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3589,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"没查成（missing_material）—— 穷举证据的七项机械会审读数中，5 项通过、2 项未通过。按规则，这一档既不判「成立」，也不判「有毛病」；台账里不留记录行，也没有发签。\\n\\n调用：verify.verify_proof(proof_manuscript=\\\"manuscripts/E/e-proof-000001.md\\\")（不带 statement_id，带 defect_scope=\\\"proof\\\"）⇒ checked=false / reason=missing_material / verdict 为空 / sign_issuance.issued=false（提前退出）。\\n\\n七项读数：\\n① 程序地址存在且可读 — ok（code/exp/exp-000001.py，sha256 0a7566b3… 与实验行 code_hash 一致）\\n② 报告已写入磁盘且三部分齐全 — ✗\\n③ 搜索空间数字与代码一致 — ✗\\n④ 对称性/剪枝理由 — ok；⑤ 边界覆盖 — ok；⑥ 穷尽而非抽样 — ok；⑦ 形式化一格填的是 numeric_program = code/exp/exp-000001.py — ok\\n\\n尚未通过检查、需要补齐的两块材料（补完之后重新送审）：\\n\\n(1) ② 报告与实验行不同步：磁盘上的 out/experiments/000006/exhaustion.md 现在是 sha256=b56a7607…、6692 字节，但 experiments 行 000006 上记录的仍是 e51da325…/6782 字节（E 签名时那一份）。报告已被改过，却没有把新读数同步回实验行，因此「盘上那份读数不是签名时那一份」。需要 E 把改后的报告重新记录并重新签名（更新行上的 report sha256 与字节数）。\\n\\n(2) ③ 证明稿没有随报告一起更新：会审读数指出，['1253','000005'] 在 code/exp/exp-000001.py 里找不到对应的循环、参数或可复算的推导式。改后的报告里这两个数确实已经没有了（① 写作「全部无标号简单图（graph_atlas_g 完备）中连通无桥者 = 576 个」，⑥ 写作「一处如实声明：」且不带验证号），但送审的稿 manuscripts/E/e-proof-000001.md 仍是旧文（sha256=9403fc48… 未动），其中仍有：\\n - 稿头 search_algorithm：「full scan of graph_atlas_g (1253 graphs) filtered by connectivity and bridgelessness…」\\n - ## 证明 ①：「（graph_atlas_g 完备，1253 个）」\\n - ## 证明 ⑥：「一处如实声明（与 V 的 v-000005 警告一致）」\\n e-proof 族不接受手写 ⇒ 需要 E 用改后的报告重新渲染一份稿（或重新发布稿件）之后再送审；另外，experiments 行 000006 的 observations.design 里也还写着「n=0..7 共 1253 个」，请一并清除。\\n\\n已核对且无异议的部分（材料补齐后不必再改动）：日志与程序一致——现算并打印 candidate connected bridgeless graphs (n=4..7): 576、四条 PROGRESS 3/11/60/502、T2 四行 undetermined 全为 0、counterexample 0/0、REPRO_RESULT result=supports；三处截断出口（node_budget=30000 / max_solutions=30 / strong_tries=4）与判定规则「有 counterexample⇒refutes；无 counterexample 但有 undetermined⇒inconclusive；皆无⇒supports」在 decide()/main() 中逐字存在，并且未定状态不会算作反例；没有会因对称性破坏而剪掉解的剪枝（MRV 只决定展开顺序）；边界 n=4、n=7 位于扫描范围内，n≤3 和 n≥8 的排除理由在代码（if n < 4 or n > 7: continue）与报告里都有落点。\\n\\n（这一趟没有发签：sign_issuance.issued=false，提前退出。请不要把这条回执读成「成立」。）\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\",
+ "payload_sha256": "2037455240b881a11f3014ddec7acd37beaef8230ba490d75da282a72113abec",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000608"
+}

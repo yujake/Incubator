@@ -1,0 +1,2247 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审 manuscripts/B/b-proof-000040.md（stmt 000040，概念「K1,ℓ,ℓ」的良定义证明；现行正文 sha c1f53ec74a319815b34f0a9c16ca3d2d290a9cbf9beb6492b4fe02799a59701c）。这一版按你上一轮判词 v-000002（defect_step 1，defect_scope=statement）改了命题层：## 命题 现写明「设 ℓ 为正整数。K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |{v}| = 1 且 |A| = |B| = ℓ、异部之间全连边而部内不连边的完全三部图。」，证明第一步用同一记号约定、范围与类型段写清 ℓ 的正整数量词域与 |A|=|B|=ℓ、顶点数 1+2ℓ（已删去「不写有限非空」这类流程话）。请对现行正文给两态判词（成立 / 有毛病）并逐条 findings。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000040.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：设 ℓ 为正整数。K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |{v}| = 1 且 |A| =…\n\n- 标签：K1,ℓ,ℓ\n- 稿族：b-proof\n- 产出者：t-000492\n- 正文sha：c1f53ec74a319815b34f0a9c16ca3d2d290a9cbf9beb6492b4fe02799a59701c\n- 命题指纹：16df794666719bfc85dcbd7f6730cf31bcf6cef693993ba35808905067f6ca77\n- 登记时间：2026-12-22T20:54:36+08:00\n- 版本：2026-12-22T20:54:36+08:00@c1f53ec74a319815b34f0a9c16ca3d2d290a9cbf9beb6492b4fe02799a59701c\n\n## 命题\n\n设 ℓ 为正整数。K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |{v}| = 1 且 |A| = |B| = ℓ、异部之间全连边而部内不连边的完全三部图。\n\n## 证明\n\n**存在。** 记号约定：对正整数 ℓ，K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B（|{v}| = 1，|A| = |B| = ℓ）、异部之间全连边、部内不连边的完全三部图。取单点集 {v} 与两个两两不交的 ℓ 元集 A、B，把异部之间的边全添上、部内不添边，即得 K_{1,ℓ,ℓ}；对每个正整数 ℓ 它都存在。\n\n**与选择无关。** A、B 的具体元素选取只改变标号，同一个 ℓ 得到的图彼此同构，定义不依赖标号。\n\n**范围与类型。** ℓ 取正整数（量词域为正整数集，非空且无限）；|A| = |B| = ℓ，|{v}| = 1，顶点数为 1 + 2ℓ，对每个固定的 ℓ 顶点集是有限集。\n\n**无循环。** 只用到「complete tripartite graph」「顶点划分」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000040.md",
+          "encoding": "utf-8",
+          "bytes_read": 1724,
+          "total_bytes": 1724,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 30,
+          "total_lines": 30,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 30 行",
+          "file_chars": 968,
+          "shown_chars": 968,
+          "line_range": [
+            1,
+            30
+          ],
+          "sha256": "7627c21d6b4c531060663c6c27a12868959d1a60236916a5ae5cdc4732b8498f"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1414,
+        "tokens_in": 39174,
+        "tokens_out": 102,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000528"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000040.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000040.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000528"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000040"
+        },
+        "why": "核对台账那一行的命题字面与等级，检查与稿上 ## 命题 是否一致"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000040",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "K1,ℓ,ℓ",
+          "statement_text": "顶点划分为 {v}∪A∪B 的完全三部图。",
+          "statement_full": "顶点划分为 {v}∪A∪B 的完全三部图。",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 7,
+            "end": 7,
+            "label": "p. 7"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000040.md"
+          },
+          "manuscript_sha256": {
+            "1": "7627c21d6b4c531060663c6c27a12868959d1a60236916a5ae5cdc4732b8498f"
+          },
+          "manuscript_id": "000040",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000040",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 2183,
+        "tokens_in": 40583,
+        "tokens_out": 2703,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000528"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000040",
+          "limit": 20
+        },
+        "why": "读回上一轮 v-000002 的判词与这条命题的审校史，核这一版是否已按那一条改到位"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 2,
+          "items": [
+            {
+              "at": "2026-12-22T19:15:44+08:00",
+              "citation_checks": [],
+              "defect_step": 3,
+              "findings": [
+                {
+                  "detail": "缺陷在命题层：`## 命题` 仅写“顶点划分为 {v}∪A∪B 的完全三部图。”，没有说明被定义项，也没有限制 A、B 为等大的 ℓ 元集；证明第 3 步才补入“ℓ 为正整数，|A|=|B|=ℓ，顶点数为 1+2ℓ”。因此命题作为定义不明确，若按字面理解则证明只覆盖 A、B 等大的子类。",
+                  "kind": "命题层：定义不完整、证明对象与命题不一致",
+                  "level": "error",
+                  "step": 3
+                },
+                {
+                  "detail": "第 3 步已经规定 ℓ 取正整数（其量词域无限），随即却写“量词域有限非空”；若指顶点集则应写顶点集有限非空，不能写作量词域。",
+                  "kind": "范围与量词域表述冲突",
+                  "level": "warning",
+                  "step": 3
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000040.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000040.md",
+              "object_sha256": "a4ba4218bf15b7e3e82643357b737574926faf942f8be3d697ecb86debad5efd",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 246,
+              "proof_sha256": "b1d8f0ea6a1f20ab8f9676b373c3479965c3b49b8bebde4ec1fbac6958736ebd",
+              "quote": "ℓ 为正整数，|A| = |B| = ℓ，顶点数为 1 + 2ℓ；量词域有限非空。",
+              "review_call": "284c4b9ae4f8",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000055",
+              "reviewer_task_id": "t-000055",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "该回复明确指出命题定义不完整、证明第 3 步自行补入条件导致所证对象比命题更窄，并指出“量词域有限非空”与 ℓ 取正整数相冲突。",
+                "report_gap": ""
+              },
+              "statement_id": "000040",
+              "stmt_id": "000040",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V2",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "缺陷在命题层：`## 命题` 仅写“顶点划分为 {v}∪A∪B 的完全三部图。”，没有说明被定义项，也没有限制 A、B 为等大的 ℓ 元集；证明第 3 步才补入“ℓ 为正整数，|A|=|B|=ℓ，顶点数为 1+2ℓ”。因此命题作为定义不明确，若按字面理解则证明只覆盖 A、B 等大的子类。",
+                    "why": "命题未说明被定义项，也未限制 A、B 等大；第 3 步才补入相关条件，导致命题作为定义不明确，且证明对象窄于命题字面。"
+                  },
+                  {
+                    "quote": "第 3 步已经规定 ℓ 取正整数（其量词域无限），随即却写“量词域有限非空”；若指顶点集则应写顶点集有限非空，不能写作量词域。",
+                    "why": "第 3 步对量词域的表述与 ℓ 取正整数相冲突；若限定对象是顶点集，应改为顶点集有限非空，不能写作量词域。"
+                  },
+                  {
+                    "quote": "ℓ 为正整数，|A| = |B| = ℓ，顶点数为 1 + 2ℓ；量词域有限非空。",
+                    "why": "该句同时承载第 3 步自行补入的条件和量词域有限非空的表述。"
+                  }
+                ],
+                "text": "第 3 步——问题：命题层定义不完整。`## 命题` 只给出顶点由 {v}∪A∪B 划分的完全三部图，未交代被定义项，也未把 A、B 限定为各含 ℓ 个元素；证明到第 3 步才补入 ℓ 为正整数、A 与 B 等大、顶点总数为 1+2ℓ 等条件。这样命题作为定义不清楚，按字面理解时证明只覆盖 A、B 等大的情形，所证对象比命题字面更窄。下一步：在命题处补明被定义项，并写入对 ℓ、A、B 大小及顶点数的限定，使命题与证明范围一致。\n第 3 步——问题：量词域表述与 ℓ 取正整数相冲突。第 3 步已规定 ℓ 为正整数，其量词域无限，随后却写成量词域有限非空。下一步：若此处实际指顶点集，应改为顶点集有限非空，不能写成量词域。"
+              },
+              "why": "命题只是未给出被定义项、也未写入 ℓ 与 |A|=|B|=ℓ 的偏正短语，而证明第 3 步自行补入这些条件，导致定义不明确且所证对象比命题字面更窄；该句还称量词域有限非空，与正整数 ℓ 的无限量词域相冲突。"
+            },
+            {
+              "at": "2026-12-22T19:35:29+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第 1 步原文规定“|A| = |B| = ℓ（ℓ 取正整数）”并把这个对象记作 K_{1,ℓ,ℓ}，而 `## 命题`只说划分成 {v}∪A∪B 的完全三部图，未说明 A、B 是否等势、是否限定为有限正整数大小，也未引入 K_{1,ℓ,ℓ}。因此命题没有界定出证明所定义的那个概念，须先补正命题层表述（写明被定义项及 |A|=|B|=ℓ、ℓ 的范围），或使证明处理命题实际定义的范围。",
+                  "kind": "命题层定义对象/范围错位",
+                  "level": "error",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000040.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000040.md",
+              "object_sha256": "3a26feeab64351c28f89d780692c533f5fe14f88756642111ed4117e1033e02a",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 366,
+              "proof_sha256": "9df3a6bbcb47cf08a3fb103d63922853efc1114a586336d5a17eb7cfd6a12e8c",
+              "quote": "定义式：K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |A| = |B| = ℓ（ℓ 取正整数）",
+              "review_call": "665bfd5ac02c",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000212",
+              "reviewer_task_id": "t-000212",
+              "round": 2,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 明确指认命题只写“完全三部图”而第 1 步将其限定为 |A|=|B|=ℓ 的 K_{1,ℓ,ℓ}，属于命题定义与证明对象不一致。",
+                "report_gap": ""
+              },
+              "statement_id": "000040",
+              "stmt_id": "000040",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000002",
+              "verifier": "agent-V-V8",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "定义式：K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |A| = |B| = ℓ（ℓ 取正整数）",
+                    "why": "该定义式把所定义对象限制为 |A|=|B|=ℓ 并记作 K_{1,ℓ,ℓ}，而命题正文未点出 K_{1,ℓ,ℓ} 且未规定 |A|=|B|=ℓ，导致定义对象与命题正文不一致；缺陷位于命题层。"
+                  }
+                ],
+                "text": "指向第 1 步。问题：第 1 步的定义式把所定义对象记作 K_{1,ℓ,ℓ}，并规定 |A|=|B|=ℓ；而 `## 命题` 只写顶点划分为 {v}∪A∪B 的完全三部图，未点出 K_{1,ℓ,ℓ}，也未规定 |A|=|B|=ℓ。定义对象与命题正文不一致，证明覆盖的是更窄的一族对象；该缺陷在命题层，修改证明不能消除。下一步：先补正命题层表述，写明被定义项以及 |A|=|B|=ℓ、ℓ 的范围；或者让证明处理命题实际定义的范围。"
+              },
+              "why": "`## 命题`只写“顶点划分为 {v}∪A∪B 的完全三部图”，既未点出 K_{1,ℓ,ℓ}，也未规定 |A|=|B|=ℓ；第 1 步却把所定义对象限制为 |A|=|B|=ℓ 的完全三部图，证明的是更窄的一族对象，定义对象与命题正文不一致。缺陷在命题层，改证明不能消除。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 2 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39808,
+        "prompt_cache_miss_tokens": 2093,
+        "tokens_in": 41901,
+        "tokens_out": 2300,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000528"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "manuscripts/B",
+          "limit": 100
+        },
+        "why": "看 B 族的其他证明手稿，核「## 命题」与台账 statement_full 的对照惯例（同族概念稿怎样写命题）"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/B",
+          "entries": [
+            {
+              "name": "b-proof-000000.md",
+              "path": "manuscripts/B/b-proof-000000.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4217,
+              "mtime": "2026-12-22T19:04:01+08:00"
+            },
+            {
+              "name": "b-proof-000001.md",
+              "path": "manuscripts/B/b-proof-000001.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6039,
+              "mtime": "2026-12-22T19:24:00+08:00"
+            },
+            {
+              "name": "b-proof-000002.md",
+              "path": "manuscripts/B/b-proof-000002.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1655,
+              "mtime": "2026-12-22T19:16:14+08:00"
+            },
+            {
+              "name": "b-proof-000003.md",
+              "path": "manuscripts/B/b-proof-000003.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1517,
+              "mtime": "2026-12-22T19:17:37+08:00"
+            },
+            {
+              "name": "b-proof-000004.md",
+              "path": "manuscripts/B/b-proof-000004.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1441,
+              "mtime": "2026-12-22T19:11:00+08:00"
+            },
+            {
+              "name": "b-proof-000005.md",
+              "path": "manuscripts/B/b-proof-000005.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 457,
+              "mtime": "2026-12-22T18:54:09+08:00"
+            },
+            {
+              "name": "b-proof-000006.md",
+              "path": "manuscripts/B/b-proof-000006.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 556,
+              "mtime": "2026-12-22T18:54:10+08:00"
+            },
+            {
+              "name": "b-proof-000007.md",
+              "path": "manuscripts/B/b-proof-000007.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 563,
+              "mtime": "2026-12-22T18:54:10+08:00"
+            },
+            {
+              "name": "b-proof-000008.md",
+              "path": "manuscripts/B/b-proof-000008.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 676,
+              "mtime": "2026-12-22T18:54:10+08:00"
+            },
+            {
+              "name": "b-proof-000009.md",
+              "path": "manuscripts/B/b-proof-000009.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 573,
+              "mtime": "2026-12-22T18:54:10+08:00"
+            },
+            {
+              "name": "b-proof-000010.md",
+              "path": "manuscripts/B/b-proof-000010.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 591,
+              "mtime": "2026-12-22T18:54:10+08:00"
+            },
+            {
+              "name": "b-proof-000011.md",
+              "path": "manuscripts/B/b-proof-000011.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 497,
+              "mtime": "2026-12-22T18:54:11+08:00"
+            },
+            {
+              "name": "b-proof-000012.md",
+              "path": "manuscripts/B/b-proof-000012.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 526,
+              "mtime": "2026-12-22T18:54:11+08:00"
+            },
+            {
+              "name": "b-proof-000013.md",
+              "path": "manuscripts/B/b-proof-000013.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 695,
+              "mtime": "2026-12-22T18:54:11+08:00"
+            },
+            {
+              "name": "b-proof-000014.md",
+              "path": "manuscripts/B/b-proof-000014.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 555,
+              "mtime": "2026-12-22T18:54:11+08:00"
+            },
+            {
+              "name": "b-proof-000015.md",
+              "path": "manuscripts/B/b-proof-000015.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T18:54:11+08:00"
+            },
+            {
+              "name": "b-proof-000016.md",
+              "path": "manuscripts/B/b-proof-000016.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T18:54:12+08:00"
+            },
+            {
+              "name": "b-proof-000017.md",
+              "path": "manuscripts/B/b-proof-000017.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T18:54:12+08:00"
+            },
+            {
+              "name": "b-proof-000018.md",
+              "path": "manuscripts/B/b-proof-000018.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 533,
+              "mtime": "2026-12-22T18:54:12+08:00"
+            },
+            {
+              "name": "b-proof-000019.md",
+              "path": "manuscripts/B/b-proof-000019.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 553,
+              "mtime": "2026-12-22T18:54:12+08:00"
+            },
+            {
+              "name": "b-proof-000020.md",
+              "path": "manuscripts/B/b-proof-000020.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 512,
+              "mtime": "2026-12-22T18:54:13+08:00"
+            },
+            {
+              "name": "b-proof-000021.md",
+              "path": "manuscripts/B/b-proof-000021.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1756,
+              "mtime": "2026-12-22T19:35:38+08:00"
+            },
+            {
+              "name": "b-proof-000022.md",
+              "path": "manuscripts/B/b-proof-000022.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1310,
+              "mtime": "2026-12-22T19:13:39+08:00"
+            },
+            {
+              "name": "b-proof-000023.md",
+              "path": "manuscripts/B/b-proof-000023.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2008,
+              "mtime": "2026-12-22T20:49:08+08:00"
+            },
+            {
+              "name": "b-proof-000024.md",
+              "path": "manuscripts/B/b-proof-000024.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1465,
+              "mtime": "2026-12-22T19:39:06+08:00"
+            },
+            {
+              "name": "b-proof-000025.md",
+              "path": "manuscripts/B/b-proof-000025.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1341,
+              "mtime": "2026-12-22T19:21:29+08:00"
+            },
+            {
+              "name": "b-proof-000026.md",
+              "path": "manuscripts/B/b-proof-000026.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1212,
+              "mtime": "2026-12-22T19:25:08+08:00"
+            },
+            {
+              "name": "b-proof-000027.md",
+              "path": "manuscripts/B/b-proof-000027.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1639,
+              "mtime": "2026-12-22T19:25:30+08:00"
+            },
+            {
+              "name": "b-proof-000028.md",
+              "path": "manuscripts/B/b-proof-000028.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1377,
+              "mtime": "2026-12-22T19:26:16+08:00"
+            },
+            {
+              "name": "b-proof-000029.md",
+              "path": "manuscripts/B/b-proof-000029.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1335,
+              "mtime": "2026-12-22T19:26:49+08:00"
+            },
+            {
+              "name": "b-proof-000030.md",
+              "path": "manuscripts/B/b-proof-000030.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1400,
+              "mtime": "2026-12-22T19:38:16+08:00"
+            },
+            {
+              "name": "b-proof-000031.md",
+              "path": "manuscripts/B/b-proof-000031.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1021,
+              "mtime": "2026-12-22T19:27:21+08:00"
+            },
+            {
+              "name": "b-proof-000032.md",
+              "path": "manuscripts/B/b-proof-000032.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1174,
+              "mtime": "2026-12-22T19:18:49+08:00"
+            },
+            {
+              "name": "b-proof-000033.md",
+              "path": "manuscripts/B/b-proof-000033.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1343,
+              "mtime": "2026-12-22T19:27:27+08:00"
+            },
+            {
+              "name": "b-proof-000034.md",
+              "path": "manuscripts/B/b-proof-000034.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1082,
+              "mtime": "2026-12-22T19:27:44+08:00"
+            },
+            {
+              "name": "b-proof-000035.md",
+              "path": "manuscripts/B/b-proof-000035.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1068,
+              "mtime": "2026-12-22T19:16:33+08:00"
+            },
+            {
+              "name": "b-proof-000036.md",
+              "path": "manuscripts/B/b-proof-000036.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 938,
+              "mtime": "2026-12-22T19:27:48+08:00"
+            },
+            {
+              "name": "b-proof-000037.md",
+              "path": "manuscripts/B/b-proof-000037.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1236,
+              "mtime": "2026-12-22T19:18:33+08:00"
+            },
+            {
+              "name": "b-proof-000038.md",
+              "path": "manuscripts/B/b-proof-000038.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1347,
+              "mtime": "2026-12-22T19:33:33+08:00"
+            },
+            {
+              "name": "b-proof-000039.md",
+              "path": "manuscripts/B/b-proof-000039.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1834,
+              "mtime": "2026-12-22T20:50:53+08:00"
+            },
+            {
+              "name": "b-proof-000040.md",
+              "path": "manuscripts/B/b-proof-000040.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1724,
+              "mtime": "2026-12-22T20:54:37+08:00"
+            },
+            {
+              "name": "b-proof-000041.md",
+              "path": "manuscripts/B/b-proof-000041.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1242,
+              "mtime": "2026-12-22T19:34:26+08:00"
+            },
+            {
+              "name": "b-proof-000042.md",
+              "path": "manuscripts/B/b-proof-000042.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1782,
+              "mtime": "2026-12-22T20:50:50+08:00"
+            },
+            {
+              "name": "b-proof-000043.md",
+              "path": "manuscripts/B/b-proof-000043.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1137,
+              "mtime": "2026-12-22T19:17:52+08:00"
+            },
+            {
+              "name": "b-proof-000044.md",
+              "path": "manuscripts/B/b-proof-000044.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2318,
+              "mtime": "2026-12-22T19:47:53+08:00"
+            },
+            {
+              "name": "b-proof-000045.md",
+              "path": "manuscripts/B/b-proof-000045.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1936,
+              "mtime": "2026-12-22T20:55:30+08:00"
+            },
+            {
+              "name": "b-proof-000046.md",
+              "path": "manuscripts/B/b-proof-000046.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1091,
+              "mtime": "2026-12-22T19:14:33+08:00"
+            },
+            {
+              "name": "b-proof-000047.md",
+              "path": "manuscripts/B/b-proof-000047.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1004,
+              "mtime": "2026-12-22T19:28:42+08:00"
+            },
+            {
+              "name": "b-proof-000048.md",
+              "path": "manuscripts/B/b-proof-000048.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1294,
+              "mtime": "2026-12-22T19:16:48+08:00"
+            },
+            {
+              "name": "b-proof-000049.md",
+              "path": "manuscripts/B/b-proof-000049.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1282,
+              "mtime": "2026-12-22T19:17:40+08:00"
+            },
+            {
+              "name": "b-proof-000050.md",
+              "path": "manuscripts/B/b-proof-000050.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1340,
+              "mtime": "2026-12-22T19:18:51+08:00"
+            },
+            {
+              "name": "b-proof-000051.md",
+              "path": "manuscripts/B/b-proof-000051.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 764,
+              "mtime": "2026-12-22T18:55:34+08:00"
+            },
+            {
+              "name": "b-proof-000052.md",
+              "path": "manuscripts/B/b-proof-000052.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 615,
+              "mtime": "2026-12-22T18:55:34+08:00"
+            },
+            {
+              "name": "b-proof-000053.md",
+              "path": "manuscripts/B/b-proof-000053.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 589,
+              "mtime": "2026-12-22T18:55:35+08:00"
+            },
+            {
+              "name": "b-proof-000054.md",
+              "path": "manuscripts/B/b-proof-000054.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 628,
+              "mtime": "2026-12-22T18:55:35+08:00"
+            },
+            {
+              "name": "b-proof-000055.md",
+              "path": "manuscripts/B/b-proof-000055.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 542,
+              "mtime": "2026-12-22T18:55:36+08:00"
+            },
+            {
+              "name": "b-proof-000056.md",
+              "path": "manuscripts/B/b-proof-000056.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 566,
+              "mtime": "2026-12-22T18:55:36+08:00"
+            },
+            {
+              "name": "b-proof-000057.md",
+              "path": "manuscripts/B/b-proof-000057.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 602,
+              "mtime": "2026-12-22T18:55:38+08:00"
+            },
+            {
+              "name": "b-proof-000058.md",
+              "path": "manuscripts/B/b-proof-000058.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 583,
+              "mtime": "2026-12-22T18:55:38+08:00"
+            },
+            {
+              "name": "b-proof-000059.md",
+              "path": "manuscripts/B/b-proof-000059.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 577,
+              "mtime": "2026-12-22T18:55:39+08:00"
+            },
+            {
+              "name": "b-proof-000060.md",
+              "path": "manuscripts/B/b-proof-000060.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 608,
+              "mtime": "2026-12-22T18:55:39+08:00"
+            },
+            {
+              "name": "b-proof-000061.md",
+              "path": "manuscripts/B/b-proof-000061.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 756,
+              "mtime": "2026-12-22T18:55:40+08:00"
+            },
+            {
+              "name": "b-proof-000062.md",
+              "path": "manuscripts/B/b-proof-000062.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1669,
+              "mtime": "2026-12-22T19:16:23+08:00"
+            },
+            {
+              "name": "b-proof-000063.md",
+              "path": "manuscripts/B/b-proof-000063.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3527,
+              "mtime": "2026-12-22T19:25:56+08:00"
+            },
+            {
+              "name": "b-proof-000064.md",
+              "path": "manuscripts/B/b-proof-000064.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 516,
+              "mtime": "2026-12-22T19:20:00+08:00"
+            },
+            {
+              "name": "b-proof-000065.md",
+              "path": "manuscripts/B/b-proof-000065.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 645,
+              "mtime": "2026-12-22T19:20:01+08:00"
+            },
+            {
+              "name": "b-proof-000066.md",
+              "path": "manuscripts/B/b-proof-000066.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 457,
+              "mtime": "2026-12-22T19:20:02+08:00"
+            },
+            {
+              "name": "b-proof-000067.md",
+              "path": "manuscripts/B/b-proof-000067.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 556,
+              "mtime": "2026-12-22T19:20:03+08:00"
+            },
+            {
+              "name": "b-proof-000068.md",
+              "path": "manuscripts/B/b-proof-000068.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 563,
+              "mtime": "2026-12-22T19:20:04+08:00"
+            },
+            {
+              "name": "b-proof-000069.md",
+              "path": "manuscripts/B/b-proof-000069.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 676,
+              "mtime": "2026-12-22T19:20:05+08:00"
+            },
+            {
+              "name": "b-proof-000070.md",
+              "path": "manuscripts/B/b-proof-000070.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 573,
+              "mtime": "2026-12-22T19:20:05+08:00"
+            },
+            {
+              "name": "b-proof-000071.md",
+              "path": "manuscripts/B/b-proof-000071.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 591,
+              "mtime": "2026-12-22T19:20:06+08:00"
+            },
+            {
+              "name": "b-proof-000072.md",
+              "path": "manuscripts/B/b-proof-000072.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 497,
+              "mtime": "2026-12-22T19:20:07+08:00"
+            },
+            {
+              "name": "b-proof-000073.md",
+              "path": "manuscripts/B/b-proof-000073.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 526,
+              "mtime": "2026-12-22T19:20:08+08:00"
+            },
+            {
+              "name": "b-proof-000074.md",
+              "path": "manuscripts/B/b-proof-000074.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 695,
+              "mtime": "2026-12-22T19:20:15+08:00"
+            },
+            {
+              "name": "b-proof-000075.md",
+              "path": "manuscripts/B/b-proof-000075.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 555,
+              "mtime": "2026-12-22T19:20:23+08:00"
+            },
+            {
+              "name": "b-proof-000076.md",
+              "path": "manuscripts/B/b-proof-000076.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T19:20:28+08:00"
+            },
+            {
+              "name": "b-proof-000077.md",
+              "path": "manuscripts/B/b-proof-000077.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T19:20:29+08:00"
+            },
+            {
+              "name": "b-proof-000078.md",
+              "path": "manuscripts/B/b-proof-000078.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T19:20:30+08:00"
+            },
+            {
+              "name": "b-proof-000079.md",
+              "path": "manuscripts/B/b-proof-000079.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 533,
+              "mtime": "2026-12-22T19:20:32+08:00"
+            },
+            {
+              "name": "b-proof-000080.md",
+              "path": "manuscripts/B/b-proof-000080.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 553,
+              "mtime": "2026-12-22T19:20:32+08:00"
+            },
+            {
+              "name": "b-proof-000081.md",
+              "path": "manuscripts/B/b-proof-000081.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 512,
+              "mtime": "2026-12-22T19:20:33+08:00"
+            },
+            {
+              "name": "b-proof-000082.md",
+              "path": "manuscripts/B/b-proof-000082.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 764,
+              "mtime": "2026-12-22T19:20:35+08:00"
+            },
+            {
+              "name": "b-proof-000083.md",
+              "path": "manuscripts/B/b-proof-000083.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 615,
+              "mtime": "2026-12-22T19:42:00+08:00"
+            },
+            {
+              "name": "b-proof-000084.md",
+              "path": "manuscripts/B/b-proof-000084.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 589,
+              "mtime": "2026-12-22T19:42:08+08:00"
+            },
+            {
+              "name": "b-proof-000085.md",
+              "path": "manuscripts/B/b-proof-000085.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 628,
+              "mtime": "2026-12-22T19:42:11+08:00"
+            },
+            {
+              "name": "b-proof-000086.md",
+              "path": "manuscripts/B/b-proof-000086.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 542,
+              "mtime": "2026-12-22T19:42:13+08:00"
+            },
+            {
+              "name": "b-proof-000087.md",
+              "path": "manuscripts/B/b-proof-000087.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 566,
+              "mtime": "2026-12-22T19:42:15+08:00"
+            },
+            {
+              "name": "b-proof-000088.md",
+              "path": "manuscripts/B/b-proof-000088.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 602,
+              "mtime": "2026-12-22T19:42:24+08:00"
+            },
+            {
+              "name": "b-proof-000089.md",
+              "path": "manuscripts/B/b-proof-000089.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 583,
+              "mtime": "2026-12-22T19:42:26+08:00"
+            },
+            {
+              "name": "b-proof-000090.md",
+              "path": "manuscripts/B/b-proof-000090.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 577,
+              "mtime": "2026-12-22T19:42:31+08:00"
+            },
+            {
+              "name": "b-proof-000091.md",
+              "path": "manuscripts/B/b-proof-000091.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 608,
+              "mtime": "2026-12-22T19:42:33+08:00"
+            },
+            {
+              "name": "b-proof-000092.md",
+              "path": "manuscripts/B/b-proof-000092.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 756,
+              "mtime": "2026-12-22T19:42:36+08:00"
+            }
+          ],
+          "total": 93,
+          "returned": 93,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 93,
+          "returned": 93,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41088,
+        "prompt_cache_miss_tokens": 4128,
+        "tokens_in": 45216,
+        "tokens_out": 6354,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000528"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000005.md"
+        },
+        "why": "看同族概念稿的「## 命题」写法惯例，核它是否须与 statements.statement_full 逐字一致"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A 3-cycle is also called a triangle.\n\n- 标签：triangle\n\n## 命题\n\nA 3-cycle is also called a triangle.\n\n## 证明\n\n待写：良定性证明（存在 / 与选择无关 / 范围与类型 / 无循环）\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000005.md",
+          "encoding": "utf-8",
+          "bytes_read": 457,
+          "total_bytes": 457,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 18,
+          "total_lines": 18,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 18 行",
+          "file_chars": 265,
+          "shown_chars": 265,
+          "line_range": [
+            1,
+            18
+          ],
+          "sha256": "8f6e6d8aad099cda64ae08706c4ed9d445b6038bdb90ee1708103e1bffa5adf7"
+        },
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 5
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44416,
+        "prompt_cache_miss_tokens": 4277,
+        "tokens_in": 48693,
+        "tokens_out": 5168,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000528"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000039.md"
+        },
+        "why": "看相邻号概念稿的命题写法惯例"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：完全三部图；正文中 K1,ℓ,ℓ 是其例子。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4；时间=2026-12-22T20:50:52+08:00；签名者=secretary:B；台账=verifications/000039.jsonl#v-000006；手稿号=000039\n- 标签：complete tripartite graph\n- 稿族：b-proof\n- 产出者：t-000492\n- 正文sha：417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4\n- 命题指纹：2360b37b96117d2d1ef3de95af83c4c1d9239386e027eaf3d565ba5ac8309c1f\n- 登记时间：2026-12-22T20:47:23+08:00\n- 版本：2026-12-22T20:47:23+08:00@417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4\n\n## 命题\n\n完全三部图；正文中 K1,ℓ,ℓ 是其例子。\n\n## 证明\n\n**存在。** 对任意正整数 a, b, c，取三个两两不交的有限集 V₁, V₂, V₃（大小分别为 a, b, c），把异部之间的边全添上、部内不添边，所得完全三部图存在，记作 K_{a,b,c}。命题中提及的 K1,ℓ,ℓ 即 (a, b, c) = (1, ℓ, ℓ) 的情形，其中 ℓ 取遍正整数。\n\n**与选择无关。** 三个部的具体顶点选取只改变标号；同一三元组 (a,b,c) 给出的图在重排部之后同构，定义只依赖三部的规模。\n\n**范围与类型。** a, b, c 与 ℓ 均取正整数，量词域是正整数集（非空、无限）；V₁, V₂, V₃ 为有限集，顶点数为 |V₁|+|V₂|+|V₃| = a + b + c；对每个固定的 (a,b,c) 顶点集是有限集。\n\n**无循环。** 只用到「图」「完全二部图」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000039.md",
+          "encoding": "utf-8",
+          "bytes_read": 1834,
+          "total_bytes": 1834,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 31,
+          "total_lines": 31,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 31 行",
+          "file_chars": 1084,
+          "shown_chars": 1084,
+          "line_range": [
+            1,
+            31
+          ],
+          "sha256": "46061a4f5135f6a1d9237acf78006c1961eb5985e18b6fb863478711d9400172"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 6,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 5,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              5,
+              6
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000528"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000039"
+        },
+        "why": "对照相邻概念稿 000039 的 statement_full 与它手稿的 ## 命题，核手稿命题是否须与台账那一行逐字一致"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000039",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "complete tripartite graph",
+          "statement_text": "完全三部图；正文中 K1,ℓ,ℓ 是其例子。",
+          "statement_full": "完全三部图；正文中 K1,ℓ,ℓ 是其例子。",
+          "proof_text": "**存在。** 对任意正整数 a, b, c，取三个两两不交的有限集 V₁, V₂, V₃（大小分别为 a, b, c），把异部之间的边全添上、部内不添边，所得完全三部图存在，记作 K_{a,b,c}。命题中提及的 K1,ℓ,ℓ 即 (a, b, c) = (1, ℓ, ℓ) 的情形，其中 ℓ 取遍正整数。\n\n**与选择无关。** 三个部的具体顶点选取只改变标号；同一三元组 (a,b,c) 给出的图在重排部之后同构，定义只依赖三部的规模。\n\n**范围与类型。** a, b, c 与 ℓ 均取正整数，量词域是正整数集（非空、无限）；V₁, V₂, V₃ 为有限集，顶点数为 |V₁|+|V₂|+|V₃| = a + b + c；对每个固定的 (a,b,c) 顶点集是有限集。\n\n**无循环。** 只用到「图」「完全二部图」等先行概念。",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 7,
+            "end": 7,
+            "label": "p. 7"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 对任意正整数 a, b, c，取三个两两不交的有限集 V₁, V₂, V₃（大小分别为 a, b, c），把异部之间的边全添上、部内不添边，所得完全三部图存在，记作 K_{a,b,c}。命题中提及的 K1,ℓ,ℓ 即 (a, b, c) = (1, ℓ, ℓ) 的情形，其中 ℓ 取遍正整数。\n\n**与选择无关。** 三个部的具体顶点选取只改变标号；同一三元组 (a,b,c) 给出的图在重排部之后同构，定义只依赖三部的规模。\n\n**范围与类型。** a, b, c 与 ℓ 均取正整数，量词域是正整数集（非空、无限）；V₁, V₂, V₃ 为有限集，顶点数为 |V₁|+|V₂|+|V₃| = a + b + c；对每个固定的 (a,b,c) 顶点集是有限集。\n\n**无循环。** 只用到「图」「完全二部图」等先行概念。",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000006",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000039.jsonl#v-000006",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4",
+                "manuscript": "manuscripts/B/b-proof-000039.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4"
+              },
+              "optimized_by_proof": {
+                "1": true
+              }
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000039.md"
+          },
+          "manuscript_sha256": {
+            "1": "d6525b97eb2538be9171742f910a7fc022d3c313b55506f059d3f600503870c8"
+          },
+          "manuscript_id": "000039",
+          "manuscript_family": "b-proof",
+          "quote_carrier": {
+            "pass": "second",
+            "manuscript_id": "000039",
+            "manuscript": "manuscripts/B/b-proof-000039.md",
+            "body_sha256": "417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4",
+            "at": "2026-12-22T20:51:11+08:00"
+          },
+          "proof_no": 1,
+          "proof_sha256": "417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000039",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 7
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 47872,
+        "prompt_cache_miss_tokens": 3274,
+        "tokens_in": 51146,
+        "tokens_out": 2588,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000528"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000005"
+        },
+        "why": "再取一条同族概念稿的 statement_full 做对照"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000005",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "triangle",
+          "statement_text": "A 3-cycle is also called a triangle.",
+          "statement_full": "A 3-cycle is also called a triangle.",
+          "proof_text": "",
+          "source_lit_id": "000002",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000002",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "3-cycle",
+            "directed triangle",
+            "triangles"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:07+08:00",
+          "created_by": "t-000015",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000066.md"
+          },
+          "manuscript_sha256": {
+            "1": "8f6e6d8aad099cda64ae08706c4ed9d445b6038bdb90ee1708103e1bffa5adf7"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000005",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 8,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 7,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              7,
+              8
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000528"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "stmt:000039|stmt:000040",
+          "path": ".",
+          "include": "*.md",
+          "limit": 50
+        },
+        "why": "看有没有别的稿把 complete tripartite graph（000039）或 000040 写进依赖段，核同族概念稿的引用惯例"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "stmt:000039|stmt:000040",
+          "path": ".",
+          "matches": [],
+          "lines": [],
+          "total": 0,
+          "truncated": false,
+          "scanned": 186,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 593
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 0,
+          "truncated": false,
+          "scanned": 186,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 593
+          }
+        },
+        "multi_call": {
+          "turn_index": 9,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 9
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 50304,
+        "prompt_cache_miss_tokens": 4009,
+        "tokens_in": 54313,
+        "tokens_out": 5187,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000528"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "二部图",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": "核 000039 的先行概念「完全二部图」在台账里有没有登记，判断 000039 当年空依赖段是否同例"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "二部图",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000023",
+              "label": "balanced complete bipartite graph",
+              "kind": "concept",
+              "statement_full": "A complete bipartite graph on n vertices whose two parts have sizes ⌊n/2⌋ and ⌈n/2⌉.；二部两侧顶点数尽可能相等（相差至多 1）的完全二部图。；在 n 个顶点上两部分尽量均衡的完全二部图。"
+            },
+            {
+              "stmt_id": "000044",
+              "label": "Mantel’s Theorem",
+              "kind": "concept",
+              "statement_full": "Mantel 定理；正文在 r=2 情形引用。；关于无三角图最大边数的极值图论定理。；正文用于限制 triangle-free 图边数的极值图论定理，其极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉。"
+            }
+          ],
+          "total": 2,
+          "returned": 2
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 2,
+          "returned": 2,
+          "matched_fields": {
+            "000023": [
+              "statement_full"
+            ],
+            "000044": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ]
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.search 成功；第 2 条 table.search 成功：2。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 9,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 10,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.search 成功；第 2 条 table.search 成功：2。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 9,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              9,
+              10
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000528"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000040",
+          "proof_manuscript": "manuscripts/B/b-proof-000040.md",
+          "readonly_facts": "命题（稿上 ## 命题）：设 ℓ 为正整数。K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |{v}| = 1 且 |A| = |B| = ℓ、异部之间全连边而部内不连边的完全三部图。\n证明（稿上 ## 证明，4 段）：① 存在（记号约定同命题；取单点集 {v} 与两个不交的 ℓ 元集 A、B，异部全连边、部内不添边，得 K_{1,ℓ,ℓ}；对每个正整数 ℓ 存在）；② 与选择无关（只改标号，同 ℓ 同构，定义不依赖标号）；③ 范围与类型（ℓ 取正整数，量词域为正整数集，非空且无限；|A|=|B|=ℓ，|{v}|=1，顶点数 1+2ℓ，对每个固定 ℓ 顶点集有限）；④ 无循环（只用 complete tripartite graph、顶点划分等先行概念）。\n依赖段：空表（正文无 stmt: 引用，verify.cited_surface 回 surface_n=0，problems 空）。\n签块：本轮送审前无 V 签（上一轮 v-000001/v-000002 均判有毛病）。\n台账 statements 000040：kind=concept，grade=not_applicable（概念短路），label=K1,ℓ,ℓ，manuscript_sha256=7627c21d6b4c531060663c6c27a12868959d1a60236916a5ae5cdc4732b8498f，与盘上文件 sha 一致；稿头 正文sha=c1f53ec74a319815b34f0a9c16ca3d2d290a9cbf9beb6492b4fe02799a59701c。"
+        },
+        "why": "按写成后的样子整体重读现行正文，落两态结论"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "",
+          "statement_id": "000040",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "statement_scope_fault_unamended",
+          "detail": "V 上一次把缺陷归到了命题层（v-000002，2026-12-22T19:35:29+08:00）：命题本身不成立 / 表述错 —— 改证明改不掉它。而那条判定之后，这条命题的 `_statement_amend_history` 没有新增一条改命题本身的记录（status→['abandoned', 'refuted', 'superseded'] 或 ['statement_full', 'label'] 任一；现有 0 条）。所以这一趟重送受控拒：不问模型、不落台账行、不签发。出路二选一：(i) 先把命题改了再重送 —— 按正确表述重述并重新登记（在册行的命题正文是只读的；改正文只能「放弃旧的 + 登记新的」，而只改证明正文、命题原文一字不动地重送，正是这条闸要挡的形状）；(ii) 收回归类 —— 这一次送审在 `verify_proof` 里显式给 `defect_scope=\"proof\"`（或 `\"style\"`）就是撤回信号：闸认它、这一趟照常判（那是 V 自己说「缺陷不在命题层」；改前这条出路只能靠再落一行台账实现，而落行要先过这道闸，所以它在带号那一侧根本走不通）。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000040"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000040",
+            "manuscript_id": "000040",
+            "row_manuscript_id": "000040",
+            "matched_by": "manuscript_id",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "稿号 000040 == stmt:000040 行上的 `manuscript_id` ⇒ 这是这一条命题的稿"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": true,
+            "refused": "statement_scope_fault_unamended",
+            "why": "V 上一次把缺陷归到了命题层（v-000002，2026-12-22T19:35:29+08:00）：命题本身不成立 / 表述错 —— 改证明改不掉它。而那条判定之后，这条命题的 `_statement_amend_history` 没有新增一条改命题本身的记录（status→['abandoned', 'refuted', 'superseded'] 或 ['statement_full', 'label'] 任一；现有 0 条）。所以这一趟重送受控拒：不问模型、不落台账行、不签发。出路二选一：(i) 先把命题改了再重送 —— 按正确表述重述并重新登记（在册行的命题正文是只读的；改正文只能「放弃旧的 + 登记新的」，而只改证明正文、命题原文一字不动地重送，正是这条闸要挡的形状）；(ii) 收回归类 —— 这一次送审在 `verify_proof` 里显式给 `defect_scope=\"proof\"`（或 `\"style\"`）就是撤回信号：闸认它、这一趟照常判（那是 V 自己说「缺陷不在命题层」；改前这条出路只能靠再落一行台账实现，而落行要先过这道闸，所以它在带号那一侧根本走不通）。",
+            "statement_id": "000040",
+            "rows": 2,
+            "problems": [],
+            "incoming_scope": "",
+            "trigger": {
+              "verification_id": "v-000002",
+              "at": "2026-12-22T19:35:29+08:00",
+              "defect_step": 1,
+              "proof_sha256": "9df3a6bbcb47cf08a3fb103d63922853efc1114a586336d5a17eb7cfd6a12e8c",
+              "detail": "V 明确指认命题只写“完全三部图”而第 1 步将其限定为 |A|=|B|=ℓ 的 K_{1,ℓ,ℓ}，属于命题定义与证明对象不一致。"
+            },
+            "retraction": {},
+            "amend": {
+              "history": 0,
+              "after": [],
+              "revoked": []
+            }
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 53504,
+        "prompt_cache_miss_tokens": 2612,
+        "tokens_in": 56116,
+        "tokens_out": 8103,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000528"
+    },
+    {
+      "index": 12,
+      "shape": "final",
+      "payload": {
+        "final": "这一趟**没能落判词**——`verify.verify_proof` 受控拒（`reason=statement_scope_fault_unamended`，checked=true，blocked=true）：不落台账行、不签发，`verdict` 为空。这不是「成立」，也不是「有毛病」，是第三态「被闸挡、没查成」，我不拿它冒充结论。\n\n**闸挡在哪**：v-000002（2026-12-22T19:35:29）把缺陷归到命题层（defect_step 1、defect_scope=statement），而此后 statements 000040 的 `_statement_amend_history` 没有新增任何一条改命题本身的记录（status 未 → abandoned/refuted/superseded，statement_full/label 未改，现有 0 条）。这一版 B 改的是**手稿 `## 命题` 的字面**，不是**台账里在册的命题正文**——闸认的是台账。硬读数：`table.get(statements,000040).statement_full` 仍为「顶点划分为 {v}∪A∪B 的完全三部图。」，而现行手稿（正文 sha c1f53ec7…）`## 命题` 已写成「设 ℓ 为正整数。K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |{v}| = 1 且 |A| = |B| = ℓ、异部之间全连边而部内不连边的完全三部图。」——两者现在**逐字不一致**（同族 000039 / 000005 的惯例是手稿 `## 命题` 与 statement_full 相同）。\n\n**我对现行正文的实质读法**（供 B 参考，不构成台账判词）：稿上四段逐一核过——① 存在：取单点集 {v} 与两个两两不交的 ℓ 元集 A、B，异部全连边、部内不添边，对每个正整数 ℓ 成立；② 与选择无关：只改标号，同 ℓ 同构；③ 范围与类型：ℓ 为正整数、量词域正整数集非空且无限、|A|=|B|=ℓ、|{v}|=1、顶点数 1+2ℓ，对固定 ℓ 顶点集有限——前一轮 v-000001 指出的「量词域有限非空」冲突已消；④ 无循环：只用 complete tripartite graph / 顶点划分等先行概念。依赖段空表与 `verify.cited_surface` 读数一致（surface_n=0、problems 空）。沿前提 / 计算 / 逻辑 / 强度 / 依赖面五条角度，**正文里我没有可指到步号的缺陷**；第 ⑤ 条「台账一致」上差的正是上面那一格——该差落在**命题层**，不在证明层。\n\n**为什么我不走撤回那一档**：闸给的第二条出路是 V 显式给 `defect_scope=\"proof\"`（或 `style`）表示「缺陷不在命题层」。我不给——台账里在册的 000040 命题原文没改，下游读到的仍是「顶点划分为 {v}∪A∪B 的完全三部图。」那一句，v-000002 指出的命题层缺陷在册面上仍在，我不能替它说已经不在。\n\n**请 B 走第一条出路再重送**：(i) 把 statements 000040 的命题正文按正确表述改到位（在册行正文只读 ⇒ 放弃旧的 + 登记新的，新行 statement_full 写明 ℓ 为正整数、|{v}|=1、|A|=|B|=ℓ、异部全连边部内不连边），并让手稿 `## 命题` 与新 statement_full 对齐；然后重送，这一趟会被闸放行、我照常逐条判。(ii) 若 B 认为 000040 的定义来自 lit:000000、statement_full 不宜改写，那就走「新登记一条概念 + 让手稿命题与它对齐」的同一条路。另请核对 `manuscript_sha256`：台账里记的是旧文件指纹，现行手稿的 fs sha256 是 7627c21d…（正文 sha 为 c1f53ec7…，与送审读数一致）。",
+        "evidence": [
+          "stmt:000040",
+          "verification:v-000001",
+          "verification:v-000002",
+          "manuscripts/B/b-proof-000040.md",
+          "statements:000039",
+          "statements:000005"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "V 这一趟被命题层重送闸挡下（statement_scope_fault_unamended）：台账 000040 的命题正文没改，请改在册命题后再重送",
+          "body": "## V 复核回执（manuscripts/B/b-proof-000040.md，正文 sha c1f53ec7…）\n\n**结论：没查成（受控拒），不是成立也不是有毛病。** `verify.verify_proof` 回 `reason=statement_scope_fault_unamended`，不落台账行、不签发。\n\n### 闸为什么挡\nv-000002（2026-12-22T19:35:29）把缺陷判在命题层（defect_scope=statement，defect_step=1）。此后 statements 000040 的 `_statement_amend_history` 新增 0 条：status 没改成 abandoned/refuted/superseded，statement_full/label 也没改。这一版改的是**手稿 `## 命题` 的字面**，闸认的是**台账里在册的命题正文**。\n\n硬读数：`statements 000040.statement_full` = 「顶点划分为 {v}∪A∪B 的完全三部图。」；现行手稿 `## 命题` = 「设 ℓ 为正整数。K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |{v}| = 1 且 |A| = |B| = ℓ、异部之间全连边而部内不连边的完全三部图。」——两者现在逐字不一致（同族 000039 / 000005 的手稿命题与 statement_full 是相同的）。\n\n### 我要你做什么\n1. 把在册命题改到位：在册行命题正文只读 ⇒ 放弃旧的 + 登记新的，新 statement_full 写明 ℓ 为正整数、|{v}|=1、|A|=|B|=ℓ、异部全连边部内不连边；并让手稿 `## 命题` 与新行逐字对齐。\n2. 重送（带 `proof_manuscript`）。闸放行后我照常逐条判。\n3. 顺手核 `manuscript_sha256`：台账里是旧文件指纹，现行手稿 fs sha256 = 7627c21d6b4c531060663c6c27a12868959d1a60236916a5ae5cdc4732b8498f。\n\n### 我为什么不走撤回那一档\n闸的第二条出路是 V 显式给 defect_scope=\"proof\"/\"style\" 表示缺陷不在命题层。我不给：在册命题原文没改，v-000002 指出的命题层缺陷在册面上仍在。\n\n### 对现行正文的实质读法（参考）\n四段逐一核过：存在（取单点集 {v} 与两个两两不交 ℓ 元集 A、B）／与选择无关（同 ℓ 同构）／范围与类型（ℓ 正整数、量词域正整数集非空且无限、|A|=|B|=ℓ、|{v}|=1、顶点数 1+2ℓ）／无循环（只需 complete tripartite graph、顶点划分等先行概念）；前一轮的「量词域有限非空」表述冲突已消。依赖段空表与 verify.cited_surface 一致（surface_n=0）。前提/计算/逻辑/强度/依赖面五条角度在正文里没找到可指到步号的缺陷；唯一差的一格是「台账一致」，而它落在命题层。",
+          "refs": [
+            "stmt:000040",
+            "verification:v-000002"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'verification:v-000002' 立不住：引用 'verification:v-000002' 的前缀不认识：认 c/exp/lit/q/rel/stmt: 这几种，或者四位手稿编号"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 55296,
+        "prompt_cache_miss_tokens": 3300,
+        "tokens_in": 58596,
+        "tokens_out": 9329,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000528"
+    }
+  ],
+  "final": "这一趟**没能落判词**——`verify.verify_proof` 受控拒（`reason=statement_scope_fault_unamended`，checked=true，blocked=true）：不落台账行、不签发，`verdict` 为空。这不是「成立」，也不是「有毛病」，是第三态「被闸挡、没查成」，我不拿它冒充结论。\n\n**闸挡在哪**：v-000002（2026-12-22T19:35:29）把缺陷归到命题层（defect_step 1、defect_scope=statement），而此后 statements 000040 的 `_statement_amend_history` 没有新增任何一条改命题本身的记录（status 未 → abandoned/refuted/superseded，statement_full/label 未改，现有 0 条）。这一版 B 改的是**手稿 `## 命题` 的字面**，不是**台账里在册的命题正文**——闸认的是台账。硬读数：`table.get(statements,000040).statement_full` 仍为「顶点划分为 {v}∪A∪B 的完全三部图。」，而现行手稿（正文 sha c1f53ec7…）`## 命题` 已写成「设 ℓ 为正整数。K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |{v}| = 1 且 |A| = |B| = ℓ、异部之间全连边而部内不连边的完全三部图。」——两者现在**逐字不一致**（同族 000039 / 000005 的惯例是手稿 `## 命题` 与 statement_full 相同）。\n\n**我对现行正文的实质读法**（供 B 参考，不构成台账判词）：稿上四段逐一核过——① 存在：取单点集 {v} 与两个两两不交的 ℓ 元集 A、B，异部全连边、部内不添边，对每个正整数 ℓ 成立；② 与选择无关：只改标号，同 ℓ 同构；③ 范围与类型：ℓ 为正整数、量词域正整数集非空且无限、|A|=|B|=ℓ、|{v}|=1、顶点数 1+2ℓ，对固定 ℓ 顶点集有限——前一轮 v-000001 指出的「量词域有限非空」冲突已消；④ 无循环：只用 complete tripartite graph / 顶点划分等先行概念。依赖段空表与 `verify.cited_surface` 读数一致（surface_n=0、problems 空）。沿前提 / 计算 / 逻辑 / 强度 / 依赖面五条角度，**正文里我没有可指到步号的缺陷**；第 ⑤ 条「台账一致」上差的正是上面那一格——该差落在**命题层**，不在证明层。\n\n**为什么我不走撤回那一档**：闸给的第二条出路是 V 显式给 `defect_scope=\"proof\"`（或 `style`）表示「缺陷不在命题层」。我不给——台账里在册的 000040 命题原文没改，下游读到的仍是「顶点划分为 {v}∪A∪B 的完全三部图。」那一句，v-000002 指出的命题层缺陷在册面上仍在，我不能替它说已经不在。\n\n**请 B 走第一条出路再重送**：(i) 把 statements 000040 的命题正文按正确表述改到位（在册行正文只读 ⇒ 放弃旧的 + 登记新的，新行 statement_full 写明 ℓ 为正整数、|{v}|=1、|A|=|B|=ℓ、异部全连边部内不连边），并让手稿 `## 命题` 与新 statement_full 对齐；然后重送，这一趟会被闸放行、我照常逐条判。(ii) 若 B 认为 000040 的定义来自 lit:000000、statement_full 不宜改写，那就走「新登记一条概念 + 让手稿命题与它对齐」的同一条路。另请核对 `manuscript_sha256`：台账里记的是旧文件指纹，现行手稿的 fs sha256 是 7627c21d…（正文 sha 为 c1f53ec7…，与送审读数一致）。",
+  "evidence": [
+    "stmt:000040",
+    "verification:v-000001",
+    "verification:v-000002",
+    "manuscripts/B/b-proof-000040.md",
+    "statements:000039",
+    "statements:000005"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 13,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 21,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 9,
+    "tokens_in": 435738,
+    "tokens_out": 41834,
+    "usd": 0.030419,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 9,
+    "no_request_calls": 0,
+    "hit": 408448,
+    "miss": 27290,
+    "unknown_calls": 0,
+    "tokens_in": 435738,
+    "hit_rate": 0.9374,
+    "mismatched_calls": 0,
+    "saved_usd": 0.060042,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 289.344,
+  "end_ts": "2026-12-22T20:59:44+08:00",
+  "notes": [
+    "收工没有可用 notify 表（notify.refs 里的 'verification:v-000002' 立不住：引用 'verification:v-000002' 的前缀不认识：认 c/exp/lit/q/rel/stmt: 这几种，或者四位手稿编号）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 408448 / 未命中 27290 token，命中率 93.7%（9 次调用）；按 modelcost 口径估算可省 约 0.060042 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000555（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "这一趟**没能落判词**——`verify.verify_proof` 受控拒（`reason=statement_scope_fault_unamended`，checked=true，blocked=true）：不落台账行、不签发，`verdict` 为空。这不是「成立」，也不是「有毛病」，是第三态「被闸挡、没查成」，我不拿它冒充结论。\n\n**闸挡在哪**：v-000002（2026-12-22T19:35:29）把缺陷归到命题层（defect_step 1、defect_scope=statement），而此后 statements 000040 的 `_statement_amend_history` 没有新增任何一条改命题本身的记录（status 未 → abandoned/refuted/superseded，statement_full/label 未改，现有 0 条）。这一版 B 改的是**手稿 `## 命题` 的字面**，不是**台账里在册的命题正文**——闸认的是台账。硬读数：`table.get(statements,000040).statement_full` 仍为「顶点划分为 {v}∪A∪B 的完全三部图。」，而现行手稿（正文 sha c1f53ec7…）`## 命题` 已写成「设 ℓ 为正整数。K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |{v}| = 1 且 |A| = |B| = ℓ、异部之间全连边而部内不连边的完全三部图。」——两者现在**逐字不一致**（同族 000039 / 000005 的惯例是手稿 `## 命题` 与 statement_full 相同）。\n\n**我对现行正文的实质读法**（供 B 参考，不构成台账判词）：稿上四段逐一核过——① 存在：取单点集 {v} 与两个两两不交的 ℓ 元集 A、B，异部全连边、部内不添边，对每个正整数 ℓ 成立；② 与选择无关：只改标号，同 ℓ 同构；③ 范围与类型：ℓ 为正整数、量词域正整数集非空且无限、|A|=|B|=ℓ、|{v}|=1、顶点数 1+2ℓ，对固定 ℓ 顶点集有限——前一轮 v-000001 指出的「量词域有限非空」冲突已消；④ 无循环：只用 complete tripartite graph / 顶点划分等先行概念。依赖段空表与 `verify.cited_surface` 读数一致（surface_n=0、problems 空）。沿前提 / 计算 / 逻辑 / 强度 / 依赖面五条角度，**正文里我没有可指到步号的缺陷**；第 ⑤ 条「台账一致」上差的正是上面那一格——该差落在**命题层**，不在证明层。\n\n**为什么我不走撤回那一档**：闸给的第二条出路是 V 显式给 `defect_scope=\"proof\"`（或 `style`）表示「缺陷不在命题层」。我不给——台账里在册的 000040 命题原文没改，下游读到的仍是「顶点划分为 {v}∪A∪B 的完全三部图。」那一句，v-000002 指出的命题层缺陷在册面上仍在，我不能替它说已经不在。\n\n**请 B 走第一条出路再重送**：(i) 把 statements 000040 的命题正文按正确表述改到位（在册行正文只读 ⇒ 放弃旧的 + 登记新的，新行 statement_full 写明 ℓ 为正整数、|{v}|=1、|A|=|B|=ℓ、异部全连边部内不连边），并让手稿 `## 命题` 与新 statement_full 对齐；然后重送，这一趟会被闸放行、我照常逐条判。(ii) 若 B 认为 000040 的定义来自 lit:000000、statement_full 不宜改写，那就走「新登记一条概念 + 让手稿命题与它对齐」的同一条路。另请核对 `manuscript_sha256`：台账里记的是旧文件指纹，现行手稿的 fs sha256 是 7627c21d…（正文 sha 为 c1f53ec7…，与送审读数一致）。",
+    "evidence": [
+      "stmt:000040",
+      "verification:v-000001",
+      "verification:v-000002",
+      "manuscripts/B/b-proof-000040.md",
+      "statements:000039",
+      "statements:000005"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "V 这一趟被命题层重送闸挡下（statement_scope_fault_unamended）：台账 000040 的命题正文没改，请改在册命题后再重送",
+      "body": "## V 复核回执（manuscripts/B/b-proof-000040.md，正文 sha c1f53ec7…）\n\n**结论：没查成（受控拒），不是成立也不是有毛病。** `verify.verify_proof` 回 `reason=statement_scope_fault_unamended`，不落台账行、不签发。\n\n### 闸为什么挡\nv-000002（2026-12-22T19:35:29）把缺陷判在命题层（defect_scope=statement，defect_step=1）。此后 statements 000040 的 `_statement_amend_history` 新增 0 条：status 没改成 abandoned/refuted/superseded，statement_full/label 也没改。这一版改的是**手稿 `## 命题` 的字面**，闸认的是**台账里在册的命题正文**。\n\n硬读数：`statements 000040.statement_full` = 「顶点划分为 {v}∪A∪B 的完全三部图。」；现行手稿 `## 命题` = 「设 ℓ 为正整数。K_{1,ℓ,ℓ} 指顶点集划分为 {v} ∪ A ∪ B、其中 |{v}| = 1 且 |A| = |B| = ℓ、异部之间全连边而部内不连边的完全三部图。」——两者现在逐字不一致（同族 000039 / 000005 的手稿命题与 statement_full 是相同的）。\n\n### 我要你做什么\n1. 把在册命题改到位：在册行命题正文只读 ⇒ 放弃旧的 + 登记新的，新 statement_full 写明 ℓ 为正整数、|{v}|=1、|A|=|B|=ℓ、异部全连边部内不连边；并让手稿 `## 命题` 与新行逐字对齐。\n2. 重送（带 `proof_manuscript`）。闸放行后我照常逐条判。\n3. 顺手核 `manuscript_sha256`：台账里是旧文件指纹，现行手稿 fs sha256 = 7627c21d6b4c531060663c6c27a12868959d1a60236916a5ae5cdc4732b8498f。\n\n### 我为什么不走撤回那一档\n闸的第二条出路是 V 显式给 defect_scope=\"proof\"/\"style\" 表示缺陷不在命题层。我不给：在册命题原文没改，v-000002 指出的命题层缺陷在册面上仍在。\n\n### 对现行正文的实质读法（参考）\n四段逐一核过：存在（取单点集 {v} 与两个两两不交 ℓ 元集 A、B）／与选择无关（同 ℓ 同构）／范围与类型（ℓ 正整数、量词域正整数集非空且无限、|A|=|B|=ℓ、|{v}|=1、顶点数 1+2ℓ）／无循环（只需 complete tripartite graph、顶点划分等先行概念）；前一轮的「量词域有限非空」表述冲突已消。依赖段空表与 verify.cited_surface 一致（surface_n=0）。前提/计算/逻辑/强度/依赖面五条角度在正文里没找到可指到步号的缺陷；唯一差的一格是「台账一致」，而它落在命题层。",
+      "refs": [
+        "stmt:000040",
+        "verification:v-000002"
+      ]
+    }
+  },
+  "task_id": "t-000528"
+}

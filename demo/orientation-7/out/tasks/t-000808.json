@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T01:36:23+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1846,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"对 manuscripts/B/b-proof-000094.md（stmt:000001，正文 sha e391773a18408c31e175ad7c43772e132e0b05068ba89fc84e33b949ba4c7aeb）做了一次在册档 V.verify_proof，结论为：成立，findings 为空，defect_step=null。记录为 verifications/000001.jsonl#v-000015；这一份正文的 clean 连续计数 streak=2、need=2，并经 secretary_judge 判为“签发”（issued=true、landed=true），签块已盖回这份稿。核过：①命题（4≤n≤7 简单连通无桥图，(W)/(S) ⟺ (c)）与 statements 第 000001 行一致；②第 1、2 步的两条被引条目 stmt:000005（triangle）、stmt:000049（orientations）均已注册、active，且为概念类，用法一致（citation_gate.ok=true）；③第 3–9 步所引 exp:000008 我已逐项核对：experiments 行为 method=exhaustive_search、result=supports、exit_code=0、code_hash=0a7566b3…，observations 含 exhaustive:true 与 exhaustion_report；out/experiments/000008/exhaustion.md 的 design/enumeration/search_bound 齐备；out/exp-logs/exp-000008.log 显示 576=3+11+60+502，T2 各行 c=a=b=2/7/36/282，ce_a=ce_b 均空，undetermined=0，REPRO_RESULT.result=supports；④我核对了 code/exp/exp-000001.py 的 decide()/complete_strong()/verify_orientation()/main()：三个分支（no_vertex_no_triangle、sols 非空⇒a=True、sols 空⇒按 truncated 记 undetermined_budget 或 no_exhaustive）以及 undetermined 前缀计数、ce_a/ce_b 收集条件、result 判定次序，均与第 5–7 步陈述一致；⑤第 9 步由读数反推 (c)⇒(W)、(c)⇒(S) 的推理闭合。没有发现需要修改之处。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-013623-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 19, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "2690cb61c219b6db06f9879244e71799e00f7e45f5ce9112ff3737d27fe6d0a8",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000808"
+}

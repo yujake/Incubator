@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T02:06:28+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3846,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"收尾轮完成：两份老 e-proof 稿已接手，两条 stale 穷举实验行已按 no_longer_needed 作废（未重做实验、未送 V 重审、未改论文）。\\n\\n(1) adopt 结果（manuscripts.adopt_claim）：\\n- manuscripts/E/e-proof-000000.md（对应 exp:000004）：ok=true，state=adopted，family=e-proof，adopted_from=实例 t-000180 / agent-E-E1，sha256=ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768；chain 记 kind=adopt，to=t-000828 / agent-E-E2。\\n- manuscripts/E/e-proof-000001.md（对应 exp:000006）：ok=true，state=adopted，family=e-proof，adopted_from=实例 t-000311 / agent-E-E1，sha256=9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539。\\n  · 该稿第一次调用被拒（我把 why 写在了外层，没有放进 args）：拒信原文「参数错误：缺少必填参数：why（补上它再交；这次收到 ['evidence', 'manuscript']）」+ 完整参数表；按参数表重交后通过，没有换名字，也没有硬撞归属。\\n\\n(2) void 结果（verify.void_experiment；五格留痕由框架现算，我没有手填）：\\n- experiment_id=\\\"000004\\\"：ok=true，已撤销；reason_code=no_longer_needed；why=「旧小 n 穷举已被 exp:000009 取代、论文/文档未引用，对核心理论成果不再需要」；replaced_by_experiment_id=\\\"000009\\\"；voided_at=2026-12-23T02:05:52+08:00；voided_by=agent-E-E2 / t-000828；voided_code_to=2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32。\\n- experiment_id=\\\"000006\\\"：ok=true，已撤销；reason_code=no_longer_needed；why=「旧小 n 穷举已被 exp:000008 取代、论文/文档未引用，对核心理论成果不再需要」；replaced_by_experiment_id=\\\"000008\\\"；voided_at=2026-12-23T02:05:55+08:00；voided_by=agent-E-E2 / t-000828；voided_code_to=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396。\\n  · 这两条第一次并列调用同样被拒，拒信原文「参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reason_code', 'replaced_by_experiment_id']）」—— 我把 why 放在外层，没有放进 args；把 why 放进 args 后重交，两条都通过。\\n\\n(3) 000004 / 000006 现值（刚用 table.get 现读，不是记忆）：\\n- experiments.000004：status=voided，void_reason_code=no_longer_needed，voided_at=2026-12-23T02:05:52+08:00，voided_by=agent-E-E2，voided_code_to=2c23b44c…4e32。\\n- experiments.000006：status=voided，void_reason_code=no_longer_needed，voided_at=2026-12-23T02:05:55+08:00，voided_by=agent-E-E2，voided_code_to=0a7566b3…e396。\\n\\n(4) 一条如实记下的读不到：我想核对 voided_code_to 是否指向替代行（exp:000009 / exp:000008），但 ",
+ "payload_sha256": "d18d17cdf876ac6c9645b5f42f3f26fd8fb6b6ccdd1a1bdfc9ed74676f6ce90d",
+ "readings": {},
+ "role": "E",
+ "status": "done",
+ "task_id": "t-000828"
+}

@@ -1,0 +1,1077 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 对更新后的 manuscripts/B/b-proof-000084.md（正文 sha 22a614a3706a30c47e3ca28c65ec64feea11d8b1eebb90dc5722999b51b9de84）做 proof-level 会审：verify_proof，statement_id=\"000053\"，proof_manuscript=\"manuscripts/B/b-proof-000084.md\"（不传 proof_no）。上一轮 v-000001 判「有毛病」（第1步用了邻接矩阵 A 却未在 ## 依赖 登记 stmt:000054）；这一版已把邻接矩阵从良定义证明正文中移除（改用 deg(v)=|{w∈V: vw∈E}| 的纯图论表述），正文不再引用任何在册 stmt，## 依赖 空表是合法声明。请按你的判词台账给两态结论并落 verifications/000053.jsonl；若仍判有毛病请指到具体步号。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000084.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A graph that is r-regular for some degree r; in the text, r…\n\n- 标签：regular graph\n- 稿族：b-proof\n- 产出者：t-000824\n- 正文sha：22a614a3706a30c47e3ca28c65ec64feea11d8b1eebb90dc5722999b51b9de84\n- 命题指纹：0c6a34f25ec617642694f7abe408d1c3f64430d387e877128cb27c7501032f53\n- 登记时间：2026-12-23T02:45:25+08:00\n- 版本：2026-12-23T02:48:29+08:00@22a614a3706a30c47e3ca28c65ec64feea11d8b1eebb90dc5722999b51b9de84\n\n## 命题\n\nA graph that is r-regular for some degree r; in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r.\n\n## 证明\n\n良定义证明（存在 / 与选择无关 / 范围与类型 / 无循环）\n\n存在：设 G=(V,E) 为 n 顶点的有限简单图（n ≥ 1）。对每个顶点 v∈V，v 的度 deg(v) = |{w∈V : vw∈E}| 是确定的非负整数，且 0 ≤ deg(v) ≤ n−1。称 G 是 r-正则图，若存在整数 r 使对每个 v∈V 都有 deg(v)=r。由于 deg(v) 完全由边集 E 决定，命题「存在 r 使所有顶点的度都等于 r」对每个给定的 G 要么真、要么假；若真，这样的 r 就等于任一顶点的度数，因而唯一（V 非空）。所以谓词「G 是 r-正则图」对每个允许的图都有确定真值，不引入任何未定对象。\n\n与选择无关：定义是对每个 v∈V 作全称断言 deg(v)=r，没有用到任何代表元、排序或选取；「取 r 为任一顶点的度数」也因各顶点度数相同而与所选顶点无关。因此该定义与选取无关。\n\n范围与类型：r ∈ ℤ 且 0 ≤ r ≤ n−1；量词域是 V（有限、非空）；deg(v) 取值于整数；断言「G 是 r-正则图」是一个图谓词，取真值。\n\n无循环：定义只用到有限简单图、顶点与边这些先行概念，不引用被定义项「正则图」本身，也不借助任何尚未定义的记号。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000084.md",
+          "encoding": "utf-8",
+          "bytes_read": 2111,
+          "total_bytes": 2111,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 32,
+          "total_lines": 32,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 32 行",
+          "file_chars": 1195,
+          "shown_chars": 1195,
+          "line_range": [
+            1,
+            32
+          ],
+          "sha256": "4b64073ed8932b808e87e1db7fa14e18caa7be11b003eb9fa919d79bf1d76525"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37888,
+        "prompt_cache_miss_tokens": 1346,
+        "tokens_in": 39234,
+        "tokens_out": 106,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000844"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000084.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000084.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000844"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000053"
+        },
+        "why": "读命题 000053 的一行字面，核对证明与台账是否一致"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000053",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "regular graph",
+          "statement_text": "A graph that is r-regular for some degree r; in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r.",
+          "statement_full": "A graph that is r-regular for some degree r; in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r.",
+          "proof_text": "",
+          "source_lit_id": "000003",
+          "page_range": {
+            "start": 1,
+            "end": 1,
+            "label": "p. 1"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000003",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "r-regular graph",
+            "r-regular graphs"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:55:32+08:00",
+          "created_by": "t-000015",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000084.md",
+            "2": "manuscripts/B/b-proof-000084.md"
+          },
+          "manuscript_sha256": {
+            "1": "e4b650b81d0a7fc322208f306aa84348b455339f8eae4c31a07d9c2eda965eca",
+            "2": "9cd86ebd4fad984e062555ec42e51dcdfc7413c1d44312c562a78b2cd56d4704"
+          },
+          "manuscript_id": "000084",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000053",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 2292,
+        "tokens_in": 40692,
+        "tokens_out": 2822,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000844"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.read_proof",
+        "args": {
+          "statement_id": "000053"
+        },
+        "why": "读回上一轮被审的正文与最近一次结论，确认步号口径与上一轮 v-000001 的 finding"
+      },
+      "result": {
+        "tool": "verify.read_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "statement_id": "000053",
+          "proof_text": "良定义证明（存在 / 与选择无关 / 范围与类型 / 无循环）\n\n存在：设 G=(V,E) 为 n 顶点的有限简单图（n ≥ 1）。对每个顶点 v∈V，v 的度 deg(v) = |{w∈V : vw∈E}| 是确定的非负整数，且 0 ≤ deg(v) ≤ n−1。称 G 是 r-正则图，若存在整数 r 使对每个 v∈V 都有 deg(v)=r。由于 deg(v) 完全由边集 E 决定，命题「存在 r 使所有顶点的度都等于 r」对每个给定的 G 要么真、要么假；若真，这样的 r 就等于任一顶点的度数，因而唯一（V 非空）。所以谓词「G 是 r-正则图」对每个允许的图都有确定真值，不引入任何未定对象。\n\n与选择无关：定义是对每个 v∈V 作全称断言 deg(v)=r，没有用到任何代表元、排序或选取；「取 r 为任一顶点的度数」也因各顶点度数相同而与所选顶点无关。因此该定义与选取无关。\n\n范围与类型：r ∈ ℤ 且 0 ≤ r ≤ n−1；量词域是 V（有限、非空）；deg(v) 取值于整数；断言「G 是 r-正则图」是一个图谓词，取真值。\n\n无循环：定义只用到有限简单图、顶点与边这些先行概念，不引用被定义项「正则图」本身，也不借助任何尚未定义的记号。",
+          "source": "manuscript",
+          "sha256": "22a614a3706a30c47e3ca28c65ec64feea11d8b1eebb90dc5722999b51b9de84",
+          "proof_chars": 532,
+          "verifications": 1,
+          "last_verdict": "有毛病",
+          "last_verification_id": "v-000001",
+          "problems": [],
+          "reason": "从手稿读到了证明全文"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39936,
+        "prompt_cache_miss_tokens": 1982,
+        "tokens_in": 41918,
+        "tokens_out": 11565,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000844"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000053",
+          "limit": 10
+        },
+        "why": "读上一轮 v-000001 的 finding 原文与步号口径，确认这一版的步编号怎么数"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 1,
+          "items": [
+            {
+              "at": "2026-12-23T02:47:33+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第1步以“A 为它的邻接矩阵”引入并随后使用邻接矩阵，且第4步也明确把它列为先行概念；在册相关概念 stmt:000054（adjacency matrix，concept）正是此处实际用到的概念，但 ## 依赖 没有相应行，应补登记。",
+                  "kind": "缺必要概念依赖",
+                  "level": "error",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000084.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000084.md",
+              "object_sha256": "e4b650b81d0a7fc322208f306aa84348b455339f8eae4c31a07d9c2eda965eca",
+              "producer_code": "t-000824",
+              "producer_name": "B1",
+              "producer_role": "B",
+              "proof_chars": 602,
+              "proof_sha256": "85ba8f7d4dc921a947af876ca0b7709cfbfa1d3797cc74e66d51506d4ca09b87",
+              "quote": "设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。",
+              "review_call": "0e56c778fea3",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000838",
+              "reviewer_task_id": "t-000838",
+              "round": 1,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "style",
+                "fault_cause": "",
+                "fault_kind": "contract",
+                "reason": "该回复以“有毛病”判定证明存在缺陷，认为第1步使用了邻接矩阵概念，但“## 依赖”为空、未登记这一必要概念依赖，属于契约或登记形态层面的缺陷，并非完全没毛病。",
+                "report_gap": ""
+              },
+              "statement_id": "000053",
+              "stmt_id": "000053",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V2",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。",
+                    "why": "第1步中引进邻接矩阵的原句，说明该步确实引入并使用了该概念。"
+                  },
+                  {
+                    "quote": "第1步实际使用了在册概念 adjacency matrix（stmt:000054），但 ## 依赖 为空，未按要求登记这一必要概念依赖。",
+                    "why": "将缺陷定位到第1步，并指出缺少必要概念依赖的登记。"
+                  },
+                  {
+                    "quote": "第1步以“A 为它的邻接矩阵”引入并随后使用邻接矩阵，且第4步也明确把它列为先行概念；在册相关概念 stmt:000054（adjacency matrix，concept）正是此处实际用到的概念，但 ## 依赖 没有相应行，应补登记。",
+                    "why": "给出可据以修改的具体条目：需要在「## 依赖」里补登记 stmt:000054。"
+                  }
+                ],
+                "text": "第1步：该步以「设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。」引入邻接矩阵，随后实际使用了这一在册概念：adjacency matrix（stmt:000054）；第4步也明确把它列为先行概念，但当前「## 依赖」为空，未按登记要求登记这一必要概念依赖。下一步：在「## 依赖」中补上 stmt:000054（adjacency matrix，concept）一行。"
+              },
+              "why": "第1步实际使用了在册概念 adjacency matrix（stmt:000054），但 ## 依赖 为空，未按要求登记这一必要概念依赖。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 1 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41088,
+        "prompt_cache_miss_tokens": 2203,
+        "tokens_in": 43291,
+        "tokens_out": 7245,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000844"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "simple graph",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "status",
+            "grade"
+          ],
+          "limit": 20
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'grade' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.search 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；query: string，必填，要查找的子串（不做正则解释）。statements 表按内容面匹配：label / statement_full 做归一化后包含（全半角 / 大小写 / 标点 / 空白不敏感）；归一后为空 ⇒ 受控拒绝；fields: array，限定扫描字段；省略时：statements 表 = label / statement_full（与命题查口同一把尺），其它表 = 全部标量字符串字段。statements 上点名这两列之外的字段 ⇒ 受控拒绝（要按其它；select: array，字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；键名必须取自 `table.schema` / 真实行键，不要猜别名（未知列会受控拒并列出可投影字段）；省略=整行。注意它不参与搜索：；limit: integer（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42496,
+        "prompt_cache_miss_tokens": 2626,
+        "tokens_in": 45122,
+        "tokens_out": 4564,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000844"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000053",
+          "proof_manuscript": "manuscripts/B/b-proof-000084.md",
+          "defect_scope": "proof",
+          "why": "整体重读更新后的 b-proof-000084.md：上一轮「第1步用了邻接矩阵却未在 ## 依赖 登记 stmt:000054」已消除（正文已改用 deg(v)=|{w∈V: vw∈E}|，verify.cited_surface 回 surface_n=0、not_in_ledger 空，空依赖表合法）；但第1步定义句「称 G 是 r-正则图，若存在整数 r 使对每个 v∈V 都有 deg(v)=r」把参数 r 绑成存在量词（变量遮蔽），与第3步「r ∈ ℤ 且 0 ≤ r ≤ n−1」、第2步「定义是对每个 v∈V 作全称断言 deg(v)=r」把 r 当固定参数的口径互相矛盾；另命题那一行仍写「in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r」，第1步的定义却只走 deg(v) 一路、未给出 (A²)_{vv}=deg(v) 的对应或口径说明，需在第1步补一句桥接或明确所审定义即此版本。"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000053",
+          "verification_id": "v-000002",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "level": "error",
+              "step": 1,
+              "kind": "命题层·定义错位与记号未定义",
+              "detail": "第 1 步写成“称 G 是 r-正则图，若存在整数 r 使……deg(v)=r”，与 `## 命题` 中“all diagonal entries of A2 ... equal to r”的判据未衔接：全稿未说明 A、A2 是什么（如邻接矩阵及其平方），也未给出 `(A^2)_{vv}=deg(v)` 的推导；此外“存在整数 r”与定义项中的参数 r 同名绑定，使 r-正则图的参数类型不清。需在命题/定义层补明允许的图类、A/A2 的含义，并把正则性判据统一为与度条件等价的形式；若保留 A2 表述，还需有局部推导证明其等价。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "22a614a3706a30c47e3ca28c65ec64feea11d8b1eebb90dc5722999b51b9de84",
+          "proof_chars": 532,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "良定义证明（存在 / 与选择无关 / 范围与类型 / 无循环）\n\n存在：设 G=(V,E) 为 n 顶点的有限简单图（n ≥ 1）。对每个顶点 v∈V，v 的度 deg(v) = |{w∈V : vw∈E}| 是确定的非负整数，且 0 ≤ deg(v) ≤ n−1。称 G 是 r-正则图，若存在整数 r 使对每个 v∈V 都有 deg(v)=r。由于 deg(v) 完全由边集 E 决定，命题「存在 r 使所有顶点的度都等于 r」对每个给定的 G 要么真、要么假；若真，这样的 r 就等于任一顶点的度数，因而唯一（V 非空）。所以谓词「G 是 r-正则图」对每个允许的图都有确定真值，不引入任何未定对象。\n\n与选择无关：定义是对每个 v∈V 作全称断言 deg(v)=r，没有用到任何代表元、排序或选取；「取 r 为任一顶点的度数」也因各顶点度数相同而与所选顶点无关。因此该定义与选取无关。\n\n范围与类型：r ∈ ℤ 且 0 ≤ r ≤ n−1；量词域是 V（有限、非空）；deg(v) 取值于整数；断言「G 是 r-正则图」是一个图谓词，取真值。\n\n无循环：定义只用到有限简单图、顶点与边这些先行概念，不引用被定义项「正则图」本身，也不借助任何尚未定义的记号。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000053",
+            "proof_no": 1,
+            "proof_sha256": "22a614a3706a30c47e3ca28c65ec64feea11d8b1eebb90dc5722999b51b9de84",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000002）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000054",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000054.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000845",
+                "key": "v-review@v-review-000054",
+                "role": "B",
+                "parent_task_id": "t-000834",
+                "reason": "已投给 t-000834 的板项 t-000845",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000054.md`\n- 被审稿：`manuscripts/B/b-proof-000084.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000053.jsonl#v-000002`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000054.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000053.jsonl#v-000002",
+          "reason": "v-000002：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "该回复明确指出第 1 步与命题中的 A/A2 对角元判据未衔接、A/A2 未定义且等价性未证明，属于定义/命题层缺陷。",
+            "basis": [
+              "命题以未定义的 A/A2 的对角元判据刻画正则性，而第 1 步改成度相等判据且未定义 A/A2、未证明二者等价",
+              "属于命题/定义层表述错位",
+              "全稿未说明 A、A2 是什么（如邻接矩阵及其平方），也未给出 `(A^2)_{vv}=deg(v)` 的推导"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "003732",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 84,
+              "prompt_sha256": "ebe1c3da2a8ffa4292f3550e5227d640180047cea9e2fc0f765d9048d1effcaa",
+              "tokens": 2292,
+              "usd": 0.000459
+            },
+            "verdict": "有毛病",
+            "defect_step": 1,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000053",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"称 G 是 r-正则图，若存在整数 r 使对每个 v∈V 都有 deg(v)=r。\", \"why\": \"命题以未定义的 A/A2 的对角元判据刻画正则性，而第 1 步改成度相等判据且未定义 A/A2、未证明二者等价，同时“存在整数 r”还把定义项中的参数 r 绑定掉，属于命题/定义层表述错位。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"命题层·定义错位与记号未定义\", \"detail\": \"第 1 步写成“称 G 是 r-正则图，若存在整数 r 使……deg(v)=r”，与 `## 命题` 中“all diagonal entries of A2 ... equal to r”的判据未衔接：全稿未说明 A、A2 是什么（如邻接矩阵及其平方），也未给出 `(A^2)_{vv}=deg(v)` 的推导；此外“存在整数 r”与定义项中的参数 r 同名绑定，使 r-正则图的参数类型不清。需在命题/定义层补明允许的图类、A/A2 的含义，并把正则性判据统一为与度条件等价的形式；若保留 A2 表述，还需有局部推导证明其等价。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              }
+            },
+            "defect_scope": "statement",
+            "defect_step_basis": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "math",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/3",
+              "row=v-000002"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000053",
+              "proof_no": 1,
+              "sha": "22a614a3706a30c47e3ca28c65ec64feea11d8b1eebb90dc5722999b51b9de84",
+              "verification_id": "v-000002",
+              "verdict": "有毛病",
+              "round": 2,
+              "unresolved_errors": 1,
+              "rows": 2,
+              "proof_rows": 2,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-23T02:47:33+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "85ba8f7d4dc921a947af876ca0b7709cfbfa1d3797cc74e66d51506d4ca09b87",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第1步实际使用了在册概念 adjacency matrix（stmt:000054），但 ## 依赖 为空，未按要求登记这一必要概念依赖。"
+                }
+              ],
+              "superseded_total": 1,
+              "streak": 0,
+              "need": 3,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000053.jsonl",
+              "why": "000053#p1 的现行正文（sha 22a614a3706a…）最近一签是 v-000002：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：命题以未定义的 A/A2 的对角元判据刻画正则性，而第 1 步改成度相等判据且未定义 A/A2、未证明二者等价，同时“存在整数 r”还把定义项中的参数 r 绑定掉，属于命题/定义层表述错位。）；更早的 1 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 3,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000053"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 3,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000002",
+              "review_call": "0badbb53c942",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000053",
+            "manuscript_id": "000084",
+            "row_manuscript_id": "000084",
+            "matched_by": "manuscript_id",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "稿号 000084 == stmt:000053 行上的 `manuscript_id` ⇒ 这是这一条命题的稿"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000053",
+            "rows": 1,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "第 1 步（判为有毛病）。\n问题：该步把 r-正则图定义为“存在整数 r，使每个顶点的度都等于 r”；但「命题」部分用的是 A/A2 对角元等于 r 这一判据，两者没有衔接。全稿没有说明 A、A2 指什么（例如邻接矩阵及其平方），也没有给出对角元等于对应顶点度的推导；另外，“存在整数 r”与定义项中的参数 r 同名绑定，使 r-正则图的参数类型不清楚。这属于命题/定义层的表述错位。\n下一步补什么：按上述结论，在命题/定义层写明允许的图类、A/A2 的含义，并把正则性判据统一成与度条件等价的形式；如果保留 A2 的写法，还需补一段局部推导，证明它与度条件等价。",
+            "findings": [
+              {
+                "quote": "称 G 是 r-正则图，若存在整数 r 使对每个 v∈V 都有 deg(v)=r。",
+                "why": "这是第 1 步写下的定义句，用于指明错位发生的具体位置。"
+              },
+              {
+                "quote": "命题以未定义的 A/A2 的对角元判据刻画正则性，而第 1 步改成度相等判据且未定义 A/A2、未证明二者等价",
+                "why": "指出命题与第 1 步使用的判据不一致，且 A/A2 未定义、两者等价性未证明。"
+              },
+              {
+                "quote": "同时“存在整数 r”还把定义项中的参数 r 绑定掉，属于命题/定义层表述错位。",
+                "why": "指出量词写法与定义项参数同名绑定，并给出问题层级归属。"
+              },
+              {
+                "quote": "全稿未说明 A、A2 是什么（如邻接矩阵及其平方），也未给出 `(A^2)_{vv}=deg(v)` 的推导",
+                "why": "说明缺少哪些记号说明与推导，是补写时的具体缺口。"
+              },
+              {
+                "quote": "此外“存在整数 r”与定义项中的参数 r 同名绑定，使 r-正则图的参数类型不清。",
+                "why": "说明该绑定造成的后果是参数类型不清。"
+              },
+              {
+                "quote": "需在命题/定义层补明允许的图类、A/A2 的含义，并把正则性判据统一为与度条件等价的形式；若保留 A2 表述，还需有局部推导证明其等价。",
+                "why": "这是下一步要补的具体动作清单。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：6 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "第 1 步（判为有毛病）。\n问题：该步把 r-正则图定义为“存在整数 r，使每个顶点的度都等于 r”；但「命题」部分用的是 A/A2 对角元等于 r 这一判据，两者没有衔接。全稿没有说明 A、A2 指什么（例如邻接矩阵及其平方），也没有给出对角元等于对应顶点度的推导；另外，“存在整数 r”与定义项中的参数 r 同名绑定，使 r-正则图的参数类型不清楚。这属于命题/定义层的表述错位。\n下一步补什么：按上述结论，在命题/定义层写明允许的图类、A/A2 的含义，并把正则性判据统一成与度条件等价的形式；如果保留 A2 的写法，还需补一段局部推导，证明它与度条件等价。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"称 G 是 r-正则图，若存在整数 r 使对每个 v∈V 都有 deg(v)=r。\", \"why\": \"命题以未定义的 A/A2 的对角元判据刻画正则性，而第 1 步改成度相等判据且未定义 A/A2、未证明二者等价，同时“存在整数 r”还把定义项中的参数 r 绑定掉，属于命题/定义层表述错位。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"命题层·定义错位与记号未定义\", \"detail\": \"第 1 步写成“称 G 是 r-正则图，若存在整数 r 使……deg(v)=r”，与 `## 命题` 中“all diagonal entries of A2 ... equal to r”的判据未衔接：全稿未说明 A、A2 是什么（如邻接矩阵及其平方），也未给出 `(A^2)_{vv}=deg(v)` 的推导；此外“存在整数 r”与定义项中的参数 r 同名绑定，使 r-正则图的参数类型不清。需在命题/定义层补明允许的图类、A/A2 的含义，并把正则性判据统一为与度条件等价的形式；若保留 A2 表述，还需有局部推导证明其等价。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              },
+              "label": ""
+            },
+            "statement_id": "000053",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44288,
+        "prompt_cache_miss_tokens": 2143,
+        "tokens_in": 46431,
+        "tokens_out": 6678,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000844"
+    },
+    {
+      "index": 7,
+      "shape": "final",
+      "payload": {
+        "final": "结论：有毛病（已落 v-000002，verifications/000053.jsonl；defect_step=1；秘书判 fault_kind=math、defect_scope=statement ⇒ 不签发）。\n\n上一轮 v-000001 指的第 1 步缺陷确已修掉：正文现用 deg(v)=|{w∈V: vw∈E}| 的纯图论表述，verify.cited_surface 回 surface_n=0、not_in_ledger 为空，`## 依赖` 空表属实情、是合法声明（不再欠 stmt:000054）。\n\n但按写成后的样子整体重读，仍有一处要改，落在第 1 步（定义句就写在该段）：\n- 原文：『称 G 是 r-正则图，若存在整数 r 使对每个 v∈V 都有 deg(v)=r。』\n- 缺陷一（量词绑定／变量遮蔽）：定义的是二元谓词「G 是 r-正则图」（r 是参数），而定义句里又用『存在整数 r』把同名 r 绑成存在量词 ⇒ 字面读法下该谓词与 r 无关，与第 3 步『r ∈ ℤ 且 0 ≤ r ≤ n−1』、第 2 步『定义是对每个 v∈V 作全称断言 deg(v)=r』把 r 当固定参数的口径互相矛盾。\n- 缺陷二（口径未衔接）：被审命题那一行仍写『in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r』，而全稿已不再出现 A、A2 其物，也未给 (A²)_{vv}=deg(v) 的推导或说明『所审定义即此版本』。\n- 最小补法（按此改即可再送）：第 1 步改写为『设 r∈ℤ，称 G 为 r-正则图，若对每个 v∈V 有 deg(v)=r』，把『存在 r 使 ∀v deg(v)=r』单独作为「G 是正则图」的存在性/唯一性一句；并补一句口径说明——要么显式写好 A 为邻接矩阵、并给出 (A²)_{vv}=|{w: vw∈E}|=deg(v) 的一行局部推导把命题那一行的 A2 判据接上，要么明确声明本次所定义的正则性判据以度为唯一依据（同时在命题层同步改口径，那一步归 B）。\n\n六条角度已逐条走过：② 计算（0 ≤ deg(v) ≤ n−1 在简单图、无自环下成立，V 非空保证唯一性）无问题；③ 逻辑除第 1 步量词遮蔽外，存在/唯一/无循环三段站得住；① 前提、④ 强度未见偷偷加强；⑥ 依赖面已干净（surface_n=0）。零 finding 才是成立，故本次仍判有毛病。\n\n说明：签不在我手上 —— 在册档由框架按台账现数、秘书落签；本轮秘书判 fault，签未落成（signed_bit3=false），被审方按 v-review 稿改第 1 步后重送同一份稿即可（改过正文 sha 变了才是新的一份，本份的 fault 已成终止符）。",
+        "evidence": [
+          "v-000002",
+          "verifications/000053.jsonl",
+          "manuscripts/B/b-proof-000084.md",
+          "stmt:000053",
+          "v-000001"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45568,
+        "prompt_cache_miss_tokens": 5409,
+        "tokens_in": 50977,
+        "tokens_out": 1106,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000844"
+    }
+  ],
+  "final": "结论：有毛病（已落 v-000002，verifications/000053.jsonl；defect_step=1；秘书判 fault_kind=math、defect_scope=statement ⇒ 不签发）。\n\n上一轮 v-000001 指的第 1 步缺陷确已修掉：正文现用 deg(v)=|{w∈V: vw∈E}| 的纯图论表述，verify.cited_surface 回 surface_n=0、not_in_ledger 为空，`## 依赖` 空表属实情、是合法声明（不再欠 stmt:000054）。\n\n但按写成后的样子整体重读，仍有一处要改，落在第 1 步（定义句就写在该段）：\n- 原文：『称 G 是 r-正则图，若存在整数 r 使对每个 v∈V 都有 deg(v)=r。』\n- 缺陷一（量词绑定／变量遮蔽）：定义的是二元谓词「G 是 r-正则图」（r 是参数），而定义句里又用『存在整数 r』把同名 r 绑成存在量词 ⇒ 字面读法下该谓词与 r 无关，与第 3 步『r ∈ ℤ 且 0 ≤ r ≤ n−1』、第 2 步『定义是对每个 v∈V 作全称断言 deg(v)=r』把 r 当固定参数的口径互相矛盾。\n- 缺陷二（口径未衔接）：被审命题那一行仍写『in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r』，而全稿已不再出现 A、A2 其物，也未给 (A²)_{vv}=deg(v) 的推导或说明『所审定义即此版本』。\n- 最小补法（按此改即可再送）：第 1 步改写为『设 r∈ℤ，称 G 为 r-正则图，若对每个 v∈V 有 deg(v)=r』，把『存在 r 使 ∀v deg(v)=r』单独作为「G 是正则图」的存在性/唯一性一句；并补一句口径说明——要么显式写好 A 为邻接矩阵、并给出 (A²)_{vv}=|{w: vw∈E}|=deg(v) 的一行局部推导把命题那一行的 A2 判据接上，要么明确声明本次所定义的正则性判据以度为唯一依据（同时在命题层同步改口径，那一步归 B）。\n\n六条角度已逐条走过：② 计算（0 ≤ deg(v) ≤ n−1 在简单图、无自环下成立，V 非空保证唯一性）无问题；③ 逻辑除第 1 步量词遮蔽外，存在/唯一/无循环三段站得住；① 前提、④ 强度未见偷偷加强；⑥ 依赖面已干净（surface_n=0）。零 finding 才是成立，故本次仍判有毛病。\n\n说明：签不在我手上 —— 在册档由框架按台账现数、秘书落签；本轮秘书判 fault，签未落成（signed_bit3=false），被审方按 v-review 稿改第 1 步后重送同一份稿即可（改过正文 sha 变了才是新的一份，本份的 fault 已成终止符）。",
+  "evidence": [
+    "v-000002",
+    "verifications/000053.jsonl",
+    "manuscripts/B/b-proof-000084.md",
+    "stmt:000053",
+    "v-000001"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 8,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 14,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 7,
+    "tokens_in": 307665,
+    "tokens_out": 34086,
+    "usd": 0.024021,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 7,
+    "no_request_calls": 0,
+    "hit": 289664,
+    "miss": 18001,
+    "unknown_calls": 0,
+    "tokens_in": 307665,
+    "hit_rate": 0.9415,
+    "mismatched_calls": 0,
+    "saved_usd": 0.042581,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 195.594,
+  "end_ts": "2026-12-23T02:51:50+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 289664 / 未命中 18001 token，命中率 94.2%（7 次调用）；按 modelcost 口径估算可省 约 0.042581 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000849（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "结论：有毛病（已落 v-000002，verifications/000053.jsonl；defect_step=1；秘书判 fault_kind=math、defect_scope=statement ⇒ 不签发）。\n\n上一轮 v-000001 指的第 1 步缺陷确已修掉：正文现用 deg(v)=|{w∈V: vw∈E}| 的纯图论表述，verify.cited_surface 回 surface_n=0、not_in_ledger 为空，`## 依赖` 空表属实情、是合法声明（不再欠 stmt:000054）。\n\n但按写成后的样子整体重读，仍有一处要改，落在第 1 步（定义句就写在该段）：\n- 原文：『称 G 是 r-正则图，若存在整数 r 使对每个 v∈V 都有 deg(v)=r。』\n- 缺陷一（量词绑定／变量遮蔽）：定义的是二元谓词「G 是 r-正则图」（r 是参数），而定义句里又用『存在整数 r』把同名 r 绑成存在量词 ⇒ 字面读法下该谓词与 r 无关，与第 3 步『r ∈ ℤ 且 0 ≤ r ≤ n−1』、第 2 步『定义是对每个 v∈V 作全称断言 deg(v)=r』把 r 当固定参数的口径互相矛盾。\n- 缺陷二（口径未衔接）：被审命题那一行仍写『in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r』，而全稿已不再出现 A、A2 其物，也未给 (A²)_{vv}=deg(v) 的推导或说明『所审定义即此版本』。\n- 最小补法（按此改即可再送）：第 1 步改写为『设 r∈ℤ，称 G 为 r-正则图，若对每个 v∈V 有 deg(v)=r』，把『存在 r 使 ∀v deg(v)=r』单独作为「G 是正则图」的存在性/唯一性一句；并补一句口径说明——要么显式写好 A 为邻接矩阵、并给出 (A²)_{vv}=|{w: vw∈E}|=deg(v) 的一行局部推导把命题那一行的 A2 判据接上，要么明确声明本次所定义的正则性判据以度为唯一依据（同时在命题层同步改口径，那一步归 B）。\n\n六条角度已逐条走过：② 计算（0 ≤ deg(v) ≤ n−1 在简单图、无自环下成立，V 非空保证唯一性）无问题；③ 逻辑除第 1 步量词遮蔽外，存在/唯一/无循环三段站得住；① 前提、④ 强度未见偷偷加强；⑥ 依赖面已干净（surface_n=0）。零 finding 才是成立，故本次仍判有毛病。\n\n说明：签不在我手上 —— 在册档由框架按台账现数、秘书落签；本轮秘书判 fault，签未落成（signed_bit3=false），被审方按 v-review 稿改第 1 步后重送同一份稿即可（改过正文 sha 变了才是新的一份，本份的 fault 已成终止符）。",
+    "evidence": [
+      "v-000002",
+      "verifications/000053.jsonl",
+      "manuscripts/B/b-proof-000084.md",
+      "stmt:000053",
+      "v-000001"
+    ]
+  },
+  "task_id": "t-000844"
+}

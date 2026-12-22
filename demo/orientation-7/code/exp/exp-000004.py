@@ -1,392 +1,510 @@
-"""exp-000004.py -- E exhaustive/numeric experiment: good-triangle lemma at k=3 (n=9).
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""E task1: exhaustive enumeration of simple connected bridgeless k-regular
+graphs for 3<=n<=9 (all valid k) and n=10 (k in {6,7,8,9}), plus exact
+decision of the global-triangle-orientation property (every vertex lies in
+some directed 3-cycle).
 
-Claim under test:
-  Let G be a simple graph on n = 9 = 3k vertices (k = 3) with delta(G) >= 6 = 2k.
-  Then there exists a triangle T of G with delta(G - T) >= 4 = 2(k-1).
+Method:
+  * generator: backtracking over labeled d-regular graphs on [0..n-1] with
+    N(0) = {1..d}, d = min(k, n-1-k).  If d < k the complement is taken
+    (k-regular <-> (n-1-k)-regular is a bijection on graph classes).
+  * iso dedupe: individualization-refinement canonical certificate; for small
+    generated counts a pairwise isomorphism check is run as well and the two
+    class counts are compared.
+  * decision: complete backtracking over witness choices (for each vertex an
+    ordered triangle v->a->b->v, consistency = no opposite arc forced),
+    MRV + forward checking.  For m<=16 brute force over all 2^m orientations.
 
-Method (refutation-first; exhaustive over isomorphism classes of the complement):
-  (1) H = complement(G).  delta(G) >= 6  <=>  Delta(H) <= 2
-      <=> H is a disjoint union of paths P_s (s >= 1) and cycles C_s (s >= 3).
-      Enumerate ALL isomorphism classes of such H on 9 vertices as multisets of
-      P_s / C_s components; one labelled representative per class.
-  (2) For each representative build G = complement(H) and decide:
-      (P1) exists a triangle T with delta(G - T) >= 4;
-      (P2) exist disjoint triangles T1, T2 with delta(G - T1 - T2) >= 2;
-      (P3) G has a K_3-factor (exact-cover backtracking).
-      Note P2 <=> P3: delta >= 2 on the 3 remaining vertices <=> they span a triangle.
-  (3) Cross-checks: number of labelled graphs with Delta(H) <= 2 computed two
-      independent ways (DP recurrence f(n) vs sum over classes of 9!/|Aut(H)|);
-      plus brute force over ALL labelled graphs on n <= 6 vertices.
-  (4) stdout: PROGRESS lines per stage; one final REPRO_RESULT line.
+Output: PROGRESS per (n,k); last line `REPRO_RESULT: {...}`.
+Also dumps the kept graph list to work/E/enum.json for tasks 2 and 3.
 """
 import itertools
 import json
+import os
+import sys
 import time
-from collections import Counter
-from math import comb, factorial
 
-N = 9
-K = 3
-THRESH_G = 2 * K          # 6
-THRESH_1 = 2 * (K - 1)    # 4
-THRESH_2 = 2 * (K - 2)    # 2
+T0 = time.time()
 
 
-def gen_classes(n):
-    """All multisets of P_s (s>=1) / C_s (s>=3) components with total size n."""
-    items = []
-    for s in range(1, n + 1):
-        items.append(('P', s))
-        if s >= 3:
-            items.append(('C', s))
-    items.sort(key=lambda x: (x[1], x[0]))
+# ---------------- k-regular labeled graph generator ----------------
+def gen_regular_fixed0(n, d):
+    """All d-regular labeled graphs on [0..n-1] with N(0) = {1..d}."""
+    deg = [d] * n
+    edges = []
+    for j in range(1, d + 1):
+        deg[0] -= 1
+        deg[j] -= 1
+        edges.append((0, j))
     out = []
 
-    def rec(i0, rem, acc):
-        if rem == 0:
-            out.append(tuple(acc))
-            return
-        for i in range(i0, len(items)):
-            kind, s = items[i]
-            if s > rem:
-                break
-            acc.append(items[i])
-            rec(i, rem - s, acc)
-            acc.pop()
+    def ok_state():
+        act = [w for w in range(n) if deg[w] > 0]
+        if not act:
+            return True
+        c = len(act)
+        s = 0
+        for w in act:
+            dw = deg[w]
+            if dw > c - 1:
+                return False
+            s += dw
+        return (s % 2 == 0) and (s <= c * (c - 1))
 
-    rec(0, n, [])
+    def rec(v):
+        while v < n and deg[v] == 0:
+            v += 1
+        if v == n:
+            out.append(tuple(edges))
+            return
+        need = deg[v]
+        cands = [w for w in range(v + 1, n) if deg[w] > 0]
+        if len(cands) < need:
+            return
+        for comb in itertools.combinations(cands, need):
+            deg[v] -= need
+            for w in comb:
+                deg[w] -= 1
+            edges.extend((v, w) for w in comb)
+            if ok_state():
+                rec(v + 1)
+            for w in comb:
+                deg[w] += 1
+            deg[v] += need
+            del edges[len(edges) - need:]
+
+    rec(1)
     return out
 
 
-def build_H(cls, n):
-    adj = [set() for _ in range(n)]
-    cur = 0
-    for kind, s in cls:
-        vs = list(range(cur, cur + s))
-        cur += s
-        if kind == 'P':
-            for a in range(s - 1):
-                u, v = vs[a], vs[a + 1]
-                adj[u].add(v)
-                adj[v].add(u)
-        else:
-            for a in range(s):
-                u, v = vs[a], vs[(a + 1) % s]
-                adj[u].add(v)
-                adj[v].add(u)
-    if cur != n:
-        raise ValueError('class does not cover n vertices')
+def adj_masks(n, edges):
+    adj = [0] * n
+    for u, v in edges:
+        adj[u] |= 1 << v
+        adj[v] |= 1 << u
     return adj
 
 
-def complement(adj, n):
-    G = [set() for _ in range(n)]
+def complement_edges(n, edges):
+    s = set()
+    for u, v in edges:
+        s.add((u, v) if u < v else (v, u))
+    return tuple((i, j) for i in range(n) for j in range(i + 1, n) if (i, j) not in s)
+
+
+# ---------------- canonical certificate (individualization-refinement) ----------------
+def canonical_cert(n, adj):
+    nbrs = [[w for w in range(n) if (adj[v] >> w) & 1] for v in range(n)]
+    best = [None]
+
+    def refine(col):
+        while True:
+            sigs = [(col[v], tuple(sorted(col[w] for w in nbrs[v]))) for v in range(n)]
+            uniq = sorted(set(sigs))
+            if len(uniq) == len(set(col)):
+                return col
+            m = {s: i for i, s in enumerate(uniq)}
+            col = tuple(m[s] for s in sigs)
+
+    def cert_of(col):
+        order = sorted(range(n), key=lambda v: col[v])
+        pos = [0] * n
+        for i, v in enumerate(order):
+            pos[v] = i
+        rows = []
+        for v in order:
+            m = 0
+            for w in nbrs[v]:
+                m |= 1 << pos[w]
+            rows.append(m)
+        return tuple(rows)
+
+    def search(col):
+        col = refine(col)
+        cells = {}
+        for v, c in enumerate(col):
+            cells.setdefault(c, []).append(v)
+        cand = [(len(vs), c) for c, vs in cells.items() if len(vs) > 1]
+        if not cand:
+            cc = cert_of(col)
+            if best[0] is None or cc < best[0]:
+                best[0] = cc
+            return
+        cell = cells[min(cand)[1]]
+        lo = min(col) - 1
+        for v in cell:
+            nc = list(col)
+            nc[v] = lo
+            search(tuple(nc))
+
+    search(tuple([0] * n))
+    return best[0]
+
+
+def cert_to_edges(n, cert):
+    es = []
+    for i, row in enumerate(cert):
+        for j in range(i + 1, n):
+            if (row >> j) & 1:
+                es.append((i, j))
+    return tuple(es)
+
+
+def dedupe_canonical(n, gen):
+    seen = {}
+    for edges in gen:
+        adj = adj_masks(n, edges)
+        cert = canonical_cert(n, adj)
+        if cert not in seen:
+            seen[cert] = cert_to_edges(n, cert)
+    return list(seen.values())
+
+
+# ---------------- pairwise isomorphism check (small cases) ----------------
+def tri_counts(n, adj):
+    tc = []
     for v in range(n):
+        nb = [w for w in range(n) if (adj[v] >> w) & 1]
+        c = 0
+        for i in range(len(nb)):
+            for j in range(i + 1, len(nb)):
+                if (adj[nb[i]] >> nb[j]) & 1:
+                    c += 1
+        tc.append(c)
+    return tc
+
+
+def is_iso(n, adj1, adj2):
+    tc1 = tri_counts(n, adj1)
+    tc2 = tri_counts(n, adj2)
+    if sorted(tc1) != sorted(tc2):
+        return False
+    order = sorted(range(n), key=lambda v: (-tc1[v], v))
+    mapping = [-1] * n
+    used = [False] * n
+
+    def bt(i):
+        if i == n:
+            return True
+        v = order[i]
         for w in range(n):
-            if v != w and w not in adj[v]:
-                G[v].add(w)
-    return G
-
-
-def triangles(G, n):
-    tris = []
-    for a, b, c in itertools.combinations(range(n), 3):
-        if b in G[a] and c in G[a] and c in G[b]:
-            tris.append((a, b, c))
-    return tris
-
-
-def delta_after(G, T, n):
-    t = set(T)
-    return min(len(G[v] - t) for v in range(n) if v not in t)
-
-
-def max_delta_after(G, tris, n):
-    best = None
-    best_T = None
-    for T in tris:
-        d = delta_after(G, T, n)
-        if best is None or d > best:
-            best, best_T = d, T
-    return best, best_T
-
-
-def check_two_triangles(G, tris, n, thresh):
-    tri = [set(t) for t in tris]
-    for i in range(len(tris)):
-        for j in range(i + 1, len(tris)):
-            if tri[i] & tri[j]:
+            if used[w] or tc2[w] != tc1[v]:
                 continue
-            removed = tri[i] | tri[j]
-            rem = [v for v in range(n) if v not in removed]
-            d = min(len(G[v] - removed) for v in rem)
-            if d >= thresh:
-                return True, [list(tris[i]), list(tris[j])]
-    return False, None
-
-
-def k3_factor(G, tris, n):
-    by_v = [[] for _ in range(n)]
-    for T in tris:
-        for v in T:
-            by_v[v].append(T)
-    covered = [False] * n
-    chosen = []
-
-    def rec():
-        v = next((i for i in range(n) if not covered[i]), None)
-        if v is None:
-            return [list(t) for t in chosen]
-        for T in by_v[v]:
-            if any(covered[u] for u in T):
-                continue
-            for u in T:
-                covered[u] = True
-            chosen.append(T)
-            r = rec()
-            if r is not None:
-                return r
-            chosen.pop()
-            for u in T:
-                covered[u] = False
-        return None
-
-    return rec()
-
-
-def aut_order(cls):
-    """|Aut(H)| for H = disjoint union of components given by the multiset cls."""
-    cnt = Counter(cls)
-    order = 1
-    for (kind, s), m in cnt.items():
-        if kind == 'P':
-            a = 1 if s == 1 else 2
-        else:
-            a = 2 * s
-        order *= (a ** m) * factorial(m)
-    return order
-
-
-def labeled_counts(nmax):
-    """f[t] = # labelled graphs on t vertices with max degree <= 2."""
-    f = [0] * (nmax + 1)
-    f[0] = 1
-    for t in range(1, nmax + 1):
-        tot = 0
-        for s in range(1, t + 1):
-            ch = comb(t - 1, s - 1)
-            npath = 1 if s == 1 else factorial(s) // 2
-            tot += ch * npath * f[t - s]
-            if s >= 3:
-                ncyc = factorial(s - 1) // 2
-                tot += ch * ncyc * f[t - s]
-        f[t] = tot
-    return f
-
-
-def brute_count(n):
-    """Brute force over all 2^{C(n,2)} labelled graphs: count those with Delta <= 2."""
-    edges = list(itertools.combinations(range(n), 2))
-    cnt = 0
-    for mask in range(1 << len(edges)):
-        deg = [0] * n
-        ok = True
-        for i, (u, v) in enumerate(edges):
-            if (mask >> i) & 1:
-                deg[u] += 1
-                deg[v] += 1
-                if deg[u] > 2 or deg[v] > 2:
+            ok = True
+            for j in range(i):
+                u = order[j]
+                if ((adj1[v] >> u) & 1) != ((adj2[w] >> mapping[u]) & 1):
                     ok = False
                     break
+            if ok:
+                mapping[v] = w
+                used[w] = True
+                if bt(i + 1):
+                    return True
+                used[w] = False
+                mapping[v] = -1
+        return False
+
+    return bt(0)
+
+
+def dedupe_pairwise(n, gen):
+    reps = []
+    rep_adjs = []
+    for edges in gen:
+        adj = adj_masks(n, edges)
+        hit = False
+        for radj in rep_adjs:
+            if is_iso(n, adj, radj):
+                hit = True
+                break
+        if not hit:
+            reps.append(edges)
+            rep_adjs.append(adj)
+    return reps
+
+
+# ---------------- connected / bridgeless ----------------
+def is_connected(n, adj):
+    seen = 1
+    stack = [0]
+    while stack:
+        u = stack.pop()
+        m = adj[u]
+        while m:
+            b = m & -m
+            w = b.bit_length() - 1
+            m ^= b
+            if not ((seen >> w) & 1):
+                seen |= 1 << w
+                stack.append(w)
+    return seen == (1 << n) - 1
+
+
+def is_bridgeless(n, edges):
+    m = len(edges)
+    adj = [[] for _ in range(n)]
+    for i, (u, v) in enumerate(edges):
+        adj[u].append((v, i))
+        adj[v].append((u, i))
+    for skip in range(m):
+        seen = [False] * n
+        seen[0] = True
+        st = [0]
+        c = 1
+        while st:
+            u = st.pop()
+            for (w, i) in adj[u]:
+                if i == skip or seen[w]:
+                    continue
+                seen[w] = True
+                c += 1
+                st.append(w)
+        if c != n:
+            return False
+    return True
+
+
+# ---------------- exact decision: global triangle orientation ----------------
+def decide_W(n, edges):
+    """True iff some orientation puts every vertex in a directed 3-cycle.
+
+    Equivalence: an orientation makes v covered iff there is an ordered pair
+    (a,b) with a,b in N(v), ab in E, and arcs v->a, a->b, b->v.  So we search
+    over choices of one witness pair per vertex with consistency = no arc is
+    forced in both directions.  Completeness: any orientation yields such a
+    choice; any consistent choice extends to an orientation.
+    """
+    adj = adj_masks(n, edges)
+    cands = []
+    for v in range(n):
+        nb = [w for w in range(n) if (adj[v] >> w) & 1]
+        lst = []
+        for a in nb:
+            for b in nb:
+                if a != b and ((adj[a] >> b) & 1):
+                    lst.append((a, b))
+        cands.append(lst)
+    no_tri = [v for v in range(n) if not cands[v]]
+    if no_tri:
+        return False, {"reason": "vertex_in_no_triangle", "vertices": no_tri}, 0
+
+    out = [0] * n
+    assigned = [False] * n
+    nodes = [0]
+    LIMIT = 400000
+
+    def dfs(cnt):
+        if cnt == n:
+            return True
+        nodes[0] += 1
+        if nodes[0] > LIMIT:
+            raise RuntimeError("node_limit_exceeded")
+        bestv = -1
+        bestlist = None
+        for v in range(n):
+            if assigned[v]:
+                continue
+            vl = []
+            ov = out[v]
+            for (a, b) in cands[v]:
+                if (out[a] >> v) & 1:
+                    continue
+                if (out[b] >> a) & 1:
+                    continue
+                if (ov >> b) & 1:
+                    continue
+                vl.append((a, b))
+            if not vl:
+                return False
+            if bestlist is None or len(vl) < len(bestlist):
+                bestv = v
+                bestlist = vl
+        v = bestv
+        assigned[v] = True
+        for (a, b) in bestlist:
+            saved = out[:]
+            out[v] |= 1 << a
+            out[a] |= 1 << b
+            out[b] |= 1 << v
+            if dfs(cnt + 1):
+                return True
+            out[:] = saved
+        assigned[v] = False
+        return False
+
+    ok = dfs(0)
+    return bool(ok), {}, nodes[0]
+
+
+def brute_force_W(n, edges, max_m=16):
+    m = len(edges)
+    if m > max_m:
+        return None
+    for mask in range(1 << m):
+        out = [0] * n
+        for i in range(m):
+            u, v = edges[i]
+            if (mask >> i) & 1:
+                out[u] |= 1 << v
+            else:
+                out[v] |= 1 << u
+        inn = [0] * n
+        for u in range(n):
+            mm = out[u]
+            while mm:
+                b = mm & -mm
+                w = b.bit_length() - 1
+                mm ^= b
+                inn[w] |= 1 << u
+        ok = True
+        for v in range(n):
+            mm = out[v]
+            cov = False
+            while mm:
+                b = mm & -mm
+                a = b.bit_length() - 1
+                mm ^= b
+                if out[a] & inn[v]:
+                    cov = True
+                    break
+            if not cov:
+                ok = False
+                break
         if ok:
-            cnt += 1
-    return cnt
+            return True
+    return False
 
 
+# ---------------- main ----------------
 def main():
-    t0 = time.time()
-    scaling = []
+    print("cwd=%s" % os.getcwd())
+    cases = []
+    for n in range(3, 10):
+        for k in range(2, n):
+            if (n * k) % 2 == 0:
+                cases.append((n, k))
+    for k in (6, 7, 8, 9):
+        cases.append((10, k))
+    cases.sort()
 
-    f = labeled_counts(N)
-    small = {}
-    for n in range(1, 7):
-        b = brute_count(n)
-        small[str(n)] = {'dp': f[n], 'brute': b, 'match': (b == f[n])}
-    scaling.append({'stage': 'small_bruteforce_crosscheck', 'sec': round(time.time() - t0, 3)})
-    print('PROGRESS: ' + json.dumps({
-        'stage': 'small_bruteforce_crosscheck',
-        'sec': round(time.time() - t0, 3),
-        'check': small,
-        'all_match': all(v['match'] for v in small.values()),
-    }), flush=True)
+    scaling = {}
+    records = []
+    gt_total = gt_true = gt_false = 0
+    le_total = le_true = le_false = 0
+    counterexamples = []
+    failures_le = []
+    unknown = []
+    checks = {}
 
-    classes = gen_classes(N)
-    aut_lab = sum(factorial(N) // aut_order(c) for c in classes)
-    scaling.append({'stage': 'class_enumeration', 'sec': round(time.time() - t0, 3)})
-    print('PROGRESS: ' + json.dumps({
-        'stage': 'class_enumeration',
-        'sec': round(time.time() - t0, 3),
-        'isomorphism_classes': len(classes),
-        'labeled_via_aut_sum': aut_lab,
-        'labeled_via_dp': f[N],
-        'labeled_match': (aut_lab == f[N]),
-    }), flush=True)
+    for (n, k) in cases:
+        t1 = time.time()
+        d = min(k, n - 1 - k)
+        use_comp = d < k
+        gen = gen_regular_fixed0(n, d)
+        n_gen = len(gen)
+        key = "%d,%d" % (n, k)
+        if n_gen <= 1500:
+            classes = dedupe_pairwise(n, gen)
+            classes_c = dedupe_canonical(n, gen)
+            agree = (len(classes) == len(classes_c))
+            checks[key] = {"pairwise_classes": len(classes), "canonical_classes": len(classes_c), "agree": agree}
+            if not agree:
+                classes = classes_c
+        else:
+            classes = dedupe_canonical(n, gen)
+            checks[key] = {"canonical_classes": len(classes)}
+        if use_comp:
+            kgraphs = [complement_edges(n, e) for e in classes]
+        else:
+            kgraphs = list(classes)
+        kept = []
+        for e in kgraphs:
+            adj = adj_masks(n, e)
+            if is_connected(n, adj) and is_bridgeless(n, e):
+                kept.append(e)
+        w_true = 0
+        w_false = 0
+        bf_checked = 0
+        bf_agree = 0
+        for e in kept:
+            try:
+                w, info, nodes = decide_W(n, e)
+            except Exception as ex:
+                w = None
+                info = {"error": str(ex)}
+                nodes = -1
+                unknown.append({"n": n, "k": k, "edges": [list(x) for x in e], "error": str(ex)})
+            m = len(e)
+            bf = None
+            if m <= 16 and w is not None:
+                bf = brute_force_W(n, e)
+                bf_checked += 1
+                if bf == w:
+                    bf_agree += 1
+            if w is True:
+                w_true += 1
+            elif w is False:
+                w_false += 1
+            records.append({"n": n, "k": k, "edges": [[int(u), int(v)] for (u, v) in e],
+                            "m": m, "W": w, "bf": bf, "nodes": int(nodes)})
+            if 2 * k > n:
+                gt_total += 1
+                if w is True:
+                    gt_true += 1
+                elif w is False:
+                    gt_false += 1
+                    counterexamples.append({"n": n, "k": k, "edges": [[int(u), int(v)] for (u, v) in e]})
+            else:
+                le_total += 1
+                if w is True:
+                    le_true += 1
+                elif w is False:
+                    le_false += 1
+                    if len(failures_le) < 5:
+                        failures_le.append({"n": n, "k": k, "edges": [[int(u), int(v)] for (u, v) in e]})
+        dt = time.time() - t1
+        scaling[key] = {"generated": n_gen, "iso_classes": len(classes), "connected_bridgeless": len(kept),
+                        "W_true": w_true, "W_false": w_false, "sec": round(dt, 2),
+                        "d": d, "complement": bool(use_comp),
+                        "bruteforce_checked": bf_checked, "bruteforce_agree": bf_agree}
+        print("PROGRESS: " + json.dumps({"n": n, "k": k, "generated": n_gen, "iso_classes": len(classes),
+                                         "connected_bridgeless": len(kept), "W_true": w_true,
+                                         "W_false": w_false, "sec": round(dt, 2)}, ensure_ascii=False))
+        sys.stdout.flush()
 
-    rows = []
-    errors = []
-    fail1 = []
-    fail2 = []
-    fail3 = []
-    hist_best = Counter()
-    labeled_ok1 = 0
-    labeled_ok2 = 0
-    labeled_ok3 = 0
-    min_delta_G = None
-
-    for c in classes:
-        label = '+'.join('%s%d' % (kind, s) for kind, s in c)
-        try:
-            H = build_H(c, N)
-            G = complement(H, N)
-            maxdeg_H = max(len(H[v]) for v in range(N))
-            if maxdeg_H > 2:
-                raise ValueError('Delta(H) > 2')
-            degs = [len(G[v]) for v in range(N)]
-            delta_G = min(degs)
-            if delta_G < THRESH_G:
-                raise ValueError('delta(G) < 2k')
-            if min_delta_G is None or delta_G < min_delta_G:
-                min_delta_G = delta_G
-            tris = triangles(G, N)
-            best, bestT = max_delta_after(G, tris, N)
-            ok1 = (best is not None) and (best >= THRESH_1)
-            ok2, _wit2 = check_two_triangles(G, tris, N, THRESH_2)
-            fac = k3_factor(G, tris, N)
-            ok3 = fac is not None
-            if ok2 != ok3:
-                raise ValueError('P2 != P3 (should be equivalent)')
-            lab = factorial(N) // aut_order(c)
-            hist_best[str(best)] += 1
-            if ok1:
-                labeled_ok1 += lab
-            if ok2:
-                labeled_ok2 += lab
-            if ok3:
-                labeled_ok3 += lab
-            rows.append({
-                'label': label,
-                'components': [[kind, s] for kind, s in c],
-                'labeled_count': lab,
-                'delta_G': delta_G,
-                'triangles': len(tris),
-                'max_delta_after_T': best,
-                'p1_exists_good_triangle': ok1,
-                'p2_two_disjoint_triangles': ok2,
-                'p3_k3_factor': ok3,
-            })
-            if not ok1:
-                hist = Counter(str(delta_after(G, T, N)) for T in tris)
-                argmax_degrees = None
-                if bestT is not None:
-                    ts = set(bestT)
-                    argmax_degrees = {str(v): len(G[v] - ts) for v in range(N) if v not in ts}
-                fail1.append({
-                    'label': label,
-                    'components': [[kind, s] for kind, s in c],
-                    'labeled_count': lab,
-                    'H_edges': [[u, w] for u in range(N) for w in sorted(H[u]) if u < w],
-                    'H_adjacency': {str(v): sorted(H[v]) for v in range(N)},
-                    'G_adjacency': {str(v): sorted(G[v]) for v in range(N)},
-                    'G_degrees': degs,
-                    'delta_G': delta_G,
-                    'triangles_total': len(tris),
-                    'max_over_T_delta_after_T': best,
-                    'argmax_triangle': list(bestT) if bestT is not None else None,
-                    'argmax_min_vertex_degrees': argmax_degrees,
-                    'delta_after_hist_over_triangles': dict(hist),
-                    'required_delta_after_T': THRESH_1,
-                    'k3_factor': fac,
-                })
-            if not ok2:
-                fail2.append(label)
-            if not ok3:
-                fail3.append(label)
-        except Exception as e:  # noqa: BLE001
-            errors.append({'class': label, 'error': repr(e)})
-
-    scaling.append({'stage': 'per_class_checks', 'sec': round(time.time() - t0, 3)})
-    print('PROGRESS: ' + json.dumps({
-        'stage': 'per_class_checks',
-        'sec': round(time.time() - t0, 3),
-        'classes_checked': len(rows),
-        'p1_holds': len(rows) - len(fail1),
-        'p1_fails': len(fail1),
-        'p1_fail_labels': [r['label'] for r in fail1],
-        'p2_holds': len(rows) - len(fail2),
-        'p3_holds': len(rows) - len(fail3),
-        'max_delta_after_T_hist': dict(hist_best),
-        'errors': errors,
-    }), flush=True)
-
-    if errors:
-        result = 'inconclusive'
-    elif fail1:
-        result = 'refutes'
+    if unknown:
+        result = "inconclusive"
+    elif counterexamples:
+        result = "refutes"
     else:
-        result = 'supports'
-
-    obs = {
-        'n': N, 'k': K,
-        'threshold_delta_G': THRESH_G,
-        'threshold_delta_after_T': THRESH_1,
-        'threshold_delta_after_two_T': THRESH_2,
-        'isomorphism_classes_total': len(classes),
-        'labeled_graphs_total_dp': f[N],
-        'labeled_graphs_total_aut_sum': aut_lab,
-        'labeled_count_match': (aut_lab == f[N]),
-        'small_bruteforce_crosscheck': small,
-        'min_delta_G_over_all_classes': min_delta_G,
-        'p1_holds_classes': len(rows) - len(fail1),
-        'p1_fails_classes': len(fail1),
-        'p1_holds_labeled': labeled_ok1,
-        'p1_fails_labeled': f[N] - labeled_ok1,
-        'p2_holds_classes': len(rows) - len(fail2),
-        'p2_holds_labeled': labeled_ok2,
-        'p3_holds_classes': len(rows) - len(fail3),
-        'p3_holds_labeled': labeled_ok3,
-        'p2_equals_p3': (fail2 == fail3),
-        'max_delta_after_T_hist_classes': dict(hist_best),
-        'errors': errors,
-        'failing_classes': fail1,
-        'per_class': rows,
-    }
+        result = "supports"
 
     out = {
-        'result': result,
-        'bound': {
-            'n': N, 'k': K,
-            'isomorphism_classes': len(classes),
-            'labeled_graphs': f[N],
-            'n_cases': len(classes),
-        },
-        'strategy': ('exhaustive over isomorphism classes of H = complement(G) with '
-                     'Delta(H) <= 2 (multisets of paths P_s and cycles C_s on 9 vertices); '
-                     'per representative: all C(9,3) triples for triangles, all disjoint '
-                     'triangle pairs, exact-cover backtracking for K_3-factor; labelled '
-                     'counts via DP recurrence and 9!/|Aut| cross-check plus brute force n<=6'),
-        'scaling': scaling,
-        'observations': obs,
+        "result": result,
+        "bound": "k>n/2 with n<=10 exhaustively: n=3..9 all valid k (nk even, 2<=k<=n-1) plus n=10 with k in {6,7,8,9}; all simple connected bridgeless k-regular graphs up to isomorphism",
+        "strategy": "backtracking generator N(0)={1..d} d=min(k,n-1-k) + complement when d<k + individualization-refinement canonical dedupe (pairwise iso check cross-checked for small cases) + complete witness-choice backtracking (MRV+forward checking), brute force over 2^m orientations when m<=16",
+        "scaling": scaling,
+        "k_gt_half": {"graphs": gt_total, "W_true": gt_true, "W_false": gt_false, "counterexamples": counterexamples},
+        "k_le_half": {"graphs": le_total, "W_true": le_true, "W_false": le_false, "sample_failures": failures_le},
+        "dedupe_checks": checks,
+        "undetermined": len(unknown),
+        "total_elapsed_sec": round(time.time() - T0, 2),
     }
-    if result == 'refutes':
-        ce = dict(fail1[0])
-        ce['n'] = N
-        ce['k'] = K
-        ce['violated_property'] = 'P1: exists triangle T with delta(G - T) >= 4'
-        ce['second_failing_class'] = fail1[1]['label'] if len(fail1) > 1 else None
-        out['counterexample'] = ce
-    print('REPRO_RESULT: ' + json.dumps(out), flush=True)
-    print('TOTAL_SEC: ' + str(round(time.time() - t0, 3)), flush=True)
+    if counterexamples:
+        out["counterexample"] = counterexamples[0]
+
+    payload = {"cases": [{"n": n, "k": k} for (n, k) in cases], "graphs": records}
+    try:
+        os.makedirs("work/E", exist_ok=True)
+        with open("work/E/enum.json", "w") as f:
+            json.dump(payload, f)
+        print("WROTE work/E/enum.json graphs=%d" % len(records))
+    except Exception as ex:
+        print("ENUM_FILE_WRITE_FAILED: %s" % ex)
+    print("REPRO_RESULT: " + json.dumps(out, ensure_ascii=False))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

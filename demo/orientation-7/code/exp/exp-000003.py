@@ -1,161 +1,231 @@
-"""exp-000003.py -- E 数值实验：好三角形引理（攻击计划 000001 子目标 s2）的反例。
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""e4_construction.py -- E: verify D's odd-n construction (q:000001 notes, item (3)).
 
-被检验命题（claim）：
-  设 k >= 2 为整数、n = 3k，G 为 n 顶点简单图且 delta(G) >= 2k；
-  则 G 存在三角形 T 使 delta(G - T) >= 2k - 2。
-
-做法（反例优先：先在 k=4, n=12 上构造）：
-  (1) G = complement(2K_{3,3})（12 顶点）：非边恰为两段不交的 K_{3,3}
-      (PARTS[0]-PARTS[1]) 与 (PARTS[2]-PARTS[3])；断言简单、delta(G)=8=2k。
-  (2) 枚举全部 C(12,3)=220 个三元组，判定哪些是 G 的三角形；
-      对每个三角形 T 算 delta(G-T) = min_{v not in T} |N(v) minus T|；
-      若 max_T delta(G-T) < 2k-2 = 6，则这一个 G 反驳该命题。
-  (3) 判定 G 是否有 K_3-因子（回溯精确覆盖），记下具体分解与计数。
-  (4) stdout：每阶段一行 PROGRESS，末尾一行 REPRO_RESULT。
+Targets (n,k) in {(9,4),(11,4),(13,6),(15,6)}:
+  r = n - 2k (odd), b = k + r - 1 (even), t = kr // b, N = kr - t*b (even),
+  d_F(j) in {t, t+1} (N vertices of degree t+1), beta_j = k - d_F(j).
+  vertices: 0 = v ; A_i = 1+i (i<k) ; B_j = 1+k+j (j<b, B = Z_b)
+  v ~ all A ; A independent ; G[B] = F = t-regular circulant on Z_b
+  ({+-1..+-floor(t/2)} and b/2 mod b when t odd) plus N/2 disjoint chords.
+  A-B bipartite: row degrees k-1, column degrees beta_j (Havel-Hakimi / Gale-Ryser).
+Checks: simple, k-regular, connected, bridgeless, vertex v in no triangle.
 """
-import itertools
 import json
 import time
 
-N = 12
-K = 4
-PARTS = ((0, 1, 2), (3, 4, 5), (6, 7, 8), (9, 10, 11))
-THRESHOLD_AFTER = 2 * K - 2
+import networkx as nx
 
 
-def build_graph():
-    nonedges = set()
-    for u in PARTS[0]:
-        for v in PARTS[1]:
-            nonedges.add((u, v))
-    for u in PARTS[2]:
-        for v in PARTS[3]:
-            nonedges.add((u, v))
-    adj = [set() for _ in range(N)]
-    edges = 0
-    for u in range(N):
-        for v in range(u + 1, N):
-            if (u, v) not in nonedges:
-                adj[u].add(v)
-                adj[v].add(u)
-                edges += 1
-    return adj, edges
+def circulant_edges(b, t):
+    S = set()
+    for i in range(1, t // 2 + 1):
+        S.add(i % b)
+        S.add((-i) % b)
+    if t % 2 == 1:
+        S.add(b // 2)
+    es = set()
+    for x in range(b):
+        for s in S:
+            y = (x + s) % b
+            if y != x:
+                es.add((min(x, y), max(x, y)))
+    return es
 
 
-def find_triangles(adj):
-    tris = []
-    for a, b, c in itertools.combinations(range(N), 3):
-        if b in adj[a] and c in adj[a] and c in adj[b]:
-            tris.append((a, b, c))
-    return tris
+def add_chords(b, es, N):
+    chords = []
+    used = set()
+    cands = [(i, j) for i in range(b) for j in range(i + 1, b) if (i, j) not in es]
+    for (i, j) in cands:
+        if len(chords) == N // 2:
+            break
+        if i in used or j in used:
+            continue
+        chords.append((i, j))
+        used.add(i)
+        used.add(j)
+    return chords
 
 
-def delta_after(adj, tri):
-    tset = set(tri)
-    return min(len(adj[v] - tset) for v in range(N) if v not in tset)
+def bipartite_realize(rowdeg, coldeg):
+    cols = list(coldeg)
+    edges = []
+    order = sorted(range(len(rowdeg)), key=lambda i: (-rowdeg[i], i))
+    for i in order:
+        need = rowdeg[i]
+        cand = sorted(range(len(cols)), key=lambda j: (-cols[j], j))[:need]
+        if len(cand) < need or any(cols[j] <= 0 for j in cand):
+            raise ValueError('bipartite row %d not realizable' % i)
+        for j in cand:
+            edges.append((i, j))
+            cols[j] -= 1
+    if any(c != 0 for c in cols):
+        raise ValueError('bipartite residual %r' % (cols,))
+    return edges
 
 
-def k3_factor(adj, tris, cap=100000):
-    tri_of = [[] for _ in range(N)]
-    for t in tris:
-        for v in t:
-            tri_of[v].append(t)
-    covered = [False] * N
-    chosen = []
-    first = [None]
-    count = [0]
-    capped = [False]
+def check_graph(n, k, edges, v0=0):
+    info = {}
+    adj = [set() for _ in range(n)]
+    simple = True
+    for (u, w) in edges:
+        if u == w or w in adj[u] or u < 0 or w >= n:
+            simple = False
+            break
+        adj[u].add(w)
+        adj[w].add(u)
+    info['simple'] = bool(simple)
+    info['m'] = len(edges)
+    degs = sorted(len(a) for a in adj)
+    info['k_regular'] = bool(len(degs) == n and degs[0] == k and degs[-1] == k)
+    info['deg_min'] = degs[0]
+    info['deg_max'] = degs[-1]
+    seen = [False] * n
+    seen[0] = True
+    st = [0]
+    cnt = 1
+    while st:
+        u = st.pop()
+        for w in adj[u]:
+            if not seen[w]:
+                seen[w] = True
+                cnt += 1
+                st.append(w)
+    info['connected'] = bool(cnt == n)
+    br = 0
+    if info['connected']:
+        for (u, w) in edges:
+            seen = [False] * n
+            seen[0] = True
+            st = [0]
+            cnt = 1
+            while st:
+                x = st.pop()
+                for y in adj[x]:
+                    if (x == u and y == w) or (x == w and y == u):
+                        continue
+                    if not seen[y]:
+                        seen[y] = True
+                        cnt += 1
+                        st.append(y)
+            if cnt != n:
+                br += 1
+    info['bridges'] = br
+    info['bridgeless'] = bool(br == 0 and info['connected'])
+    tri = [0] * n
+    for v in range(n):
+        nb = sorted(adj[v])
+        c = 0
+        for a in range(len(nb)):
+            for b2 in range(a + 1, len(nb)):
+                if nb[b2] in adj[nb[a]]:
+                    c += 1
+        tri[v] = c
+    info['triangle_count_by_vertex'] = tri
+    info['v0_triangles'] = tri[v0]
+    info['triangle_free_vertices'] = [v for v in range(n) if tri[v] == 0]
+    info['all_vertices_in_triangle'] = bool(all(t > 0 for t in tri))
+    return info
 
-    def rec():
-        if capped[0]:
-            return
-        v = next((i for i in range(N) if not covered[i]), None)
-        if v is None:
-            count[0] += 1
-            if first[0] is None:
-                first[0] = [list(t) for t in chosen]
-            if count[0] >= cap:
-                capped[0] = True
-            return
-        for t in tri_of[v]:
-            if not (covered[t[0]] or covered[t[1]] or covered[t[2]]):
-                covered[t[0]] = covered[t[1]] = covered[t[2]] = True
-                chosen.append(t)
-                rec()
-                chosen.pop()
-                covered[t[0]] = covered[t[1]] = covered[t[2]] = False
-                if capped[0]:
-                    return
 
-    rec()
-    return first[0], count[0], capped[0]
+def build(n, k):
+    r = n - 2 * k
+    b = k + r - 1
+    t = (k * r) // b
+    N = k * r - t * b
+    esF = circulant_edges(b, t)
+    chords = add_chords(b, esF, N)
+    esF = esF | set(chords)
+    degF = [0] * b
+    for (i, j) in esF:
+        degF[i] += 1
+        degF[j] += 1
+    beta = [k - d for d in degF]
+    be = bipartite_realize([k - 1] * k, beta)
+    edges = set()
+    for i in range(k):
+        edges.add((0, 1 + i))
+    for (i, j) in be:
+        edges.add((min(1 + i, 1 + k + j), max(1 + i, 1 + k + j)))
+    for (i, j) in esF:
+        edges.add((min(1 + k + i, 1 + k + j), max(1 + k + i, 1 + k + j)))
+    meta = {'n': n, 'k': k, 'r': r, 'b': b, 't': t, 'N': N, 'chords': chords,
+            'degF': degF, 'beta': beta, 'n_edges': len(edges)}
+    return edges, meta
 
 
 def main():
     t0 = time.time()
-    adj, edges = build_graph()
-    degs = [len(adj[v]) for v in range(N)]
-    simple = all(v not in adj[v] for v in range(N)) and \
-        all((w in adj[v]) == (v in adj[w]) for v in range(N) for w in range(N))
-    delta, maxdeg = min(degs), max(degs)
-    print('PROGRESS: ' + json.dumps({
-        'stage': 'construct', 'sec': round(time.time() - t0, 3),
-        'simple': simple, 'degrees': degs, 'delta': delta, 'maxdeg': maxdeg,
-        'edges': edges, 'threshold_2k': 2 * K}), flush=True)
+    targets = [(9, 4), (11, 4), (13, 6), (15, 6)]
+    out_list = []
+    fails = []
+    for (n, k) in targets:
+        rec = {'n': n, 'k': k}
+        try:
+            edges, meta = build(n, k)
+            es = sorted(edges)
+            G = nx.Graph()
+            G.add_nodes_from(range(n))
+            G.add_edges_from(es)
+            chk = check_graph(n, k, es, v0=0)
+            rec.update(meta)
+            rec.update(chk)
+            rec['graph6'] = nx.to_graph6_bytes(G, header=False).decode().strip()
+            rec['ok'] = bool(chk['simple'] and chk['k_regular'] and chk['connected']
+                             and chk['bridgeless'] and chk['v0_triangles'] == 0)
+        except Exception as e:
+            rec['ok'] = False
+            rec['error'] = '%s: %s' % (type(e).__name__, e)
+        if not rec['ok']:
+            fails.append(rec)
+        out_list.append(rec)
+        print('PROGRESS: ' + json.dumps({'n': n, 'k': k, 'ok': rec['ok'],
+                                         'elapsed_sec': round(time.time() - t0, 2)}))
 
-    tris = find_triangles(adj)
-    deltas = [delta_after(adj, t) for t in tris]
-    hist = {}
-    for d in deltas:
-        hist[str(d)] = hist.get(str(d), 0) + 1
-    max_after = max(deltas) if deltas else None
-    argmax = [list(t) for t, d in zip(tris, deltas) if d == max_after][:5]
-    print('PROGRESS: ' + json.dumps({
-        'stage': 'triangles', 'sec': round(time.time() - t0, 3),
-        'triples_checked': 220, 'triangles': len(tris),
-        'delta_after_hist': hist, 'max_delta_after': max_after,
-        'threshold_after': THRESHOLD_AFTER,
-        'some_T_reaches_threshold': bool(tris) and max_after >= THRESHOLD_AFTER}),
-        flush=True)
+    xc = {'checked': False}
+    try:
+        with open('out/exp-logs/exp-000002.log', 'r', encoding='utf-8') as fh:
+            txt = fh.read()
+        fails94 = None
+        for line in txt.splitlines():
+            if line.startswith('TABLE: '):
+                d = json.loads(line[len('TABLE: '):])
+                if d.get('n') == 9 and d.get('k') == 4:
+                    fails94 = d.get('fails_a', [])
+        rec94 = [r for r in out_list if r['n'] == 9 and r['k'] == 4][0]
+        if fails94 and rec94.get('ok'):
+            G1 = nx.from_graph6_bytes(rec94['graph6'].encode())
+            iso = []
+            for g6 in fails94:
+                try:
+                    H = nx.from_graph6_bytes(g6.encode())
+                    iso.append(bool(nx.is_isomorphic(G1, H)))
+                except Exception:
+                    iso.append(False)
+            xc = {'checked': True, 'exp000002_fails_94': fails94, 'isomorphic_to_fail': iso}
+        else:
+            xc = {'checked': False, 'reason': 'no fails94 or constructed graph not ok',
+                  'fails94': fails94}
+    except Exception as e:
+        xc = {'checked': False, 'reason': '%s: %s' % (type(e).__name__, e)}
+    print('CROSSCHECK: ' + json.dumps(xc, ensure_ascii=False))
 
-    first, cnt, capped = k3_factor(adj, tris)
-    print('PROGRESS: ' + json.dumps({
-        'stage': 'k3_factor', 'sec': round(time.time() - t0, 3),
-        'has_k3_factor': first is not None, 'k3_factor': first,
-        'k3_factor_count': cnt, 'count_capped': capped}), flush=True)
-
-    refuted = bool(delta >= 2 * K and tris and max_after < THRESHOLD_AFTER)
-    obs = {
-        'n': N, 'k': K, 'edges': edges, 'degrees': degs, 'delta': delta,
-        'maxdeg': maxdeg, 'simple': simple,
-        'threshold_delta_2k': 2 * K,
-        'triples_checked': 220, 'triangles': len(tris),
-        'delta_after_hist': hist, 'max_delta_after': max_after,
-        'threshold_after_delete': THRESHOLD_AFTER,
-        'argmax_triangle_samples': argmax,
-        'has_k3_factor': first is not None, 'k3_factor': first,
-        'k3_factor_count': cnt, 'k3_factor_count_capped': capped,
-    }
+    all_ok = len(fails) == 0
+    res = 'supports' if all_ok else 'refutes'
     out = {
-        'result': 'refutes' if refuted else 'supports',
-        'bound': {'n': N, 'k': K, 'triples_checked': 220, 'triangles': len(tris)},
-        'strategy': ('counterexample witness: complement(2K_{3,3}) + brute force over all '
-                     'C(12,3) triples + exact-cover backtracking for K_3-factor'),
-        'scaling': [{'stage': 'n=12', 'sec': round(time.time() - t0, 3)}],
-        'observations': obs,
+        'result': res,
+        'bound': 'four explicit (n,k) targets {(9,4),(11,4),(13,6),(15,6)}; one constructed graph per target, all listed properties checked exactly',
+        'strategy': 'explicit construction (D odd-n recipe) + Havel-Hakimi bipartite realization + exact checks (simple / k-regular / connected / bridgeless / triangle counts)',
+        'scaling': {'targets': len(targets), 'elapsed_sec': round(time.time() - t0, 3),
+                    'by_target': {'%d,%d' % (r['n'], r['k']): {'m': r.get('m'), 'ok': r['ok']} for r in out_list}},
+        'constructions': out_list,
+        'crosscheck_exp000002': xc,
     }
-    if refuted:
-        out['counterexample'] = {
-            'n': N, 'k': K,
-            'graph': 'complement of 2*K_{3,3} on 12 vertices (nonedges = PARTS[0]xPARTS[1] and PARTS[2]xPARTS[3])',
-            'delta_G': delta, 'required_delta_2k': 2 * K,
-            'triangles_total': len(tris),
-            'max_delta_after_T': max_after,
-            'required_delta_after_T': THRESHOLD_AFTER,
-            'k3_factor': first,
-        }
-    print('REPRO_RESULT: ' + json.dumps(out), flush=True)
-    print('TOTAL_SEC: ' + str(round(time.time() - t0, 3)), flush=True)
+    if not all_ok:
+        out['counterexample'] = {'failed_targets': [[r['n'], r['k']] for r in fails]}
+    print('REPRO_RESULT: ' + json.dumps(out, ensure_ascii=False))
+    print('total_elapsed_sec: %.2f' % (time.time() - t0))
 
 
 if __name__ == '__main__':

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:16:38+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3283,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：有毛病（不签发）。重审了 manuscripts/B/b-proof-000001.md（命题 stmt:000001，正文 sha 37260dcd1d913217dd84aeeafb2319e394a72193819b299e79819e8d5dbdc985），已写入 v-000002（verifications/000001.jsonl），defect_step=4，unresolved_errors=1。\\n\\n一、上一版 v-000001 的两条 findings 已解决：第三步已按 code/exp/exp-000001.py 的实际分支重写，并逐支对得上（no_vertex_no_triangle 的提前返回；triangle_cover_solutions 的 MRV 回溯与 max_solutions=30 / node_budget=30000 / 种子 20261222；(W) 支不再声称有独立核验；截断时记 undetermined_budget、否则记 no_exhaustive；verify_orientation 只在 (S) 支被调用，且做的是「每顶点在有向三角圈内 + scc=1」两项）；穷尽性断言已删掉。第四步引的日志计数（T1 各行、T2 四行 nn=3/11/60/502 且 undetermined 全 0、末尾三行 0/0/0）与 out/exp-logs/exp-000001.log 逐字相符，程序 sha 与日志头、experiments 行 code_hash 一致。第一步、第二步（atlas 对 n≤7 完备、删边判无桥、3/11/60/502 合计 576）都成立。\\n\\n二、新的缺陷（都在第四步，两条）：\\n(1) k 全篇未定义：第四步突然写「按 (n,k) 分组」，并以 k 承载 a_status/b_status 与图数 nn（原句：「按 (n,k) 分组的每一行中，a_status 与 b_status 两栏只出现 yes_witness 与 no_vertex_no_triangle 两种状态，且两种状态的计数之和等于该 (n,k) 的图数 nn」），但 k 在命题与第一步到第三步中都没有出现，也没交代它是图的什么参数。\\n(2) 更重的一条：这份日志的 T1 表是「connected bridgeless k-regular graphs」，也就是只含各顶点同度的正则图，共 13 个：n=4→2、n=5→2、n=6→5、n=7→4；不是该 n 的全部图。第四步却写「n=4 的 3 个图中 k=2 记 no_vertex_no_triangle、k=3 记 yes_witness」「n=5 的 11 个图中……」「n=6 的 60 个图中……」「n=7 的 502 个图中……」——按字面读，像是 T1 的 k 分组把这 3/11/60/502 个图全覆盖了，而 T1 的 nn 合计只有 2/2/5/4，对不上。覆盖全部 576 个图的是 T2 表那四行：nn=3,11,60,502；c=a=b=2,7,36,282；undetermined=0。\\n\\n三、怎么改（最小补法，只动第四步文字，命题与程序不用改）：① 在第四步（或第三步开头）给出 k 的定义，例如「k 为图各顶点度数相同时的正则度；T1 只按 (n,k) 统计连通无桥的 k-正则图」。② 把「n=… 的 N 个图中 k=… 记…」这一串叙述改成两类之一。A 类，改用 T2 的四行：n=4,5,6,7 的 nn=3,11,60,502，c、a、b 计数各为 2,7,36,282，undetermined 全 0，ce_a/ce_b 全空，再以日志末尾三行计数 0/0/0 收尾。B 类，明确写 T1 只覆盖 13 个 k-正则图（nn=2,2,5,4），不把它当对该 n 全部图的覆盖。A 类更干净。\\n\\n四、签块：结论为「有毛病」，这一趟不签发，签块也不交回这份稿。改完正文（sha 变了就是新的一份）再送 V 重审。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-191638-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 16, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "56edff96a150a6e36e0af650dd71f47435921d8f64de873c7736d03b8d938e4f",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000059"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:06:45+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2658,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"重审 manuscripts/B/b-proof-000036.md（stmt 000036，概念「K−4 graph」，现行正文 sha ec72a1a264e11ba6a363e55aed35c838ac8d41b987ad19096dcd25868f774404）：判「成立」，findings 为空，defect_step 为 null。\\n\\n【被审对象】命题行：kind=concept，label「K−4 graph」，statement_full=「The graph obtained from K4 by removing one edge.」；稿的 ## 证明 四段与命题逐字对齐；## 依赖 为空表，verify.cited_surface 读回 checked=true、surface_n=0、not_in_ledger=[]、problems=[]（扫描后确认没有 stmt: 引用，属于合法空表）。\\n\\n【六条角度逐条过】\\n① 前提：无隐藏假设；K4、删边皆为先行的定义对象，未借用被定义项。\\n② 计算：K4 有 C(4,2)=6 条边，删任一条余 5 条；σ 在「不交」「共点」「相同」三情形都是 {1,2,3,4} 上的双射（不交时两两对应覆满四点，共点时固定共点 + σ(b)=d + 余下两点互配，e=f 取恒等）—— 逐情形核过，无漏情形（K4 中两条 2-子集边非不交即共点，另加相等的平凡情形，穷尽）。\\n③ 逻辑：σ 是置换且 K4 任意两不同顶点相邻 ⇒ σ 保持邻接 ⇒ σ ∈ Aut(K4)；σ(e)=f ⇒ K4−e ≅ K4−f ⇒ 定义只依赖同构类、不依赖标号与删哪一条。蕴含方向正确，无循环。\\n④ 强度：结论只到「存在 + 按同构唯一」，与 concept 命题的字面强度匹配，未超出原文。\\n⑤ 台账一致：证明所述（4 顶点 / 5 边 / 同构类唯一）与 statement_full 及 concept 归类一致。\\n⑥ 依赖面：空依赖面，无需核被引命题等级；亦不涉及任何低于 pre_theorem 的引用。\\n\\n【落盘与签】verify.verify_proof 落 v-000007，verdict=成立；本次调用 review_passes 记 pass 1/2（v-000006）与 pass 2/2（v-000007）两转秘书轴均 clean，streak=2、streak_ok=true、terminal=signed；sign_issuance 为 decision=签发、issued=true、landed=true（在册档由框架现数门槛 + 秘书落签，非我这一侧写盘）。复查 out/vsigns/ec72a1a264e11ba6a363e55aed35c838ac8d41b987ad19096dcd25868f774404.json 已存在（3760 字节，mtime 2026-12-22T21:06:21+08:00）；稿的签块也写回 manuscripts/B/b-proof-000036.md（文件 sha dca3e438… → f92f840e…，bytes 2311），正文 sha 未变（仍是 ec72a1a2…），故这一签正落在送审的这一版正文上。B 侧可据此收录。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-210645-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "0f9135cb3dfd481677ea510ff6561616e846e541ebaf8287c6bb82856ed0d434",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000572"
+}

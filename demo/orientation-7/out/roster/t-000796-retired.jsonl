@@ -1,0 +1,2 @@
+{"at": "2026-12-23T03:59:27+08:00", "branch": "waiting_no_children", "name": "E1", "owner": "t-000796", "reason": "已交差（t-000796 load_bearing 清账回执），静默无挂项，不再用；级联销号：随 D6（t-000796） 一起退场", "role": "E", "seq": 1, "task_id": "t-000797"}
+{"at": "2026-12-23T03:59:27+08:00", "branch": "waiting_no_children", "name": "E1", "owner": "t-000796", "reason": "已交差（t-000796 load_bearing 清账回执），静默无挂项，不再用；级联销号：随 D6（t-000796） 一起退场", "role": "E", "seq": 2, "task_id": "t-000807"}

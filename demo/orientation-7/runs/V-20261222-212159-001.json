@@ -1,0 +1,2210 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 重审 manuscripts/B/b-proof-000033.md：stmt:000033（概念 maximum clique）的良定义证明。上一轮 v-000003 判「有毛病」defect_step=4（循环定义/依赖回环）——第 2 步把 stmt:000043（clique number）当作 ω(G) 的定义依据，而 000043 的定义是「最大团的顶点数」、语义上正用本稿所定义的 maximum clique（000033），构成 000033→000043→000033 的回环。我已按该 finding 改稿：① 第 2 步删掉对 000043 的定义性引用，把 ω(G) := max{|A| : A 是 G 的团} 写成该步就地给出的独立定义；② 第 4 步只剩「clique」（stmt:000030）与「顶点数」，并明写 ω(G) 是就地独立定义、不引用其它在册条目；③ `## 依赖` 表删掉 000043 那一行，只保留 000030 那一行（引用原句仍在现稿正文中逐字出现）。正文 sha 已变。请按现在这一版整体重读，判「成立」或「有毛病」并按框架口径落签。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000033.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A clique of G that is maximum; the corollary uses it as A w…\n\n- 标签：maximum clique\n\n## 命题\n\nA clique of G that is maximum; the corollary uses it as A when bounding extensions to B.\n\n## 证明\n\n**存在。** 设 G 为有限简单图（本文所论之图均为有限简单图，命题中的「G」按此解读）。G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030），按顶点数取最多者即得最大团，故最大团存在。\n\n**与选择无关。** 「最大」只按顶点数比较，不依赖顶点标号或代表元选取；任取一个最大团，其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（此式是本步给出的独立定义，不引用其它在册条目），与取法无关。\n\n**范围与类型。** G 为有限简单图；A ⊆ V(G) 为团，最大团指 |A| 取到 ω(G) 的团；V(G) 有限。命题行末段「the corollary uses it as A when bounding extensions to B」是原文后文的用法注记，不属于本定义的内容。\n\n**无循环。** 只用到「clique」（stmt:000030）与「顶点数」等先行概念，不以 maximum clique 自身为定义项：本定义用到的 ω(G) 是第 2 步就地给出的独立记号 ω(G) := max{|A| : A 是 G 的团}，其定义只用「团」（clique）与顶点数，不引用其它在册条目，故不构成循环。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n| 第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」 | stmt:000030 | 第 1 步（团全体非空 ⇒ 最大团存在） |\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000033.md",
+          "encoding": "utf-8",
+          "bytes_read": 1730,
+          "total_bytes": 1730,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 23,
+          "total_lines": 23,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 23 行",
+          "file_chars": 922,
+          "shown_chars": 922,
+          "line_range": [
+            1,
+            23
+          ],
+          "sha256": "3f4c5d8eb788369441ec248251f0ff74f80f415fa637e90e60872983da995aa2"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1443,
+        "tokens_in": 39203,
+        "tokens_out": 104,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000599"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md",
+          "surface": [
+            {
+              "stmt_id": "000030",
+              "label": "clique",
+              "statement_text": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+              "grade": "not_applicable",
+              "dep_quote": "第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」"
+            }
+          ],
+          "surface_n": 1,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000599"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000033"
+        },
+        "why": "核被审命题在册那一行的字面与等级（自足性核对：命题原文、kind、grade）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000033",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "maximum clique",
+          "statement_text": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "statement_full": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 4,
+            "end": 4,
+            "label": "p. 4"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000033.md"
+          },
+          "manuscript_sha256": {
+            "1": "9f37ae2b62e6310949edcba956d579538efa2814f89ac30a32339b0181f36680"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000033",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 2191,
+        "tokens_in": 40591,
+        "tokens_out": 2719,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000599"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table_get",
+        "args": {
+          "table": "statements",
+          "id": "000030"
+        },
+        "why": "核依赖段唯一被引条目 stmt:000030 的原话与等级（「空集是团」这一步的出处）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000030",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "clique",
+          "statement_text": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+          "statement_full": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+          "proof_text": "**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000003",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000030.jsonl#v-000003",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "manuscript": "manuscripts/B/b-proof-000030.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f"
+              },
+              "optimized_by_proof": {
+                "1": true
+              }
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000030.md"
+          },
+          "manuscript_sha256": {
+            "1": "bf70799f5575c87198abeb0ba5c817be50bf6a8b4fbdde590fcb30df88ffa102"
+          },
+          "quote_carrier": {
+            "pass": "second",
+            "manuscript_id": "000030",
+            "manuscript": "manuscripts/B/b-proof-000030.md",
+            "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+            "at": "2026-12-22T19:40:29+08:00"
+          },
+          "proof_no": 1,
+          "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+          "manuscript_id": "000030",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000030",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "aliased_from": "table_get"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39808,
+        "prompt_cache_miss_tokens": 1964,
+        "tokens_in": 41772,
+        "tokens_out": 4558,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000599"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000033",
+          "limit": 10
+        },
+        "why": "读 000033 的验证台账，确认上一轮 v-000003 的 fault 归类（是命题层还是证明层），据此决定这一次送审的 defect_scope"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 3,
+          "items": [
+            {
+              "at": "2026-12-22T19:12:37+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第1步用“有限非空”推出可取顶点数最多者，这要求 V(G) 有限；命题正文没有这个前提，而第3步才写“V(G) 为有限集”。缺陷在命题层：应把 G 为有限图写进命题。否则在无限图中可能没有按顶点数最大的团。",
+                  "kind": "无条件前提",
+                  "level": "error",
+                  "step": 1
+                },
+                {
+                  "detail": "第2步出现 ω(G)，但证明没有定义它，也没有登记为先行概念；接着断言“文中用到的界只依赖这个数”，未给出该界或推导。不能据此落实“与选择无关”。",
+                  "kind": "未定义记号与无依据断言",
+                  "level": "error",
+                  "step": 2
+                },
+                {
+                  "detail": "命题原句“A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.”不是完整的定义陈述：没有明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。缺陷在命题层。",
+                  "kind": "命题层表述不清",
+                  "level": "error",
+                  "step": null
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000033.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000033.md",
+              "object_sha256": "54ec97fb1a54adb601bb21fa5f1cec5eda7830d298434c8f682368ba3550d989",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 230,
+              "proof_sha256": "182b2cd0724c94d3a34e0f37fad984a6080e24522e2e8e5dc1bed00c79f2245d",
+              "quote": "G 的团全体是 V(G) 幂集的子集，有限非空（空集是团），取顶点数最多者即得最大团，故最大团存在。",
+              "review_call": "97457a4049fc",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000054",
+              "reviewer_task_id": "t-000054",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "回复逐条指出第1步依赖未声明的有限性前提、第2步记号未定义且断言无依据，并明确称缺陷在命题层，故属于有缺陷要指出。",
+                "report_gap": ""
+              },
+              "statement_id": "000033",
+              "stmt_id": "000033",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 3,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V1",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "第1步用“有限非空”推出可取顶点数最多者，这要求 V(G) 有限；命题正文没有这个前提，而第3步才写“V(G) 为有限集”。",
+                    "why": "说明第1步存在性论证无条件依赖 V(G) 有限，命题层缺少有限图前提。"
+                  },
+                  {
+                    "quote": "第2步出现 ω(G)，但证明没有定义它，也没有登记为先行概念；接着断言“文中用到的界只依赖这个数”，未给出该界或推导。",
+                    "why": "说明第2步使用未定义记号且断言无依据，不能据此落实与选择无关。"
+                  },
+                  {
+                    "quote": "命题原句“A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.”不是完整的定义陈述：没有明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。",
+                    "why": "说明命题层陈述不清，缺少被定义项、A/B 来源与 maximum 的比较方式。"
+                  }
+                ],
+                "text": "指到第1步：存在性论证使用了“有限非空”来取顶点数最多者，但命题正文未声明 G 为有限图；第3步只把 V(G) 为有限集写成范围，未纳入命题。下一步在命题中补入“G 为有限图”这一前提，并检查无限图中按顶点数最大的团是否可能不存在。\n指到第2步：证明中出现 ω(G)，但未定义该记号，也未登记为先行概念；随后“文中用到的界只依赖这个数”的断言没有给出该界或推导。下一步补充 ω(G) 的定义或先行概念登记，给出该界及推导，再据此落实与选择无关。\n指到命题层：命题原句不是完整定义，未明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。下一步补齐被定义项、A/B 来源及比较方式，或把相关约定前移。"
+              },
+              "why": "第1步的存在性论证依赖 V(G) 有限，但命题没有声明 G 为有限图；第3步仅把 V(G) 为有限集写成范围，未纳入命题。"
+            },
+            {
+              "at": "2026-12-22T20:58:03+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第1步原文「空集是团」已实际用到已签的 clique 概念（同族概念手稿 000030）；第2步「该记号另在 clique number 一条定义」又涉及 clique number（000043）。证明的 ## 依赖 段为空表，未登记这些必要概念依赖；应补入相应在册概念依赖行。",
+                  "kind": "缺必要概念依赖",
+                  "level": "error",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000033.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000033.md",
+              "object_sha256": "6cdbfabffe02aa6188af812d6fa1316a19b231c075458aeec18c4b39a1a5e2d8",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 416,
+              "proof_sha256": "5b042b3bcb3286b740f52f6296a088bd34c945be49f733aa999226932a28f8a8",
+              "quote": "空集是团",
+              "review_call": "adb01ddd00d2",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000210",
+              "reviewer_task_id": "t-000517",
+              "round": 2,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "style",
+                "fault_cause": "",
+                "fault_kind": "contract",
+                "reason": "该回复指认证明第1步使用了在册概念「团」却未在「## 依赖」登记必要概念依赖，属于稿件依赖登记不合契约的缺陷，而非仅文风建议。",
+                "report_gap": ""
+              },
+              "statement_id": "000033",
+              "stmt_id": "000033",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000002",
+              "verifier": "agent-V-V6",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "空集是团",
+                    "why": "第1步已实际用到一个在册概念 clique，该概念来自同族概念手稿 000030。"
+                  },
+                  {
+                    "quote": "证明的 ## 依赖 段为空表，未登记这些必要概念依赖；应补入相应在册概念依赖行。",
+                    "why": "依赖段为空，必要概念依赖没有登记，需要补入相应在册概念依赖行。"
+                  }
+                ],
+                "text": "指到第1步：第1步正文已实际使用在册概念 clique（同族概念手稿 000030），第2步又涉及 clique number（000043）。问题：证明的「## 依赖」段为空表，这些必要概念依赖未登记。下一步：把相应在册概念依赖行补入「## 依赖」段。"
+              },
+              "why": "第1步已直接使用在册概念「团」，第2步又提到 clique number，但 ## 依赖 为空表，缺必要概念依赖。"
+            },
+            {
+              "at": "2026-12-22T21:16:39+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "000030 明写空集与单点集都诱导完全图，F 用「空集是团」与之一致（只取空集这一部分）。",
+                  "quote_verbatim": true,
+                  "stmt_id": "000030",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "就「ω(G) 是团的最大顶点数」而言与 000043 的表面定义一致，但该定义以「最大团」表述，因而回指 000033（见 finding），并非字面抄录问题。",
+                  "quote_verbatim": true,
+                  "stmt_id": "000043",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": 4,
+              "findings": [
+                {
+                  "detail": "第2步把 stmt:000043 作为 ω(G) 的在册定义引用；但只读读数给出的 000043 定义是「图 G 的团数 ω(G)，即 G 中最大团的顶点数」，其中「最大团」就是本稿正在定义的 maximum clique（stmt:000033）。因此第4步「不以 maximum clique 自身为定义项」不成立，构成 000033→000043→000033 的语义回环。即使第2步另写了 ω(G):=max{|A|: A 是 G 的团}，也必须明确这是唯一独立定义，并去掉或改写把 000043 当作定义依据的引用及其依赖登记；否则「无循环」这一件未过。",
+                  "kind": "循环定义/依赖回环",
+                  "level": "error",
+                  "step": 4
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000033.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000033.md",
+              "object_sha256": "632ab763b0d75a43c4504818c1325eb1568f075b262000116a26229b60d9ff8f",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 499,
+              "proof_sha256": "f3559efb5892bda1218eb2d1c26597662a0aae60baa18b89c4029174d9bc3dbd",
+              "quote": "只用到「clique」（stmt:000030）、「clique number」（stmt:000043）与「顶点数」等先行概念，不以 maximum clique 自身为定义项。",
+              "review_call": "19e36e8f7f58",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000054",
+              "reviewer_task_id": "t-000590",
+              "round": 3,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "回复明确指认第4步「无循环」断言不成立，构成 000033→000043→000033 的语义回环，并给了逐条 citation_checks，属于证明了证明链上的一个洞。",
+                "report_gap": ""
+              },
+              "statement_id": "000033",
+              "stmt_id": "000033",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000003",
+              "verifier": "agent-V-V1",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "第4步的无循环断言不成立：第2步所引 stmt:000043 的定义是「最大团的顶点数」，语义上正使用本稿所定义的 maximum clique（000033），形成 000033→000043→000033 的回环；cited_surface=[] 只说明未写字面 stmt 号，不能消除该语义依赖。",
+                    "why": "第2步所引 stmt:000043 的定义依赖本稿正在定义的 maximum clique，导致第4步的无循环断言不成立；未写字面 stmt 号不能消除该语义依赖。"
+                  },
+                  {
+                    "quote": "即使第2步另写了 ω(G):=max{|A|: A 是 G 的团}，也必须明确这是唯一独立定义，并去掉或改写把 000043 当作定义依据的引用及其依赖登记；否则「无循环」这一件未过。",
+                    "why": "第4步要过关，需补充唯一独立定义，并清理把 stmt:000043 作为定义依据的引用及依赖登记。"
+                  }
+                ],
+                "text": "指向第4步：第4步关于“无循环”的断言不成立。第2步把 stmt:000043 当作 ω(G) 的定义依据，但该条给出的定义是“图 G 的团数 ω(G)，即 G 中最大团的顶点数”，其中“最大团”就是本稿第 000033 条正在定义的 maximum clique，由此形成 000033→000043→000033 的语义依赖回环。cited_surface=[] 仅说明没有写出字面 stmt 号，不能消除这项语义依赖。下一步需在第2步为 ω(G) 给出唯一、独立的定义依据（如 ω(G):=max{|A|: A 是 G 的团}），并删除或改写把 stmt:000043 作为定义依据的引用及其依赖登记；在完成上述修改前，第4步的“无循环”一项仍未通过。"
+              },
+              "why": "第4步的无循环断言不成立：第2步所引 stmt:000043 的定义是「最大团的顶点数」，语义上正使用本稿所定义的 maximum clique（000033），形成 000033→000043→000033 的回环；cited_surface=[] 只说明未写字面 stmt 号，不能消除该语义依赖。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 3 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40960,
+        "prompt_cache_miss_tokens": 2789,
+        "tokens_in": 43749,
+        "tokens_out": 4757,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000599"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000033",
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md",
+          "why": "按现稿整体重读 manuscripts/B/b-proof-000033.md（sha 3f4c5d8e…aa2）：核 v-000003 指出的 000033→000043→000033 回环是否已消、依赖段是否只剩 000030、以及六条审查角度逐条过一遍"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000033",
+          "verification_id": "v-000005",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+          "proof_chars": 547,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 设 G 为有限简单图（本文所论之图均为有限简单图，命题中的「G」按此解读）。G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030），按顶点数取最多者即得最大团，故最大团存在。\n\n**与选择无关。** 「最大」只按顶点数比较，不依赖顶点标号或代表元选取；任取一个最大团，其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（此式是本步给出的独立定义，不引用其它在册条目），与取法无关。\n\n**范围与类型。** G 为有限简单图；A ⊆ V(G) 为团，最大团指 |A| 取到 ω(G) 的团；V(G) 有限。命题行末段「the corollary uses it as A when bounding extensions to B」是原文后文的用法注记，不属于本定义的内容。\n\n**无循环。** 只用到「clique」（stmt:000030）与「顶点数」等先行概念，不以 maximum clique 自身为定义项：本定义用到的 ω(G) 是第 2 步就地给出的独立记号 ω(G) := max{|A| : A 是 G 的团}，其定义只用「团」（clique）与顶点数，不引用其它在册条目，故不构成循环。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "deferred_to": "filing:B",
+            "sign_issued": true,
+            "append_state": "appended_by_caller",
+            "vsign": {
+              "written": true,
+              "idempotent": false,
+              "conflict": false,
+              "path": "out/vsigns/230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3.json",
+              "archive_error": "",
+              "reason": "签已落盘",
+              "sign": {
+                "schema": "vsign/1",
+                "artifact_sha": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "artifact_path": "manuscripts/B/b-proof-000033.md",
+                "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+                "ledger": "verifications/000033.jsonl#v-000005",
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "counted_by": "sign_counting",
+                "decided_by": "secretary_judge",
+                "count_unit": "manuscript+proof_sha256",
+                "crossed_calls": 1,
+                "count": 2,
+                "legacy": false,
+                "passes": [
+                  {
+                    "verification_id": "v-000004",
+                    "at": "2026-12-22T21:19:58+08:00",
+                    "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                    "review_call": "4730a32410db",
+                    "review_pass": 1,
+                    "object_sha256": "3f4c5d8eb788369441ec248251f0ff74f80f415fa637e90e60872983da995aa2",
+                    "object_path": "manuscripts/B/b-proof-000033.md",
+                    "round": 4,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  },
+                  {
+                    "verification_id": "v-000005",
+                    "at": "2026-12-22T21:20:43+08:00",
+                    "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                    "review_call": "4730a32410db",
+                    "review_pass": 2,
+                    "object_sha256": "3f4c5d8eb788369441ec248251f0ff74f80f415fa637e90e60872983da995aa2",
+                    "object_path": "manuscripts/B/b-proof-000033.md",
+                    "round": 5,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  }
+                ],
+                "objections": [],
+                "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+                "at": "2026-12-22T21:20:46+08:00",
+                "written_by": "secretary:B",
+                "envelope": {
+                  "kind": "v-sign-issued",
+                  "to": "secretary:B",
+                  "at": "2026-12-22T21:20:46+08:00",
+                  "issued_by": "agent-V-V1"
+                }
+              },
+              "payload_problem": "",
+              "envelope": {
+                "kind": "v-sign-issued",
+                "to": "secretary:B",
+                "at": "2026-12-22T21:20:46+08:00",
+                "issued_by": "agent-V-V1"
+              },
+              "land": {
+                "checked": true,
+                "landed": true,
+                "state": "landed",
+                "code": "",
+                "by": "secretary:B",
+                "artifact_sha": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "manuscript_id": "000033",
+                "body_mismatch": false,
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000033.md",
+                  "line": 3,
+                  "why": "签块写进 `manuscripts/B/b-proof-000033.md` 第 3 行（连续 2/2）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 2,
+                    "need": 2,
+                    "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                    "at": "2026-12-22T21:20:43+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000033.jsonl#v-000005",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3；时间=2026-12-22T21:20:43+08:00；签名者=secretary:B；台账=verifications/000033.jsonl#v-000005；手稿号=000033",
+                    "problem": "",
+                    "manuscript_id": "000033",
+                    "manuscript_key": "000033",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000033 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "signed_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000033.md",
+                    "sha256": "8f8d2788dc639488994a9213b200d0a070a641b64d7858f19f409b26b9f8698a",
+                    "bytes": 1981,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=8f8d2788dc63… bytes=1981"
+                  }
+                },
+                "ledger_bit": "not_attempted",
+                "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                "sign_recorded": true,
+                "anchor": {
+                  "checked": true,
+                  "found": true,
+                  "ledger": "verifications/000033.jsonl#v-000005",
+                  "verification_id": "v-000005",
+                  "at": "2026-12-22T21:20:43+08:00",
+                  "verdict": "成立",
+                  "clean": true,
+                  "defect_steps": [],
+                  "why": "台账上最后一行盖着这个 sha 的是 v-000005（成立，2026-12-22T21:20:43+08:00）"
+                },
+                "anchor_source": "ledger",
+                "reason": "签块落进 `manuscripts/B/b-proof-000033.md` 第 3 行（手稿号 000033）"
+              },
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000033.md",
+                "line": 3,
+                "why": "签块写进 `manuscripts/B/b-proof-000033.md` 第 3 行（连续 2/2）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "at": "2026-12-22T21:20:43+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000033.jsonl#v-000005",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3；时间=2026-12-22T21:20:43+08:00；签名者=secretary:B；台账=verifications/000033.jsonl#v-000005；手稿号=000033",
+                  "problem": "",
+                  "manuscript_id": "000033",
+                  "manuscript_key": "000033",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000033 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "signed_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000033.md",
+                  "sha256": "8f8d2788dc639488994a9213b200d0a070a641b64d7858f19f409b26b9f8698a",
+                  "bytes": 1981,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=8f8d2788dc63… bytes=1981"
+                }
+              },
+              "submission": {
+                "checked": false,
+                "written": false,
+                "already": false,
+                "via": "",
+                "why": "调用方没给可写的 `store`（要 `rows` + `tx`）⇒ 签触发提交这一格没查（不是「没签」，也不是「已提交」）"
+              },
+              "refused_below_need": false,
+              "code": ""
+            },
+            "land": {
+              "checked": true,
+              "landed": true,
+              "state": "landed",
+              "code": "",
+              "by": "secretary:B",
+              "artifact_sha": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+              "manuscript_id": "000033",
+              "body_mismatch": false,
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000033.md",
+                "line": 3,
+                "why": "签块写进 `manuscripts/B/b-proof-000033.md` 第 3 行（连续 2/2）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "at": "2026-12-22T21:20:43+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000033.jsonl#v-000005",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3；时间=2026-12-22T21:20:43+08:00；签名者=secretary:B；台账=verifications/000033.jsonl#v-000005；手稿号=000033",
+                  "problem": "",
+                  "manuscript_id": "000033",
+                  "manuscript_key": "000033",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000033 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "signed_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000033.md",
+                  "sha256": "8f8d2788dc639488994a9213b200d0a070a641b64d7858f19f409b26b9f8698a",
+                  "bytes": 1981,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=8f8d2788dc63… bytes=1981"
+                }
+              },
+              "ledger_bit": "not_attempted",
+              "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+              "sign_recorded": true,
+              "anchor": {
+                "checked": true,
+                "found": true,
+                "ledger": "verifications/000033.jsonl#v-000005",
+                "verification_id": "v-000005",
+                "at": "2026-12-22T21:20:43+08:00",
+                "verdict": "成立",
+                "clean": true,
+                "defect_steps": [],
+                "why": "台账上最后一行盖着这个 sha 的是 v-000005（成立，2026-12-22T21:20:43+08:00）"
+              },
+              "anchor_source": "ledger",
+              "reason": "签块落进 `manuscripts/B/b-proof-000033.md` 第 3 行（手稿号 000033）"
+            },
+            "manuscript_write": {
+              "state": "written",
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "path": "manuscripts/B/b-proof-000033.md",
+              "line": 3,
+              "why": "签块写进 `manuscripts/B/b-proof-000033.md` 第 3 行（连续 2/2）",
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "at": "2026-12-22T21:20:43+08:00",
+                "signer": "secretary:B",
+                "ledger": "verifications/000033.jsonl#v-000005",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3；时间=2026-12-22T21:20:43+08:00；签名者=secretary:B；台账=verifications/000033.jsonl#v-000005；手稿号=000033",
+                "problem": "",
+                "manuscript_id": "000033",
+                "manuscript_key": "000033",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000033 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+              "signed_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+              "artifact": {
+                "checked": true,
+                "registered": true,
+                "path": "manuscripts/B/b-proof-000033.md",
+                "sha256": "8f8d2788dc639488994a9213b200d0a070a641b64d7858f19f409b26b9f8698a",
+                "bytes": 1981,
+                "producer": "agentflow.vsigns",
+                "why": "签块落盘后重登记：sha256=8f8d2788dc63… bytes=1981"
+              }
+            },
+            "registration": {
+              "checked": true,
+              "state": "opened",
+              "key": "b-register@000033@230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+              "item_id": "t-000601",
+              "owner": "t-000011",
+              "owner_known": true,
+              "code": "",
+              "reason": "新开「必须收录」义务 t-000601（收件实例 B-digest-1，在飞台账号 t-000011）",
+              "wake": {
+                "checked": true,
+                "state": "running",
+                "task_id": "t-000011",
+                "at": "2026-12-22T21:20:46+08:00",
+                "key": "b-awake@000033@230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "instance": "B-digest-1",
+                "instance_code": "t-000011",
+                "reason": "板项开在 t-000011 名下（收件实例 B-digest-1）；唤醒判定：t-000011 还在跑（status=running）⇒ 板项它下一拍自己读到"
+              },
+              "owner_instance": "B-digest-1",
+              "owner_source": "statements.created_by",
+              "owner_instance_code": "t-000011",
+              "recipient_address": "B-digest-1",
+              "recipient_state": "addressed",
+              "owner_why": "收件实例 B-digest-1（实例码 t-000011，来源 statements.created_by），此刻在飞 t-000011",
+              "problems": [],
+              "statement_id": "000033"
+            },
+            "statement_id": "000033",
+            "proof_no": 1,
+            "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+            "grade": "",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 2,
+            "need": 2,
+            "streak_ok": true,
+            "reason": "签已颁发并落回手稿；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）",
+            "manuscript_signed": true,
+            "filed": "not_read_by_v",
+            "v_review": {},
+            "signed_delivery": {
+              "checked": true,
+              "state": "dispatched",
+              "receipt": "delivered",
+              "item_id": "t-000602",
+              "key": "v-signed@4730a32410db",
+              "role": "B",
+              "parent_task_id": "t-000011",
+              "reason": "已投给 t-000011 的板项 t-000602",
+              "detail_path": "V 已经把签签进稿里：`manuscripts/B/b-proof-000033.md`\n- 稿路径：`manuscripts/B/b-proof-000033.md`\n- 正文 sha256：`230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3`\n- 签 id：`out/vsigns/230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3.json`\n- 签于：2026-12-22T21:20:46+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:B；台账：`verifications/000033.jsonl#v-000005`\n- 门槛：2/2（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。\n",
+              "existing": false
+            }
+          },
+          "ledger": "verifications/000033.jsonl#v-000005",
+          "reason": "v-000005：成立（签在稿上；命题行由 B 收录时认领）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [
+            {
+              "stmt_id": "000030",
+              "paths": [
+                {
+                  "dep_id": "manuscripts/B/b-proof-000033.md#L23",
+                  "used_by": "stmt:000030#p1",
+                  "path_group": 1,
+                  "note": "第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」",
+                  "note_source": "## 依赖·引用",
+                  "status": "",
+                  "label": "",
+                  "quote": "第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」"
+                }
+              ],
+              "path_groups": [
+                1
+              ],
+              "dep_ids": [
+                "manuscripts/B/b-proof-000033.md#L23"
+              ],
+              "statement_full": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+              "statement_digest": "（这是 `concept` 类依赖：概念 / 定义与命题同级、没有等级轴；按「在册 ∧ active」核 —— 名下没有证明稿是结构，不是缺材料）",
+              "statement_missing": false,
+              "statement_label": "",
+              "evidence_kind": "proof_review",
+              "admissible": true,
+              "grade": "pre_theorem",
+              "dependency_class": "concept",
+              "dependency_ok": true,
+              "statement_status": "active",
+              "manuscript": "manuscripts/B/b-proof-000030.md",
+              "manuscript_missing": false
+            }
+          ],
+          "citation_checks": [
+            {
+              "stmt_id": "000030",
+              "verdict": "consistent",
+              "quote_verbatim": false,
+              "note": "F 只取在册 clique 概念中「空集是团」这一事实来保证团族非空，用法与该概念一致。",
+              "in_material": true
+            }
+          ],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "没问题",
+            "axis": "clean",
+            "unwired": false,
+            "reason": "该回复逐项核对了证明中的四个要点，并明确判定无洞、无需修改，未指出证明缺陷。",
+            "basis": [
+              "v_reply: \"四件均覆盖且无洞：有限团族非空（空集为团）故最大团存在，按 |A|=ω(G) 定义使不同选法基数一致，有限简单图与量词域写明，且 ω 直接用团定义故无循环；未找到要改处。\"",
+              "v_reply: \"findings\": []"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "001956",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 1908,
+              "prompt_sha256": "829dbc27778af73f054a7de18a7df699f78309f448e840f162a75406967e3281",
+              "tokens": 2262,
+              "usd": 0.000498
+            },
+            "verdict": "成立",
+            "defect_step": null,
+            "fault_kind": "",
+            "fault_cause": "report_gap",
+            "report_gap": "未记录反例尝试或逐行核对过程",
+            "advisory_kind": "",
+            "statement_id": "000033",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"四件均覆盖且无洞：有限团族非空（空集为团）故最大团存在，按 |A|=ω(G) 定义使不同选法基数一致，有限简单图与量词域写明，且 ω 直接用团定义故无循环；未找到要改处。\", \"findings\": [], \"citation_checks\": [{\"stmt_id\": \"000030\", \"verdict\": \"consistent\", \"quote_verbatim\": false, \"note\": \"F 只取在册 clique 概念中「空集是团」这一事实来保证团族非空，用法与该概念一致。\"}]}",
+              "ledger_row": {
+                "verdict": "成立",
+                "defect_step": null
+              }
+            },
+            "defect_scope": "",
+            "defect_step_basis": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": true,
+            "issued": true,
+            "decision": "签发",
+            "landed": true,
+            "writeback": {
+              "written": false,
+              "rolled_back": false,
+              "deferred_to": "filing:B",
+              "sign_issued": true,
+              "append_state": "appended_by_caller",
+              "vsign": {
+                "written": true,
+                "idempotent": false,
+                "conflict": false,
+                "path": "out/vsigns/230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3.json",
+                "archive_error": "",
+                "reason": "签已落盘",
+                "sign": {
+                  "schema": "vsign/1",
+                  "artifact_sha": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "artifact_path": "manuscripts/B/b-proof-000033.md",
+                  "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+                  "ledger": "verifications/000033.jsonl#v-000005",
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "counted_by": "sign_counting",
+                  "decided_by": "secretary_judge",
+                  "count_unit": "manuscript+proof_sha256",
+                  "crossed_calls": 1,
+                  "count": 2,
+                  "legacy": false,
+                  "passes": [
+                    {
+                      "verification_id": "v-000004",
+                      "at": "2026-12-22T21:19:58+08:00",
+                      "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                      "review_call": "4730a32410db",
+                      "review_pass": 1,
+                      "object_sha256": "3f4c5d8eb788369441ec248251f0ff74f80f415fa637e90e60872983da995aa2",
+                      "object_path": "manuscripts/B/b-proof-000033.md",
+                      "round": 4,
+                      "verdict": "成立",
+                      "axis": "clean"
+                    },
+                    {
+                      "verification_id": "v-000005",
+                      "at": "2026-12-22T21:20:43+08:00",
+                      "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                      "review_call": "4730a32410db",
+                      "review_pass": 2,
+                      "object_sha256": "3f4c5d8eb788369441ec248251f0ff74f80f415fa637e90e60872983da995aa2",
+                      "object_path": "manuscripts/B/b-proof-000033.md",
+                      "round": 5,
+                      "verdict": "成立",
+                      "axis": "clean"
+                    }
+                  ],
+                  "objections": [],
+                  "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+                  "at": "2026-12-22T21:20:46+08:00",
+                  "written_by": "secretary:B",
+                  "envelope": {
+                    "kind": "v-sign-issued",
+                    "to": "secretary:B",
+                    "at": "2026-12-22T21:20:46+08:00",
+                    "issued_by": "agent-V-V1"
+                  }
+                },
+                "payload_problem": "",
+                "envelope": {
+                  "kind": "v-sign-issued",
+                  "to": "secretary:B",
+                  "at": "2026-12-22T21:20:46+08:00",
+                  "issued_by": "agent-V-V1"
+                },
+                "land": {
+                  "checked": true,
+                  "landed": true,
+                  "state": "landed",
+                  "code": "",
+                  "by": "secretary:B",
+                  "artifact_sha": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "manuscript_id": "000033",
+                  "body_mismatch": false,
+                  "manuscript_write": {
+                    "state": "written",
+                    "written": true,
+                    "idempotent": false,
+                    "missing": false,
+                    "path": "manuscripts/B/b-proof-000033.md",
+                    "line": 3,
+                    "why": "签块写进 `manuscripts/B/b-proof-000033.md` 第 3 行（连续 2/2）",
+                    "reading": {
+                      "found": true,
+                      "signed": true,
+                      "verdict": "成立",
+                      "streak": 2,
+                      "need": 2,
+                      "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                      "at": "2026-12-22T21:20:43+08:00",
+                      "signer": "secretary:B",
+                      "ledger": "verifications/000033.jsonl#v-000005",
+                      "statement_id": "",
+                      "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3；时间=2026-12-22T21:20:43+08:00；签名者=secretary:B；台账=verifications/000033.jsonl#v-000005；手稿号=000033",
+                      "problem": "",
+                      "manuscript_id": "000033",
+                      "manuscript_key": "000033",
+                      "identity_state": "resolved",
+                      "identity_why": "签块的手稿号 000033 与这一份稿相同"
+                    },
+                    "code": "",
+                    "body_mismatch": false,
+                    "body_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                    "signed_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                    "artifact": {
+                      "checked": true,
+                      "registered": true,
+                      "path": "manuscripts/B/b-proof-000033.md",
+                      "sha256": "8f8d2788dc639488994a9213b200d0a070a641b64d7858f19f409b26b9f8698a",
+                      "bytes": 1981,
+                      "producer": "agentflow.vsigns",
+                      "why": "签块落盘后重登记：sha256=8f8d2788dc63… bytes=1981"
+                    }
+                  },
+                  "ledger_bit": "not_attempted",
+                  "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                  "sign_recorded": true,
+                  "anchor": {
+                    "checked": true,
+                    "found": true,
+                    "ledger": "verifications/000033.jsonl#v-000005",
+                    "verification_id": "v-000005",
+                    "at": "2026-12-22T21:20:43+08:00",
+                    "verdict": "成立",
+                    "clean": true,
+                    "defect_steps": [],
+                    "why": "台账上最后一行盖着这个 sha 的是 v-000005（成立，2026-12-22T21:20:43+08:00）"
+                  },
+                  "anchor_source": "ledger",
+                  "reason": "签块落进 `manuscripts/B/b-proof-000033.md` 第 3 行（手稿号 000033）"
+                },
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000033.md",
+                  "line": 3,
+                  "why": "签块写进 `manuscripts/B/b-proof-000033.md` 第 3 行（连续 2/2）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 2,
+                    "need": 2,
+                    "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                    "at": "2026-12-22T21:20:43+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000033.jsonl#v-000005",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3；时间=2026-12-22T21:20:43+08:00；签名者=secretary:B；台账=verifications/000033.jsonl#v-000005；手稿号=000033",
+                    "problem": "",
+                    "manuscript_id": "000033",
+                    "manuscript_key": "000033",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000033 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "signed_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000033.md",
+                    "sha256": "8f8d2788dc639488994a9213b200d0a070a641b64d7858f19f409b26b9f8698a",
+                    "bytes": 1981,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=8f8d2788dc63… bytes=1981"
+                  }
+                },
+                "submission": {
+                  "checked": false,
+                  "written": false,
+                  "already": false,
+                  "via": "",
+                  "why": "调用方没给可写的 `store`（要 `rows` + `tx`）⇒ 签触发提交这一格没查（不是「没签」，也不是「已提交」）"
+                },
+                "refused_below_need": false,
+                "code": ""
+              },
+              "land": {
+                "checked": true,
+                "landed": true,
+                "state": "landed",
+                "code": "",
+                "by": "secretary:B",
+                "artifact_sha": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "manuscript_id": "000033",
+                "body_mismatch": false,
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000033.md",
+                  "line": 3,
+                  "why": "签块写进 `manuscripts/B/b-proof-000033.md` 第 3 行（连续 2/2）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 2,
+                    "need": 2,
+                    "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                    "at": "2026-12-22T21:20:43+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000033.jsonl#v-000005",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3；时间=2026-12-22T21:20:43+08:00；签名者=secretary:B；台账=verifications/000033.jsonl#v-000005；手稿号=000033",
+                    "problem": "",
+                    "manuscript_id": "000033",
+                    "manuscript_key": "000033",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000033 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "signed_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000033.md",
+                    "sha256": "8f8d2788dc639488994a9213b200d0a070a641b64d7858f19f409b26b9f8698a",
+                    "bytes": 1981,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=8f8d2788dc63… bytes=1981"
+                  }
+                },
+                "ledger_bit": "not_attempted",
+                "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                "sign_recorded": true,
+                "anchor": {
+                  "checked": true,
+                  "found": true,
+                  "ledger": "verifications/000033.jsonl#v-000005",
+                  "verification_id": "v-000005",
+                  "at": "2026-12-22T21:20:43+08:00",
+                  "verdict": "成立",
+                  "clean": true,
+                  "defect_steps": [],
+                  "why": "台账上最后一行盖着这个 sha 的是 v-000005（成立，2026-12-22T21:20:43+08:00）"
+                },
+                "anchor_source": "ledger",
+                "reason": "签块落进 `manuscripts/B/b-proof-000033.md` 第 3 行（手稿号 000033）"
+              },
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000033.md",
+                "line": 3,
+                "why": "签块写进 `manuscripts/B/b-proof-000033.md` 第 3 行（连续 2/2）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "at": "2026-12-22T21:20:43+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000033.jsonl#v-000005",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3；时间=2026-12-22T21:20:43+08:00；签名者=secretary:B；台账=verifications/000033.jsonl#v-000005；手稿号=000033",
+                  "problem": "",
+                  "manuscript_id": "000033",
+                  "manuscript_key": "000033",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000033 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "signed_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000033.md",
+                  "sha256": "8f8d2788dc639488994a9213b200d0a070a641b64d7858f19f409b26b9f8698a",
+                  "bytes": 1981,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=8f8d2788dc63… bytes=1981"
+                }
+              },
+              "registration": {
+                "checked": true,
+                "state": "opened",
+                "key": "b-register@000033@230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "item_id": "t-000601",
+                "owner": "t-000011",
+                "owner_known": true,
+                "code": "",
+                "reason": "新开「必须收录」义务 t-000601（收件实例 B-digest-1，在飞台账号 t-000011）",
+                "wake": {
+                  "checked": true,
+                  "state": "running",
+                  "task_id": "t-000011",
+                  "at": "2026-12-22T21:20:46+08:00",
+                  "key": "b-awake@000033@230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "instance": "B-digest-1",
+                  "instance_code": "t-000011",
+                  "reason": "板项开在 t-000011 名下（收件实例 B-digest-1）；唤醒判定：t-000011 还在跑（status=running）⇒ 板项它下一拍自己读到"
+                },
+                "owner_instance": "B-digest-1",
+                "owner_source": "statements.created_by",
+                "owner_instance_code": "t-000011",
+                "recipient_address": "B-digest-1",
+                "recipient_state": "addressed",
+                "owner_why": "收件实例 B-digest-1（实例码 t-000011，来源 statements.created_by），此刻在飞 t-000011",
+                "problems": [],
+                "statement_id": "000033"
+              },
+              "statement_id": "000033",
+              "proof_no": 1,
+              "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+              "grade": "",
+              "kind_upgrade": {},
+              "upgrade_note": "",
+              "grade_recomputed": {},
+              "streak": 2,
+              "need": 2,
+              "streak_ok": true,
+              "reason": "签已颁发并落回手稿；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）"
+            },
+            "streak": 2,
+            "need": 2,
+            "streak_ok": true,
+            "projected": 2,
+            "same_sha": true,
+            "state": "signed",
+            "reason": "系统计数 2/2（sign_counting）⇒ 地板已过：由 V 的秘书自动发签（不问模型）；签已颁发并由收方秘书落回手稿（命题行由 B 收录时按正文 sha 认领）",
+            "within_call": 2,
+            "review_call": "4730a32410db",
+            "ledger_streak": 2,
+            "counted_by": "sign_counting",
+            "sign_count": {
+              "checked": true,
+              "ok": true,
+              "count": 2,
+              "need": 2,
+              "review_call": "4730a32410db",
+              "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+              "passes": [
+                {
+                  "verification_id": "v-000004",
+                  "at": "2026-12-22T21:19:58+08:00",
+                  "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "review_call": "4730a32410db",
+                  "review_pass": 1,
+                  "object_sha256": "3f4c5d8eb788369441ec248251f0ff74f80f415fa637e90e60872983da995aa2",
+                  "object_path": "manuscripts/B/b-proof-000033.md",
+                  "round": 4,
+                  "verdict": "成立",
+                  "axis": "clean"
+                },
+                {
+                  "verification_id": "v-000005",
+                  "at": "2026-12-22T21:20:43+08:00",
+                  "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "review_call": "4730a32410db",
+                  "review_pass": 2,
+                  "object_sha256": "3f4c5d8eb788369441ec248251f0ff74f80f415fa637e90e60872983da995aa2",
+                  "object_path": "manuscripts/B/b-proof-000033.md",
+                  "round": 5,
+                  "verdict": "成立",
+                  "axis": "clean"
+                }
+              ],
+              "legacy": false,
+              "counted_by": "sign_counting",
+              "legacy_rows": 0,
+              "decided_by": "secretary_judge",
+              "count_unit": "manuscript+proof_sha256",
+              "unit_manuscript": "manuscripts/B/b-proof-000033.md",
+              "crossed_calls": 1,
+              "calls": [
+                "4730a32410db"
+              ],
+              "anchor_is_last": true,
+              "fault": {},
+              "faults": 0,
+              "non_standing_faults": 0,
+              "mechanical_rows": 0,
+              "replayed": 0,
+              "terminated": "",
+              "why": "秘书断言累计：同一份正文（`manuscripts/B/b-proof-000033.md` / 230abbbec7c9…）按时间跨送审连续 clean 2/2 轮（跨 1 个 review_call；同号重放 0 条不计；老行 0 条不进这一组），已达门槛",
+              "review_call_count": {
+                "checked": true,
+                "ok": true,
+                "count": 2,
+                "need": 2,
+                "review_call": "4730a32410db",
+                "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "passes": [
+                  {
+                    "verification_id": "v-000004",
+                    "at": "2026-12-22T21:19:58+08:00",
+                    "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                    "review_call": "4730a32410db",
+                    "review_pass": 1,
+                    "object_sha256": "3f4c5d8eb788369441ec248251f0ff74f80f415fa637e90e60872983da995aa2",
+                    "object_path": "manuscripts/B/b-proof-000033.md",
+                    "round": 4,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  },
+                  {
+                    "verification_id": "v-000005",
+                    "at": "2026-12-22T21:20:43+08:00",
+                    "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                    "review_call": "4730a32410db",
+                    "review_pass": 2,
+                    "object_sha256": "3f4c5d8eb788369441ec248251f0ff74f80f415fa637e90e60872983da995aa2",
+                    "object_path": "manuscripts/B/b-proof-000033.md",
+                    "round": 5,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  }
+                ],
+                "legacy": false,
+                "counted_by": "sign_counting",
+                "legacy_rows": 0,
+                "decided_by": "",
+                "count_unit": "",
+                "unit_manuscript": "",
+                "crossed_calls": 0,
+                "calls": [],
+                "anchor_is_last": true,
+                "fault": {},
+                "faults": 0,
+                "non_standing_faults": 0,
+                "mechanical_rows": 0,
+                "replayed": 0,
+                "terminated": "",
+                "why": "系统计数：`4730a32410db` 这一趟连续 clean 2/2 轮（同号重放 0 条不计；老行 0 条不进这一组）"
+              },
+              "anchor_pass": 2,
+              "anchor_call": "4730a32410db",
+              "rounds_planned": 2,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "plan_source": "row"
+            },
+            "decided_by": "secretary_judge",
+            "count_unit": "manuscript+proof_sha256",
+            "crossed_calls": 1,
+            "blocked_by_fault": {},
+            "fault": false,
+            "basis": [
+              "system_count=2",
+              "need=2",
+              "decided_by=secretary_judge",
+              "count_unit=manuscript+proof_sha256",
+              "crossed_calls=1",
+              "within_call=2（调用方自称，只作读数）",
+              "counted_by=sign_counting",
+              "auto_issue:floor_passed"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "signed",
+              "ok": true,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000033",
+              "proof_no": 1,
+              "sha": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+              "verification_id": "v-000005",
+              "verdict": "成立",
+              "round": 5,
+              "unresolved_errors": 0,
+              "rows": 5,
+              "proof_rows": 5,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-22T19:12:37+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "182b2cd0724c94d3a34e0f37fad984a6080e24522e2e8e5dc1bed00c79f2245d",
+                  "signed_bit3": false,
+                  "unresolved_errors": 3,
+                  "why": "第1步的存在性论证依赖 V(G) 有限，但命题没有声明 G 为有限图；第3步仅把 V(G) 为有限集写成范围，未纳入命题。"
+                },
+                {
+                  "verification_id": "v-000002",
+                  "verdict": "有毛病",
+                  "round": 2,
+                  "at": "2026-12-22T20:58:03+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "5b042b3bcb3286b740f52f6296a088bd34c945be49f733aa999226932a28f8a8",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第1步已直接使用在册概念「团」，第2步又提到 clique number，但 ## 依赖 为空表，缺必要概念依赖。"
+                },
+                {
+                  "verification_id": "v-000003",
+                  "verdict": "有毛病",
+                  "round": 3,
+                  "at": "2026-12-22T21:16:39+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "f3559efb5892bda1218eb2d1c26597662a0aae60baa18b89c4029174d9bc3dbd",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第4步的无循环断言不成立：第2步所引 stmt:000043 的定义是「最大团的顶点数」，语义上正使用本稿所定义的 maximum clique（000033），形成 000033→000043→000033 的回环；cited_surface=[] 只说明未写字面 stmt 号，不能消除该语义依赖。"
+                },
+                {
+                  "verification_id": "v-000004",
+                  "verdict": "成立",
+                  "round": 4,
+                  "at": "2026-12-22T21:19:58+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "四件均覆盖：有限性保证最大团存在；最大团只按顶点数刻画，ω(G) 的定义与取法无关；G、A、ω(G) 的范围与量词清楚；ω(G) 直接由团与顶点数定义，无循环；所引概念 000030 的用法一致。"
+                }
+              ],
+              "superseded_total": 4,
+              "streak": 2,
+              "need": 2,
+              "streak_ok": true,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000033.jsonl",
+              "why": "000033#p1 的现行正文（sha 230abbbec7c9…）连续 2/2 签「成立」（这一签计划的 2 趟已达成，计划来路 row），最近一签是 v-000005（`verifications/000033.jsonl`）；更早的 4 签已降为历史（见 superseded，不参与判定）",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 2,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "clean",
+              "secretary_fault": false,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {
+              "statement_id": "000033",
+              "proof_no": 1,
+              "within_call": 2,
+              "counted_by": "sign_counting",
+              "count": 2,
+              "streak": 2,
+              "need": 2,
+              "projected": 2,
+              "streak_ok": true,
+              "same_sha": true,
+              "candidate_verdict": "成立",
+              "candidate_axis": "clean",
+              "candidate_defect_step": null,
+              "reading_why": "这一签的门槛由框架按同一份正文的秘书断言现数（按时间跨送审累计、同号重放不增加、fault 立即终止并打回、读不到不算 clean）；调用方递进来的轮数只作读数"
+            },
+            "statement_id": "000033",
+            "manuscript_write": {
+              "state": "written",
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "path": "manuscripts/B/b-proof-000033.md",
+              "line": 3,
+              "why": "签块写进 `manuscripts/B/b-proof-000033.md` 第 3 行（连续 2/2）",
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "proof_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+                "at": "2026-12-22T21:20:43+08:00",
+                "signer": "secretary:B",
+                "ledger": "verifications/000033.jsonl#v-000005",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3；时间=2026-12-22T21:20:43+08:00；签名者=secretary:B；台账=verifications/000033.jsonl#v-000005；手稿号=000033",
+                "problem": "",
+                "manuscript_id": "000033",
+                "manuscript_key": "000033",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000033 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+              "signed_sha256": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3",
+              "artifact": {
+                "checked": true,
+                "registered": true,
+                "path": "manuscripts/B/b-proof-000033.md",
+                "sha256": "8f8d2788dc639488994a9213b200d0a070a641b64d7858f19f409b26b9f8698a",
+                "bytes": 1981,
+                "producer": "agentflow.vsigns",
+                "why": "签块落盘后重登记：sha256=8f8d2788dc63… bytes=1981"
+              }
+            }
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "decision": "不签发",
+              "streak": 1,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "成立",
+              "verification_id": "v-000004",
+              "review_call": "4730a32410db",
+              "terminal": ""
+            },
+            {
+              "pass": 2,
+              "axis": "clean",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "decision": "签发",
+              "streak": 2,
+              "need": 2,
+              "streak_ok": true,
+              "issue": true,
+              "issued": true,
+              "verdict": "成立",
+              "verification_id": "v-000005",
+              "review_call": "4730a32410db",
+              "terminal": "signed"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000033",
+            "manuscript_id": "000033",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "那条命题层判定（v-000001）之后，V 又在 v-000002 判了 fault / scope=style ⇒ 归类已撤回 / 降级",
+            "statement_id": "000033",
+            "rows": 3,
+            "problems": [],
+            "incoming_scope": "",
+            "trigger": {
+              "verification_id": "v-000001",
+              "at": "2026-12-22T19:12:37+08:00",
+              "defect_step": 1,
+              "proof_sha256": "182b2cd0724c94d3a34e0f37fad984a6080e24522e2e8e5dc1bed00c79f2245d",
+              "detail": "回复逐条指出第1步依赖未声明的有限性前提、第2步记号未定义且断言无依据，并明确称缺陷在命题层，故属于有缺陷要指出。"
+            },
+            "retraction": {
+              "verification_id": "v-000002",
+              "at": "2026-12-22T20:58:03+08:00",
+              "axis": "fault",
+              "defect_scope": "style"
+            },
+            "amend": {}
+          }
+        },
+        "error": "",
+        "meta": {},
+        "新消息": [
+          {
+            "板": "- （新）[t-000600] notice·要一个回执 来自 B：停止通知（义务 t-000593 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿）沿边下发给 V：收到即 ack（ack 才算传达到，`draft/84` §2.2）\n- （已读）[t-000461] notice·要一件活 来自 V：实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 e51da325767c06393eb54add543e6444d6485bf84225d9924…（正文截断过，完整内容在台账 detail）"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000600] notice·要一个回执 来自 B：停止通知（义务 t-000593 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿）沿边下发给 V：收到即 ack（ack 才算传达到，`draft/84` §2.2）\n- （已读）[t-000461] notice·要一件活 来自 V：实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 e51da325767c06393eb54add543e6444d6485bf84225d9924…（正文截断过，完整内容在台账 detail）"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：送审方（F / E / B）+ 收方 B（收录时读这一行与稿上的签）；形态：`verifications/<命题号>.jsonl` 的一行 + 未在册档的签发信封 `out/vsigns/<被审正文的 sha>.json` + 稿上的签块；可核字段：`v-NNNN` / `verdict`（成立 / 有毛病）/ `statement_id` / `proof_sha256` / `findings[].step` / `findings[].defect_step`；算做完：两态结论已落、`成立` 时 findings 必须为空（零 finding 才是成立）、`有毛病` 时每条 findings 都带步号且 `defect_step` 非空。\n我在本条线上的位置：证明级验证：把交进来的证明按写成后的样子整体重读，逐条查硬禁令与同段依据，给两态结论；**发签的判定与写盘是两件事**：**签只由你（V 这一侧）颁发**（未在册档写 `out/vsigns/<被审正文的 sha>.json`，把信封交给收方秘书）；**在册档够不够门槛由框架按这一趟的台账现数，落签由收方秘书**（手稿签块与五元位第 3 位都不在你手上）",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000042 V→B：V 对 manuscripts/B/b-proof-000027.md 判「有毛病」（v-000002，defect_step=1），本轮不签发；四处需补：非空性/空集约定、E(A,B) 与「恰有 k 种」的定义精度、A∩B=∅、依赖表点名在册概念。\n- 000043 V→B：stmt 000036（K−4 graph 良定义证明）重审判「成立」，两转秘书轴均 clean、sign_issuance 已签发落盘，可收录\n- 000044 D→M：下界方向收口：stmt:000068（f-proof-000004.md，V 签成立 u-000013）三族构造无缺档覆盖全部合法 (n,k)，RESEARCH.md 与 q:000001 已更新；另报 F-rep27 板项未清\n- 000045 V→B：b-proof-000033 这一版没查成：`## 依赖` 第 2 步那一行引了含 `|` 的原句 max{|A| : …}，未转义 ⇒ 该段读不出（checked=false、surface_n=0），入口检查提前返回，未落台账、未签发；转义后重送\n- 000046 M→D：派 D1 清收工门剩余四个 blocker（穷举欠签降档或重签、依赖面、V 签义务）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42880,
+        "prompt_cache_miss_tokens": 4483,
+        "tokens_in": 47363,
+        "tokens_out": 6273,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000599"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "conductor.ack",
+        "args": {
+          "item_ids": [
+            "t-000600"
+          ],
+          "close": "acked",
+          "note": "已收到 B 的停止通知：000033 旧修复/重送链停手；现行签已按现稿落定（v-000005 成立，两转 clean，sign_issuance=签发）"
+        },
+        "why": "B 的 notice 要一个回执（ack 才算传达到）"
+      },
+      "result": {
+        "tool": "conductor.ack",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-000600"
+          ],
+          "already_done": [
+            "t-000600"
+          ],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-000600",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 1,
+          "requested": 1,
+          "by_task_id": "t-000599",
+          "note": "已收到 B 的停止通知：000033 旧修复/重送链停手；现行签已按现稿落定（v-000005 成立，两转 clean，sign_issuance=签发）",
+          "close": "acked",
+          "reason": "确认了 1 条"
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-000600"
+          ],
+          "already_done": [
+            "t-000600"
+          ],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-000600",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 1,
+          "requested": 1,
+          "by_task_id": "t-000599",
+          "note": "已收到 B 的停止通知：000033 旧修复/重送链停手；现行签已按现稿落定（v-000005 成立，两转 clean，sign_issuance=签发）",
+          "close": "acked",
+          "reason": "确认了 1 条"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46592,
+        "prompt_cache_miss_tokens": 5006,
+        "tokens_in": 51598,
+        "tokens_out": 765,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000599"
+    }
+  ],
+  "final": "V 这一趟：parent_exit 自己叫停（取消信号；`by=parent_exit`、`reason=user`）：第 7 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+  "evidence": [],
+  "stop_reason": "stop_file",
+  "bad_json": 0,
+  "blocked_remaining": {
+    "checked": false,
+    "blocked": [],
+    "blocked_items": [],
+    "why": "stop_file",
+    "reason": "这一趟还没落台账号 ⇒ 剩余任务翻不了（没查成）"
+  },
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 7,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000600"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 1,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 13,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 6,
+    "tokens_in": 264276,
+    "tokens_out": 19176,
+    "usd": 0.014926,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 6,
+    "no_request_calls": 0,
+    "hit": 246400,
+    "miss": 17876,
+    "unknown_calls": 0,
+    "tokens_in": 264276,
+    "hit_rate": 0.9324,
+    "mismatched_calls": 0,
+    "saved_usd": 0.036222,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 200.39,
+  "end_ts": "2026-12-22T21:21:03+08:00",
+  "notes": [
+    "停止通知 t-000600 已 ack（第 5 步读到）",
+    "取消信号已置位（user，by=parent_exit）⇒ 第 7 步之后收工；这一趟不再发起新活，也不再执行收口之外的步骤",
+    "我名下此刻没有在飞的直接子代理 ⇒ 这一趟没有边要通知（不是『通知过了』）",
+    "缓存读数：命中 246400 / 未命中 17876 token，命中率 93.2%（6 次调用）；按 modelcost 口径估算可省 约 0.036222 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000605（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {},
+  "task_id": "t-000599"
+}

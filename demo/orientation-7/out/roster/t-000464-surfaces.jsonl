@@ -1,0 +1,6 @@
+{"at": "2026-12-22T20:25:00+08:00", "kind": "alloc", "name": "F-low1", "owner": "t-000464", "seq": 1, "slot": "S01"}
+{"at": "2026-12-22T20:49:15+08:00", "kind": "alloc", "name": "B-lowreg", "owner": "t-000464", "seq": 2, "slot": "S02"}
+{"at": "2026-12-22T21:00:33+08:00", "kind": "alloc", "name": "F-rep27", "owner": "t-000464", "seq": 3, "slot": "S03"}
+{"at": "2026-12-22T21:08:21+08:00", "kind": "release", "name": "F-low1", "owner": "t-000464", "seq": 4, "slot": "S01"}
+{"at": "2026-12-22T21:08:26+08:00", "kind": "release", "name": "B-lowreg", "owner": "t-000464", "seq": 5, "slot": "S02"}
+{"at": "2026-12-23T04:00:29+08:00", "kind": "release", "name": "F-rep27", "owner": "t-000464", "seq": 6, "slot": "S03"}

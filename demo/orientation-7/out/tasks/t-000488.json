@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:45:51+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 910,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"F 这一趟（由 D 派遣，台账号 t-000488）核完 5 份 b-proof 稿并逐份给出可直接落地的修稿正文；但**一份也没能改成、一份也没拿到干净「成立」**：b-proof 手稿的写口只有 B，F 的三条写路实测被拒（fs 按 `reserved_framework_artifact` 拒；`adopt_claim` 拒 `adopt_family_forbidden`；`summon B` 拒 `forbidden_edge`，框架已自动向 D 发「请代唤」m000037）。逐份诊断（现行 sha 与最新一条 fault 的 object_sha256 逐字对上 ⇒ 五份**都还没改**）与可粘贴替换正文落在 `work/F/fixbrief-000023-000042.md`（sha 582fda064412080cbbf7df064c84832596afc691ac687358a7462a9ebe8a20fc）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\F-20261222-204551-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 27, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "f013b33b6636286ebd565872bd7cb049ac04c0fe8959a93642d20f283065f022",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000488"
+}

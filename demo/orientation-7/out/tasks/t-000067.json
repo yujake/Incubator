@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:15:10+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2789,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核 manuscripts/F/f-proof-000000.md（正文 sha e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963）——两态结论：成立；findings 为空；defect_step=null。逐条核查记录：① 第 1 步：三角形的定义（三角形 = 三个两两相邻的顶点）与有向 3-圈（与 K↻3 同构）定义清楚。被引的 stmt:000005/000002/000003/000022 四条都是定义型（grade=not_applicable），符合定义类引用的标准；② 第 2 步（仅当方向）：每个顶点落在有向 3-圈中，就落在三角形中，由定义一步直接推出，没有额外前提；③ 第 3 步：不变式 (I)（F 中每条边有唯一方向，且 𝒯 中每个三角形的三条边构成有向 3-圈）在 𝒯=∅、F=∅ 时显然成立（空真）；④ 第 4 步：v 未被 𝒯 覆盖 ⇒ v 不在任何 T'∈𝒯 的顶点集中 ⇒ 任何与 v 关联的边都不在 F=∪_{T'∈𝒯}E(T') ⇒ 特别 va∉F、vb∉F；这一推论逐步成立（假设“每个顶点落在某个三角形中”给出一条含 v 的三角形 T={v,a,b}）。⑤ 第 5 步情形 i（ab∉F）：va, ab, bv 都不在 F，定向 v→a→b→v 不会与任何既有方向冲突，(I) 保持，v 新覆盖；⑥ 第 6 步情形 ii（ab∈F）：由 (I) 边 ab 已有唯一方向；按 a、b 的对称性交换它们的名称后，设 ab 的方向为 a→b；va、vb 不在 F，定向 v→a、b→v 得 v→a→b→v 有向 3-圈，(I) 保持；这里的对称性论证成立（T 与 𝒯 的定义对 a、b 的命名均对称，交换不改变已有的 F）；⑦ 第 7 步：每次扩充至少新增一个未覆盖顶点，且不取消任何已覆盖顶点，故覆盖集严格增大；V 有限 ⇒ 至多 |V| 步终止；终止时没有未覆盖顶点，否则第 4–6 步仍可再扩充；⑧ 第 8 步：F 上的方向保留，E∖F 中每条边任取一个方向，由 (I) 每个 T∈𝒯 仍是有向 3-圈，且 𝒯 覆盖全部顶点 ⇒ 结论；这一步不存在“边已定向却再赋方向”的冲突；⑨ 第 9 步：两方向合并，命题得证。六条角度（前提、计算、逻辑、强度、台账一致、依赖面）逐条检查，没有发现要修改之处；第 4 步中“与 v 关联的边都不属于 F”是整步的关键，我单独核对过，成立。签的读数：verify.verify_proof 返回 verdict=成立、findings=[]、unresolved_errors=0、verification_id=u-000003，签块已由收方秘书 secretary:F 落回该稿（连续 2/2 成立，签块写的是本条正文 sha）。若需要修改：无。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-191510-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "7041b1f340e7898d241f29f5e222c91c13a7f121f207fea38ca8cbae5bb24fe7",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000067"
+}

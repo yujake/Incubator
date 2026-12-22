@@ -1,0 +1,954 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审 manuscripts/B/b-proof-000029.md：stmt:000029（概念 transitive ordering）的良定义证明。判「成立」或「有毛病」，成立即签发。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000029.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：The unique vertex ordering induced by a transitive orientat…\n\n- 标签：transitive ordering\n\n## 命题\n\nThe unique vertex ordering induced by a transitive orientation of a complete graph, with every edge directed from the earlier to the later vertex.\n\n## 证明\n\n**存在。** 直接构造：取完全图 K_n 的任一线性顺序 v₁,…,v_n，把每条边从较前的顶点指向较后的顶点，所得定向是 K↻3-free 的（任一三角形上三点按序成传递）；令 x 先于 y 当且仅当边 xy 从 x 指向 y，则该关系是顶点集上的全序（反对称、传递、完全），故诱导出的顶点排序存在，不诉诸任何未登记者。\n\n**与选择无关。** 该排序由定向本身唯一决定（「先于」关系完全由弧方向定义），不含任何选取；同一同构类上的排序在同构意义下一致。\n\n**范围与类型。** 顶点集有限；排序是顶点集上的全序；对每个固定的顶点集，线性顺序全体有限。\n\n**无循环。** 只用到「完全图」「线性顺序」「全序」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000029.md",
+          "encoding": "utf-8",
+          "bytes_read": 1335,
+          "total_bytes": 1335,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 689,
+          "shown_chars": 689,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "60fcce15aa4d734fc46e8efee589a9f0b84067883993eb9122d6c5dce73bb4dd"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1201,
+        "tokens_in": 38961,
+        "tokens_out": 104,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000518"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000029"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000029",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "transitive ordering",
+          "statement_text": "The unique vertex ordering induced by a transitive orientation of a complete graph, with every edge directed from the earlier to the later vertex.",
+          "statement_full": "The unique vertex ordering induced by a transitive orientation of a complete graph, with every edge directed from the earlier to the later vertex.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000029.md"
+          },
+          "manuscript_sha256": {
+            "1": "103cf70eceb5a3a27fa81c6f70bc37758f7ffc4e1e84f2124f8303556aed1708"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000029",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000518"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000029.md",
+          "why": "核对这份稿的依赖面：是否真的没有引用任何在册命题"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000029.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38144,
+        "prompt_cache_miss_tokens": 2384,
+        "tokens_in": 40528,
+        "tokens_out": 5939,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000518"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000029",
+          "limit": 20
+        },
+        "why": "看 stmt:000029 这条此前审过几轮、结论分别是什么（判断重送闸与历史）"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 3,
+          "items": [
+            {
+              "at": "2026-12-22T19:16:51+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第1步原句「由传递定向的存在性（见 transitive orientation）」既未引到可核的在册条目，`## 依赖` 也是 0 行；同段没有给出完全图上传递定向的存在性推导。若该词只是概念定义，也不自动给出存在性。需补上已签概念/条目的登记依据，或在此步内给出存在性的推导；否则良定性证明的「存在」一项未被支撑。",
+                  "kind": "无依据步骤（缺必要概念依赖）",
+                  "level": "error",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000029.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000029.md",
+              "object_sha256": "48ab552bd3e535d35d1b6f08502beb84a25d5aa97f6b68966938464ccb0a49cc",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 248,
+              "proof_sha256": "0a202c442d7b6cc5427c0c9bf7a742b19573a1a8a217bd83fc9060a125ea40e8",
+              "quote": "由传递定向的存在性（见 transitive orientation）",
+              "review_call": "42a72c96268b",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000057",
+              "reviewer_task_id": "t-000057",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 明确指出第 1 步诉诸未登记、无在册 id 的「transitive orientation」，同段也未给出构造或推导，导致存在性这一步缺少依据，属于证明链上的洞（报告还有缺漏：citation_checks 为空，且只点了第 1 步）。",
+                "report_gap": ""
+              },
+              "statement_id": "000029",
+              "stmt_id": "000029",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V4",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "由传递定向的存在性（见 transitive orientation）",
+                    "why": "第1步把存在性诉诸一个未登记依赖、未给在册 id 的条目，同段未构造，存在性一步无依据。"
+                  },
+                  {
+                    "quote": "既未引到可核的在册条目，`## 依赖` 也是 0 行",
+                    "why": "该引用没有可核的登记依据，依赖表为空。"
+                  },
+                  {
+                    "quote": "同段没有给出完全图上传递定向的存在性推导。若该词只是概念定义，也不自动给出存在性。",
+                    "why": "同段缺少存在性推导；概念定义本身不构成存在性结论。"
+                  },
+                  {
+                    "quote": "需补上已签概念/条目的登记依据，或在此步内给出存在性的推导；否则良定性证明的「存在」一项未被支撑。",
+                    "why": "指出的补救方向：补登记依据或补存在性推导，否则「存在」一项无支撑。"
+                  }
+                ],
+                "text": "第1步：良定性证明中「存在」这一项缺支撑。该步用「由传递定向的存在性（见 transitive orientation）」带出完全图上传递定向的存在性，但没有落到可核的在册条目（`## 依赖` 为 0 行），同段也没有给出该存在性的推导；即便这里只是把它当概念定义，也不等于给出了存在性。下一步补：补上已签概念或条目的登记依据，或者在该步内补出完全图上传递定向存在性的推导，使「存在」一项有据。"
+              },
+              "why": "第1步把完全图上传递定向的存在性诉诸未登记依赖、未给在册 id 的「transitive orientation」，同段也未构造，故存在性一步无依据。"
+            },
+            {
+              "at": "2026-12-22T19:36:22+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000029.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000029.md",
+              "object_sha256": "60fcce15aa4d734fc46e8efee589a9f0b84067883993eb9122d6c5dce73bb4dd",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 313,
+              "proof_sha256": "23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108",
+              "quote": "",
+              "review_call": "89d47e1bd731",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000211",
+              "reviewer_task_id": "t-000211",
+              "round": 2,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "这段回复对证明的四件承重内容逐项给出了核对结论，未指出任何缺陷，并明确判定成立；没有仅凭语气自信跳过审查，也没有停在判不了。",
+                "report_gap": "未记录反例尝试的位置，也未写逐关核对的记录"
+              },
+              "statement_id": "000029",
+              "stmt_id": "000029",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000002",
+              "verifier": "agent-V-V7",
+              "why": "四件承重内容均覆盖：以线性顺序构造传递定向故存在，由弧方向定义“先于”故排序对固定定向唯一且与代表元选择无关，有限顶点集、严格全序及有限个线性顺序的范围类型清楚，且只用先行概念而无循环；未发现需改之处。"
+            },
+            {
+              "at": "2026-12-22T19:37:11+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "定义正文的对象是“给定完全图的传递定向所诱导的排序”，因此存在性应对任意允许的传递定向 D 成立。这里先选线性顺序构造一个特定 D，再对这一个 D 定义先于关系并断言全序；未证明任取给定 D 时 x<y iff xy 从 x 指向 y 是传递、完全且反对称。应固定任意传递定向并用其传递性推出先于关系为全序，或明确本文只定义该构造出的特定定向。",
+                  "kind": "量词/存在性对象不符",
+                  "level": "error",
+                  "step": 1
+                },
+                {
+                  "detail": "“所得定向是 K↻3-free 的（任一三角形上三点按序成传递）”中的 K↻3-free 未在命题、证明或依赖中定义，也未说明 K↻3-free 与 transitive orientation 的关系；若它意在表达无有向三环，应明确记号并补上完全图定向中无有向三环推出传递性的依据，或直接验证所构造定向的传递性。",
+                  "kind": "未定义记号/未说明等价",
+                  "level": "warning",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000029.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000029.md",
+              "object_sha256": "60fcce15aa4d734fc46e8efee589a9f0b84067883993eb9122d6c5dce73bb4dd",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 313,
+              "proof_sha256": "23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108",
+              "quote": "令 x 先于 y 当且仅当边 xy 从 x 指向 y，则该关系是顶点集上的全序（反对称、传递、完全），故诱导出的顶点排序存在，不诉诸任何未登记者。",
+              "review_call": "89d47e1bd731",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "t-000211",
+              "reviewer_task_id": "t-000211",
+              "round": 3,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "回复明确指到第 1 步的证明漏洞：只对由自选线性顺序构造出的那一个定向断言先于关系为全序，未证明命题所要求的任意传递定向都会诱导出顶点排序，并另指出 K↻3-free 记号未定义，故不是「没问题」。",
+                "report_gap": ""
+              },
+              "statement_id": "000029",
+              "stmt_id": "000029",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000003",
+              "verifier": "agent-V-V7",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "存在段只对由自选线性顺序构造出的那个定向断言先于关系为全序，却没有证明命题所要求的任意传递定向都会诱导出顶点排序。",
+                    "why": "说明存在性论证存在量词/对象不符：只处理了特定构造出的定向。"
+                  },
+                  {
+                    "quote": "这里先选线性顺序构造一个特定 D，再对这一个 D 定义先于关系并断言全序；未证明任取给定 D 时 x<y iff xy 从 x 指向 y 是传递、完全且反对称。",
+                    "why": "指出需要固定任意传递定向并证明先于关系为全序，或明确只定义特定定向。"
+                  },
+                  {
+                    "quote": "“所得定向是 K↻3-free 的（任一三角形上三点按序成传递）”中的 K↻3-free 未在命题、证明或依赖中定义，也未说明 K↻3-free 与 transitive orientation 的关系；若它意在表达无有向三环，应明确记号并补上完全图定向中无有向三环推出传递性的依据，或直接验证所构造定向的传递性。",
+                    "why": "指出记号未定义、与传递定向的关系未说明，并给出补定义或补推导的下一步。"
+                  }
+                ],
+                "text": "第1步：存在性论证需要覆盖任意给定的传递定向 D。当前先选线性顺序构造出一个特定 D，再只对这个 D 定义先于关系并断言全序，未证明任取给定 D 时 x<y 当且仅当 xy 从 x 指向 y 具有传递、完全、反对称。下一步应固定任意传递定向，用其传递性推出先于关系为全序；或者明确本文只定义该构造出的特定定向。另需处理 K↻3-free：在命题、证明或依赖中定义该记号并说明它与 transitive orientation 的关系；若其意为无有向三环，则应明确记号，补上完全图定向中无有向三环推出传递性的依据，或直接验证所构造定向的传递性。"
+              },
+              "why": "存在段只对由自选线性顺序构造出的那个定向断言先于关系为全序，却没有证明命题所要求的任意传递定向都会诱导出顶点排序。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 3 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39680,
+        "prompt_cache_miss_tokens": 1656,
+        "tokens_in": 41336,
+        "tokens_out": 3372,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000518"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000029",
+          "proof_manuscript": "manuscripts/B/b-proof-000029.md",
+          "defect_scope": "proof",
+          "why": "整体重读该稿：在册命题带稿送审，正文以稿为准，签落回这份稿"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000029",
+          "verification_id": "",
+          "verdict": "有毛病",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108",
+          "proof_chars": 313,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "verifications/000029.jsonl#v-000003",
+          "reason": "verifications/000029.jsonl#v-000003：打回站住（同一份正文不重复判）",
+          "detail": "这一份正文已经被打回过 ⇒ 这一趟不问模型、不落台账行、不签发。业主 2026-11-06（裁定 3）的口径：判有毛病就立刻打回、不再起新一轮，等下一次提交时重新数 —— 同一份正文（同一个 sha）重送不会把门槛续上：那一份正文在发签之前出现过 fault，框架的累计里它仍然是终止符（**fault 立即终止、跨送审也算**，2026-11-28 业主裁定），所以「另一次送审攒够了门槛」不成立。台账读数：000029#p1 的现行正文（sha 23a4d87df83a…）最近一签是 v-000003：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：存在段只对由自选线性顺序构造出的那个定向断言先于关系为全序，却没有证明命题所要求的任意传递定向都会诱导出顶点排序。）；更早的 2 签已降为历史（见 superseded），不能把它翻回「成立」。处置：按 findings / 洗过的转达改稿；改过字（正文 sha 变了）之后重送，门槛由框架按那一份正文的秘书断言现数；签到位才算过。这一条不是「没查成」，也不是「又签住了」：它是打回。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "axis": "fault",
+            "decision": "",
+            "reason": "000029#p1 的现行正文（sha 23a4d87df83a…）最近一签是 v-000003：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：存在段只对由自选线性顺序构造出的那个定向断言先于关系为全序，却没有证明命题所要求的任意传递定向都会诱导出顶点排序。）；更早的 2 签已降为历史（见 superseded），不能把它翻回「成立」",
+            "basis": [
+              "台账读数：verifications/000029.jsonl#v-000003"
+            ],
+            "source": "ledger:rejected",
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/2",
+              "row=（没有编号）"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000029",
+              "proof_no": 1,
+              "sha": "23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108",
+              "verification_id": "v-000003",
+              "verdict": "有毛病",
+              "round": 3,
+              "unresolved_errors": 1,
+              "rows": 3,
+              "proof_rows": 3,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-22T19:16:51+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "0a202c442d7b6cc5427c0c9bf7a742b19573a1a8a217bd83fc9060a125ea40e8",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第1步把完全图上传递定向的存在性诉诸未登记依赖、未给在册 id 的「transitive orientation」，同段也未构造，故存在性一步无依据。"
+                },
+                {
+                  "verification_id": "v-000002",
+                  "verdict": "成立",
+                  "round": 2,
+                  "at": "2026-12-22T19:36:22+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "四件承重内容均覆盖：以线性顺序构造传递定向故存在，由弧方向定义“先于”故排序对固定定向唯一且与代表元选择无关，有限顶点集、严格全序及有限个线性顺序的范围类型清楚，且只用先行概念而无循环；未发现需改之处。"
+                }
+              ],
+              "superseded_total": 2,
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000029.jsonl",
+              "why": "000029#p1 的现行正文（sha 23a4d87df83a…）最近一签是 v-000003：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：存在段只对由自选线性顺序构造出的那个定向断言先于关系为全序，却没有证明命题所要求的任意传递定向都会诱导出顶点排序。）；更早的 2 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000029"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000029",
+            "manuscript_id": "000029",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40576,
+        "prompt_cache_miss_tokens": 4287,
+        "tokens_in": 44863,
+        "tokens_out": 3184,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000518"
+    },
+    {
+      "index": 5,
+      "shape": "final",
+      "payload": {
+        "final": "审 manuscripts/B/b-proof-000029.md（stmt:000029，概念「transitive ordering」的良定义证明）。结论：有毛病（打回，不签发）。verify.verify_proof 回 state=rejected：这份稿 `## 证明` 的 sha=23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108，与 v-000003 审的是同一份（文件 sha 60fcce15aa4d734fc46e8efee589a9f0b84067883993eb9122d6c5dce73bb4dd，正文一字未改）；台账上最近一签的秘书轴是 fault ⇒ 同一份正文不重复判、不落新台账行、不签发，改过字（正文 sha 变了）再重送才重新数门槛。缺陷（defect_step=1）：(1) 第 1 步「存在」段量词/存在性对象不符 —— 概念说的是「完全图的一个传递定向所诱导的（唯一）顶点排序」，良定义须证对任意传递定向 D，关系 x≺y ⇔ xy 从 x 指向 y 是顶点集上的全序（传递性由 D 的传递性给、完全性由 K_n 完全给）；现文先取任一线性顺序构造出一个特定定向，再对它断言先于关系为全序，只证了反方向的特例，且该特例的传递性也是断言。补法：固定任意传递定向 D，由 D 的传递性 ⇒ ≺ 传递、K_n 完全 ⇒ ≺ 完全，故 ≺ 是严格全序、排序由 D 唯一决定；或明确本定义只针对该构造出的定向。(2) 第 1 步 K↻3-free 这一记号在命题/证明/依赖里均未定义，也未说明它与 transitive orientation 的关系，只是断言；补定义并补「K_n 定向无有向三角形 ⇒ 传递」，或删去它直接验证构造定向的传递性。已核无事：`## 依赖` 为空且 verify.cited_surface 读数 surface_n=0、not_in_ledger 空（无引用不干净条目）；四段只用完全图/线性顺序/全序等先行概念，无循环依赖；「与选择无关」「范围与类型」两段没有要改之处。下一步给 B：改 `## 证明` 使 sha 改变后再送审。",
+        "evidence": [
+          "stmt:000029",
+          "manuscripts/B/b-proof-000029.md",
+          "v-000003",
+          "v-000002",
+          "v-000001"
+        ],
+        "notify": {
+          "to": "t-000011",
+          "summary": "b-proof-000029 审毕：有毛病（打回，不签发）—— 证明正文 sha 与 v-000003 同一份（未改字），缺陷在第 1 步「存在」段（量词/对象不符）与未定义的 K↻3-free",
+          "body": "**结论：有毛病（打回，不签发）。**\n\n- 被审：`manuscripts/B/b-proof-000029.md`（stmt:000029，概念 transitive ordering 的良定义证明）。\n- `verify.verify_proof` 回 `state=rejected`：这份稿 `## 证明` 的 sha=`23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108`（文件 sha `60fcce15aa4d734fc46e8efee589a9f0b84067883993eb9122d6c5dce73bb4dd`），与 v-000003 审的完全同一份，正文一字未改；台账里同一份正文最近一签的秘书轴是 fault（跨送审也算终止符）⇒ 不重复判、不落新行、不签发；更早的 v-000002「成立」已降为历史。\n\n**缺陷（defect_step=1）：**\n1. 第 1 步「存在」段 —— 量词/存在性对象不符（error）。原文：「取完全图 K_n 的任一线性顺序 v₁,…,v_n，把每条边从较前的顶点指向较后的顶点……令 x 先于 y 当且仅当边 xy 从 x 指向 y，则该关系是顶点集上的全序」。概念说的是「完全图的**一个**传递定向所诱导的唯一排序」，良定义须证：对**任意**传递定向 D，x≺y ⇔ xy 从 x 指向 y 是顶点集上的全序。现证明只构造出一个特定定向并只对它断言 —— 证的是反方向的特例，且该特例的传递性也只是断言。补法：固定任意传递定向 D，由 D 的传递性 ⇒ ≺ 传递、K_n 完全 ⇒ ≺ 完全，故 ≺ 是严格全序、排序由 D 唯一决定；或明确本定义只针对该构造出的定向。\n2. 第 1 步 —— 记号 K↻3-free 在命题、证明、依赖里都没有定义，也没说明它与 transitive orientation 的关系（「任一三角形上三点按序成传递」是断言）。补法：给出定义并补「K_n 的定向无有向三角形 ⇒ 传递」，或删去它直接验证构造定向的传递性。\n\n**已核无事：** `## 依赖` 为空，`verify.cited_surface` 读数 surface_n=0 / not_in_ledger 空（无引用等级不足的条目）；四段只用完全图、线性顺序、全序等先行概念，无循环依赖；「与选择无关」「范围与类型」两段没有要改之处。\n\n**下一步（给 B）：** 改 `## 证明` 使正文 sha 改变（把上面两条补进去）后再送审；同一份 sha 不改字重送不会过。",
+          "refs": [
+            "stmt:000029",
+            "v-000003"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'v-000003' 立不住：引用的前序手稿 'v-000003' 不在盘上 ⇒ 不许凭空引用（溯源链断了）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44032,
+        "prompt_cache_miss_tokens": 3622,
+        "tokens_in": 47654,
+        "tokens_out": 4485,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000518"
+    }
+  ],
+  "final": "审 manuscripts/B/b-proof-000029.md（stmt:000029，概念「transitive ordering」的良定义证明）。结论：有毛病（打回，不签发）。verify.verify_proof 回 state=rejected：这份稿 `## 证明` 的 sha=23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108，与 v-000003 审的是同一份（文件 sha 60fcce15aa4d734fc46e8efee589a9f0b84067883993eb9122d6c5dce73bb4dd，正文一字未改）；台账上最近一签的秘书轴是 fault ⇒ 同一份正文不重复判、不落新台账行、不签发，改过字（正文 sha 变了）再重送才重新数门槛。缺陷（defect_step=1）：(1) 第 1 步「存在」段量词/存在性对象不符 —— 概念说的是「完全图的一个传递定向所诱导的（唯一）顶点排序」，良定义须证对任意传递定向 D，关系 x≺y ⇔ xy 从 x 指向 y 是顶点集上的全序（传递性由 D 的传递性给、完全性由 K_n 完全给）；现文先取任一线性顺序构造出一个特定定向，再对它断言先于关系为全序，只证了反方向的特例，且该特例的传递性也是断言。补法：固定任意传递定向 D，由 D 的传递性 ⇒ ≺ 传递、K_n 完全 ⇒ ≺ 完全，故 ≺ 是严格全序、排序由 D 唯一决定；或明确本定义只针对该构造出的定向。(2) 第 1 步 K↻3-free 这一记号在命题/证明/依赖里均未定义，也未说明它与 transitive orientation 的关系，只是断言；补定义并补「K_n 定向无有向三角形 ⇒ 传递」，或删去它直接验证构造定向的传递性。已核无事：`## 依赖` 为空且 verify.cited_surface 读数 surface_n=0、not_in_ledger 空（无引用不干净条目）；四段只用完全图/线性顺序/全序等先行概念，无循环依赖；「与选择无关」「范围与类型」两段没有要改之处。下一步给 B：改 `## 证明` 使 sha 改变后再送审。",
+  "evidence": [
+    "stmt:000029",
+    "manuscripts/B/b-proof-000029.md",
+    "v-000003",
+    "v-000002",
+    "v-000001"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 6,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 10,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 5,
+    "tokens_in": 213342,
+    "tokens_out": 17084,
+    "usd": 0.012823,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 5,
+    "no_request_calls": 0,
+    "hit": 200192,
+    "miss": 13150,
+    "unknown_calls": 0,
+    "tokens_in": 213342,
+    "hit_rate": 0.9384,
+    "mismatched_calls": 0,
+    "saved_usd": 0.02943,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 254.437,
+  "end_ts": "2026-12-22T20:56:56+08:00",
+  "notes": [
+    "收工没有可用 notify 表（notify.refs 里的 'v-000003' 立不住：引用的前序手稿 'v-000003' 不在盘上 ⇒ 不许凭空引用（溯源链断了））⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 200192 / 未命中 13150 token，命中率 93.8%（5 次调用）；按 modelcost 口径估算可省 约 0.029430 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000536（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "审 manuscripts/B/b-proof-000029.md（stmt:000029，概念「transitive ordering」的良定义证明）。结论：有毛病（打回，不签发）。verify.verify_proof 回 state=rejected：这份稿 `## 证明` 的 sha=23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108，与 v-000003 审的是同一份（文件 sha 60fcce15aa4d734fc46e8efee589a9f0b84067883993eb9122d6c5dce73bb4dd，正文一字未改）；台账上最近一签的秘书轴是 fault ⇒ 同一份正文不重复判、不落新台账行、不签发，改过字（正文 sha 变了）再重送才重新数门槛。缺陷（defect_step=1）：(1) 第 1 步「存在」段量词/存在性对象不符 —— 概念说的是「完全图的一个传递定向所诱导的（唯一）顶点排序」，良定义须证对任意传递定向 D，关系 x≺y ⇔ xy 从 x 指向 y 是顶点集上的全序（传递性由 D 的传递性给、完全性由 K_n 完全给）；现文先取任一线性顺序构造出一个特定定向，再对它断言先于关系为全序，只证了反方向的特例，且该特例的传递性也是断言。补法：固定任意传递定向 D，由 D 的传递性 ⇒ ≺ 传递、K_n 完全 ⇒ ≺ 完全，故 ≺ 是严格全序、排序由 D 唯一决定；或明确本定义只针对该构造出的定向。(2) 第 1 步 K↻3-free 这一记号在命题/证明/依赖里均未定义，也未说明它与 transitive orientation 的关系，只是断言；补定义并补「K_n 定向无有向三角形 ⇒ 传递」，或删去它直接验证构造定向的传递性。已核无事：`## 依赖` 为空且 verify.cited_surface 读数 surface_n=0、not_in_ledger 空（无引用不干净条目）；四段只用完全图/线性顺序/全序等先行概念，无循环依赖；「与选择无关」「范围与类型」两段没有要改之处。下一步给 B：改 `## 证明` 使 sha 改变后再送审。",
+    "evidence": [
+      "stmt:000029",
+      "manuscripts/B/b-proof-000029.md",
+      "v-000003",
+      "v-000002",
+      "v-000001"
+    ],
+    "notify": {
+      "to": "t-000011",
+      "summary": "b-proof-000029 审毕：有毛病（打回，不签发）—— 证明正文 sha 与 v-000003 同一份（未改字），缺陷在第 1 步「存在」段（量词/对象不符）与未定义的 K↻3-free",
+      "body": "**结论：有毛病（打回，不签发）。**\n\n- 被审：`manuscripts/B/b-proof-000029.md`（stmt:000029，概念 transitive ordering 的良定义证明）。\n- `verify.verify_proof` 回 `state=rejected`：这份稿 `## 证明` 的 sha=`23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108`（文件 sha `60fcce15aa4d734fc46e8efee589a9f0b84067883993eb9122d6c5dce73bb4dd`），与 v-000003 审的完全同一份，正文一字未改；台账里同一份正文最近一签的秘书轴是 fault（跨送审也算终止符）⇒ 不重复判、不落新行、不签发；更早的 v-000002「成立」已降为历史。\n\n**缺陷（defect_step=1）：**\n1. 第 1 步「存在」段 —— 量词/存在性对象不符（error）。原文：「取完全图 K_n 的任一线性顺序 v₁,…,v_n，把每条边从较前的顶点指向较后的顶点……令 x 先于 y 当且仅当边 xy 从 x 指向 y，则该关系是顶点集上的全序」。概念说的是「完全图的**一个**传递定向所诱导的唯一排序」，良定义须证：对**任意**传递定向 D，x≺y ⇔ xy 从 x 指向 y 是顶点集上的全序。现证明只构造出一个特定定向并只对它断言 —— 证的是反方向的特例，且该特例的传递性也只是断言。补法：固定任意传递定向 D，由 D 的传递性 ⇒ ≺ 传递、K_n 完全 ⇒ ≺ 完全，故 ≺ 是严格全序、排序由 D 唯一决定；或明确本定义只针对该构造出的定向。\n2. 第 1 步 —— 记号 K↻3-free 在命题、证明、依赖里都没有定义，也没说明它与 transitive orientation 的关系（「任一三角形上三点按序成传递」是断言）。补法：给出定义并补「K_n 的定向无有向三角形 ⇒ 传递」，或删去它直接验证构造定向的传递性。\n\n**已核无事：** `## 依赖` 为空，`verify.cited_surface` 读数 surface_n=0 / not_in_ledger 空（无引用等级不足的条目）；四段只用完全图、线性顺序、全序等先行概念，无循环依赖；「与选择无关」「范围与类型」两段没有要改之处。\n\n**下一步（给 B）：** 改 `## 证明` 使正文 sha 改变（把上面两条补进去）后再送审；同一份 sha 不改字重送不会过。",
+      "refs": [
+        "stmt:000029",
+        "v-000003"
+      ]
+    }
+  },
+  "task_id": "t-000518"
+}

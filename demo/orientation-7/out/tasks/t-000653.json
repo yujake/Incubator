@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T22:44:44+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3810,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"收尾清账第二趟（D·t-000653）回执 —— 清了 0 条板项（一条都翻不动），台账侧判类做全：12 条 v_sign_obligations 逐条归到四类，可清的在上一趟已清，剩下的卡在框架侧/归属策略。\\n\\n【清了哪几条】\\n· 本轮新增收录 0 条、新增 abandon 0 条。点名 8 条里的 6 条（stmt:000033 / 000045 / 000047 / 000023 / 000042 / 000026）经 manuscripts.submission_reading 现读已是 signed=true、state=submitted、via=ingested_to_ledger（000033 是 v-000005 重签、正文 sha 230abbec…、21:35:09 提交；000045 21:00:47；000047 21:01:15；000023 20:50:43；000042 21:01:09；000026 21:08:23）⇒ 台账侧已满足。另核 000021（20:51:44）、000039（20:51:12）、000044（21:00:41）、000036（21:06:59）同为已签已提交。\\n\\n【剩哪几条 · 逐条判类】\\n1) open_owed 2 条（真没清）：\\n　· stmt:000001（t-000221，v-resubmit@000001@26d3a2cf…）：b-proof-000001.md signed=false / unsubmitted，现行正文 sha 26d3a2cf… = verifications/000001.jsonl 末条 v-000005 的 proof_sha256（verdict 有毛病、defect_step 2）⇒ 同 sha 重送必原样打回；B-close2-1（t-000654）未重送，台账未动（proof_text 空、bits.proof=false、reviewed=false、strong_conjecture、numeric verified）。\\n　· stmt:000002（t-000203，v-resubmit@000002@14bc4589…）：b-proof-000002.md signed=false / unsubmitted，现行 sha df4f62a3…、v-000001 判 step 1 盖的是 14bc4589…（已改稿）；B 侧重送被门受控拒（未过）。\\n2) sign_without_row：本轮 0 条（signed_unregistered×3 的 t-000238 是 b-register@000041@18377187…、t-000251、t-000322 未构成需我收录的新签，B 侧已按 b-register 通道处置）。\\n3) abandon 覆盖 6 条：stmt:000027 / 000028 / 000029 / 000031 / 000034 / 000040（t-000151=000031、t-000248=000040、t-000254=000028，另有 000027/000028/000034/000040 的早期 block 行）——按四档已弃，但 item_state 仍 block。\\n4) sign_after_abandon / voided_after_sign：无新例。\\n5) 未签稿分档：statements_unsigned 4 条中 000062 / 000063 / 000069（cross_check、own_result 猜想）与 000001 的数值面是 e-num / 数值档合法形态（proof_text 留空、strong_conjecture、无需 V 签）；e-proof-000000/000001/000002 三条穷举行属要 V 签那一档但卡在 verify_proof 内部错 ValueError: negative shift count（已三次复现，本轮未重试）；b-proof-000001（同 sha 缺陷签）、b-proof-000063（signed=false / unsubmitted、现行 sha f1e8b92e…）是真欠签。\\n\\n【卡在哪一步】\\n· 板项层：这 12 条（以及同一命题的重复 block 行）parent_task_id=t-000001，清板项唯一入口是 conductor.void_items，D 越权（not_authorized），M 侧亦被拒（t-000001 顶趟行）⇒ 板项一条都消不掉，收工门读的 12",
+ "payload_sha256": "e1c9726244a55a758c426336bd43bb9d409a4b6fa46d6d048105f3aaef6497a4",
+ "readings": {},
+ "role": "D",
+ "status": "done",
+ "task_id": "t-000653"
+}

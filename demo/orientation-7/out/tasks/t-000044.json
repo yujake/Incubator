@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:29:56+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3416,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"三条命题 P1/P2/P3 全部落稿并拿到 V 签（成立），attack_plans plan_id=000000 名下三份稿 3/3 已签。\\n\\n【稿路径与 V 结论】\\n1) manuscripts/F/f-proof-000000.md — P1（三角形覆盖 ⟺ 存在定向使每顶点属于有向 3-圈，贪心构造）｜V 判词：成立（findings 为空，2/2）｜正文 sha e217f37ee4ad…\\n2) manuscripts/F/f-proof-000001.md — P2（连通无桥 + 每顶点在三角形中 ⇒ 强连通定向且每顶点属于有向 3-圈）｜V 判词：成立（findings 为空，2/2，台账 u-000005）｜正文 sha 7068b31cd733…\\n3) manuscripts/F/f-proof-000002.md — P3（n 顶点简单 k-正则、k>n/2 ⇒ |N(u)∩N(v)| ≥ 2(k−1)−(n−2)=2k−n≥1，G 连通无桥每顶点在三角形中，套 P2）｜V 判词：成立（findings 为空，2/2，台账 u-000007）｜正文 sha 568f6f254ee2…\\n\\n【对 D 证明思路的逐条核验（全成立，无需修或反例）】\\n① va、vb ∉ F：对。v 未被覆盖 ⇒ v ∉ ⋃_{T'∈𝒯}V(T')，而 F=⋃_{T'∈𝒯}E(T') 的每条边两端都在某个 T' 里，故任何含 v 的边不在 F 中。\\n② ab 已定向时的相容性：对。只需把新加的两条边定向成 b→v、v→a（若已有 a→b），不触碰旧边；旧边方向由 𝒯 的定向唯一确定，新增边必新，不产生冲突。\\n③ F 各连通分支强连通：对。每条边落在某个有向 3-圈（强连通）里，且两强连通子图共顶点则其并强连通；分支内任意路径的边所在三角形逐对共顶点形成链，沿链的并强连通。\\n④ 收缩后剩余边仍在圈上／M 无桥：对，我在稿中用了更直接的一版论证：e∈E∖F 不属于任何 F-分支，G−e 连通 ⇒ 把每个连通的 F-分支各缩成一点后 M−e 仍连通 ⇒ e 不是 M 的桥。\\n⑤ Robbins 定理用于多重图：我在稿中给了自足证明（沿割点/耳分解归纳，允许平行边与自环；自环不影响强连通），不引外部定理，避免未在册引用的风险。\\n\\n【计划与轮次】attack_plans plan_id=000000，problem_key=triangle-orientation-global-strong，预算 max_rounds=8 / max_parallel_subgoals=3 / max_persist_attempts=3 / max_depth=2；已跑 6 轮 step（rounds 1–6）：第 1 轮 P1 落稿（000000）；第 2、3 轮 manuscript_frozen / 产物校验拒收（s1 已签稿只读、s2 缺 cites）；第 4 轮 P2 落稿 000001；第 5 轮 P3 被拒（复用已签 000001）；第 6 轮显式给出 manuscript_id=000002，P3 落稿。三份稿各派 V 审一次，三次均判成立。\\n\\n【如实记的边界】P1/P2/P3 的 stmt: 号由 B 收录时现取（V 已在未在册档按正文 sha 出签）；依赖段按 cites 渲染，四份被引概念 stmt:000002/000003/000005/000022/000053 均为在册 concept。子目标状态里 s1 因「已签稿只读」留了 blocked_reason、s2/s3 未及回写，这是框架侧子目标记账的余留，不是内容未完成。\\n\\n【下一步给 D】请把三份稿（000000/000001/000002）携带给 B 收录并给命题号；论文侧如需把 P1 作定理、P2 作主定理、P3 作引理分层引用，可直接按这三份稿的路径引用。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\F-20261222-192956-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 25, \"stop_reason\": \"final\", \"summons\": [\"V\", \"V\", \"V\"]}",
+ "payload_sha256": "46b79e2d4a2473cf85717369a82b0c5afa3ffecb4e359259c663762e4e961b98",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000044"
+}

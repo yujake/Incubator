@@ -3,195 +3,191 @@
   "rows": [
     {
       "doc_id": "000000",
-      "kind": "paper",
-      "title": "Four extremal thresholds for triangle orientations of regular graphs",
-      "markdown_path": "manuscripts/G/000000.md",
+      "kind": "research",
+      "title": "D 初步研究报告（3 个研究问题）",
+      "markdown_path": "manuscripts/D/d-research-000000.md",
       "sections": [
         {
-          "heading": "Abstract",
-          "body": "Four extremal thresholds for triangle orientations of regular graphs."
+          "heading": "000000. 设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定存在一个强连通定向，使得每个顶点都属于某个有向 3-圈（即强连通变体的全局三角定向）？",
+          "body": "无法判定。仅凭当前证据包，既不能确认该强连通定向及每个顶点属于有向 3-圈的性质一定存在，也不能确认其一定不存在。"
         },
         {
-          "heading": "1 Introduction",
-          "body": "Problem, related work, contributions."
+          "heading": "000001. 对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是否存在一个 n 顶点简单、连通、无桥的 k-正则图 G，使得 G 没有全局三角定向（即 G 的任何定向中都存在不属于任何有向 3-圈的顶点）？",
+          "body": "本轮未进入研究步骤（status=needs_evidence）⇒ 没有分析、没有结论"
         },
         {
-          "heading": "2 Definitions and notation",
-          "body": "Feasible degree set F_n, strong and weak triangle orientations, thresholds."
+          "heading": "000002. 设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-正则图。若 k > n/2，是否每个 n 顶点简单连通无桥 k-正则图 G 都存在定向 D，使每个顶点 v 都落在某个有向 3-圈中（即存在三角形 vab，a,b∈N(v)，ab∈E(G)，且 v→a→b→v）？",
+          "body": "本轮未进入研究步骤（status=needs_evidence）⇒ 没有分析、没有结论"
+        }
+      ],
+      "claims": [],
+      "open_problems": [
+        "000000：有结论/分析而溯源里没有一条可引的关系或文献 ⇒ 不落成断言（FC-02：没有引用的断言不许进稿件；这里不编一个代号）",
+        "000001：本轮未进入研究步骤（status=needs_evidence）⇒ 未形成结论，不落断言（这份报告对它只交了问题本身，不是「查过了、没有证据」）",
+        "000002：本轮未进入研究步骤（status=needs_evidence）⇒ 未形成结论，不落断言（这份报告对它只交了问题本身，不是「查过了、没有证据」）"
+      ],
+      "status": "draft",
+      "review_rounds": 0,
+      "review_verdict": "",
+      "reviewed_at": "",
+      "reviewed_by": "",
+      "reviewed_paper_sha256": "",
+      "reviewed_paper_path": "",
+      "created_at": "2026-12-22T19:37:18+08:00",
+      "updated_at": "2026-12-22T19:37:18+08:00",
+      "revision": 1,
+      "content_sha256": "2d6d119f078319861ebf250f6b2d6e193d095b89da65b76d83e6d147202b6370",
+      "owner_task": "t-000004",
+      "owner_instance": "D2",
+      "owner_instance_code": "t-000004",
+      "created_by": "agent-D-D2"
+    },
+    {
+      "doc_id": "000001",
+      "kind": "research",
+      "title": "D 初步研究报告（3 个研究问题）",
+      "markdown_path": "manuscripts/D/d-research-000001.md",
+      "sections": [
+        {
+          "heading": "000000. 设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定存在一个强连通定向，使得每个顶点都属于某个有向 3-圈（即强连通变体的全局三角定向）？",
+          "body": "本轮未进入研究步骤（status=answered）⇒ 没有分析、没有结论"
         },
         {
-          "heading": "3 Main results",
-          "body": "Sections 3.1-3.5: equivalence, strong threshold for 3 not dividing n and for 3 dividing n, weak threshold, minimal feasible weak degree."
+          "heading": "000001. 对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是否存在一个 n 顶点简单、连通、无桥的 k-正则图 G，使得 G 没有全局三角定向（即 G 的任何定向中都存在不属于任何有向 3-圈的顶点）？",
+          "body": "本轮未进入研究步骤（status=answered）⇒ 没有分析、没有结论"
         },
         {
-          "heading": "4 Discussion",
-          "body": "Summary table of the four extremal functions, boundary cases, open problems."
+          "heading": "000002. 设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-正则图。若 k > n/2，是否每个 n 顶点简单连通无桥 k-正则图 G 都存在定向 D，使每个顶点 v 都落在某个有向 3-圈中（即存在三角形 vab，a,b∈N(v)，ab∈E(G)，且 v→a→b→v）？",
+          "body": "在给定证据包下无法确定该命题是否成立；既不能确认每个满足条件的图都存在所述定向，也不能确认其不存在。"
+        }
+      ],
+      "claims": [],
+      "open_problems": [
+        "000000：本轮未进入研究步骤（status=answered）⇒ 未形成结论，不落断言（这份报告对它只交了问题本身，不是「查过了、没有证据」）",
+        "000001：本轮未进入研究步骤（status=answered）⇒ 未形成结论，不落断言（这份报告对它只交了问题本身，不是「查过了、没有证据」）",
+        "000002：有结论/分析而溯源里没有一条可引的关系或文献 ⇒ 不落成断言（FC-02：没有引用的断言不许进稿件；这里不编一个代号）"
+      ],
+      "status": "draft",
+      "review_rounds": 0,
+      "review_verdict": "",
+      "reviewed_at": "",
+      "reviewed_by": "",
+      "reviewed_paper_sha256": "",
+      "reviewed_paper_path": "",
+      "created_at": "2026-12-22T20:59:53+08:00",
+      "updated_at": "2026-12-22T21:26:44+08:00",
+      "revision": 2,
+      "content_sha256": "202a8ad399af2e61a9881185e062c42cbaea4a38c0523b28ba978a54f2b93b3d",
+      "owner_task": "t-000005",
+      "owner_instance": "D3",
+      "owner_instance_code": "t-000005",
+      "created_by": "agent-D-D3"
+    },
+    {
+      "doc_id": "000002",
+      "kind": "paper",
+      "title": "Global triangle orientations of connected bridgeless k-regular graphs: the threshold k = n/2",
+      "markdown_path": "manuscripts/G/000002.md",
+      "sections": [
+        {
+          "heading": "1. Introduction",
+          "body": "We study the existence of orientations of a simple connected bridgeless k-regular graph in which every vertex lies in a directed triangle (global triangle orientation, (W)), and of such orientations that are additionally strongly connected ((S)). The threshold k = n/2 separates the two regimes."
+        },
+        {
+          "heading": "2. Definitions and notation",
+          "body": "Simple graph, regular graph, bridge, triangle, orientation, directed 3-cycle, strong connectivity; N(v) denotes the neighbourhood of v."
+        },
+        {
+          "heading": "3. Main results",
+          "body": "Proposition 3.1 gives (W) <=> every vertex lies in a triangle; Theorem 3.2 gives the strongly connected version for connected bridgeless graphs in which every vertex lies in a triangle; Lemma 3.3 gives the density bound |N(u) cap N(v)| >= 2k-n >= 1 for k > n/2; Corollary 3.4 gives (W) for k > n/2; Theorem 3.5 gives the three counterexample families G1, G2, G3 for 2 <= k <= n/2."
+        },
+        {
+          "heading": "4. Discussion",
+          "body": "The threshold k = n/2 is sharp: for k > n/2 every such graph admits a global triangle orientation (and, passing through the density lemma, a strongly connected one), while for 2 <= k <= n/2 there are connected bridgeless k-regular graphs with a vertex in no triangle at all."
         }
       ],
       "claims": [
         {
-          "text": "For every finite simple graph G on n >= 1 vertices, G admits a global (equivalently strong) triangle orientation if and only if G has a K_3-factor; in particular, if 3 does not divide n then no such orientation exists.",
+          "text": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。",
           "citations": [
-            "stmt:000000"
+            "stmt:000064"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.1",
+          "section": "3",
           "claim_id": "claim-1",
           "is_negative": false,
           "negation_kind": null
         },
         {
-          "text": "If an orientation D of a finite simple graph satisfies c_D(v) = 1 for every vertex v, then the directed 3-cycles of D are pairwise vertex-disjoint and cover V(G), they form a K_3-factor of G, and 3 divides n.",
+          "text": "设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。",
           "citations": [
-            "stmt:000020"
+            "stmt:000065"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.1",
+          "section": "3",
           "claim_id": "claim-2",
           "is_negative": false,
           "negation_kind": null
         },
         {
-          "text": "Every n-vertex simple graph with n >= 6, 3 | n and minimum degree at least 2n/3 contains a K_3-factor; the same holds for d-regular graphs with d >= 2n/3 and nd even.",
+          "text": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。则：(a) 对每条边 uv∈E，含 uv 的三角形个数等于 |N(u)∩N(v)|，且 |N(u)∩N(v)| ≥ 2(k−1)−(n−2) = 2k−n ≥ 1；(b) G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。",
           "citations": [
-            "stmt:000013"
+            "stmt:000066"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.1",
+          "section": "3",
           "claim_id": "claim-3",
           "is_negative": false,
           "negation_kind": null
         },
         {
-          "text": "For n >= 6, 2 <= k <= n-1 with nk even and k < 2n/3 there exists an n-vertex simple, connected, bridgeless k-regular graph with no K_3-factor.",
+          "text": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。",
           "citations": [
-            "stmt:000001"
+            "stmt:000067"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.1",
+          "section": "3",
           "claim_id": "claim-4",
           "is_negative": false,
           "negation_kind": null
         },
         {
-          "text": "If 3 does not divide n (n >= 3), then under the literal definition of the strong threshold condition (a) is vacuously true and the unique admissible value is t = n-1; under the non-vacuous reading (a') no admissible value exists, so the strong threshold is void.",
+          "text": "设 n 为整数且 n ≥ 4，k 为整数满足 2 ≤ k ≤ n/2 且 nk 为偶数。则存在 n 个顶点的简单、连通、无桥的 k-正则无向图 G，使 G 的某个顶点不属于 G 的任何三角形（等价地，该顶点的邻集是独立集）；从而 G 没有全局三角定向，即不存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。",
           "citations": [
-            "stmt:000023"
+            "stmt:000068"
           ],
           "evidence_kind": "proof_review",
           "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.2",
+          "section": "3",
           "claim_id": "claim-5",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "For n >= 3 with 3 | n the minimal feasible strong degree satisfies k_min(3) = 2, k_min(n) = 3 for n >= 6 with n = 0 mod 6, and k_min(n) = 4 for n >= 6 with n = 3 mod 6; in the last case no 3-regular simple graph on n vertices exists.",
-          "citations": [
-            "stmt:000012"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.3",
-          "claim_id": "claim-6",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "Let S(n) be the set of feasible degrees realised by a strong triangle orientation. Then K_min^strong(n) equals the minimum of k in S(n) with all larger feasible degrees in S(n); when 3 | n the set S(n) equals {k in F_n : k >= k_min(n)} and is upward closed, so K_min^strong(n) = k_min(n), while for 3 not dividing n both quantities are void.",
-          "citations": [
-            "stmt:000025"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.3",
-          "claim_id": "claim-7",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "For 3 | n: the strong threshold is void at n = 3, and for n >= 6 it equals t*(n) = max{k in F_n : k < 2n/3}, namely 2n/3 - 1 when n = 0 mod 6 and 2n/3 - 2 when n = 3 mod 6; the candidate formula max{k in F_n : k < k_min(n)} always returns 2 and is wrong, refuted at n = 6 by K_{3,3} where the threshold equals 3.",
-          "citations": [
-            "stmt:000027"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.3",
-          "claim_id": "claim-8",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "If G is an n-vertex simple k-regular graph with k > n/2, then G admits a weak triangle orientation.",
-          "citations": [
-            "stmt:000016"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.4",
-          "claim_id": "claim-9",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "For every n, k with 2 <= k <= n-1, nk even and k <= n/2 there exists an n-vertex simple, connected, bridgeless k-regular graph such that every orientation has a vertex lying in no directed 3-cycle.",
-          "citations": [
-            "stmt:000017"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.4",
-          "claim_id": "claim-10",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "For n >= 4 the weak threshold equals t* = max{k in F_n : k <= n/2}, i.e. n/2 for even n, (n-1)/2 for n = 1 mod 4 and (n-3)/2 for n = 3 mod 4; for n = 3 and for n <= 2 the weak threshold is void.",
-          "citations": [
-            "stmt:000024"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.4",
-          "claim_id": "claim-11",
-          "is_negative": false,
-          "negation_kind": null
-        },
-        {
-          "text": "The minimal feasible weak degree satisfies K_min^weak(3) = 2, K_min^weak(n) = 3 for even n >= 4, K_min^weak(n) = 4 for odd n >= 5, and K_min^weak(n) is void for n <= 2.",
-          "citations": [
-            "stmt:000026"
-          ],
-          "evidence_kind": "proof_review",
-          "disclaimer": "逐行审阅过的证明，未经机器检查",
-          "section": "3.5",
-          "claim_id": "claim-12",
           "is_negative": false,
           "negation_kind": null
         }
       ],
-      "open_problems": [],
+      "open_problems": [
+        "是否在 k = n/2 处有更强的分类（哪些 k-正则图仍存在全局三角定向）尚未登记任何带签名的命题。"
+      ],
       "status": "accepted",
-      "review_rounds": 5,
+      "review_rounds": 3,
       "review_verdict": "成立",
-      "reviewed_at": "2026-12-20T15:56:54+08:00",
+      "reviewed_at": "2026-12-23T00:15:51+08:00",
       "reviewed_by": "agent-H",
-      "reviewed_paper_sha256": "f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9",
+      "reviewed_paper_sha256": "a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d",
       "reviewed_paper_path": "out/package/main.tex",
-      "created_at": "2026-12-20T14:56:56+08:00",
-      "updated_at": "2026-12-20T14:56:56+08:00",
+      "created_at": "2026-12-22T23:47:09+08:00",
+      "updated_at": "2026-12-22T23:47:09+08:00",
       "revision": 1,
-      "content_sha256": "df7b178c81e6de9bc67d079c7c71d8d657c25b2c458e8fec40343987276294e6",
-      "owner_task": "t-000005",
+      "content_sha256": "9196b00b34bf242a8a54cc1f5df7bc75b9ff0ddb6fbb630fe4b67ea54b62286f",
+      "owner_task": "t-000661",
       "owner_instance": "G1",
-      "owner_instance_code": "t-000005",
+      "owner_instance_code": "t-000661",
       "created_by": "agent-G-G1",
-      "reviewer_instance_code": "t-000036",
-      "reviewer_task_id": "t-000036"
+      "reviewer_instance_code": "t-000678",
+      "reviewer_task_id": "t-000678"
     }
   ]
 }

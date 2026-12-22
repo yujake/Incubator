@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:47:25+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1452,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已按四档之一（math_error）放弃 stmt:000002。动作落地成功：status=abandoned，quote_reason 写入可解析标记 abandoned@2026-12-23T00:46:30+08:00@…（证据：verifications/000002.jsonl#v-000001，第二条 finding 明说命题层等价刻画漏「无自环」、仅改第三段不够）。副产品读数：放弃钩子尝试收口 resubmits 时两处都撞上「已到过 'block'（不许倒退或重复迁移）」——t-000204（本条的修复义务）与 t-000203 各报 1 条没收成（closed=0），t-000204 现读 item_state=block、item_close 为空，未被自动收口；它的 parent_task_id=t-000001（主控），不在我的直接下级面上，我无权 void（conductor.void_items 需直接父），故把这条卡点交回调我的一方处置。其余三样：stmt:000070 active、等级 pre_theorem（V 签 u-000017，proof_sha256 42a66f77…），其依赖 stmt:000003（digraph，active，kind=concept，not_applicable）、stmt:000049（orientations of graphs，active，kind=concept，not_applicable）均在册。另注：stmt:000002 本条作为 external_lit 概念行，放弃后不再 active，故那一批「零引用 external_lit 概念」的读数里也不再计它。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-004725-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 16, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "fec08e4bd117a59a99a1c18af8e811365f6e3cce3cd7cd17fcbc1b50ee1741aa",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000748"
+}

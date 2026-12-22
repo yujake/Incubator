@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T18:55:09+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4607,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"A（文献检索）这趟收口：6 组短英文检索式全部跑完并逐条终局，待裁表全表清零（pending=0），真实入库 2 篇、已派 B 快录并拿到回执。\\n\\n一、六条委托的终局（search_requests 现读）\\n- r-000001「orientation vertex directed triangle」：outcome=ok，result_lit_ids=[000000]（命中 9 条：1 条判收、8 条 rejected_off_topic；入口挡掉 6 条 download_unavailable）。\\n- r-000002「each vertex lies in a directed triangle」：outcome=all_rejected（14 条候选全判 rejected_off_topic，未下到全文；入口挡 1 条 download_unavailable）。\\n- r-000003「orientation directed C3 covering vertices」：outcome=all_rejected（源返回 0 条题录，无候选落表；不是「下载不到」，也不是「此文不存在」）。\\n- r-000004「regular graph orientation triangles every vertex」：outcome=ok，result_lit_ids=[000001]（命中 6 条：1 条判收、5 条 rejected_off_topic；入口挡 2 条）。\\n- r-000005「strongly connected orientation directed triangles」：outcome=all_rejected（15 条候选全 rejected_off_topic）。\\n- r-000006「minimum degree orientation directed triangle」：outcome=all_rejected（8 条候选全 rejected_off_topic；入口挡 2 条）。\\n\\n二、真实入库（literature 现读，2 行，均为逐字读到正文后才判收：downloads/*.pdf → text.extract → fs.read）\\n- lit:000000《Counting Graph Orientations with No Directed Triangles》（Araújo–Botler–Mota, EJC 32(3) 2025 #P3.2，DOI 10.37236/12923）：确认 Alon–Yuster 猜想 —— n≥8 时无有向三角形（K↻3-free）的定向数 D(n,K↻3)=2^{⌊n²/4⌋}，极值图唯一为平衡完全二部图；属**相邻的计数问题**，不覆盖 k=n/2 阈值命题。\\n- lit:000001《Cyclic Triangle Factors in Regular Tournaments》（Li–Molla, EJC 26(4) 2019 #P4.24，DOI 10.37236/7759）：解决 Cuckler–Yuster 猜想 —— 充分大的奇数 n 下每个 n 顶点正则锦标赛含 n/3 个顶点不交的有向 3-圈因子（强于「每顶点落在某个有向 3-圈」）；并证 δ0(G)≥(1/2−o(1))n 的定向图有覆盖除 ≤3 顶点外的 tiling。\\n\\n三、关键读数：**没查成 → 不等于不存在**\\n- 给定的 6 条词袋式短语在 OpenAlex 上命中噪声极高：本批 52 条候选里只有 2 条真正相关（约 4%），其余是 triangle 单词巧合（新生儿视觉扫描、清真寺建筑、DNA 纳米、zenodo GST 系列等）。\\n- 换规范术语后命中率明显改善（工具面只读探针）：`degree conditions forcing directed cycles` → 1 条即中（Grzesik–Volec, IMRN 2022, arXiv 2102.12830，明说 forcing directed triangle 的 semidegree 阈值仍开放）；`directed triangle factor oriented graph` → 命中 Keevash–Sudakov「Triangle packings and 1-factors in oriented graphs」等。\\n- **未核到**任何直接陈述「n 顶点连通无桥 k-正则图的全局三角定向 k=n/2 阈值」或「强连通要求下的阈值」的文献；本轮未能定位，不能断定该方向没有文",
+ "payload_sha256": "f2a702c36d1ca3d0584d5a6f30b1beef2612b27cda742548a4ed2382cab66869",
+ "readings": {},
+ "role": "A",
+ "status": "done",
+ "task_id": "t-000003"
+}

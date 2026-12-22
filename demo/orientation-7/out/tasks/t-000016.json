@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T18:58:13+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3370,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"lit:000002 / lit:000003 快录已完成并核对落盘。\\n\\n【落盘计数（table.list / table.count 现数）】\\n- lit:000002《On short cycles in triangle-free oriented graphs》：statements 19 行（stmt:000002–000020，全部 kind=concept / origin=external_lit，无 theorem 行）；relations 19 行（relation_id 000000–000018，全部 quote_verified=true、quote_mode=verbatim、status=active）。\\n- lit:000003《On regular triangle-distinct graphs》：statements 11 行（stmt:000051–000061，全部 kind=concept / origin=external_lit）；relations 11 行（relation_id 000048–000058，全部 quote_verified=true、quote_mode=verbatim、status=active）。\\n- 两篇合计：statements 30 行、relations 30 行。\\n\\n【run_once 读数】own.run_once 这一趟：concepts_created=0、concepts_reused=15、relations_added=1、quotes_verified=43 / quotes_failed=0 / quotes_unknown=0、concepts_refused=153（概念配额上限 30 用尽，拒收条目如 'regular TD graph'、'objective function f3'、'cyclic triangle factor'、'γ-extremal partition' 等已如实留在回执里，没有静默丢弃）、relations_deferred=41、skipped_lease_active=1（另一篇在租约期被跳过，随后 literature 表两行 processed 都为 true）。literature 表 lit:000002 / lit:000003 均 processed=true、mine_attempts=1。\\n\\n【要如实报的两个缺口（不是做成了）】\\n1) 命题线索一层：两篇文献只落了概念行与关系行，**没有登记任何定理级别的 statement**（没有 external_lit 的 theorem/lemma 行，proof_text 与 page_range 三件式未成）；文中定理只以 relations 的描述形式留痕（如 relation 000005「triangle-free oriented graph + minimum semidegree 阈值 ⇒ 每顶点在指定长度范围内 l-cycle 上」、000006「semidegree≥αn ⇒ diameter≤4」）。要升成命题行需另起一轮逐字摘录 + 登记。\\n2) 零引用概念读数：external_lit 概念 60 条、零引用 60 条（100%），前 5 个号 stmt:000002–000006 —— 抽出的概念尚未被任何 `dependencies` 面引用。下一轮登记 external_lit 概念须说明用在哪一篇稿的 `## 依赖` 段或哪条依赖边，说不出的不再抽。\\n\\n【二阶段/良定义义务的现状】run_once 的 stage_two：debt_count=0、unwashed_count=0、blank_count=0；但 blank_open 有概念空白 b 稿（例 stmt:000002 'oriented graph'，manuscripts/B/b-proof-000002.md，## 证明 里仍是占位句「待写：良定性证明（存在 / 与选择无关 / 范围与类型 / 无循环）」，active_tasks=t-000015，state=optimizing —— 由并行的另一个 B 实例持有）。全库 fs.search 计数：manuscripts/B 下 62 份 b 稿中 **60 份仍是占位句**。本实例这一趟没有认领、也没有假装洗过这 60 份；它们不由本实例提交（created_by 属别的 B 实例），留给持有 t-000015 那一侧继续处理。\\n\\n【已查过的板项】tasks 可见 7 行（",
+ "payload_sha256": "c0d452e806aa968147148f648f6ffe62a5f08cda64a7ebd088402f6abe9b23ef",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000016"
+}

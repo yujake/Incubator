@@ -1,5 +1,42 @@
 {
   "schema": 1,
-  "next_seq": 70,
-  "events": []
+  "next_seq": 211,
+  "events": [
+    {
+      "wake_id": "wk-000055",
+      "task_id": "t-000006",
+      "role": "A",
+      "timer_id": "tm-000187",
+      "kind": "lifeline",
+      "reason": "收件箱里有未读的来信",
+      "purpose": "收件箱里有未读的来信",
+      "purpose_missing": false,
+      "message": "",
+      "waited_sec": 4.287196,
+      "triggered_by": "inbox",
+      "wait_for": "task:t-000006",
+      "due_at": "",
+      "fired_at": "2026-12-22T11:39:55.438204+00:00",
+      "mailbox_item_id": "",
+      "state": "pending"
+    },
+    {
+      "wake_id": "wk-000072",
+      "task_id": "t-000180",
+      "role": "E",
+      "timer_id": "tm-000194",
+      "kind": "timer",
+      "reason": "请对穷举证明稿 manuscripts/E/e-proof-000000.md（正文 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3）做七项机械会审，并给出两态结论（成立 / 有毛病，指出 defect_step）。这一稿对应实验 exp:000004（result=supports，exit_code=0）",
+      "purpose": "请对穷举证明稿 manuscripts/E/e-proof-000000.md（正文 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3）做七项机械会审，并给出两态结论（成立 / 有毛病，指出 defect_step）。这一稿对应实验 exp:000004（result=supports，exit_code=0）",
+      "purpose_missing": false,
+      "message": "时间到：请对穷举证明稿 manuscripts/E/e-proof-000000.md（正文 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3）做七项机械会审，并给出两态结论（成立 / 有毛病，指出 defect_step）。这一稿对应实验 exp:000004（result=supports，exit_code=0）｜等了 7 分钟 56 秒（起于 19:41:25，到于 19:49:21）。它交的是：cancelled：执行完成",
+      "waited_sec": 482.188444,
+      "triggered_by": "target_event",
+      "wait_for": "task:t-000298",
+      "due_at": "",
+      "fired_at": "2026-12-22T11:49:27.740086+00:00",
+      "mailbox_item_id": "t-000339",
+      "state": "pending"
+    }
+  ]
 }

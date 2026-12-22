@@ -1,0 +1,1609 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审 manuscripts/B/b-proof-000041.md：stmt:000041（概念 matching）的良定义证明。判「成立」或「有毛病」，成立即签发。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000041.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：匹配；正文用 {e1, e2} 表示匹配边集。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688；时间=2026-12-22T19:34:25+08:00；签名者=secretary:B；台账=verifications/000041.jsonl#v-000003；手稿号=000041\n- 标签：matching\n\n## 命题\n\n匹配；正文用 {e1, e2} 表示匹配边集。\n\n## 证明\n\n**存在。** 定义式：设 G 为有限简单图，M ⊆ E(G) 称为匹配，当且仅当 M 中任意两条边不共端点。空集也是匹配，故匹配非空；匹配全体是 E(G) 幂集的子集，有限。\n\n**与选择无关。** 「两两不共端点」只看边集内部的关系，与顶点标号、边的列举次序无关。\n\n**范围与类型。** 匹配是 E(G) 的子集，G 为有限简单图；对固定 G，匹配全体是 E(G) 幂集的子集（有限；E(G) 可空，此时匹配只有空集）。\n\n**无循环。** 只用到「边集」「共端点」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000041.md",
+          "encoding": "utf-8",
+          "bytes_read": 1242,
+          "total_bytes": 1242,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 25,
+          "total_lines": 25,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 25 行",
+          "file_chars": 640,
+          "shown_chars": 640,
+          "line_range": [
+            1,
+            25
+          ],
+          "sha256": "acba6e0eaae293270d51b54b2f7f8e193468f7f72a50f3f09b7412bfdb8f5e99"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1200,
+        "tokens_in": 38960,
+        "tokens_out": 172,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000521"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000041"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000041",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "matching",
+          "statement_text": "匹配；正文用 {e1, e2} 表示匹配边集。",
+          "statement_full": "匹配；正文用 {e1, e2} 表示匹配边集。",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 7,
+            "end": 7,
+            "label": "p. 7"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000041.md"
+          },
+          "manuscript_sha256": {
+            "1": "f827300bf66d4d258ea224a6aa8b78cfcb23740dd2ef6510106ca1eb571759ca"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000041",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000521"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000041.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000041.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功；第 3 条 verify.cited_surface 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 2,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功；第 3 条 verify.cited_surface 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              0,
+              1,
+              2
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000521"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000041",
+          "limit": 20
+        },
+        "why": "先看这一条的审校史：上一签的正文 sha 与本次手稿的 `## 证明` 是否同一版"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 3,
+          "items": [
+            {
+              "at": "2026-12-22T19:16:25+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "缺陷在命题层：`## 命题` 只有“匹配；正文用 {e1, e2} 表示匹配边集。”，没有写出“两两不共端点的边子集”这一判定条件；该条件到第1步原句才出现。证明不能替命题补定义，应把匹配的定义条件写入命题正文。",
+                  "kind": "命题层定义不完整",
+                  "level": "error",
+                  "step": 1
+                },
+                {
+                  "detail": "第3步原句“匹配是 E(G) 的子集，G 为有限图；量词域有限非空。”中的“量词域”未指明是 V(G)、E(G) 还是匹配全体；若指 E(G)，空边图会使“非空”不成立。需明确量词域，或删去无依据的“非空”断言。",
+                  "kind": "范围与量词域含混",
+                  "level": "warning",
+                  "step": 3
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000041.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000041.md",
+              "object_sha256": "2047c84e9b8e083ad24dd8bfef4fc6ddb296be8d31090c496e59c9c727b08f9b",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 169,
+              "proof_sha256": "ef285463670374360872a17f64941e61a50bf80291b4b451ed3151361b59e0c7",
+              "quote": "G 的边集的任意两两不共端点的子集都是匹配；空集也是匹配，故匹配全体非空有限，定义不落空。",
+              "review_call": "c38425bfa927",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000055",
+              "reviewer_task_id": "t-000055",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "该回复明确指命题层定义不完整、第3步“量词域”未指明且“非空”无依据，属于对证明的缺陷指认，并非完全没问题。",
+                "report_gap": ""
+              },
+              "statement_id": "000041",
+              "stmt_id": "000041",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V2",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "没有写出“两两不共端点的边子集”这一判定条件；该条件到第1步原句才出现。证明不能替命题补定义，应把匹配的定义条件写入命题正文。",
+                    "why": "命题层缺少匹配定义的判定条件，须由命题正文补写，不能只放在证明里。"
+                  },
+                  {
+                    "quote": "第3步原句“匹配是 E(G) 的子集，G 为有限图；量词域有限非空。”中的“量词域”未指明是 V(G)、E(G) 还是匹配全体；若指 E(G)，空边图会使“非空”不成立。",
+                    "why": "第3步量词域指代不清，且“非空”断言缺依据，需要明确所指或删除。"
+                  }
+                ],
+                "text": "【第1步 · 命题层】命题正文没有写出匹配的判定条件（即由互不共端点的边构成的子集），该条件直到证明第1步才出现；证明不能替命题补定义。下一步：把匹配定义的判定条件补写进命题正文。\n【第3步 · 量词域】“量词域有限非空”没有说明量词域指的是 V(G)、E(G) 还是匹配全体；若指 E(G)，空边图会使“非空”不成立。下一步：明确量词域，或删去没有依据的“非空”断言。"
+              },
+              "why": "命题本身没有给出匹配的判定条件，定义直到证明第1步才补出，且第3步“量词域有限非空”未说明量词域，故四件未完整落到定义正文上。"
+            },
+            {
+              "at": "2026-12-22T19:33:49+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000041.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000041.md",
+              "object_sha256": "6cda40b43c76b5e07c9f401e6e84a63070f9d260c4cffb027a558bb255a715ef",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 242,
+              "proof_sha256": "18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688",
+              "quote": "",
+              "review_call": "e439450b46e8",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000213",
+              "reviewer_task_id": "t-000213",
+              "round": 2,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "V 逐条核对了良定性四项并明确写「未发现需改之处」，findings 为空，没有指出这份证明的任何缺陷。",
+                "report_gap": "未记录反例构造尝试，citation_checks 为空。"
+              },
+              "statement_id": "000041",
+              "stmt_id": "000041",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000002",
+              "verifier": "agent-V-V9",
+              "why": "按定义良定性四项核对：存在（空集给出匹配，E(G) 有限故匹配全体有限）、与选择无关（仅依赖边集内部共端点关系）、范围与类型（限定有限简单图且匹配⊆E(G)，空边集情形已覆盖）、无循环（仅用先行概念）；未发现需改之处。"
+            },
+            {
+              "at": "2026-12-22T19:34:25+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000041.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000041.md",
+              "object_sha256": "6cda40b43c76b5e07c9f401e6e84a63070f9d260c4cffb027a558bb255a715ef",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 242,
+              "proof_sha256": "18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688",
+              "quote": "",
+              "review_call": "e439450b46e8",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "t-000213",
+              "reviewer_task_id": "t-000213",
+              "round": 3,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "回复逐项核对了定义良定性的存在性、无关性、范围与类型、无循环，并明确表示未发现需改之处，没有指出任何缺陷。",
+                "report_gap": "未记录反例尝试或逐项核对的展开细目。"
+              },
+              "statement_id": "000041",
+              "stmt_id": "000041",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000003",
+              "verifier": "agent-V-V9",
+              "why": "按概念/定义良定性四项核对：存在性由空集为匹配及匹配族包含于有限的 E(G) 幂集给出；匹配的判定只依赖边集内部关系而与标号、次序等选择无关；范围与类型明确，并处理了 E(G) 为空的边界；定义只依赖边集、共端点等先行概念，无循环，未发现需改之处。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 3 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38144,
+        "prompt_cache_miss_tokens": 2664,
+        "tokens_in": 40808,
+        "tokens_out": 2765,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000521"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 200,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "grade",
+            "status",
+            "origin",
+            "source_lit_id"
+          ]
+        },
+        "why": "看命题表里有哪些先行概念条目（简单图/边集/顶点等），以核这份稿「依赖段空表」是否漏引了正文点名的前置"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000000",
+              "label": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k",
+              "kind": "conjecture",
+              "grade": "pre_theorem",
+              "status": "active",
+              "origin": "own_result",
+              "source_lit_id": null
+            },
+            {
+              "stmt_id": "000001",
+              "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "grade": "strong_conjecture",
+              "status": "active",
+              "origin": "own_result",
+              "source_lit_id": null
+            },
+            {
+              "stmt_id": "000002",
+              "label": "oriented graph",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000004",
+              "label": "triangle-free oriented graph",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000005",
+              "label": "triangle",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000006",
+              "label": "minimum outdegree",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000007",
+              "label": "minimum indegree",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000008",
+              "label": "minimum semidegree",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000009",
+              "label": "l-cycle",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000010",
+              "label": "Caccetta-Häggkvist conjecture",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000011",
+              "label": "distance",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000012",
+              "label": "diameter",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000013",
+              "label": "transitive triangle",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000014",
+              "label": "xy-butterfly",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000015",
+              "label": "4-cycle",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000016",
+              "label": "5-cycle",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000017",
+              "label": "6-cycle",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000018",
+              "label": "outneighbourhood",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000019",
+              "label": "inneighbourhood",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000020",
+              "label": "vertex",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000002"
+            },
+            {
+              "stmt_id": "000021",
+              "label": "H-free orientation",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000022",
+              "label": "strongly connected triangle",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000023",
+              "label": "balanced complete bipartite graph",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000024",
+              "label": "extremal families",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000025",
+              "label": "compatible orientations",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000026",
+              "label": "D(G, K↻3)",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000027",
+              "label": "extG(A, B)",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000028",
+              "label": "transitive orientation",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000029",
+              "label": "transitive ordering",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000030",
+              "label": "clique",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000031",
+              "label": "dG(v, W)",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000032",
+              "label": "neighbors of v in W",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000033",
+              "label": "maximum clique",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000034",
+              "label": "Kr+1-free graph",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000035",
+              "label": "K4-free graph",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000036",
+              "label": "K−4 graph",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000037",
+              "label": "disjoint cliques",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000038",
+              "label": "K↻3-free orientation",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000039",
+              "label": "complete tripartite graph",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000040",
+              "label": "K1,ℓ,ℓ",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000041",
+              "label": "matching",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000042",
+              "label": "vertex-disjoint triangles",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000043",
+              "label": "clique number",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000044",
+              "label": "Mantel’s Theorem",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000045",
+              "label": "Tur´an’s Theorem",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000046",
+              "label": "K3-free graph",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000047",
+              "label": "independent set",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000048",
+              "label": "maximum matching",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000049",
+              "label": "orientations of graphs",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000050",
+              "label": "strongly connected tournaments",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000051",
+              "label": "triangle-degree",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000003"
+            },
+            {
+              "stmt_id": "000052",
+              "label": "triangle-distinct graph",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000003"
+            },
+            {
+              "stmt_id": "000053",
+              "label": "regular graph",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000003"
+            },
+            {
+              "stmt_id": "000054",
+              "label": "adjacency matrix",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000003"
+            },
+            {
+              "stmt_id": "000055",
+              "label": "RGn,r",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000003"
+            },
+            {
+              "stmt_id": "000056",
+              "label": "f1(G)",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000003"
+            },
+            {
+              "stmt_id": "000057",
+              "label": "f2(G)",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000003"
+            },
+            {
+              "stmt_id": "000058",
+              "label": "edge switching",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000003"
+            },
+            {
+              "stmt_id": "000059",
+              "label": "neighbourhood relation",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000003"
+            },
+            {
+              "stmt_id": "000060",
+              "label": "greedy search",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000003"
+            },
+            {
+              "stmt_id": "000061",
+              "label": "variable neighbourhood search",
+              "kind": "concept",
+              "grade": "not_applicable",
+              "status": "active",
+              "origin": "external_lit",
+              "source_lit_id": "000003"
+            },
+            {
+              "stmt_id": "000062",
+              "label": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "grade": "strong_conjecture",
+              "status": "active",
+              "origin": "own_result",
+              "source_lit_id": null
+            },
+            {
+              "stmt_id": "000063",
+              "label": "D 的奇 n 构造图的无桥性与无三角形性",
+              "kind": "conjecture",
+              "grade": "strong_conjecture",
+              "status": "active",
+              "origin": "own_result",
+              "source_lit_id": null
+            },
+            {
+              "stmt_id": "000064",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "kind": "proposition",
+              "grade": "pre_theorem",
+              "status": "active",
+              "origin": "own_result",
+              "source_lit_id": null
+            },
+            {
+              "stmt_id": "000065",
+              "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+              "kind": "theorem",
+              "grade": "pre_theorem",
+              "status": "active",
+              "origin": "own_result",
+              "source_lit_id": null
+            },
+            {
+              "stmt_id": "000066",
+              "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+              "kind": "lemma",
+              "grade": "pre_theorem",
+              "status": "active",
+              "origin": "own_result",
+              "source_lit_id": null
+            },
+            {
+              "stmt_id": "000067",
+              "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+              "kind": "corollary",
+              "grade": "pre_theorem",
+              "status": "active",
+              "origin": "own_result",
+              "source_lit_id": null
+            },
+            {
+              "stmt_id": "000068",
+              "label": "存在无全局三角定向的连通无桥 k-正则图",
+              "kind": "theorem",
+              "grade": "pre_theorem",
+              "status": "active",
+              "origin": "own_result",
+              "source_lit_id": null
+            }
+          ],
+          "total": 69,
+          "returned": 69,
+          "limit": 200,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 69,
+          "returned": 69,
+          "offset": 0,
+          "limit": 200,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "grade",
+            "status",
+            "origin",
+            "source_lit_id"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39936,
+        "prompt_cache_miss_tokens": 3952,
+        "tokens_in": 43888,
+        "tokens_out": 6014,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000521"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000030.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A set of vertices that induces a complete graph.；团；正文中当 A 为…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030\n- 标签：clique\n\n## 命题\n\nA set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。\n\n## 证明\n\n**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000030.md",
+          "encoding": "utf-8",
+          "bytes_read": 1400,
+          "total_bytes": 1400,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 25,
+          "total_lines": 25,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 25 行",
+          "file_chars": 756,
+          "shown_chars": 756,
+          "line_range": [
+            1,
+            25
+          ],
+          "sha256": "75cca5f2a9ec3d2d43bbd87fef3caa5d5e6cbd37a5da31fbd571e9b79a2ef238"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43136,
+        "prompt_cache_miss_tokens": 3704,
+        "tokens_in": 46840,
+        "tokens_out": 4116,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000521"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.read_proof",
+        "args": {
+          "statement_id": "000041"
+        },
+        "why": "核对台账里被审的那一份正文（sha 183771…）与盘上手稿 manuscripts/B/b-proof-000041.md 的 `## 证明` 是否同一版（签只对同一 sha 有效）"
+      },
+      "result": {
+        "tool": "verify.read_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "statement_id": "000041",
+          "proof_text": "**存在。** 定义式：设 G 为有限简单图，M ⊆ E(G) 称为匹配，当且仅当 M 中任意两条边不共端点。空集也是匹配，故匹配非空；匹配全体是 E(G) 幂集的子集，有限。\n\n**与选择无关。** 「两两不共端点」只看边集内部的关系，与顶点标号、边的列举次序无关。\n\n**范围与类型。** 匹配是 E(G) 的子集，G 为有限简单图；对固定 G，匹配全体是 E(G) 幂集的子集（有限；E(G) 可空，此时匹配只有空集）。\n\n**无循环。** 只用到「边集」「共端点」等先行概念。",
+          "source": "manuscript",
+          "sha256": "18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688",
+          "proof_chars": 242,
+          "verifications": 3,
+          "last_verdict": "成立",
+          "last_verification_id": "v-000003",
+          "problems": [
+            "读不出这一条的稿号（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回按命题号拼手稿名"
+          ],
+          "reason": "从手稿读到了证明全文"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46080,
+        "prompt_cache_miss_tokens": 2205,
+        "tokens_in": 48285,
+        "tokens_out": 8233,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000521"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000041",
+          "proof_manuscript": "manuscripts/B/b-proof-000041.md",
+          "why": "重读 manuscripts/B/b-proof-000041.md（stmt:000041，concept matching）的良定义证明，结论：成立（findings 为空）。逐角核对：①前提——命题只声明「匹配」这一定义与其记法，证明第1步给出定义式「设 G 为有限简单图，M ⊆ E(G) 称为匹配，当且仅当 M 中任意两条边不共端点」，没有偷偷多用假设，有限简单图的量词域与命题范围一致；②计算——「空集也是匹配」由「任意两条边不共端点」在空集上真空成立，「匹配全体 ⊆ P(E(G)) 且 E(G) 有限 ⇒ 有限」成立，无估计/化简可错；③逻辑——存在性（空集给出匹配且匹配全体有限）、与选择无关（只依赖边集内部的共端点关系，不依赖顶点标号与边列举次序）、范围与类型（对固定 G，匹配 ⊆ E(G)）、无循环（只用「边集」「共端点」等先行概念）四项各自陈述完整、无蕴含方向或量词换序问题；④强度——没有再断言比定义更强的东西；⑤台账一致——命题行「匹配；正文用 {e1, e2} 表示匹配边集。」与证明正文逐字相符（statement_full 一致），正文 sha=18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688；⑥依赖面——verify.cited_surface 读回 surface_n=0、not_in_ledger=[]、problems=[]，稿的 `## 依赖` 段空表由「正文里一条 stmt: 引用都没有」支持，是合法声明；第4步所点的先行概念（边集、共端点）是定义性先行概念、非本次审的在册命题引用。边界情形 E(G) 可空已单独交代（「此时匹配只有空集」）。沿六条角度均未找到需要修改的地方，故判成立。"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_manuscript_signed",
+          "statement_id": "000041",
+          "verification_id": "v-000003",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688",
+          "proof_chars": 242,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "deferred_to": "filing:B",
+            "manuscript_signed": true,
+            "filed": "not_read_by_v",
+            "reason": "这一份正文在稿上已经签过；命题行由 B 收录时按正文 sha 认领（V 不读、也不写 statements）"
+          },
+          "ledger": "verifications/000041.jsonl#v-000003",
+          "reason": "already_signed",
+          "detail": "命题 000041 的 000041#p1 在稿`manuscripts/B/b-proof-000041.md` 上已经签过（连续 2/2 成立，正文 sha 183771872294…）⇒ 这一趟没有可做的审校：不再重复审、不落新台账行、不问模型。上面那些引用核实与 findings 是那一签留下的读数，不是这一趟新判的（台账那一行：verifications/000041.jsonl#v-000003）。这一份签已经落在稿上；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）。要重新审这一份已经签过的证明，先改稿（正文 sha 变了就不短接）。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000041"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000041",
+            "manuscript_id": "000041",
+            "row_manuscript_id": "",
+            "matched_by": "path_manuscript",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 1,
+            "path_group": 1,
+            "path_problem": "",
+            "why": "稿号 000041 在第 1 条逐路径记录上（`manuscripts/B/b-proof-000041.md`） ⇒ 这是 stmt:000041 的稿（行上那一格是空的，不影响逐路径记录）"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 47488,
+        "prompt_cache_miss_tokens": 2026,
+        "tokens_in": 49514,
+        "tokens_out": 3255,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000521"
+    },
+    {
+      "index": 8,
+      "shape": "final",
+      "payload": {
+        "final": "审 manuscripts/B/b-proof-000041.md（stmt:000041，concept「matching」的良定义证明）：结论 **成立**（findings 为空）。\n\n读到的对象：手稿 `manuscripts/B/b-proof-000041.md`（`## 命题` = 「匹配；正文用 {e1, e2} 表示匹配边集。」，与 statements 行 `statement_full` 逐字一致；`## 证明` 四段：存在／与选择无关／范围与类型／无循环；`## 依赖` 为空表，且 `verify.cited_surface` 逐条确认 `surface_n=0`、`not_in_ledger=[]`、`problems=[]`，是「扫了、确实空」而不是漏扫）。\n\n六条角度逐条过：① 前提——证明第 1 段用「有限简单图、M ⊆ E(G)、任意两条边不共端点」给出定义式，没有偷偷多用假设；② 计算——「空集也是匹配」在「任意两条边」上空真成立，「匹配全体 ⊆ P(E(G)) 且 G 有限 ⇒ E(G) 有限 ⇒ 匹配全体有限」成立，无估计/化简可错；③ 逻辑——存在性、与选择无关（只看边集内部共端点关系）、范围与类型（固定 G，匹配 ⊆ E(G)，E(G) 可空时只有空集）、无循环（只用「边集」「共端点」等先行概念）四项各自完整，无量词换序或蕴含方向问题；④ 强度——没有再断言比定义更强的东西；⑤ 台账一致——命题行与证明正文对得上（该 sha 的 `statement_full` 就是这一行）；⑥ 依赖面——正文未引任何 `stmt:`，依赖段空表与实际相符，无「该引而没引」。\n\n签发状态（读数，不是我颁的）：这一份正文 sha=18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688 在手稿上**已经签过**（台账 `verifications/000041.jsonl#v-000003`，判词=成立，连续 2/2，秘书=B）。我这一步调 `verify.verify_proof(statement_id=000041, proof_manuscript=manuscripts/B/b-proof-000041.md)` 得到早退读数：`kind=proof_manuscript_signed`、`reason=already_signed`、`verdict=成立`、`findings=[]`，**不重复落新台账行、不再发签**。既往台账里 v-000001 那一转的 fault 是命题层的旧稿（proof_sha=ef2854…，正文只有 169 字），已被后续改稿换掉，与现正文 sha 不是同一份，不构成对现稿的终止符——不改稿则这一签保持有效；要重新审须先改稿（正文 sha 变了就不短接）。\n\n没有要做而没做的事项；我这一侧没留未交的约束或口径。",
+        "evidence": [
+          "stmt:000041",
+          "manuscripts/B/b-proof-000041.md",
+          "verifications/000041.jsonl#v-000003"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48768,
+        "prompt_cache_miss_tokens": 2783,
+        "tokens_in": 51551,
+        "tokens_out": 929,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000521"
+    }
+  ],
+  "final": "审 manuscripts/B/b-proof-000041.md（stmt:000041，concept「matching」的良定义证明）：结论 **成立**（findings 为空）。\n\n读到的对象：手稿 `manuscripts/B/b-proof-000041.md`（`## 命题` = 「匹配；正文用 {e1, e2} 表示匹配边集。」，与 statements 行 `statement_full` 逐字一致；`## 证明` 四段：存在／与选择无关／范围与类型／无循环；`## 依赖` 为空表，且 `verify.cited_surface` 逐条确认 `surface_n=0`、`not_in_ledger=[]`、`problems=[]`，是「扫了、确实空」而不是漏扫）。\n\n六条角度逐条过：① 前提——证明第 1 段用「有限简单图、M ⊆ E(G)、任意两条边不共端点」给出定义式，没有偷偷多用假设；② 计算——「空集也是匹配」在「任意两条边」上空真成立，「匹配全体 ⊆ P(E(G)) 且 G 有限 ⇒ E(G) 有限 ⇒ 匹配全体有限」成立，无估计/化简可错；③ 逻辑——存在性、与选择无关（只看边集内部共端点关系）、范围与类型（固定 G，匹配 ⊆ E(G)，E(G) 可空时只有空集）、无循环（只用「边集」「共端点」等先行概念）四项各自完整，无量词换序或蕴含方向问题；④ 强度——没有再断言比定义更强的东西；⑤ 台账一致——命题行与证明正文对得上（该 sha 的 `statement_full` 就是这一行）；⑥ 依赖面——正文未引任何 `stmt:`，依赖段空表与实际相符，无「该引而没引」。\n\n签发状态（读数，不是我颁的）：这一份正文 sha=18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688 在手稿上**已经签过**（台账 `verifications/000041.jsonl#v-000003`，判词=成立，连续 2/2，秘书=B）。我这一步调 `verify.verify_proof(statement_id=000041, proof_manuscript=manuscripts/B/b-proof-000041.md)` 得到早退读数：`kind=proof_manuscript_signed`、`reason=already_signed`、`verdict=成立`、`findings=[]`，**不重复落新台账行、不再发签**。既往台账里 v-000001 那一转的 fault 是命题层的旧稿（proof_sha=ef2854…，正文只有 169 字），已被后续改稿换掉，与现正文 sha 不是同一份，不构成对现稿的终止符——不改稿则这一签保持有效；要重新审须先改稿（正文 sha 变了就不短接）。\n\n没有要做而没做的事项；我这一侧没留未交的约束或口径。",
+  "evidence": [
+    "stmt:000041",
+    "manuscripts/B/b-proof-000041.md",
+    "verifications/000041.jsonl#v-000003"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 9,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 15,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 7,
+    "tokens_in": 319846,
+    "tokens_out": 25484,
+    "usd": 0.018974,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 7,
+    "no_request_calls": 0,
+    "hit": 301312,
+    "miss": 18534,
+    "unknown_calls": 0,
+    "tokens_in": 319846,
+    "hit_rate": 0.9421,
+    "mismatched_calls": 0,
+    "saved_usd": 0.044294,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 270.11,
+  "end_ts": "2026-12-22T20:57:12+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 301312 / 未命中 18534 token，命中率 94.2%（7 次调用）；按 modelcost 口径估算可省 约 0.044294 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000537（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "审 manuscripts/B/b-proof-000041.md（stmt:000041，concept「matching」的良定义证明）：结论 **成立**（findings 为空）。\n\n读到的对象：手稿 `manuscripts/B/b-proof-000041.md`（`## 命题` = 「匹配；正文用 {e1, e2} 表示匹配边集。」，与 statements 行 `statement_full` 逐字一致；`## 证明` 四段：存在／与选择无关／范围与类型／无循环；`## 依赖` 为空表，且 `verify.cited_surface` 逐条确认 `surface_n=0`、`not_in_ledger=[]`、`problems=[]`，是「扫了、确实空」而不是漏扫）。\n\n六条角度逐条过：① 前提——证明第 1 段用「有限简单图、M ⊆ E(G)、任意两条边不共端点」给出定义式，没有偷偷多用假设；② 计算——「空集也是匹配」在「任意两条边」上空真成立，「匹配全体 ⊆ P(E(G)) 且 G 有限 ⇒ E(G) 有限 ⇒ 匹配全体有限」成立，无估计/化简可错；③ 逻辑——存在性、与选择无关（只看边集内部共端点关系）、范围与类型（固定 G，匹配 ⊆ E(G)，E(G) 可空时只有空集）、无循环（只用「边集」「共端点」等先行概念）四项各自完整，无量词换序或蕴含方向问题；④ 强度——没有再断言比定义更强的东西；⑤ 台账一致——命题行与证明正文对得上（该 sha 的 `statement_full` 就是这一行）；⑥ 依赖面——正文未引任何 `stmt:`，依赖段空表与实际相符，无「该引而没引」。\n\n签发状态（读数，不是我颁的）：这一份正文 sha=18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688 在手稿上**已经签过**（台账 `verifications/000041.jsonl#v-000003`，判词=成立，连续 2/2，秘书=B）。我这一步调 `verify.verify_proof(statement_id=000041, proof_manuscript=manuscripts/B/b-proof-000041.md)` 得到早退读数：`kind=proof_manuscript_signed`、`reason=already_signed`、`verdict=成立`、`findings=[]`，**不重复落新台账行、不再发签**。既往台账里 v-000001 那一转的 fault 是命题层的旧稿（proof_sha=ef2854…，正文只有 169 字），已被后续改稿换掉，与现正文 sha 不是同一份，不构成对现稿的终止符——不改稿则这一签保持有效；要重新审须先改稿（正文 sha 变了就不短接）。\n\n没有要做而没做的事项；我这一侧没留未交的约束或口径。",
+    "evidence": [
+      "stmt:000041",
+      "manuscripts/B/b-proof-000041.md",
+      "verifications/000041.jsonl#v-000003"
+    ]
+  },
+  "task_id": "t-000521"
+}

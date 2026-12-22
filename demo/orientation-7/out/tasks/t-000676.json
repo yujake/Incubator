@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T23:59:59+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3898,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"V 的穷举型证据会审已完成，结论：**成立**（零 finding）。\\n\\n被审对象：`manuscripts/E/e-proof-000003.md`（正文 sha256 `ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779`，未在册，无 statement_id；被引面为空 —— 该稿 `## 依赖` 未引任何命题，与 `verify.cited_surface` 读数 surface_n=0 一致）。\\n\\n七项机械检查逐条：\\n① 程序地址存在且可读：`code/exp/exp-000001.py` 存在、411 行、sha256 `0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396`，与稿头、实验行 `exp:000008.code_hash` 三方一致。过。\\n② 报告三块齐全：`out/experiments/000008/exhaustion.md`（sha256 `d7586f92…`）有「程序设计思路」「穷举论证」「运行环境」三块，无缺块。过。\\n③ 搜索空间数字与代码一致：576 = 3+11+60+502，与日志 stdout 首行 `candidate connected bridgeless graphs (n=4..7): 576`、四条 PROGRESS、T2 表 c=a=b=(2/7/36/282)、experiments 行 `search_bound.by_n` 完全对齐；代码 `nx.graph_atlas_g()` + 过滤 n∈[4,7]/is_connected/bridgeless 的现场筛法就是这组数的来源。过。\\n④ 对称性/剪枝理由成立：图层零剪枝（图册给同构类代表，(c)/(a)/(b) 与 bridgeless 皆同构不变 ⇒ 按同构类逐判等价于按全部标号图判）；判定层 DFS 空间完备（相容的逐点「三角形+循环定向」选择与全局三角定向互相对应，我逐行读过 `vertex_candidates` / `triangle_cover_solutions` 的方向编码与相容性判据，成立）；「某顶点不在任何三角形 ⇒ a=b=false」是逻辑等价捷径（有向 3-圈必落在三角形上）；截断处置正确 —— `node_budget=30000` 且零解才记 `undetermined_budget`、`max_solutions=30` 只在已有 ≥30 解后触发（此时 (a) 已由见证确证）、`undetermined_no_strong_witness_in_K_sols` 不写 no。过。\\n⑤ 边界覆盖：n=4 与 n=7 两端闭区间取到（3 张 / 502 张全部在内）；上界 7 的依据是 graph_atlas_g 对 n≤7 完备；不外推到 n=3 或 n≥8。过。\\n⑥ 穷尽而非抽样：主循环对 `cands` 全量逐图跑 `decide`，无抽样、无对图层的对称性破除；每张图都过硬捷径或 DFS；见证再由独立 `verify_orientation`（逐点有向 3-圈 + SCC 强连通）精确复验，通过才置 a/b=True。过。\\n⑦ 证明栏类别格：本稿是「程序 + ②③ 报告」的穷举型证据稿（method=exhaustive_search），与数值定理/理论定理两类的格位不冲突；实验行 evidence_kind=proof 属自报列，按凭据降级由五元位现算，不在我的判据里。过。\\n\\n台账落点：`verifications/pending/ef9cd99f…jsonl#u-000015`（verdict=成立，verdict 由 verify_proof 自判，findings=空，defect_step=null）。签发：未在册档由本侧颁发 `out/vsigns/ef9cd99f…json`，签块已由收方秘书 secretary:E 落进稿第 3 行；`signed_delivery` 已投给 t-000674 的板项 t-000686（收件人 E）。\\n\\n两条**不作 finding** 的溯源读数（报告质量，不挡签）：(i) `out/exp-logs/exp-000001.log` 头行写的脚本名 `code/exp/e1_atlas.py` 在 `code/exp/` 下不存在（实有 exp-00000X.py），但 sha256 相同 ⇒ 同一份代码的旧名字；(ii) 报告「穷举论证」引的是 exp-000001.",
+ "payload_sha256": "e48c7f5af92dac3dbc21c1d70f0046322811afeaff87532903c5a6bca23a4931",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000676"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:48:35+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 694,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"下界方向已落稿并拿到 V 签：manuscripts/F/f-proof-000004.md（稿号 000004，正文 sha 2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f），V2 判「成立」（verification_id u-000013，门槛 2/2，签 id out/vsigns/2329f944….json）。计划 000002 的 delivery 读数 delivered=true、coverage=1/1、legal_stop=true。已回报父代理 D（t-000464），请它携带给 B 收录（该稿在 statements 里仍无行）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\F-20261222-204835-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 42, \"stop_reason\": \"final\", \"summons\": [\"V\", \"V\"]}",
+ "payload_sha256": "bf9dca9267e546c4257114c16f707cd31318cdbbd7bd4cba090016d775fe09d2",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000467"
+}

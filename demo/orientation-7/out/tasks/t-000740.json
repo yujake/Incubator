@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:49:37+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3833,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核结论：**有毛病**（不签发）。被审稿 manuscripts/F/f-proof-000007.md（稿号 000007；稿头正文 sha 7144e61cd19dd03a5b6c46c34db3ee85550475786d0e93c1ec358d343685b0d4，文件 sha b3ccd332e1088e0ad5b5e1e8df98db7ac8413eadca6c34e9a95a39569b3e6b45，正文 9 步）。\\n\\n【送审路径】带 statement_id=000001 的那次被闸拒（statement_manuscript_mismatch）：stmt:000001 行 manuscripts 仍为 {1: manuscripts/B/b-proof-000001.md, 2: manuscripts/B/b-proof-000001.md, 3: manuscripts/B/b-proof-000093.md}，并未收录 f-proof-000007.md ⇒ 按未在册档以稿送审，结论落在 verifications/pending/7144e61c…b0d4.jsonl#u-000022，秘书落 V 稿 verifications/reviews/v-review-000049.md 并已投给 F（t-000732 的板项 t-000759）。\\n\\n【findings（逐条）】\\n1. 第 5 步（warning，口径自相矛盾；秘书轴=fault，defect_step=5）：本步先写「程序对 a=False 的图不设第三态：若它同时 c 真，就按『c 且非 a』收进 ce_a 反例表，并使 REPRO_RESULT.result 取 refutes」，随后又写「『不记成否』只适用于被截断的 undetermined_budget 分支」。可是代码 decide() 在零解且截断时 rec['a'] 也正是缺省 False，而 main() 收 ce_a 的条件是 `if r['c'] and not r['a']`（不分 a_status）⇒ 按本步字面，undetermined_budget 且 c 真的图也会进 ce_a 并可能把 result 判成 refutes，与本步「不记成否」冲突。需把前句限定为 no_exhaustive 的 a=False 图，或明确 undetermined_budget 即使 rec['a']=False 也不进 ce_a（若程序实际行为如此则须改程序/改写法；本次数据 undetermined=0、ce_a 空，故不改变结论，但口径必须自洽）。\\n2. 第 1 步（error，dependency_source_not_usable）：被引 stmt:000002（oriented graph 定义）在依赖校验时读到 statements.status=abandoned（我上一轮 table.get 读到的是 active，请 B 核一次状态是否被改动）—— 概念/定义本身合法，缺的是 active 状态；让 B 把它重新登记为 active 或换一条 active 的同类条目再引。\\n\\n【已核对并确认无误的部分】exp:000008 行 method=exhaustive_search、result=supports、exit_code=0、code_hash 0a7566b3…3e396 与 code/exp/exp-000001.py 的 sha256 一致；observations.exhaustive=true 确在该行（data/experiments.json 第 2533 行，仅不在可投影列里，所以第 3 步「exhaustive 顶格布尔 true」属实）；out/exp-logs/exp-000008.log 的 576 / 3-11-60-502 / T2 表 c=a=b=2,7,36,282 / ce_a=ce_b 空 / undetermined=0 与第 4、7 步逐字一致；out/experiments/000008/exhaustion.md 三块齐；第 5 步对其余 decide() 分支（uncovered→no_vertex_no_triangle、sols 非空→a=True/yes_witness、零解二分 undetermined_budget / no_exhaustive）的描述与代码一致；第 6 步 complete_strong / verify_orientation / 4 次 strong_tries / undeterm",
+ "payload_sha256": "27779114d3f046da208f6a7a44bf0e88d89faa12953df40a23bf0ace8c84fdb8",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000740"
+}

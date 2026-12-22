@@ -1,0 +1,555 @@
+{
+  "role": "A",
+  "task": "A：这一趟**没有点动作、也没写清是什么活**（调用方要你按职责自己判断）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "roster",
+      "payload": {
+        "of": "self"
+      },
+      "result": {
+        "checked": true,
+        "rows": [
+          {
+            "name": "B-digest-1",
+            "role": "B",
+            "brief": "整理新入库的 lit:000000 与 lit:000001",
+            "state": "已停",
+            "state_checked": true,
+            "state_reason": "",
+            "brief_source": "parent",
+            "retirable": true,
+            "items_open": 0,
+            "task_id": "t-000011",
+            "status": "idle",
+            "in_flight": 0,
+            "last_reading": "",
+            "active": false,
+            "waiting_only": false,
+            "waiting_note": "它自己不忙，名下也没有活跃的下级",
+            "agent_state": "silent"
+          }
+        ],
+        "more": 0,
+        "scope": "self",
+        "diagnostics": [],
+        "parent": {
+          "checked": true,
+          "task_id": "t-000005",
+          "role": "D",
+          "name": "D3",
+          "why": ""
+        },
+        "reason": "",
+        "counts": {
+          "checked": true,
+          "reason": "",
+          "owner": "t-000010",
+          "children_unretired": 1,
+          "active_child_count": 0,
+          "labels": {
+            "children_unretired": "子代理数",
+            "active_child_count": "活跃子代理数"
+          },
+          "waiting_only": [],
+          "unjudged": [],
+          "states": {
+            "flying": 0,
+            "standby": 0,
+            "silent": 1,
+            "unknown": 0,
+            "active": 0,
+            "total": 1
+          },
+          "state_labels": {
+            "flying": "在飞",
+            "standby": "待机",
+            "silent": "静默",
+            "unknown": "未读到"
+          },
+          "complete": true,
+          "by_owner": {
+            "t-000010": {
+              "children_unretired": 1,
+              "active_child_count": 0,
+              "flying": 0,
+              "standby": 0,
+              "silent": 1,
+              "unknown": 0
+            }
+          },
+          "bad_roster_lines": [],
+          "note": "子代理数=1，活跃子代理数=0（在飞 0 · 待机 0 · 静默 1）"
+        },
+        "states": {
+          "flying": 0,
+          "standby": 0,
+          "silent": 1,
+          "unknown": 0,
+          "active": 0,
+          "total": 1
+        },
+        "children_unretired": 1,
+        "active_child_count": 0,
+        "可退役": [
+          {
+            "task_id": "t-000011",
+            "role": "B",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "板": "- （已读）[t-000322] notice·要一件活 来自 V：这是一条必须收录的义务，不是通知：`manuscripts/B/b-proof-000044.md` 上有成立的 V 签（命题 000044#p1，被签正文 sha b73d22fb742dc9527d7108248fb6479765e6ccaa65a3f8c45ce866ad55ca912b，签于 2026-12-22T19:47:53+08:00），而 `statements` 那一行仍然没有正文 / 未 reviewed。\n收件实例（实例级绝对编码）：t-000011\n收件地址（当前 bind）：B-digest-1\n收口条件只有一条：那一行出现正文 且 reviewed=true（逐份口径，`#p2` 不借 `#p1` 的光） —— 届时这一项由框架自动收口（completed），不靠 ack；退回一句「知道了」不会让它消失。\n两条路：① 从稿上把正文收进 `statements`（B 的 `own.register_statement`；稿上的签块会被认成第 3 位）；② 确实不收录就明确放弃原命题（`status=abandoned`\n- （新）[t-000328] notice·要一个回执 来自 B：A 收：B 这一趟：conductor 自己叫停（开关文件 .agentflow-stop；`by=conductor`、`reason=义务 t-000281 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿`）：第 13 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （已读）[t-000322] notice·要一件活 来自 V：这是一条必须收录的义务，不是通知：`manuscripts/B/b-proof-000044.md` 上有成立的 V 签（命题 000044#p1，被签正文 sha b73d22fb742dc9527d7108248fb6479765e6ccaa65a3f8c45ce866ad55ca912b，签于 2026-12-22T19:47:53+08:00），而 `statements` 那一行仍然没有正文 / 未 reviewed。\n收件实例（实例级绝对编码）：t-000011\n收件地址（当前 bind）：B-digest-1\n收口条件只有一条：那一行出现正文 且 reviewed=true（逐份口径，`#p2` 不借 `#p1` 的光） —— 届时这一项由框架自动收口（completed），不靠 ack；退回一句「知道了」不会让它消失。\n两条路：① 从稿上把正文收进 `statements`（B 的 `own.register_statement`；稿上的签块会被认成第 3 位）；② 确实不收录就明确放弃原命题（`status=abandoned`\n- （新）[t-000328] notice·要一个回执 来自 B：A 收：B 这一趟：conductor 自己叫停（开关文件 .agentflow-stop；`by=conductor`、`reason=义务 t-000281 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿`）：第 13 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：派你这趟活的那一方（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名，它是主控就写 M）与收方 B；形态：`search_requests` 行 + `literature` 行；可核字段：`search_requests.outcome` / `search_requests.result_lit_ids` / `search_requests.done` / `literature.lit_id`；算做完：本条请求的 `outcome` 已终局（不是 pending）、`result_lit_ids` 里每个号都 能在 `literature` 里读到，且这批已派 B 收编、B 回执给出概念行与关系行的条数。\n我在本条线上的位置：文献检索：把搜索请求变成已登记的文献行，并如实报告每一次失败",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000021 B→D：三份 F 证明稿已登记入 statements：f-proof-000000→stmt:000064、f-proof-000001→stmt:000065、f-proof-000002→stmt:000066（均 pre_theorem、V 签认到现行正文 sha）\n- 000022 V→B：5 份概念良定义稿复核完：000038 成立已签；000034/000036/000039/000040 有毛病未签（两份卡命题正文、一份差 K4 边传递论证、一份重复段与量词域冲突）\n- 000023 D→M：方向三（强连通变体）上界已证：k>n/2 即够（stmt:000064/65/66 三条 V 签，q:000000 收口 answered）；下界未落稿，交付 manuscripts/D/RESEARCH.md\n- 000024 A→M：A.run_once 收工：全表待裁 0 条，r-000011 终局 all_rejected，lit:000000/000001 在架并已由 B 落行（relations 29+2、statements 30+0），三处缺口如实上报\n- 000025 F→D：主定理合成推论稿 f-proof-000003 已落并获 V「成立」签（sha 3c22bab4…），交你携带给 B 收录"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 60928,
+        "prompt_cache_miss_tokens": 1566,
+        "tokens_in": 62494,
+        "tokens_out": 616,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000010"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "trace.children",
+        "args": {
+          "depth": 1,
+          "window": 5
+        },
+        "why": ""
+      },
+      "result": {
+        "ok": false,
+        "not_executed": true,
+        "reason": "cancelled_by_stop",
+        "detail": "因业主叫停（停机档）未执行（第 2 条 trace.children）",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000010"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.stage_list",
+        "args": {
+          "request_id": "*",
+          "status": "pending"
+        },
+        "why": ""
+      },
+      "result": {
+        "ok": false,
+        "not_executed": true,
+        "reason": "cancelled_by_stop",
+        "detail": "因业主叫停（停机档）未执行（第 3 条 lit.stage_list）",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 2,
+          "summary": "这一步给了 3 条调用，已按顺序逐条处理（有未执行的条目）：第 1 条 roster 被拒（没给理由）；第 2 条 trace.children 因业主叫停（停机档）未执行；第 3 条 lit.stage_list 因业主叫停（停机档）未执行。（真的执行 1 / 3 条）这一次的未执行来自停机（业主 / 父叫停），不是「多发了一条」的错：多调用是能力；停机之后剩下的条目不再执行。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              0,
+              1,
+              2
+            ],
+            "executed": 1,
+            "not_executed": [
+              1,
+              2
+            ]
+          }
+        },
+        "warn": "这一步给了 3 条调用，已按顺序逐条处理（有未执行的条目）：第 1 条 roster 被拒（没给理由）；第 2 条 trace.children 因业主叫停（停机档）未执行；第 3 条 lit.stage_list 因业主叫停（停机档）未执行。（真的执行 1 / 3 条）这一次的未执行来自停机（业主 / 父叫停），不是「多发了一条」的错：多调用是能力；停机之后剩下的条目不再执行。"
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000010"
+    }
+  ],
+  "final": "A 这一趟：用户叫停（开关文件 .agentflow-stop；`by=user`、`reason=user`）：第 1 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+  "evidence": [],
+  "stop_reason": "stop_file",
+  "bad_json": 0,
+  "blocked_remaining": {
+    "checked": false,
+    "blocked": [],
+    "blocked_items": [],
+    "why": "stop_file",
+    "reason": "这一趟还没落台账号 ⇒ 剩余任务翻不了（没查成）"
+  },
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 3,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000327",
+    "t-000328"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 2,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 2,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "A 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "A",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {
+    "checked": true,
+    "enabled": true,
+    "in_task": true,
+    "in_task_why": "",
+    "delegations": 8,
+    "settled": [
+      "r-000001",
+      "r-000002",
+      "r-000004",
+      "r-000005",
+      "r-000006",
+      "r-000008",
+      "r-000009",
+      "r-000010"
+    ],
+    "cleared": [],
+    "pending": [],
+    "refused": [],
+    "why": "全表 8 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的",
+    "note": "全表 8 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的"
+  },
+  "unprocessed_reasons": {
+    "checked": true,
+    "enabled": true,
+    "unprocessed": 0,
+    "written": [],
+    "kept": [],
+    "undigested": [],
+    "why": "`literature.processed` 全为真 ⇒ 没有要写理由的行",
+    "note": "`literature.processed` 全为真 ⇒ 没有要写理由的行"
+  },
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "A",
+    "prompt_sha256": "aefb2a2dec0e7dd7bcffb312759d340b19638af828ea0ea5ebf1ce6de837a0b1",
+    "prompt_chars": 74286,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "TOOL_55",
+      "TOOL_56",
+      "TOOL_57",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "A_SEARCH_STYLE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 1,
+    "tokens_in": 62494,
+    "tokens_out": 616,
+    "usd": 0.000787,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 1,
+    "no_request_calls": 0,
+    "hit": 60928,
+    "miss": 1566,
+    "unknown_calls": 0,
+    "tokens_in": 62494,
+    "hit_rate": 0.9749,
+    "mismatched_calls": 0,
+    "saved_usd": 0.008957,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 15.562,
+  "end_ts": "2026-12-22T19:48:36+08:00",
+  "notes": [
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000319：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "停机（优雅停）：这一次名下没有在跑的程序；账面各有 1 条早已收口、进程也不在：C:\\Users\\ysc20\\AppData\\Local\\Programs\\Python\\Python311\\python.exe(pid 52760)（already_exited：查过了，不是又杀成一次）",
+    "我名下此刻没有在飞的直接子代理 ⇒ 这一趟没有边要通知（不是『通知过了』）",
+    "退场转交未消项：1 项 → t-000005（parent）；消息 t-000329",
+    "缓存读数：命中 60928 / 未命中 1566 token，命中率 97.5%（1 次调用）；按 modelcost 口径估算可省 约 0.008957 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000331（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {},
+  "task_id": "t-000010"
+}

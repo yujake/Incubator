@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T23:48:04+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4169,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"【V 会审回报 · exp:000006 / manuscripts/E/e-proof-000001.md（未在册档）】\\n\\n■ verdict：**没查成（missing_material）—— 既不是「成立」也不是「有毛病」。** verify_proof 读数 `checked=false, reason=missing_material, missing=[\\\"②③ 的落盘读数\\\"]`（verdict 为空、defect_step=null、台账不留行）。\\n- defect_step：null（未出两态结论）\\n- 落点路径：无（缺材料 ⇒ 不落 `verifications/pending/…jsonl` 新行，未分配编号）\\n- verification_id：\\\"\\\"（无）\\n- object_sha256：b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975（把送审参数抄回；本次**未落成**任何行）\\n- proof_sha256：\\\"\\\"（工具早退未算；上一轮 pending 行记的是 0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a，手稿整文件 sha 9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539）\\n\\n■ 七项机械检查逐项读数（含两条未过）：\\n1. 程序地址存在且可读 ✓（code/exp/exp-000001.py，14058 字符，sha 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396，与送审参数一致）\\n2. 报告落盘且三块齐 ✗ —— 盘上 exhaustion.md 是 b56a76071b60…（6692 字节），但记录里 E 落盘的那一份是 e51da325767c…（6782 字节，ARTIFACTS.jsonl:108，kind=experiment-report，E1/t-000311；data/events.jsonl:10356 的实验行 observations 内 enumeration 也还是旧文本，仍写「graph_atlas_g 完备，1253 个」）。即：报告在 E 签名/落盘之后又被改写过，新文本没有重新落盘登记 —— 所以这一档判成没查成，不往下进两态。\\n3. 搜索空间数字与代码里的循环/参数一致 ✗ —— `这些数在代码里没有着落：['1253', '000005']`（与上一轮 u-000010 的 defect_step=3 同因）。定位：现行报告正文 ① 已删去 1253，但（a）实验行的 observations.enumeration 与稿面头部「搜索空间」那行的 search_algorithm（full scan of graph_atlas_g (1253 graphs)…）仍带 1253；（b）'000005' 来自手稿 `## 证明` ⑥ 的「与 V 的 v-000005 警告一致」，而重写后的报告 ⑥ 已把这句删掉 —— 手稿证明段与报告穷举论证段两处文字现在不一致。\\n4. 对称性/剪枝理由 ✓（代码 ['seen'] / 报告 ['同构','对称','剪枝','不丢解','不丢']）\\n5. 边界覆盖 ✓（4 与 7 两端在扫描内，报告与代码都可读）\\n6. 穷尽而非抽样 ✓（exhaustive=true，③ 写清「穷尽/全部」）\\n7. 形式化那一格 ✓（应 numeric_program，填 code/exp/exp-000001.py）\\n\\n■ 给 E 的最小补法（补齐后重送即可）：\\n① 用现在盘上的 exhaustion.md（sha b56a76071b60…）重新落盘登记，让 ARTIFACTS.jsonl 里 exp:000006 的 experiment-report 记录 sha 变成 b56a7607…，并把 experiments 行 observations 里的 enumeration / 设计段同步成重写后的文本（否则第 2 项永远不过）；\\n② 把第 3 项的两个数对齐：手稿 `## 证明` ① 的「1253 个」与 ⑥ 的「v-000005」，以及搜索空间那行的「(1253 graphs)」—— 要么删/改掉使该数在程序里可着落（代码只是 `nx.graph_atlas_g()` 全扫再筛，1253 ",
+ "payload_sha256": "f06be1240b0ca03cc12a03f54ecdfe9720d8adeb31c37ef9e320aa1f155a056b",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000663"
+}

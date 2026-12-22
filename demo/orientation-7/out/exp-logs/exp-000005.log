@@ -1,19 +1,47 @@
-# global-tri-orientation-k3factor-n6n9n12hi
-# 脚本 code/exp/exp-000005.py  sha256=064484761c7b2af0570ea71996da831d68ded7da6829cf89519c192d437d9f41
-# exit_code=0  runtime=22.703s
-# claim: 设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}；则 G 存在 K_3-因子（顶点不交三角形覆盖全部顶点）当且仅当 G 存在全局三角定向（对每条边定向，使每个顶点恰在一个有向 3-圈中）。
+# e-constr-g1g2g3-verify
+# 脚本 code/exp/e-constr-verify.py  sha256=b23162dac31335668fc7ce420f864f94ff5eeca729fc900760e91780efac418e
+# exit_code=0  runtime=0.313s
+# claim: 对每个合法 (n,k)（4 ≤ n ≤ 16，2 ≤ k ≤ ⌊n/2⌋，nk 为偶数），D 在 work/D/constructions.md 给出的构造 G1（n 偶）、G2（n 奇、n ≥ 3k−2）、G3（n 奇、2k+1 ≤ n ≤ 3k−3）所生成的图是 n 顶点简单、连通、无桥的 k-正则图，且至少存在一个顶点不属于任何三角形（G1、G2 全图无三角形；G3 中顶点 v 不在任何三角形中）。
 ----- stdout -----
-PROGRESS: {"n": 6, "k": 2, "total_classes": 2, "connected_bridgeless": 1, "has_K3_factor": 0, "no_K3_factor": 1, "has_global_tri_orientation": 0, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 6, "k": 3, "total_classes": 2, "connected_bridgeless": 2, "has_K3_factor": 1, "no_K3_factor": 1, "has_global_tri_orientation": 1, "agree": 2, "disagree": 0, "classes_match_prior": true, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 6, "k": 4, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 6, "k": 5, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 9, "k": 2, "total_classes": 4, "connected_bridgeless": 1, "has_K3_factor": 0, "no_K3_factor": 1, "has_global_tri_orientation": 0, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 9, "k": 4, "total_classes": 16, "connected_bridgeless": 16, "has_K3_factor": 8, "no_K3_factor": 8, "has_global_tri_orientation": 8, "agree": 16, "disagree": 0, "classes_match_prior": true, "sec": 0.47, "phase": "pair_done"}
-PROGRESS: {"n": 9, "k": 6, "total_classes": 4, "connected_bridgeless": 4, "has_K3_factor": 4, "no_K3_factor": 0, "has_global_tri_orientation": 4, "agree": 4, "disagree": 0, "classes_match_prior": true, "sec": 0.01, "phase": "pair_done"}
-PROGRESS: {"n": 9, "k": 8, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 12, "k": 8, "total_classes": 94, "connected_bridgeless": 94, "has_K3_factor": 94, "no_K3_factor": 0, "has_global_tri_orientation": 94, "agree": 94, "disagree": 0, "classes_match_prior": true, "sec": 21.64, "phase": "pair_done"}
-PROGRESS: {"n": 12, "k": 9, "total_classes": 9, "connected_bridgeless": 9, "has_K3_factor": 9, "no_K3_factor": 0, "has_global_tri_orientation": 9, "agree": 9, "disagree": 0, "classes_match_prior": true, "sec": 0.07, "phase": "pair_done"}
-PROGRESS: {"n": 12, "k": 10, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.01, "phase": "pair_done"}
-PROGRESS: {"n": 12, "k": 11, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.02, "phase": "pair_done"}
-REPRO_RESULT: {"result": "supports", "bound": {"n": [6, 9, 12], "pairs_run": 12, "pairs": [[6, 2], [6, 3], [6, 4], [6, 5], [9, 2], [9, 4], [9, 6], [9, 8], [12, 8], [12, 9], [12, 10], [12, 11]]}, "strategy": "iso-rejection exhaustive: complement symmetry kk=min(k,n-1-k); k<=2 closed form; k>=3 2-switch BFS from circulant seed + canonical() (1-WL + individualisation-refinement min adjacency code); per class k3_factor (exact cover) and has_global_tri_orientation (CNF + DPLL over edge orientations)", "scaling": [{"n": 6, "k": 2, "classes": 2, "sec": 0.0}, {"n": 6, "k": 3, "classes": 2, "sec": 0.0}, {"n": 6, "k": 4, "classes": 1, "sec": 0.0}, {"n": 6, "k": 5, "classes": 1, "sec": 0.0}, {"n": 9, "k": 2, "classes": 4, "sec": 0.0}, {"n": 9, "k": 4, "classes": 16, "sec": 0.47}, {"n": 9, "k": 6, "classes": 4, "sec": 0.01}, {"n": 9, "k": 8, "classes": 1, "sec": 0.0}, {"n": 12, "k": 8, "classes": 94, "sec": 21.64}, {"n": 12, "k": 9, "classes": 9, "sec": 0.07}, {"n": 12, "k": 10, "classes": 1, "sec": 0.01}, {"n": 12, "k": 11, "classes": 1, "sec": 0.02}], "records": [{"n": 6, "k": 2, "total_classes": 2, "connected_bridgeless": 1, "has_K3_factor": 0, "no_K3_factor": 1, "has_global_tri_orientation": 0, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.0}, {"n": 6, "k": 3, "total_classes": 2, "connected_bridgeless": 2, "has_K3_factor": 1, "no_K3_factor": 1, "has_global_tri_orientation": 1, "agree": 2, "disagree": 0, "classes_match_prior": true, "sec": 0.0}, {"n": 6, "k": 4, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.0}, {"n": 6, "k": 5, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.0}, {"n": 9, "k": 2, "total_classes": 4, "connected_bridgeless": 1, "has_K3_factor": 0, "no_K3_factor": 1, "has_global_tri_orientation": 0, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.0}, {"n": 9, "k": 4, "total_classes": 16, "connected_bridgeless": 16, "has_K3_factor": 8, "no_K3_factor": 8, "has_global_tri_orientation": 8, "agree": 16, "disagree": 0, "classes_match_prior": true, "sec": 0.47}, {"n": 9, "k": 6, "total_classes": 4, "connected_bridgeless": 4, "has_K3_factor": 4, "no_K3_factor": 0, "has_global_tri_orientation": 4, "agree": 4, "disagree": 0, "classes_match_prior": true, "sec": 0.01}, {"n": 9, "k": 8, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.0}, {"n": 12, "k": 8, "total_classes": 94, "connected_bridgeless": 94, "has_K3_factor": 94, "no_K3_factor": 0, "has_global_tri_orientation": 94, "agree": 94, "disagree": 0, "classes_match_prior": true, "sec": 21.64}, {"n": 12, "k": 9, "total_classes": 9, "connected_bridgeless": 9, "has_K3_factor": 9, "no_K3_factor": 0, "has_global_tri_orientation": 9, "agree": 9, "disagree": 0, "classes_match_prior": true, "sec": 0.07}, {"n": 12, "k": 10, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.01}, {"n": 12, "k": 11, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "has_global_tri_orientation": 1, "agree": 1, "disagree": 0, "classes_match_prior": true, "sec": 0.02}], "total_classes": 136, "total_connected_bridgeless": 132, "total_disagree": 0, "runtime_sec": 22.2}
+PROGRESS: {"n": 4, "k": 2, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 4, "elapsed": 0.0}
+PROGRESS: {"n": 5, "k": 2, "construction": "G2", "ok": true, "triangles": 0, "no_triangle_vertices": 5, "elapsed": 0.0}
+PROGRESS: {"n": 6, "k": 2, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 6, "elapsed": 0.0}
+PROGRESS: {"n": 6, "k": 3, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 6, "elapsed": 0.0}
+PROGRESS: {"n": 7, "k": 2, "construction": "G2", "ok": true, "triangles": 0, "no_triangle_vertices": 7, "elapsed": 0.0}
+PROGRESS: {"n": 8, "k": 2, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 8, "elapsed": 0.0}
+PROGRESS: {"n": 8, "k": 3, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 8, "elapsed": 0.0}
+PROGRESS: {"n": 8, "k": 4, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 8, "elapsed": 0.0}
+PROGRESS: {"n": 9, "k": 2, "construction": "G2", "ok": true, "triangles": 0, "no_triangle_vertices": 9, "elapsed": 0.0}
+PROGRESS: {"n": 9, "k": 4, "construction": "G3", "ok": true, "triangles": 4, "no_triangle_vertices": 1, "elapsed": 0.0}
+PROGRESS: {"n": 10, "k": 2, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 10, "elapsed": 0.0}
+PROGRESS: {"n": 10, "k": 3, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 10, "elapsed": 0.0}
+PROGRESS: {"n": 10, "k": 4, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 10, "elapsed": 0.001}
+PROGRESS: {"n": 10, "k": 5, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 10, "elapsed": 0.001}
+PROGRESS: {"n": 11, "k": 2, "construction": "G2", "ok": true, "triangles": 0, "no_triangle_vertices": 11, "elapsed": 0.001}
+PROGRESS: {"n": 11, "k": 4, "construction": "G2", "ok": true, "triangles": 0, "no_triangle_vertices": 11, "elapsed": 0.001}
+PROGRESS: {"n": 12, "k": 2, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 12, "elapsed": 0.001}
+PROGRESS: {"n": 12, "k": 3, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 12, "elapsed": 0.001}
+PROGRESS: {"n": 12, "k": 4, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 12, "elapsed": 0.001}
+PROGRESS: {"n": 12, "k": 5, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 12, "elapsed": 0.001}
+PROGRESS: {"n": 12, "k": 6, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 12, "elapsed": 0.002}
+PROGRESS: {"n": 13, "k": 2, "construction": "G2", "ok": true, "triangles": 0, "no_triangle_vertices": 13, "elapsed": 0.002}
+PROGRESS: {"n": 13, "k": 4, "construction": "G2", "ok": true, "triangles": 0, "no_triangle_vertices": 13, "elapsed": 0.002}
+PROGRESS: {"n": 13, "k": 6, "construction": "G3", "ok": true, "triangles": 12, "no_triangle_vertices": 1, "elapsed": 0.002}
+PROGRESS: {"n": 14, "k": 2, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 14, "elapsed": 0.002}
+PROGRESS: {"n": 14, "k": 3, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 14, "elapsed": 0.002}
+PROGRESS: {"n": 14, "k": 4, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 14, "elapsed": 0.002}
+PROGRESS: {"n": 14, "k": 5, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 14, "elapsed": 0.003}
+PROGRESS: {"n": 14, "k": 6, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 14, "elapsed": 0.003}
+PROGRESS: {"n": 14, "k": 7, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 14, "elapsed": 0.004}
+PROGRESS: {"n": 15, "k": 2, "construction": "G2", "ok": true, "triangles": 0, "no_triangle_vertices": 15, "elapsed": 0.004}
+PROGRESS: {"n": 15, "k": 4, "construction": "G2", "ok": true, "triangles": 0, "no_triangle_vertices": 15, "elapsed": 0.004}
+PROGRESS: {"n": 15, "k": 6, "construction": "G3", "ok": true, "triangles": 12, "no_triangle_vertices": 3, "elapsed": 0.004}
+PROGRESS: {"n": 16, "k": 2, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 16, "elapsed": 0.004}
+PROGRESS: {"n": 16, "k": 3, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 16, "elapsed": 0.004}
+PROGRESS: {"n": 16, "k": 4, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 16, "elapsed": 0.005}
+PROGRESS: {"n": 16, "k": 5, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 16, "elapsed": 0.005}
+PROGRESS: {"n": 16, "k": 6, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 16, "elapsed": 0.006}
+PROGRESS: {"n": 16, "k": 7, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 16, "elapsed": 0.006}
+PROGRESS: {"n": 16, "k": 8, "construction": "G1", "ok": true, "triangles": 0, "no_triangle_vertices": 16, "elapsed": 0.008}
+REPRO_RESULT: {"result": "supports", "bound": {"n_max": 16, "pairs_checked": 40, "pairs_ok": 40, "k_range": "2 <= k <= floor(n/2), nk even"}, "strategy": "explicit construction per (n,k) + exact graph checks (simple, k-regular, connected, bridgeless via G-e connectivity, triangle counts)", "scaling": {"pairs": 40, "elapsed_sec": 0.008, "max_edges": 64}, "by_construction": {"G1": 28, "G2": 9, "G3": 3}}
 ----- stderr -----

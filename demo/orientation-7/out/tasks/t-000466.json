@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:24:49+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2051,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"闭环完成：r-000012 已终局（outcome=all_rejected，done=true，result_lit_ids=[]，claimed_by=null，attempts=1，last_error=「查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）」）。search_requests 全表 12 行、outcome 全部非 null —— 已无 outcome=null 的行（r-000001~r-000012 均终局：4 个 ok / 8 个 all_rejected）。收工门：lit.stage_list(request_id=\\\"*\\\") 全表 94 行候选、pending=0（4 admitted / 90 rejected），无需再提交清表。\\n\\n理由码与口径：这条请求的 topic 是 D 交来的**中文题面**（k-正则 k>n/2 简单连通无桥图的强连通定向使每点落在有向 3-圈），openalex 返回 0 条题录 ⇒ 落 all_rejected。按任务要求已换规范英文术语补查两次：① 『orientation with every vertex in a directed triangle』→ 15 条候选，几乎全是 triangle 一词的字面巧合（triangle group representations / orthogonal double covers 等），仅 1 条带 pdf_url 且指向 doi.org 落地页；② 『strongly connected orientation directed triangle regular graph』→ 2 条（Triangle-free edge decompositions / Relational measurement），仍无关。两次均未入库，已记入 out/lit-experience.md。**这不是「没有文献」**：本方向在 openalex 上按词袋查不出对题条目，下一步应换作者/定理名（Grzesik–Volec；Keevash–Sudakov；degree conditions forcing directed cycles）或走 search.walk_citations 引文图（对 lit:000000/000001 做 backward/forward），别再堆词袋。\\n\\n现有 4 篇入库文献均 processed=true（r-000001/000004/000008/000010 来），但都不直接覆盖 q:000000 的『强连通 + 每点在有向 3-圈 + k-正则 k>n/2』这一合取命题。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\A-20261222-202449-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 8, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "e2d3c53cc96fc93120a2511d02ef488bf19fc4d22ee49342c565d34ea1012238",
+ "readings": {},
+ "role": "A",
+ "status": "done",
+ "task_id": "t-000466"
+}

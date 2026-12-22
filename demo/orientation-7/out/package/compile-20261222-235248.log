@@ -1,0 +1,219 @@
+# agentflow.papercompile 单次编译日志（一次编译一份；不追加、不拼接）
+# engine: pdflatex
+# tex_sha256: 4b5f88a25800b76ac733748661f8c231b659e6daa5ec038de87b7ec9ffdcb516
+===== pdflatex pass 1 =====
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(C:\CTEX\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\CTEX\MiKTeX\tex/latex/base\size11.clo))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\CTEX\MiKTeX\tex/latex/amscls\amsthm.sty)
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\CTEX\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\CTEX\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\CTEX\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\CTEX\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\CTEX\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def)
+No file main.aux.
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsb.fd)
+
+LaTeX Warning: Citation `ref:shortcycles' on page 1 undefined on input line 36.
+
+
+
+LaTeX Warning: Citation `ref:shortcycles' on page 1 undefined on input line 38.
+
+
+
+LaTeX Warning: Citation `ref:counting' on page 1 undefined on input line 38.
+
+
+LaTeX Warning: Citation `ref:regdistinct' on page 1 undefined on input line 38.
+
+
+
+LaTeX Warning: Reference `prop:WT' on page 1 undefined on input line 42.
+
+
+LaTeX Warning: Reference `thm:strong' on page 1 undefined on input line 43.
+
+
+LaTeX Warning: Reference `lem:density' on page 1 undefined on input line 44.
+
+
+LaTeX Warning: Reference `cor:W' on page 1 undefined on input line 45.
+
+
+LaTeX Warning: Reference `thm:lower' on page 1 undefined on input line 46.
+
+[1{D:/Incubator/projects/triangle/.miktex/data/fonts/map/pdftex/pdftex.map{Unic
+ode.sfd}{UGBK.sfd}}]
+
+LaTeX Warning: Citation `ref:shortcycles' on page 2 undefined on input line 54.
+
+
+
+LaTeX Warning: Citation `ref:shortcycles' on page 2 undefined on input line 62.
+
+
+
+LaTeX Warning: Citation `ref:counting' on page 2 undefined on input line 66.
+
+
+LaTeX Warning: Citation `ref:regdistinct' on page 2 undefined on input line 78.
+
+
+
+Overfull \hbox (112.43163pt too wide) detected at line 89
+[] \OML/cmm/m/it/10.95 G[]D[]G[]\OT1/cmr/m/n/10.95 3[]\OML/cmm/m/it/10.95 D:
+
+LaTeX Warning: Reference `prop:WT' on page 2 undefined on input line 94.
+
+
+LaTeX Warning: Reference `thm:strong' on page 2 undefined on input line 94.
+
+
+LaTeX Warning: Reference `lem:density' on page 2 undefined on input line 94.
+
+
+LaTeX Warning: Reference `cor:W' on page 2 undefined on input line 94.
+
+
+LaTeX Warning: Reference `thm:lower' on page 2 undefined on input line 94.
+
+[2] [3] [4] [5]
+
+LaTeX Warning: Reference `lem:density' on page 6 undefined on input line 184.
+
+
+LaTeX Warning: Reference `prop:WT' on page 6 undefined on input line 186.
+
+[6] [7] [8]
+
+LaTeX Warning: Reference `prop:WT' on page 9 undefined on input line 230.
+
+
+LaTeX Warning: Reference `lem:density' on page 9 undefined on input line 235.
+
+
+LaTeX Warning: Reference `cor:W' on page 9 undefined on input line 235.
+
+
+LaTeX Warning: Reference `lem:density' on page 9 undefined on input line 235.
+
+
+LaTeX Warning: Reference `thm:strong' on page 9 undefined on input line 235.
+
+
+LaTeX Warning: Reference `thm:lower' on page 9 undefined on input line 235.
+
+
+LaTeX Warning: Reference `lem:density' on page 9 undefined on input line 237.
+
+
+LaTeX Warning: Reference `thm:lower' on page 9 undefined on input line 237.
+
+
+LaTeX Warning: Reference `thm:lower' on page 9 undefined on input line 237.
+
+
+LaTeX Warning: Reference `thm:strong' on page 9 undefined on input line 239.
+
+
+LaTeX Warning: Reference `thm:lower' on page 9 undefined on input line 241.
+
+
+LaTeX Warning: Reference `thm:strong' on page 9 undefined on input line 242.
+
+[9] (mapping-appendix.tex) (ai-disclosure.tex) [10] (main.aux)
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+ )
+(see the transcript file for additional information) <C:\CTEX\UserData\fonts/pk
+/ljfour/jknappen/ec/dpi600\tcrm1095.pk><C:/CTEX/MiKTeX/fonts/type1/public/amsfo
+nts/cm/cmbx10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:
+/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/CTEX/MiKTeX/fonts/ty
+pe1/public/amsfonts/cm/cmmi10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/c
+m/cmmi12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/CTEX/
+MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/CTEX/MiKTeX/fonts/type1/pub
+lic/amsfonts/cm/cmr12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr17.
+pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/CTEX/MiKTeX/fon
+ts/type1/public/amsfonts/cm/cmsy10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfo
+nts/cm/cmsy6.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/C
+TEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/CTEX/MiKTeX/fonts/type
+1/public/amsfonts/cm/cmtt10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/sym
+bols/msbm10.pfb>
+Output written on main.pdf (10 pages, 253707 bytes).
+Transcript written on main.log.
+===== pdflatex pass 2 =====
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(C:\CTEX\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\CTEX\MiKTeX\tex/latex/base\size11.clo))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\CTEX\MiKTeX\tex/latex/amscls\amsthm.sty)
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\CTEX\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\CTEX\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\CTEX\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\CTEX\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\CTEX\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def) (main.aux)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsb.fd) [1{D:/Incubator/projects/triangle/.
+miktex/data/fonts/map/pdftex/pdftex.map{Unicode.sfd}{UGBK.sfd}}]
+Overfull \hbox (112.43163pt too wide) detected at line 89
+[] \OML/cmm/m/it/10.95 G[]D[]G[]\OT1/cmr/m/n/10.95 3[]\OML/cmm/m/it/10.95 D:
+[2] [3] [4] [5] [6] [7] [8] [9] (mapping-appendix.tex) (ai-disclosure.tex)
+[10] (main.aux) )
+(see the transcript file for additional information) <C:\CTEX\UserData\fonts/pk
+/ljfour/jknappen/ec/dpi600\tcrm1095.pk><C:/CTEX/MiKTeX/fonts/type1/public/amsfo
+nts/cm/cmbx10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:
+/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/CTEX/MiKTeX/fonts/ty
+pe1/public/amsfonts/cm/cmmi10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/c
+m/cmmi12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/CTEX/
+MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/CTEX/MiKTeX/fonts/type1/pub
+lic/amsfonts/cm/cmr12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr17.
+pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/CTEX/MiKTeX/fon
+ts/type1/public/amsfonts/cm/cmsy10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfo
+nts/cm/cmsy6.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/C
+TEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/CTEX/MiKTeX/fonts/type
+1/public/amsfonts/cm/cmtt10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/sym
+bols/msbm10.pfb>
+Output written on main.pdf (10 pages, 253418 bytes).
+Transcript written on main.log.
+result: {"engine": "pdflatex", "exit_codes": [0, 0], "pages": 10, "pdf": "main.pdf", "pdf_bytes": 253418, "pdf_fresh": true, "reason": "由本次源码编出（pdflatex，10 页）", "runs": 2, "tri": "computed"}

@@ -1,0 +1,1885 @@
+{
+  "role": "E",
+  "task": "E：这一趟派给你的活是 —— 收尾轮：处理两条 stale 穷举行 exp:000004 与 exp:000006（不重做实验、不送 V 重审、不改论文）。步骤：(1) 先用 manuscripts.adopt_claim 接手两份老 e-proof 稿（同族、原主已销号/终态、无活主才可）：manuscripts/E/e-proof-000000.md（对应 exp:000004）与 manuscripts/E/e-proof-000001.md（对应 exp:000006）——接手后这两份稿与对应 experiments 行归你的责任面；(2) 接手成功后调 verify.void_experiment 逐条作废：experiment_id=\"000004\", reason_code=\"no_longer_needed\", why=\"旧小 n 穷举已被 exp:000009 取代、论文/文档未引用，对核心理论成果不再需要\", replaced_by_experiment_id=\"000009\"；experiment_id=\"000006\", reason_code=\"no_longer_needed\", why=\"旧小 n 穷举已被 exp:000008 取代、论文/文档未引用，对核心理论成果不再需要\", replaced_by_experiment_id=\"000008\"；(3) 回执里逐条写清：adopt 结果、void 结果、000004/000006 的 status 与 void_reason_code 现值。任何一步被拒（row_not_yours / 族错 / 活主 / 参数码），把拒信原文抄进回执，不要换名字硬撞归属、不要手填撤销五格、不要伪造签。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "manuscripts.adopt_claim",
+        "args": {
+          "manuscript": "manuscripts/E/e-proof-000000.md",
+          "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000004 需按 no_longer_needed 作废，由我接手负责面",
+          "evidence": "M 派活：收尾轮处理 stale 穷举行 exp:000004 / exp:000006；exp:000004 对应本稿"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "manuscripts.adopt_claim",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "ok": true,
+          "state": "adopted",
+          "rel": "manuscripts/E/e-proof-000000.md",
+          "family": "e-proof",
+          "manuscript_id": "000000",
+          "sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768",
+          "holder": {
+            "owner": "agent-E-E2",
+            "role": "E",
+            "task_id": "t-000828",
+            "instance_code": "t-000828",
+            "instance": "t-000828",
+            "roster_name": "E2",
+            "attributed": true,
+            "identity_conflict": "",
+            "purpose": "",
+            "sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768",
+            "family": "e-proof",
+            "target": "",
+            "adopted_from": {
+              "owner": "agent-E-E1",
+              "role": "E",
+              "instance_code": "t-000180",
+              "task_id": "t-000180",
+              "at": "2026-12-22T19:40:36+08:00"
+            },
+            "adopt_state": "released",
+            "chain": [
+              {
+                "kind": "adopt",
+                "from": {
+                  "owner": "agent-E-E1",
+                  "role": "E",
+                  "instance_code": "t-000180",
+                  "task_id": "t-000180",
+                  "at": "2026-12-22T19:40:36+08:00"
+                },
+                "to": {
+                  "owner": "agent-E-E2",
+                  "role": "E",
+                  "instance_code": "t-000828",
+                  "task_id": "t-000828",
+                  "at": "2026-12-23T02:05:40+08:00"
+                },
+                "at": "2026-12-23T02:05:40+08:00",
+                "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000004 需按 no_longer_needed 作废，由我接手负责面"
+              }
+            ],
+            "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000004 需按 no_longer_needed 作废，由我接手负责面",
+            "evidence": "M 派活：收尾轮处理 stale 穷举行 exp:000004 / exp:000006；exp:000004 对应本稿",
+            "at": "2026-12-23T02:05:40+08:00",
+            "previous": {
+              "owner": "agent-E-E1",
+              "role": "E",
+              "task_id": "t-000180",
+              "instance_code": "t-000180",
+              "instance": "t-000180",
+              "roster_name": "E1",
+              "attributed": true,
+              "identity_conflict": "",
+              "purpose": "",
+              "sha256": "",
+              "family": "",
+              "target": "",
+              "previous": {},
+              "at": "2026-12-22T19:40:36+08:00",
+              "released_at": "2026-12-22T19:49:28+08:00",
+              "released_by": "task_exit:E",
+              "released_why": "settled: 稿已进入已签命题 / 已放弃命题 / 活跃实验证据面，写权占用退休",
+              "released_task_id": "t-000180"
+            }
+          },
+          "adopted_from": {
+            "owner": "agent-E-E1",
+            "role": "E",
+            "instance_code": "t-000180",
+            "task_id": "t-000180",
+            "at": "2026-12-22T19:40:36+08:00"
+          },
+          "chain": [
+            {
+              "kind": "adopt",
+              "from": {
+                "owner": "agent-E-E1",
+                "role": "E",
+                "instance_code": "t-000180",
+                "task_id": "t-000180",
+                "at": "2026-12-22T19:40:36+08:00"
+              },
+              "to": {
+                "owner": "agent-E-E2",
+                "role": "E",
+                "instance_code": "t-000828",
+                "task_id": "t-000828",
+                "at": "2026-12-23T02:05:40+08:00"
+              },
+              "at": "2026-12-23T02:05:40+08:00",
+              "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000004 需按 no_longer_needed 作废，由我接手负责面"
+            }
+          ],
+          "audit": "runs/manuscript-claim-adoptions.jsonl",
+          "audit_problem": "",
+          "refused": "",
+          "why": ""
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "ok": true,
+          "state": "adopted",
+          "rel": "manuscripts/E/e-proof-000000.md",
+          "family": "e-proof",
+          "manuscript_id": "000000",
+          "sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768",
+          "holder": {
+            "owner": "agent-E-E2",
+            "role": "E",
+            "task_id": "t-000828",
+            "instance_code": "t-000828",
+            "instance": "t-000828",
+            "roster_name": "E2",
+            "attributed": true,
+            "identity_conflict": "",
+            "purpose": "",
+            "sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768",
+            "family": "e-proof",
+            "target": "",
+            "adopted_from": {
+              "owner": "agent-E-E1",
+              "role": "E",
+              "instance_code": "t-000180",
+              "task_id": "t-000180",
+              "at": "2026-12-22T19:40:36+08:00"
+            },
+            "adopt_state": "released",
+            "chain": [
+              {
+                "kind": "adopt",
+                "from": {
+                  "owner": "agent-E-E1",
+                  "role": "E",
+                  "instance_code": "t-000180",
+                  "task_id": "t-000180",
+                  "at": "2026-12-22T19:40:36+08:00"
+                },
+                "to": {
+                  "owner": "agent-E-E2",
+                  "role": "E",
+                  "instance_code": "t-000828",
+                  "task_id": "t-000828",
+                  "at": "2026-12-23T02:05:40+08:00"
+                },
+                "at": "2026-12-23T02:05:40+08:00",
+                "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000004 需按 no_longer_needed 作废，由我接手负责面"
+              }
+            ],
+            "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000004 需按 no_longer_needed 作废，由我接手负责面",
+            "evidence": "M 派活：收尾轮处理 stale 穷举行 exp:000004 / exp:000006；exp:000004 对应本稿",
+            "at": "2026-12-23T02:05:40+08:00",
+            "previous": {
+              "owner": "agent-E-E1",
+              "role": "E",
+              "task_id": "t-000180",
+              "instance_code": "t-000180",
+              "instance": "t-000180",
+              "roster_name": "E1",
+              "attributed": true,
+              "identity_conflict": "",
+              "purpose": "",
+              "sha256": "",
+              "family": "",
+              "target": "",
+              "previous": {},
+              "at": "2026-12-22T19:40:36+08:00",
+              "released_at": "2026-12-22T19:49:28+08:00",
+              "released_by": "task_exit:E",
+              "released_why": "settled: 稿已进入已签命题 / 已放弃命题 / 活跃实验证据面，写权占用退休",
+              "released_task_id": "t-000180"
+            }
+          },
+          "adopted_from": {
+            "owner": "agent-E-E1",
+            "role": "E",
+            "instance_code": "t-000180",
+            "task_id": "t-000180",
+            "at": "2026-12-22T19:40:36+08:00"
+          },
+          "chain": [
+            {
+              "kind": "adopt",
+              "from": {
+                "owner": "agent-E-E1",
+                "role": "E",
+                "instance_code": "t-000180",
+                "task_id": "t-000180",
+                "at": "2026-12-22T19:40:36+08:00"
+              },
+              "to": {
+                "owner": "agent-E-E2",
+                "role": "E",
+                "instance_code": "t-000828",
+                "task_id": "t-000828",
+                "at": "2026-12-23T02:05:40+08:00"
+              },
+              "at": "2026-12-23T02:05:40+08:00",
+              "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000004 需按 no_longer_needed 作废，由我接手负责面"
+            }
+          ],
+          "audit": "runs/manuscript-claim-adoptions.jsonl",
+          "audit_problem": "",
+          "refused": "",
+          "why": ""
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 3200,
+        "prompt_cache_miss_tokens": 50366,
+        "tokens_in": 53566,
+        "tokens_out": 437,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000828"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "manuscripts.adopt_claim",
+        "args": {
+          "manuscript": "manuscripts/E/e-proof-000001.md",
+          "evidence": "M 派活：收尾轮处理 stale 穷举行 exp:000004 / exp:000006；exp:000006 对应本稿"
+        },
+        "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000006 需按 no_longer_needed 作废，由我接手负责面"
+      },
+      "result": {
+        "tool": "manuscripts.adopt_claim",
+        "ok": false,
+        "data": null,
+        "error": "参数错误：缺少必填参数：why（补上它再交；这次收到 ['evidence', 'manuscript']）\n  - 可照抄的形态：manuscripts.adopt_claim(manuscript=\"manuscripts/E/e-proof-000001.md\", why=\"…\", evidence=\"…\")",
+        "meta": {
+          "tool": "manuscripts.adopt_claim",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- manuscripts.adopt_claim 的参数表：manuscript: string，必填，工作区相对路径，只收 `manuscripts/<角色>/` 下规范名；why: string，必填，一句话说明为什么由你接手（落进登记与审计）；evidence: string，可选：接手依据（例如父的派活文字 / 原主收工的时刻）（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 51584,
+        "prompt_cache_miss_tokens": 4517,
+        "tokens_in": 56101,
+        "tokens_out": 315,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000828"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "manuscripts.adopt_claim",
+        "args": {
+          "manuscript": "manuscripts/E/e-proof-000001.md",
+          "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000006 需按 no_longer_needed 作废，由我接手负责面",
+          "evidence": "M 派活：收尾轮处理 stale 穷举行 exp:000004 / exp:000006；exp:000006 对应本稿"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "manuscripts.adopt_claim",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "ok": true,
+          "state": "adopted",
+          "rel": "manuscripts/E/e-proof-000001.md",
+          "family": "e-proof",
+          "manuscript_id": "000001",
+          "sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539",
+          "holder": {
+            "owner": "agent-E-E2",
+            "role": "E",
+            "task_id": "t-000828",
+            "instance_code": "t-000828",
+            "instance": "t-000828",
+            "roster_name": "E2",
+            "attributed": true,
+            "identity_conflict": "",
+            "purpose": "",
+            "sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539",
+            "family": "e-proof",
+            "target": "",
+            "adopted_from": {
+              "owner": "agent-E-E1",
+              "role": "E",
+              "instance_code": "t-000311",
+              "task_id": "t-000311",
+              "at": "2026-12-22T19:47:05+08:00"
+            },
+            "adopt_state": "released",
+            "chain": [
+              {
+                "kind": "adopt",
+                "from": {
+                  "owner": "agent-E-E1",
+                  "role": "E",
+                  "instance_code": "t-000311",
+                  "task_id": "t-000311",
+                  "at": "2026-12-22T19:47:05+08:00"
+                },
+                "to": {
+                  "owner": "agent-E-E2",
+                  "role": "E",
+                  "instance_code": "t-000828",
+                  "task_id": "t-000828",
+                  "at": "2026-12-23T02:05:46+08:00"
+                },
+                "at": "2026-12-23T02:05:46+08:00",
+                "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000006 需按 no_longer_needed 作废，由我接手负责面"
+              }
+            ],
+            "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000006 需按 no_longer_needed 作废，由我接手负责面",
+            "evidence": "M 派活：收尾轮处理 stale 穷举行 exp:000004 / exp:000006；exp:000006 对应本稿",
+            "at": "2026-12-23T02:05:46+08:00",
+            "previous": {
+              "owner": "agent-E-E1",
+              "role": "E",
+              "task_id": "t-000311",
+              "instance_code": "t-000311",
+              "instance": "t-000311",
+              "roster_name": "E1",
+              "attributed": true,
+              "identity_conflict": "",
+              "purpose": "",
+              "sha256": "",
+              "family": "",
+              "target": "",
+              "previous": {},
+              "at": "2026-12-22T19:47:05+08:00",
+              "released_at": "2026-12-22T19:49:26+08:00",
+              "released_by": "task_exit:E",
+              "released_why": "settled: 稿已进入已签命题 / 已放弃命题 / 活跃实验证据面，写权占用退休",
+              "released_task_id": "t-000311"
+            }
+          },
+          "adopted_from": {
+            "owner": "agent-E-E1",
+            "role": "E",
+            "instance_code": "t-000311",
+            "task_id": "t-000311",
+            "at": "2026-12-22T19:47:05+08:00"
+          },
+          "chain": [
+            {
+              "kind": "adopt",
+              "from": {
+                "owner": "agent-E-E1",
+                "role": "E",
+                "instance_code": "t-000311",
+                "task_id": "t-000311",
+                "at": "2026-12-22T19:47:05+08:00"
+              },
+              "to": {
+                "owner": "agent-E-E2",
+                "role": "E",
+                "instance_code": "t-000828",
+                "task_id": "t-000828",
+                "at": "2026-12-23T02:05:46+08:00"
+              },
+              "at": "2026-12-23T02:05:46+08:00",
+              "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000006 需按 no_longer_needed 作废，由我接手负责面"
+            }
+          ],
+          "audit": "runs/manuscript-claim-adoptions.jsonl",
+          "audit_problem": "",
+          "refused": "",
+          "why": ""
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "ok": true,
+          "state": "adopted",
+          "rel": "manuscripts/E/e-proof-000001.md",
+          "family": "e-proof",
+          "manuscript_id": "000001",
+          "sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539",
+          "holder": {
+            "owner": "agent-E-E2",
+            "role": "E",
+            "task_id": "t-000828",
+            "instance_code": "t-000828",
+            "instance": "t-000828",
+            "roster_name": "E2",
+            "attributed": true,
+            "identity_conflict": "",
+            "purpose": "",
+            "sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539",
+            "family": "e-proof",
+            "target": "",
+            "adopted_from": {
+              "owner": "agent-E-E1",
+              "role": "E",
+              "instance_code": "t-000311",
+              "task_id": "t-000311",
+              "at": "2026-12-22T19:47:05+08:00"
+            },
+            "adopt_state": "released",
+            "chain": [
+              {
+                "kind": "adopt",
+                "from": {
+                  "owner": "agent-E-E1",
+                  "role": "E",
+                  "instance_code": "t-000311",
+                  "task_id": "t-000311",
+                  "at": "2026-12-22T19:47:05+08:00"
+                },
+                "to": {
+                  "owner": "agent-E-E2",
+                  "role": "E",
+                  "instance_code": "t-000828",
+                  "task_id": "t-000828",
+                  "at": "2026-12-23T02:05:46+08:00"
+                },
+                "at": "2026-12-23T02:05:46+08:00",
+                "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000006 需按 no_longer_needed 作废，由我接手负责面"
+              }
+            ],
+            "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000006 需按 no_longer_needed 作废，由我接手负责面",
+            "evidence": "M 派活：收尾轮处理 stale 穷举行 exp:000004 / exp:000006；exp:000006 对应本稿",
+            "at": "2026-12-23T02:05:46+08:00",
+            "previous": {
+              "owner": "agent-E-E1",
+              "role": "E",
+              "task_id": "t-000311",
+              "instance_code": "t-000311",
+              "instance": "t-000311",
+              "roster_name": "E1",
+              "attributed": true,
+              "identity_conflict": "",
+              "purpose": "",
+              "sha256": "",
+              "family": "",
+              "target": "",
+              "previous": {},
+              "at": "2026-12-22T19:47:05+08:00",
+              "released_at": "2026-12-22T19:49:26+08:00",
+              "released_by": "task_exit:E",
+              "released_why": "settled: 稿已进入已签命题 / 已放弃命题 / 活跃实验证据面，写权占用退休",
+              "released_task_id": "t-000311"
+            }
+          },
+          "adopted_from": {
+            "owner": "agent-E-E1",
+            "role": "E",
+            "instance_code": "t-000311",
+            "task_id": "t-000311",
+            "at": "2026-12-22T19:47:05+08:00"
+          },
+          "chain": [
+            {
+              "kind": "adopt",
+              "from": {
+                "owner": "agent-E-E1",
+                "role": "E",
+                "instance_code": "t-000311",
+                "task_id": "t-000311",
+                "at": "2026-12-22T19:47:05+08:00"
+              },
+              "to": {
+                "owner": "agent-E-E2",
+                "role": "E",
+                "instance_code": "t-000828",
+                "task_id": "t-000828",
+                "at": "2026-12-23T02:05:46+08:00"
+              },
+              "at": "2026-12-23T02:05:46+08:00",
+              "why": "收尾轮：原属实例已终态/销号，此稿对应 exp:000006 需按 no_longer_needed 作废，由我接手负责面"
+            }
+          ],
+          "audit": "runs/manuscript-claim-adoptions.jsonl",
+          "audit_problem": "",
+          "refused": "",
+          "why": ""
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 54144,
+        "prompt_cache_miss_tokens": 2385,
+        "tokens_in": 56529,
+        "tokens_out": 147,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000828"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.void_experiment",
+        "args": {
+          "experiment_id": "000004",
+          "reason_code": "no_longer_needed",
+          "replaced_by_experiment_id": "000009"
+        },
+        "why": "旧小 n 穷举已被 exp:000009 取代、论文/文档未引用，对核心理论成果不再需要"
+      },
+      "result": {
+        "tool": "verify.void_experiment",
+        "ok": false,
+        "data": null,
+        "error": "参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reason_code', 'replaced_by_experiment_id']）\n  - 可照抄的形态：verify.void_experiment(experiment_id=\"000004\", why=\"…\", reason_code=\"no_longer_needed\", replaced_by_experiment_id=\"000009\")",
+        "meta": {
+          "tool": "verify.void_experiment",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- verify.void_experiment 的参数表：experiment_id: string，必填，要撤销的那一行实验号（如 '000038'）；本写者名下仍 active 的行，或本实例已用 manuscripts.adopt_claim 接手其 manuscript 的老 E 实例行。；why: string，必填，一句为什么（人话，写进 void_reason）。code_changed 档框架会另拼 canonical 串，但仍要你说清这一改是什么。；reason_code: string，枚举 [code_changed/duplicate_registration/superseded/no_longer_needed/run_failed/refuted_by_v]，可选；不给就按「脚本是否真的变了 + 关键词」判一档，判不出来会拒。code_changed=脚本改了；duplicate_registration=同脚本同命题重复登记；superseded=被新实验取代；no_lon；replaced_by_experiment_id: string，可选；给替代实验号时 voided_code_to 取替代行的 code_hash（superseded / duplicate_registration 常用）。（参数表是封闭集合：多传一个键会被拒）",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 54528,
+        "prompt_cache_miss_tokens": 4357,
+        "tokens_in": 58885,
+        "tokens_out": 391,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000828"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.void_experiment",
+        "args": {
+          "experiment_id": "000006",
+          "reason_code": "no_longer_needed",
+          "replaced_by_experiment_id": "000008"
+        },
+        "why": "旧小 n 穷举已被 exp:000008 取代、论文/文档未引用，对核心理论成果不再需要"
+      },
+      "result": {
+        "tool": "verify.void_experiment",
+        "ok": false,
+        "data": null,
+        "error": "参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reason_code', 'replaced_by_experiment_id']）\n  - 可照抄的形态：verify.void_experiment(experiment_id=\"000006\", why=\"…\", reason_code=\"no_longer_needed\", replaced_by_experiment_id=\"000008\")",
+        "meta": {
+          "tool": "verify.void_experiment",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- verify.void_experiment 的参数表：experiment_id: string，必填，要撤销的那一行实验号（如 '000038'）；本写者名下仍 active 的行，或本实例已用 manuscripts.adopt_claim 接手其 manuscript 的老 E 实例行。；why: string，必填，一句为什么（人话，写进 void_reason）。code_changed 档框架会另拼 canonical 串，但仍要你说清这一改是什么。；reason_code: string，枚举 [code_changed/duplicate_registration/superseded/no_longer_needed/run_failed/refuted_by_v]，可选；不给就按「脚本是否真的变了 + 关键词」判一档，判不出来会拒。code_changed=脚本改了；duplicate_registration=同脚本同命题重复登记；superseded=被新实验取代；no_lon；replaced_by_experiment_id: string，可选；给替代实验号时 voided_code_to 取替代行的 code_hash（superseded / duplicate_registration 常用）。（参数表是封闭集合：多传一个键会被拒）",
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.void_experiment 被拒：参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reas…；第 2 条 verify.void_experiment 被拒：参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reas…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 4,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.void_experiment 被拒：参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reas…；第 2 条 verify.void_experiment 被拒：参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reas…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 3,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              3,
+              4
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000828"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.void_experiment",
+        "args": {
+          "experiment_id": "000004",
+          "reason_code": "no_longer_needed",
+          "why": "旧小 n 穷举已被 exp:000009 取代、论文/文档未引用，对核心理论成果不再需要",
+          "replaced_by_experiment_id": "000009"
+        },
+        "why": "接手 e-proof-000000 后作废对应 stale 穷举行 exp:000004"
+      },
+      "result": {
+        "tool": "verify.void_experiment",
+        "ok": true,
+        "data": {
+          "experiment_id": "000004",
+          "status": "voided",
+          "void_reason_code": "no_longer_needed",
+          "void_reason": "旧小 n 穷举已被 exp:000009 取代、论文/文档未引用，对核心理论成果不再需要",
+          "void_reason_note": "旧小 n 穷举已被 exp:000009 取代、论文/文档未引用，对核心理论成果不再需要",
+          "voided_code_to": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32",
+          "voided_at": "2026-12-23T02:05:52+08:00",
+          "voided_by": "agent-E-E2",
+          "voided_by_instance_code": "t-000828",
+          "voided_by_task": "t-000828",
+          "reason": "exp:000004 已撤销（no_longer_needed）：它不再算作该结论的证据；五格留痕由框架现算，2026-12-23T02:05:52+08:00 落库"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 56832,
+        "prompt_cache_miss_tokens": 3661,
+        "tokens_in": 60493,
+        "tokens_out": 121,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000828"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.void_experiment",
+        "args": {
+          "experiment_id": "000006",
+          "why": "旧小 n 穷举已被 exp:000008 取代、论文/文档未引用，对核心理论成果不再需要",
+          "reason_code": "no_longer_needed",
+          "replaced_by_experiment_id": "000008"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.void_experiment",
+        "ok": true,
+        "data": {
+          "experiment_id": "000006",
+          "status": "voided",
+          "void_reason_code": "no_longer_needed",
+          "void_reason": "旧小 n 穷举已被 exp:000008 取代、论文/文档未引用，对核心理论成果不再需要",
+          "void_reason_note": "旧小 n 穷举已被 exp:000008 取代、论文/文档未引用，对核心理论成果不再需要",
+          "voided_code_to": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+          "voided_at": "2026-12-23T02:05:55+08:00",
+          "voided_by": "agent-E-E2",
+          "voided_by_instance_code": "t-000828",
+          "voided_by_task": "t-000828",
+          "reason": "exp:000006 已撤销（no_longer_needed）：它不再算作该结论的证据；五格留痕由框架现算，2026-12-23T02:05:55+08:00 落库"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 58496,
+        "prompt_cache_miss_tokens": 2446,
+        "tokens_in": 60942,
+        "tokens_out": 90,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000828"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "experiments",
+          "id": "000004"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "experiment_id": "000004",
+          "claim": "设 G 是 n≤10 顶点的简单连通无桥 k-正则图，2≤k≤n−1，nk 为偶数，且 2k>n；则存在 G 的一个定向，使得每个顶点都属于某个有向 3-圈。",
+          "claim_key": "E-global-triangle-orientation-k-gt-n-half-n-le-10",
+          "method": "exhaustive_search",
+          "evidence_kind": "proof",
+          "result": "supports",
+          "negation_kind": "not_proved",
+          "code_path": "code/exp/exp-000004.py",
+          "code_hash": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32",
+          "params": {
+            "n_max": 10,
+            "cases_scope": "n=3..9 all valid k (nk even, 2<=k<=n-1) plus n=10 with k in {6,7,8,9}",
+            "claim_scope": "2k>n subset of the enumerated graphs",
+            "task": "E task (1)"
+          },
+          "observations": {
+            "strategy": "backtracking generator N(0)={1..d} d=min(k,n-1-k) + complement when d<k + individualization-refinement canonical dedupe (pairwise iso check cross-checked for small cases) + complete witness-choice backtracking (MRV+forward checking), brute force over 2^m orientations when m<=16",
+            "progress": [
+              {
+                "n": 3,
+                "k": 2,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.0
+              },
+              {
+                "n": 4,
+                "k": 2,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 0.0
+              },
+              {
+                "n": 4,
+                "k": 3,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.0
+              },
+              {
+                "n": 5,
+                "k": 2,
+                "generated": 2,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 0.0
+              },
+              {
+                "n": 5,
+                "k": 4,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.0
+              },
+              {
+                "n": 6,
+                "k": 2,
+                "generated": 7,
+                "iso_classes": 2,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 0.0
+              },
+              {
+                "n": 6,
+                "k": 3,
+                "generated": 7,
+                "iso_classes": 2,
+                "connected_bridgeless": 2,
+                "W_true": 1,
+                "W_false": 1,
+                "sec": 0.01
+              },
+              {
+                "n": 6,
+                "k": 4,
+                "generated": 3,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.0
+              },
+              {
+                "n": 6,
+                "k": 5,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.01
+              },
+              {
+                "n": 7,
+                "k": 2,
+                "generated": 31,
+                "iso_classes": 2,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 0.03
+              },
+              {
+                "n": 7,
+                "k": 4,
+                "generated": 31,
+                "iso_classes": 2,
+                "connected_bridgeless": 2,
+                "W_true": 2,
+                "W_false": 0,
+                "sec": 0.03
+              },
+              {
+                "n": 7,
+                "k": 6,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.07
+              },
+              {
+                "n": 8,
+                "k": 2,
+                "generated": 167,
+                "iso_classes": 3,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 0.29
+              },
+              {
+                "n": 8,
+                "k": 3,
+                "generated": 553,
+                "iso_classes": 6,
+                "connected_bridgeless": 5,
+                "W_true": 1,
+                "W_false": 4,
+                "sec": 0.59
+              },
+              {
+                "n": 8,
+                "k": 4,
+                "generated": 553,
+                "iso_classes": 6,
+                "connected_bridgeless": 6,
+                "W_true": 5,
+                "W_false": 1,
+                "sec": 1.0
+              },
+              {
+                "n": 8,
+                "k": 5,
+                "generated": 167,
+                "iso_classes": 3,
+                "connected_bridgeless": 3,
+                "W_true": 3,
+                "W_false": 0,
+                "sec": 0.32
+              },
+              {
+                "n": 8,
+                "k": 6,
+                "generated": 15,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.14
+              },
+              {
+                "n": 8,
+                "k": 7,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.69
+              },
+              {
+                "n": 9,
+                "k": 2,
+                "generated": 1072,
+                "iso_classes": 4,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 3.46
+              },
+              {
+                "n": 9,
+                "k": 4,
+                "generated": 14634,
+                "iso_classes": 16,
+                "connected_bridgeless": 16,
+                "W_true": 14,
+                "W_false": 2,
+                "sec": 13.65
+              },
+              {
+                "n": 9,
+                "k": 6,
+                "generated": 1072,
+                "iso_classes": 4,
+                "connected_bridgeless": 4,
+                "W_true": 4,
+                "W_false": 0,
+                "sec": 3.36
+              },
+              {
+                "n": 9,
+                "k": 8,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 6.81
+              },
+              {
+                "n": 10,
+                "k": 6,
+                "generated": 133105,
+                "iso_classes": 21,
+                "connected_bridgeless": 21,
+                "W_true": 21,
+                "W_false": 0,
+                "sec": 170.78
+              },
+              {
+                "n": 10,
+                "k": 7,
+                "generated": 7969,
+                "iso_classes": 5,
+                "connected_bridgeless": 5,
+                "W_true": 5,
+                "W_false": 0,
+                "sec": 43.78
+              },
+              {
+                "n": 10,
+                "k": 8,
+                "generated": 105,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 12.82
+              },
+              {
+                "n": 10,
+                "k": 9,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 114.9
+              }
+            ],
+            "conclusion_source": "line",
+            "toy_example": {
+              "declared": {
+                "auto": true,
+                "source": "progress[22].n",
+                "n": 10
+              },
+              "checked": true,
+              "within_limit": false,
+              "n": 10,
+              "limit": 8,
+              "executed": true,
+              "exit_code": 0,
+              "script_path": "code/exp/exp-000004.py",
+              "script_sha256": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32",
+              "why": "由规模自动判定：n=10 超过玩具例子的上限 8（出处 progress[22].n）⇒ 这一条不是玩具例子（它是一份扫描清单：读数是'扫到哪儿'，不是'这一个数人能手算出来对不上'）"
+            },
+            "design": "程序设计思路：判定 2k>n 的每个简单连通无桥 k-正则图是否有全局三角定向。(1) 生成：对每个 (n,k) 取 d=min(k,n-1-k)，先回溯枚举 [0..n-1] 上全部 d-正则带标号图且固定 N(0)={1..d}：按顶点编号从小到大给每个顶点选 deg(v) 个编号更大的未满度邻点，剪枝只保留『剩余活跃顶点度数 <= 活跃数-1、度数和为偶、度数和 <= c(c-1)』的状态。k-正则图与 (n-1-k)-正则图在取补下是双射，故 d<k 时对枚举结果取补即得全部 k-正则图。(2) 去重：对生成图算个体化-细化（individualization-refinement）典范证书，按同构不变的规则选要个体化的颜色类（(size, colour) 最小者），取全部叶子证书的字典序最小值；同构 <=> 证书相等，故每个同构类恰好留一个代表。(3) 过滤：连通（位掩码 BFS）、无桥（逐条边删去后看是否仍连通）。(4) 判定：v 被覆盖 <=> 存在有序对 (a,b)，a,b in N(v)，ab in E，且弧 v->a, a->b, b->v 都在定向里；把『给每个顶点选一个见证对』当 CSP，用 MRV 加前向检查回溯，冲突=同一弧被要求两个方向。一致的见证集可任意补全成定向，故判定完备；m=|E|<=16 的图另用 2^m 穷举全定向交叉验证。",
+            "enumeration": "穷举论证：搜索空间 = 所有 (n,k) 满足 3<=n<=10、2<=k<=n-1、nk 偶数且 2k>n，以及每个 (n,k) 的全部同构类。完备性依据：(a) 固定 N(0)={1..d} 不丢类——任一 d-正则图都可把 0 的邻点重标为 1..d；(b) 取补是 k-正则 <-> (n-1-k)-正则的同构类双射；(c) 典范证书按同构不变规则取最小值，同构 <=> 证书相等，每个类恰好留一个代表。剪枝只删『剩余度数超过可能』与『度数和为奇 / 超过 c(c-1) 上限』的状态，这些状态补不成 d-正则图，故不丢解；无其它剪枝。生成的带标号图个数、同构类数、连通无桥类数逐 (n,k) 印在 PROGRESS 与 REPRO_RESULT 的 scaling 表里（generated / iso_classes / connected_bridgeless）。边界：n 上界是 10；n=10 只枚举 k>n/2 的 k in {6,7,8,9}，n<=9 枚举全部合法 k（其中 k<=n/2 的图只作额外读数，不进本 claim）；k=n-1 时 d=0 退化为 K_n；k=2 时是圈；判定对 m<=16 另有 2^m 全定向穷举交叉验证。",
+            "exhaustive": true,
+            "search_space": "逐 (n,k) 的搜索空间大小（带标号生成数 / 同构类数 / 连通无桥类数）由脚本实测并印在 REPRO_RESULT.scaling 与 PROGRESS 行里；n<=9 覆盖全部合法 k，n=10 覆盖 k in {6,7,8,9}（即 2k>n 的全部档）。",
+            "statement_kind": "theorem",
+            "exhaustion_report": {
+              "path": "out/experiments/000004/exhaustion.md",
+              "bytes": 3358,
+              "sha256": "ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5",
+              "ok": true,
+              "problems": [],
+              "blocks": {
+                "design": 592,
+                "enumeration": 532,
+                "environment": 46
+              },
+              "missing": [],
+              "experiment_id": "000004",
+              "at": "2026-12-22T11:40:36+00:00"
+            },
+            "program": {
+              "rel": "code/exp/exp-000004.py",
+              "adopted_from": "code/exp/e_task1_enum.py",
+              "adopted": true
+            },
+            "e_signature": {
+              "signed_by": "",
+              "signer_required": "V",
+              "review_state": "pending_review",
+              "proof_authors": [
+                "E"
+              ],
+              "method": "exhaustive_search",
+              "evidence_kind": "proof",
+              "proof_reason": "exhaustion",
+              "script_path": "code/exp/exp-000004.py",
+              "script_sha256": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32",
+              "design": "程序设计思路：判定 2k>n 的每个简单连通无桥 k-正则图是否有全局三角定向。(1) 生成：对每个 (n,k) 取 d=min(k,n-1-k)，先回溯枚举 [0..n-1] 上全部 d-正则带标号图且固定 N(0)={1..d}：按顶点编号从小到大给每个顶点选 deg(v) 个编号更大的未满度邻点，剪枝只保留『剩余活跃顶点度数 <= 活跃数-1、度数和为偶、度数和 <= c(c-1)』的状态。k-正则图与 (n-1-k)-正则图在取补下是双射，故 d<k 时对枚举结果取补即得全部 k-正则图。(2) 去重：对生成图算个体化-细化（individualization-refinement）典范证书，按同构不变的规则选要个体化的颜色类（(size, colour) 最小者），取全部叶子证书的字典序最小值；同构 <=> 证书相等，故每个同构类恰好留一个代表。(3) 过滤：连通（位掩码 BFS）、无桥（逐条边删去后看是否仍连通）。(4) 判定：v 被覆盖 <=> 存在有序对 (a,b)，a,b in N(v)，ab in E，且弧 v->a, a->b, b->v 都在定向里；把『给每个顶点选一个见证对』当 CSP，用 MRV 加前向检查回溯，冲突=同一弧被要求两个方向。一致的见证集可任意补全成定向，故判定完备；m=|E|<=16 的图另用 2^m 穷举全定向交叉验证。",
+              "enumeration": "穷举论证：搜索空间 = 所有 (n,k) 满足 3<=n<=10、2<=k<=n-1、nk 偶数且 2k>n，以及每个 (n,k) 的全部同构类。完备性依据：(a) 固定 N(0)={1..d} 不丢类——任一 d-正则图都可把 0 的邻点重标为 1..d；(b) 取补是 k-正则 <-> (n-1-k)-正则的同构类双射；(c) 典范证书按同构不变规则取最小值，同构 <=> 证书相等，每个类恰好留一个代表。剪枝只删『剩余度数超过可能』与『度数和为奇 / 超过 c(c-1) 上限』的状态，这些状态补不成 d-正则图，故不丢解；无其它剪枝。生成的带标号图个数、同构类数、连通无桥类数逐 (n,k) 印在 PROGRESS 与 REPRO_RESULT 的 scaling 表里（generated / iso_classes / connected_bridgeless）。边界：n 上界是 10；n=10 只枚举 k>n/2 的 k in {6,7,8,9}，n<=9 枚举全部合法 k（其中 k<=n/2 的图只作额外读数，不进本 claim）；k=n-1 时 d=0 退化为 K_n；k=2 时是圈；判定对 m<=16 另有 2^m 全定向穷举交叉验证。",
+              "proof_text": "穷举论证：穷举论证：搜索空间 = 所有 (n,k) 满足 3<=n<=10、2<=k<=n-1、nk 偶数且 2k>n，以及每个 (n,k) 的全部同构类。完备性依据：(a) 固定 N(0)={1..d} 不丢类——任一 d-正则图都可把 0 的邻点重标为 1..d；(b) 取补是 k-正则 <-> (n-1-k)-正则的同构类双射；(c) 典范证书按同构不变规则取最小值，同构 <=> 证书相等，每个类恰好留一个代表。剪枝只删『剩余度数超过可能』与『度数和为奇 / 超过 c(c-1) 上限』的状态，这些状态补不成 d-正则图，故不丢解；无其它剪枝。生成的带标号图个数、同构类数、连通无桥类数逐 (n,k) 印在 PROGRESS 与 REPRO_RESULT 的 scaling 表里（generated / iso_classes / connected_bridgeless）。边界：n 上界是 10；n=10 只枚举 k>n/2 的 k in {6,7,8,9}，n<=9 枚举全部合法 k（其中 k<=n/2 的图只作额外读数，不进本 claim）；k=n-1 时 d=0 退化为 K_n；k=2 时是圈；判定对 m<=16 另有 2^m 全定向穷举交叉验证。",
+              "search_space": {
+                "space": "{(n,k): 3<=n<=10, 2<=k<=n-1, nk even, 2k>n} x all isomorphism classes of simple connected bridgeless k-regular graphs",
+                "n_max": 10,
+                "algorithm": "backtracking generator with N(0)={1..d}, d=min(k,n-1-k), complement when d<k; individualization-refinement canonical-certificate dedupe; complete MRV witness-choice backtracking; brute force over 2^m orientations when m<=16"
+              },
+              "bound_check": {
+                "verdict": "no_bound",
+                "cases": null,
+                "bound_cases": null,
+                "dimensions": [],
+                "missing": [
+                  "n_cases",
+                  "search_bound"
+                ],
+                "why": "无从比对（缺 n_cases、search_bound）：没有 `n_cases/cases/enumerated_total/n_enumerated` 这一格；界里没有 `[lo, hi]` 形态的整数区间。这一档是'判不了'，不是'一致'，也不是'不一致'"
+              },
+              "problems": []
+            },
+            "proof_manuscript": {
+              "path": "manuscripts/E/e-proof-000000.md",
+              "bytes": 2440,
+              "sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768",
+              "ok": true,
+              "problems": [],
+              "experiment_id": "000004",
+              "manuscript_id": "000000",
+              "proof_no": 0,
+              "proof_sha256": "9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3",
+              "at": "2026-12-22T11:40:36+00:00",
+              "claim": {
+                "checked": true,
+                "state": "free",
+                "rel": "manuscripts/E/e-proof-000000.md",
+                "holder": {
+                  "owner": "agent-E-E1",
+                  "role": "E",
+                  "task_id": "t-000180",
+                  "instance_code": "t-000180",
+                  "instance": "t-000180",
+                  "roster_name": "E1",
+                  "attributed": true,
+                  "identity_conflict": "",
+                  "purpose": "",
+                  "sha256": "",
+                  "family": "",
+                  "target": "",
+                  "previous": {},
+                  "at": "2026-12-22T19:40:36+08:00"
+                },
+                "why": "",
+                "identity": {
+                  "checked": true,
+                  "role": "E",
+                  "task_id": "t-000180",
+                  "instance": "E1",
+                  "actor": "agent-E-E1",
+                  "source": "roster",
+                  "attributed": true,
+                  "conflict": "",
+                  "tasks_instance": "",
+                  "roster_name": "E1",
+                  "roster_checked": true,
+                  "roster_why": "",
+                  "instance_checked": true,
+                  "instance_code": "t-000180",
+                  "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                  "instance_name": "E1",
+                  "instance_why": "实例级绝对编码 = 名册项 'E1'（父 t-000002）的出生号 t-000180；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                }
+              }
+            }
+          },
+          "exit_code": 0,
+          "runtime_sec": 373.078,
+          "artifact_paths": [
+            "out/exp-logs/exp-000004.log"
+          ],
+          "counterexample": null,
+          "verifier_output": "",
+          "verifier_subject_key": "",
+          "certificate": {
+            "kind": "enumeration_bound",
+            "detail": "all simple connected bridgeless k-regular graphs on n<=10 vertices with 2k>n, up to isomorphism, enumerated; decision exact (witness-choice CSP, brute-force cross-check for m<=16)"
+          },
+          "search_bound": {
+            "space": "{(n,k): 3<=n<=10, 2<=k<=n-1, nk even, 2k>n} x all isomorphism classes of simple connected bridgeless k-regular graphs",
+            "n_max": 10,
+            "algorithm": "backtracking generator with N(0)={1..d}, d=min(k,n-1-k), complement when d<k; individualization-refinement canonical-certificate dedupe; complete MRV witness-choice backtracking; brute force over 2^m orientations when m<=16"
+          },
+          "for_question_id": null,
+          "notes": "[run] exit_code=0，runtime=373.078s，脚本 code/exp/e_task1_enum.py（sha256 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32）\n[program] 程序按号落盘 code/exp/exp-000004.py（源 code/exp/e_task1_enum.py；号 = exp:000004 —— 程序文件的号就是台账行号）；**源草稿已被搬走、原路径不再存在** —— 以后读 / 改这一份程序都用 code/exp/exp-000004.py",
+          "status": "voided",
+          "voided_by": "agent-E-E2",
+          "voided_at": "2026-12-23T02:05:52+08:00",
+          "void_reason": "旧小 n 穷举已被 exp:000009 取代、论文/文档未引用，对核心理论成果不再需要",
+          "void_reason_note": "旧小 n 穷举已被 exp:000009 取代、论文/文档未引用，对核心理论成果不再需要",
+          "void_reason_code": "no_longer_needed",
+          "voided_code_to": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32",
+          "voided_by_instance_code": "t-000828",
+          "voided_by_task": "t-000828",
+          "owner_task": "t-000180",
+          "owner_instance": "E1",
+          "owner_instance_code": "t-000180",
+          "created_at": "2026-12-22T19:40:36+08:00",
+          "created_by": "agent-E-E1",
+          "manuscript": "manuscripts/E/e-proof-000000.md",
+          "manuscript_sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768"
+        },
+        "error": "",
+        "meta": {
+          "table": "experiments",
+          "id": "000004",
+          "id_field": "experiment_id",
+          "found": true,
+          "row_scope": "own-instance（t-000828 这一支笔的行 + 角色级老行）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 58880,
+        "prompt_cache_miss_tokens": 2482,
+        "tokens_in": 61362,
+        "tokens_out": 359,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000828"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "experiments",
+          "id": "000006"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "experiment_id": "000006",
+          "claim": "设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形",
+          "claim_key": "e-atlas-n7-ws",
+          "method": "exhaustive_search",
+          "evidence_kind": "proof",
+          "result": "supports",
+          "negation_kind": "not_proved",
+          "code_path": "code/exp/exp-000001.py",
+          "code_hash": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+          "params": {
+            "coverage": "all connected bridgeless simple graphs, 4<=n<=7",
+            "decides": [
+              "a: exists global triangle orientation",
+              "b: exists strongly connected global triangle orientation",
+              "c: every vertex in a triangle"
+            ],
+            "n_range": [
+              4,
+              7
+            ],
+            "source": "networkx.graph_atlas_g() (complete for n<=7)",
+            "node_budget": 30000,
+            "max_solutions": 30,
+            "strong_tries": 4,
+            "rng_seed": 20261222
+          },
+          "observations": {
+            "strategy": "graph_atlas_g + witness DFS(MRV) + strong completion + exact verify",
+            "progress": [
+              {
+                "n": 4,
+                "checked": 3,
+                "elapsed_sec": 0.09
+              },
+              {
+                "n": 5,
+                "checked": 11,
+                "elapsed_sec": 0.09
+              },
+              {
+                "n": 6,
+                "checked": 60,
+                "elapsed_sec": 0.12
+              },
+              {
+                "n": 7,
+                "checked": 502,
+                "elapsed_sec": 0.26
+              }
+            ],
+            "conclusion_source": "line",
+            "toy_example": {
+              "declared": {
+                "auto": true,
+                "source": "progress[3].n",
+                "n": 7
+              },
+              "checked": true,
+              "within_limit": true,
+              "n": 7,
+              "limit": 8,
+              "executed": true,
+              "exit_code": 0,
+              "script_path": "code/exp/exp-000001.py",
+              "script_sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+              "why": "由规模自动判定：n=7 都在上限内（n ≤ 8，搜索空间 ≤ 40320，出处 progress[3].n）⇒ 这一条是玩具例子"
+            },
+            "design": "要判定命题（4≤n≤7 的全部简单连通无桥图上的 (W)/(S) 双向等价）。程序分两级搜：(1) 图的空间：取 networkx.graph_atlas_g()（对 n≤7 的无标号简单图完备，n=0..7 共 1253 个），按连通性与无桥性（逐条边删除后从 0 号顶点 BFS，若到达顶点数不足 n 即为桥）筛出候选，按 (n, |E|, 图册序号) 排序，共 576 个，逐个处理，不抽样、不商、不做对称性破缺。(2) 单个图：先判 c（每个顶点是否落在某个三角形里——对每个顶点枚举所有含它的三角形；只要存在一个顶点没有任何含它的三角形就 c=false，此时两条左向方向的否定由平凡蕴含直接给出：顶点不在任何三角形里 ⇒ 不可能属于任何有向 3-圈 ⇒ (W)、(S) 都不成立，记 a_status=b_status=no_vertex_no_triangle）；c=true 时，用 MRV（每次挑候选项最少的未覆盖顶点）回溯 DFS 在「三角形圆周定向」的候选集里挑一组彼此边定向不冲突、覆盖全顶点的三角形集 ⇒ (W) 的构造性见证（rec['a']=True）；再对这组见证跑 complete_strong（把当前定向的 SCC 缩点后按 sink/source 补边定向，最多 strong_tries=4 次，每次随机），成功则由 verify_orientation 独立核验（逐顶点查是否落在某个有向 3-圈里 + SCC 个数是否为 1）⇒ (S) 见证（rec['b']=True）。为什么覆盖全域：结论只依赖「图册完备枚举 ＋ 见证构造/核验」，不依赖在定向空间内穷尽搜索；截断出口（undetermined_budget / undetermined_no_strong_witness_in_N_sols）把未定显式记成 undetermined，见 enumeration。",
+            "enumeration": "① 搜索空间多大、怎么算出：图这一层 = 4≤n≤7 的全部无标号简单图（graph_atlas_g 完备，1253 个）中连通无桥者 = 576 个（n=4:3，5:11，6:60，7:502；576=3+11+60+502）。这个数由程序现算并打印：日志首行 candidate connected bridgeless graphs (n=4..7): 576，四条 PROGRESS 行（checked 3/11/60/502）逐 n 对账，REPRO_RESULT 的 scaling.by_n 与 T2 的 nn 三处一致。\n② 对称性/剪枝：图这一层不再做商 —— graph_atlas_g 每个同构类恰给一个代表，而题设三性质（连通性、无桥性、各顶点的三角形关系与 (W)/(S) 存在性）在顶点重标号下不变，故取代表不丢解；被筛掉的图（不连通或有桥）不属于命题的论域，不是漏项。单图这一层的 MRV 只决定「先展开哪个未覆盖顶点」，是搜索顺序而不是剪枝，不砍掉任何候选；全程序无对称破缺剪枝。\n③ 截断会不会漏解（如实写）：程序有三处上限 —— node_budget=30000（每图 DFS 展开结点上限）、max_solutions=30（每图最多保留 30 个覆盖解）、strong_tries=4（每个解最多 4 次随机补全尝试）。前两处触顶时置 state['truncated']=True，处理方式是**显式未定出口**而不是吞掉：若触顶时已有解，则 (W) 见证由构造已成立（截断只限制「再找更多解」，不影响已得见证的正确性），再用这些解求 (S) 见证；若触顶时没有解，a_status 记 'undetermined_budget'；若已有解但 30 个解、每解 4 次尝试都没补出强连通定向，b_status 记 'undetermined_no_strong_witness_in_N_sols'；两者都以 undetermined 前缀计入 undetermined 计数，而**不**计入 counterexample。总判定规则：有 counterexample ⇒ refutes；无 counterexample 但有 undetermined ⇒ inconclusive；两者皆无 ⇒ supports。故截断只会把结论降级为 inconclusive，不可能造出假 supports，也不可能把反例藏掉。\n④ 日志读数为何仍支持穷尽：out/exp-logs/exp-000001.log（exit_code=0, runtime 0.86s）给出 undetermined: 0、counterexample c_true_a_false: 0、counterexample c_true_b_false: 0，且 T2 四行 undetermined 全为 0 ⇒ 576 个图上没有一次落在未定出口：每个 c=true 的图都拿到了 (W) 见证与经 verify_orientation 核验的 (S) 见证（c/a/b 的逐 n 计数都是 2/7/36/282），每个 c=false 的图都因存在无三角形的顶点而 a=b=false；REPRO_RESULT 的 counterexamples_c_true_a_false / counterexamples_c_true_b_false / undetermined 三列表均为空。故「全部 576 图判定完毕、无悬置、无反例」这一句由 undetermined=0 与完备图册共同背书，且可由该脚本按同一 sha256 重跑复核。\n⑤ 边界处理：n 的下边界 4 与上边界 7 都在扫描内（n=4 的 3 个图与 n=7 的 502 个图都在计数里，PROGRESS 行落在每个 n 结束时）；n≤3 不在命题范围；n≥8 超出 graph_atlas_g 的完备范围（该图册对 n≤7 完备）⇒ 不在本次断言范围。\n⑥ 一处如实声明（与 V 的 v-000005 警告一致）：(W) 的见证由 DFS 内的定向一致性保证（覆盖全顶点、每个被选三角形按圆周定向），程序**没有**把 (W) 见证再送 verify_orientation 独立核验（verify_orientation 只在 (S) 分支调用）。这一处不影响上面的穷尽性结论，但转述「独立核验」时须按程序实际行为写。",
+            "exhaustive": true,
+            "search_space": "4≤n≤7 的全部无标号简单图（networkx.graph_atlas_g()，n≤7 完备，共 1253 个）中连通且无桥者，共 576 个：n=4:3，n=5:11，n=6:60，n=7:502（576=3+11+60+502；日志首行 candidate 数与四条 PROGRESS 逐 n 相符）。",
+            "exhaustion_report": {
+              "path": "out/experiments/000006/exhaustion.md",
+              "bytes": 6782,
+              "sha256": "e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec",
+              "ok": true,
+              "problems": [],
+              "blocks": {
+                "design": 809,
+                "enumeration": 1852,
+                "environment": 44
+              },
+              "missing": [],
+              "experiment_id": "000006",
+              "at": "2026-12-22T11:47:05+00:00"
+            },
+            "program": {
+              "rel": "code/exp/exp-000001.py",
+              "adopted_from": "",
+              "adopted": false
+            },
+            "e_signature": {
+              "signed_by": "",
+              "signer_required": "V",
+              "review_state": "pending_review",
+              "proof_authors": [
+                "E"
+              ],
+              "method": "exhaustive_search",
+              "evidence_kind": "proof",
+              "proof_reason": "exhaustion",
+              "script_path": "code/exp/exp-000001.py",
+              "script_sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+              "design": "要判定命题（4≤n≤7 的全部简单连通无桥图上的 (W)/(S) 双向等价）。程序分两级搜：(1) 图的空间：取 networkx.graph_atlas_g()（对 n≤7 的无标号简单图完备，n=0..7 共 1253 个），按连通性与无桥性（逐条边删除后从 0 号顶点 BFS，若到达顶点数不足 n 即为桥）筛出候选，按 (n, |E|, 图册序号) 排序，共 576 个，逐个处理，不抽样、不商、不做对称性破缺。(2) 单个图：先判 c（每个顶点是否落在某个三角形里——对每个顶点枚举所有含它的三角形；只要存在一个顶点没有任何含它的三角形就 c=false，此时两条左向方向的否定由平凡蕴含直接给出：顶点不在任何三角形里 ⇒ 不可能属于任何有向 3-圈 ⇒ (W)、(S) 都不成立，记 a_status=b_status=no_vertex_no_triangle）；c=true 时，用 MRV（每次挑候选项最少的未覆盖顶点）回溯 DFS 在「三角形圆周定向」的候选集里挑一组彼此边定向不冲突、覆盖全顶点的三角形集 ⇒ (W) 的构造性见证（rec['a']=True）；再对这组见证跑 complete_strong（把当前定向的 SCC 缩点后按 sink/source 补边定向，最多 strong_tries=4 次，每次随机），成功则由 verify_orientation 独立核验（逐顶点查是否落在某个有向 3-圈里 + SCC 个数是否为 1）⇒ (S) 见证（rec['b']=True）。为什么覆盖全域：结论只依赖「图册完备枚举 ＋ 见证构造/核验」，不依赖在定向空间内穷尽搜索；截断出口（undetermined_budget / undetermined_no_strong_witness_in_N_sols）把未定显式记成 undetermined，见 enumeration。",
+              "enumeration": "① 搜索空间多大、怎么算出：图这一层 = 4≤n≤7 的全部无标号简单图（graph_atlas_g 完备，1253 个）中连通无桥者 = 576 个（n=4:3，5:11，6:60，7:502；576=3+11+60+502）。这个数由程序现算并打印：日志首行 candidate connected bridgeless graphs (n=4..7): 576，四条 PROGRESS 行（checked 3/11/60/502）逐 n 对账，REPRO_RESULT 的 scaling.by_n 与 T2 的 nn 三处一致。\n② 对称性/剪枝：图这一层不再做商 —— graph_atlas_g 每个同构类恰给一个代表，而题设三性质（连通性、无桥性、各顶点的三角形关系与 (W)/(S) 存在性）在顶点重标号下不变，故取代表不丢解；被筛掉的图（不连通或有桥）不属于命题的论域，不是漏项。单图这一层的 MRV 只决定「先展开哪个未覆盖顶点」，是搜索顺序而不是剪枝，不砍掉任何候选；全程序无对称破缺剪枝。\n③ 截断会不会漏解（如实写）：程序有三处上限 —— node_budget=30000（每图 DFS 展开结点上限）、max_solutions=30（每图最多保留 30 个覆盖解）、strong_tries=4（每个解最多 4 次随机补全尝试）。前两处触顶时置 state['truncated']=True，处理方式是**显式未定出口**而不是吞掉：若触顶时已有解，则 (W) 见证由构造已成立（截断只限制「再找更多解」，不影响已得见证的正确性），再用这些解求 (S) 见证；若触顶时没有解，a_status 记 'undetermined_budget'；若已有解但 30 个解、每解 4 次尝试都没补出强连通定向，b_status 记 'undetermined_no_strong_witness_in_N_sols'；两者都以 undetermined 前缀计入 undetermined 计数，而**不**计入 counterexample。总判定规则：有 counterexample ⇒ refutes；无 counterexample 但有 undetermined ⇒ inconclusive；两者皆无 ⇒ supports。故截断只会把结论降级为 inconclusive，不可能造出假 supports，也不可能把反例藏掉。\n④ 日志读数为何仍支持穷尽：out/exp-logs/exp-000001.log（exit_code=0, runtime 0.86s）给出 undetermined: 0、counterexample c_true_a_false: 0、counterexample c_true_b_false: 0，且 T2 四行 undetermined 全为 0 ⇒ 576 个图上没有一次落在未定出口：每个 c=true 的图都拿到了 (W) 见证与经 verify_orientation 核验的 (S) 见证（c/a/b 的逐 n 计数都是 2/7/36/282），每个 c=false 的图都因存在无三角形的顶点而 a=b=false；REPRO_RESULT 的 counterexamples_c_true_a_false / counterexamples_c_true_b_false / undetermined 三列表均为空。故「全部 576 图判定完毕、无悬置、无反例」这一句由 undetermined=0 与完备图册共同背书，且可由该脚本按同一 sha256 重跑复核。\n⑤ 边界处理：n 的下边界 4 与上边界 7 都在扫描内（n=4 的 3 个图与 n=7 的 502 个图都在计数里，PROGRESS 行落在每个 n 结束时）；n≤3 不在命题范围；n≥8 超出 graph_atlas_g 的完备范围（该图册对 n≤7 完备）⇒ 不在本次断言范围。\n⑥ 一处如实声明（与 V 的 v-000005 警告一致）：(W) 的见证由 DFS 内的定向一致性保证（覆盖全顶点、每个被选三角形按圆周定向），程序**没有**把 (W) 见证再送 verify_orientation 独立核验（verify_orientation 只在 (S) 分支调用）。这一处不影响上面的穷尽性结论，但转述「独立核验」时须按程序实际行为写。",
+              "proof_text": "穷举论证：① 搜索空间多大、怎么算出：图这一层 = 4≤n≤7 的全部无标号简单图（graph_atlas_g 完备，1253 个）中连通无桥者 = 576 个（n=4:3，5:11，6:60，7:502；576=3+11+60+502）。这个数由程序现算并打印：日志首行 candidate connected bridgeless graphs (n=4..7): 576，四条 PROGRESS 行（checked 3/11/60/502）逐 n 对账，REPRO_RESULT 的 scaling.by_n 与 T2 的 nn 三处一致。\n② 对称性/剪枝：图这一层不再做商 —— graph_atlas_g 每个同构类恰给一个代表，而题设三性质（连通性、无桥性、各顶点的三角形关系与 (W)/(S) 存在性）在顶点重标号下不变，故取代表不丢解；被筛掉的图（不连通或有桥）不属于命题的论域，不是漏项。单图这一层的 MRV 只决定「先展开哪个未覆盖顶点」，是搜索顺序而不是剪枝，不砍掉任何候选；全程序无对称破缺剪枝。\n③ 截断会不会漏解（如实写）：程序有三处上限 —— node_budget=30000（每图 DFS 展开结点上限）、max_solutions=30（每图最多保留 30 个覆盖解）、strong_tries=4（每个解最多 4 次随机补全尝试）。前两处触顶时置 state['truncated']=True，处理方式是**显式未定出口**而不是吞掉：若触顶时已有解，则 (W) 见证由构造已成立（截断只限制「再找更多解」，不影响已得见证的正确性），再用这些解求 (S) 见证；若触顶时没有解，a_status 记 'undetermined_budget'；若已有解但 30 个解、每解 4 次尝试都没补出强连通定向，b_status 记 'undetermined_no_strong_witness_in_N_sols'；两者都以 undetermined 前缀计入 undetermined 计数，而**不**计入 counterexample。总判定规则：有 counterexample ⇒ refutes；无 counterexample 但有 undetermined ⇒ inconclusive；两者皆无 ⇒ supports。故截断只会把结论降级为 inconclusive，不可能造出假 supports，也不可能把反例藏掉。\n④ 日志读数为何仍支持穷尽：out/exp-logs/exp-000001.log（exit_code=0, runtime 0.86s）给出 undetermined: 0、counterexample c_true_a_false: 0、counterexample c_true_b_false: 0，且 T2 四行 undetermined 全为 0 ⇒ 576 个图上没有一次落在未定出口：每个 c=true 的图都拿到了 (W) 见证与经 verify_orientation 核验的 (S) 见证（c/a/b 的逐 n 计数都是 2/7/36/282），每个 c=false 的图都因存在无三角形的顶点而 a=b=false；REPRO_RESULT 的 counterexamples_c_true_a_false / counterexamples_c_true_b_false / undetermined 三列表均为空。故「全部 576 图判定完毕、无悬置、无反例」这一句由 undetermined=0 与完备图册共同背书，且可由该脚本按同一 sha256 重跑复核。\n⑤ 边界处理：n 的下边界 4 与上边界 7 都在扫描内（n=4 的 3 个图与 n=7 的 502 个图都在计数里，PROGRESS 行落在每个 n 结束时）；n≤3 不在命题范围；n≥8 超出 graph_atlas_g 的完备范围（该图册对 n≤7 完备）⇒ 不在本次断言范围。\n⑥ 一处如实声明（与 V 的 v-000005 警告一致）：(W) 的见证由 DFS 内的定向一致性保证（覆盖全顶点、每个被选三角形按圆周定向），程序**没有**把 (W) 见证再送 verify_orientation 独立核验（verify_orientation 只在 (S) 分支调用）。这一处不影响上面的穷尽性结论，但转述「独立核验」时须按程序实际行为写。",
+              "search_space": {
+                "space": "connected bridgeless simple graphs on 4..7 vertices, one representative per isomorphism class (networkx.graph_atlas_g, complete for n<=7)",
+                "n_range": [
+                  4,
+                  7
+                ],
+                "n_cases": 576,
+                "by_n": {
+                  "4": 3,
+                  "5": 11,
+                  "6": 60,
+                  "7": 502
+                },
+                "search_algorithm": "full scan of graph_atlas_g (1253 graphs) filtered by connectivity and bridgelessness; per graph a per-vertex triangle enumeration (c), then MRV backtracking DFS over cyclic triangle orientations with node_budget=30000, max_solutions=30 (a), then randomized SCC-condensation strong completion with strong_tries=4 and exact verification verify_orientation (b)",
+                "prompt_cutoffs": {
+                  "node_budget": 30000,
+                  "max_solutions": 30,
+                  "strong_tries": 4
+                },
+                "boundary_handling": "n=4 and n=7 endpoints are inside the scan (3 and 502 graphs counted in the PROGRESS lines); n<=3 outside the claim, n>=8 outside the completeness range of graph_atlas_g; disconnected or bridged graphs are outside the quantifier, not omissions"
+              },
+              "bound_check": {
+                "verdict": "consistent",
+                "cases": 576,
+                "bound_cases": 4,
+                "dimensions": [
+                  "n_range"
+                ],
+                "missing": [],
+                "why": "枚举 576 例 ≥ 界 4 例（各维 n_range）⇒ 至少覆盖了声称的 B"
+              },
+              "problems": []
+            },
+            "proof_manuscript": {
+              "path": "manuscripts/E/e-proof-000001.md",
+              "bytes": 5554,
+              "sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539",
+              "ok": true,
+              "problems": [],
+              "experiment_id": "000006",
+              "manuscript_id": "000001",
+              "proof_no": 0,
+              "proof_sha256": "0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a",
+              "at": "2026-12-22T11:47:05+00:00",
+              "claim": {
+                "checked": true,
+                "state": "free",
+                "rel": "manuscripts/E/e-proof-000001.md",
+                "holder": {
+                  "owner": "agent-E-E1",
+                  "role": "E",
+                  "task_id": "t-000311",
+                  "instance_code": "t-000311",
+                  "instance": "t-000311",
+                  "roster_name": "E1",
+                  "attributed": true,
+                  "identity_conflict": "",
+                  "purpose": "",
+                  "sha256": "",
+                  "family": "",
+                  "target": "",
+                  "previous": {},
+                  "at": "2026-12-22T19:47:05+08:00"
+                },
+                "why": "",
+                "identity": {
+                  "checked": true,
+                  "role": "E",
+                  "task_id": "t-000311",
+                  "instance": "E1",
+                  "actor": "agent-E-E1",
+                  "source": "roster",
+                  "attributed": true,
+                  "conflict": "",
+                  "tasks_instance": "",
+                  "roster_name": "E1",
+                  "roster_checked": true,
+                  "roster_why": "",
+                  "instance_checked": true,
+                  "instance_code": "t-000311",
+                  "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                  "instance_name": "E1",
+                  "instance_why": "实例级绝对编码 = 名册项 'E1'（父 t-000276）的出生号 t-000311；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                }
+              }
+            }
+          },
+          "exit_code": 0,
+          "runtime_sec": 0.859,
+          "artifact_paths": [
+            "out/exp-logs/exp-000006.log"
+          ],
+          "counterexample": null,
+          "verifier_output": "",
+          "verifier_subject_key": "",
+          "certificate": {
+            "kind": "enumeration_bound",
+            "n_cases": 576,
+            "by_n": {
+              "4": 3,
+              "5": 11,
+              "6": 60,
+              "7": 502
+            },
+            "counterexamples": 0,
+            "undetermined": 0,
+            "evidence_log": "out/exp-logs/exp-000001.log"
+          },
+          "search_bound": {
+            "space": "connected bridgeless simple graphs on 4..7 vertices, one representative per isomorphism class (networkx.graph_atlas_g, complete for n<=7)",
+            "n_range": [
+              4,
+              7
+            ],
+            "n_cases": 576,
+            "by_n": {
+              "4": 3,
+              "5": 11,
+              "6": 60,
+              "7": 502
+            },
+            "search_algorithm": "full scan of graph_atlas_g (1253 graphs) filtered by connectivity and bridgelessness; per graph a per-vertex triangle enumeration (c), then MRV backtracking DFS over cyclic triangle orientations with node_budget=30000, max_solutions=30 (a), then randomized SCC-condensation strong completion with strong_tries=4 and exact verification verify_orientation (b)",
+            "prompt_cutoffs": {
+              "node_budget": 30000,
+              "max_solutions": 30,
+              "strong_tries": 4
+            },
+            "boundary_handling": "n=4 and n=7 endpoints are inside the scan (3 and 502 graphs counted in the PROGRESS lines); n<=3 outside the claim, n>=8 outside the completeness range of graph_atlas_g; disconnected or bridged graphs are outside the quantifier, not omissions"
+          },
+          "for_question_id": null,
+          "notes": "[run] exit_code=0，runtime=0.859s，脚本 code/exp/exp-000001.py（sha256 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396）",
+          "status": "voided",
+          "voided_by": "agent-E-E2",
+          "voided_at": "2026-12-23T02:05:55+08:00",
+          "void_reason": "旧小 n 穷举已被 exp:000008 取代、论文/文档未引用，对核心理论成果不再需要",
+          "void_reason_note": "旧小 n 穷举已被 exp:000008 取代、论文/文档未引用，对核心理论成果不再需要",
+          "void_reason_code": "no_longer_needed",
+          "voided_code_to": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+          "voided_by_instance_code": "t-000828",
+          "voided_by_task": "t-000828",
+          "owner_task": "t-000311",
+          "owner_instance": "E1",
+          "owner_instance_code": "t-000311",
+          "created_at": "2026-12-22T19:47:05+08:00",
+          "created_by": "agent-E-E1",
+          "manuscript": "manuscripts/E/e-proof-000001.md",
+          "manuscript_sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539"
+        },
+        "error": "",
+        "meta": {
+          "table": "experiments",
+          "id": "000006",
+          "id_field": "experiment_id",
+          "found": true,
+          "row_scope": "own-instance（t-000828 这一支笔的行 + 角色级老行）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 59392,
+        "prompt_cache_miss_tokens": 5795,
+        "tokens_in": 65187,
+        "tokens_out": 78,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000828"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "experiments",
+          "id": "000009"
+        },
+        "why": "核对 voided_code_to 是否指向替代行 exp:000009 的 code_hash，回执中如实写明"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": false,
+        "data": null,
+        "error": "row_not_visible：`experiments` 里确实有主键 000009，但它归另一支笔（同一角色的另一个实例）⇒ 这次调用读不到它。这不是「没有这一行」：要全表读数请用别的角色/框架侧的审计口，要自己那一行请在写它的那一趟里读。",
+        "meta": {
+          "table": "experiments",
+          "id": "000009",
+          "id_field": "experiment_id",
+          "found": true,
+          "kind": "row_not_visible"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 63232,
+        "prompt_cache_miss_tokens": 4570,
+        "tokens_in": 67802,
+        "tokens_out": 4041,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000828"
+    },
+    {
+      "index": 10,
+      "shape": "final",
+      "payload": {
+        "final": "收尾轮完成：两份老 e-proof 稿已接手，两条 stale 穷举实验行已按 no_longer_needed 作废（未重做实验、未送 V 重审、未改论文）。\n\n(1) adopt 结果（manuscripts.adopt_claim）：\n- manuscripts/E/e-proof-000000.md（对应 exp:000004）：ok=true，state=adopted，family=e-proof，adopted_from=实例 t-000180 / agent-E-E1，sha256=ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768；chain 记 kind=adopt，to=t-000828 / agent-E-E2。\n- manuscripts/E/e-proof-000001.md（对应 exp:000006）：ok=true，state=adopted，family=e-proof，adopted_from=实例 t-000311 / agent-E-E1，sha256=9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539。\n  · 该稿第一次调用被拒（我把 why 写在了外层，没有放进 args）：拒信原文「参数错误：缺少必填参数：why（补上它再交；这次收到 ['evidence', 'manuscript']）」+ 完整参数表；按参数表重交后通过，没有换名字，也没有硬撞归属。\n\n(2) void 结果（verify.void_experiment；五格留痕由框架现算，我没有手填）：\n- experiment_id=\"000004\"：ok=true，已撤销；reason_code=no_longer_needed；why=「旧小 n 穷举已被 exp:000009 取代、论文/文档未引用，对核心理论成果不再需要」；replaced_by_experiment_id=\"000009\"；voided_at=2026-12-23T02:05:52+08:00；voided_by=agent-E-E2 / t-000828；voided_code_to=2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32。\n- experiment_id=\"000006\"：ok=true，已撤销；reason_code=no_longer_needed；why=「旧小 n 穷举已被 exp:000008 取代、论文/文档未引用，对核心理论成果不再需要」；replaced_by_experiment_id=\"000008\"；voided_at=2026-12-23T02:05:55+08:00；voided_by=agent-E-E2 / t-000828；voided_code_to=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396。\n  · 这两条第一次并列调用同样被拒，拒信原文「参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reason_code', 'replaced_by_experiment_id']）」—— 我把 why 放在外层，没有放进 args；把 why 放进 args 后重交，两条都通过。\n\n(3) 000004 / 000006 现值（刚用 table.get 现读，不是记忆）：\n- experiments.000004：status=voided，void_reason_code=no_longer_needed，voided_at=2026-12-23T02:05:52+08:00，voided_by=agent-E-E2，voided_code_to=2c23b44c…4e32。\n- experiments.000006：status=voided，void_reason_code=no_longer_needed，voided_at=2026-12-23T02:05:55+08:00，voided_by=agent-E-E2，voided_code_to=0a7566b3…e396。\n\n(4) 一条如实记下的读不到：我想核对 voided_code_to 是否指向替代行（exp:000009 / exp:000008），但 table.get(experiments,\"000009\") 被拒，原文「row_not_visible：`experiments` 里确实有主键 000009，但它归另一支笔（同一角色的另一个实例）⇒ 这次调用读不到它。这不是「没有这一行」…」。因此，「voided_code_to 是否等于替代行的 code_hash」我没有核到；我读到的两个 voided_code_to 值分别等于被作废行自己的 code_hash（000004 的 2c23b44c…、000006 的 0a7566b3…）—— 这只是读数，不是结论，我没有据此改动任何一格。\n\n(5) 边界自查：没有重做实验、没有派 V、没有写手稿/论文、没有手填撤销五格、没有伪造签；也没有替原属实例改任何其他 experiments 行。\n\n交回我方核对表（供你记账）：adopt 两份 ok=true；void 两条 ok=true；两行现值 status=voided / void_reason_code=no_longer_needed。",
+        "evidence": [
+          "manuscripts/E/e-proof-000000.md",
+          "manuscripts/E/e-proof-000001.md",
+          "exp:000004",
+          "exp:000006"
+        ],
+        "notify": {
+          "to": "t-000001",
+          "summary": "收尾轮完成：接手 e-proof-000000/000001 后，exp:000004 与 exp:000006 已按 no_longer_needed 作废（status=voided）",
+          "body": "## 做了什么\n1. 用 manuscripts.adopt_claim 接手两份老 e-proof 稿（原属 t-000180 / t-000311 的 E1，已终态/销号）：\n   - manuscripts/E/e-proof-000000.md：ok=true，state=adopted，family=e-proof，sha256=ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768。\n   - manuscripts/E/e-proof-000001.md：ok=true，state=adopted，family=e-proof，sha256=9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539。\n2. 用 verify.void_experiment 逐条作废两条 stale 穷举行（五格由框架现算，未手填）：\n   - exp:000004 → status=voided，void_reason_code=no_longer_needed，replaced_by=exp:000009，voided_at=2026-12-23T02:05:52+08:00，voided_by=agent-E-E2/t-000828，voided_code_to=2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32。\n   - exp:000006 → status=voided，void_reason_code=no_longer_needed，replaced_by=exp:000008，voided_at=2026-12-23T02:05:55+08:00，voided_by=agent-E-E2/t-000828，voided_code_to=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396。\n3. 用 table.get 现读两行确认现值：000004 status=voided / void_reason_code=no_longer_needed；000006 同。\n\n## 被拒记录（原文照抄）\n- manuscripts.adopt_claim（e-proof-000001 首次）：「参数错误：缺少必填参数：why（补上它再交；这次收到 ['evidence', 'manuscript']）」（我把 why 误放在外层）→ 放进 args 后通过。\n- verify.void_experiment（000004、000006 首次，各一条）：「参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reason_code', 'replaced_by_experiment_id']）」→ 放进 args 后两条都通过。\n- table.get(experiments,\"000009\")：「row_not_visible：`experiments` 里确实有主键 000009，但它归另一支笔（同一角色的另一个实例）⇒ 这次调用读不到它。这不是「没有这一行」…」——所以「voided_code_to 是否等于替代行的 code_hash」我核不到；读到的两个 voided_code_to 值分别等于被作废行自己的 code_hash，这只是读数不是结论。\n\n## 边界\n未重做实验、未派 V 重审、未改论文或手稿、未手填撤销五格、未伪造签、未换名字硬撞归属；除上述两条外未改任何其他 experiments 行。",
+          "refs": [
+            "exp:000004",
+            "exp:000006",
+            "manuscripts/E/e-proof-000000.md",
+            "manuscripts/E/e-proof-000001.md"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'manuscripts/E/e-proof-000000.md' 立不住：引用的前序手稿 'manuscripts/E/e-proof-000000.md' 不在盘上 ⇒ 不许凭空引用（溯源链断了）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 65792,
+        "prompt_cache_miss_tokens": 2751,
+        "tokens_in": 68543,
+        "tokens_out": 2880,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000828"
+    }
+  ],
+  "final": "收尾轮完成：两份老 e-proof 稿已接手，两条 stale 穷举实验行已按 no_longer_needed 作废（未重做实验、未送 V 重审、未改论文）。\n\n(1) adopt 结果（manuscripts.adopt_claim）：\n- manuscripts/E/e-proof-000000.md（对应 exp:000004）：ok=true，state=adopted，family=e-proof，adopted_from=实例 t-000180 / agent-E-E1，sha256=ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768；chain 记 kind=adopt，to=t-000828 / agent-E-E2。\n- manuscripts/E/e-proof-000001.md（对应 exp:000006）：ok=true，state=adopted，family=e-proof，adopted_from=实例 t-000311 / agent-E-E1，sha256=9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539。\n  · 该稿第一次调用被拒（我把 why 写在了外层，没有放进 args）：拒信原文「参数错误：缺少必填参数：why（补上它再交；这次收到 ['evidence', 'manuscript']）」+ 完整参数表；按参数表重交后通过，没有换名字，也没有硬撞归属。\n\n(2) void 结果（verify.void_experiment；五格留痕由框架现算，我没有手填）：\n- experiment_id=\"000004\"：ok=true，已撤销；reason_code=no_longer_needed；why=「旧小 n 穷举已被 exp:000009 取代、论文/文档未引用，对核心理论成果不再需要」；replaced_by_experiment_id=\"000009\"；voided_at=2026-12-23T02:05:52+08:00；voided_by=agent-E-E2 / t-000828；voided_code_to=2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32。\n- experiment_id=\"000006\"：ok=true，已撤销；reason_code=no_longer_needed；why=「旧小 n 穷举已被 exp:000008 取代、论文/文档未引用，对核心理论成果不再需要」；replaced_by_experiment_id=\"000008\"；voided_at=2026-12-23T02:05:55+08:00；voided_by=agent-E-E2 / t-000828；voided_code_to=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396。\n  · 这两条第一次并列调用同样被拒，拒信原文「参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reason_code', 'replaced_by_experiment_id']）」—— 我把 why 放在外层，没有放进 args；把 why 放进 args 后重交，两条都通过。\n\n(3) 000004 / 000006 现值（刚用 table.get 现读，不是记忆）：\n- experiments.000004：status=voided，void_reason_code=no_longer_needed，voided_at=2026-12-23T02:05:52+08:00，voided_by=agent-E-E2，voided_code_to=2c23b44c…4e32。\n- experiments.000006：status=voided，void_reason_code=no_longer_needed，voided_at=2026-12-23T02:05:55+08:00，voided_by=agent-E-E2，voided_code_to=0a7566b3…e396。\n\n(4) 一条如实记下的读不到：我想核对 voided_code_to 是否指向替代行（exp:000009 / exp:000008），但 table.get(experiments,\"000009\") 被拒，原文「row_not_visible：`experiments` 里确实有主键 000009，但它归另一支笔（同一角色的另一个实例）⇒ 这次调用读不到它。这不是「没有这一行」…」。因此，「voided_code_to 是否等于替代行的 code_hash」我没有核到；我读到的两个 voided_code_to 值分别等于被作废行自己的 code_hash（000004 的 2c23b44c…、000006 的 0a7566b3…）—— 这只是读数，不是结论，我没有据此改动任何一格。\n\n(5) 边界自查：没有重做实验、没有派 V、没有写手稿/论文、没有手填撤销五格、没有伪造签；也没有替原属实例改任何其他 experiments 行。\n\n交回我方核对表（供你记账）：adopt 两份 ok=true；void 两条 ok=true；两行现值 status=voided / void_reason_code=no_longer_needed。",
+  "evidence": [
+    "manuscripts/E/e-proof-000000.md",
+    "manuscripts/E/e-proof-000001.md",
+    "exp:000004",
+    "exp:000006"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "row_not_visible",
+  "refusal_reading": "{\"data\": null, \"error\": \"row_not_visible：`experiments` 里确实有主键 000009，但它归另一支笔（同一角色的另一个实例）⇒ 这次调用读不到它。这不是「没有这一行」：要全表读数请用别的角色/框架侧的审计口，要自己那一行请在写它的那一趟里读。\", \"meta\": {\"found\": true, \"id\": \"000009\", \"id_field\": \"experiment_id\", \"kind\": \"row_not_visible\", \"table\": \"experiments\"}, \"ok\": false, \"tool\": \"table.get\"}",
+  "refusal_streak": 1,
+  "counters_reset_at": 11,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 20,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "名下没有「已登记、V 签还没到」的稿（正文本目录下 108 份 f-proof/b-proof/e-proof 的稿里有 44 份「已登记」（b-proof×31、e-proof×5、f-proof×8））",
+      "problems": [],
+      "producer": "E",
+      "owner_task": "t-000828",
+      "owner_instance": "E2",
+      "owner_source": "roster",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": 0,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "E",
+    "prompt_sha256": "04c7ae02c8fae3bac19b76ed8f1ed154db85ca4840f06576673ec5c4b988c3c1",
+    "prompt_chars": 60600,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 10,
+    "tokens_in": 609410,
+    "tokens_out": 8859,
+    "usd": 0.019392,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 10,
+    "no_request_calls": 0,
+    "hit": 526080,
+    "miss": 83330,
+    "unknown_calls": 0,
+    "tokens_in": 609410,
+    "hit_rate": 0.8633,
+    "mismatched_calls": 0,
+    "saved_usd": 0.077335,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 50.391,
+  "end_ts": "2026-12-23T02:06:27+08:00",
+  "notes": [
+    "收工没有可用 notify 表（notify.refs 里的 'manuscripts/E/e-proof-000000.md' 立不住：引用的前序手稿 'manuscripts/E/e-proof-000000.md' 不在盘上 ⇒ 不许凭空引用（溯源链断了））⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "退场转交写权占用：转交 0 条、无主 2 条（；无主已开义务）",
+    "缓存读数：命中 526080 / 未命中 83330 token，命中率 86.3%（10 次调用）；按 modelcost 口径估算可省 约 0.077335 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "没有「已拿签、尚未提交」的稿 ⇒ 这一趟不写 artifacts",
+    "终态回报已落板：t-000829（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "收尾轮完成：两份老 e-proof 稿已接手，两条 stale 穷举实验行已按 no_longer_needed 作废（未重做实验、未送 V 重审、未改论文）。\n\n(1) adopt 结果（manuscripts.adopt_claim）：\n- manuscripts/E/e-proof-000000.md（对应 exp:000004）：ok=true，state=adopted，family=e-proof，adopted_from=实例 t-000180 / agent-E-E1，sha256=ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768；chain 记 kind=adopt，to=t-000828 / agent-E-E2。\n- manuscripts/E/e-proof-000001.md（对应 exp:000006）：ok=true，state=adopted，family=e-proof，adopted_from=实例 t-000311 / agent-E-E1，sha256=9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539。\n  · 该稿第一次调用被拒（我把 why 写在了外层，没有放进 args）：拒信原文「参数错误：缺少必填参数：why（补上它再交；这次收到 ['evidence', 'manuscript']）」+ 完整参数表；按参数表重交后通过，没有换名字，也没有硬撞归属。\n\n(2) void 结果（verify.void_experiment；五格留痕由框架现算，我没有手填）：\n- experiment_id=\"000004\"：ok=true，已撤销；reason_code=no_longer_needed；why=「旧小 n 穷举已被 exp:000009 取代、论文/文档未引用，对核心理论成果不再需要」；replaced_by_experiment_id=\"000009\"；voided_at=2026-12-23T02:05:52+08:00；voided_by=agent-E-E2 / t-000828；voided_code_to=2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32。\n- experiment_id=\"000006\"：ok=true，已撤销；reason_code=no_longer_needed；why=「旧小 n 穷举已被 exp:000008 取代、论文/文档未引用，对核心理论成果不再需要」；replaced_by_experiment_id=\"000008\"；voided_at=2026-12-23T02:05:55+08:00；voided_by=agent-E-E2 / t-000828；voided_code_to=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396。\n  · 这两条第一次并列调用同样被拒，拒信原文「参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reason_code', 'replaced_by_experiment_id']）」—— 我把 why 放在外层，没有放进 args；把 why 放进 args 后重交，两条都通过。\n\n(3) 000004 / 000006 现值（刚用 table.get 现读，不是记忆）：\n- experiments.000004：status=voided，void_reason_code=no_longer_needed，voided_at=2026-12-23T02:05:52+08:00，voided_by=agent-E-E2，voided_code_to=2c23b44c…4e32。\n- experiments.000006：status=voided，void_reason_code=no_longer_needed，voided_at=2026-12-23T02:05:55+08:00，voided_by=agent-E-E2，voided_code_to=0a7566b3…e396。\n\n(4) 一条如实记下的读不到：我想核对 voided_code_to 是否指向替代行（exp:000009 / exp:000008），但 table.get(experiments,\"000009\") 被拒，原文「row_not_visible：`exper…（落档截断，原 2398 字）",
+    "evidence": [
+      "manuscripts/E/e-proof-000000.md",
+      "manuscripts/E/e-proof-000001.md",
+      "exp:000004",
+      "exp:000006"
+    ],
+    "notify": {
+      "to": "t-000001",
+      "summary": "收尾轮完成：接手 e-proof-000000/000001 后，exp:000004 与 exp:000006 已按 no_longer_needed 作废（status=voided）",
+      "body": "## 做了什么\n1. 用 manuscripts.adopt_claim 接手两份老 e-proof 稿（原属 t-000180 / t-000311 的 E1，已终态/销号）：\n   - manuscripts/E/e-proof-000000.md：ok=true，state=adopted，family=e-proof，sha256=ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768。\n   - manuscripts/E/e-proof-000001.md：ok=true，state=adopted，family=e-proof，sha256=9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539。\n2. 用 verify.void_experiment 逐条作废两条 stale 穷举行（五格由框架现算，未手填）：\n   - exp:000004 → status=voided，void_reason_code=no_longer_needed，replaced_by=exp:000009，voided_at=2026-12-23T02:05:52+08:00，voided_by=agent-E-E2/t-000828，voided_code_to=2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32。\n   - exp:000006 → status=voided，void_reason_code=no_longer_needed，replaced_by=exp:000008，voided_at=2026-12-23T02:05:55+08:00，voided_by=agent-E-E2/t-000828，voided_code_to=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396。\n3. 用 table.get 现读两行确认现值：000004 status=voided / void_reason_code=no_longer_needed；000006 同。\n\n## 被拒记录（原文照抄）\n- manuscripts.adopt_claim（e-proof-000001 首次）：「参数错误：缺少必填参数：why（补上它再交；这次收到 ['evidence', 'manuscript']）」（我把 why 误放在外层）→ 放进 args 后通过。\n- verify.void_experiment（000004、000006 首次，各一条）：「参数错误：缺少必填参数：why（补上它再交；这次收到 ['experiment_id', 'reason_code', 'replaced_by_experiment_id']）」→ 放进 args 后两条都通过。\n- table.get(experiments,\"000009\")：「row_not_visible：`experiments` 里确实有主键 000009，但它归另一支笔（同一角色的另一个实例）⇒ 这次调用读不到它。这不是「没有这一行」…」——所以「voided_code_to 是否等于替代行的 code_hash」我核不到；读到的两个 voided_code_to 值分别等于被作废行自己的 code_hash，这只是读数不是结论。\n\n## 边界\n未重做实验、未派 V 重审、未改论文或手稿、未手填撤销五格、未伪造签、未换名字硬撞归属；除上述两条外未改任何其他 experiments 行。",
+      "refs": [
+        "exp:000004",
+        "exp:000006",
+        "manuscripts/E/e-proof-000000.md",
+        "manuscripts/E/e-proof-000001.md"
+      ]
+    }
+  },
+  "task_id": "t-000828"
+}

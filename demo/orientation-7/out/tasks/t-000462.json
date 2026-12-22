@@ -1,0 +1,24 @@
+{
+ "action": "run_once",
+ "at": "2026-12-22T20:22:53+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1921,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"A.run_once（无参）已跑完：领跑 r-000012 并把它推到终局。\\n\\n【做了什么】① 全表读数（lit.stage_list request_id=\\\"*\\\", status=\\\"pending\\\"）：94 行候选、待裁 0 条（admitted 4 / rejected 90），8 个已清表委托无一 pending ⇒ 收工门第八格 literature_pending 为 0。② 检索队列：点名 r-000012 时 run_once 回 skipped_reason=no_pending_delegation（该委托无待裁行，claim 不到）；改走无参形 own.run_once → processed=1、request_id=r-000012、outcome=all_rejected、pending_total=0，sources=openalex(count=0)。③ 该委托的 topic 是 D 交来的中文题面式说法，直接查只回 0 条题录（last_error=查无此文：各源正常返回、0 条题录可登记）——这不是「这个方向没有文献」，只是这一问没取到题录。④ 按纪律换规范英文术语补查两次并留痕：`orientation with every vertex in a directed triangle` → 15 条候选，几乎全是 triangle 单词巧合（triangle group representations / orthogonal double covers …），仅 1 条带 pdf_url 且指向 doi.org 落地；`strongly connected orientation directed triangle regular graph` → 2 条仍无关（Triangle-free edge decompositions / Relational measurement）。两次换词与读数已追加进 out/lit-experience.md，下一步该换的是作者/定理名（Grzesik–Volec、Keevash–Sudakov、degree conditions forcing directed cycles）这条老路。⑤ 台账现状：literature 4 篇（lit:000000–000003）processed 全真，statements(kind=concept) 60 行、relations 61 行；名册 0 个子代理在飞。\\n\\n【还剩几条待裁】0 条（无分布；全表无 pending）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\A-20261222-202253-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 27, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "007ba7ab0d5ffaddd199587e3fd93efb78cb38256ccb5bcbd15af34cbc1ac3ae",
+ "readings": {},
+ "role": "A",
+ "status": "done",
+ "task_id": "t-000462"
+}

@@ -16,17 +16,17 @@
 
 | # | kind | label | env_no | ledger_id | ledger_kind | reviewed | optimized | proof_source | proof_no | file | lean_file | lean_target | citation_loc | citation_loc_reason | page_or_section | numeric_evidence | exhaustion_note | experiment_logs | experiment_code_hash | experiment_result | experiment_negation_kind | experiment_params | experiment_exit_code |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | theorem | thm:equivalence | 1 | stmt:000000#p18 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 18 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 2 | lemma | lem:cd-one | 1 | stmt:000020#p3 | lemma | 已签（判决：成立） | 未优化 | 我方证明 | 3 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 3 | theorem | thm:factor-delta | 2 | stmt:000013#p6 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 6 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 4 | theorem | thm:bad-graph | 3 | stmt:000001#p54 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 54 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 5 | theorem | thm:weak-bad | 4 | stmt:000017#p3 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 3 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 6 | theorem | thm:strong-not-div | 5 | stmt:000023#p1 | theorem | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 7 | theorem | thm:kmin | 6 | stmt:000012#p11 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 11 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 8 | theorem | thm:upward | 7 | stmt:000025#p1 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 9 | theorem | thm:strong-div | 8 | stmt:000027#p2 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 2 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 10 | theorem | thm:weak-good | 9 | stmt:000016#p5 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 5 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 11 | theorem | thm:weak-threshold | 10 | stmt:000024#p1 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 12 | theorem | thm:kw-min | 11 | stmt:000026#p1 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | Own result recorded in the project ledger; no external source location applies. |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 1 | definition | def:oriented | 1 | stmt:000002 | concept | 未通过 | 未记录 | 未记录 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 8-11 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 2 | definition | def:digraph | 2 | stmt:000003 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 12-15 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 3 | definition | def:triangle | 3 | stmt:000005 | concept | 未审 | 未记录 | 未记录 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 16-19 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 4 | definition | def:sct | 4 | stmt:000022 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 20-23 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 5 | definition | def:independent | 5 | stmt:000047 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 24-27 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 6 | definition | def:orientation | 6 | stmt:000049 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 28-31 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 7 | definition | def:regular | 7 | stmt:000053 | concept | 未审 | 未记录 | 未记录 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 32-35 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 8 | proposition | prop:WT | 1 | stmt:000064 | proposition | 已签（判决：成立） | 未优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | 本稿自证命题（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 9 | theorem | thm:strong | 1 | stmt:000065 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | 本稿自证定理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 10 | lemma | lem:density | 1 | stmt:000066 | lemma | 已签（判决：成立） | 未优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | 本稿自证引理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 11 | corollary | cor:W | 1 | stmt:000067 | corollary | 已签（判决：成立） | 未优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | 本稿自证推论（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 12 | theorem | thm:lower | 2 | stmt:000068 | theorem | 已签（判决：成立） | 未优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | 本稿自证定理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
 
-合计 12 行：theorem 11、lemma 1。
+合计 12 行：theorem 2、lemma 1、proposition 1、corollary 1、definition 7。

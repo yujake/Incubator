@@ -1,0 +1,33 @@
+{
+  "role": "M",
+  "sid": "triangle-close",
+  "task": "这是 triangle 工作区的收尾轮（不是重做研究；须同时补论文）。原任务书见 TASK.txt。数学结论已齐：stmt:000064 (W)⇔(T)、stmt:000065 强连通主定理、stmt:000066 密度引理、stmt:000067 k>n/2 推论、stmt:000068 k≤n/2 下界反例（G1/G2/G3 三族，V 签成立）；阈值均为 k=n/2。上一轮 M 的 final 在 2026-12-22 22:47:59 被 final_refused（exit5），收工门 blocker 为 acceptance / load_bearing / v_sign_obligations。已修复并 push（HEAD 837856ae）：exhaustionreport._number_facts 对 `1 << v`（v 被常量化成 -1）漏 ValueError 的 bug 已修；verify_proof 在 exp:000004/000006 上不再抛 ValueError: negative shift count。\n\n本轮目标：不重启研究、不新开优化；把收工门清到可正常 final，并同时补上论文成文。请：\n\n1. 让 V 重审 exp:000004、exp:000006 对应的穷举报告/稿（e-proof-000000/000001；必要时先按既有流程处理 000006 的 e-proof 手稿与归属），拿到干净「成立」并把 verifications 行/签落盘；重算 load_bearing。\n2. 清 acceptance 的 2 条待修义务（t-000204、t-000222）：按正文修稿→重送 V→干净成立即自动收口；确不能修则按政策明确放弃并留理由。\n3. 清 v_sign_obligations 12 条（能收录的按正文 sha 收录/重送；确实不收录的按政策写明放弃理由，不伪造）。\n4. 本工作区已停过；自愈 S6 在本轮启动时会按新代码处理旧“优化中”token：B-digest-1 已销号 ⇒ 复位未优化，并把旧 b-optimize-resume 板项收成 expired（60 条）；无需再派 B 做这些优化。保留 46 条 selfheal:concept-proof 等良定义义务（不删）。\n5. **补论文（本轮新增要求）**：在数学结论/签已落定的基础上，派 G 按既有成文流程写正式论文并编译交付（`out/package/main.tex`，有可编译 PDF 更好；按 G 的 `doc.build_document` / `doc.paper_compile` / `doc.write_mapping` 等既有工具与政策），论文主题为“简单连通无桥 k-正则图的全局三角定向阈值（普通与强连通变体，阈值 k=n/2）”，内容只写已 V 签/在册的结论（stmt:000064–000068 及相关已签命题/概念），引文与依赖按在册资料、不得编造；同步完成论文对应表（MAPPING）与 H 审校/审校读数，使 P10/P11 等成文格按实际交付通过（不得伪造）。\n6. 全部可清项与成文完成后，用 conductor.closing 重算八格；machine_pass=true 后给出 final（如实写明阈值结论 n/2、上下界/强连通、论文交付物与仍存的真实欠账/读数如 statements_unsigned 等），正常收工。若仍有框架侧不可清 blocker，如实列出根因与复现命令，不为收工伪造读数。",
+  "fingerprint": "f2c573d0c937c0ab",
+  "step": 94,
+  "stop_reason": "stop_file",
+  "waiting_for": "",
+  "spend": {
+    "calls": 93,
+    "tokens_in": 17906489,
+    "tokens_out": 181402,
+    "usd": 0.221706,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 93,
+    "no_request_calls": 0,
+    "hit": 17504128,
+    "miss": 402361,
+    "unknown_calls": 0,
+    "tokens_in": 17906489,
+    "hit_rate": 0.9775,
+    "mismatched_calls": 0,
+    "saved_usd": 2.573107,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "started_at": "2026-12-22T23:39:04+08:00",
+  "end_ts": "2026-12-23T01:48:11+08:00",
+  "step_source": "run",
+  "at": "2026-12-23T01:48:28"
+}

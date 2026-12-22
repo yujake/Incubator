@@ -1,0 +1,3745 @@
+{
+  "role": "A",
+  "task": "A.run_once：这次没有带参数（调用方只要求你按职责做这件事）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "own.run_once",
+        "args": {},
+        "why": ""
+      },
+      "result": {
+        "tool": "own.run_once",
+        "ok": true,
+        "data": "ARunResult(processed=1, registered=0, duplicated=0, downloaded=0, download_failed=0, download_suspect=0, gave_up=0, skipped_reason=None, outcome='all_rejected', request_id='r-000013', priority='medium', priority_rank=1, submitted_by='agent-D', queue_pending=1, skipped_lease_active=0, skipped_lease_backoff=0, providers_requested=[], role_providers=['openalex'], sources=[{'name': 'openalex', 'status': 'ok', 'count': 0, 'error_kind': '', 'error': '', 'delivered': True, 'refused': False}], cost={'provider_calls': 1, 'elapsed_s': 2.906}, report_path='', report_admitted=0, report_not_admitted=0, report_error='', pending_total=0, pending_by_delegation=[], claimed_delegations=[], claim_note='', pending_note='全表待裁 0 条：候选已逐条判完、逐委托提交清表。', clear_stage={'checked': True, 'enabled': True, 'in_task': True, 'in_task_why': '', 'delegations': 8, 'settled': ['r-000001', 'r-000002', 'r-000004', 'r-000005', 'r-000006', 'r-000008', 'r-000009', 'r-000010'], 'cleared': [], 'pending': [], 'refused': [], 'why': '全表 8 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的', 'note': '全表 8 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的'}, unprocessed_reasons={'checked': True, 'enabled': True, 'unprocessed': 0, 'written': [], 'kept': [], 'undigested': [], 'why': '`literature.processed` 全为真 ⇒ 没有要写理由的行', 'note': '`literature.processed` 全为真 ⇒ 没有要写理由的行'}, landing_refused=0, landing_refused_items=[], landing_reused=0, not_found_unregistrable=0, download_unavailable=0, entry_refused=[])",
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.run_once 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 0,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.run_once 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              0
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 60416,
+        "prompt_cache_miss_tokens": 1381,
+        "tokens_in": 61797,
+        "tokens_out": 394,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "search_requests",
+          "limit": 50,
+          "fields": [
+            "request_id",
+            "topic",
+            "description",
+            "status",
+            "outcome",
+            "done",
+            "last_error",
+            "result_lit_ids",
+            "submitted_by",
+            "priority"
+          ]
+        },
+        "why": "看队列里还有哪些待办委托（queue_pending=1）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": false,
+        "data": null,
+        "error": "search_requests 没有字段 ['description', 'status']；可投影的字段：['attempts', 'claimed_by', 'closest_snippets', 'content_description', 'done', 'for_question_id', 'last_error', 'lease_until', 'located', 'located_pages', 'located_quote', 'located_reason', 'mode', 'outcome', 'priority', 'providers', 'refutation', 'refutation_reason', 'request_id', 'result_lit_ids', 'submit_note', 'submitted_by', 'submitted_instance', 'timestamp', 'topic']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'description' 不存在；最接近的已声明键是 'content_description' —— 是不是想投它？；'status' 不存在，也没有相近的已声明键（把不认识的键删掉再交）",
+        "meta": {
+          "table": "search_requests",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.list 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；limit: integer，返回条数上限（1-500）；offset: integer，跳过的行数；filter: object，等值过滤：{字段: 期望值}；模糊匹配请用 table.search；fields: array，字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 60672,
+        "prompt_cache_miss_tokens": 2307,
+        "tokens_in": 62979,
+        "tokens_out": 436,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "search_requests",
+          "limit": 50,
+          "fields": [
+            "request_id",
+            "topic",
+            "mode",
+            "outcome",
+            "done",
+            "last_error",
+            "result_lit_ids",
+            "submitted_by",
+            "priority",
+            "providers"
+          ]
+        },
+        "why": "看 r-000013 的题面与队列里剩的那 1 条待办委托"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "search_requests",
+          "rows": [
+            {
+              "request_id": "r-000001",
+              "topic": "orientation vertex directed triangle",
+              "mode": "topical",
+              "outcome": "ok",
+              "done": true,
+              "last_error": null,
+              "result_lit_ids": [
+                "000000"
+              ],
+              "submitted_by": "agent-A-lit",
+              "priority": "low",
+              "providers": []
+            },
+            {
+              "request_id": "r-000002",
+              "topic": "each vertex lies in a directed triangle",
+              "mode": "topical",
+              "outcome": "all_rejected",
+              "done": true,
+              "last_error": "全被拒（all_rejected）：14 条候选一条都没收录；拒收理由分布：no_fulltext=14",
+              "result_lit_ids": [],
+              "submitted_by": "agent-A-lit",
+              "priority": "low",
+              "providers": []
+            },
+            {
+              "request_id": "r-000003",
+              "topic": "orientation directed C3 covering vertices",
+              "mode": "topical",
+              "outcome": "all_rejected",
+              "done": true,
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。",
+              "result_lit_ids": [],
+              "submitted_by": "agent-A-lit",
+              "priority": "low",
+              "providers": []
+            },
+            {
+              "request_id": "r-000004",
+              "topic": "regular graph orientation triangles every vertex",
+              "mode": "topical",
+              "outcome": "ok",
+              "done": true,
+              "last_error": null,
+              "result_lit_ids": [
+                "000001"
+              ],
+              "submitted_by": "agent-A-lit",
+              "priority": "low",
+              "providers": []
+            },
+            {
+              "request_id": "r-000005",
+              "topic": "strongly connected orientation directed triangles",
+              "mode": "topical",
+              "outcome": "all_rejected",
+              "done": true,
+              "last_error": "全被拒（all_rejected）：15 条候选一条都没收录；拒收理由分布：no_fulltext=15",
+              "result_lit_ids": [],
+              "submitted_by": "agent-A-lit",
+              "priority": "low",
+              "providers": []
+            },
+            {
+              "request_id": "r-000006",
+              "topic": "minimum degree orientation directed triangle",
+              "mode": "topical",
+              "outcome": "all_rejected",
+              "done": true,
+              "last_error": "全被拒（all_rejected）：8 条候选一条都没收录；拒收理由分布：no_fulltext=8",
+              "result_lit_ids": [],
+              "submitted_by": "agent-A-lit",
+              "priority": "low",
+              "providers": []
+            },
+            {
+              "request_id": "r-000007",
+              "topic": "设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-…",
+              "mode": "topical",
+              "outcome": "all_rejected",
+              "done": true,
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。",
+              "result_lit_ids": [],
+              "submitted_by": "agent-D",
+              "priority": "medium",
+              "providers": []
+            },
+            {
+              "request_id": "r-000008",
+              "topic": "orientation every vertex in a directed triangle",
+              "mode": "topical",
+              "outcome": "ok",
+              "done": true,
+              "last_error": null,
+              "result_lit_ids": [
+                "000002"
+              ],
+              "submitted_by": "agent-A",
+              "priority": "low",
+              "providers": []
+            },
+            {
+              "request_id": "r-000009",
+              "topic": "strongly connected orientation directed triangles",
+              "mode": "topical",
+              "outcome": "all_rejected",
+              "done": true,
+              "last_error": "全被拒（all_rejected）：15 条候选一条都没收录；拒收理由分布：rejected_off_topic=15",
+              "result_lit_ids": [],
+              "submitted_by": "agent-A",
+              "priority": "low",
+              "providers": []
+            },
+            {
+              "request_id": "r-000010",
+              "topic": "regular graph every vertex in a triangle",
+              "mode": "topical",
+              "outcome": "ok",
+              "done": true,
+              "last_error": null,
+              "result_lit_ids": [
+                "000003"
+              ],
+              "submitted_by": "agent-A",
+              "priority": "low",
+              "providers": []
+            },
+            {
+              "request_id": "r-000011",
+              "topic": "对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是…",
+              "mode": "topical",
+              "outcome": "all_rejected",
+              "done": true,
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。",
+              "result_lit_ids": [],
+              "submitted_by": "agent-D",
+              "priority": "medium",
+              "providers": []
+            },
+            {
+              "request_id": "r-000012",
+              "topic": "设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定…",
+              "mode": "topical",
+              "outcome": "all_rejected",
+              "done": true,
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。",
+              "result_lit_ids": [],
+              "submitted_by": "agent-D",
+              "priority": "medium",
+              "providers": []
+            },
+            {
+              "request_id": "r-000013",
+              "topic": "设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-…",
+              "mode": "topical",
+              "outcome": "all_rejected",
+              "done": true,
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。",
+              "result_lit_ids": [],
+              "submitted_by": "agent-D",
+              "priority": "medium",
+              "providers": []
+            }
+          ],
+          "total": 13,
+          "returned": 13,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "search_requests",
+          "total": 13,
+          "returned": 13,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "request_id",
+            "topic",
+            "mode",
+            "outcome",
+            "done",
+            "last_error",
+            "result_lit_ids",
+            "submitted_by",
+            "priority",
+            "providers"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 61952,
+        "prompt_cache_miss_tokens": 1820,
+        "tokens_in": 63772,
+        "tokens_out": 231,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "search_requests",
+          "id": "r-000013"
+        },
+        "why": "读 r-000013 的完整题面与回执，判断要不要换规范英文术语补查一次"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "request_id": "r-000013",
+          "timestamp": "2026-12-22T21:24:03+08:00",
+          "topic": "设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-…",
+          "mode": "topical",
+          "content_description": "[q:000002] origin=agent-D-upper；研究问题：设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-正则图。若 k > n/2，是否每个 n 顶点简单连通无桥 k-正则图 G 都存在定向 D，使每个顶点 v 都落在某个有向 3-圈中（即存在三角形 vab，a,b∈N(v)，ab∈E(G)，且 v→a→b→v）？；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 40 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'满足': 0, 'nk': 0, '为偶数': 0, '2≤k≤n−1': 0, '且存在': 0, '顶点连通无桥': 0, '正则图': 0, '是否每个': 0, '顶点简单连通无桥': 0, '都存在定向': 0, '使每个顶点': 0, '都落在某个有向': 0, '圈中': 0, '即存在三角形': 0, 'vab': 0, 'b∈N': 0, 'ab∈E': 0, 'v→a→b→v': 0, '2≤': 0, '≤k': 0, 'k≤': 0, '≤n': 0, 'n−': 0, '−1': 0, '顶点': 0, '点连': 0, '连通': 0, '通无': 0, '无桥': 0, '点简': 0, '简单': 0, '单连': 0, '都存': 0, '存在': 0, '在定': 0, '定向': 0, '使每': 0, '每个': 0, '个顶': 0, '都落': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）",
+          "done": true,
+          "submitted_by": "agent-D",
+          "claimed_by": null,
+          "lease_until": null,
+          "attempts": 1,
+          "result_lit_ids": [],
+          "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。",
+          "outcome": "all_rejected",
+          "priority": "medium",
+          "for_question_id": "000002",
+          "submit_note": "",
+          "providers": [],
+          "submitted_instance": "",
+          "located": "",
+          "located_reason": "",
+          "located_pages": "",
+          "located_quote": "",
+          "closest_snippets": [],
+          "refutation": "",
+          "refutation_reason": ""
+        },
+        "error": "",
+        "meta": {
+          "table": "search_requests",
+          "id": "r-000013",
+          "id_field": "request_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 62720,
+        "prompt_cache_miss_tokens": 2767,
+        "tokens_in": 65487,
+        "tokens_out": 563,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/lit-experience.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# 文献检索经验（A，跨趟复用）\n\n- OpenAlex topical 检索对「短语袋」式英文串（orientation vertex directed triangle / each vertex lies in a directed triangle / orientation directed C3 covering vertices / regular graph orientation triangles every vertex / strongly connected orientation directed triangles / minimum degree orientation directed triangle）命中极差：6 条委托共 52 条候选，只有 2 条真正相关（约 4%），其余是 triangle 单词巧合（人体新生儿视觉扫描、清真寺建筑、DNA 纳米、zenodo GST 系列）⇒ 这种词袋串别当主力，改换成文献里通行的规范术语（见下）。\n- 换成规范术语后命中率大幅提升（同为 openalex）：`degree conditions forcing directed cycles` → 1 条即中（Grzesik–Volec, IMRN 2022, arXiv 2102.12830）；`directed triangle factor oriented graph` → 13 条里有 Keevash–Sudakov《Triangle packings and 1-factors in oriented graphs》(JCTB 2009)。\n- combinatorics.org（Electronic Journal of Combinatorics）的 eljc PDF 直链可下：`/ojs/index.php/eljc/article/download/<vol><iss><art>/pdf` 实测 HTTP 200（504KB / 363KB 两份都成）。\n- arxiv.org/pdf 直链稳定可下（2102.12830 实测 HTTP 200）。\n- 抽读后 content_read 会被判 `read_stale`（抽读件被重新抽过）⇒ 提交前必须再 fs.read 一次当前版正文，否则 lit.admit_all 整批拒 `content_assertion_without_content`（实测踩过：000003 与 000023 各一次）。\n- 工作区里 library/ 是已登记书架，downloads/ 只是落下的字节；判收要走下载→text.extract→fs.read→lit.admit→lit.admit_all，发号只在提交那一刻。\n- 2026-12-22 这趟（r-000012，q:000000 强连通定向+每点在有向3-圈，k-正则 k>n/2）：D 交来的**中文题面** topic 直接走 own.run_once → openalex 0 条题录、outcome=all_rejected（查无此文）；换英文词袋 `orientation with every vertex in a directed triangle` → 15 条候选几乎全是 triangle 单词巧合（triangle group representations / orthogonal double covers），只有 1 条带 pdf_url 且指向 doi.org 落地页；再换 `strongly connected orientation directed triangle regular graph` → 2 条仍无关（Triangle-free edge decompositions / Relational measurement）。⇒ 这个方向的词袋在 openalex 上没对题条目：下一步改换**作者/定理名**（Grzesik–Volec、Keevash–Sudakov、`degree conditions forcing directed cycles`）或走引文图，别再堆词袋。\n",
+        "error": "",
+        "meta": {
+          "path": "out/lit-experience.md",
+          "encoding": "utf-8",
+          "bytes_read": 2537,
+          "total_bytes": 2537,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 9,
+          "total_lines": 9,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 9 行",
+          "file_chars": 1761,
+          "shown_chars": 1761,
+          "line_range": [
+            1,
+            9
+          ],
+          "sha256": "28d4323fd85641ef145efbaac1db4c3ab595d342b134973d92eca312bf4f9dde"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 64384,
+        "prompt_cache_miss_tokens": 2514,
+        "tokens_in": 66898,
+        "tokens_out": 1379,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "search_requests",
+          "filter": {
+            "done": false
+          },
+          "fields": [
+            "request_id",
+            "topic",
+            "mode",
+            "outcome",
+            "done",
+            "submitted_by",
+            "priority",
+            "for_question_id"
+          ],
+          "limit": 20
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "search_requests",
+          "rows": [],
+          "total": 0,
+          "returned": 0,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "search_requests",
+          "total": 0,
+          "returned": 0,
+          "offset": 0,
+          "limit": 20,
+          "fields": [
+            "request_id",
+            "topic",
+            "mode",
+            "outcome",
+            "done",
+            "submitted_by",
+            "priority",
+            "for_question_id"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 65792,
+        "prompt_cache_miss_tokens": 2600,
+        "tokens_in": 68392,
+        "tokens_out": 2554,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.stage_list",
+        "args": {
+          "request_id": "*",
+          "status": "pending"
+        },
+        "why": "收尾第一步：看全表还剩几条待裁（跨委托）"
+      },
+      "result": {
+        "tool": "lit.stage_list",
+        "ok": true,
+        "data": {
+          "request_id": "*",
+          "current_request_id": "r-000010",
+          "batch": null,
+          "status": "admitted",
+          "count": 0,
+          "counts": {
+            "pending": 0,
+            "withdrawn": 0,
+            "rejected": 90,
+            "qualified": 0,
+            "admitted": 4,
+            "cleared": 0
+          },
+          "duplicate_rows": 54,
+          "duplicate_groups": [
+            {
+              "key": "doi:10.1002/jcd.3180030308",
+              "slots": [
+                "000000",
+                "000052"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24430788",
+              "slots": [
+                "000002",
+                "000053"
+              ]
+            },
+            {
+              "key": "doi:10.37236/12923",
+              "slots": [
+                "000003",
+                "000054",
+                "000091"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24535189",
+              "slots": [
+                "000004",
+                "000033",
+                "000055",
+                "000069"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25028461",
+              "slots": [
+                "000005",
+                "000056"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.21215285",
+              "slots": [
+                "000006",
+                "000057"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24465252",
+              "slots": [
+                "000007",
+                "000034",
+                "000058",
+                "000070"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25363247",
+              "slots": [
+                "000014",
+                "000040",
+                "000064",
+                "000076"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25033018",
+              "slots": [
+                "000026",
+                "000041",
+                "000077"
+              ]
+            },
+            {
+              "key": "doi:10.1093/europace/euz258",
+              "slots": [
+                "000029",
+                "000065"
+              ]
+            },
+            {
+              "key": "doi:10.1111/j.1540-6245.2010.01453.x",
+              "slots": [
+                "000030",
+                "000066"
+              ]
+            },
+            {
+              "key": "doi:10.1007/bf01571559",
+              "slots": [
+                "000031",
+                "000067"
+              ]
+            },
+            {
+              "key": "doi:10.31635/ccschem.022.202202387",
+              "slots": [
+                "000032",
+                "000068"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.23666173",
+              "slots": [
+                "000035",
+                "000071"
+              ]
+            },
+            {
+              "key": "title:kernels and k kernels in orientations of the path graph",
+              "slots": [
+                "000036",
+                "000072"
+              ]
+            },
+            {
+              "key": "doi:10.12988/ijcms.2007.07159",
+              "slots": [
+                "000037",
+                "000073"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24562546",
+              "slots": [
+                "000038",
+                "000061",
+                "000074"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24574601",
+              "slots": [
+                "000039",
+                "000063",
+                "000075"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25025853",
+              "slots": [
+                "000042",
+                "000078"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.22047543",
+              "slots": [
+                "000043",
+                "000079"
+              ]
+            },
+            {
+              "key": "doi:10.21136/cmj.2017.0131-16",
+              "slots": [
+                "000060",
+                "000092"
+              ]
+            },
+            {
+              "key": "doi:10.1007/s40314-024-02854-9",
+              "slots": [
+                "000090",
+                "000093"
+              ]
+            }
+          ],
+          "gaps": [],
+          "rows": [],
+          "total_all_delegations": 94,
+          "note": "默认只返回当前委托的行（`request_id` = 最近一次暂存的那次委托）；查历史请显式给 request_id（`*` = 全部）。状态四档：`pending` 待裁 / `qualified` 判收未注册（无号） / `admitted` 已注册（带 lit_id） / `rejected` 拒收；历史的 `cleared` 读成 rejected+over_cap、`withdrawn` 读成 rejected+withdrawn_by_reviewer（撤掉的槽位仍在，序号不复用）。本委托还有 0 条没判：只要还大于 0，`lit.admit_all` 就整批拒绝（`lit.admit` 逐条判收不受它拦）。判收（`lit.admit`）**不发号**：正式文献号由 `lit.admit_all` 在提交那一刻批量注册并回填，随后清表（`cleared_at` 打上、整份行归档在 data/archive/lit_candidates/archive-<request_id>.jsonl）。A 的 `done=True` 只表示「这一条检索请求跑完了」，不等于「清表」；收工闸数的是**全表**，不是当前委托、也不是那一条检索请求。**没有正文就不许判收**（业主 2026-11-20）：「通过」的每一条都必须真的读到正文。标 `readable` 之前先 `text.extract(path=<全文路径>, lit_id=\"cand:<槽位>\")` 抽出正文、再用 `fs.read` 读那份 `.txt`，`lit.admit` 才认；`content_read` 那一格是机器现算的（抽读回执 + 版本 + `fs.read` + 不只摘要），不是自报。仅题录（`metadata_only`）、抽取失败（`extract_failed`）、没下载 / 只有摘要的候选：**不许判收、不许入库** —— 只能把题录留在候选记录里并写清为什么没读到（`lit.stage_reject` + 受控理由码：没下到 / 抽不出 / 只有题录或摘要）。摘要最多用于初排与去重，它不是正文：只抽到摘要的，按 `abstract_only` 拒。全表（跨委托）没有待裁的行（94 行候选里 0 条 pending）。"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 67328,
+        "prompt_cache_miss_tokens": 1859,
+        "tokens_in": 69187,
+        "tokens_out": 735,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "literature",
+          "limit": 20,
+          "fields": [
+            "lit_id",
+            "title",
+            "year",
+            "doi",
+            "processed",
+            "request_id",
+            "type_code"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": false,
+        "data": null,
+        "error": "literature 没有字段 ['request_id', 'type_code']；可投影的字段：['added_at', 'authors', 'claimed_by', 'dedup_key', 'doi', 'download', 'language', 'last_mine_error', 'lease_until', 'lit_id', 'matched', 'mine_attempts', 'pages', 'path', 'processed', 'source_request_ids', 'summary', 'title', 'type', 'venue', 'year']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'request_id' 不存在；最接近的已声明键是 'source_request_ids'（还有 ['lit_id']） —— 是不是想投它？；'type_code' 不存在；最接近的已声明键是 'type' —— 是不是想投它？",
+        "meta": {
+          "table": "literature",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.list 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；limit: integer，返回条数上限（1-500）；offset: integer，跳过的行数；filter: object，等值过滤：{字段: 期望值}；模糊匹配请用 table.search；fields: array，字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 68096,
+        "prompt_cache_miss_tokens": 3096,
+        "tokens_in": 71192,
+        "tokens_out": 2127,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "literature",
+          "fields": [
+            "lit_id",
+            "title",
+            "year",
+            "doi",
+            "processed",
+            "source_request_ids",
+            "type"
+          ],
+          "limit": 20
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "literature",
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Counting Graph Orientations with No Directed Triangles",
+              "year": 2025,
+              "doi": "10.37236/12923",
+              "processed": true,
+              "source_request_ids": [
+                "r-000001"
+              ],
+              "type": "J"
+            },
+            {
+              "lit_id": "000001",
+              "title": "Cyclic Triangle Factors in Regular Tournaments",
+              "year": 2019,
+              "doi": "10.37236/7759",
+              "processed": true,
+              "source_request_ids": [
+                "r-000004"
+              ],
+              "type": "J"
+            },
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "doi": "10.21136/cmj.2017.0131-16",
+              "processed": true,
+              "source_request_ids": [
+                "r-000008"
+              ],
+              "type": "J"
+            },
+            {
+              "lit_id": "000003",
+              "title": "On regular triangle-distinct graphs",
+              "year": 2024,
+              "doi": "10.1007/s40314-024-02854-9",
+              "processed": true,
+              "source_request_ids": [
+                "r-000010"
+              ],
+              "type": "J"
+            }
+          ],
+          "total": 4,
+          "returned": 4,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "literature",
+          "total": 4,
+          "returned": 4,
+          "offset": 0,
+          "limit": 20,
+          "fields": [
+            "lit_id",
+            "title",
+            "year",
+            "doi",
+            "processed",
+            "source_request_ids",
+            "type"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 70144,
+        "prompt_cache_miss_tokens": 2057,
+        "tokens_in": 72201,
+        "tokens_out": 1912,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "search.walk_citations",
+        "args": {
+          "lit_id": "000000",
+          "direction": "backward",
+          "limit": 20
+        },
+        "why": "r-000013 查无题录（中文题面），按经验账改走引文图：从已入库的「Counting Graph Orientations with No Directed Triangles」回溯它引了谁"
+      },
+      "result": {
+        "tool": "search.walk_citations",
+        "ok": true,
+        "data": {
+          "lit_id": "000000",
+          "doi": "10.37236/12923",
+          "openalex_id": null,
+          "direction": "backward",
+          "count": 6,
+          "candidates": [
+            {
+              "title": "Graph Theory",
+              "year": 2010,
+              "doi": "10.1007/978-3-642-14279-6",
+              "type_code": "M",
+              "authors": [
+                "Reinhard Diestel"
+              ],
+              "venue": "Graduate texts in mathematics",
+              "language": "en",
+              "summary": "",
+              "pdf_url": null,
+              "landing_url": "https://doi.org/10.1007/978-3-642-14279-6",
+              "provider": "openalex",
+              "is_oa": false,
+              "oa_source": "",
+              "openalex_id": "https://openalex.org/W4213311856"
+            },
+            {
+              "title": "THE NUMBER OF EDGE COLORINGS WITH NO MONOCHROMATIC CLIQUES",
+              "year": 2004,
+              "doi": "10.1112/s0024610704005563",
+              "type_code": "J",
+              "authors": [
+                "Noga Alon",
+                "József Balogh",
+                "Peter Keevash",
+                "Benny Sudakov"
+              ],
+              "venue": "Journal of the London Mathematical Society",
+              "language": "en",
+              "summary": "Let F(n,r,k) denote the maximum possible number of distinct edge-colorings of a simple graph on n vertices with r colors which contain no monochromatic copy of Kk. It is shown that for every fixed k and all n>n0(k), F ( n , 2 , k ) = 2 t k − 1 ( n ) and F ( n , 3 , k ) = 3 t k − 1 ( n ) , where tk−1(n) is the maximum possible number of edges of a graph on n vertices with no Kk (determined by Turán's theorem). The case r=2 settles an old conjecture of Erdős and Rothschild, which was also independently raised later by Yuster. On the other hand, for every fixed r>3 and k>2, the function F(n,r,k) is exponentially bigger than r t k − 1 ( n ) . The proofs are based on Szemerédi's regularity lemma together with some additional tools in extremal graph theory, and provide one of the rare examples of a precise result proved by applying this lemma.",
+              "pdf_url": null,
+              "landing_url": "https://doi.org/10.1112/s0024610704005563",
+              "provider": "openalex",
+              "is_oa": false,
+              "oa_source": "",
+              "openalex_id": "https://openalex.org/W2167376103"
+            },
+            {
+              "title": "The number of edge colorings with no monochromatic triangle",
+              "year": 1996,
+              "doi": "10.1002/(sici)1097-0118(199604)21:4<441::aid-jgt10>3.0.co;2-i",
+              "type_code": "J",
+              "authors": [
+                "Raphael Yuster"
+              ],
+              "venue": "Journal of Graph Theory",
+              "language": "en",
+              "summary": "Let F(n,k) denote the maximum number of two edge colorings of a graph on n vertices that admit no monochromatic Kk, (a complete graph on k vertices). The following results are proved: F(n, 3) = 2 for all n ≥ 6. F(n, k) = 2. In particular, the first result solves a conjecture of Erdös and Rothschild. © 1996 John Wiley & Sons, Inc.",
+              "pdf_url": null,
+              "landing_url": "https://doi.org/10.1002/(sici)1097-0118(199604)21:4<441::aid-jgt10>3.0.co;2-i",
+              "provider": "openalex",
+              "is_oa": false,
+              "oa_source": "",
+              "openalex_id": "https://openalex.org/W2078245519"
+            },
+            {
+              "title": "The Number Of Orientations Having No Fixed Tournament",
+              "year": 2006,
+              "doi": "10.1007/s00493-006-0001-6",
+              "type_code": "J",
+              "authors": [
+                "Noga Alon",
+                "Raphael Yuster"
+              ],
+              "venue": "Combinatorica",
+              "language": "en",
+              "summary": "",
+              "pdf_url": null,
+              "landing_url": "https://doi.org/10.1007/s00493-006-0001-6",
+              "provider": "openalex",
+              "is_oa": false,
+              "oa_source": "",
+              "openalex_id": "https://openalex.org/W2085149397"
+            },
+            {
+              "title": "On the Number of Orientations of Random Graphs with No Directed Cycles of a Given Length",
+              "year": 2014,
+              "doi": "10.37236/3699",
+              "type_code": "J",
+              "authors": [
+                "P. Allen",
+                "Yoshiharu Kohayakawa",
+                "Guilherme Oliveira Mota",
+                "Roberto Freitas Parente"
+              ],
+              "venue": "The Electronic Journal of Combinatorics",
+              "language": "en",
+              "summary": "Let $\\vec H$ be an orientation of a graph $H$. Alon and Yuster proposed the problem of determining or estimating $D(n,m,\\vec H)$, the maximum number of $\\vec H$-free orientations a graph with $n$ vertices and $m$ edges may have. We consider the maximum number of $\\vec H$-free orientations of typical graphs $G(n,m)$ with $n$ vertices and $m$ edges. Suppose $\\vec H =C^\\circlearrowright_\\ell $ is the directed cycle of length $\\ell\\geq 3$. We show that if ${m\\gg n^{1+1/(\\ell-1)}}$, then this maximum is $2^{o(m)}$, while if ${m\\ll n^{1+1/(\\ell-1)}}$, then it is $2^{(1-o(1))m}$.",
+              "pdf_url": "https://www.combinatorics.org/ojs/index.php/eljc/article/download/v21i1p52/pdf",
+              "landing_url": "https://doi.org/10.37236/3699",
+              "provider": "openalex",
+              "is_oa": true,
+              "oa_source": "best_oa_location",
+              "openalex_id": "https://openalex.org/W1885976879"
+            },
+            {
+              "title": "Counting restricted orientations of random graphs",
+              "year": 2020,
+              "doi": "10.1002/rsa.20904",
+              "type_code": "J",
+              "authors": [
+                "Maurício Collares",
+                "Yoshiharu Kohayakawa",
+                "Robert Morris",
+                "Guilherme Oliveira Mota"
+              ],
+              "venue": "Random Structures and Algorithms",
+              "language": "en",
+              "summary": "We count orientations of avoiding certain classes of oriented graphs. In particular, we study , the number of orientations of the binomial random graph in which every copy of is transitive, and , the number of orientations of containing no strongly connected copy of . We give the correct order of growth of and up to polylogarithmic factors; for orientations with no cyclic triangle, this significantly improves a result of Allen, Kohayakawa, Mota, and Parente. We also discuss the problem for a single forbidden oriented graph, and state a number of open problems and conjectures.",
+              "pdf_url": "https://arxiv.org/pdf/1811.03080",
+              "landing_url": "https://doi.org/10.1002/rsa.20904",
+              "provider": "openalex",
+              "is_oa": true,
+              "oa_source": "best_oa_location",
+              "openalex_id": "https://openalex.org/W2899593994"
+            }
+          ],
+          "note": "候选**没有**判重标注（本工具不复制判重实现）：登记前先 search.dedup_check，登记走 search.register。"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 71168,
+        "prompt_cache_miss_tokens": 2039,
+        "tokens_in": 73207,
+        "tokens_out": 1750,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "research_questions",
+          "limit": 10
+        },
+        "why": "看 q:000002 的原文与之前几问，判断该换什么英文规范术语补查"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "research_questions",
+          "rows": [
+            {
+              "question_id": "000000",
+              "question": "设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定存在一个强连通定向，使得每个顶点都属于某个有向 3-圈（即强连通变体的全局三角定向）？",
+              "origin": "agent-D-strong",
+              "related_concept_ids": [],
+              "related_relation_ids": [],
+              "status": "answered",
+              "priority": "high",
+              "evidence_lit_ids": [],
+              "waiting_request_ids": [
+                "r-000012"
+              ],
+              "gap_reason": "方向三（强连通变体）阈值问题的上界：Robbins 定理只给无桥⇒强连通定向存在，与『每顶点在有向三角中』同时成立需另证；当前 research_questions/relations/literature 均为空表。\n[q:000000] origin=agent-D-strong；研究问题：设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定存在一个强连通定向，使得每个顶点都属于某个有向 3-圈（即强连通变体的全局三角定向）？；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 40 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'顶点简单连通无桥': 0, '正则图': 0, '是否一定存在一个强连通定向': 0, '使得每个顶点都属于某个有向': 0, '即强连通变体的全局三角定向': 0, '顶点': 0, '点简': 0, '简单': 0, '单连': 0, '连通': 0, '通无': 0, '无桥': 0, '是否': 0, '否一': 0, '一定': 0, '定存': 0, '存在': 0, '在一': 0, '一个': 0, '个强': 0, '强连': 0, '通定': 0, '定向': 0, '使得': 0, '得每': 0, '每个': 0, '个顶': 0, '点都': 0, '都属': 0, '属于': 0, '于某': 0, '某个': 0, '个有': 0, '有向': 0, '即强': 0, '通变': 0, '变体': 0, '体的': 0, '的全': 0, '全局': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）",
+              "notes": "起手：猜想 k>n/2 时每条边都在三角形里（公共邻点数 ≥ 2k-n ≥ 1），可归约到『每边在三角形中的连通图 ⇒ 强连通全局三角定向』这一引理。\n[2026-12-22T19:36:01+08:00] [submit_gap] 证据不足（触发判据 a_no_keyword_hit/b_low_degree_unverified），已向 A 提交查询请求 r-000012（topic=设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定…，mode=topical）\n[2026-12-22T19:36:12+08:00] 第 1 轮收口判断（2026-12-22）：按三条判据 assess 判『不足』（a_no_keyword_hit / b_low_degree_unverified），但这是**度量口径错位**：判据扫的是 relations 图（A 收编的文献关系），而本问题的证据落在 statements（F 的三份 V 签证明）与 experiments（E 的四条数值实验），不在关系图里。实质结论已成立：k > n/2 ⇒ 每条边落在 ≥ 2k−n ≥ 1 个三角形（stmt:000066 / f-proof-000002）⇒ G 连通、无桥、每顶点在三角形中（stmt:000066(b)）⇒ 由 stmt:000065 / f-proof-000001 得强连通定向且每顶点属于有向 3-圈。配合 stmt:000064（P1：全局三角定向 ⟺ 每顶点在三角形中，f-proof-000000）给出完整刻画。故问题 000000 的答案为**是**，阈值上界读数为 k > n/2；下界（小 k 反例）方面 E 的 exp:000001/000002 显示 n ≤ 10 无 (W)/(S) 反例。consider 生成的 r-000012 是判据的机械副产物（该问题的证据不在关系图里），不代表还缺文献。\n按允许的迁移先推到 researching（needs_evidence → researching 合法）；实质结论已由 stmt:000064/000065/000066 三条 V 签命题给出，下一步交 own.research 现算状态收口。\n[research] 置信度=low（判据：a_no_keyword_hit/b_low_degree_unverified；证据 0 条，quote_verified=True 0 条；C 查询成功 1/1；LLM=yes）\n收口依据（实质结论）：k > n/2 ⇒ 每条边落在 ≥ 2k−n ≥ 1 个三角形中（stmt:000066 ／ manuscripts/F/f-proof-000002.md，V 签成立）⇒ G 连通、无桥、每顶点落在某三角形中 ⇒ 由 stmt:000065 ／ manuscripts/F/f-proof-000001.md（V 签成立）得存在强连通定向 D，使每个顶点属于 D 的某个有向 3-圈。故 q:000000 的答案为『是』，上界读数 k > n/2。刻画由 stmt:000064 ／ manuscripts/F/f-proof-000000.md 给出：有限简单无向图存在全局三角定向 ⟺ 每个顶点落在某个三角形中。注：own.assess / own.research 报的『证据不足 / 无法判定』是度量口径错位 —— 三条判据只扫 relations 图（A 收编的文献关系，共 61 条且无一条与本问题关键词命中），本问题的证据落在 statements（三条 V 签命题）与 experiments（exp:000000–000003，E 数值穷举，n≤7 全图册 576 图 + n=8,9,10 k-正则，均 supports），不在关系图里。r-000012 是该判据的机械副产物，不改变证据已足的事实。",
+              "created_at": "2026-12-22T18:42:17+08:00",
+              "updated_at": "2026-12-22T19:36:36+08:00",
+              "kind": "gap",
+              "contradiction_relation_ids": [],
+              "contradiction_rounds": 0,
+              "contradiction_verdict": null,
+              "contradiction_request_ids": [],
+              "relation_chain": []
+            },
+            {
+              "question_id": "000001",
+              "question": "对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是否存在一个 n 顶点简单、连通、无桥的 k-正则图 G，使得 G 没有全局三角定向（即 G 的任何定向中都存在不属于任何有向 3-圈的顶点）？",
+              "origin": "agent-D-lower",
+              "related_concept_ids": [],
+              "related_relation_ids": [],
+              "status": "answered",
+              "priority": "high",
+              "evidence_lit_ids": [],
+              "waiting_request_ids": [
+                "r-000011"
+              ],
+              "gap_reason": "阈值猜想的 n/2 下界一侧：需要对每个合法 (n,k) 给出显式反例构造；台账当前为空（literature/relations 零行），需 A 检索已知结论、E 复算验证构造、F 落证明手稿并取 V 签。\n[q:000001] origin=agent-D-lower；研究问题：对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是否存在一个 n 顶点简单、连通、无桥的 k-正则图 G，使得 G 没有全局三角定向（即 G 的任何定向中都存在不属于任何有向 3-圈的顶点）？；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 40 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'对每个整数': 0, 'n≥4': 0, '与每个满足': 0, '2≤k≤n': 0, 'nk': 0, '为偶数的整数': 0, '是否存在一个': 0, '顶点简单': 0, '连通': 0, '无桥的': 0, '正则图': 0, '使得': 0, '没有全局三角定向': 0, '的任何定向中都存在不属于任何有向': 0, '圈的顶点': 0, '对每': 0, '每个': 0, '个整': 0, '整数': 0, '与每': 0, '个满': 0, '满足': 0, '2≤': 0, '≤k': 0, 'k≤': 0, '≤n': 0, '为偶': 0, '偶数': 0, '数的': 0, '的整': 0, '是否': 0, '否存': 0, '存在': 0, '在一': 0, '一个': 0, '没有': 0, '有全': 0, '全局': 0, '局三': 0, '三角': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）",
+              "notes": "[2026-12-22T18:46:12+08:00] 第 1 轮（方向二·下界）立题后手工推导出三类候选构造（待 E 复算、F 落证明稿）：\n(1) n 偶、任意 k∈[2,n/2]：循环二分图 G=(A,B;E)，A=B=Z_m，m=n/2，a_i ~ b_{(i+j) mod m}（j=0..k−1）。二分 ⇒ 无三角形；k-正则；连通（a_i~b_{i+1}~a_{i+1}，k≥2）；正则二分图 k≥2 无桥（桥分量度数和 k|C|−1 与二分两侧等和矛盾）。\n(2) n 奇 ⇒ k 偶。k=2：C_n（n≥5 无三角形）。k≥4 且 n ≥ 3k−2：循环图 C_n(S)，S={±1,±3,…,±(k−1)}（模 n，k/2 对）。S−S 恰为 [−(2k−2),2k−2] 内偶数的模 n 像（因 2k−2<n）；若 s∈S 同余于偶数 d∈S−S，则 d−s=ℓn 为奇数倍（奇偶性），但 |d−s|≤3k−3<n（n≥3k−2），矛盾 ⇒ S∩(S−S)=∅ ⇒ 0 不在任何三角形中。连通（1∈S）；k 偶连通正则 ⇒ 无桥（桥分量度数和为 k|C|−1 奇数）。\n(3) n 奇、k 偶≥4、2k+1 ≤ n ≤ 3k−3：r=n−2k（奇），b=k+r−1（偶），t=⌊kr/b⌋，N=kr−t·b（偶），β_j=k−d_F(j)。顶点 v，A={a_1..a_k}，B=Z_b；v 全连 A；A 独立（只连 v 与 B）；G[B]=F：b 顶点、度 d_F(j)∈{t,t+1}（N 个 t+1），由 t-正则循环图（{±1..±⌊t/2⌋} ∪ {b/2} 若 t 奇）加 N/2 条不相交非边弦给出；A–B 二分图取 A 度全 k−1、B 度 β_j（β_j∈{k−t−1,k−t}，和=k(k−1)）；Gale–Ryser 分段可用（关键 N ≤ t(k−1)；t≤r≤k−3 ⇒ β≥0）。得简单 k-正则；连通（b 有 A-邻、a 有 B-邻、F 最小度 ≥1、A 连 v）；k 偶 ⇒ 无桥；v 邻集 A 独立 ⇒ v 不在任何三角形中。\n已知边界：n=9,k=4（r=1）时循环图不可能（Z_9 无 4 元对称和无和集，6 个候选全失败），故 (3) 必须非循环；r=1 时 t=1,N=0 恰好给「K_{k,k} 减完美匹配 + B 上完美匹配」。\n下一步：派 E 复算验证（含小 n 穷举），派 F 落证明稿并取 V 签，再经 B 登记。\n[2026-12-22T18:48:17+08:00] [submit_gap] 证据不足（触发判据 a_no_keyword_hit/b_low_degree_unverified），已向 A 提交查询请求 r-000011（topic=对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是…，mode=topical）\n[2026-12-22T18:48:17+08:00] 第 2 轮（三类构造定稿，手算已校验；交 E 复算、F 落证明稿）：\nG1（n 偶，2≤k≤n/2）：m=n/2，A={a_i},B={b_i}（i∈Z_m），边 a_i~b_{i+j}（j=0..k−1，模 m）。二分⇒无三角；k-正则；简单（k≤m）；连通（a_i~b_{i+1}~a_{i+1}）；无桥（桥分量二分两侧度和 k|X|−1=k|Y| 不可能）。\nG2（n 奇、k 偶、n≥3k−2）：C_n(S)，S={±1,±3,…,±(k−1)}。三角形⟺∃x,y,z∈S 使 x+y+z≡0 mod n；但 x+y+z 奇且 |x+y+z|≤3k−3<n ⇒ 矛盾 ⇒ 无三角。简单（n>2(k−1)），连通（±1∈S），k 偶⇒无桥（桥⇒k|C|−1 偶⇒k 奇）。\nG3（n 奇、k 偶≥4、2k+1≤n≤3k−3）：r=n−2k（奇），s=(r−1)/2≥0。V={v}∪A∪U∪B，A,B≅Z_k，U≅Z_{2s}。边：v–a_i；u_j–a_i（全）；a_i–b_{i+t}（t=0..k−2s−2，模 k）；b_i–b_{i±1..±s} 与 b_i–b_{i+k/2}。度：v=k，a_i=1+2s+(k−2s−1)=k，u_j=k，b_i=(k−2s−1)+(2s+1)=k。N(v)=A 独立 ⇒ v 不在任何三角形中。s=0（n=2k+1）退化为 A–B=K_{k,k}−完美匹配、B=完美匹配。连通、无桥（k 偶）。\n结论：对所有 n≥4、2≤k≤n/2、nk 偶，反例存在 ⇒ 下界（≤n/2 一侧）全成立。下一步：E 复算＋小 n 穷举；F 落稿取 V 签；B 登记；A 查文献（submit_gaps 已提）。\n[2026-12-22T20:38:19+08:00] 第 3 轮（2026-12-22，下界收尾）：三族构造的覆盖性已核对齐全 —— G1（n 偶，2≤k≤n/2）；G2（n 奇、k 偶、n≥3k−2，含 k=2 的 C_n）；G3（n 奇、k 偶≥4、2k+1≤n≤3k−3）；n 奇时 nk 偶 ⇒ k 偶且 n≥2k+1，故 3k−2 与 3k−3 两段无缝覆盖全部奇 n 档，无缺档。数值侧 E 的 exp:000005（claim_key=e-constr-g1g2g3-verify，code/exp/exp-000005.py，exit_code=0，稿 manuscripts/E/e-num-000004.md，sha daedc575cf802f4a7c3fcf160773aca17e35384c3b4c8e117a6f8934578b0250）核对 4≤n≤16 全部合法 (n,k) 共 40 对、40 对全过（simple/k-regular/connected/bridgeless/vertex-not-in-triangle）；exp:000003 另核 (9,4),(11,4),(13,6),(15,6)。已派 F-low1（t-000467）落 manuscripts/F/f-proof-* 文字证明并请 V 签，把方向（三族构造 + 覆盖性 + 无桥两种论证）交出去，未点名任何 conjecture 号。注意：B 的 e-num 登记读数（无 V 签）是期望形态；F 的文字证明稿是另一份、走 F→V→D 携带→B 登记。\n下界方向已收口（本趟）：命题 stmt:000068（manuscripts/F/f-proof-000004.md，V 签「成立」u-000013，正文 sha 2329f944…）给出对每个 n≥4、2≤k≤n/2、nk 偶的反例图（三族构造 G1/G2/G3 覆盖全部合法 (n,k)，无缺档；数值佐证 exp:000005，4≤n≤16 共 40/40 对过，exit_code 0）；由 stmt:000064（(W)⟺(T)）得 G 没有全局三角定向。下一步推 answered。\n答案＝是（下界成立）：对每个 n≥4、2≤k≤n/2、nk 偶，存在 n 顶点简单连通无桥 k-正则图 G 使某顶点不在任何三角形中（等价 N(v) 独立）⇒ 由 stmt:000064（(W)⟺(T)）G 没有全局三角定向。证据：stmt:000068（theorem，manuscripts/F/f-proof-000004.md，V 签「成立」u-000013，正文 sha 2329f944…），三族构造 G1/G2/G3 覆盖全部合法 (n,k)（work/D/constructions.md），数值佐证 exp:000005（4≤n≤16 共 40/40 对过，exit_code 0，code/exp/exp-000005.py）。阈值恰为 n/2：k>n/2 由 stmt:000066+stmt:000065 得上界；k≤n/2 由 stmt:000068 得下界。",
+              "created_at": "2026-12-22T18:43:31+08:00",
+              "updated_at": "2026-12-22T20:57:38+08:00",
+              "kind": "gap",
+              "contradiction_relation_ids": [],
+              "contradiction_rounds": 0,
+              "contradiction_verdict": null,
+              "contradiction_request_ids": [],
+              "relation_chain": []
+            },
+            {
+              "question_id": "000002",
+              "question": "设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-正则图。若 k > n/2，是否每个 n 顶点简单连通无桥 k-正则图 G 都存在定向 D，使每个顶点 v 都落在某个有向 3-圈中（即存在三角形 vab，a,b∈N(v)，ab∈E(G)，且 v→a→b→v）？",
+              "origin": "agent-D-upper",
+              "related_concept_ids": [],
+              "related_relation_ids": [],
+              "status": "answered",
+              "priority": "high",
+              "evidence_lit_ids": [],
+              "waiting_request_ids": [
+                "r-000007",
+                "r-000013"
+              ],
+              "gap_reason": "库内 literature / relations / statements 全为空（0 条），这一命题尚无任何入库证据；需要文献定位 + 证明 + 数值核验三条路。\n[q:000002] origin=agent-D-upper；研究问题：设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-正则图。若 k > n/2，是否每个 n 顶点简单连通无桥 k-正则图 G 都存在定向 D，使每个顶点 v 都落在某个有向 3-圈中（即存在三角形 vab，a,b∈N(v)，ab∈E(G)，且 v→a→b→v）？；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 40 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'满足': 0, 'nk': 0, '为偶数': 0, '2≤k≤n−1': 0, '且存在': 0, '顶点连通无桥': 0, '正则图': 0, '是否每个': 0, '顶点简单连通无桥': 0, '都存在定向': 0, '使每个顶点': 0, '都落在某个有向': 0, '圈中': 0, '即存在三角形': 0, 'vab': 0, 'b∈N': 0, 'ab∈E': 0, 'v→a→b→v': 0, '2≤': 0, '≤k': 0, 'k≤': 0, '≤n': 0, 'n−': 0, '−1': 0, '顶点': 0, '点连': 0, '连通': 0, '通无': 0, '无桥': 0, '点简': 0, '简单': 0, '单连': 0, '都存': 0, '存在': 0, '在定': 0, '定向': 0, '使每': 0, '每个': 0, '个顶': 0, '都落': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）\n[q:000002] origin=agent-D-upper；研究问题：设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-正则图。若 k > n/2，是否每个 n 顶点简单连通无桥 k-正则图 G 都存在定向 D，使每个顶点 v 都落在某个有向 3-圈中（即存在三角形 vab，a,b∈N(v)，ab∈E(G)，且 v→a→b→v）？；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 40 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'满足': 0, 'nk': 0, '为偶数': 0, '2≤k≤n−1': 0, '且存在': 0, '顶点连通无桥': 0, '正则图': 0, '是否每个': 0, '顶点简单连通无桥': 0, '都存在定向': 0, '使每个顶点': 0, '都落在某个有向': 0, '圈中': 0, '即存在三角形': 0, 'vab': 0, 'b∈N': 0, 'ab∈E': 0, 'v→a→b→v': 0, '2≤': 0, '≤k': 0, 'k≤': 0, '≤n': 0, 'n−': 0, '−1': 0, '顶点': 0, '点连': 0, '连通': 0, '通无': 0, '无桥': 0, '点简': 0, '简单': 0, '单连': 0, '都存': 0, '存在': 0, '在定': 0, '定向': 0, '使每': 0, '每个': 0, '个顶': 0, '都落': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）",
+              "notes": "方向一（上界，主攻）。已知易证的一步：k > n/2 ⇒ 每个顶点都在某个三角形里（对 u∈N(v)，u 在 N(v) 中至少有 2k−n 个邻点）。拟走梯子：计数引理 → 翻转引理 → 主定理。\n[2026-12-22T18:45:16+08:00] [submit_gap] 证据不足（触发判据 a_no_keyword_hit/b_low_degree_unverified），已向 A 提交查询请求 r-000007（topic=设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-…，mode=topical）\n[2026-12-22T21:24:04+08:00] [submit_gap] 证据不足（触发判据 a_no_keyword_hit/b_low_degree_unverified），已向 A 提交查询请求 r-000013（topic=设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-…，mode=topical）\n第 10 步（本趟自检）：r-000007 已终局（all_rejected），等待集不再有在途请求；实质证据已在册与 000000 同源：stmt:000066（k > n/2 ⇒ 每边落在 ≥ 2k−n ≥ 1 个三角形中、连通无桥、(T)；manuscripts/F/f-proof-000002.md，V 签成立）＋ stmt:000064（(W) ⟺ (T)；manuscripts/F/f-proof-000000.md，V 签成立）⇒ q:000002 的答案为『是』。own.assess/consider 报的『不足』是度量口径错位（三条判据只扫 relations 图，证据在 statements 与 experiments）。按允许的迁移把 needs_evidence 推到 researching，下一步交 own.research 现算状态收口。\n[research] 置信度=low（判据：a_no_keyword_hit/b_low_degree_unverified；证据 0 条，quote_verified=True 0 条；C 查询成功 1/1；LLM=yes）\n第 13 步（本趟自检收口）：q:000002（k > n/2、k-正则连通无桥图 (W) 版）的答案为『是』——stmP3/C3：stmt:000066／manuscripts/F/f-proof-000002.md（V 签 成立）给出 k > n/2 ⇒ 每条边落在 ≥ 2k−n ≥ 1 个三角形中、G 连通无桥、(T)；再由 stmt:000064／manuscripts/F/f-proof-000000.md（V 签 成立）(W) ⟺ (T) 得存在使每顶点落在有向 3-圈中的定向 D。下界一侧由 q:000001 的 stmt:000068（f-proof-000004，V 签 成立，exp:000005 数值核对 40/40 对）给出 k ≤ n/2 的反例 ⇒ 阈值恰为 n/2。注：own.assess／consider／research 报的『证据不足』是度量口径错位（三条判据只扫 relations 图，该问题证据落在 statements 与 experiments）；r-000007 已终局 all_rejected，r-000013 是 consider 的机械副产物（该问题不需要新文献，已如实记为多余请求）。",
+              "created_at": "2026-12-22T18:44:37+08:00",
+              "updated_at": "2026-12-22T21:24:46+08:00",
+              "kind": "gap",
+              "contradiction_relation_ids": [],
+              "contradiction_rounds": 0,
+              "contradiction_verdict": null,
+              "contradiction_request_ids": [],
+              "relation_chain": []
+            }
+          ],
+          "total": 3,
+          "returned": 3,
+          "limit": 10,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "research_questions",
+          "total": 3,
+          "returned": 3,
+          "offset": 0,
+          "limit": 10
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 72192,
+        "prompt_cache_miss_tokens": 3358,
+        "tokens_in": 75550,
+        "tokens_out": 3410,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 11,
+      "shape": "roster",
+      "payload": {
+        "of": "self"
+      },
+      "result": {
+        "checked": true,
+        "rows": [],
+        "more": 0,
+        "scope": "self",
+        "diagnostics": [],
+        "parent": {
+          "checked": true,
+          "task_id": "t-000619",
+          "role": "B",
+          "name": "B-vsign-1",
+          "why": ""
+        },
+        "reason": "",
+        "counts": {
+          "checked": true,
+          "reason": "",
+          "owner": "t-000627",
+          "children_unretired": 0,
+          "active_child_count": 0,
+          "labels": {
+            "children_unretired": "子代理数",
+            "active_child_count": "活跃子代理数"
+          },
+          "waiting_only": [],
+          "unjudged": [],
+          "states": {
+            "flying": 0,
+            "standby": 0,
+            "silent": 0,
+            "unknown": 0,
+            "active": 0,
+            "total": 0
+          },
+          "state_labels": {
+            "flying": "在飞",
+            "standby": "待机",
+            "silent": "静默",
+            "unknown": "未读到"
+          },
+          "complete": true,
+          "by_owner": {},
+          "bad_roster_lines": [],
+          "note": "子代理数=0，活跃子代理数=0（在飞 0 · 待机 0 · 静默 0）"
+        },
+        "states": {
+          "flying": 0,
+          "standby": 0,
+          "silent": 0,
+          "unknown": 0,
+          "active": 0,
+          "total": 0
+        },
+        "children_unretired": 0,
+        "active_child_count": 0
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 74496,
+        "prompt_cache_miss_tokens": 5359,
+        "tokens_in": 79855,
+        "tokens_out": 2701,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "search_literature",
+        "args": {
+          "topic": "cyclic triangle covering every vertex orientation regular graph",
+          "mode": "topical",
+          "description": "For a simple k-regular graph G on n vertices with k > n/2 (so every edge lies in a triangle), does G admit an orientation in which every vertex lies in a directed triangle? Related: orientations with every vertex in a cyclic triangle, strongly connected orientations, cyclic triangle factors, degree conditions forcing directed triangles.",
+          "why": "r-000013 的中文题面走 openalex 返回 0 条题录（outcome=all_rejected，查无此文是题面式说法所致）；按纪律换规范英文术语再查一次"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "search.literature",
+        "ok": true,
+        "data": {
+          "provider": "openalex",
+          "mode": "topical",
+          "topic": "cyclic triangle covering every vertex orientation regular graph",
+          "description": "For a simple k-regular graph G on n vertices with k > n/2 (so every edge lies in a triangle), does G admit an orientation in which every vertex lies in a directed triangle? Related: orientations with every vertex in a cyclic triangle, strongly connected orientations, cyclic triangle factors, degree conditions forcing directed triangles.",
+          "limit": 10,
+          "count": 0,
+          "new_count": 0,
+          "existing_count": 0,
+          "unknown_count": 0,
+          "batch_duplicate_count": 0,
+          "store_checked": true,
+          "store_read_error": null,
+          "existing_table_size": 4,
+          "candidates": [],
+          "elapsed_s": 3.015,
+          "diagnostics": {
+            "stats": {
+              "requests": 12,
+              "items": 51,
+              "parse_errors": 0,
+              "filtered_out": 0,
+              "phrase_fallbacks": 6,
+              "phrase_fallbacks_deduped": 3,
+              "channel_errors": 0,
+              "last_resort_fetches": 0
+            },
+            "last_query_text": {
+              "foundational": "cyclic triangle covering every vertex orientation regular graph",
+              "frontier": "cyclic triangle covering every vertex orientation regular graph"
+            },
+            "last_filter_notes": {},
+            "last_filtered_out": 0,
+            "last_phrase_fallbacks": {
+              "foundational": {
+                "phrase": "\"cyclic triangle covering every vertex orientation regular graph\"",
+                "terms": "cyclic triangle covering every vertex orientation regular graph",
+                "count": 0
+              },
+              "frontier": {
+                "phrase": "\"cyclic triangle covering every vertex orientation regular graph\"",
+                "terms": "cyclic triangle covering every vertex orientation regular graph",
+                "count": 0,
+                "deduped": true
+              }
+            },
+            "last_channel_errors": {},
+            "last_topicality": "TopicalityReport(provider='openalex', mode='topical', state='not_precise', detail=(), refusal_reason='', query_notes=('phrase_zero_recall_fallback[foundational]：整串短语零召回 ⇒ 改词项检索（0 条）', 'phrase_zero_recall_fallback[frontier]：整串短语零召回 ⇒ 改词项检索（0 条）'))",
+            "last_query_provenance": [
+              {
+                "provider": "openalex",
+                "mode": "topical",
+                "query_text": "cyclic triangle covering every vertex orientation regular graph For a simple k-regular graph G on n vertices with k > n/2 (so every edge lies in a triangle), does G admit an orientation in which every vertex lies in a directed triangle? Related: orientations with every vertex in a cyclic triangle, strongly connected orientations, cyclic triangle factors, degree conditions forcing directed triangles.",
+                "state": "applicable_as_is",
+                "dispatched": true,
+                "reason": ""
+              }
+            ]
+          },
+          "providers_requested": null,
+          "sources": [
+            {
+              "name": "openalex",
+              "status": "ok",
+              "count": 0,
+              "error_kind": "",
+              "error": "",
+              "delivered": true,
+              "refused": false
+            }
+          ],
+          "source_count": 1,
+          "source_failures": [],
+          "source_refusals": [],
+          "cost": {
+            "provider_calls": 1,
+            "elapsed_s": 3.015
+          },
+          "warnings": [
+            "检索正常执行但零命中——这是一个**有效结论**（topic 下确实没有候选），不是故障。diagnostics 里有实际发出的检索串与被过滤条数，可据此判断下一步换词。"
+          ]
+        },
+        "error": "",
+        "meta": {},
+        "aliased_from": "search_literature"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 78848,
+        "prompt_cache_miss_tokens": 1959,
+        "tokens_in": 80807,
+        "tokens_out": 7632,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "search_literature",
+        "args": {
+          "topic": "directed triangle orientation graph",
+          "mode": "topical",
+          "providers": [
+            "crossref"
+          ],
+          "description": "Orientation of a k-regular graph (k > n/2) in which every vertex lies in a directed triangle; cyclic triangle factors; degree conditions forcing directed cycles. Second substitution for r-000013 after openalex returned 0 hits for the long phrase."
+        },
+        "why": "上一式（7 词长串）openalex 零命中；按手册「topic 要短、换源」，用短规范术语 + crossref 再查一次"
+      },
+      "result": {
+        "tool": "search.literature",
+        "ok": true,
+        "data": {
+          "provider": "multi",
+          "mode": "topical",
+          "topic": "directed triangle orientation graph",
+          "description": "Orientation of a k-regular graph (k > n/2) in which every vertex lies in a directed triangle; cyclic triangle factors; degree conditions forcing directed cycles. Second substitution for r-000013 after openalex returned 0 hits for the long phrase.",
+          "limit": 10,
+          "count": 10,
+          "new_count": 10,
+          "existing_count": 0,
+          "unknown_count": 0,
+          "batch_duplicate_count": 0,
+          "store_checked": true,
+          "store_read_error": null,
+          "existing_table_size": 4,
+          "candidates": [
+            {
+              "title": "Walecki tournaments with an arc that lies in a unique directed triangle",
+              "year": 2025,
+              "doi": "10.7151/dmgt.2573",
+              "type_code": "J",
+              "authors": [
+                "Joy Morris"
+              ],
+              "venue": "Discussiones Mathematicae Graph Theory",
+              "language": null,
+              "summary": "",
+              "pdf_url": null,
+              "landing_url": "https://doi.org/10.7151/dmgt.2573",
+              "provider": "crossref",
+              "dedup_key": "doi:10.7151/dmgt.2573",
+              "dedup_keys": [
+                "doi:10.7151/dmgt.2573",
+                "title:walecki tournaments with an arc that lies in a unique directed triangle|2025",
+                "title:walecki tournaments with an arc that lies in a unique directed triangle|*"
+              ],
+              "existing": false,
+              "existing_lit_id": null,
+              "dedup_hit_key": null,
+              "batch_duplicate": false,
+              "is_new": true,
+              "sources": [
+                "crossref"
+              ],
+              "channel": "relevance",
+              "cited_by_count": null,
+              "topic_selfcheck": null
+            },
+            {
+              "title": "Triangle-Connected Top-k D-truss Community Search in Directed Graph",
+              "year": 2025,
+              "doi": "10.1109/ngdn66208.2025.11182121",
+              "type_code": "C",
+              "authors": [
+                "Cunzhi Han",
+                "Chuanyu Zong"
+              ],
+              "venue": "2025 7th International Conference on Next Generation Data-driven Networks (NGDN)",
+              "language": null,
+              "summary": "",
+              "pdf_url": null,
+              "landing_url": "https://doi.org/10.1109/ngdn66208.2025.11182121",
+              "provider": "crossref",
+              "dedup_key": "doi:10.1109/ngdn66208.2025.11182121",
+              "dedup_keys": [
+                "doi:10.1109/ngdn66208.2025.11182121",
+                "title:triangle connected top k d truss community search in directed graph|2025",
+                "title:triangle connected top k d truss community search in directed graph|*"
+              ],
+              "existing": false,
+              "existing_lit_id": null,
+              "dedup_hit_key": null,
+              "batch_duplicate": false,
+              "is_new": true,
+              "sources": [
+                "crossref"
+              ],
+              "channel": "relevance",
+              "cited_by_count": null,
+              "topic_selfcheck": null
+            },
+            {
+              "title": "Degree Conditions Forcing Directed Cycles",
+              "year": 2022,
+              "doi": "10.1093/imrn/rnac114",
+              "type_code": "J",
+              "authors": [
+                "Andrzej Grzesik",
+                "Jan Volec"
+              ],
+              "venue": "International Mathematics Research Notices",
+              "language": null,
+              "summary": "",
+              "pdf_url": "https://academic.oup.com/imrn/article-pdf/2023/11/9711/50491682/rnac114.pdf",
+              "landing_url": "https://doi.org/10.1093/imrn/rnac114",
+              "provider": "crossref",
+              "dedup_key": "doi:10.1093/imrn/rnac114",
+              "dedup_keys": [
+                "doi:10.1093/imrn/rnac114",
+                "title:degree conditions forcing directed cycles|2022",
+                "title:degree conditions forcing directed cycles|*"
+              ],
+              "existing": false,
+              "existing_lit_id": null,
+              "dedup_hit_key": null,
+              "batch_duplicate": false,
+              "is_new": true,
+              "sources": [
+                "crossref"
+              ],
+              "channel": "relevance",
+              "cited_by_count": null,
+              "topic_selfcheck": null
+            },
+            {
+              "title": "Orientations of Graphs Which Have Small Directed Graph Minors.",
+              "year": null,
+              "doi": "10.31390/gradschool_disstheses.237",
+              "type_code": "D",
+              "authors": [
+                "Glenn Berman"
+              ],
+              "venue": null,
+              "language": null,
+              "summary": "",
+              "pdf_url": null,
+              "landing_url": "https://doi.org/10.31390/gradschool_disstheses.237",
+              "provider": "crossref",
+              "dedup_key": "doi:10.31390/gradschool_disstheses.237",
+              "dedup_keys": [
+                "doi:10.31390/gradschool_disstheses.237",
+                "title:orientations of graphs which have small directed graph minors|*"
+              ],
+              "existing": false,
+              "existing_lit_id": null,
+              "dedup_hit_key": null,
+              "batch_duplicate": false,
+              "is_new": true,
+              "sources": [
+                "crossref"
+              ],
+              "channel": "relevance",
+              "cited_by_count": null,
+              "topic_selfcheck": null
+            },
+            {
+              "title": "Degree sum for a triangle in a graph",
+              "year": 1988,
+              "doi": "10.1002/jgt.3190120216",
+              "type_code": "J",
+              "authors": [
+                "Genghua Fan"
+              ],
+              "venue": "Journal of Graph Theory",
+              "language": null,
+              "summary": "",
+              "pdf_url": null,
+              "landing_url": "https://doi.org/10.1002/jgt.3190120216",
+              "provider": "crossref",
+              "dedup_key": "doi:10.1002/jgt.3190120216",
+              "dedup_keys": [
+                "doi:10.1002/jgt.3190120216",
+                "title:degree sum for a triangle in a graph|1988",
+                "title:degree sum for a triangle in a graph|*"
+              ],
+              "existing": false,
+              "existing_lit_id": null,
+              "dedup_hit_key": null,
+              "batch_duplicate": false,
+              "is_new": true,
+              "sources": [
+                "crossref"
+              ],
+              "channel": "relevance",
+              "cited_by_count": null,
+              "topic_selfcheck": null
+            },
+            {
+              "title": "Edge-disjoint cycles in regular directed graphs",
+              "year": 1996,
+              "doi": "10.1002/(sici)1097-0118(199607)22:3<231::aid-jgt3>3.0.co;2-n",
+              "type_code": "J",
+              "authors": [
+                "Noga Alon",
+                "Colin McDiarmid",
+                "Michael Molloy"
+              ],
+              "venue": "Journal of Graph Theory",
+              "language": null,
+              "summary": "",
+              "pdf_url": null,
+              "landing_url": "https://doi.org/10.1002/(sici)1097-0118(199607)22:3<231::aid-jgt3>3.0.co;2-n",
+              "provider": "crossref",
+              "dedup_key": "doi:10.1002/(sici)1097-0118(199607)22:3<231::aid-jgt3>3.0.co;2-n",
+              "dedup_keys": [
+                "doi:10.1002/(sici)1097-0118(199607)22:3<231::aid-jgt3>3.0.co;2-n",
+                "title:edge disjoint cycles in regular directed graphs|1996",
+                "title:edge disjoint cycles in regular directed graphs|*"
+              ],
+              "existing": false,
+              "existing_lit_id": null,
+              "dedup_hit_key": null,
+              "batch_duplicate": false,
+              "is_new": true,
+              "sources": [
+                "crossref"
+              ],
+              "channel": "relevance",
+              "cited_by_count": null,
+              "topic_selfcheck": null
+            },
+            {
+              "title": "Proper orientation number of triangle‐free bridgeless outerplanar graphs",
+              "year": 2020,
+              "doi": "10.1002/jgt.22565",
+              "type_code": "J",
+              "authors": [
+                "Jiangdong Ai",
+                "Stefanie Gerke",
+                "Gregory Gutin",
+                "Yongtang Shi",
+                "Zhenyu Taoqiu"
+              ],
+              "venue": "Journal of Graph Theory",
+              "language": null,
+              "summary": "",
+              "pdf_url": "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fjgt.22565",
+              "landing_url": "https://doi.org/10.1002/jgt.22565",
+              "provider": "crossref",
+              "dedup_key": "doi:10.1002/jgt.22565",
+              "dedup_keys": [
+                "doi:10.1002/jgt.22565",
+                "title:proper orientation number of triangle free bridgeless outerplanar graphs|2020",
+                "title:proper orientation number of triangle free bridgeless outerplanar graphs|*"
+              ],
+              "existing": false,
+              "existing_lit_id": null,
+              "dedup_hit_key": null,
+              "batch_duplicate": false,
+              "is_new": true,
+              "sources": [
+                "crossref"
+              ],
+              "channel": "relevance",
+              "cited_by_count": null,
+              "topic_selfcheck": null
+            },
+            {
+              "title": "The Largest Vertex Degree Sum for a Triangle in a Graph",
+              "year": 1977,
+              "doi": "10.1112/blms/9.2.203",
+              "type_code": "J",
+              "authors": [
+                "C. S. Edwards"
+              ],
+              "venue": "Bulletin of the London Mathematical Society",
+              "language": null,
+              "summary": "",
+              "pdf_url": "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1112%2Fblms%2F9.2.203",
+              "landing_url": "https://doi.org/10.1112/blms/9.2.203",
+              "provider": "crossref",
+              "dedup_key": "doi:10.1112/blms/9.2.203",
+              "dedup_keys": [
+                "doi:10.1112/blms/9.2.203",
+                "title:the largest vertex degree sum for a triangle in a graph|1977",
+                "title:the largest vertex degree sum for a triangle in a graph|*"
+              ],
+              "existing": false,
+              "existing_lit_id": null,
+              "dedup_hit_key": null,
+              "batch_duplicate": false,
+              "is_new": true,
+              "sources": [
+                "crossref"
+              ],
+              "channel": "relevance",
+              "cited_by_count": null,
+              "topic_selfcheck": null
+            },
+            {
+              "title": "On decomposition of triangle-free graphs under degree constraints",
+              "year": 1998,
+              "doi": "10.1002/(sici)1097-0118(199801)27:1<7::aid-jgt2>3.0.co;2-u",
+              "type_code": "J",
+              "authors": [
+                "Atsushi Kaneko"
+              ],
+              "venue": "Journal of Graph Theory",
+              "language": null,
+              "summary": "",
+              "pdf_url": null,
+              "landing_url": "https://doi.org/10.1002/(sici)1097-0118(199801)27:1<7::aid-jgt2>3.0.co;2-u",
+              "provider": "crossref",
+              "dedup_key": "doi:10.1002/(sici)1097-0118(199801)27:1<7::aid-jgt2>3.0.co;2-u",
+              "dedup_keys": [
+                "doi:10.1002/(sici)1097-0118(199801)27:1<7::aid-jgt2>3.0.co;2-u",
+                "title:on decomposition of triangle free graphs under degree constraints|1998",
+                "title:on decomposition of triangle free graphs under degree constraints|*"
+              ],
+              "existing": false,
+              "existing_lit_id": null,
+              "dedup_hit_key": null,
+              "batch_duplicate": false,
+              "is_new": true,
+              "sources": [
+                "crossref"
+              ],
+              "channel": "relevance",
+              "cited_by_count": null,
+              "topic_selfcheck": null
+            },
+            {
+              "title": "Path in directed graph with time duration at each vertex",
+              "year": 2018,
+              "doi": "10.31219/osf.io/vydjk",
+              "type_code": "EB",
+              "authors": [
+                "Thinh D. Nguyen"
+              ],
+              "venue": null,
+              "language": null,
+              "summary": "",
+              "pdf_url": null,
+              "landing_url": "https://doi.org/10.31219/osf.io/vydjk",
+              "provider": "crossref",
+              "dedup_key": "doi:10.31219/osf.io/vydjk",
+              "dedup_keys": [
+                "doi:10.31219/osf.io/vydjk",
+                "title:path in directed graph with time duration at each vertex|2018",
+                "title:path in directed graph with time duration at each vertex|*"
+              ],
+              "existing": false,
+              "existing_lit_id": null,
+              "dedup_hit_key": null,
+              "batch_duplicate": false,
+              "is_new": true,
+              "sources": [
+                "crossref"
+              ],
+              "channel": "relevance",
+              "cited_by_count": null,
+              "topic_selfcheck": null
+            }
+          ],
+          "elapsed_s": 4.218,
+          "diagnostics": {},
+          "providers_requested": [
+            "crossref"
+          ],
+          "sources": [
+            {
+              "name": "crossref",
+              "status": "ok",
+              "count": 10,
+              "error_kind": "",
+              "error": "",
+              "delivered": true,
+              "refused": false
+            }
+          ],
+          "source_count": 1,
+          "source_failures": [],
+          "source_refusals": [],
+          "cost": {
+            "provider_calls": 1,
+            "elapsed_s": 4.218
+          },
+          "warnings": []
+        },
+        "error": "",
+        "meta": {},
+        "aliased_from": "search_literature"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 79744,
+        "prompt_cache_miss_tokens": 2625,
+        "tokens_in": 82369,
+        "tokens_out": 1189,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 14,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.stage_add",
+        "args": {
+          "request_id": "r-000013",
+          "entries": [
+            {
+              "title": "Degree Conditions Forcing Directed Cycles",
+              "year": 2022,
+              "doi": "10.1093/imrn/rnac114",
+              "type_code": "J",
+              "provider": "crossref",
+              "url": "https://academic.oup.com/imrn/article-pdf/2023/11/9711/50491682/rnac114.pdf",
+              "url_origin": "provider",
+              "relevance": "换规范术语+换源（crossref，topic=directed triangle orientation graph）后命中的带可下载地址条目：讨论度条件下强迫有向圈，与本次要查的『k-正则图定向使每个顶点落在有向 3-圈』方向相关（是否含所需结论待读正文确认）"
+            }
+          ],
+          "why": "r-000013 的原题面（中文）走 openalex 0 题录；两次换英文术语补查后这次 crossref 命中一条带 pdf_url 的候选，按流程进候选表再下载审内容"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "lit.stage_add",
+        "ok": true,
+        "data": {
+          "request_id": "r-000013",
+          "batch": 1,
+          "count": 1,
+          "staged": [
+            {
+              "slot": "000094",
+              "batch": 1,
+              "title": "Degree Conditions Forcing Directed Cycles"
+            }
+          ],
+          "updated": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 81280,
+        "prompt_cache_miss_tokens": 3988,
+        "tokens_in": 85268,
+        "tokens_out": 2758,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 15,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.stage_list",
+        "args": {
+          "request_id": "r-000013",
+          "status": "pending"
+        },
+        "why": "回读刚暂存的候选清单（判收前必做：缺回读会让后面 lit.admit_all 整批受控拒 no_readback）"
+      },
+      "result": {
+        "tool": "lit.stage_list",
+        "ok": true,
+        "data": {
+          "request_id": "r-000013",
+          "current_request_id": "r-000013",
+          "batch": null,
+          "status": "pending",
+          "count": 1,
+          "counts": {
+            "pending": 1,
+            "withdrawn": 0,
+            "rejected": 0,
+            "qualified": 0,
+            "admitted": 0,
+            "cleared": 0
+          },
+          "duplicate_rows": 0,
+          "duplicate_groups": [],
+          "gaps": [],
+          "rows": [
+            {
+              "slot": "000094",
+              "batch": 1,
+              "status": "pending",
+              "title": "Degree Conditions Forcing Directed Cycles",
+              "request_id": "r-000013",
+              "doi": "10.1093/imrn/rnac114",
+              "provider": "crossref",
+              "year": 2022,
+              "type_code": "J",
+              "summary": "",
+              "url": "https://academic.oup.com/imrn/article-pdf/2023/11/9711/50491682/rnac114.pdf",
+              "added_at": "2026-12-22T21:48:03+08:00",
+              "relevance": "换规范术语+换源（crossref，topic=directed triangle orientation graph）后命中的带可下载地址条目：讨论度条件下强迫有向圈，与本次要查的『k-正则图定向使每个顶点落在有向 3-圈』方向相关（是否含所需结论待读正文确认）",
+              "lit_id": null,
+              "admitted_at": "",
+              "reason_code": "",
+              "withdrawn_reason": "",
+              "reject_reason": "",
+              "cleared_at": "",
+              "clear_reason": "",
+              "new_content": "",
+              "overlap_score": null,
+              "overlap_kind": "",
+              "overlap_with": null,
+              "overlap_ok": null,
+              "claimed_by": "",
+              "lease_until": null,
+              "claimed_at": "",
+              "availability": "",
+              "content_read": false,
+              "content_read_why": "no_fulltext"
+            }
+          ],
+          "total_all_delegations": 95,
+          "note": "默认只返回当前委托的行（`request_id` = 最近一次暂存的那次委托）；查历史请显式给 request_id（`*` = 全部）。状态四档：`pending` 待裁 / `qualified` 判收未注册（无号） / `admitted` 已注册（带 lit_id） / `rejected` 拒收；历史的 `cleared` 读成 rejected+over_cap、`withdrawn` 读成 rejected+withdrawn_by_reviewer（撤掉的槽位仍在，序号不复用）。本委托还有 1 条没判：只要还大于 0，`lit.admit_all` 就整批拒绝（`lit.admit` 逐条判收不受它拦）。判收（`lit.admit`）**不发号**：正式文献号由 `lit.admit_all` 在提交那一刻批量注册并回填，随后清表（`cleared_at` 打上、整份行归档在 data/archive/lit_candidates/archive-<request_id>.jsonl）。A 的 `done=True` 只表示「这一条检索请求跑完了」，不等于「清表」；收工闸数的是**全表**，不是当前委托、也不是那一条检索请求。**没有正文就不许判收**（业主 2026-11-20）：「通过」的每一条都必须真的读到正文。标 `readable` 之前先 `text.extract(path=<全文路径>, lit_id=\"cand:<槽位>\")` 抽出正文、再用 `fs.read` 读那份 `.txt`，`lit.admit` 才认；`content_read` 那一格是机器现算的（抽读回执 + 版本 + `fs.read` + 不只摘要），不是自报。仅题录（`metadata_only`）、抽取失败（`extract_failed`）、没下载 / 只有摘要的候选：**不许判收、不许入库** —— 只能把题录留在候选记录里并写清为什么没读到（`lit.stage_reject` + 受控理由码：没下到 / 抽不出 / 只有题录或摘要）。摘要最多用于初排与去重，它不是正文：只抽到摘要的，按 `abstract_only` 拒。全表还有 1 条待裁，分布在 1 个委托上（跨委托，不只当前那一份）：r-000013 还剩 1 条。谁能清：A 的 `run_once`（`request_ids` 给空就认领全部有 pending 的委托，也可以逐个点名）→ 逐条 `lit.admit` 判收 / `lit.stage_reject` 判拒 → 再**逐委托** `lit.admit_all` 提交（批量注册 + 回填 + 清表）。只清当前委托不够：收工闸数的是全表。"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 84224,
+        "prompt_cache_miss_tokens": 1933,
+        "tokens_in": 86157,
+        "tokens_out": 283,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 16,
+      "shape": "tool",
+      "payload": {
+        "name": "search.download",
+        "args": {
+          "url": "https://academic.oup.com/imrn/article-pdf/2023/11/9711/50491682/rnac114.pdf",
+          "cand": "000094",
+          "hint": "degree conditions forcing directed cycles Grzesik Volec"
+        },
+        "why": "把刚暂存的候选（槽 000094，Grzesik–Volec IMRN 2022）下载到 downloads/，下载成功才谈得上审内容"
+      },
+      "result": {
+        "tool": "search.download",
+        "ok": false,
+        "data": null,
+        "error": "下载失败：all_sources_failed: http_403 [last_kind=http_403]；这一条候选已记下一条'试过、拿不到可读文本'的回执（档位 extract_failed）⇒ 可以按仅题录（metadata_only）判收",
+        "meta": {
+          "kind": "download_failed",
+          "fetch_kind": "all_sources_failed",
+          "url": "https://academic.oup.com/imrn/article-pdf/2023/11/9711/50491682/rnac114.pdf",
+          "url_source": "candidate_url",
+          "url_origin": "provider",
+          "http_status": 403,
+          "bytes": 0,
+          "elapsed_s": 0.688,
+          "cand": "000094",
+          "read_receipt": {
+            "kind": "read",
+            "request_id": "r-000013",
+            "slot": "000094",
+            "tier": "extract_failed",
+            "source": "https://academic.oup.com/imrn/article-pdf/2023/11/9711/50491682/rnac114.pdf",
+            "text": "",
+            "text_abs": "",
+            "text_version": "",
+            "chars": 0,
+            "sha256": "",
+            "quality": {},
+            "note": "search.download.all_sources_failed",
+            "candidate": {
+              "request_id": "r-000013",
+              "title": "Degree Conditions Forcing Directed Cycles",
+              "doi": "10.1093/imrn/rnac114"
+            },
+            "at": "2026-12-22T21:48:21+08:00",
+            "actor": "agent-A-A1"
+          },
+          "warnings": []
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 85120,
+        "prompt_cache_miss_tokens": 2469,
+        "tokens_in": 87589,
+        "tokens_out": 330,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 17,
+      "shape": "tool",
+      "payload": {
+        "name": "search.download",
+        "args": {
+          "cand": "000094",
+          "hint": "Degree Conditions Forcing Directed Cycles (arXiv 2102.12830)",
+          "url": "https://arxiv.org/pdf/2102.12830"
+        },
+        "why": "oup 直链 http_403（反爬，不重试同一源）；按经验账换源到 arXiv 2102.12830 同一篇的预印本"
+      },
+      "result": {
+        "tool": "search.download",
+        "ok": false,
+        "data": null,
+        "error": "url 不在候选 000094 记录的地址里（这是自拼地址）⇒ 拒绝下载：记录的地址是 ['https://academic.oup.com/imrn/article-pdf/2023/11/9711/50491682/rnac114.pdf']。请改用记录里的 pdf_url（或干脆只给 `cand=\"000094\"`，由工具从候选行取）；一次下载试一个「猜出来的文件名」只会烧掉一次请求（真机 4 次自拼全部 404）。",
+        "meta": {
+          "kind": "url_not_from_candidate",
+          "cand": "000094",
+          "candidate_urls": [
+            "https://academic.oup.com/imrn/article-pdf/2023/11/9711/50491682/rnac114.pdf"
+          ],
+          "url": "https://arxiv.org/pdf/2102.12830"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 86528,
+        "prompt_cache_miss_tokens": 1802,
+        "tokens_in": 88330,
+        "tokens_out": 271,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 18,
+      "shape": "tool",
+      "payload": {
+        "name": "search_literature",
+        "args": {
+          "topic": "Degree Conditions Forcing Directed Cycles",
+          "mode": "precise",
+          "description": "Grzesik Volec IMRN 2022, arXiv 2102.12830 — need an open-access pdf_url since the crossref-recorded academic.oup.com link returns http_403",
+          "provider": "openalex",
+          "limit": 5
+        },
+        "why": "oup 直链 http_403 且自拼 arXiv 地址被 url_not_from_candidate 拒；按手册换源，用 precise 按题名找同一篇的 OA 托管点，拿到 provider 返回的 pdf_url 才能更新槽 000094 的地址再下载"
+      },
+      "result": {
+        "tool": "search.literature",
+        "ok": true,
+        "data": {
+          "provider": "openalex",
+          "mode": "precise",
+          "topic": "Degree Conditions Forcing Directed Cycles",
+          "description": "Grzesik Volec IMRN 2022, arXiv 2102.12830 — need an open-access pdf_url since the crossref-recorded academic.oup.com link returns http_403",
+          "limit": 5,
+          "count": 1,
+          "new_count": 1,
+          "existing_count": 0,
+          "unknown_count": 0,
+          "batch_duplicate_count": 0,
+          "store_checked": true,
+          "store_read_error": null,
+          "existing_table_size": 4,
+          "candidates": [
+            {
+              "title": "Degree Conditions Forcing Directed Cycles",
+              "year": 2022,
+              "doi": "10.1093/imrn/rnac114",
+              "type_code": "J",
+              "authors": [
+                "Andrzej Grzesik",
+                "Jan Volec"
+              ],
+              "venue": "International Mathematics Research Notices",
+              "language": "en",
+              "summary": "Caccetta–Häggkvist conjecture is a longstanding open problem on degree conditions that force an oriented graph to contain a directed cycle of a bounded length. Motivated by this conjecture, Kelly, Kühn, and Osthus initiated a study of degree conditions forcing the containment of a directed cycle of a given length. In particular, they found the optimal minimum semidegree, that is, the smaller of the minimum indegree and the minimum outdegree, which forces a large oriented graph to contain a directed cycle of a given length not divisible by $3$, and conjectured the optimal minimum semidegree for all the other cycles except the directed triangle. In this paper, we establish the best possible minimum semidegree that forces a large oriented graph to contain a directed cycle of a given length divisible by $3$ yet not equal to $3$, hence fully resolve the conjecture by Kelly, Kühn, and Osthus. We also find an asymptotically optimal semidegree threshold of any cycle with a given orientation of its edges with the sole exception of a directed triangle.",
+              "pdf_url": "https://arxiv.org/pdf/2102.12830",
+              "landing_url": "https://doi.org/10.1093/imrn/rnac114",
+              "provider": "openalex",
+              "dedup_key": "doi:10.1093/imrn/rnac114",
+              "dedup_keys": [
+                "doi:10.1093/imrn/rnac114",
+                "title:degree conditions forcing directed cycles|2022",
+                "title:degree conditions forcing directed cycles|*"
+              ],
+              "existing": false,
+              "existing_lit_id": null,
+              "dedup_hit_key": null,
+              "batch_duplicate": false,
+              "is_new": true,
+              "sources": [],
+              "channel": "precise",
+              "cited_by_count": 6,
+              "topic_selfcheck": null
+            }
+          ],
+          "elapsed_s": 2.219,
+          "diagnostics": {
+            "stats": {
+              "requests": 12,
+              "items": 51,
+              "parse_errors": 0,
+              "filtered_out": 0,
+              "phrase_fallbacks": 6,
+              "phrase_fallbacks_deduped": 3,
+              "channel_errors": 0,
+              "last_resort_fetches": 0
+            },
+            "last_query_text": {
+              "precise": "Grzesik Volec IMRN 2022, arXiv 2102.12830 — need an open-access pdf_url since the crossref-recorded academic.oup.com link returns http_403 OR \"Degree Conditions Forcing Directed Cycles\""
+            },
+            "last_filter_notes": {
+              "keyword_hit": 1
+            },
+            "last_filtered_out": 0,
+            "last_phrase_fallbacks": {
+              "precise": {
+                "title_filter": "title.search:\"Degree Conditions Forcing Directed Cycles\"",
+                "count": 1
+              }
+            },
+            "last_channel_errors": {},
+            "last_topicality": "TopicalityReport(provider='openalex', mode='precise', state='judged', detail=(TopicalityVerdict(title='Degree Conditions Forcing Directed Cycles', filter_note='keyword_hit', verdict=True),), refusal_reason='', query_notes=('phrase_zero_recall_fallback[precise]：整串短语零召回 ⇒ 改词项检索（1 条）',))",
+            "last_query_provenance": [
+              {
+                "provider": "openalex",
+                "mode": "precise",
+                "query_text": "Degree Conditions Forcing Directed Cycles Grzesik Volec IMRN 2022, arXiv 2102.12830 — need an open-access pdf_url since the crossref-recorded academic.oup.com link returns http_403",
+                "state": "applicable_as_is",
+                "dispatched": true,
+                "reason": ""
+              }
+            ]
+          },
+          "providers_requested": null,
+          "sources": [
+            {
+              "name": "openalex",
+              "status": "ok",
+              "count": 1,
+              "error_kind": "",
+              "error": "",
+              "delivered": true,
+              "refused": false
+            }
+          ],
+          "source_count": 1,
+          "source_failures": [],
+          "source_refusals": [],
+          "cost": {
+            "provider_calls": 1,
+            "elapsed_s": 2.219
+          },
+          "warnings": []
+        },
+        "error": "",
+        "meta": {},
+        "aliased_from": "search_literature"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 87296,
+        "prompt_cache_miss_tokens": 1538,
+        "tokens_in": 88834,
+        "tokens_out": 1782,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 19,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.stage_add",
+        "args": {
+          "request_id": "r-000013",
+          "entries": [
+            {
+              "title": "Degree Conditions Forcing Directed Cycles",
+              "doi": "10.1093/imrn/rnac114",
+              "year": 2022,
+              "type_code": "J",
+              "provider": "openalex",
+              "url": "https://arxiv.org/pdf/2102.12830",
+              "url_origin": "provider",
+              "relevance": "换规范术语+换源（crossref; topic=directed triangle orientation graph）命中、再以 openalex precise 按题名取到 OA 直链（arxiv 2102.12830）的同一条：论题是度条件强迫有向圈，与本委托『k-正则图定向使每顶点落在有向 3-圈』方向相关（是否含所需结论待读正文确认）"
+            }
+          ]
+        },
+        "why": "同一篇（同 DOI）已在槽 000094；oup 直链 http_403 拿不到，用 openalex precise 返回的 provider 直链 arxiv.org/pdf/2102.12830 更新原槽的 url（url_origin=provider），才能合法换源下载"
+      },
+      "result": {
+        "tool": "lit.stage_add",
+        "ok": true,
+        "data": {
+          "request_id": "r-000013",
+          "batch": 2,
+          "count": 0,
+          "staged": [],
+          "updated": [
+            {
+              "slot": "000094",
+              "batch": 1,
+              "title": "Degree Conditions Forcing Directed Cycles",
+              "fields": [
+                "relevance",
+                "url",
+                "provider"
+              ]
+            }
+          ]
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 87808,
+        "prompt_cache_miss_tokens": 3011,
+        "tokens_in": 90819,
+        "tokens_out": 815,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 20,
+      "shape": "tool",
+      "payload": {
+        "name": "search.download",
+        "args": {
+          "cand": "000094",
+          "hint": "Degree Conditions Forcing Directed Cycles (arXiv 2102.12830)",
+          "url": "https://arxiv.org/pdf/2102.12830"
+        },
+        "why": "槽 000094 的地址已用 openalex precise 返回的 provider 直链（arxiv 2102.12830）更新；下载它以拿到正文再审内容"
+      },
+      "result": {
+        "tool": "search.download",
+        "ok": true,
+        "data": {
+          "ok": true,
+          "url": "https://arxiv.org/pdf/2102.12830",
+          "hint": "Degree Conditions Forcing Directed Cycles (arXiv 2102.12830)",
+          "path": "D:\\Incubator\\projects\\triangle\\downloads\\degree-conditions-forcing-directed-cycles-arxiv-2102-12830.pdf",
+          "rel_path": "downloads/degree-conditions-forcing-directed-cycles-arxiv-2102-12830.pdf",
+          "dest_dir": "D:\\Incubator\\projects\\triangle\\downloads",
+          "filename": "degree-conditions-forcing-directed-cycles-arxiv-2102-12830.pdf",
+          "bytes": 381490,
+          "sha256": "c1504a3e2973a7e6022c8bffe66ca8fc46e938b200e86b6d16b394a2ee2de851",
+          "http_status": 200,
+          "max_bytes_requested": 52428800,
+          "max_bytes_effective": 52428800,
+          "elapsed_s": 0.985,
+          "content_warning": null,
+          "cand": "000094",
+          "read_receipt": null,
+          "warnings": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 89728,
+        "prompt_cache_miss_tokens": 1988,
+        "tokens_in": 91716,
+        "tokens_out": 242,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 21,
+      "shape": "tool",
+      "payload": {
+        "name": "text.extract",
+        "args": {
+          "lit_id": "cand:000094",
+          "path": "D:\\Incubator\\projects\\triangle\\downloads\\degree-conditions-forcing-directed-cycles-arxiv-2102-12830.pdf"
+        },
+        "why": "下载成功（arxiv 2102.12830，381490 字节），抽正文以便 fs.read 审内容 —— 没有抽读回执不许判收"
+      },
+      "result": {
+        "tool": "text.extract",
+        "ok": true,
+        "data": {
+          "path": "out/texts/cand-000094.txt",
+          "abs_path": "D:\\Incubator\\projects\\triangle\\out\\texts\\cand-000094.txt",
+          "lit_id": "cand:000094",
+          "pages": 31,
+          "chars": 95240,
+          "sha256": "0e3c051dfc14af831468a1ac7a578fcc7e08fc1ac5cb2ab3744aa45277707883",
+          "quality": {
+            "state": "readable",
+            "why": "",
+            "chars": 95240,
+            "nonspace_chars": 76355,
+            "nul_bytes": 0,
+            "nul_ratio": 0.0,
+            "replacement_chars": 0,
+            "control_chars": 0,
+            "control_ratio": 0.0,
+            "words": 13672,
+            "long_words": 7725,
+            "alpha_ratio": 0.8725
+          },
+          "max_pages": 200,
+          "truncated": false,
+          "note": "纯文字稿已入库（与原件同目录、同 stem）；页间插了 `===== page N =====`；`sha256` 是这次写下的**正文**的指纹（下游可拿它核「读到的是不是同一份」）"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 90624,
+        "prompt_cache_miss_tokens": 1664,
+        "tokens_in": 92288,
+        "tokens_out": 367,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 22,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/texts/cand-000094.txt",
+          "start_line": 1,
+          "max_lines": 120
+        },
+        "why": "抽读已完成（31 页、95240 字、readable）；按纪律先 fs.read 这份 .txt 审内容，再决定判收还是判拒"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "===== page 1 =====\narXiv:2102.12830v2  [math.CO]  18 Jan 2024\nDegree conditions forcing directed cycles∗\nAndrzej Grzesik†\nJan Volec‡\nAbstract\nCaccetta–H¨aggkvist conjecture is a longstanding open problem on degree condi-\ntions that force an oriented graph to contain a directed cycle of a bounded length.\nMotivated by this conjecture, Kelly, K¨uhn, and Osthus initiated a study of degree\nconditions forcing the containment of a directed cycle of a given length. In particular,\nthey found the optimal minimum semidegree, that is, the smaller of the minimum\nindegree and the minimum outdegree, which forces a large oriented graph to contain\na directed cycle of a given length not divisible by 3, and conjectured the optimal\nminimum semidegree for all the other cycles except the directed triangle.\nIn this paper, we establish the best possible minimum semidegree that forces a\nlarge oriented graph to contain a directed cycle of a given length divisible by 3 yet\nnot equal to 3, hence fully resolve the conjecture by Kelly, K¨uhn, and Osthus. We\nalso ﬁnd an asymptotically optimal semidegree threshold of any cycle with a given\norientation of its edges with the sole exception of a directed triangle.\n1\nIntroduction\nOne of the most famous open problems in graph theory is the conjecture of Caccetta and\nH¨aggkvist from 1978.\nConjecture 1.1 (Caccetta–H¨aggkvist [6]). Every oriented graph G on n vertices with\nminimum outdegree δ+(G) ≥n\nℓcontains a directed cycle of length at most ℓ.\nBy an oriented graph, we understand a directed graph without loops and multiple\nedges. Since the time the conjecture was stated, it attracted a great amount of researchers.\nIn particular, it was the topic of a 2006 workshop at the American Institute of Mathemat-\nics. Partial results on Conjecture 1.1 include its proofs for large values of ℓ[6,14,17,33],\nresults with an additive error term in the bound for the cycle length [7, 28, 34] and a\nmultiplicative error term in the minimum outdegree assumption [5,6,12,16,2…（落档截断，原 6491 字）",
+        "error": "",
+        "meta": {
+          "path": "out/texts/cand-000094.txt",
+          "encoding": "utf-8",
+          "bytes_read": 98174,
+          "total_bytes": 98174,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 120,
+          "total_lines": 1704,
+          "next_line": 121,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–120 行（共 1704 行）；续读 start_line=121",
+          "file_chars": 95240,
+          "shown_chars": 6491,
+          "line_range": [
+            1,
+            120
+          ],
+          "sha256": "0e3c051dfc14af831468a1ac7a578fcc7e08fc1ac5cb2ab3744aa45277707883"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 91264,
+        "prompt_cache_miss_tokens": 1740,
+        "tokens_in": 93004,
+        "tokens_out": 159,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 23,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "triangle|regular|every vertex",
+          "path": "out/texts/cand-000094.txt",
+          "limit": 40
+        },
+        "why": "审内容：在已抽正文里看这篇（Grzesik–Volec，度条件强迫有向圈）有没有正面涉及「每个顶点落在有向 3-圈」或正则图定向，决定判收还是判拒"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "triangle|regular|every vertex",
+          "path": "out/texts/cand-000094.txt",
+          "matches": [
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 14,
+              "text": "minimum semidegree for all the other cycles except the directed triangle."
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 19,
+              "text": "orientation of its edges with the sole exception of a directed triangle."
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 41,
+              "text": "directed cages, that is, directed graphs that are regular and have a prescribed girth."
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 208,
+              "text": "the topic. A well known application of the regularity method is the so-called Removal"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 210,
+              "text": "example, using the regularity lemma for directed graphs of Alon and Shapira [2]."
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 220,
+              "text": "triangle case of the conjecture, that is, when ℓ= 3."
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 221,
+              "text": "The triangle case of the conjecture states that every oriented graph G on n vertices"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 222,
+              "text": "with δ+(G) ≥n/3 must contain a directed triangle."
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 259,
+              "text": "However, Theorem 2.2 yields a directed triangle in Gm, which translates to a directed"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 288,
+              "text": "of H. Clearly, Hm is {C3, C6}-free and every vertex has outdegree 0.2509n′m. However,"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 693,
+              "text": "We will now describe a procedure that moves one-by-one every vertex t ∈T to one of"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 695,
+              "text": "j ∈[k] and every vertex v ∈Yj:"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 739,
+              "text": "with v creates a 2-shortcut or a directed triangle. Finally, in the other cases with o̸ = i+2,"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 881,
+              "text": "i has appropriate neighbors in Xi−1 and Xi+1, every vertex in"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 895,
+              "text": "that every vertex in X′"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 926,
+              "text": "implies that every vertex in X′"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 929,
+              "text": "and every vertex in X′"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 948,
+              "text": "−1 for some i̸ = 1, 2. It implies that every vertex in X′"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 951,
+              "text": "i−1 is the source of a sidewalk of a non-zero value and every vertex in X′"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 967,
+              "text": "transitive triangles, then the underlying undirected graph is triangle-free and has minimum"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 970,
+              "text": "is enough to ﬁnd o(n) vertices in H that covers all its transitive triangles. Analogously to"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 978,
+              "text": "cannot contain a directed triangle, so from Lemma 2.3 there exists xi ∈Xi such that"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 989,
+              "text": "every vertex in H."
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 990,
+              "text": "Claim 5.2. For every vertex x ∈V (H), there exists a vertex v in N +(x) satisfying"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1012,
+              "text": "every vertex v ∈V (H), there is no path of length 3 in N +(v) or in N −(v)."
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1020,
+              "text": "As noted at the beginning of the proof, H contains a transitive triangle. Denote its"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1022,
+              "text": "to u. This path cannot be of length 2, because there are no directed triangles in H. If P"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1034,
+              "text": "sink of a transitive triangle to its source."
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1037,
+              "text": "H(u). Since there are no directed triangles in H, if every"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1075,
+              "text": "we can ﬁnd a forbidden directed triangle in H, which implies that each vertex in A has at"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1085,
+              "text": "removing the starting transitive triangle, we obtain the sought bipartite graph."
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1312,
+              "text": "4 , and thus every vertex a ∈A must have an outneighbor"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1315,
+              "text": "outneighbors in D. Analogously, every vertex in C has an inneighbor w in TA or T ′ and"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1322,
+              "text": "4 , then every vertex from A and C must participate in two diﬀerent"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1381,
+              "text": "of length 3 inside N +(x) yet |A ∪B| < 2δ±(G) −|Z|, we conclude that every vertex in"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1383,
+              "text": "is, |A \\ {y}|/3 vertex disjoint directed triangles. Moreover, every vertex in A \\ {y} must"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1385,
+              "text": "at most 4 from x to y, then every vertex in B needs to be adjacent to almost every vertex"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1387,
+              "text": "but one of the vertices in A \\ {y} must have an edge from almost every vertex in D \\ {x}."
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1388,
+              "text": "Finally, almost every vertex in C is adjacent to almost every vertex in D. Therefore, we"
+            },
+            {
+              "path": "out/texts/cand-000094.txt",
+              "line": 1389,
+              "text": "can ﬁnd C6 in G by taking two edges of a directed triangle contained inside A \\ {y} and"
+            }
+          ],
+          "lines": [
+            "out/texts/cand-000094.txt:14: minimum semidegree for all the other cycles except the directed triangle.",
+            "out/texts/cand-000094.txt:19: orientation of its edges with the sole exception of a directed triangle.",
+            "out/texts/cand-000094.txt:41: directed cages, that is, directed graphs that are regular and have a prescribed girth.",
+            "out/texts/cand-000094.txt:208: the topic. A well known application of the regularity method is the so-called Removal",
+            "out/texts/cand-000094.txt:210: example, using the regularity lemma for directed graphs of Alon and Shapira [2].",
+            "out/texts/cand-000094.txt:220: triangle case of the conjecture, that is, when ℓ= 3.",
+            "out/texts/cand-000094.txt:221: The triangle case of the conjecture states that every oriented graph G on n vertices",
+            "out/texts/cand-000094.txt:222: with δ+(G) ≥n/3 must contain a directed triangle.",
+            "out/texts/cand-000094.txt:259: However, Theorem 2.2 yields a directed triangle in Gm, which translates to a directed",
+            "out/texts/cand-000094.txt:288: of H. Clearly, Hm is {C3, C6}-free and every vertex has outdegree 0.2509n′m. However,",
+            "out/texts/cand-000094.txt:693: We will now describe a procedure that moves one-by-one every vertex t ∈T to one of",
+            "out/texts/cand-000094.txt:695: j ∈[k] and every vertex v ∈Yj:",
+            "out/texts/cand-000094.txt:739: with v creates a 2-shortcut or a directed triangle. Finally, in the other cases with o̸ = i+2,",
+            "out/texts/cand-000094.txt:881: i has appropriate neighbors in Xi−1 and Xi+1, every vertex in",
+            "out/texts/cand-000094.txt:895: that every vertex in X′",
+            "out/texts/cand-000094.txt:926: implies that every vertex in X′",
+            "out/texts/cand-000094.txt:929: and every vertex in X′",
+            "out/texts/cand-000094.txt:948: −1 for some i̸ = 1, 2. It implies that every vertex in X′",
+            "out/texts/cand-000094.txt:951: i−1 is the source of a sidewalk of a non-zero value and every vertex in X′",
+            "out/texts/cand-000094.txt:967: transitive triangles, then the underlying undirected graph is triangle-free and has minimum",
+            "out/texts/cand-000094.txt:970: is enough to ﬁnd o(n) vertices in H that covers all its transitive triangles. Analogously to",
+            "out/texts/cand-000094.txt:978: cannot contain a directed triangle, so from Lemma 2.3 there exists xi ∈Xi such that",
+            "out/texts/cand-000094.txt:989: every vertex in H.",
+            "out/texts/cand-000094.txt:990: Claim 5.2. For every vertex x ∈V (H), there exists a vertex v in N +(x) satisfying",
+            "out/texts/cand-000094.txt:1012: every vertex v ∈V (H), there is no path of length 3 in N +(v) or in N −(v).",
+            "out/texts/cand-000094.txt:1020: As noted at the beginning of the proof, H contains a transitive triangle. Denote its",
+            "out/texts/cand-000094.txt:1022: to u. This path cannot be of length 2, because there are no directed triangles in H. If P",
+            "out/texts/cand-000094.txt:1034: sink of a transitive triangle to its source.",
+            "out/texts/cand-000094.txt:1037: H(u). Since there are no directed triangles in H, if every",
+            "out/texts/cand-000094.txt:1075: we can ﬁnd a forbidden directed triangle in H, which implies that each vertex in A has at",
+            "out/texts/cand-000094.txt:1085: removing the starting transitive triangle, we obtain the sought bipartite graph.",
+            "out/texts/cand-000094.txt:1312: 4 , and thus every vertex a ∈A must have an outneighbor",
+            "out/texts/cand-000094.txt:1315: outneighbors in D. Analogously, every vertex in C has an inneighbor w in TA or T ′ and",
+            "out/texts/cand-000094.txt:1322: 4 , then every vertex from A and C must participate in two diﬀerent",
+            "out/texts/cand-000094.txt:1381: of length 3 inside N +(x) yet |A ∪B| < 2δ±(G) −|Z|, we conclude that every vertex in",
+            "out/texts/cand-000094.txt:1383: is, |A \\ {y}|/3 vertex disjoint directed triangles. Moreover, every vertex in A \\ {y} must",
+            "out/texts/cand-000094.txt:1385: at most 4 from x to y, then every vertex in B needs to be adjacent to almost every vertex",
+            "out/texts/cand-000094.txt:1387: but one of the vertices in A \\ {y} must have an edge from almost every vertex in D \\ {x}.",
+            "out/texts/cand-000094.txt:1388: Finally, almost every vertex in C is adjacent to almost every vertex in D. Therefore, we",
+            "out/texts/cand-000094.txt:1389: can ﬁnd C6 in G by taking two edges of a directed triangle contained inside A \\ {y} and"
+          ],
+          "total": 40,
+          "truncated": true,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 40,
+          "truncated": true,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 91904,
+        "prompt_cache_miss_tokens": 3314,
+        "tokens_in": 95218,
+        "tokens_out": 1146,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 24,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "lit_candidates",
+          "query": "Degree Conditions Forcing Directed Cycles",
+          "limit": 20
+        },
+        "why": "看这一篇（Grzesik–Volec）以前是否被暂存过、当时怎么判的（保持判词一致，不重复踩坑）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "lit_candidates",
+          "query": "Degree Conditions Forcing Directed Cycles",
+          "fields": [
+            "slot",
+            "status",
+            "title",
+            "request_id",
+            "doi",
+            "provider",
+            "type_code",
+            "summary",
+            "url",
+            "added_at",
+            "relevance",
+            "lit_id",
+            "admitted_at",
+            "reason_code",
+            "withdrawn_reason",
+            "reject_reason",
+            "cleared_at",
+            "clear_reason",
+            "new_content",
+            "overlap_kind",
+            "overlap_with",
+            "claimed_by",
+            "lease_until",
+            "claimed_at"
+          ],
+          "rows": [
+            {
+              "slot": "000044",
+              "batch": 1,
+              "status": "rejected",
+              "title": "Degree Conditions Forcing Directed Cycles",
+              "request_id": "r-000006",
+              "doi": "10.1093/imrn/rnac114",
+              "provider": "openalex",
+              "year": 2022,
+              "type_code": "J",
+              "summary": "Caccetta–Häggkvist conjecture is a longstanding open problem on degree conditions that force an oriented graph to contain a directed cycle of a bounded length. Motivated by this conjecture, Kelly, Kühn, and Osthus initiated a study of degree conditions forcing the containment of a directed cycle of a given length. In particular, they found the optimal minimum semidegree, that is, the smaller of the minimum indegree and the minimum outdegree, which forces a large oriented graph to contain a directed cycle of a given length not divisible by $3$, and conjectured the optimal minimum semidegree for all the other cycles except the directed triangle. In this paper, we establish the best possible minimum semidegree that forces a large oriented graph to contain a directed cycle of a given length divisible by $3$ yet not equal to $3$, hence fully resolve the conjecture by Kelly, Kühn, and Osthus. We also find an asymptotically optimal semidegree threshold of any cycle with a given orientation of its edges with the sole exception of a directed triangle.",
+              "url": "https://arxiv.org/pdf/2102.12830",
+              "added_at": "2026-12-22T18:45:11+08:00",
+              "relevance": "",
+              "lit_id": null,
+              "admitted_at": "",
+              "reason_code": "no_fulltext",
+              "withdrawn_reason": "",
+              "reject_reason": "2102.12830：text.extract.ok，chars=95240, control_chars=0, nul_bytes=0, replacement_chars=0, control_ratio=0.0",
+              "cleared_at": "2026-12-22T18:50:44+08:00",
+              "clear_reason": "本委托已交报告并批量注册：清表（行保留、不物理删；原件与映射在 data/archive/lit_candidates/archive-<request_id>.jsonl）",
+              "new_content": "",
+              "overlap_score": null,
+              "overlap_kind": "",
+              "overlap_with": null,
+              "overlap_ok": null,
+              "claimed_by": "",
+              "lease_until": null,
+              "claimed_at": ""
+            },
+            {
+              "slot": "000094",
+              "batch": 1,
+              "status": "pending",
+              "title": "Degree Conditions Forcing Directed Cycles",
+              "request_id": "r-000013",
+              "doi": "10.1093/imrn/rnac114",
+              "provider": "openalex",
+              "year": 2022,
+              "type_code": "J",
+              "summary": "",
+              "url": "https://arxiv.org/pdf/2102.12830",
+              "added_at": "2026-12-22T21:48:03+08:00",
+              "relevance": "换规范术语+换源（crossref; topic=directed triangle orientation graph）命中、再以 openalex precise 按题名取到 OA 直链（arxiv 2102.12830）的同一条：论题是度条件强迫有向圈，与本委托『k-正则图定向使每顶点落在有向 3-圈』方向相关（是否含所需结论待读正文确认）",
+              "lit_id": null,
+              "admitted_at": "",
+              "reason_code": "",
+              "withdrawn_reason": "",
+              "reject_reason": "",
+              "cleared_at": "",
+              "clear_reason": "",
+              "new_content": "",
+              "overlap_score": null,
+              "overlap_kind": "",
+              "overlap_with": null,
+              "overlap_ok": null,
+              "claimed_by": "",
+              "lease_until": null,
+              "claimed_at": ""
+            }
+          ],
+          "total": 2,
+          "returned": 2
+        },
+        "error": "",
+        "meta": {
+          "table": "lit_candidates",
+          "total": 2,
+          "returned": 2,
+          "matched_fields": {
+            "000044": [
+              "title"
+            ],
+            "000094": [
+              "title"
+            ]
+          },
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 94208,
+        "prompt_cache_miss_tokens": 3738,
+        "tokens_in": 97946,
+        "tokens_out": 4385,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 25,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.stage_reject",
+        "args": {
+          "slot": "000094",
+          "reason_code": "rejected_off_topic",
+          "note": "读过正文（out/texts/cand-000094.txt，31 页 / 95240 字 / readable）：Grzesik–Volec《Degree conditions forcing directed cycles》(IMRN 2022; arXiv 2102.12830) 研究定向图的最小半度阈值如何强迫给定长度的有向圈（解 Kelly–Kühn–Osthus 猜想），摘要明言 the sole exception of a directed triangle —— 有向三角恰是该文排除在外的那一档；不涉及「k-正则图（k>n/2）的定向使每个顶点落在有向 3-圈」这一问（q:000002）。同一篇在 r-000006 槽 000044 也曾判拒。"
+        },
+        "why": "逐条判拒：读过正文后判定内容与本委托（q:000002 的全局三角定向）不符"
+      },
+      "result": {
+        "tool": "lit.stage_reject",
+        "ok": true,
+        "data": {
+          "slot": "000094",
+          "status": "rejected",
+          "reason_code": "rejected_off_topic",
+          "reason": "2102.12830：text.extract.ok，chars=95240, control_chars=0, nul_bytes=0, replacement_chars=0, control_ratio=0.0",
+          "title": "Degree Conditions Forcing Directed Cycles",
+          "request_id": "r-000013",
+          "batch": 1
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 96896,
+        "prompt_cache_miss_tokens": 2690,
+        "tokens_in": 99586,
+        "tokens_out": 1771,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 26,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.stage_list",
+        "args": {
+          "request_id": "r-000013",
+          "status": "pending"
+        },
+        "why": "判拒后回读 r-000013 的待裁清单（确认 pending=0、0/1 判完），再走 lit.admit_all 清表"
+      },
+      "result": {
+        "tool": "lit.stage_list",
+        "ok": true,
+        "data": {
+          "request_id": "r-000013",
+          "current_request_id": "r-000013",
+          "batch": null,
+          "status": "rejected",
+          "count": 0,
+          "counts": {
+            "pending": 0,
+            "withdrawn": 0,
+            "rejected": 1,
+            "qualified": 0,
+            "admitted": 0,
+            "cleared": 0
+          },
+          "duplicate_rows": 0,
+          "duplicate_groups": [],
+          "gaps": [],
+          "rows": [],
+          "total_all_delegations": 95,
+          "note": "默认只返回当前委托的行（`request_id` = 最近一次暂存的那次委托）；查历史请显式给 request_id（`*` = 全部）。状态四档：`pending` 待裁 / `qualified` 判收未注册（无号） / `admitted` 已注册（带 lit_id） / `rejected` 拒收；历史的 `cleared` 读成 rejected+over_cap、`withdrawn` 读成 rejected+withdrawn_by_reviewer（撤掉的槽位仍在，序号不复用）。本委托还有 0 条没判：只要还大于 0，`lit.admit_all` 就整批拒绝（`lit.admit` 逐条判收不受它拦）。判收（`lit.admit`）**不发号**：正式文献号由 `lit.admit_all` 在提交那一刻批量注册并回填，随后清表（`cleared_at` 打上、整份行归档在 data/archive/lit_candidates/archive-<request_id>.jsonl）。A 的 `done=True` 只表示「这一条检索请求跑完了」，不等于「清表」；收工闸数的是**全表**，不是当前委托、也不是那一条检索请求。**没有正文就不许判收**（业主 2026-11-20）：「通过」的每一条都必须真的读到正文。标 `readable` 之前先 `text.extract(path=<全文路径>, lit_id=\"cand:<槽位>\")` 抽出正文、再用 `fs.read` 读那份 `.txt`，`lit.admit` 才认；`content_read` 那一格是机器现算的（抽读回执 + 版本 + `fs.read` + 不只摘要），不是自报。仅题录（`metadata_only`）、抽取失败（`extract_failed`）、没下载 / 只有摘要的候选：**不许判收、不许入库** —— 只能把题录留在候选记录里并写清为什么没读到（`lit.stage_reject` + 受控理由码：没下到 / 抽不出 / 只有题录或摘要）。摘要最多用于初排与去重，它不是正文：只抽到摘要的，按 `abstract_only` 拒。全表（跨委托）没有待裁的行（95 行候选里 0 条 pending）。"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 98560,
+        "prompt_cache_miss_tokens": 1920,
+        "tokens_in": 100480,
+        "tokens_out": 652,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 27,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.admit_all",
+        "args": {
+          "request_id": "r-000013"
+        },
+        "why": "r-000013 唯一一条候选（槽 000094）已判拒（rejected_off_topic），penging=0；逐委托提交清表，把这一条候选行打上 cleared_at"
+      },
+      "result": {
+        "tool": "lit.admit_all",
+        "ok": true,
+        "data": {
+          "ok": true,
+          "kind": "",
+          "whole_call_refused": false,
+          "reason": "all_rejected：本次点名的 1 个槽全是判拒的（含撤回 / 超配额那一档）（槽位=1 / 判拒=1 / 已入库=0 / 此前已清=0 / 本次清表=1 / 入闸拒=0 / 本次注册=0 / 全表待裁=0）。报告与归档都已落盘、这一批的行都已清表 —— 没有要入库的，别再对同一批调一次。",
+          "request_id": "r-000013",
+          "submitted": [
+            "000094"
+          ],
+          "call_size": 0,
+          "call_limit": 10,
+          "delegation_admitted": 0,
+          "delegation_limit": 10,
+          "pending_total": 0,
+          "pending_by_delegation": [],
+          "pending_scope_note": "",
+          "admitted": [],
+          "refused": [],
+          "cleared": [],
+          "registered": 0,
+          "relocations": [],
+          "report": {
+            "path": "D:/Incubator/projects/triangle/manuscripts/A/a-report-000008.md",
+            "rel_path": "manuscripts/A/a-report-000008.md",
+            "chars": 932,
+            "admitted": 0,
+            "not_admitted": 1,
+            "undecided": 0,
+            "request_id": "r-000013",
+            "writer": "agent-A",
+            "writer_instance": "",
+            "previous_writer": ""
+          },
+          "report_path": "D:/Incubator/projects/triangle/manuscripts/A/a-report-000008.md"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 99456,
+        "prompt_cache_miss_tokens": 2381,
+        "tokens_in": 101837,
+        "tokens_out": 270,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 28,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.stage_list",
+        "args": {
+          "request_id": "*",
+          "status": "pending"
+        },
+        "why": "收工前最后核一遍全表待裁数（提交清表后应为 0）"
+      },
+      "result": {
+        "tool": "lit.stage_list",
+        "ok": true,
+        "data": {
+          "request_id": "*",
+          "current_request_id": "r-000013",
+          "batch": null,
+          "status": "rejected",
+          "count": 0,
+          "counts": {
+            "pending": 0,
+            "withdrawn": 0,
+            "rejected": 91,
+            "qualified": 0,
+            "admitted": 4,
+            "cleared": 0
+          },
+          "duplicate_rows": 56,
+          "duplicate_groups": [
+            {
+              "key": "doi:10.1002/jcd.3180030308",
+              "slots": [
+                "000000",
+                "000052"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24430788",
+              "slots": [
+                "000002",
+                "000053"
+              ]
+            },
+            {
+              "key": "doi:10.37236/12923",
+              "slots": [
+                "000003",
+                "000054",
+                "000091"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24535189",
+              "slots": [
+                "000004",
+                "000033",
+                "000055",
+                "000069"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25028461",
+              "slots": [
+                "000005",
+                "000056"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.21215285",
+              "slots": [
+                "000006",
+                "000057"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24465252",
+              "slots": [
+                "000007",
+                "000034",
+                "000058",
+                "000070"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25363247",
+              "slots": [
+                "000014",
+                "000040",
+                "000064",
+                "000076"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25033018",
+              "slots": [
+                "000026",
+                "000041",
+                "000077"
+              ]
+            },
+            {
+              "key": "doi:10.1093/europace/euz258",
+              "slots": [
+                "000029",
+                "000065"
+              ]
+            },
+            {
+              "key": "doi:10.1111/j.1540-6245.2010.01453.x",
+              "slots": [
+                "000030",
+                "000066"
+              ]
+            },
+            {
+              "key": "doi:10.1007/bf01571559",
+              "slots": [
+                "000031",
+                "000067"
+              ]
+            },
+            {
+              "key": "doi:10.31635/ccschem.022.202202387",
+              "slots": [
+                "000032",
+                "000068"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.23666173",
+              "slots": [
+                "000035",
+                "000071"
+              ]
+            },
+            {
+              "key": "title:kernels and k kernels in orientations of the path graph",
+              "slots": [
+                "000036",
+                "000072"
+              ]
+            },
+            {
+              "key": "doi:10.12988/ijcms.2007.07159",
+              "slots": [
+                "000037",
+                "000073"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24562546",
+              "slots": [
+                "000038",
+                "000061",
+                "000074"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24574601",
+              "slots": [
+                "000039",
+                "000063",
+                "000075"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25025853",
+              "slots": [
+                "000042",
+                "000078"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.22047543",
+              "slots": [
+                "000043",
+                "000079"
+              ]
+            },
+            {
+              "key": "doi:10.1093/imrn/rnac114",
+              "slots": [
+                "000044",
+                "000094"
+              ]
+            },
+            {
+              "key": "doi:10.21136/cmj.2017.0131-16",
+              "slots": [
+                "000060",
+                "000092"
+              ]
+            },
+            {
+              "key": "doi:10.1007/s40314-024-02854-9",
+              "slots": [
+                "000090",
+                "000093"
+              ]
+            }
+          ],
+          "gaps": [],
+          "rows": [],
+          "total_all_delegations": 95,
+          "note": "默认只返回当前委托的行（`request_id` = 最近一次暂存的那次委托）；查历史请显式给 request_id（`*` = 全部）。状态四档：`pending` 待裁 / `qualified` 判收未注册（无号） / `admitted` 已注册（带 lit_id） / `rejected` 拒收；历史的 `cleared` 读成 rejected+over_cap、`withdrawn` 读成 rejected+withdrawn_by_reviewer（撤掉的槽位仍在，序号不复用）。本委托还有 0 条没判：只要还大于 0，`lit.admit_all` 就整批拒绝（`lit.admit` 逐条判收不受它拦）。判收（`lit.admit`）**不发号**：正式文献号由 `lit.admit_all` 在提交那一刻批量注册并回填，随后清表（`cleared_at` 打上、整份行归档在 data/archive/lit_candidates/archive-<request_id>.jsonl）。A 的 `done=True` 只表示「这一条检索请求跑完了」，不等于「清表」；收工闸数的是**全表**，不是当前委托、也不是那一条检索请求。**没有正文就不许判收**（业主 2026-11-20）：「通过」的每一条都必须真的读到正文。标 `readable` 之前先 `text.extract(path=<全文路径>, lit_id=\"cand:<槽位>\")` 抽出正文、再用 `fs.read` 读那份 `.txt`，`lit.admit` 才认；`content_read` 那一格是机器现算的（抽读回执 + 版本 + `fs.read` + 不只摘要），不是自报。仅题录（`metadata_only`）、抽取失败（`extract_failed`）、没下载 / 只有摘要的候选：**不许判收、不许入库** —— 只能把题录留在候选记录里并写清为什么没读到（`lit.stage_reject` + 受控理由码：没下到 / 抽不出 / 只有题录或摘要）。摘要最多用于初排与去重，它不是正文：只抽到摘要的，按 `abstract_only` 拒。全表（跨委托）没有待裁的行（95 行候选里 0 条 pending）。"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 100736,
+        "prompt_cache_miss_tokens": 1771,
+        "tokens_in": 102507,
+        "tokens_out": 440,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 29,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/lit-experience.md",
+          "old_string": "别再堆词袋。\n",
+          "new_string": "别再堆词袋。\n- [2026-12-22] r-000013（q:000002，中文题面）走 own.run_once → openalex 0 条题录、outcome=all_rejected。换招留痕：① openalex 长串 `cyclic triangle covering every vertex orientation regular graph` → 0 命中（phrase_zero_recall_fallback）；② crossref 短规范词 `directed triangle orientation graph` → 10 条候选，唯一带 pdf_url 的是 Grzesik–Volec IMRN 2022（10.1093/imrn/rnac114）→ academic.oup.com article-pdf 直链 http_403（all_sources_failed，反爬、不重试）；③ 自拼 arxiv URL 会被 `url_not_from_candidate` 拒 —— 换源正路是 openalex precise 按题名重查拿 provider 返回的 pdf_url，再 `lit.stage_add` 同 DOI 更新原槽 url，然后才下得下来（arxiv.org/pdf/2102.12830 HTTP 200 / 381490 字节，31 页 95240 字 readable）。读过正文判 rejected_off_topic：该文讲最小半度阈值强迫有向圈，摘要明言 directed triangle 是它排除在外的唯一一档（同一篇在 r-000006 槽 000044 也判拒过）。",
+          "note": "收工写一条：这一趟新学到的两条可复用路径（crossref 短词命中、oup 403 后走 precise 取 provider 直链更新槽 url）",
+          "why": "按手册 §七：收工把这一趟新学到的可复用经验追加进 out/lit-experience.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/lit-experience.md",
+          "sha256_before": "28d4323fd85641ef145efbaac1db4c3ab595d342b134973d92eca312bf4f9dde",
+          "sha256_after": "31d2e99d2b259c2dbb41a84259c2b7f53b0bda7edabfea23db6267cf6fbe6f73",
+          "replacements": 1,
+          "bytes_before": 2537,
+          "bytes_after": 3559,
+          "note": "收工写一条：这一趟新学到的两条可复用路径（crossref 短词命中、oup 403 后走 precise 取 provider 直链更新槽 url）"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/lit-experience.md",
+          "replacements": 1,
+          "note": "收工写一条：这一趟新学到的两条可复用路径（crossref 短词命中、oup 403 后走 precise 取 provider 直链更新槽 url）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 101376,
+        "prompt_cache_miss_tokens": 3043,
+        "tokens_in": 104419,
+        "tokens_out": 1075,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 30,
+      "shape": "note",
+      "payload": {
+        "text": "第 31 步收尾：r-000013 已终局 all_rejected（openalex 0 题录，中文题面）；两次换招（openalex 长串 0 命中 → crossref 短词 10 条）后唯一带 pdf_url 的 Grzesik–Volec IMRN 2022 走 oup 403 → openalex precise 取 provider 直链（arxiv 2102.12830）→ 下载成功 381490 字节 → text.extract 31 页/95240 字 readable → fs.read 审内容 → 判 rejected_off_topic（该文排除 directed triangle 那一档，与 q:000002 全局三角定向不符；与 r-000006 槽 000044 旧判一致）；lit.admit_all(r-000013) 清表，报告 manuscripts/A/a-report-000008.md；全表 pending=0（95 行：4 admitted / 91 rejected）；无 pending 请求（done=false → 0，run_once 回执的 queue_pending=1 与实查不符，已在结论注明）；名册 0 子代理。"
+      },
+      "result": {
+        "note_written": "D:\\Incubator\\projects\\triangle\\notes\\A.md",
+        "ok": true
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 103296,
+        "prompt_cache_miss_tokens": 2322,
+        "tokens_in": 105618,
+        "tokens_out": 1017,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    },
+    {
+      "index": 31,
+      "shape": "final",
+      "payload": {
+        "final": "A.run_once（无参）已跑完并清表。领跑 r-000013（for_question_id=000002，submitted_by=agent-D，中文题面「设 n,k 满足 nk 为偶数、2≤k≤n−1…k>n/2 时每个连通无桥 k-正则图是否都有定向使每顶点落在有向 3-圈」）：own.run_once 回执 processed=1, outcome='all_rejected'，openalex 只回 0 条题录（题面式说法所致，不是「这篇不存在」）。换招两次并留痕：① openalex 长串 `cyclic triangle covering every vertex orientation regular graph` → 0 命中（phrase_zero_recall_fallback）；② crossref 短规范词 `directed triangle orientation graph` → 10 条候选，唯一带 pdf_url 的是 Grzesik–Volec《Degree Conditions Forcing Directed Cycles》(IMRN 2022, doi 10.1093/imrn/rnac114) → 暂存槽 000094 → oup 直链 http_403（all_sources_failed，不重试）→ 自拼 arXiv URL 被 url_not_from_candidate 拒 → 按手册换源：openalex precise 按题名重查取 provider 返回的 pdf_url，lit.stage_add 同 DOI 更新原槽 url（updated 000094）→ arxiv.org/pdf/2102.12830 HTTP 200 / 381490 字节 → text.extract 31 页 95240 字 readable → fs.read + fs.search 审内容 → 判 rejected_off_topic（该文研究最小半度阈值强迫有向圈，摘要明言 directed triangle 正是它排除在外的一档，与 q:000002 的「k-正则图全局三角定向」不符；与 r-000006 槽 000044 旧判一致）。收尾：lit.stage_list(r-000013,pending)=0 → lit.stage_reject(000094) → lit.admit_all(request_id=r-000013) 提交清表，报告 manuscripts/A/a-report-000008.md（admitted 0 / not_admitted 1）。全表复核 lit.stage_list(\"*\",pending)=0：95 行候选 4 admitted / 91 rejected / 0 pending，pending_total=0；无待办检索请求（table.list done=false → 0；回执里的 queue_pending=1 与实查不符，以实查为准）；literature 4 行 processed 全真（无新入库，故本趟不派 B）；名册 0 子在飞；out/lit-experience.md 已追加本趟两条可复用经验。",
+        "evidence": [
+          "r-000013",
+          "cand:000094",
+          "manuscripts/A/a-report-000008.md",
+          "lit:000000",
+          "lit:000001",
+          "lit:000002",
+          "lit:000003",
+          "out/lit-experience.md"
+        ],
+        "notify": {
+          "to": "t-000619",
+          "summary": "A.run_once 跑完 r-000013：all_rejected（中文题面零题录；换招后唯一带直链候选读到正文判 rejected_off_topic），全表待裁 0、已清表",
+          "body": "## 做了什么\n\n- `own.run_once`（无参）领跑 **r-000013**（for_question_id=000002，submitted_by=agent-D）：`processed=1, outcome='all_rejected'`，openalex 返回 0 条题录（中文题面式 topic 所致 —— 这不是「查无此文」）。\n- 换招两次（纪律留痕）：\n  1. openalex 长串 `cyclic triangle covering every vertex orientation regular graph` → 0 命中（phrase_zero_recall_fallback）。\n  2. crossref 短规范词 `directed triangle orientation graph` → 10 条候选；唯一带 `pdf_url` 的是 Grzesik–Volec《Degree Conditions Forcing Directed Cycles》(IMRN 2022, doi 10.1093/imrn/rnac114)。\n- 下载链：槽 **000094** 暂存 → oup 直链 **http_403**（all_sources_failed，反爬不重试）→ 自拼 arXiv URL 被 `url_not_from_candidate` 拒 → openalex `precise` 按题名重查拿到 provider 返回的 `pdf_url`，`lit.stage_add` 同 DOI 更新原槽 url → arxiv.org/pdf/2102.12830 HTTP 200（381490 字节）→ `text.extract` 31 页 / 95240 字 `readable` → `fs.read` + `fs.search` 审内容。\n- 判词：**rejected_off_topic**。该文研究最小半度阈值强迫给定长度有向圈（解 Kelly–Kühn–Osthus 猜想），摘要明言 the sole exception of a directed triangle —— 有向三角恰是该文排除在外的一档；不涉及 q:000002 的「k-正则图（k>n/2）定向使每顶点落在有向 3-圈」。与 r-000006 槽 000044 的旧判一致。\n- 收尾：`lit.stage_list(r-000013, pending)=0` → `lit.stage_reject(000094)` → `lit.admit_all(request_id=\"r-000013\")` 提交清表（报告 **manuscripts/A/a-report-000008.md**，admitted 0 / not_admitted 1）。\n\n## 依据 / 读数\n\n- 全表复核 `lit.stage_list(\"*\", pending)` = **0**：95 行候选 **4 admitted / 91 rejected / 0 pending**，`pending_total=0`（收工门第八格不拦）。\n- 无待办检索请求（`table.list(done=false)` → 0）。注：run_once 回执里 `queue_pending=1` 与实查不符，以实查为准。\n- `literature` 4 行（lit:000000–000003）`processed=true`；本趟**无新入库**，故不派 B 收编。\n- 名册 0 子代理在飞；`out/lit-experience.md` 已追加本趟两条可复用经验（crossref 短规范词命中；oup 403 后走 precise 取 provider 直链更新槽 url）。\n\n## 要你做什么 / 卡在哪\n\n- 无需你回执的动作；q:000002 这一支在 openalex/crossref 上的公开语料已连查三次（r-000012 两次 + r-000013 两次），该方向能查到的相关文献仍未出现（不等于不存在）。若还要继续，建议改走引文图（已有 lit:000000 的 backward 走查 6 条候选、其中 1 条带直链）或作者/定理名检索，而不是再堆词袋。",
+          "refs": [
+            "r-000013",
+            "lit:000000",
+            "lit:000001",
+            "lit:000002",
+            "lit:000003"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'r-000013' 立不住：引用的前序手稿 'r-000013' 不在盘上 ⇒ 不许凭空引用（溯源链断了）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 104576,
+        "prompt_cache_miss_tokens": 2235,
+        "tokens_in": 106811,
+        "tokens_out": 1798,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000627"
+    }
+  ],
+  "final": "A.run_once（无参）已跑完并清表。领跑 r-000013（for_question_id=000002，submitted_by=agent-D，中文题面「设 n,k 满足 nk 为偶数、2≤k≤n−1…k>n/2 时每个连通无桥 k-正则图是否都有定向使每顶点落在有向 3-圈」）：own.run_once 回执 processed=1, outcome='all_rejected'，openalex 只回 0 条题录（题面式说法所致，不是「这篇不存在」）。换招两次并留痕：① openalex 长串 `cyclic triangle covering every vertex orientation regular graph` → 0 命中（phrase_zero_recall_fallback）；② crossref 短规范词 `directed triangle orientation graph` → 10 条候选，唯一带 pdf_url 的是 Grzesik–Volec《Degree Conditions Forcing Directed Cycles》(IMRN 2022, doi 10.1093/imrn/rnac114) → 暂存槽 000094 → oup 直链 http_403（all_sources_failed，不重试）→ 自拼 arXiv URL 被 url_not_from_candidate 拒 → 按手册换源：openalex precise 按题名重查取 provider 返回的 pdf_url，lit.stage_add 同 DOI 更新原槽 url（updated 000094）→ arxiv.org/pdf/2102.12830 HTTP 200 / 381490 字节 → text.extract 31 页 95240 字 readable → fs.read + fs.search 审内容 → 判 rejected_off_topic（该文研究最小半度阈值强迫有向圈，摘要明言 directed triangle 正是它排除在外的一档，与 q:000002 的「k-正则图全局三角定向」不符；与 r-000006 槽 000044 旧判一致）。收尾：lit.stage_list(r-000013,pending)=0 → lit.stage_reject(000094) → lit.admit_all(request_id=r-000013) 提交清表，报告 manuscripts/A/a-report-000008.md（admitted 0 / not_admitted 1）。全表复核 lit.stage_list(\"*\",pending)=0：95 行候选 4 admitted / 91 rejected / 0 pending，pending_total=0；无待办检索请求（table.list done=false → 0；回执里的 queue_pending=1 与实查不符，以实查为准）；literature 4 行 processed 全真（无新入库，故本趟不派 B）；名册 0 子在飞；out/lit-experience.md 已追加本趟两条可复用经验。",
+  "evidence": [
+    "r-000013",
+    "cand:000094",
+    "manuscripts/A/a-report-000008.md",
+    "lit:000000",
+    "lit:000001",
+    "lit:000002",
+    "lit:000003",
+    "out/lit-experience.md"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 32,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 63,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 1,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "A 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "A",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {
+    "checked": true,
+    "enabled": true,
+    "in_task": true,
+    "in_task_why": "",
+    "delegations": 9,
+    "settled": [
+      "r-000001",
+      "r-000002",
+      "r-000004",
+      "r-000005",
+      "r-000006",
+      "r-000008",
+      "r-000009",
+      "r-000010",
+      "r-000013"
+    ],
+    "cleared": [],
+    "pending": [],
+    "refused": [],
+    "why": "全表 9 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的",
+    "note": "全表 9 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的"
+  },
+  "unprocessed_reasons": {
+    "checked": true,
+    "enabled": true,
+    "unprocessed": 0,
+    "written": [],
+    "kept": [],
+    "undigested": [],
+    "why": "`literature.processed` 全为真 ⇒ 没有要写理由的行",
+    "note": "`literature.processed` 全为真 ⇒ 没有要写理由的行"
+  },
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "A",
+    "prompt_sha256": "09479475cb792093a0cbe6f5f0ac09e9c20987b76ae72a93c36c17269ca16163",
+    "prompt_chars": 73766,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "A_SEARCH_STYLE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 32,
+    "tokens_in": 2712120,
+    "tokens_out": 46574,
+    "usd": 0.047737,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 32,
+    "no_request_calls": 0,
+    "hit": 2632832,
+    "miss": 79288,
+    "unknown_calls": 0,
+    "tokens_in": 2712120,
+    "hit_rate": 0.9708,
+    "mismatched_calls": 0,
+    "saved_usd": 0.387023,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 358.891,
+  "end_ts": "2026-12-22T21:50:39+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "空场第 1 拍：空场",
+    "收工没有可用 notify 表（notify.refs 里的 'r-000013' 立不住：引用的前序手稿 'r-000013' 不在盘上 ⇒ 不许凭空引用（溯源链断了））⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 2632832 / 未命中 79288 token，命中率 97.1%（32 次调用）；按 modelcost 口径估算可省 约 0.387023 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000630（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "A.run_once（无参）已跑完并清表。领跑 r-000013（for_question_id=000002，submitted_by=agent-D，中文题面「设 n,k 满足 nk 为偶数、2≤k≤n−1…k>n/2 时每个连通无桥 k-正则图是否都有定向使每顶点落在有向 3-圈」）：own.run_once 回执 processed=1, outcome='all_rejected'，openalex 只回 0 条题录（题面式说法所致，不是「这篇不存在」）。换招两次并留痕：① openalex 长串 `cyclic triangle covering every vertex orientation regular graph` → 0 命中（phrase_zero_recall_fallback）；② crossref 短规范词 `directed triangle orientation graph` → 10 条候选，唯一带 pdf_url 的是 Grzesik–Volec《Degree Conditions Forcing Directed Cycles》(IMRN 2022, doi 10.1093/imrn/rnac114) → 暂存槽 000094 → oup 直链 http_403（all_sources_failed，不重试）→ 自拼 arXiv URL 被 url_not_from_candidate 拒 → 按手册换源：openalex precise 按题名重查取 provider 返回的 pdf_url，lit.stage_add 同 DOI 更新原槽 url（updated 000094）→ arxiv.org/pdf/2102.12830 HTTP 200 / 381490 字节 → text.extract 31 页 95240 字 readable → fs.read + fs.search 审内容 → 判 rejected_off_topic（该文研究最小半度阈值强迫有向圈，摘要明言 directed triangle 正是它排除在外的一档，与 q:000002 的「k-正则图全局三角定向」不符；与 r-000006 槽 000044 旧判一致）。收尾：lit.stage_list(r-000013,pending)=0 → lit.stage_reject(000094) → lit.admit_all(request_id=r-000013) 提交清表，报告 manuscripts/A/a-report-000008.md（admitted 0 / not_admitted 1）。全表复核 lit.stage_list(\"*\",pending)=0：95 行候选 4 admitted / 91 rejected / 0 pending，pending_total=0；无待办检索请求（table.list done=false → 0；回执里的 queue_pending=1 与实查不符，以实查为准）；literature 4 行 processed 全真（无新入库，故本趟不派 B）；名册 0 子在飞；out/lit-experience.md 已追加本趟两条可复用经验。",
+    "evidence": [
+      "r-000013",
+      "cand:000094",
+      "manuscripts/A/a-report-000008.md",
+      "lit:000000",
+      "lit:000001",
+      "lit:000002",
+      "lit:000003",
+      "out/lit-experience.md"
+    ],
+    "notify": {
+      "to": "t-000619",
+      "summary": "A.run_once 跑完 r-000013：all_rejected（中文题面零题录；换招后唯一带直链候选读到正文判 rejected_off_topic），全表待裁 0、已清表",
+      "body": "## 做了什么\n\n- `own.run_once`（无参）领跑 **r-000013**（for_question_id=000002，submitted_by=agent-D）：`processed=1, outcome='all_rejected'`，openalex 返回 0 条题录（中文题面式 topic 所致 —— 这不是「查无此文」）。\n- 换招两次（纪律留痕）：\n  1. openalex 长串 `cyclic triangle covering every vertex orientation regular graph` → 0 命中（phrase_zero_recall_fallback）。\n  2. crossref 短规范词 `directed triangle orientation graph` → 10 条候选；唯一带 `pdf_url` 的是 Grzesik–Volec《Degree Conditions Forcing Directed Cycles》(IMRN 2022, doi 10.1093/imrn/rnac114)。\n- 下载链：槽 **000094** 暂存 → oup 直链 **http_403**（all_sources_failed，反爬不重试）→ 自拼 arXiv URL 被 `url_not_from_candidate` 拒 → openalex `precise` 按题名重查拿到 provider 返回的 `pdf_url`，`lit.stage_add` 同 DOI 更新原槽 url → arxiv.org/pdf/2102.12830 HTTP 200（381490 字节）→ `text.extract` 31 页 / 95240 字 `readable` → `fs.read` + `fs.search` 审内容。\n- 判词：**rejected_off_topic**。该文研究最小半度阈值强迫给定长度有向圈（解 Kelly–Kühn–Osthus 猜想），摘要明言 the sole exception of a directed triangle —— 有向三角恰是该文排除在外的一档；不涉及 q:000002 的「k-正则图（k>n/2）定向使每顶点落在有向 3-圈」。与 r-000006 槽 000044 的旧判一致。\n- 收尾：`lit.stage_list(r-000013, pending)=0` → `lit.stage_reject(000094)` → `lit.admit_all(request_id=\"r-000013\")` 提交清表（报告 **manuscripts/A/a-report-000008.md**，admitted 0 / not_admitted 1）。\n\n## 依据 / 读数\n\n- 全表复核 `lit.stage_list(\"*\", pending)` = **0**：95 行候选 **4 admitted / 91 rejected / 0 pending**，`pending_total=0`（收工门第八格不拦）。\n- 无待办检索请求（`table.list(done=false)` → 0）。注：run_once 回执里 `queue_pending=1` 与实查不符，以实查为准。\n- `literature` 4 行（lit:000000–000003）`processed=true`；本趟**无新入库**，故不派 B 收编。\n- 名册 0 子代理在飞；`out/lit-experience.md` 已追加本趟两条可复用经验（crossref 短规范词命中；oup 403 后走 precise 取 provider 直链更新槽 url）。\n\n## 要你做什么 / 卡在哪\n\n- 无需你回执的动作；q:000002 这一支在 openalex/crossref 上的公开语料已连查三次（r-000012 两次 + r-000013 两次），该方向能查到的相关文献仍未出现（不等于不存在）。若还要继续，建议改走引文图（已有 lit:000000 的 backward 走查 6 条候选、其中 1 条带直链）或作者/定理名检索，而不是再堆词袋。",
+      "refs": [
+        "r-000013",
+        "lit:000000",
+        "lit:000001",
+        "lit:000002",
+        "lit:000003"
+      ]
+    }
+  },
+  "task_id": "t-000627"
+}

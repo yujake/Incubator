@@ -1,0 +1,1019 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 对 manuscripts/B/b-proof-000084.md 做 proof-level 会审（verify_proof，statement_id=\"000053\"，proof_manuscript=\"manuscripts/B/b-proof-000084.md\"，不传 proof_no）。这是承重概念 def:regular（MAPPING 里 def:regular，stmt:000053）的良定义证明，四件为 存在 / 与选择无关 / 范围与类型 / 无循环。请给两态结论并落 verifications/000053.jsonl；若判有毛病，请指到具体第几步。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000084.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A graph that is r-regular for some degree r; in the text, r…\n\n- 标签：regular graph\n- 稿族：b-proof\n- 产出者：t-000824\n- 正文sha：85ba8f7d4dc921a947af876ca0b7709cfbfa1d3797cc74e66d51506d4ca09b87\n- 命题指纹：0c6a34f25ec617642694f7abe408d1c3f64430d387e877128cb27c7501032f53\n- 登记时间：2026-12-23T02:45:25+08:00\n- 版本：2026-12-23T02:45:25+08:00@85ba8f7d4dc921a947af876ca0b7709cfbfa1d3797cc74e66d51506d4ca09b87\n\n## 命题\n\nA graph that is r-regular for some degree r; in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r.\n\n## 证明\n\n良定义证明（存在 / 与选择无关 / 范围与类型 / 无循环）\n\n存在：设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。对每个顶点 v∈V，G 中 v 的度 deg(v) 是确定的非负整数；而 (A^2)_{vv} = Σ_{w∈V} A_{vw}A_{wv} = Σ_w A_{vw} = deg(v)。因此「A^2 的所有对角元都等于同一整数 r」这一条件对每个给定图都有确定真值：若成立，r 就是所有顶点的共同度数，满足 0 ≤ r ≤ n−1；若不成立，就不存在这样的 r。故「G 是 r-正则图」这一谓词良定义，不引入任何未定对象。\n\n与选择无关：定义只对 A^2 的对角元作全称断言（对每个 v∈V，deg(v)=r），没有作出任何代表元、排序或选取；「取 r 为任一顶点的度数」也由于各顶点度数相同而与所选顶点无关。所以该定义与选取无关。\n\n范围与类型：r ∈ ℤ，且 0 ≤ r ≤ n−1（n = |V| ≥ 1 时）；V 非空有限，量词域就是 V；A 是 V×V 上取值于 {0,1} 的邻接矩阵，A^2 为整数矩阵。断言「G 是 r-正则图」是一个图谓词，取真值。\n\n无循环：定义只用到简单图、度数、邻接矩阵 A 这几个先行概念（其中 (A^2)_{vv}=deg(v) 由矩阵乘法与 A 的对称性直接验算），不引用被定义项「正则图」本身，也不借助尚未定义的记号。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000084.md",
+          "encoding": "utf-8",
+          "bytes_read": 2222,
+          "total_bytes": 2222,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 32,
+          "total_lines": 32,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 32 行",
+          "file_chars": 1265,
+          "shown_chars": 1265,
+          "line_range": [
+            1,
+            32
+          ],
+          "sha256": "e4b650b81d0a7fc322208f306aa84348b455339f8eae4c31a07d9c2eda965eca"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37888,
+        "prompt_cache_miss_tokens": 1252,
+        "tokens_in": 39140,
+        "tokens_out": 122,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000838"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000053"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000053",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "regular graph",
+          "statement_text": "A graph that is r-regular for some degree r; in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r.",
+          "statement_full": "A graph that is r-regular for some degree r; in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r.",
+          "proof_text": "",
+          "source_lit_id": "000003",
+          "page_range": {
+            "start": 1,
+            "end": 1,
+            "label": "p. 1"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000003",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "r-regular graph",
+            "r-regular graphs"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:55:32+08:00",
+          "created_by": "t-000015",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000084.md",
+            "2": "manuscripts/B/b-proof-000084.md"
+          },
+          "manuscript_sha256": {
+            "1": "e4b650b81d0a7fc322208f306aa84348b455339f8eae4c31a07d9c2eda965eca",
+            "2": "9cd86ebd4fad984e062555ec42e51dcdfc7413c1d44312c562a78b2cd56d4704"
+          },
+          "manuscript_id": "000084",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000053",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000838"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000084.md"
+        },
+        "why": "读这一份稿的被引面：依赖段是否真空"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000084.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 2
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 2963,
+        "tokens_in": 41235,
+        "tokens_out": 4710,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000838"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000053",
+          "limit": 20
+        },
+        "why": "看这一命题此前有没有 V 的判词（clean/fault 历史）"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 0,
+          "items": [],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 0 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000838"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "adjacency matrix",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "grade",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": "查「邻接矩阵」等先行概念是否在册（依赖段空是否漏引）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'grade' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.search 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；query: string，必填，要查找的子串（不做正则解释）。statements 表按内容面匹配：label / statement_full 做归一化后包含（全半角 / 大小写 / 标点 / 空白不敏感）；归一后为空 ⇒ 受控拒绝；fields: array，限定扫描字段；省略时：statements 表 = label / statement_full（与命题查口同一把尺），其它表 = 全部标量字符串字段。statements 上点名这两列之外的字段 ⇒ 受控拒绝（要按其它；select: array，字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；键名必须取自 `table.schema` / 真实行键，不要猜别名（未知列会受控拒并列出可投影字段）；省略=整行。注意它不参与搜索：；limit: integer（参数表是封闭集合：多传一个键会被拒）",
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 verify.cited_surface 成功；第 2 条 verify.list_verifications 成功；第 3 条 table.search 被拒：statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits…。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 4,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 verify.cited_surface 成功；第 2 条 verify.list_verifications 成功；第 3 条 table.search 被拒：statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits…。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 2,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              2,
+              3,
+              4
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000838"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "adjacency",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ],
+          "limit": 10
+        },
+        "why": "查「邻接矩阵」在台账里有没有在册的前置概念（核依赖段空表是否漏引）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "adjacency",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000054",
+              "label": "adjacency matrix",
+              "kind": "concept",
+              "statement_full": "For a graph G, the matrix A denoted in the text, whose diagonal entries of A2 represent vertex degrees and whose diagonal entries of A3 represent twice the triangle-degrees."
+            }
+          ],
+          "total": 1,
+          "returned": 1
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "matched_fields": {
+            "000054": [
+              "label"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40448,
+        "prompt_cache_miss_tokens": 2663,
+        "tokens_in": 43111,
+        "tokens_out": 4696,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000838"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000053",
+          "proof_manuscript": "manuscripts/B/b-proof-000084.md",
+          "readonly_facts": "命题（concept, grade 短路为 not_applicable）：A graph that is r-regular for some degree r; in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r.\n证明正文 sha：85ba8f7d4dc921a947af876ca0b7709cfbfa1d3797cc74e66d51506d4ca09b87；稿文件 sha：e4b650b81d0a7fc322208f306aa84348b455339f8eae4c31a07d9c2eda965eca。\n依赖段：空（正文无 stmt: 引用；verify.cited_surface 回 surface_n=0, checked=true）。\n验证台账：该命题 0 行历史。\n在册相关概念：stmt:000054 = adjacency matrix（concept）。"
+        },
+        "why": "对 manuscripts/B/b-proof-000084.md 做 proof-level 会审并落 verifications/000053.jsonl"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000053",
+          "verification_id": "v-000001",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "level": "error",
+              "step": 1,
+              "kind": "缺必要概念依赖",
+              "detail": "第1步以“A 为它的邻接矩阵”引入并随后使用邻接矩阵，且第4步也明确把它列为先行概念；在册相关概念 stmt:000054（adjacency matrix，concept）正是此处实际用到的概念，但 ## 依赖 没有相应行，应补登记。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "85ba8f7d4dc921a947af876ca0b7709cfbfa1d3797cc74e66d51506d4ca09b87",
+          "proof_chars": 602,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "良定义证明（存在 / 与选择无关 / 范围与类型 / 无循环）\n\n存在：设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。对每个顶点 v∈V，G 中 v 的度 deg(v) 是确定的非负整数；而 (A^2)_{vv} = Σ_{w∈V} A_{vw}A_{wv} = Σ_w A_{vw} = deg(v)。因此「A^2 的所有对角元都等于同一整数 r」这一条件对每个给定图都有确定真值：若成立，r 就是所有顶点的共同度数，满足 0 ≤ r ≤ n−1；若不成立，就不存在这样的 r。故「G 是 r-正则图」这一谓词良定义，不引入任何未定对象。\n\n与选择无关：定义只对 A^2 的对角元作全称断言（对每个 v∈V，deg(v)=r），没有作出任何代表元、排序或选取；「取 r 为任一顶点的度数」也由于各顶点度数相同而与所选顶点无关。所以该定义与选取无关。\n\n范围与类型：r ∈ ℤ，且 0 ≤ r ≤ n−1（n = |V| ≥ 1 时）；V 非空有限，量词域就是 V；A 是 V×V 上取值于 {0,1} 的邻接矩阵，A^2 为整数矩阵。断言「G 是 r-正则图」是一个图谓词，取真值。\n\n无循环：定义只用到简单图、度数、邻接矩阵 A 这几个先行概念（其中 (A^2)_{vv}=deg(v) 由矩阵乘法与 A 的对称性直接验算），不引用被定义项「正则图」本身，也不借助尚未定义的记号。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000053",
+            "proof_no": 1,
+            "proof_sha256": "85ba8f7d4dc921a947af876ca0b7709cfbfa1d3797cc74e66d51506d4ca09b87",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000001）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000053",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000053.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000840",
+                "key": "v-review@v-review-000053",
+                "role": "B",
+                "parent_task_id": "t-000834",
+                "reason": "已投给 t-000834 的板项 t-000840",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000053.md`\n- 被审稿：`manuscripts/B/b-proof-000084.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000053.jsonl#v-000001`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000053.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000053.jsonl#v-000001",
+          "reason": "v-000001：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "该回复以“有毛病”判定证明存在缺陷，认为第1步使用了邻接矩阵概念，但“## 依赖”为空、未登记这一必要概念依赖，属于契约或登记形态层面的缺陷，并非完全没毛病。",
+            "basis": [
+              "ledger_row: {\"defect_step\": 1, \"verdict\": \"有毛病\"}",
+              "回复原文: \"第1步实际使用了在册概念 adjacency matrix（stmt:000054），但 ## 依赖 为空，未按要求登记这一必要概念依赖。\"",
+              "回复原文: \"kind\": \"缺必要概念依赖\"",
+              "回复原文: \"第1步以“A 为它的邻接矩阵”引入并随后使用邻接矩阵，且第4步也明确把它列为先行概念\""
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "003716",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 69,
+              "prompt_sha256": "4a03cd1bdbeddb31cb28d4900bd84561f8d50f6c022c035374f0a03efe9bbd15",
+              "tokens": 2447,
+              "usd": 0.000613
+            },
+            "verdict": "有毛病",
+            "defect_step": 1,
+            "fault_kind": "contract",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000053",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。\", \"why\": \"第1步实际使用了在册概念 adjacency matrix（stmt:000054），但 ## 依赖 为空，未按要求登记这一必要概念依赖。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"缺必要概念依赖\", \"detail\": \"第1步以“A 为它的邻接矩阵”引入并随后使用邻接矩阵，且第4步也明确把它列为先行概念；在册相关概念 stmt:000054（adjacency matrix，concept）正是此处实际用到的概念，但 ## 依赖 没有相应行，应补登记。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              }
+            },
+            "defect_scope": "style",
+            "defect_step_basis": "回复明确点名第1步（\"第1步实际使用了……\"，findings 中 \"step\": 1），故 defect_step=1。"
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "contract",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/3",
+              "row=v-000001"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000053",
+              "proof_no": 1,
+              "sha": "85ba8f7d4dc921a947af876ca0b7709cfbfa1d3797cc74e66d51506d4ca09b87",
+              "verification_id": "v-000001",
+              "verdict": "有毛病",
+              "round": 1,
+              "unresolved_errors": 1,
+              "rows": 1,
+              "proof_rows": 1,
+              "problems": [],
+              "superseded": [],
+              "superseded_total": 0,
+              "streak": 0,
+              "need": 3,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000053.jsonl",
+              "why": "000053#p1 的现行正文（sha 85ba8f7d4dc9…）最近一签是 v-000001：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：第1步实际使用了在册概念 adjacency matrix（stmt:000054），但 ## 依赖 为空，未按要求登记这一必要概念依赖。）",
+              "need_source": "row",
+              "rounds_planned": 3,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000053"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "contract",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 3,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "review_call": "0e56c778fea3",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000053",
+            "manuscript_id": "000084",
+            "row_manuscript_id": "000084",
+            "matched_by": "manuscript_id",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "稿号 000084 == stmt:000053 行上的 `manuscript_id` ⇒ 这是这一条命题的稿"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000053",
+            "rows": 0,
+            "problems": [],
+            "incoming_scope": "",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "第1步：该步以「设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。」引入邻接矩阵，随后实际使用了这一在册概念：adjacency matrix（stmt:000054）；第4步也明确把它列为先行概念，但当前「## 依赖」为空，未按登记要求登记这一必要概念依赖。下一步：在「## 依赖」中补上 stmt:000054（adjacency matrix，concept）一行。",
+            "findings": [
+              {
+                "quote": "设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。",
+                "why": "第1步中引进邻接矩阵的原句，说明该步确实引入并使用了该概念。"
+              },
+              {
+                "quote": "第1步实际使用了在册概念 adjacency matrix（stmt:000054），但 ## 依赖 为空，未按要求登记这一必要概念依赖。",
+                "why": "将缺陷定位到第1步，并指出缺少必要概念依赖的登记。"
+              },
+              {
+                "quote": "第1步以“A 为它的邻接矩阵”引入并随后使用邻接矩阵，且第4步也明确把它列为先行概念；在册相关概念 stmt:000054（adjacency matrix，concept）正是此处实际用到的概念，但 ## 依赖 没有相应行，应补登记。",
+                "why": "给出可据以修改的具体条目：需要在「## 依赖」里补登记 stmt:000054。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：3 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "第1步：该步以「设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。」引入邻接矩阵，随后实际使用了这一在册概念：adjacency matrix（stmt:000054）；第4步也明确把它列为先行概念，但当前「## 依赖」为空，未按登记要求登记这一必要概念依赖。下一步：在「## 依赖」中补上 stmt:000054（adjacency matrix，concept）一行。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。\", \"why\": \"第1步实际使用了在册概念 adjacency matrix（stmt:000054），但 ## 依赖 为空，未按要求登记这一必要概念依赖。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"缺必要概念依赖\", \"detail\": \"第1步以“A 为它的邻接矩阵”引入并随后使用邻接矩阵，且第4步也明确把它列为先行概念；在册相关概念 stmt:000054（adjacency matrix，concept）正是此处实际用到的概念，但 ## 依赖 没有相应行，应补登记。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              },
+              "label": ""
+            },
+            "statement_id": "000053",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42240,
+        "prompt_cache_miss_tokens": 2019,
+        "tokens_in": 44259,
+        "tokens_out": 5235,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000838"
+    },
+    {
+      "index": 7,
+      "shape": "final",
+      "payload": {
+        "final": "V 的两态结论：**有毛病**（已经写入 `verifications/000053.jsonl#v-000001`，verdict=有毛病，defect_step=1，因此没有签发这一份的签名；在册档中，由框架在后续按秘书的判定继续计数）。\n\n被审：`manuscripts/B/b-proof-000084.md`（正文 sha `85ba8f7d4dc921a947af876ca0b7709cfbfa1d3797cc74e66d51506d4ca09b87`），其命题为 stmt:000053（concept「regular graph」，grade 短路为 not_applicable）。\n\n**唯一的 finding（第1步）：未登记必要概念依赖**\n- 原文：「设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。」\n- 第1步以「A 为它的邻接矩阵」引入并整篇使用邻接矩阵，第4步「无循环」段又把它明确列为先行概念；在册中确实存在对应概念 **stmt:000054（adjacency matrix，concept）**，但本稿的 `## 依赖` 为空（verify.cited_surface：surface_n=0, checked=true），没有按要求登记这一必要概念依赖。\n- 补法（最小）：在 `## 依赖` 里补一行 `stmt:000054`（adjacency matrix, concept），标明用在第1步 / 第4步。补完把同一份稿重送即可。\n\n**其余四段逐条检查（均未发现需改之处）**：\n- 存在：`(A^2)_{vv} = Σ_w A_{vw}A_{wv} = Σ_w A_{vw} = deg(v)` 成因为简单图邻接矩阵对称且取值 {0,1}（A_{vw}A_{wv}=A_{vw}²=A_{vw}），对角元 A_{vv}=0 与无自环一致；「对角元全等于同一整数 r」有确定真值，0 ≤ r ≤ n−1 成立。\n- 与选择无关：全称断言（∀v∈V, deg(v)=r），无代表元、无排序选取；「取任一顶点度数」在度相同下与所选顶点无关，成立。\n- 范围与类型：r ∈ ℤ、0 ≤ r ≤ n−1、V 非空有限、A 为 V×V {0,1} 矩阵、A² 为整数矩阵、图谓词取真值 —— 类型与量词域一致。顺带一记（不是 finding）：正文把范围显式限定在 n=|V|≥1，空图（n=0）情形未纳入，但这是写明的范围声明，不构成缺口。\n- 无循环：只引简单图、度数、邻接矩阵 A 三个先行概念，不引被定义项「正则图」，无循环。\n\n另外说明：`table.search` 有一次被拒（statements 无 `grade` 可投影列），已改投影重查，未影响读数。本稿命题 000053 此前 0 行验证台账。",
+        "evidence": [
+          "manuscripts/B/b-proof-000084.md",
+          "stmt:000053",
+          "stmt:000054",
+          "verifications/000053.jsonl#v-000001"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43392,
+        "prompt_cache_miss_tokens": 5016,
+        "tokens_in": 48408,
+        "tokens_out": 1353,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000838"
+    }
+  ],
+  "final": "V 的两态结论：**有毛病**（已经写入 `verifications/000053.jsonl#v-000001`，verdict=有毛病，defect_step=1，因此没有签发这一份的签名；在册档中，由框架在后续按秘书的判定继续计数）。\n\n被审：`manuscripts/B/b-proof-000084.md`（正文 sha `85ba8f7d4dc921a947af876ca0b7709cfbfa1d3797cc74e66d51506d4ca09b87`），其命题为 stmt:000053（concept「regular graph」，grade 短路为 not_applicable）。\n\n**唯一的 finding（第1步）：未登记必要概念依赖**\n- 原文：「设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。」\n- 第1步以「A 为它的邻接矩阵」引入并整篇使用邻接矩阵，第4步「无循环」段又把它明确列为先行概念；在册中确实存在对应概念 **stmt:000054（adjacency matrix，concept）**，但本稿的 `## 依赖` 为空（verify.cited_surface：surface_n=0, checked=true），没有按要求登记这一必要概念依赖。\n- 补法（最小）：在 `## 依赖` 里补一行 `stmt:000054`（adjacency matrix, concept），标明用在第1步 / 第4步。补完把同一份稿重送即可。\n\n**其余四段逐条检查（均未发现需改之处）**：\n- 存在：`(A^2)_{vv} = Σ_w A_{vw}A_{wv} = Σ_w A_{vw} = deg(v)` 成因为简单图邻接矩阵对称且取值 {0,1}（A_{vw}A_{wv}=A_{vw}²=A_{vw}），对角元 A_{vv}=0 与无自环一致；「对角元全等于同一整数 r」有确定真值，0 ≤ r ≤ n−1 成立。\n- 与选择无关：全称断言（∀v∈V, deg(v)=r），无代表元、无排序选取；「取任一顶点度数」在度相同下与所选顶点无关，成立。\n- 范围与类型：r ∈ ℤ、0 ≤ r ≤ n−1、V 非空有限、A 为 V×V {0,1} 矩阵、A² 为整数矩阵、图谓词取真值 —— 类型与量词域一致。顺带一记（不是 finding）：正文把范围显式限定在 n=|V|≥1，空图（n=0）情形未纳入，但这是写明的范围声明，不构成缺口。\n- 无循环：只引简单图、度数、邻接矩阵 A 三个先行概念，不引被定义项「正则图」，无循环。\n\n另外说明：`table.search` 有一次被拒（statements 无 `grade` 可投影列），已改投影重查，未影响读数。本稿命题 000053 此前 0 行验证台账。",
+  "evidence": [
+    "manuscripts/B/b-proof-000084.md",
+    "stmt:000053",
+    "stmt:000054",
+    "verifications/000053.jsonl#v-000001"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 8,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 12,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 5,
+    "tokens_in": 216153,
+    "tokens_out": 16116,
+    "usd": 0.012363,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 5,
+    "no_request_calls": 0,
+    "hit": 202240,
+    "miss": 13913,
+    "unknown_calls": 0,
+    "tokens_in": 216153,
+    "hit_rate": 0.9356,
+    "mismatched_calls": 0,
+    "saved_usd": 0.029729,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 103.016,
+  "end_ts": "2026-12-23T02:47:45+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000834：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 202240 / 未命中 13913 token，命中率 93.6%（5 次调用）；按 modelcost 口径估算可省 约 0.029729 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000843（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "V 的两态结论：**有毛病**（已经写入 `verifications/000053.jsonl#v-000001`，verdict=有毛病，defect_step=1，因此没有签发这一份的签名；在册档中，由框架在后续按秘书的判定继续计数）。\n\n被审：`manuscripts/B/b-proof-000084.md`（正文 sha `85ba8f7d4dc921a947af876ca0b7709cfbfa1d3797cc74e66d51506d4ca09b87`），其命题为 stmt:000053（concept「regular graph」，grade 短路为 not_applicable）。\n\n**唯一的 finding（第1步）：未登记必要概念依赖**\n- 原文：「设 G=(V,E) 为 n 顶点的有限简单图，A 为它的邻接矩阵。」\n- 第1步以「A 为它的邻接矩阵」引入并整篇使用邻接矩阵，第4步「无循环」段又把它明确列为先行概念；在册中确实存在对应概念 **stmt:000054（adjacency matrix，concept）**，但本稿的 `## 依赖` 为空（verify.cited_surface：surface_n=0, checked=true），没有按要求登记这一必要概念依赖。\n- 补法（最小）：在 `## 依赖` 里补一行 `stmt:000054`（adjacency matrix, concept），标明用在第1步 / 第4步。补完把同一份稿重送即可。\n\n**其余四段逐条检查（均未发现需改之处）**：\n- 存在：`(A^2)_{vv} = Σ_w A_{vw}A_{wv} = Σ_w A_{vw} = deg(v)` 成因为简单图邻接矩阵对称且取值 {0,1}（A_{vw}A_{wv}=A_{vw}²=A_{vw}），对角元 A_{vv}=0 与无自环一致；「对角元全等于同一整数 r」有确定真值，0 ≤ r ≤ n−1 成立。\n- 与选择无关：全称断言（∀v∈V, deg(v)=r），无代表元、无排序选取；「取任一顶点度数」在度相同下与所选顶点无关，成立。\n- 范围与类型：r ∈ ℤ、0 ≤ r ≤ n−1、V 非空有限、A 为 V×V {0,1} 矩阵、A² 为整数矩阵、图谓词取真值 —— 类型与量词域一致。顺带一记（不是 finding）：正文把范围显式限定在 n=|V|≥1，空图（n=0）情形未纳入，但这是写明的范围声明，不构成缺口。\n- 无循环：只引简单图、度数、邻接矩阵 A 三个先行概念，不引被定义项「正则图」，无循环。\n\n另外说明：`table.search` 有一次被拒（statements 无 `grade` 可投影列），已改投影重查，未影响读数。本稿命题 000053 此前 0 行验证台账。",
+    "evidence": [
+      "manuscripts/B/b-proof-000084.md",
+      "stmt:000053",
+      "stmt:000054",
+      "verifications/000053.jsonl#v-000001"
+    ]
+  },
+  "task_id": "t-000838"
+}

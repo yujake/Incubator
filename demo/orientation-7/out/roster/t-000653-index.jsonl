@@ -1,0 +1,2 @@
+{"at": "2026-12-22T22:37:27+08:00", "first": true, "kind": "bind", "name": "B-close2-1", "owner": "t-000653", "role": "B", "seq": 1, "task_id": "t-000654", "task_text": "收尾清账·B 侧两件（有界，别碰板项）：(1) 两条 open_owed 的 b-proof 重签/收录 —— stmt:000001（manuscripts/B/b-proof-000001.md，manuscripts.submission_reading 现读 signed=false、unsubmitted、正文 sha 26d3a2cf8591c8356a63f5d1a0a85a7b03"}
+{"at": "2026-12-23T04:00:33+08:00", "kind": "retire", "name": "B-close2-1", "owner": "t-000653", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "seq": 2, "task_id": "t-000654", "task_ids": ["t-000654"]}

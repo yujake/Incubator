@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:56:15+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1651,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"F 的下界定理证明稿 manuscripts/F/f-proof-000004.md 已按登记口收录：新命题 stmt:000068（kind=theorem、等级 pre_theorem、status=active、origin=own_result、proof_no=1、正文 sha 2329f944…e01659f、manuscript_id=000004）；命题/证明/依赖三段均由框架从稿中 ## 命题 / ## 证明 / ## 依赖 逐字读取（proof_vs_source same=true，label 洗成「存在无全局三角定向的连通无桥 k-正则图」），V 签（成立、连续 2/2、u-000013）已按稿读取落位。依赖面 8 条边全部写入：概念 000002/000003/000005/000022/000047/000049/000053（active、not_applicable）与命题 000064（active、pre_theorem）逐条在册，无悬空不可映射项。去重：秘书 8 个候选比对后 found 为空，无同文既有行；结论不同（000066/000067 是 k>n/2、000064 是任意有限简单无向图刻画、000000 限 n∈{4,5,6}），故新起一行。登记无受控拒；义务项 t-000493（b-register@000004@2329f944…）随收录 completed 收口。另：板项 t-000504 不是发给我的（收件人 t-000492，ack 报 not_yours），已核对 manuscripts/B/b-proof-000023.md 的正文 sha 7e9589ad… 与 stmt:000023 的 proof_text 同一 sha（optimized=true、reviewed=true、v-000004），无需再收录。新行 optimized_by_proof={'1': false}：按 2026-12-22 口径，已有真 V 签的自产稿不进自动二阶段、不拦收工。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261222-205614-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 19, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "26203463bfa49212f9fb4e90a31cd9ab059f6c4e26b54740739b6064217173ac",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000505"
+}

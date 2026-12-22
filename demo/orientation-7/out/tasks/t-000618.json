@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:35:37+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3428,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"dependency_face blocker（点名 stmt:000026）已清，顺带把同族的 stmt:000033 也补齐；两条「必须收录」义务都已收口。\\n\\n【一、点名那条：stmt:000026（D(G, K↻3)，b-proof-000026.md）】\\n- 走 own.ingest_manuscript(mode=apply, target_stmt_id=000026, cells=['dependencies'], manuscript=manuscripts/B/b-proof-000026.md) → rows_written=2、refs=[000049, 000038]。\\n- 新建 2 行 dependencies（created_by=secretary-B，path_group=1，status=closed，kind=definition）：\\n  · dep_id 000023：used_by=stmt:000026 → source_stmt_id=000049（orientations of graphs，在册 active 概念，V 签 v-000002），quote=「第 4 步原句「只用到「图」「定向」「K↻3-free orientation」等先行概念」中的「定向」」，step=「第 1 步（对 G 的全部定向计数）与第 4 步」，取自稿第 24 行。\\n  · dep_id 000024：used_by=stmt:000026 → source_stmt_id=000038（K↻3-free orientation，在册 active 概念，V 签 v-000003），quote=「…中的「K↻3-free orientation」」，step=「第 1 步（K↻3-free 定向构成子集）与第 4 步」，取自稿第 25 行。\\n- 「4 条在册号」的核对结论：稿里 stmt:NNNNNN 记号共 4 处（第 18 行两处、第 24/25 行各一处），去重后是 2 个号（000049、000038）—— 现在两号都已落到依赖面，没有引不回的号。另：正文提到「图」但稿的依赖段没给它号，我未凭空补行（不硬凑）。\\n\\n【二、同族顺手补齐：stmt:000033（maximum clique，b-proof-000033.md，V 签 230abbbec7c9…）】\\n- 本趟第一次 final 被收工门以 b_registration_owed 拒（t-000601：000033#p1 该收录未收录），已按正路处置：\\n  · own.ingest_manuscript(apply, target_stmt_id=000033, cells=['proof_text']) → 良定义证明正文 547 字入册、reviewed=true、well_definedness.state=signed（凭据 out/vsigns/230abbbec7c9…json / verifications/000033.jsonl#v-000005），b_submission via=ingested_to_ledger；registration_settled 显示 t-000601 已 completed。\\n  · own.ingest_manuscript(apply, target_stmt_id=000033, cells=['dependencies']) → rows_written=1，新建 dep_id 000025：used_by=stmt:000033 → source_stmt_id=000030（clique），quote=「第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」」，step=「第 1 步（团全体非空 ⇒ 最大团存在）」，取自稿第 24 行。\\n\\n【三、回报口径】\\n- 新建 dep_id：000023 / 000024 / 000025（共 3 行）；无更新旧行（两处依赖面原先都是 0 行，整段替换，replaced=[]）。\\n- 引不回的号：0 条。stmt:000026 的 4 处引用与 stmt:000033 的 1 条引用都有对应依赖行；没有出现「正文引了而依赖段缺行」的情形。\\n- 卡住的一步：无。唯一被拒的是我误对 t-000602 / t-000605 两条 notice 发 ack（not_yours，收件人是另一实例 B-vsign-1）—— 已读、未动，留给该实例。\\",
+ "payload_sha256": "553e249ee7e7231075b57ebe197c5bfcff64205dd40958c8d58b6ef6e0e68eb2",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000618"
+}

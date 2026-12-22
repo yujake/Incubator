@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:15:49+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2073,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"这一趟没查成，台账一行都没落：verify.verify_proof 受控早退（checked=false, kind=statement_manuscript_mismatch）。statements 表 000004 这一行当前记的是「没有稿」（行里既无 manuscripts 也无 manuscript_id），而送来的 proof_manuscript=manuscripts/B/b-proof-000004.md 不是这一行自己记着的那一份稿，所以框架按闸不审、不落签、一个字节都不写。这不是「成立」也不是「有毛病」，是没查成。\\n\\n处置（在 B 那一侧，我不改别人的表）：B 先把这一份稿收录进 statements 000004 行的稿格（manuscripts[证明号] 或 manuscript_id + manuscript_family）——稿的标题与标签（triangle-free oriented graph / 不包含有向三角形的 oriented graph）与这一行字面一致，所以是「同一段命题，只是稿没登记」，不是投错了命题号——然后按同一份稿重送，我按那一份正文再判一次并落台账。我没有重试同一路径（按闸的处置走），也没有改用「不给 statement_id」的未在册通道绕闸。\\n\\n通读预读（明确标注：未落台账、不构成结论、不构成签）：按六条角度与良定义四件过了一遍——1 存在（空弧集的 oriented graph，或树的一个定向，无有向圈故无 3-圈）；2 与选择无关（只由 A(D) 决定，三个顶点 x,y,z 存在 xy,yz,zx∈A(D)，无自环+至多一条弧已使 x,y,z 自动互异）；3 范围与类型（D=(V,A)，无自环、任意一对顶点至多一条弧，「三角形」=长度 3 的有向圈，是 D 的真假性质）；4 无循环（不引用被定义项自身）。被引面为空（verify.cited_surface: surface_n=0，空表合法），故无依赖面/等级不够格的问题。我未找到要改的地方；但这一读数不算数，收录后重送才作数。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-191549-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 7, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "14a33bb995d15d01c974236d9782295fb6f09c2fee12dcf2fd670931808df76a",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000083"
+}

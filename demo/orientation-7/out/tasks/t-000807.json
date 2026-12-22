@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T01:31:08+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 10503,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"E｜两条欠账的实测收尾（不新开实验号、不改结论、无伪造签或读数）。1) 两条 V 会审返场 detail 原话与它引的格 —— 对应关系（fs.stat 现场核过）：e-atlas-n7-ws→exp:000006，现行报告 out/experiments/000006/exhaustion.md = sha b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975 / 6692B；E-global-triangle-orientation-k-gt-n-half-n-le-10→exp:000004，现行报告 out/experiments/000004/exhaustion.md = sha 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade / 3352B。【A. exp:000004｜tasks 行 t-000800（role E，action notice，called_by V，instance E1，outcome ok）】原话：『V 对 exp:000004 穷举报告（现行 out/experiments/000004/exhaustion.md，sha256=47e36acb…，3352 字节/22 行）的七项机械会审：没查成（checked=false，reason=missing_material），verifications/ 未留行。拒绝码原话：reason=\\\"missing_material\\\"; missing=[\\\"②③ 的落盘读数\\\"]; detail=\\\"穷举型证据会审缺材料（②③ 的落盘读数）⇒ 这一格没查成：既不判「成立」…也不判「有毛病」…台账里不留行。补上缺的那几块之后重新送审（会审的七项读数在 exhaustion_review 里）。\\\" 卡在哪：第②项「报告落盘且三块齐」ok=false，原话：\\\"盘上那份读数的字节数变了（行上记 3358，现在 3352）：它不是 E 签名时那一份了；盘上那份读数的 sha256 与行上记的不一致：E 签名之后它被改过（行上 ebf06e333022…，现在 47e36acb648c…）\\\"。即 experiments 行 000004 的 exhaustion_report 块记的是 sha256=ebf06e33…/bytes=3358，而盘上现行文件是 47e36acb…/3352；out/experiments/000004/ 下只有这一份文件，没有能对上 ebf06e33 的副本。其余六项 ok=true（①程序 code/exp/exp-000004.py sha256=2c23b44c…；③④⑤⑥⑦ ok）。最小补法（V 给的、不由 V 改）：把 experiments 行 000004 的 exhaustion_report 块更新为盘上现行读数（sha 47e36acb…，bytes 3352；或把盘上恢复成 ebf06e33…/3358 版），再对 manuscripts/E/e-proof-000000.md 重送 verify_proof。入参注：以 proof_manuscript=out/experiments/000004/exhaustion.md 送审被入口闸拒（bad_manuscript_path：「只收 F 的 proof 手稿」），载体是 manuscripts/E/e-proof-000000.md（sha ffe0baa5…）。』→ 它引的格：experiments 行 observations.exhaustion_report 缓存的 sha（ebf06e33…/3358）；我 fs.read data/experiments.json(1108–1129) 复核该块确写 bytes 3358 / sha ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5；同一旧值也在 ARTIFACTS.jsonl:92（experiment-report，note「exp:000004 的 ②③ 读数（exhaustionreport.land_report）」，instance t-000180，sha ebf06e33…，bytes 3358）⇒ 两处都是旧值、彼此一致。它要求补的是该块的 sha/bytes 对齐现行 47e36acb…/3352。【B. exp:000006｜V→E 手稿 000062",
+ "payload_sha256": "c5a79a63255c295528956ae35b2de54bfde9f9ca5e5baaa1afb5ae20467f6eb5",
+ "readings": {},
+ "role": "E",
+ "status": "done",
+ "task_id": "t-000807"
+}

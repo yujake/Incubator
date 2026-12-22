@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:00:25+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3065,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"V 结论：有毛病（defect_step=1），不签发。\\n\\n被审：manuscripts/B/b-proof-000027.md（stmt:000027「extG(A, B)」的良定义证明；kind=concept，grade=not_applicable；## 证明 四段、proof_chars=475、proof_sha256 64f9ce98…；被引面为空 surface_n=0，## 依赖 表为空）。已落台账 v-000002（verifications/000027.jsonl），这一转判 fault（秘书语义判定 axis=fault、defect_scope=statement、fault_kind=math），本轮不签发，同一份正文已出现 fault => streak 归零。\\n\\n说明：此前 v-000001（有毛病，defect_step=4，defect_scope=statement）判在命题层；本次送审带 defect_scope=\\\"proof\\\"，按撤回信号放行（statement_scope_gate.blocked=false）。但重读写成后的正文，缺陷仍成立，且承重在存在性那一步。\\n\\n逐条 findings（指到步号，给最小补法）：\\n1. 【第 1 段｜存在性论证漏洞｜error】原文逐字：“故该集合是有限整数集，最大值取到，extG(A, B) 是确定存在的整数（约定空集取 0 不影响文中的界）。”——有限整数集未必有最大值，未先证集合非空就断言“最大值取到”；且“约定空集取 0”是另加的约定，不等于指出该 0 即命题中所写的 maximum。补法：先证明 G[A]∪G[B] 确有 K↻3-free 定向（并说明此时兼容扩充数集合非空），或把空集情形写进定义式（max over ∅ := 0）。\\n2. 【第 1 段｜命题层定义不清｜error】定义式里“A 与 B 之间边”未给形式定义（A∩B≠∅ 时会与 G[A]∪G[B] 的边重叠）；“可扩充为 k 种”未区分“恰有 k 种”与“至少 k 种”，extG(A,B) 因此不唯一。补法：在命题/定义层写出 E(A,B) 的精确含义，并明确计数口径。\\n3. 【第 3 段｜范围条件缺失｜error】原文只写“A、B 为 V(G) 的子集，G 为有限图”；在册 000025（compatible orientations）要求两侧边集不交，若 A∩B≠∅，第 1 段的 D 与 A、B 之间边的定向边集可能重叠，compatible 按该概念无法成立。补法：补 A∩B=∅，并写清 G 的类型与量词域非空的依据。\\n4. 【第 4 段｜概念依赖未定位｜error】原文只用类别名目：“只用到「compatible orientations」「K↻3-free orientation」「greedy/extremal 之前的计数概念」这一层的先行概念”，未点名任何在册条目，## 依赖 又为空。补法：把实际用到的在册概念（至少 000025 compatible orientations、000038 K↻3-free orientation、000002 oriented graph）写进依赖表的 stmt:0000NN 栏并在本段点名。\\n\\n补上这四处后可再送审。注意：第 2 条属命题层（要改 ## 命题 的字面），与上一轮 v-000001 的同一条同源；若下一轮仍只改证明不改命题，重送闸会挡。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-210025-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 11, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "619bc4922c9d3532d857aa7b8b7ecda21ba23d09718ae12abaf8304ff32775b8",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000516"
+}

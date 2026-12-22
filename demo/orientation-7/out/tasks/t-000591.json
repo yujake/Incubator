@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:32:10+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2936,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"E（t-000591，E-proof-fix-1）清 load_bearing/suspect_self_signed 三样回报：两条都没有拿到落在 verifications 台账里的签，也没有降档 —— 卡点分别是框架内部错与 e-proof 稿不可手改。\\n\\n(1) 干净的「成立」：无一条落签。\\n- exp:000004：我改了 out/experiments/000004/exhaustion.md 的报告档位 cross_check→proof（sha 由 ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5 变为 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade），与 manuscripts/E/e-proof-000000.md（sha ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768，## 证明 sha 9040a706…）对齐。派 V 重审（t-000607）：七项机械会审全过、findings 空、判词「成立」——但 verify_proof 在框架内部两次抛 ValueError: negative shift count，台账行与签信封都没落（verifications/ 里搜不到 e-proof-000000）⇒ 没有签，签所在的 sha 不存在。V 手稿 000047 请转 M/人修后重送。\\n- exp:000006：按 V defect_step=3（verifications/pending/0a464123…jsonl）改 out/experiments/000006/exhaustion.md：档位 proof、删 3 处 1253 与 v-000005 引用（sha 由 e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec 变为 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975）；但 manuscripts/E/e-proof-000001.md（sha 9403fc48…）的 搜索空间头与 ## 证明 里仍带 1253 与 v-000005 —— e-proof 族只能由 run_experiment 渲染、不接受手写（我改不到）。重审（t-000608）得 missing_material：5/7 过，②「报告已写入磁盘且三部分齐全」✗、③「搜索空间数字与代码一致」✗，未落台账、未发签。\\n\\n(2) 降档：没降成。这两条 experiments 行都不归我这一趟（t-000591 名下 experiments 0 行；table.get 000004 回 row_not_visible；上一趟已实测 table.update 被 row_not_yours 拒，void 只能撤自己名下行），没有「自己这一趟的行」可改。\\n\\n(3) 需要 D/M 接手的：① 把 verify_proof 的 ValueError: negative shift count 转 M/人修（这是 exp:000004 拿签的唯一障碍，七项与判词已成立）；② exp:000006 需行主实例（producer t-000468/E1）用新程序把图册总数由图册调用现算并打印后重跑 run_experiment 重渲染 e-proof（新号），或由行主把它降为 cross_check；③ 两条行的降档/撤销由行主实例或 M 做（exp:000004 据 D 回执归 t-000007/E-enum-1）。\\n\\n已如实披露的盘上改动：out/experiments/000004/exhaustion.md 与 out/experiments/000006/exhaustion.md 的字节 sha 已变（旧 ebf06e33… / e51da325… → 新 47e36acb… / b56a7607…）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\E-20261222-213210-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 47, \"stop_reason\": \"final\"",
+ "payload_sha256": "cdda32f7f1eb8a13583f40e5b3a3e775c31590b0a0265239429bffe61e3fc2d7",
+ "readings": {},
+ "role": "E",
+ "status": "done",
+ "task_id": "t-000591"
+}

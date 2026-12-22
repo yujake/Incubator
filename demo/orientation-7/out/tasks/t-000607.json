@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:31:06+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4648,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"穷举型证据会审（重审）—— manuscripts/E/e-proof-000000.md，头写 实验号 exp:000004（稿 sha256=ffe0baa5224d1342641fffd… 实际 ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768，## 证明 正文 sha=9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3）。\\n\\n【七项机械会审结论：七项全过，findings 为空 ⇒ 我的判词是「成立」】\\n① 程序：code/exp/exp-000004.py 存在且可读（510 行读完；sha256=2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32，与稿头、experiments 000004 行 code_hash 一致）。通过。\\n② 报告三块齐：out/experiments/000004/exhaustion.md（盘上现读 sha256=47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade）含「程序设计思路」「穷举论证」「运行环境」三节，无缺块。通过。\\n③ 搜索空间数字与代码一致：n_max=10；代码 cases = n∈3..9 全部 nk 偶的合法 k，加 n=10 的 k∈{6,7,8,9}（即 n=10 时 2k>n 的全部合法 k）；报告中「n=10 只枚举 k>n/2 的 k∈{6,7,8,9}，n<=9 枚举全部合法 k（k<=n/2 只作额外读数，不进本 claim）」与代码一致。日志 k_gt_half graphs=46/W_true=46/W_false=0/counterexamples=[]，我按 scaling 表逐对 (n,k) 加总 connected_bridgeless（3,2:1 + 4,3:1 + 5,4:1 + 6,4:1 + 6,5:1 + 7,4:2 + 7,6:1 + 8,5:3 + 8,6:1 + 8,7:1 + 9,6:4 + 9,8:1 + 10,6:21 + 10,7:5 + 10,8:1 + 10,9:1 = 46）对得上；总 81 = 46 + k_le_half 35。通过。\\n④ 对称性/剪枝理由成立：N(0)={1..d} 取归一（任一 d-正则图可把 0 的邻点重标为 1..d）；取补是 d-正则 ↔ (n-1-d)-正则的同构类双射（d=min(k,n-1-k)）；典范证书按同构不变量取最小值 ⇒ 同构 ⇔ 证书相等；ok_state 只删「活跃顶点剩余度 > c-1」「度数和为奇」「度数和 > c(c-1)」三类补不成的状态（代码 gen_regular_fixed0.ok_state 逐行核对）；小规模另跑 pairwise is_iso 交叉验证、日志无 agree=false。通过。\\n⑤ 边界覆盖：n 上界 10；k=n-1（d=0 → K_n）、k=2（圈）都在 scaling 表里（3,2 / 4,3 / 5,4 / 6,5 / 8,7 / 10,9；以及 4,2 / 5,2 / 6,2 … 作 k_le_half 额外读数）；m≤16 的 2^m 全定向 brute force 交叉验证照跑（bruteforce_checked/agree 逐行匹配）；n=9 的 k=5 因 nk 奇被排除、n=10 的 k=5 因 2k>n 不成立被排除，与命题条件一致。通过。\\n⑥ 穷尽而非抽样：gen_regular_fixed0 回溯给出全部带标号 d-正则图（固定 N(0)={1..d}），canonical_cert 逐类去重，无采样；日志无 undetermined>0、无 node_limit_exceeded、无 inconclusive/refutes，exit_code=0。通过。\\n⑦ 证明栏那一格类别对：稿头「结论：supports（档位 proof）」与报告头「结论：supports（档位 proof）」现已一致（上一轮就是这一项不一致被判有毛病），且穷举全覆盖的有限定理属 proof 级（不是 cross_check 抽样）。通过。\\n\\n【必须如实报的没查成：写盘/签发侧】verify.verify_proof 我调了两次（第一次带 defect_scope=\\\"proof\\\" + readonly_facts，第二次最",
+ "payload_sha256": "6d9619b170cf19c677ba670d5a2bc36a14890df8ccb32ebb7ff2b73d453733dd",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000607"
+}

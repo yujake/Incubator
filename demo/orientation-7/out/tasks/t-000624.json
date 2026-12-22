@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:43:19+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4071,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审阅结论：成立（零 finding），但这一签没有落盘 —— 写盘仍在同一处抛框架内部错。\\n\\n一、七项机械会审（对象：manuscripts/E/e-proof-000000.md，稿头 exp:000004，正文 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3；手稿 sha ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768，与派活读数一致）\\n1. 程序地址存在且可读：code/exp/exp-000004.py 读全 510 行，fs 读回 sha256 = 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32，与稿头、实验行一致。过。\\n2. 报告三块齐：out/experiments/000004/exhaustion.md 含「程序设计思路」「穷举论证」「运行环境」，sha256 = 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade，与派活读数一致。过。\\n3. 搜索空间数字与代码一致：main() 枚举 n=3..9 的全部合法 k（nk 偶、2≤k≤n−1），n=10 只枚举 k∈{6,7,8,9}，与命题条件 2k>n 一致；k≤n/2 的只作额外读数（k_le_half 分栏），不进本 claim。过。\\n4. 对称性/剪枝理由：固定 N(0)={1..d} 不丢类；取补给出 k-正则 ↔ (n−1−k)-正则的同构类双射；典范证书按同构不变规则取最小（个体化—细化），同构 ⇔ 证书相等（n_gen≤1500 另有两两同构交叉核对）；ok_state 只删「剩余度 > 活跃数−1 / 度数和为奇 / 度数和 > c(c−1)」这三类补不成 d-正则图的状态，均为必要条件，不丢解。过。\\n5. 边界覆盖：n 上界 10；n=10 只取 k>n/2；k=n−1 时 d=0 退化为 K_n；k=2 是圈；m≤16 另有 2^m 全定向穷举与 decide_W 交叉验证（bf_checked / bf_agree 入 scaling 表）。过。\\n6. 穷尽而非抽样：逐 (n,k) 全量生成 + 同构类去重后，对全部连通无桥类逐图判定（decide_W 为 MRV 见证对完备回溯；unknown 非空即判 inconclusive），非抽样。过。\\n7. 证明栏末尾类别：命题类型 theorem、结论 supports、档位 proof，配的是可核源码的穷举程序，类别相符。过。\\n依赖面：verify.cited_surface 读回 surface_n=0、problems=[] —— 本稿不引任何在册命题（空表即声明）。\\n\\n二、写盘读数（照实带回，未重试）\\n调用：verify.verify_proof(proof_manuscript='manuscripts/E/e-proof-000000.md')（未给 statement_id，未给 proof_text）\\n返回：{\\\"data\\\": null, \\\"ok\\\": false, \\\"meta.kind\\\": \\\"unexpected\\\", \\\"meta.tool\\\": \\\"verify.verify_proof\\\", \\\"error\\\": \\\"框架内部错误（ValueError: negative shift count）—— 工具没有把它归成「你的输入不合格」那一档，所以这不是你交的东西有问题，换措辞重试也没用（同一份东西再交一次，还会在同一处抛同一个错）。下一步只有两条：① 把这一条报给 M / 人（要修的是框架里抛异常的那一处）；② 如果这一件事还有别的入口，换那个入口继续，并在 note 里写明这一条\\\"}\\n复核：fs.stat('verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl') → exists=false。\\n结论：台账行（verifications/…，pending 那一档）与签信封 out/vsigns/<sha>.json 都没有落；稿上的 `- V 签：` 签块也没有落。判词是「成立」，但**不能**说这一条已经签上了。\\n\\n三、还缺什么 / 该谁做\\n缺的不是材料，是框架里抛异常的那一处（同",
+ "payload_sha256": "116da503c72851e9bbcdf227bbe208d176285dae4a4cb9ba8ce2d182d8fa3dcb",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000624"
+}

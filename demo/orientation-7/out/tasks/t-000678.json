@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:03:09+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4467,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"H（审校，只读）对 doc:000002《Global triangle orientations of connected bridgeless k-regular graphs: the threshold k = n/2》第 1 轮判词：**accepted_with_warnings（不是 accepted）** —— 3 条 warning、1 条 info 的 open findings，documents.status 已更新为 in_review（review_rounds=1，signature=null，未签发）。报告已落 out/report/000002-review.md（G1–G15：pass=10 / fail=1 / unknown=0 / n.a.=4），唯一 fail 的 G1 是门读错，不是稿件缺陷。\\n\\n三问逐条：\\n(1) 定理类环境与台账：statements 000064–000068 的 statement_full 与正文 5 个环境的数学内容逐条一致（英译对应）；但 prop:WT（95 行）、thm:strong（119 行）、lem:density（154 行）、thm:lower（190 行）末尾各多出一句 “(This proposition/theorem/lemma is first stated here.)”，statement_full 里没有 ⇒ finding 000001。证明与 F 稿实质一致：f-proof-000000(9 步)/000001(12 步)/000002(8 步)/000003(4 步)/000004(18 步) 与正文各 proof 的步骤号与论证一一对得上，正文只是剥掉了「（依据：stmt:…）」与依赖表。MAPPING 12 行逐行核过：label/env_no/ledger_id/proof_no 均能解析，5 条定理行 file=main.tex（包内相对）、evidence_path=manuscripts/F/f-proof-00000x.md 在盘上且 evidence_sha256=v_signature.sha256（e217f37…/7068b31…/568f6f2…/3c22bab…/2329f94…），lean_file/lean_target/numeric_evidence/exhaustion_note 全空（pre_theorem 通道正确），mapping-appendix.tex 与 MAPPING.json 逐行一致。\\n(2) 引文与依赖：review.scan 七类全查成、0 findings；cite_keys 3 ⊆ bibitem_keys 3（lit:000001 未入 \\\\bibitem，与 C 报告一致）。对 library/ 原文首页：ref:counting 与 ref:shortcycles 的作者/标题/年/卷页/DOI 全对得上（f:\\n- Araújo·Botler·Mota, 2025, 10.37236/12923；\\n- Ji·Wu·Song, Czechoslovak Math. J. 68(143):67–75, 2018, 10.21136/CMJ.2017.0131-16）；ref:regdistinct 作者 5 人与 2024 对，但标题不对：bibitem 作 “On regular triangle-distinct graphs”，盘上 arXiv:2401.10971v1 首页作 “Searching for regular, triangle-distinct graphs” ⇒ finding 000002。正文（\\\\appendix 之前）内部编号 stmt:/exp:/lit:/rel:/doc: = 0 次（全文唯一命中是 250 行 \\\\input{mapping-appendix}）；CJK 0；没有「机器验证/Lean 已验证」这类越权说法；反倒 31 行与 49 行都明写 no machine verification / checked by hand，与五条 pre_theorem 的凭据一致。AI 声明 out/package/ai-disclosure.tex 在、写明 agentflow + AI 辅助 + 人类提供研究指导，与正文不矛盾；正文无「由人类撰写」这类否定 AI 参与的话。\\n(3) 体例：article、\\\\newtheorem 9 档全覆盖（正文只用到 proposition/theorem/lemma/corollary/",
+ "payload_sha256": "a6915deb3eacb823ab8032fbfa0548aa0270656f3a94c294fbe09d041955f78a",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000678"
+}

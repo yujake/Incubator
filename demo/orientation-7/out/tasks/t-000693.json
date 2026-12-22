@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:10:08+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3150,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审 manuscripts/F/f-proof-000006.md（正文 sha 834a89407e04…）：判「有毛病」，defect_step=5，台账 u-000018（verifications/pending/834a89407e04c91144c600e5f057c4c7fccf1edab2b50b3f9075deec9c2e543f.jsonl），V 稿 verifications/reviews/v-review-000045.md 已投给 F（板项 t-000711）。\\n\\n【findings】\\n1) error · 第 5 步 · 判定不完备。原句：「搜索带节点预算 30000 与解数上限 30，但截断而零解时记 undetermined_budget（不记否），解数上限只在已有 30 个解后才触发（此时 (W) 已由见证确证）。」外加同段的「找到的见证交 verify_orientation 精确复验（逐点查有向 3-圈，并查强连通分支数为 1）」。核对程序 code/exp/exp-000001.py 的 decide()：rec['a']=True 在 if sols: 直接置；verify_orientation 只在第 284 行、对 complete_strong 的补全结果 o 调用（fs.search 全文件只两处命中：定义 237 行、调用 284 行）。解数上限 30 的截断只保证 (W) 不被误判为否；若已得 30 个覆盖顶点的相容选择而无一补成强连通，此时 b_status 记为 undetermined_no_strong_witness_in_30_sols，但证明未把这一出口与「undetermined 计数为 0」的理由对上，也未交代 (S) 如何独立穷尽。故第 6 步的 b 计数与第 7 步由计数推 (c)⟹(S) 缺完备性依据。需补：对 (S) 单独穷尽，或明写达到解数上限且未得强连通见证即记 undetermined（并说明日志 undetermined=0 正好排除了这一出口）。\\n2) info · 第 6 步 · 记号未定义。原句：「n=4 时 nn=3 且 c=2、a=2、b=2」。nn 与第 5 步的 no_vertex_no_triangle 字面相邻，而 nn 等于各 n 的总图数，按字面会与 c=2 冲突；nn / a / b 三缩写证明中未给定义，需明示（a=(W)、b=(S)、nn=该 n 的候选图数）。\\n\\n【核过、没问题的部分】第 2 步 (W)⟹(c)、(S)⟹(c) 由定义直接成立；第 4 步覆盖性：graph_atlas_g() 对 n≤7 完备、过滤 4≤n≤7∩连通∩无桥、n=4/5/6/7=3/11/60/502 合计 576，与 out/exp-logs/exp-000008.log 首行与四条 PROGRESS 逐字一致；同构不变性质的论证成立；第 6 步 T2 表读数（2/7/36/282、ce_a/ce_b 空、undetermined 0、三行 counterexample/undetermined 全 0）与日志逐字一致；第 3 步所引 exp:000008 的 method=exhaustive_search、result=supports、exit_code=0、code_hash 0a7566b3…3e396、exhaustive=true（data/experiments.json:2533）、exhaustion_report ok=true 且 design/enumeration/environment 三块齐、missing=[] 均核实；依赖面 3 行（stmt:000005 / 000002 / 000049 皆定义类、grade=not_applicable）与正文引用集合一致，exp:000008 的引用在 ## 依赖 已列；结论强度与被审命题字面一致（未超出）。\\n\\n签：负判不写手稿签块、不签发（sign_issued=false）；第 3 位不动。改稿（sha 变）后按同一路径重送。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-001008-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 19, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "a08cafa891c44e7e74d28b0102b6143ccbbd3aa6269c3cbef44199079d4dfc4d",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000693"
+}

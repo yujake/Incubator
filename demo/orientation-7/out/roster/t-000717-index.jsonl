@@ -1,0 +1,2 @@
+{"at": "2026-12-23T00:28:00+08:00", "first": true, "kind": "bind", "name": "V1", "owner": "t-000717", "role": "V", "seq": 1, "task_id": "t-000726", "task_text": "审这一份穷举型证明稿 manuscripts/E/e-proof-000004.md（experiment_id: 000009）：走穷举证据的七项机械会审，逐项给读数与两态判词（成立 / 有毛病）。送审参数：proof_manuscript=\"manuscripts/E/e-proof-000004.md\"（稿号 000004，正文 sha 9040a7061d44f76e627ec32cb68"}
+{"at": "2026-12-23T04:00:34+08:00", "kind": "retire", "name": "V1", "owner": "t-000717", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "seq": 2, "task_id": "t-000726", "task_ids": ["t-000726"]}

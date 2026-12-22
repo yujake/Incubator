@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:48:35+08:00",
+ "detail": "执行完成",
+ "outcome": "no_result",
+ "payload_bytes": 246,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\E-20261222-214835-001.json\", \"messages\": [], \"outcome\": \"no_result\", \"status\": \"done\", \"steps\": 18, \"stop_reason\": \"final_refused\", \"summons\": [\"V\"]}",
+ "payload_sha256": "45529410960ac935ff27bf06314307de843056c0eeb103714df01eb5aa430a63",
+ "readings": {},
+ "role": "E",
+ "status": "done",
+ "task_id": "t-000623"
+}

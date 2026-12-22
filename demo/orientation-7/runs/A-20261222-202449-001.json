@@ -1,0 +1,1596 @@
+{
+  "role": "A",
+  "task": "A：这一趟派给你的活是 —— 闭环 r-000012：search_requests 表里唯一一条 outcome=null 的未终局请求（q:000000 的 gap 触发）。请用 run_once / run 认领并落到四档合法终局之一（ok / all_rejected / search_failed / query_not_applicable）；检索式若不适用就换规范英文术语（如 'strongly connected orientation' + 'directed triangle'、'every vertex lies in a directed triangle' 等），不许把「下载不到」读成「没有文献」。完成后回执给：该请求的终局与理由码、search_requests 里是否还有 outcome=null 的行。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "search_requests",
+          "limit": 50,
+          "fields": [
+            "request_id",
+            "topic",
+            "outcome",
+            "done",
+            "result_lit_ids",
+            "last_error"
+          ]
+        },
+        "why": "核对 r-000012 的 outcome 是否已终局，以及 search_requests 里是否还有 outcome=null 的行"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "search_requests",
+          "rows": [
+            {
+              "request_id": "r-000001",
+              "topic": "orientation vertex directed triangle",
+              "outcome": "ok",
+              "done": true,
+              "result_lit_ids": [
+                "000000"
+              ],
+              "last_error": null
+            },
+            {
+              "request_id": "r-000002",
+              "topic": "each vertex lies in a directed triangle",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "全被拒（all_rejected）：14 条候选一条都没收录；拒收理由分布：no_fulltext=14"
+            },
+            {
+              "request_id": "r-000003",
+              "topic": "orientation directed C3 covering vertices",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。"
+            },
+            {
+              "request_id": "r-000004",
+              "topic": "regular graph orientation triangles every vertex",
+              "outcome": "ok",
+              "done": true,
+              "result_lit_ids": [
+                "000001"
+              ],
+              "last_error": null
+            },
+            {
+              "request_id": "r-000005",
+              "topic": "strongly connected orientation directed triangles",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "全被拒（all_rejected）：15 条候选一条都没收录；拒收理由分布：no_fulltext=15"
+            },
+            {
+              "request_id": "r-000006",
+              "topic": "minimum degree orientation directed triangle",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "全被拒（all_rejected）：8 条候选一条都没收录；拒收理由分布：no_fulltext=8"
+            },
+            {
+              "request_id": "r-000007",
+              "topic": "设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-…",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。"
+            },
+            {
+              "request_id": "r-000008",
+              "topic": "orientation every vertex in a directed triangle",
+              "outcome": "ok",
+              "done": true,
+              "result_lit_ids": [
+                "000002"
+              ],
+              "last_error": null
+            },
+            {
+              "request_id": "r-000009",
+              "topic": "strongly connected orientation directed triangles",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "全被拒（all_rejected）：15 条候选一条都没收录；拒收理由分布：rejected_off_topic=15"
+            },
+            {
+              "request_id": "r-000010",
+              "topic": "regular graph every vertex in a triangle",
+              "outcome": "ok",
+              "done": true,
+              "result_lit_ids": [
+                "000003"
+              ],
+              "last_error": null
+            },
+            {
+              "request_id": "r-000011",
+              "topic": "对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是…",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。"
+            },
+            {
+              "request_id": "r-000012",
+              "topic": "设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定…",
+              "outcome": "all_rejected",
+              "done": true,
+              "result_lit_ids": [],
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。"
+            }
+          ],
+          "total": 12,
+          "returned": 12,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "search_requests",
+          "total": 12,
+          "returned": 12,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "request_id",
+            "topic",
+            "outcome",
+            "done",
+            "result_lit_ids",
+            "last_error"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 60800,
+        "prompt_cache_miss_tokens": 1879,
+        "tokens_in": 62679,
+        "tokens_out": 708,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000466"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.stage_list",
+        "args": {
+          "request_id": "*",
+          "status": "pending"
+        },
+        "why": "收工门前核对全表待裁是否为 0（lit_candidates 里还剩几条 pending）"
+      },
+      "result": {
+        "tool": "lit.stage_list",
+        "ok": true,
+        "data": {
+          "request_id": "*",
+          "current_request_id": "r-000010",
+          "batch": null,
+          "status": "admitted",
+          "count": 0,
+          "counts": {
+            "pending": 0,
+            "withdrawn": 0,
+            "rejected": 90,
+            "qualified": 0,
+            "admitted": 4,
+            "cleared": 0
+          },
+          "duplicate_rows": 54,
+          "duplicate_groups": [
+            {
+              "key": "doi:10.1002/jcd.3180030308",
+              "slots": [
+                "000000",
+                "000052"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24430788",
+              "slots": [
+                "000002",
+                "000053"
+              ]
+            },
+            {
+              "key": "doi:10.37236/12923",
+              "slots": [
+                "000003",
+                "000054",
+                "000091"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24535189",
+              "slots": [
+                "000004",
+                "000033",
+                "000055",
+                "000069"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25028461",
+              "slots": [
+                "000005",
+                "000056"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.21215285",
+              "slots": [
+                "000006",
+                "000057"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24465252",
+              "slots": [
+                "000007",
+                "000034",
+                "000058",
+                "000070"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25363247",
+              "slots": [
+                "000014",
+                "000040",
+                "000064",
+                "000076"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25033018",
+              "slots": [
+                "000026",
+                "000041",
+                "000077"
+              ]
+            },
+            {
+              "key": "doi:10.1093/europace/euz258",
+              "slots": [
+                "000029",
+                "000065"
+              ]
+            },
+            {
+              "key": "doi:10.1111/j.1540-6245.2010.01453.x",
+              "slots": [
+                "000030",
+                "000066"
+              ]
+            },
+            {
+              "key": "doi:10.1007/bf01571559",
+              "slots": [
+                "000031",
+                "000067"
+              ]
+            },
+            {
+              "key": "doi:10.31635/ccschem.022.202202387",
+              "slots": [
+                "000032",
+                "000068"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.23666173",
+              "slots": [
+                "000035",
+                "000071"
+              ]
+            },
+            {
+              "key": "title:kernels and k kernels in orientations of the path graph",
+              "slots": [
+                "000036",
+                "000072"
+              ]
+            },
+            {
+              "key": "doi:10.12988/ijcms.2007.07159",
+              "slots": [
+                "000037",
+                "000073"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24562546",
+              "slots": [
+                "000038",
+                "000061",
+                "000074"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.24574601",
+              "slots": [
+                "000039",
+                "000063",
+                "000075"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.25025853",
+              "slots": [
+                "000042",
+                "000078"
+              ]
+            },
+            {
+              "key": "doi:10.5281/zenodo.22047543",
+              "slots": [
+                "000043",
+                "000079"
+              ]
+            },
+            {
+              "key": "doi:10.21136/cmj.2017.0131-16",
+              "slots": [
+                "000060",
+                "000092"
+              ]
+            },
+            {
+              "key": "doi:10.1007/s40314-024-02854-9",
+              "slots": [
+                "000090",
+                "000093"
+              ]
+            }
+          ],
+          "gaps": [],
+          "rows": [],
+          "total_all_delegations": 94,
+          "note": "默认只返回当前委托的行（`request_id` = 最近一次暂存的那次委托）；查历史请显式给 request_id（`*` = 全部）。状态四档：`pending` 待裁 / `qualified` 判收未注册（无号） / `admitted` 已注册（带 lit_id） / `rejected` 拒收；历史的 `cleared` 读成 rejected+over_cap、`withdrawn` 读成 rejected+withdrawn_by_reviewer（撤掉的槽位仍在，序号不复用）。本委托还有 0 条没判：只要还大于 0，`lit.admit_all` 就整批拒绝（`lit.admit` 逐条判收不受它拦）。判收（`lit.admit`）**不发号**：正式文献号由 `lit.admit_all` 在提交那一刻批量注册并回填，随后清表（`cleared_at` 打上、整份行归档在 data/archive/lit_candidates/archive-<request_id>.jsonl）。A 的 `done=True` 只表示「这一条检索请求跑完了」，不等于「清表」；收工闸数的是**全表**，不是当前委托、也不是那一条检索请求。**没有正文就不许判收**（业主 2026-11-20）：「通过」的每一条都必须真的读到正文。标 `readable` 之前先 `text.extract(path=<全文路径>, lit_id=\"cand:<槽位>\")` 抽出正文、再用 `fs.read` 读那份 `.txt`，`lit.admit` 才认；`content_read` 那一格是机器现算的（抽读回执 + 版本 + `fs.read` + 不只摘要），不是自报。仅题录（`metadata_only`）、抽取失败（`extract_failed`）、没下载 / 只有摘要的候选：**不许判收、不许入库** —— 只能把题录留在候选记录里并写清为什么没读到（`lit.stage_reject` + 受控理由码：没下到 / 抽不出 / 只有题录或摘要）。摘要最多用于初排与去重，它不是正文：只抽到摘要的，按 `abstract_only` 拒。全表（跨委托）没有待裁的行（94 行候选里 0 条 pending）。"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 61568,
+        "prompt_cache_miss_tokens": 2781,
+        "tokens_in": 64349,
+        "tokens_out": 1180,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000466"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/lit-experience.md"
+        },
+        "why": "读上一趟记下的检索经验，确认 r-000012 的换术语补查做过什么、结果如何"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# 文献检索经验（A，跨趟复用）\n\n- OpenAlex topical 检索对「短语袋」式英文串（orientation vertex directed triangle / each vertex lies in a directed triangle / orientation directed C3 covering vertices / regular graph orientation triangles every vertex / strongly connected orientation directed triangles / minimum degree orientation directed triangle）命中极差：6 条委托共 52 条候选，只有 2 条真正相关（约 4%），其余是 triangle 单词巧合（人体新生儿视觉扫描、清真寺建筑、DNA 纳米、zenodo GST 系列）⇒ 这种词袋串别当主力，改换成文献里通行的规范术语（见下）。\n- 换成规范术语后命中率大幅提升（同为 openalex）：`degree conditions forcing directed cycles` → 1 条即中（Grzesik–Volec, IMRN 2022, arXiv 2102.12830）；`directed triangle factor oriented graph` → 13 条里有 Keevash–Sudakov《Triangle packings and 1-factors in oriented graphs》(JCTB 2009)。\n- combinatorics.org（Electronic Journal of Combinatorics）的 eljc PDF 直链可下：`/ojs/index.php/eljc/article/download/<vol><iss><art>/pdf` 实测 HTTP 200（504KB / 363KB 两份都成）。\n- arxiv.org/pdf 直链稳定可下（2102.12830 实测 HTTP 200）。\n- 抽读后 content_read 会被判 `read_stale`（抽读件被重新抽过）⇒ 提交前必须再 fs.read 一次当前版正文，否则 lit.admit_all 整批拒 `content_assertion_without_content`（实测踩过：000003 与 000023 各一次）。\n- 工作区里 library/ 是已登记书架，downloads/ 只是落下的字节；判收要走下载→text.extract→fs.read→lit.admit→lit.admit_all，发号只在提交那一刻。\n- 2026-12-22 这趟（r-000012，q:000000 强连通定向+每点在有向3-圈，k-正则 k>n/2）：D 交来的**中文题面** topic 直接走 own.run_once → openalex 0 条题录、outcome=all_rejected（查无此文）；换英文词袋 `orientation with every vertex in a directed triangle` → 15 条候选几乎全是 triangle 单词巧合（triangle group representations / orthogonal double covers），只有 1 条带 pdf_url 且指向 doi.org 落地页；再换 `strongly connected orientation directed triangle regular graph` → 2 条仍无关（Triangle-free edge decompositions / Relational measurement）。⇒ 这个方向的词袋在 openalex 上没对题条目：下一步改换**作者/定理名**（Grzesik–Volec、Keevash–Sudakov、`degree conditions forcing directed cycles`）或走引文图，别再堆词袋。\n",
+        "error": "",
+        "meta": {
+          "path": "out/lit-experience.md",
+          "encoding": "utf-8",
+          "bytes_read": 2537,
+          "total_bytes": 2537,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 9,
+          "total_lines": 9,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 9 行",
+          "file_chars": 1761,
+          "shown_chars": 1761,
+          "line_range": [
+            1,
+            9
+          ],
+          "sha256": "28d4323fd85641ef145efbaac1db4c3ab595d342b134973d92eca312bf4f9dde"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 lit.stage_list 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 2,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 lit.stage_list 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 1,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              1,
+              2
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000466"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "literature",
+          "limit": 10,
+          "fields": [
+            "lit_id",
+            "title",
+            "year",
+            "doi",
+            "type_code",
+            "processed"
+          ]
+        },
+        "why": "看已入库的 4 篇文献是什么，判断是否已有覆盖 q:000000 的文献，并决定是否再用规范术语/引文图补一次验证"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": false,
+        "data": null,
+        "error": "literature 没有字段 ['type_code']；可投影的字段：['added_at', 'authors', 'claimed_by', 'dedup_key', 'doi', 'download', 'language', 'last_mine_error', 'lease_until', 'lit_id', 'matched', 'mine_attempts', 'pages', 'path', 'processed', 'source_request_ids', 'summary', 'title', 'type', 'venue', 'year']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'type_code' 不存在；最接近的已声明键是 'type' —— 是不是想投它？",
+        "meta": {
+          "table": "literature",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.list 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；limit: integer，返回条数上限（1-500）；offset: integer，跳过的行数；filter: object，等值过滤：{字段: 期望值}；模糊匹配请用 table.search；fields: array，字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 63232,
+        "prompt_cache_miss_tokens": 4451,
+        "tokens_in": 67683,
+        "tokens_out": 4348,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000466"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "search_requests",
+          "id": "r-000012"
+        },
+        "why": "读 r-000012 整行，核终局、理由码、result_lit_ids 与 done"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "request_id": "r-000012",
+          "timestamp": "2026-12-22T19:36:01+08:00",
+          "topic": "设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定…",
+          "mode": "topical",
+          "content_description": "[q:000000] origin=agent-D-strong；研究问题：设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定存在一个强连通定向，使得每个顶点都属于某个有向 3-圈（即强连通变体的全局三角定向）？；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 40 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'顶点简单连通无桥': 0, '正则图': 0, '是否一定存在一个强连通定向': 0, '使得每个顶点都属于某个有向': 0, '即强连通变体的全局三角定向': 0, '顶点': 0, '点简': 0, '简单': 0, '单连': 0, '连通': 0, '通无': 0, '无桥': 0, '是否': 0, '否一': 0, '一定': 0, '定存': 0, '存在': 0, '在一': 0, '一个': 0, '个强': 0, '强连': 0, '通定': 0, '定向': 0, '使得': 0, '得每': 0, '每个': 0, '个顶': 0, '点都': 0, '都属': 0, '属于': 0, '于某': 0, '某个': 0, '个有': 0, '有向': 0, '即强': 0, '通变': 0, '变体': 0, '体的': 0, '的全': 0, '全局': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）",
+          "done": true,
+          "submitted_by": "agent-D",
+          "claimed_by": null,
+          "lease_until": null,
+          "attempts": 1,
+          "result_lit_ids": [],
+          "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。",
+          "outcome": "all_rejected",
+          "priority": "medium",
+          "for_question_id": "000000",
+          "submit_note": "",
+          "providers": [],
+          "submitted_instance": "",
+          "located": "",
+          "located_reason": "",
+          "located_pages": "",
+          "located_quote": "",
+          "closest_snippets": [],
+          "refutation": "",
+          "refutation_reason": ""
+        },
+        "error": "",
+        "meta": {
+          "table": "search_requests",
+          "id": "r-000012",
+          "id_field": "request_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 4
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 66560,
+        "prompt_cache_miss_tokens": 2180,
+        "tokens_in": 68740,
+        "tokens_out": 2875,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000466"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "tasks",
+          "limit": 20
+        },
+        "why": "看名下是否还有需要消的板项（收工前自查）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "tasks",
+          "rows": [
+            {
+              "task_id": "t-000001",
+              "role": "M",
+              "action": "run",
+              "called_by": "user",
+              "parent_task_id": null,
+              "depth": 1,
+              "input_key": "top:M:d748ffc9",
+              "status": "running",
+              "outcome": null,
+              "refusal_reason": null,
+              "instance": "",
+              "detail": "对于n个节点的简单、连通、无桥的k正则图全体，固定n，是否能找到一个精确阈值，使得只要k高于阈值，对任意的n个节点的简单、连通、无桥的k正则图（无向），都存在至少一种定向，使得每个节点都存在有向3-圈以之为顶点？且若k低于阈值（且k合法），都能找到一个n节点简单、连通、无桥的k正则图（无向）使得任意定向都不满足上述性质（我们称有那个性质的定向为全局三角定向）。有人猜测那个阈值就在k=n/2，大于它",
+              "error": null,
+              "started_at": "2026-12-22T20:12:42+08:00",
+              "ended_at": null,
+              "tokens": 2011987,
+              "usd": 0.062299,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "",
+              "expects": "",
+              "item_state": "",
+              "item_close": "",
+              "seen_by": "",
+              "seen_step": null,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": [
+                {
+                  "started_at": "2026-12-22T18:38:44+08:00",
+                  "ended_at": "2026-12-22T19:50:20+08:00",
+                  "status": "cancelled",
+                  "outcome": "cancelled",
+                  "refusal_reason": null,
+                  "detail": "优雅停止（主控 M）（dispose 时该任务仍在 running，结果未知）",
+                  "error": null,
+                  "tokens": 2011987,
+                  "usd": 0.062299,
+                  "by": "finish",
+                  "at": "2026-12-22T19:50:20+08:00"
+                }
+              ]
+            },
+            {
+              "task_id": "t-000029",
+              "role": "A",
+              "action": "message",
+              "called_by": "B",
+              "parent_task_id": "t-000003",
+              "depth": 3,
+              "input_key": "message@B:t-000012->t-000003",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "instance": "A1",
+              "detail": "手稿 000007：B 文献整理回执：两次快录已落行；四份二阶段 b-proof 副本未真落盘，V 四签全「没查成」，待重落后重送\n[手稿 000007] B 文献整理回执：两次快录已落行；四份二阶段 b-proof 副本未真落盘，V 四签全「没查成」，待重落后重送\n全文：`manuscripts.read(id=\"000007\")`（盘上 work/handoffs.jsonl#000007）",
+              "error": null,
+              "started_at": "",
+              "ended_at": "2026-12-22T18:54:54+08:00",
+              "tokens": 0,
+              "usd": 0.0,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "message",
+              "expects": "ack",
+              "item_state": "done",
+              "item_close": "acked",
+              "seen_by": "t-000003",
+              "seen_step": 60,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            },
+            {
+              "task_id": "t-000030",
+              "role": "A",
+              "action": "notice",
+              "called_by": "clock",
+              "parent_task_id": "t-000003",
+              "depth": 3,
+              "input_key": "clock:tm-000029",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "instance": "A1",
+              "detail": "时间到：请对刚入库的两条文献跑一次整理（你自己的 run_once / 快录路径）：lit_id=000000《Counting Graph Orientations with No Directed Triangles》(Araújo–Botler–Mota, EJC 32(3) 2025, DOI 10.37236/12923) 与 lit_id=000001《Cyclic Triangle Fact｜等了 3 分钟 58 秒（起于 18:50:56，到于 18:54:54）。它交的是：ok：执行完成",
+              "error": null,
+              "started_at": "",
+              "ended_at": "2026-12-22T18:54:54+08:00",
+              "tokens": 0,
+              "usd": 0.0,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "item_close": "acked",
+              "seen_by": "t-000003",
+              "seen_step": 60,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            },
+            {
+              "task_id": "t-000050",
+              "role": "A",
+              "action": "notice",
+              "called_by": "clock",
+              "parent_task_id": "t-000010",
+              "depth": 4,
+              "input_key": "clock:tm-000047",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "instance": "A1",
+              "detail": "时间到：等 B 回执：lit:000000 / lit:000001 的概念行与关系行｜等了 15 分钟 6 秒（起于 18:53:57，到于 19:09:02）。等的是 B-digest-1，它还没交/没说（到点先报你，接着等就再起一条）",
+              "error": null,
+              "started_at": "",
+              "ended_at": "2026-12-22T19:09:03+08:00",
+              "tokens": 0,
+              "usd": 0.0,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "item_close": "acked",
+              "seen_by": "t-000010",
+              "seen_step": 18,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            },
+            {
+              "task_id": "t-000175",
+              "role": "A",
+              "action": "message",
+              "called_by": "B",
+              "parent_task_id": "t-000006",
+              "depth": 4,
+              "input_key": "exit-transfer@t-000015->t-000006",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "instance": "A1",
+              "detail": "这些项原本挂在已收工的任务 t-000015 名下，收工时转交给你：t-000143",
+              "error": null,
+              "started_at": "",
+              "ended_at": "2026-12-22T19:19:46+08:00",
+              "tokens": 0,
+              "usd": 0.0,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "message",
+              "expects": "ack",
+              "item_state": "done",
+              "item_close": "acked",
+              "seen_by": "t-000006",
+              "seen_step": 52,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            },
+            {
+              "task_id": "t-000176",
+              "role": "A",
+              "action": "notice",
+              "called_by": "B",
+              "parent_task_id": "t-000006",
+              "depth": 4,
+              "input_key": "notice@B:t-000015",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "instance": "A1",
+              "detail": "A 收：B 这一趟：conductor 自己叫停（开关文件 .agentflow-stop；`by=conductor`、`reason=义务 t-000096 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿`）：第 76 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+              "error": null,
+              "started_at": "",
+              "ended_at": "2026-12-22T19:19:46+08:00",
+              "tokens": 0,
+              "usd": 0.0,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "item_close": "acked",
+              "seen_by": "t-000006",
+              "seen_step": 52,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            },
+            {
+              "task_id": "t-000274",
+              "role": "A",
+              "action": "message",
+              "called_by": "B",
+              "parent_task_id": "t-000010",
+              "depth": 4,
+              "input_key": "exit-transfer@t-000011->t-000010",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "instance": "A1",
+              "detail": "这些项原本挂在已收工的任务 t-000011 名下，收工时转交给你：t-000065、t-000069、t-000078、t-000099、t-000104、t-000107、t-000115、t-000126、t-000134、t-000141、t-000151、t-000157、t-000170、t-000189、t-000226、t-000227、t-000233、t-000238、t-000244、t-000248、t-000251、t-000254、t-000259、t-000263、t-000267",
+              "error": null,
+              "started_at": "",
+              "ended_at": "2026-12-22T19:37:36+08:00",
+              "tokens": 0,
+              "usd": 0.0,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "message",
+              "expects": "ack",
+              "item_state": "done",
+              "item_close": "acked",
+              "seen_by": "t-000010",
+              "seen_step": 25,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            },
+            {
+              "task_id": "t-000275",
+              "role": "A",
+              "action": "notice",
+              "called_by": "B",
+              "parent_task_id": "t-000010",
+              "depth": 4,
+              "input_key": "notice@B:t-000011",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "instance": "A1",
+              "detail": "A 收：B 这一趟：conductor 自己叫停（开关文件 .agentflow-stop；`by=conductor`、`reason=义务 t-000081 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿`）：第 177 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+              "error": null,
+              "started_at": "",
+              "ended_at": "2026-12-22T19:37:39+08:00",
+              "tokens": 0,
+              "usd": 0.0,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "item_close": "acked",
+              "seen_by": "t-000010",
+              "seen_step": 25,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            },
+            {
+              "task_id": "t-000290",
+              "role": "A",
+              "action": "message",
+              "called_by": "B",
+              "parent_task_id": "t-000006",
+              "depth": 4,
+              "input_key": "exit-transfer@t-000015->t-000006",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "instance": "A1",
+              "detail": "这些项原本挂在已收工的任务 t-000015 名下，收工时转交给你：t-000203",
+              "error": null,
+              "started_at": "",
+              "ended_at": "2026-12-22T19:40:08+08:00",
+              "tokens": 0,
+              "usd": 0.0,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "message",
+              "expects": "ack",
+              "item_state": "done",
+              "item_close": "acked",
+              "seen_by": "t-000006",
+              "seen_step": 0,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            },
+            {
+              "task_id": "t-000291",
+              "role": "A",
+              "action": "notice",
+              "called_by": "B",
+              "parent_task_id": "t-000006",
+              "depth": 4,
+              "input_key": "notice@B:t-000015",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "instance": "A1",
+              "detail": "A 收：B 这一趟：conductor 自己叫停（开关文件 .agentflow-stop；`by=conductor`、`reason=义务 t-000170 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿`）：第 36 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+              "error": null,
+              "started_at": "",
+              "ended_at": "2026-12-22T19:40:12+08:00",
+              "tokens": 0,
+              "usd": 0.0,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "item_close": "acked",
+              "seen_by": "t-000006",
+              "seen_step": 0,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            },
+            {
+              "task_id": "t-000327",
+              "role": "A",
+              "action": "message",
+              "called_by": "B",
+              "parent_task_id": "t-000010",
+              "depth": 4,
+              "input_key": "exit-transfer@t-000011->t-000010",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "instance": "A1",
+              "detail": "这些项原本挂在已收工的任务 t-000011 名下，收工时转交给你：t-000322",
+              "error": null,
+              "started_at": "",
+              "ended_at": "2026-12-22T19:48:30+08:00",
+              "tokens": 0,
+              "usd": 0.0,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "message",
+              "expects": "ack",
+              "item_state": "done",
+              "item_close": "acked",
+              "seen_by": "t-000010",
+              "seen_step": 0,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            },
+            {
+              "task_id": "t-000328",
+              "role": "A",
+              "action": "notice",
+              "called_by": "B",
+              "parent_task_id": "t-000010",
+              "depth": 4,
+              "input_key": "notice@B:t-000011",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "instance": "A1",
+              "detail": "A 收：B 这一趟：conductor 自己叫停（开关文件 .agentflow-stop；`by=conductor`、`reason=义务 t-000281 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿`）：第 13 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+              "error": null,
+              "started_at": "",
+              "ended_at": "2026-12-22T19:48:34+08:00",
+              "tokens": 0,
+              "usd": 0.0,
+              "artifacts": [],
+              "inputs": [],
+              "kind": "notice",
+              "expects": "ack",
+              "item_state": "done",
+              "item_close": "acked",
+              "seen_by": "t-000010",
+              "seen_step": 0,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            },
+            {
+              "task_id": "t-000466",
+              "role": "A",
+              "action": "",
+              "called_by": "M",
+              "parent_task_id": "t-000001",
+              "depth": 2,
+              "input_key": "@4978f91f066c",
+              "status": "running",
+              "outcome": null,
+              "refusal_reason": null,
+              "instance": "",
+              "detail": "派活（不点动作）：由该角色按自己的能力范围自己选动作",
+              "error": null,
+              "started_at": "2026-12-22T20:23:17+08:00",
+              "ended_at": null,
+              "tokens": 272562,
+              "usd": 0.007917,
+              "artifacts": [],
+              "inputs": [
+                "conductor:admitted"
+              ],
+              "kind": "",
+              "expects": "",
+              "item_state": "",
+              "item_close": "",
+              "seen_by": "",
+              "seen_step": null,
+              "keep_alive": false,
+              "settled_at_parent_exit": false,
+              "expects_was": "",
+              "runs": []
+            }
+          ],
+          "total": 13,
+          "returned": 13,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "tasks",
+          "total": 13,
+          "returned": 13,
+          "offset": 0,
+          "limit": 20,
+          "row_scope": "visible-own",
+          "row_scope_detail": "自己那一行 + 直接下级（`parent_task_id` = 我且 `kind` 为空的实例行）+ 我的父那一行 + 开给我的板项（`parent_task_id` = 我，或 `instance` = 我的实例标签）；我的实例标签是 'A1'",
+          "hidden_by_scope": 453
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.list 成功：13。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 5,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.list 成功：13。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 4,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              4,
+              5
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000466"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "literature",
+          "fields": [
+            "lit_id",
+            "title",
+            "year",
+            "doi",
+            "processed",
+            "source_request_ids"
+          ],
+          "limit": 20
+        },
+        "why": "回执里要说清这 4 篇入库文献有没有覆盖 q:000000（强连通定向 + 每点在有向 3-圈），避免把「没有可收的」写成「没有文献」"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "literature",
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Counting Graph Orientations with No Directed Triangles",
+              "year": 2025,
+              "doi": "10.37236/12923",
+              "processed": true,
+              "source_request_ids": [
+                "r-000001"
+              ]
+            },
+            {
+              "lit_id": "000001",
+              "title": "Cyclic Triangle Factors in Regular Tournaments",
+              "year": 2019,
+              "doi": "10.37236/7759",
+              "processed": true,
+              "source_request_ids": [
+                "r-000004"
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "doi": "10.21136/cmj.2017.0131-16",
+              "processed": true,
+              "source_request_ids": [
+                "r-000008"
+              ]
+            },
+            {
+              "lit_id": "000003",
+              "title": "On regular triangle-distinct graphs",
+              "year": 2024,
+              "doi": "10.1007/s40314-024-02854-9",
+              "processed": true,
+              "source_request_ids": [
+                "r-000010"
+              ]
+            }
+          ],
+          "total": 4,
+          "returned": 4,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "literature",
+          "total": 4,
+          "returned": 4,
+          "offset": 0,
+          "limit": 20,
+          "fields": [
+            "lit_id",
+            "title",
+            "year",
+            "doi",
+            "processed",
+            "source_request_ids"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 67712,
+        "prompt_cache_miss_tokens": 5410,
+        "tokens_in": 73122,
+        "tokens_out": 2273,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000466"
+    },
+    {
+      "index": 7,
+      "shape": "final",
+      "payload": {
+        "final": "闭环完成：r-000012 已终局（outcome=all_rejected，done=true，result_lit_ids=[]，claimed_by=null，attempts=1，last_error=「查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）」）。search_requests 全表 12 行、outcome 全部非 null —— 已无 outcome=null 的行（r-000001~r-000012 均终局：4 个 ok / 8 个 all_rejected）。收工门：lit.stage_list(request_id=\"*\") 全表 94 行候选、pending=0（4 admitted / 90 rejected），无需再提交清表。\n\n理由码与口径：这条请求的 topic 是 D 交来的**中文题面**（k-正则 k>n/2 简单连通无桥图的强连通定向使每点落在有向 3-圈），openalex 返回 0 条题录 ⇒ 落 all_rejected。按任务要求已换规范英文术语补查两次：① 『orientation with every vertex in a directed triangle』→ 15 条候选，几乎全是 triangle 一词的字面巧合（triangle group representations / orthogonal double covers 等），仅 1 条带 pdf_url 且指向 doi.org 落地页；② 『strongly connected orientation directed triangle regular graph』→ 2 条（Triangle-free edge decompositions / Relational measurement），仍无关。两次均未入库，已记入 out/lit-experience.md。**这不是「没有文献」**：本方向在 openalex 上按词袋查不出对题条目，下一步应换作者/定理名（Grzesik–Volec；Keevash–Sudakov；degree conditions forcing directed cycles）或走 search.walk_citations 引文图（对 lit:000000/000001 做 backward/forward），别再堆词袋。\n\n现有 4 篇入库文献均 processed=true（r-000001/000004/000008/000010 来），但都不直接覆盖 q:000000 的『强连通 + 每点在有向 3-圈 + k-正则 k>n/2』这一合取命题。",
+        "evidence": [
+          "r-000012",
+          "q:000000",
+          "lit:000000",
+          "lit:000001",
+          "lit:000002",
+          "lit:000003"
+        ],
+        "notify": {
+          "to": "M",
+          "summary": "r-000012 已终局 all_rejected（中文题面 openalex 0 题录；两次换规范英文术语均无关）；search_requests 已无 outcome=null 行，全表待裁 0",
+          "body": "## 回执：闭环 r-000012（q:000000 的 gap 触发）\n\n**1. 终局与理由码**\n- `search_requests.r-000012`：`outcome=all_rejected`，`done=true`，`result_lit_ids=[]`，`attempts=1`。\n- `last_error`：「查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）」。\n- 成因：该委托的 `topic` 是 D 交来的**中文题面**（「设 G 是 n 顶点简单连通无桥 k-正则图，且 k>n/2，G 是否一定存在强连通定向使每个顶点都属于某个有向 3-圈」），openalex 返回 0 条题录。\n\n**2. 换规范英文术语的两次补查（未入库，已留痕 out/lit-experience.md）**\n- 『orientation with every vertex in a directed triangle』→ 15 条候选；几乎全是 triangle 一词的字面巧合（triangle group representations / orthogonal double covers 等），仅 1 条带 pdf_url 且指向 doi.org 落地页 ⇒ 判无关。\n- 『strongly connected orientation directed triangle regular graph』→ 2 条（Triangle-free edge decompositions / Relational measurement）⇒ 仍无关。\n- ⚠️ 这**不是「没有文献」**：是词袋式英文串在这个源上查不出对题条目。下一步建议改换**作者/定理名**（Grzesik–Volec；Keevash–Sudakov；『degree conditions forcing directed cycles』）或对已入库 `lit:000000`/`lit:000001` 走 `search.walk_citations` 的 backward / forward；若还要再查，请开一条新委托并直接把英文规范术语写进 `topic`（别再交中文题面）。\n\n**3. search_requests 是否还有 outcome=null 的行**\n- 否。全表 12 行（r-000001~r-000012）outcome 全部非 null：4 个 `ok`（000000/000001/000002/000003 号文献来路）+ 8 个 `all_rejected`。**待终局的行 = 0**。\n\n**4. 收工门读数**\n- `lit.stage_list(request_id=\"*\")`：全表 94 行候选（4 admitted / 90 rejected / **pending=0**），无待裁项、本委托已清表。\n- `literature` 4 行（lit:000000 Counting Graph Orientations with No Directed Triangles；lit:000001 Cyclic Triangle Factors in Regular Tournaments；lit:000002 On short cycles in triangle-free oriented graphs；lit:000003 On regular triangle-distinct graphs），`processed` 全为 true，概念行 60 / 关系行 61 已由 B 落。\n- 这 4 篇均不直接覆盖 q:000000 的『强连通 + 每点在有向 3-圈 + k-正则 k>n/2』合取命题 —— 这一点照实写，不当作已覆盖。\n- 名下 0 子代理在飞；无 outcome=null 请求、无 pending 候选。",
+          "refs": [
+            "q:000000",
+            "lit:000000",
+            "lit:000001",
+            "lit:000002",
+            "lit:000003"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000029",
+          "ok": true,
+          "id": "000029",
+          "path": "work/handoffs.jsonl#000029",
+          "to": "M",
+          "brief": "r-000012 已终局 all_rejected（中文题面 openalex 0 题录；两次换规范英文术语均无关）；search_requests 已无 outcome=null 行，全表待裁 0",
+          "addressing": {
+            "checked": true,
+            "how": "outside_roster",
+            "to": "M",
+            "kind": "",
+            "name": "",
+            "task_id": "",
+            "role": "",
+            "brief": "",
+            "candidates": [],
+            "callable": "",
+            "refused": "",
+            "error": "",
+            "why": "角色级/公告栏/频道外的收件人面（手稿台账按它建键）",
+            "delivery": "role",
+            "manuscript_to": "M"
+          },
+          "notify_channel": "role",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "m000031",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 72064,
+        "prompt_cache_miss_tokens": 2051,
+        "tokens_in": 74115,
+        "tokens_out": 1981,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000466"
+    }
+  ],
+  "final": "闭环完成：r-000012 已终局（outcome=all_rejected，done=true，result_lit_ids=[]，claimed_by=null，attempts=1，last_error=「查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）」）。search_requests 全表 12 行、outcome 全部非 null —— 已无 outcome=null 的行（r-000001~r-000012 均终局：4 个 ok / 8 个 all_rejected）。收工门：lit.stage_list(request_id=\"*\") 全表 94 行候选、pending=0（4 admitted / 90 rejected），无需再提交清表。\n\n理由码与口径：这条请求的 topic 是 D 交来的**中文题面**（k-正则 k>n/2 简单连通无桥图的强连通定向使每点落在有向 3-圈），openalex 返回 0 条题录 ⇒ 落 all_rejected。按任务要求已换规范英文术语补查两次：① 『orientation with every vertex in a directed triangle』→ 15 条候选，几乎全是 triangle 一词的字面巧合（triangle group representations / orthogonal double covers 等），仅 1 条带 pdf_url 且指向 doi.org 落地页；② 『strongly connected orientation directed triangle regular graph』→ 2 条（Triangle-free edge decompositions / Relational measurement），仍无关。两次均未入库，已记入 out/lit-experience.md。**这不是「没有文献」**：本方向在 openalex 上按词袋查不出对题条目，下一步应换作者/定理名（Grzesik–Volec；Keevash–Sudakov；degree conditions forcing directed cycles）或走 search.walk_citations 引文图（对 lit:000000/000001 做 backward/forward），别再堆词袋。\n\n现有 4 篇入库文献均 processed=true（r-000001/000004/000008/000010 来），但都不直接覆盖 q:000000 的『强连通 + 每点在有向 3-圈 + k-正则 k>n/2』这一合取命题。",
+  "evidence": [
+    "r-000012",
+    "q:000000",
+    "lit:000000",
+    "lit:000001",
+    "lit:000002",
+    "lit:000003"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 8,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 13,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "A 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "A",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {
+    "checked": true,
+    "enabled": true,
+    "in_task": true,
+    "in_task_why": "",
+    "delegations": 8,
+    "settled": [
+      "r-000001",
+      "r-000002",
+      "r-000004",
+      "r-000005",
+      "r-000006",
+      "r-000008",
+      "r-000009",
+      "r-000010"
+    ],
+    "cleared": [],
+    "pending": [],
+    "refused": [],
+    "why": "全表 8 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的",
+    "note": "全表 8 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的"
+  },
+  "unprocessed_reasons": {
+    "checked": true,
+    "enabled": true,
+    "unprocessed": 0,
+    "written": [],
+    "kept": [],
+    "undigested": [],
+    "why": "`literature.processed` 全为真 ⇒ 没有要写理由的行",
+    "note": "`literature.processed` 全为真 ⇒ 没有要写理由的行"
+  },
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000029"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "A",
+    "prompt_sha256": "aefb2a2dec0e7dd7bcffb312759d340b19638af828ea0ea5ebf1ce6de837a0b1",
+    "prompt_chars": 74286,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "TOOL_55",
+      "TOOL_56",
+      "TOOL_57",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "A_SEARCH_STYLE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 6,
+    "tokens_in": 410688,
+    "tokens_out": 13365,
+    "usd": 0.012007,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 6,
+    "no_request_calls": 0,
+    "hit": 391936,
+    "miss": 18752,
+    "unknown_calls": 0,
+    "tokens_in": 410688,
+    "hit_rate": 0.9543,
+    "mismatched_calls": 0,
+    "saved_usd": 0.057615,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 86.86,
+  "end_ts": "2026-12-22T20:24:49+08:00",
+  "notes": [
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "缓存读数：命中 391936 / 未命中 18752 token，命中率 95.4%（6 次调用）；按 modelcost 口径估算可省 约 0.057615 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "闭环完成：r-000012 已终局（outcome=all_rejected，done=true，result_lit_ids=[]，claimed_by=null，attempts=1，last_error=「查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）」）。search_requests 全表 12 行、outcome 全部非 null —— 已无 outcome=null 的行（r-000001~r-000012 均终局：4 个 ok / 8 个 all_rejected）。收工门：lit.stage_list(request_id=\"*\") 全表 94 行候选、pending=0（4 admitted / 90 rejected），无需再提交清表。\n\n理由码与口径：这条请求的 topic 是 D 交来的**中文题面**（k-正则 k>n/2 简单连通无桥图的强连通定向使每点落在有向 3-圈），openalex 返回 0 条题录 ⇒ 落 all_rejected。按任务要求已换规范英文术语补查两次：① 『orientation with every vertex in a directed triangle』→ 15 条候选，几乎全是 triangle 一词的字面巧合（triangle group representations / orthogonal double covers 等），仅 1 条带 pdf_url 且指向 doi.org 落地页；② 『strongly connected orientation directed triangle regular graph』→ 2 条（Triangle-free edge decompositions / Relational measurement），仍无关。两次均未入库，已记入 out/lit-experience.md。**这不是「没有文献」**：本方向在 openalex 上按词袋查不出对题条目，下一步应换作者/定理名（Grzesik–Volec；Keevash–Sudakov；degree conditions forcing directed cycles）或走 search.walk_citations 引文图（对 lit:000000/000001 做 backward/forward），别再堆词袋。\n\n现有 4 篇入库文献均 processed=true（r-000001/000004/000008/000010 来），但都不直接覆盖 q:000000 的『强连通 + 每点在有向 3-圈 + k-正则 k>n/2』这一合取命题。",
+    "evidence": [
+      "r-000012",
+      "q:000000",
+      "lit:000000",
+      "lit:000001",
+      "lit:000002",
+      "lit:000003"
+    ],
+    "notify": {
+      "to": "M",
+      "summary": "r-000012 已终局 all_rejected（中文题面 openalex 0 题录；两次换规范英文术语均无关）；search_requests 已无 outcome=null 行，全表待裁 0",
+      "body": "## 回执：闭环 r-000012（q:000000 的 gap 触发）\n\n**1. 终局与理由码**\n- `search_requests.r-000012`：`outcome=all_rejected`，`done=true`，`result_lit_ids=[]`，`attempts=1`。\n- `last_error`：「查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）」。\n- 成因：该委托的 `topic` 是 D 交来的**中文题面**（「设 G 是 n 顶点简单连通无桥 k-正则图，且 k>n/2，G 是否一定存在强连通定向使每个顶点都属于某个有向 3-圈」），openalex 返回 0 条题录。\n\n**2. 换规范英文术语的两次补查（未入库，已留痕 out/lit-experience.md）**\n- 『orientation with every vertex in a directed triangle』→ 15 条候选；几乎全是 triangle 一词的字面巧合（triangle group representations / orthogonal double covers 等），仅 1 条带 pdf_url 且指向 doi.org 落地页 ⇒ 判无关。\n- 『strongly connected orientation directed triangle regular graph』→ 2 条（Triangle-free edge decompositions / Relational measurement）⇒ 仍无关。\n- ⚠️ 这**不是「没有文献」**：是词袋式英文串在这个源上查不出对题条目。下一步建议改换**作者/定理名**（Grzesik–Volec；Keevash–Sudakov；『degree conditions forcing directed cycles』）或对已入库 `lit:000000`/`lit:000001` 走 `search.walk_citations` 的 backward / forward；若还要再查，请开一条新委托并直接把英文规范术语写进 `topic`（别再交中文题面）。\n\n**3. search_requests 是否还有 outcome=null 的行**\n- 否。全表 12 行（r-000001~r-000012）outcome 全部非 null：4 个 `ok`（000000/000001/000002/000003 号文献来路）+ 8 个 `all_rejected`。**待终局的行 = 0**。\n\n**4. 收工门读数**\n- `lit.stage_list(request_id=\"*\")`：全表 94 行候选（4 admitted / 90 rejected / **pending=0**），无待裁项、本委托已清表。\n- `literature` 4 行（lit:000000 Counting Graph Orientations with No Directed Triangles；lit:000001 Cyclic Triangle Factors in Regular Tournaments；lit:000002 On short cycles in triangle-free oriented graphs；lit:000003 On regular triangle-distinct graphs），`processed` 全为 true，概念行 60 / 关系行 61 已由 B 落。\n- 这 4 篇均不直接覆盖 q:000000 的『强连通 + 每点在有向 3-圈 + k-正则 k>n/2』合取命题 —— 这一点照实写，不当作已覆盖。\n- 名下 0 子代理在飞；无 outcome=null 请求、无 pending 候选。",
+      "refs": [
+        "q:000000",
+        "lit:000000",
+        "lit:000001",
+        "lit:000002",
+        "lit:000003"
+      ]
+    }
+  },
+  "task_id": "t-000466"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:34:07+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2843,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"会审结论：有毛病（defect_step=3）。被审对象 out/experiments/000006/exhaustion.md（fs.stat 现取 sha256=e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec，size=6782，与 E 报的一致）；配套手稿 manuscripts/E/e-proof-000001.md（sha256=9403fc48…，含 ## 命题 / ## 证明 / ## 依赖，依赖为空）。七项逐项：①程序在不在：在，code/exp/exp-000001.py，sha256=0a7566b3…（与实验行 code_hash 与报告一致；411 行全读）✓；②报告三块齐：程序设计思路 / 穷举论证①–⑥ / 运行环境 ✓；③搜索空间数字与代码一致：不过（error）—— 报告①里的数字 ['1253','000005'] 在程序里找不到对应的循环、参数或可复算推导式（代码只做 nx.graph_atlas_g()+n∈[4,7]+连通+bridgeless 过滤后 len(cands)=576，与日志 candidate…576、PROGRESS 3/11/60/502、T2 的 nn 相符；但 1253 是图册总规模、不来自这段代码；'000005' 来自 ⑥ 里对 v-000005 的引用串）；④对称性/剪枝理由：graph_atlas_g 每同构类恰一代表、题设性质在重标号下不变、MRV 是搜索次序不是剪枝、无对称破缺剪枝 —— 与代码一致 ✓；⑤边界：n=4 与 n=7 计入（3 与 502 在 PROGRESS 行内），n≤3 不在命题范围、n≥8 超图册完备范围，与代码 n<4 or n>7 跳过相符 ✓；⑥真穷尽：日志 undetermined: 0、T2 逐 n undetermined 全 0、counterexample 0；三处上限（node_budget=30000 / max_solutions=30 / strong_tries=4）都走 undetermined 出口并被 startswith('undetermined') 计入计数，与代码一致 ✓；⑦类别格：程序是 .py 的穷举扫描、报告结论 supports、实验行 method=exhaustive_search/evidence_kind=proof ✓。产出：verify.verify_proof 已在 manuscripts/E/e-proof-000001.md 上落一行 u-000010（verifications/pending/0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl，object_sha256=e51da325…，secretary_judge axis=fault）；未在册且判负 ⇒ 不写手稿签块、不发签。两条只读读数（不计入七项 finding，供 E 参考）：实验行 artifact_paths 是 out/exp-logs/exp-000006.log 而报告④引 out/exp-logs/exp-000001.log（两份读数一致、仅 elapsed 不同；exp-000001.log 头部脚本名仍是旧的 code/exp/e1_atlas.py，sha 同）；报告档位写 cross_check 而手稿写 proof。最小补法：让程序打印 len(nx.graph_atlas_g()) 使 1253 由代码复算（或删去该数），并把 ⑥ 里 v-000005 这类台账编号与搜索空间数字分开表述，改后按同一稿重送。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-203407-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 24, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "f5e2a31e72f76048a82e3a4ffa0fa50d873aec7d67c35674985d50ba0e96b92c",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000473"
+}

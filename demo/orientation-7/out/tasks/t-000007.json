@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:06:35+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4023,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"E（t-000007）这一趟的数值穷举实验已全部完成，四条实验行均落盘：exit_code=0，result=supports，method=numeric，证据档位 cross_check（即 strong_conjecture，不是定理级）。\\n\\n【实验号与稿路径】\\n- exp:000000（e-probe-atlas-counts）— 探针：n=4,5,6 连通无桥 k-正则图计数与预期一致 → manuscripts/E/e-num-000000.md\\n- exp:000001（e-atlas-n7-ws）— n≤7 **全部**连通无桥简单图 576 个（graph_atlas_g 完备）逐图判 (a)(b)(c) → manuscripts/E/e-num-000001.md\\n- exp:000002（e-regular-n8-10-ws）— 自写回溯生成 (6,4),(8,3),(8,4),(8,5),(9,4),(9,6),(10,6) 的 k-正则图 + 同构去重 → manuscripts/E/e-num-000002.md\\n- exp:000003（e-odd-construction-verify）— D 的奇 n 构造 (9,4),(11,4),(13,6),(15,6) → manuscripts/E/e-num-000003.md\\n- 汇总表另落 work/E/e-summary-tables.md\\n\\n【（1）n≤7 连通无桥 k-正则图表（nn=图数，c=每顶点在三角形中，a=存在全局三角定向，b=存在强连通全局三角定向）】\\n(4,2) nn=1 c=0 a=0 b=0；(4,3) 1/1/1/1\\n(5,2) 1/0/0/0；(5,4) 1/1/1/1\\n(6,2) 1/0/0/0；(6,3) 2/1/1/1；(6,4) 1/1/1/1；(6,5) 1/1/1/1\\n(7,2) 1/0/0/0；(7,4) 2/2/2/2；(7,6) 1/1/1/1\\n（(7,3)(7,5)(5,3) 因 nk 奇，不存在这样的图）\\n全部 11 个 (n,k) 上 a⟺c、b⟺c，无失败例。\\n\\n【（2）n≤7 全部连通无桥图（不限正则）：共 576 个】\\nn=4: 3 个(c=a=b=2)；n=5: 11 个(7)；n=6: 60 个(36)；n=7: 502 个(282)。\\n(c)真而(a)假的反例：0；(c)真且连通无桥而(b)假的反例：0；undetermined：0。⇒ 对 W/S 在 n≤7 上无任何反例（支持，不是证明）。\\n\\n【（3）n=8,9,10 k-正则表（生成穷尽该 (n,k) 空间；计数核对全部对上）】\\n(6,4) nn=1 c=1 a=1 b=1（octahedron 唯一 ✓）\\n(8,3) nn=5 c=1 a=1 b=1（6 个同构类，1 个不连通 K4+K4 被剔；连通数 5 ✓）失败例（a、b 皆否）graph6: G{S_g[, G{O_ww, GsXP_[, GsXPGs\\n(8,4) nn=6 c=5 a=5 b=5（连通数 6 ✓）失败例 graph6: G?~vf_\\n(8,5) nn=3 c=3 a=3 b=3\\n(9,4) nn=16 c=14 a=14 b=14（连通数 16 ✓）失败例 graph6: H}`@xW\\\\ 与 H{dQ`[m\\n(9,6) nn=4 c=4 a=4 b=4\\n(10,6) nn=21 c=21 a=21 b=21\\n失效例全部是「某个顶点不在任何三角形中」(c 假)，所以 a、b 同假；没有任何「c 真而 a 假」或「c 真而 b 假」的图。\\n\\n【k>n/2 是否全部 (b) 成功】是：(4,3),(5,4),(6,4),(6,5),(7,4),(7,6),(8,5),(9,6),(10,6) 每一档 b_true = 图数。\\n【k≤n/2 是否都有 (b) 反例】都有（且都是部分失败，非全失败）：(4,2) 1 图全失败；(5,2) 1 全失败；(6,2) 1 全失败；(7,2) 1 全失败；(6,3) 2 图 b=1（部分失败）；(8,3) 5 图 b=1；(8,4) 6 图 b=5；(9,4) 16 图 b=14。\\n\\n【（4）D 的奇 n 构造核验：四档全 OK】\\n(9,4) m=18、graph6=Hs`rQwy；(11,4) m=22、Js`QichIHW_；(13,6) m=39、LsaCBxy\\\\b]JsNc；(15,6) m=45、NsaC@hlJZSjPU`T_ewG。四者均：simple 真、k",
+ "payload_sha256": "abfe44fde26c520b6ba7561d63ad7771264f63306e49d08aaffd11c5cec890cf",
+ "readings": {},
+ "role": "E",
+ "status": "done",
+ "task_id": "t-000007"
+}

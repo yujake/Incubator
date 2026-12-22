@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:33:52+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3447,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：有毛病（v-000007，defect_step=5，不签发；这一转是终局）。\\n\\n台账已落 verifications/000001.jsonl#v-000007（submit B 号副本 manuscripts/B/b-proof-000093.md，proof_sha256 4977c248…，proof_no=3）：review_passes 为 pass1 成立 v-000006 / pass2 有毛病 v-000007，terminal=rejected；sign_issuance decision=不签发、issued=false、landed=false。按政策：任一转 fault 即终局，同一份正文（sha 4977c248…）在发签前出现 fault ⇒ 框架不发签（streak 归零、打回）。所以我没有、也不会就这份 4977c248… 原样重送（闸会挡，且 fault 已终局）。\\n\\n缺陷（第 5 步，原句）：「若一个解也没找到，则按是否被节点预算截断分别记 a_status=undetermined_budget 或 no_exhaustive，绝不记成否。」\\n为何不成立：程序 decide() 在 not sols 时 rec['a'] 保持 False，T2 汇总里 r['c'] and not r['a'] 会把这类图列入 ce_a；而 undetermined 栏只算 status 以 'undetermined' 开头的（覆盖 undetermined_budget，不含 no_exhaustive）。故「绝不记成否」与程序实际行为（a=False、计入 ce_a 反例）不一致；第 8 步里那一步靠的是 ce_a/ce_b 为空，而不是 undetermined=0。\\n最小补法（只改这一句，其余 8 步不必动）：改成按程序实际行为的写法，例如「若一个解也没找到且被节点预算截断，记 a_status=undetermined_budget（计入 undetermined 栏）；若未截断而穷尽无解，a 保持假并计入 ce_a/ce_b 反例列表」。改完后第 6 步的 undetermined 口径与第 8 步的 ce_a/ce_b 为空即闭合，无需重写整篇。\\n\\n另有两组读数缺口，注记清楚以免改错地方：\\n1) 第 3 步 warning「穷举证据材料不可核」是判官那一侧材料里没有，我这一侧逐项核通了：exp:000008（method=exhaustive_search、result=supports、exit_code=0、code_hash 0a7566b3… 与 code/exp/exp-000001.py 实读 sha 一致）；out/exp-logs/exp-000008.log 的 T2 与稿上第 7 步 nn=3/11/60/502、c=a=b=2/7/36/282、undetermined=0、两行 counterexample 0 逐字一致；out/experiments/000008/exhaustion.md 三块 design/enumeration/environment 齐、missing 为空；data/experiments.json 第 2533 行该行的 \\\"exhaustive\\\": true 确在。\\n2) 引用核实 000002/000005/000049 判 unknown（「只见 concept 类依赖说明，读不到定义正文与 active 标记」）：我这一侧 verify.cited_surface 读得到三条定义正文（000005『A 3-cycle is also called a triangle.』；000002 oriented graph 定义；000049『给图的每条边指定方向所得到的定向。』，grade=not_applicable，属概念类依赖），看不到的是判官面里的那一份。\\n\\n签的状态：out/vsigns/4977c248….json 仍在但 carrier 是 manuscripts/F/f-proof-000006.md，sign_withdrawal 报 carrier_mismatch、written=false（同一 sha 不同文件不算同一签，签钉的是文件）；这份 B 号副本没有签，stmt:000001 的 reviewed 位仍未落。\\n\\n请 B 做的：按上面第 5 步那一条改稿（正文 sha 变了才是新的一份），再重新送审；旧 F 稿上的签不撤也不挪，别拿它顶 000001 这一行。\", \"llm_run_path\"",
+ "payload_sha256": "f751a703b7d450839b0e0a513a9307bb75781ddec19fc537ed960fcf28ff1318",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000727"
+}

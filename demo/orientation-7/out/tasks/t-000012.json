@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T18:54:51+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3718,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本回合收口（监控回合，全部 V 子代理已返场：t-000017/000018/000019/000020 均 done/ok）。\\n\\n一、这一趟做到哪\\n- 已读 lit:000000（out/texts/cand-000003.txt）与 lit:000001（out/texts/cand-000023.txt）正文并按 ===== page N ===== 页码口径定位逐字引文；快录阶段已落 statements 行（本趟引用到的号：stmt:000000(Theorem 4, lit:000001)、stmt:000001(Corollary 5, lit:000001)、stmt:000002(Theorem 3, lit:000000)、stmt:000003「相邻问题 / 未覆盖阈值命题」定位记录）。\\n\\n二、二阶段（逐份优化）的处置结论：四份全都没成，卡在同一处\\n- 我上一轮为 stmt:000001 / 000000 / 000002 / 000003 派出四次 V.verify_proof，全部返回「没查成」而非「有毛病」：\\n  · t-000017 (V1)：manuscripts/B/b-proof-000004.md 不存在，fs.list(manuscripts/B) 只有 b-proof-000000.md、b-proof-000001.md；manuscripts 递归 23 项里没有 000004..000007；verify.cited_surface 同路径 FileNotFoundError。\\n  · t-000018 (V2)：manuscripts/B/b-proof-000005.md 不存在（path_denied），且指出 statement 000000 与 lit:000001 的 Theorem 4 摘要对不上，请核准稿名与命题。\\n  · t-000019 (V3)：manuscripts/B/b-proof-000006.md 不存在（path_denied）。\\n  · t-000020 (V4)：manuscripts/B/b-proof-000007.md 不存在，且指出 stmt:000003 未登记**或**送审对象错配。\\n- 根因：上一步那四份 B 号副本从未真落盘（无签可盖、无行可收）。因此这一批的 optimized 一律没翻真，V 签位仍空 —— 这是「没做」，不是「做过了判过」。\\n\\n三、还欠什么（下一回合第一件事，逐条）\\n1) fs.list(manuscripts/B) + fs.stat 取真实现状（别信记忆）。\\n2) 用 own.open_polish_copy(statement_id=…)（源稿已签的先开 B 号副本）/ own.land_manuscript 把 000001(Corollary 5, lit:000001 p.3)、000000(Theorem 4, lit:000001 p.3)、000002(Theorem 3, lit:000000 p.2) 三份洗后正文真落成 manuscripts/B/b-proof-<B稿号>.md，fs.read 回读确认 sha256。\\n3) 落成后再逐份派 V（只派盘上真存在的那几份），签到位再用 own.ingest_manuscript(mode=apply, target_stmt_id=…, cells=[\\\"proof_text\\\"], conflict=\\\"overwrite\\\") 精准替换。\\n4) stmt:000003「相邻问题 / 未覆盖阈值命题」只是定位记录、不是文献定理：不要为它送签；若 V 已经明确它不构成可签证明，按事实留在定位档（或依 policy 放弃），别再派第二次。\\n\\n四、必须写进结论的读数（收工门读数，不是建议）\\n- 零引用概念：statements 里 kind=concept ∧ origin=external_lit 共 49 条，零引用 49 条（100%），前 5 个 stmt:000002..000006。按「只为将被用到的概念落行」的约束：这些抽了却没有任何 ## 依赖 段 / dependencies 边引用的概念，既不是结论也不是证据，只把台账撑长 —— 下一轮登记 external_lit 概念前必须先说清它用在哪一篇稿的哪一条依赖，说不出的不再抽。\\n\\n五、待回 A 的回执口径（概念行 / 关系行条数）：本回合是监控回合、未调 table.* 读数，故不报未经现读的条数；下一正常回合用 table.count(statemen",
+ "payload_sha256": "9942eed3fa9a01e9bd14f36637cb9d9079c1762dc126ce94684ad28003b94c12",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000012"
+}

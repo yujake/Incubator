@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:58:58+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2775,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审 manuscripts/B/b-proof-000047.md（stmt:000047，概念 independent set 的良定义证明）：结论「成立」，findings 为空，defect_step 为 null，已落 verification 记录 v-000003（verifications/000047.jsonl#v-000003），框架按同一份正文的签块计数达到门槛（同一份正文累计 2 次成立）后签发并落签（manifest 正文 sha b7c854ed77b9e1a8c22559394ff853de5ecab1d013da7f82c383c4387aabe0ae，稿内签块已写回）。\\n\\n一、必须先处理的一道闸：第一次 verify_proof 被 statement_scope_fault_unamended 挡下（v-000001 曾把缺陷归到命题层，而命题原文一字未改）。出路 (ii)：本趟显式给 defect_scope=\\\"proof\\\" 作为撤回信号，理由是可核的——(a) 同表 60 条 kind=concept 的命题行都是这种文献转述式短语（如 000015「A cycle of length 4.」、000020「A vertex of the oriented graph D…」），不是数学命题，等级现算 not_applicable，故「命题行只是一句转述」不是这条概念行独有的缺陷；(b) 本次 ## 证明 的「存在」段已自带完整定义式（设 G 为有限简单图，A ⊆ V(G) 称为独立集 ⇔ A 中任意两个不同顶点在 G 中都不相邻）与范围限定（「范围与类型」），v-000001 指出的「未命名对象」在这一稿里已经补上。故缺陷不在命题层。\\n\\n二、六条角度逐条过（均无要改）：①前提——G 有限简单图、A ⊆ V(G) 写出来且被用到，无偷偷加强；②计算——V(G) 的幂集有限非空，∅ 与单点集确为独立集（单点集下「任意两个不同顶点」为空量词，真；V(G)=∅ 时仍有 ∅，存在性不悬空）；③逻辑——定义式方向正确（当且仅当），未以 independent set 自身为定义项，无循环；④强度——结论没有强于所写定义；⑤台账一致——证明的定义与命题行「任意两个顶点均不相邻」一致（简单图无自环，取不同顶点与取任意两顶点等价）；⑥依赖面——## 依赖为空表，verify.cited_surface 读数 surface_n=0，正文无 stmt: 引用，两者一致，无该引未引。硬禁令：无无条件前提、无「易证/显然/trivial」缝、无引到不干净命题（无引用）。\\n\\n三、如实记一条报告质量读数（不构成 finding、不挡签）：report_gap——本次回复未写反例尝试的具体构造（如对 3-顶点路径、完全图 K3 的反例构造尝试）。按政策缺此记录只是报告质量读数，不作缺陷写进 findings。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-205858-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 9, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "7d64b07b2e0bf037d3f9c136738e43e1d85d36d5273f6c69e78ad6681072f8c5",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000526"
+}

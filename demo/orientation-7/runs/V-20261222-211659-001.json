@@ -1,0 +1,1764 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 重审 manuscripts/B/b-proof-000033.md：stmt:000033（概念 maximum clique）的良定义证明。上一轮 t-000585 因 `## 依赖` 表第 2 行的引用原句含 `|`（max{|A| : …}）未转义、整表读成 5 列而 dependency_section_unreadable（未落台账、未签发）。我已把该行引用换成同一句里不含 `|` 的逐字片段「该记号另在在册概念 clique number（stmt:000043）中定义」（仍在现稿正文中逐字出现），并保留第 1 行对 stmt:000030 的引用（不含 `|`）。请按现在这一版整体重读，判「成立」或「有毛病」并按框架口径落签；若依赖段仍读不出请把诊断原话带回。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000033.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A clique of G that is maximum; the corollary uses it as A w…\n\n- 标签：maximum clique\n\n## 命题\n\nA clique of G that is maximum; the corollary uses it as A when bounding extensions to B.\n\n## 证明\n\n**存在。** 设 G 为有限简单图（本文所论之图均为有限简单图，命题中的「G」按此解读）。G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030），按顶点数取最多者即得最大团，故最大团存在。\n\n**与选择无关。** 「最大」只按顶点数比较，不依赖顶点标号或代表元选取；任取一个最大团，其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义），与取法无关。\n\n**范围与类型。** G 为有限简单图；A ⊆ V(G) 为团，最大团指 |A| 取到 ω(G) 的团；V(G) 有限。命题行末段「the corollary uses it as A when bounding extensions to B」是原文后文的用法注记，不属于本定义的内容。\n\n**无循环。** 只用到「clique」（stmt:000030）、「clique number」（stmt:000043）与「顶点数」等先行概念，不以 maximum clique 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n| 第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」 | stmt:000030 | 第 1 步（团全体非空 ⇒ 最大团存在） |\n| 第 2 步原句「该记号另在在册概念 clique number（stmt:000043）中定义」 | stmt:000043 | 第 2 步（记号 ω(G) 的定义） |\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000033.md",
+          "encoding": "utf-8",
+          "bytes_read": 1713,
+          "total_bytes": 1713,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 962,
+          "shown_chars": 962,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "632ab763b0d75a43c4504818c1325eb1568f075b262000116a26229b60d9ff8f"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1357,
+        "tokens_in": 39117,
+        "tokens_out": 104,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000590"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md",
+          "surface": [
+            {
+              "stmt_id": "000030",
+              "label": "clique",
+              "statement_text": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+              "grade": "not_applicable",
+              "dep_quote": "第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」"
+            },
+            {
+              "stmt_id": "000043",
+              "label": "clique number",
+              "statement_text": "图 G 的团数 ω(G)，即 G 中最大团的顶点数。",
+              "grade": "not_applicable",
+              "dep_quote": "第 2 步原句「该记号另在在册概念 clique number（stmt:000043）中定义」"
+            }
+          ],
+          "surface_n": 2,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000590"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000033"
+        },
+        "why": "核对命题行字面与证明是否一致（台账一致轴）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000033",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "maximum clique",
+          "statement_text": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "statement_full": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 4,
+            "end": 4,
+            "label": "p. 4"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000033.md"
+          },
+          "manuscript_sha256": {
+            "1": "9f37ae2b62e6310949edcba956d579538efa2814f89ac30a32339b0181f36680"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000033",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 2320,
+        "tokens_in": 40592,
+        "tokens_out": 8009,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000590"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000033"
+        },
+        "why": "先看这次送审有没有台账前史（上一轮据称未落台账），确认没有 statement 层 fault 挡在重送闸前"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 2,
+          "items": [
+            {
+              "at": "2026-12-22T19:12:37+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第1步用“有限非空”推出可取顶点数最多者，这要求 V(G) 有限；命题正文没有这个前提，而第3步才写“V(G) 为有限集”。缺陷在命题层：应把 G 为有限图写进命题。否则在无限图中可能没有按顶点数最大的团。",
+                  "kind": "无条件前提",
+                  "level": "error",
+                  "step": 1
+                },
+                {
+                  "detail": "第2步出现 ω(G)，但证明没有定义它，也没有登记为先行概念；接着断言“文中用到的界只依赖这个数”，未给出该界或推导。不能据此落实“与选择无关”。",
+                  "kind": "未定义记号与无依据断言",
+                  "level": "error",
+                  "step": 2
+                },
+                {
+                  "detail": "命题原句“A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.”不是完整的定义陈述：没有明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。缺陷在命题层。",
+                  "kind": "命题层表述不清",
+                  "level": "error",
+                  "step": null
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000033.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000033.md",
+              "object_sha256": "54ec97fb1a54adb601bb21fa5f1cec5eda7830d298434c8f682368ba3550d989",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 230,
+              "proof_sha256": "182b2cd0724c94d3a34e0f37fad984a6080e24522e2e8e5dc1bed00c79f2245d",
+              "quote": "G 的团全体是 V(G) 幂集的子集，有限非空（空集是团），取顶点数最多者即得最大团，故最大团存在。",
+              "review_call": "97457a4049fc",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000054",
+              "reviewer_task_id": "t-000054",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "回复逐条指出第1步依赖未声明的有限性前提、第2步记号未定义且断言无依据，并明确称缺陷在命题层，故属于有缺陷要指出。",
+                "report_gap": ""
+              },
+              "statement_id": "000033",
+              "stmt_id": "000033",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 3,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V1",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "第1步用“有限非空”推出可取顶点数最多者，这要求 V(G) 有限；命题正文没有这个前提，而第3步才写“V(G) 为有限集”。",
+                    "why": "说明第1步存在性论证无条件依赖 V(G) 有限，命题层缺少有限图前提。"
+                  },
+                  {
+                    "quote": "第2步出现 ω(G)，但证明没有定义它，也没有登记为先行概念；接着断言“文中用到的界只依赖这个数”，未给出该界或推导。",
+                    "why": "说明第2步使用未定义记号且断言无依据，不能据此落实与选择无关。"
+                  },
+                  {
+                    "quote": "命题原句“A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.”不是完整的定义陈述：没有明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。",
+                    "why": "说明命题层陈述不清，缺少被定义项、A/B 来源与 maximum 的比较方式。"
+                  }
+                ],
+                "text": "指到第1步：存在性论证使用了“有限非空”来取顶点数最多者，但命题正文未声明 G 为有限图；第3步只把 V(G) 为有限集写成范围，未纳入命题。下一步在命题中补入“G 为有限图”这一前提，并检查无限图中按顶点数最大的团是否可能不存在。\n指到第2步：证明中出现 ω(G)，但未定义该记号，也未登记为先行概念；随后“文中用到的界只依赖这个数”的断言没有给出该界或推导。下一步补充 ω(G) 的定义或先行概念登记，给出该界及推导，再据此落实与选择无关。\n指到命题层：命题原句不是完整定义，未明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。下一步补齐被定义项、A/B 来源及比较方式，或把相关约定前移。"
+              },
+              "why": "第1步的存在性论证依赖 V(G) 有限，但命题没有声明 G 为有限图；第3步仅把 V(G) 为有限集写成范围，未纳入命题。"
+            },
+            {
+              "at": "2026-12-22T20:58:03+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第1步原文「空集是团」已实际用到已签的 clique 概念（同族概念手稿 000030）；第2步「该记号另在 clique number 一条定义」又涉及 clique number（000043）。证明的 ## 依赖 段为空表，未登记这些必要概念依赖；应补入相应在册概念依赖行。",
+                  "kind": "缺必要概念依赖",
+                  "level": "error",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000033.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000033.md",
+              "object_sha256": "6cdbfabffe02aa6188af812d6fa1316a19b231c075458aeec18c4b39a1a5e2d8",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 416,
+              "proof_sha256": "5b042b3bcb3286b740f52f6296a088bd34c945be49f733aa999226932a28f8a8",
+              "quote": "空集是团",
+              "review_call": "adb01ddd00d2",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000210",
+              "reviewer_task_id": "t-000517",
+              "round": 2,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "style",
+                "fault_cause": "",
+                "fault_kind": "contract",
+                "reason": "该回复指认证明第1步使用了在册概念「团」却未在「## 依赖」登记必要概念依赖，属于稿件依赖登记不合契约的缺陷，而非仅文风建议。",
+                "report_gap": ""
+              },
+              "statement_id": "000033",
+              "stmt_id": "000033",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000002",
+              "verifier": "agent-V-V6",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "空集是团",
+                    "why": "第1步已实际用到一个在册概念 clique，该概念来自同族概念手稿 000030。"
+                  },
+                  {
+                    "quote": "证明的 ## 依赖 段为空表，未登记这些必要概念依赖；应补入相应在册概念依赖行。",
+                    "why": "依赖段为空，必要概念依赖没有登记，需要补入相应在册概念依赖行。"
+                  }
+                ],
+                "text": "指到第1步：第1步正文已实际使用在册概念 clique（同族概念手稿 000030），第2步又涉及 clique number（000043）。问题：证明的「## 依赖」段为空表，这些必要概念依赖未登记。下一步：把相应在册概念依赖行补入「## 依赖」段。"
+              },
+              "why": "第1步已直接使用在册概念「团」，第2步又提到 clique number，但 ## 依赖 为空表，缺必要概念依赖。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 2 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39808,
+        "prompt_cache_miss_tokens": 1938,
+        "tokens_in": 41746,
+        "tokens_out": 2671,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000590"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "顶点数",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "grade",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": "核查证明里点名的「顶点数」是否另有在册概念而未入依赖段（依赖面第 ⑥ 条角度）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'grade' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.search 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；query: string，必填，要查找的子串（不做正则解释）。statements 表按内容面匹配：label / statement_full 做归一化后包含（全半角 / 大小写 / 标点 / 空白不敏感）；归一后为空 ⇒ 受控拒绝；fields: array，限定扫描字段；省略时：statements 表 = label / statement_full（与命题查口同一把尺），其它表 = 全部标量字符串字段。statements 上点名这两列之外的字段 ⇒ 受控拒绝（要按其它；select: array，字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定；limit: integer（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40960,
+        "prompt_cache_miss_tokens": 3640,
+        "tokens_in": 44600,
+        "tokens_out": 7366,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000590"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "顶点",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ],
+          "limit": 30
+        },
+        "why": "核查证明「无循环」段点名的「顶点数」是否另有在册概念却未写入 ## 依赖 段（依赖面第 ⑥ 条角度）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "顶点",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000000",
+              "label": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k",
+              "kind": "conjecture",
+              "statement_full": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k=2→1, k=4→1；n=6: k=2→1, k=3→2, k=4→1, k=5→1。"
+            },
+            {
+              "stmt_id": "000001",
+              "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "statement_full": "设 G 为 4≤n≤7 顶点的简单连通无桥图。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。"
+            },
+            {
+              "stmt_id": "000006",
+              "label": "minimum outdegree",
+              "kind": "concept",
+              "statement_full": "δ+(D) = min{d+_D(x): x ∈ V(D)}，即有向图所有顶点出度的最小值。"
+            },
+            {
+              "stmt_id": "000007",
+              "label": "minimum indegree",
+              "kind": "concept",
+              "statement_full": "δ−(D) = min{d−_D(x): x ∈ V(D)}，即有向图所有顶点入度的最小值。"
+            },
+            {
+              "stmt_id": "000010",
+              "label": "Caccetta-Häggkvist conjecture",
+              "kind": "concept",
+              "statement_full": "任一 n 个顶点、最小出度为 d 的有向图都含有长度至多 ⌈n/d⌉ 的环。"
+            },
+            {
+              "stmt_id": "000023",
+              "label": "balanced complete bipartite graph",
+              "kind": "concept",
+              "statement_full": "A complete bipartite graph on n vertices whose two parts have sizes ⌊n/2⌋ and ⌈n/2⌉.；二部两侧顶点数尽可能相等（相差至多 1）的完全二部图。；在 n 个顶点上两部分尽量均衡的完全二部图。"
+            },
+            {
+              "stmt_id": "000040",
+              "label": "K1,ℓ,ℓ",
+              "kind": "concept",
+              "statement_full": "顶点划分为 {v}∪A∪B 的完全三部图。"
+            },
+            {
+              "stmt_id": "000042",
+              "label": "vertex-disjoint triangles",
+              "kind": "concept",
+              "statement_full": "顶点不相交的三角形。；顶点集互不相交的两个或多个三角形。"
+            },
+            {
+              "stmt_id": "000043",
+              "label": "clique number",
+              "kind": "concept",
+              "statement_full": "图 G 的团数 ω(G)，即 G 中最大团的顶点数。"
+            },
+            {
+              "stmt_id": "000047",
+              "label": "independent set",
+              "kind": "concept",
+              "statement_full": "任意两个顶点均不相邻的顶点集合。"
+            },
+            {
+              "stmt_id": "000050",
+              "label": "strongly connected tournaments",
+              "kind": "concept",
+              "statement_full": "强连通的锦标赛，即任意两个顶点之间均可达的完全有向图。"
+            },
+            {
+              "stmt_id": "000051",
+              "label": "triangle-degree",
+              "kind": "concept",
+              "statement_full": "The number of triangles in a simple graph G that contain a vertex v.；图中顶点的一个度数型属性，正文中记作 t(v) 或 tG(u)，并按其大小对顶点进行排序；TD 图要求各顶点的 triangle-degree 互不相同。；表格中的列标题，用于给出与顶点 v 对应的 t(v) 值。"
+            },
+            {
+              "stmt_id": "000052",
+              "label": "triangle-distinct graph",
+              "kind": "concept",
+              "statement_full": "A simple graph in which all vertices have distinct triangle-degrees.；triangle-distinct graph，即所有顶点的 triangle-degree 互不相同的图。"
+            },
+            {
+              "stmt_id": "000062",
+              "label": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "statement_full": "设 G 为 n ∈ {8,9,10} 上的简单连通无桥 k-正则图，(n,k) ∈ {(8,3),(8,4),(8,5),(9,4),(9,6),(10,6)}。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。"
+            },
+            {
+              "stmt_id": "000063",
+              "label": "D 的奇 n 构造图的无桥性与无三角形性",
+              "kind": "conjecture",
+              "statement_full": "对 (n,k) ∈ {(9,4),(11,4),(13,6),(15,6)}，D 的奇 n 构造（q:000001 notes 第 (3) 条）所给的图 G 是 n 顶点简单、连通、无桥的 k-正则图，且其顶点 v 不属于任何三角形（从而 G 没有全局三角定向）。"
+            },
+            {
+              "stmt_id": "000064",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "kind": "proposition",
+              "statement_full": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。"
+            },
+            {
+              "stmt_id": "000065",
+              "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+              "kind": "theorem",
+              "statement_full": "设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。"
+            },
+            {
+              "stmt_id": "000066",
+              "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+              "kind": "lemma",
+              "statement_full": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。则：(a) 对每条边 uv∈E，含 uv 的三角形个数等于 |N(u)∩N(v)|，且 |N(u)∩N(v)| ≥ 2(k−1)−(n−2) = 2k−n ≥ 1；(b) G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。"
+            },
+            {
+              "stmt_id": "000067",
+              "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+              "kind": "corollary",
+              "statement_full": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。"
+            },
+            {
+              "stmt_id": "000068",
+              "label": "存在无全局三角定向的连通无桥 k-正则图",
+              "kind": "theorem",
+              "statement_full": "设 n 为整数且 n ≥ 4，k 为整数满足 2 ≤ k ≤ n/2 且 nk 为偶数。则存在 n 个顶点的简单、连通、无桥的 k-正则无向图 G，使 G 的某个顶点不属于 G 的任何三角形（等价地，该顶点的邻集是独立集）；从而 G 没有全局三角定向，即不存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。"
+            },
+            {
+              "stmt_id": "000069",
+              "label": "D 的 G1–G3 构造图性质定理",
+              "kind": "conjecture",
+              "statement_full": "对每个合法 (n,k)（4 ≤ n ≤ 16，2 ≤ k ≤ ⌊n/2⌋，nk 为偶数），D 在 work/D/constructions.md 给出的构造 G1（n 偶）、G2（n 奇、n ≥ 3k−2）、G3（n 奇、2k+1 ≤ n ≤ 3k−3）所生成的图是 n 顶点简单、连通、无桥的 k-正则图，且至少存在一个顶点不属于任何三角形（G1、G2 全图无三角形；G3 中顶点 v 不在任何三角形中）。"
+            }
+          ],
+          "total": 21,
+          "returned": 21
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 21,
+          "returned": 21,
+          "matched_fields": {
+            "000000": [
+              "label",
+              "statement_full"
+            ],
+            "000001": [
+              "label",
+              "statement_full"
+            ],
+            "000006": [
+              "statement_full"
+            ],
+            "000007": [
+              "statement_full"
+            ],
+            "000010": [
+              "statement_full"
+            ],
+            "000023": [
+              "statement_full"
+            ],
+            "000040": [
+              "statement_full"
+            ],
+            "000042": [
+              "statement_full"
+            ],
+            "000043": [
+              "statement_full"
+            ],
+            "000047": [
+              "statement_full"
+            ],
+            "000050": [
+              "statement_full"
+            ],
+            "000051": [
+              "statement_full"
+            ],
+            "000052": [
+              "statement_full"
+            ],
+            "000062": [
+              "statement_full"
+            ],
+            "000063": [
+              "statement_full"
+            ],
+            "000064": [
+              "statement_full"
+            ],
+            "000065": [
+              "statement_full"
+            ],
+            "000066": [
+              "statement_full"
+            ],
+            "000067": [
+              "statement_full"
+            ],
+            "000068": [
+              "statement_full"
+            ],
+            "000069": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43776,
+        "prompt_cache_miss_tokens": 2170,
+        "tokens_in": 45946,
+        "tokens_out": 2709,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000590"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000043"
+        },
+        "why": "核「无循环/先行概念」一段：000043 的定义里是否又用到「最大团」（000033），判断有没有概念层循环依赖"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000043",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "clique number",
+          "statement_text": "图 G 的团数 ω(G)，即 G 中最大团的顶点数。",
+          "statement_full": "图 G 的团数 ω(G)，即 G 中最大团的顶点数。",
+          "proof_text": "**存在。** G 的团全体取自 V(G) 的幂集，有限非空；其中最大团的顶点数存在，是确定的非负整数，故 ω(G) 有定义。\n\n**与选择无关。** 它是「所有团的顶点数」的最大值，只依赖 G 的邻接关系；任取一个最大团得到的数相同。\n\n**范围与类型。** G 为有限简单图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念。",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 8,
+            "end": 8,
+            "label": "p. 8"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** G 的团全体取自 V(G) 的幂集，有限非空；其中最大团的顶点数存在，是确定的非负整数，故 ω(G) 有定义。\n\n**与选择无关。** 它是「所有团的顶点数」的最大值，只依赖 G 的邻接关系；任取一个最大团得到的数相同。\n\n**范围与类型。** G 为有限简单图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念。",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000002",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000043.jsonl#v-000002",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c",
+                "manuscript": "manuscripts/B/b-proof-000043.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c"
+              },
+              "optimized_by_proof": {
+                "1": true
+              }
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "ω(G)"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000043.md"
+          },
+          "manuscript_sha256": {
+            "1": "a944f87b8d77a5ab366d7c6efbb407e8fd0420b9b69515090bc4f012eb668f28"
+          },
+          "quote_carrier": {
+            "pass": "second",
+            "manuscript_id": "000043",
+            "manuscript": "manuscripts/B/b-proof-000043.md",
+            "body_sha256": "3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c",
+            "at": "2026-12-22T19:23:42+08:00"
+          },
+          "proof_no": 1,
+          "proof_sha256": "3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c",
+          "manuscript_id": "000043",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000043",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45184,
+        "prompt_cache_miss_tokens": 3974,
+        "tokens_in": 49158,
+        "tokens_out": 5442,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000590"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000030"
+        },
+        "why": "核依赖第 1 行所引 concept「clique」的在册状态：是否已审、statement 里有没有「空集是团」的落点"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000030",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "clique",
+          "statement_text": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+          "statement_full": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+          "proof_text": "**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000003",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000030.jsonl#v-000003",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "manuscript": "manuscripts/B/b-proof-000030.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f"
+              },
+              "optimized_by_proof": {
+                "1": true
+              }
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000030.md"
+          },
+          "manuscript_sha256": {
+            "1": "bf70799f5575c87198abeb0ba5c817be50bf6a8b4fbdde590fcb30df88ffa102"
+          },
+          "quote_carrier": {
+            "pass": "second",
+            "manuscript_id": "000030",
+            "manuscript": "manuscripts/B/b-proof-000030.md",
+            "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+            "at": "2026-12-22T19:40:29+08:00"
+          },
+          "proof_no": 1,
+          "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+          "manuscript_id": "000030",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000030",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48384,
+        "prompt_cache_miss_tokens": 2775,
+        "tokens_in": 51159,
+        "tokens_out": 6712,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000590"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000043.md"
+        },
+        "why": "依赖面第 ③ 条（依赖有没有循环）：被审稿的「无循环」段声称只用先行概念，需看被引的 clique number（000043）自己是否又引回 maximum clique（000033）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000043.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 50304,
+        "prompt_cache_miss_tokens": 2925,
+        "tokens_in": 53229,
+        "tokens_out": 6979,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000590"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000033",
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md",
+          "why": "按现稿整体重读：依赖段已可读（cited_surface 2 条、problems 空），两轮前史的两条 fault 均已在新正文里被处理，逐条过六角度后未见要改之处",
+          "readonly_facts": "被审：manuscripts/B/b-proof-000033.md（文件 sha 632ab763b0d75a43c4504818c1325eb1568f075b262000116a26229b60d9ff8f）。台账行 stmt:000033（kind=concept, label=maximum clique, grade=not_applicable, origin external_lit, statement_full=「A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.」）。\n\n证明（现稿 ## 证明）四段：①存在——设 G 为有限简单图（本文所论之图均为有限简单图，命题中的 G 按此解读）；团全体是 V(G) 幂集的子集，有限且非空（空集是团，见 stmt:000030），按顶点数取最多者即得最大团；②与选择无关——最大只按顶点数比较，不依赖标号或代表元；任取最大团，其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另见 stmt:000043）；③范围与类型——G 有限简单图，A⊆V(G) 为团，最大团指 |A| 取到 ω(G) 的团；末句是原文用法注记，不属本定义；④无循环——只用到 clique（000030）、clique number（000043）与顶点数，不以 maximum clique 自身为定义项。\n\n依赖段：现可读。verify.cited_surface 返回 surface_n=2、problems=[]、not_in_ledger=[]；两条 dep_quote 均在证明正文中逐字出现（第 1 段「空集是团」、第 2 段「该记号另在在册概念 clique number（stmt:000043）中定义」），第 2 行已换成不含 | 的片段，整表不再被误拆列。\n\n被引两条均为 concept，查 table.get：000030 reviewed 成立（reviewed_by_proof 1:true，proof_sha256 a2bae316… 与行内一致，其 proof 明写「空集与任一单点集都诱导完全图」）；000043 reviewed 成立（v-000002，proof_sha256 3ef3667b… 与行内一致，定义「图 G 的团数 ω(G)，即 G 中最大团的顶点数」）；cited_surface 对 000043 自己返回 surface=[]，不引回 000033。\n\n六角度逐条：①前提——有限性在证明首句显式设定并被第①段用（幂集子集有限、空集为团保证非空）；②计算——ω(G)=max{|A|:A 团} 由有限非空集合取最大，存在且唯一，与「某最大团顶点数」一致；③逻辑——最大团谓词「|A|=ω(G)」与取法无关，依赖方向 000033→000030、000043，000043 不引回 000033，无循环；④强度——结论不超出「最大团存在且其顶点数定义良好」；⑤台账一致——statement_full 与证明一致（末句被显式认定为用法注记）；⑥依赖面——正文点名的两个 stmt 已在依赖段登记，无该引未引。\n\n前史：v-000001（旧正文 182b2cd…，statement 层）指出的有限性前提、ω(G) 未定义、命题末句三处，在现稿正文第①②③段已逐条落实；v-000002（旧正文 5b042b3…）指出的依赖段空表，现依赖段两行齐备且可读。v-000002 之后 B 那次送审因 | 未转义读不出依赖段而未落台账，现该问题已修。\n\n结论：成立（findings 为空）。"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000033",
+          "verification_id": "v-000003",
+          "verdict": "有毛病",
+          "defect_step": 4,
+          "findings": [
+            {
+              "level": "error",
+              "step": 4,
+              "kind": "循环定义/依赖回环",
+              "detail": "第2步把 stmt:000043 作为 ω(G) 的在册定义引用；但只读读数给出的 000043 定义是「图 G 的团数 ω(G)，即 G 中最大团的顶点数」，其中「最大团」就是本稿正在定义的 maximum clique（stmt:000033）。因此第4步「不以 maximum clique 自身为定义项」不成立，构成 000033→000043→000033 的语义回环。即使第2步另写了 ω(G):=max{|A|: A 是 G 的团}，也必须明确这是唯一独立定义，并去掉或改写把 000043 当作定义依据的引用及其依赖登记；否则「无循环」这一件未过。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "f3559efb5892bda1218eb2d1c26597662a0aae60baa18b89c4029174d9bc3dbd",
+          "proof_chars": 499,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 设 G 为有限简单图（本文所论之图均为有限简单图，命题中的「G」按此解读）。G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030），按顶点数取最多者即得最大团，故最大团存在。\n\n**与选择无关。** 「最大」只按顶点数比较，不依赖顶点标号或代表元选取；任取一个最大团，其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义），与取法无关。\n\n**范围与类型。** G 为有限简单图；A ⊆ V(G) 为团，最大团指 |A| 取到 ω(G) 的团；V(G) 有限。命题行末段「the corollary uses it as A when bounding extensions to B」是原文后文的用法注记，不属于本定义的内容。\n\n**无循环。** 只用到「clique」（stmt:000030）、「clique number」（stmt:000043）与「顶点数」等先行概念，不以 maximum clique 自身为定义项。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000033",
+            "proof_no": 1,
+            "proof_sha256": "f3559efb5892bda1218eb2d1c26597662a0aae60baa18b89c4029174d9bc3dbd",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000003）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000043",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000043.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000592",
+                "key": "v-review@v-review-000043",
+                "role": "B",
+                "parent_task_id": "t-000011",
+                "reason": "已投给 t-000011 的板项 t-000592",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000043.md`\n- 被审稿：`manuscripts/B/b-proof-000033.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000033.jsonl#v-000003`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000043.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000033.jsonl#v-000003",
+          "reason": "v-000003：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [
+            {
+              "stmt_id": "000030",
+              "paths": [
+                {
+                  "dep_id": "manuscripts/B/b-proof-000033.md#L23",
+                  "used_by": "stmt:000030#p1",
+                  "path_group": 1,
+                  "note": "第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」",
+                  "note_source": "## 依赖·引用",
+                  "status": "",
+                  "label": "",
+                  "quote": "第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」"
+                }
+              ],
+              "path_groups": [
+                1
+              ],
+              "dep_ids": [
+                "manuscripts/B/b-proof-000033.md#L23"
+              ],
+              "statement_full": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+              "statement_digest": "（这是 `concept` 类依赖：概念 / 定义与命题同级、没有等级轴；按「在册 ∧ active」核 —— 名下没有证明稿是结构，不是缺材料）",
+              "statement_missing": false,
+              "statement_label": "",
+              "evidence_kind": "proof_review",
+              "admissible": true,
+              "grade": "pre_theorem",
+              "dependency_class": "concept",
+              "dependency_ok": true,
+              "statement_status": "active",
+              "manuscript": "manuscripts/B/b-proof-000030.md",
+              "manuscript_missing": false
+            },
+            {
+              "stmt_id": "000043",
+              "paths": [
+                {
+                  "dep_id": "manuscripts/B/b-proof-000033.md#L24",
+                  "used_by": "stmt:000043#p1",
+                  "path_group": 1,
+                  "note": "第 2 步原句「该记号另在在册概念 clique number（stmt:000043）中定义」",
+                  "note_source": "## 依赖·引用",
+                  "status": "",
+                  "label": "",
+                  "quote": "第 2 步原句「该记号另在在册概念 clique number（stmt:000043）中定义」"
+                }
+              ],
+              "path_groups": [
+                1
+              ],
+              "dep_ids": [
+                "manuscripts/B/b-proof-000033.md#L24"
+              ],
+              "statement_full": "图 G 的团数 ω(G)，即 G 中最大团的顶点数。",
+              "statement_digest": "（这是 `concept` 类依赖：概念 / 定义与命题同级、没有等级轴；按「在册 ∧ active」核 —— 名下没有证明稿是结构，不是缺材料）",
+              "statement_missing": false,
+              "statement_label": "",
+              "evidence_kind": "proof_review",
+              "admissible": true,
+              "grade": "pre_theorem",
+              "dependency_class": "concept",
+              "dependency_ok": true,
+              "statement_status": "active",
+              "manuscript": "manuscripts/B/b-proof-000043.md",
+              "manuscript_missing": false
+            }
+          ],
+          "citation_checks": [
+            {
+              "stmt_id": "000030",
+              "verdict": "consistent",
+              "quote_verbatim": true,
+              "note": "000030 明写空集与单点集都诱导完全图，F 用「空集是团」与之一致（只取空集这一部分）。",
+              "in_material": true
+            },
+            {
+              "stmt_id": "000043",
+              "verdict": "consistent",
+              "quote_verbatim": true,
+              "note": "就「ω(G) 是团的最大顶点数」而言与 000043 的表面定义一致，但该定义以「最大团」表述，因而回指 000033（见 finding），并非字面抄录问题。",
+              "in_material": true
+            }
+          ],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "回复明确指认第4步「无循环」断言不成立，构成 000033→000043→000033 的语义回环，并给了逐条 citation_checks，属于证明了证明链上的一个洞。",
+            "basis": [
+              "'why': '第4步的无循环断言不成立：第2步所引 stmt:000043 的定义是「最大团的顶点数」，语义上正使用本稿所定义的 maximum clique（000033），形成 000033→000043→000033 的回环'",
+              "'level': 'error', 'step': 4, 'kind': '循环定义/依赖回环'",
+              "'否则「无循环」这一件未过'"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "001927",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 1876,
+              "prompt_sha256": "88ddb47ca873213e9d6c5ad0bebe532d547b9a54abaa4831bdc43a8648f959c8",
+              "tokens": 2208,
+              "usd": 0.000284
+            },
+            "verdict": "有毛病",
+            "defect_step": 4,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000033",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\n  \"verdict\": \"有毛病\",\n  \"defect_step\": 4,\n  \"quote\": \"只用到「clique」（stmt:000030）、「clique number」（stmt:000043）与「顶点数」等先行概念，不以 maximum clique 自身为定义项。\",\n  \"why\": \"第4步的无循环断言不成立：第2步所引 stmt:000043 的定义是「最大团的顶点数」，语义上正使用本稿所定义的 maximum clique（000033），形成 000033→000043→000033 的回环；cited_surface=[] 只说明未写字面 stmt 号，不能消除该语义依赖。\",\n  \"findings\": [\n    {\n      \"level\": \"error\",\n      \"step\": 4,\n      \"kind\": \"循环定义/依赖回环\",\n      \"detail\": \"第2步把 stmt:000043 作为 ω(G) 的在册定义引用；但只读读数给出的 000043 定义是「图 G 的团数 ω(G)，即 G 中最大团的顶点数」，其中「最大团」就是本稿正在定义的 maximum clique（stmt:000033）。因此第4步「不以 maximum clique 自身为定义项」不成立，构成 000033→000043→000033 的语义回环。即使第2步另写了 ω(G):=max{|A|: A 是 G 的团}，也必须明确这是唯一独立定义，并去掉或改写把 000043 当作定义依据的引用及其依赖登记；否则「无循环」这一件未过。\"\n    }\n  ],\n  \"citation_checks\": [\n    {\n      \"stmt_id\": \"000030\",\n      \"verdict\": \"consistent\",\n      \"quote_verbatim\": true,\n      \"note\": \"000030 明写空集与单点集都诱导完全图，F 用「空集是团」与之一致（只取空集这一部分）。\"\n    },\n    {\n      \"stmt_id\": \"000043\",\n      \"verdict\": \"consistent\",\n      \"quote_verbatim\": true,\n      \"note\": \"就「ω(G) 是团的最大顶点数」而言与 000043 的表面定义一致，但该定义以「最大团」表述，因而回指 000033（见 finding），并非字面抄录问题。\"\n    }\n  ]\n}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 4
+              }
+            },
+            "defect_scope": "proof",
+            "defect_step_basis": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "math",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/2",
+              "row=v-000003"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000033",
+              "proof_no": 1,
+              "sha": "f3559efb5892bda1218eb2d1c26597662a0aae60baa18b89c4029174d9bc3dbd",
+              "verification_id": "v-000003",
+              "verdict": "有毛病",
+              "round": 3,
+              "unresolved_errors": 1,
+              "rows": 3,
+              "proof_rows": 3,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-22T19:12:37+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "182b2cd0724c94d3a34e0f37fad984a6080e24522e2e8e5dc1bed00c79f2245d",
+                  "signed_bit3": false,
+                  "unresolved_errors": 3,
+                  "why": "第1步的存在性论证依赖 V(G) 有限，但命题没有声明 G 为有限图；第3步仅把 V(G) 为有限集写成范围，未纳入命题。"
+                },
+                {
+                  "verification_id": "v-000002",
+                  "verdict": "有毛病",
+                  "round": 2,
+                  "at": "2026-12-22T20:58:03+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "5b042b3bcb3286b740f52f6296a088bd34c945be49f733aa999226932a28f8a8",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第1步已直接使用在册概念「团」，第2步又提到 clique number，但 ## 依赖 为空表，缺必要概念依赖。"
+                }
+              ],
+              "superseded_total": 2,
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000033.jsonl",
+              "why": "000033#p1 的现行正文（sha f3559efb5892…）最近一签是 v-000003：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：第4步的无循环断言不成立：第2步所引 stmt:000043 的定义是「最大团的顶点数」，语义上正使用本稿所定义的 maximum clique（000033），形成 000033→000043→000033 的回环；cited_surfa）；更早的 2 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000033"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000003",
+              "review_call": "19e36e8f7f58",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000033",
+            "manuscript_id": "000033",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "那条命题层判定（v-000001）之后，V 又在 v-000002 判了 fault / scope=style ⇒ 归类已撤回 / 降级",
+            "statement_id": "000033",
+            "rows": 2,
+            "problems": [],
+            "incoming_scope": "",
+            "trigger": {
+              "verification_id": "v-000001",
+              "at": "2026-12-22T19:12:37+08:00",
+              "defect_step": 1,
+              "proof_sha256": "182b2cd0724c94d3a34e0f37fad984a6080e24522e2e8e5dc1bed00c79f2245d",
+              "detail": "回复逐条指出第1步依赖未声明的有限性前提、第2步记号未定义且断言无依据，并明确称缺陷在命题层，故属于有缺陷要指出。"
+            },
+            "retraction": {
+              "verification_id": "v-000002",
+              "at": "2026-12-22T20:58:03+08:00",
+              "axis": "fault",
+              "defect_scope": "style"
+            },
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "指向第4步：第4步关于“无循环”的断言不成立。第2步把 stmt:000043 当作 ω(G) 的定义依据，但该条给出的定义是“图 G 的团数 ω(G)，即 G 中最大团的顶点数”，其中“最大团”就是本稿第 000033 条正在定义的 maximum clique，由此形成 000033→000043→000033 的语义依赖回环。cited_surface=[] 仅说明没有写出字面 stmt 号，不能消除这项语义依赖。下一步需在第2步为 ω(G) 给出唯一、独立的定义依据（如 ω(G):=max{|A|: A 是 G 的团}），并删除或改写把 stmt:000043 作为定义依据的引用及其依赖登记；在完成上述修改前，第4步的“无循环”一项仍未通过。",
+            "findings": [
+              {
+                "quote": "第4步的无循环断言不成立：第2步所引 stmt:000043 的定义是「最大团的顶点数」，语义上正使用本稿所定义的 maximum clique（000033），形成 000033→000043→000033 的回环；cited_surface=[] 只说明未写字面 stmt 号，不能消除该语义依赖。",
+                "why": "第2步所引 stmt:000043 的定义依赖本稿正在定义的 maximum clique，导致第4步的无循环断言不成立；未写字面 stmt 号不能消除该语义依赖。"
+              },
+              {
+                "quote": "即使第2步另写了 ω(G):=max{|A|: A 是 G 的团}，也必须明确这是唯一独立定义，并去掉或改写把 000043 当作定义依据的引用及其依赖登记；否则「无循环」这一件未过。",
+                "why": "第4步要过关，需补充唯一独立定义，并清理把 stmt:000043 作为定义依据的引用及依赖登记。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：2 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "指向第4步：第4步关于“无循环”的断言不成立。第2步把 stmt:000043 当作 ω(G) 的定义依据，但该条给出的定义是“图 G 的团数 ω(G)，即 G 中最大团的顶点数”，其中“最大团”就是本稿第 000033 条正在定义的 maximum clique，由此形成 000033→000043→000033 的语义依赖回环。cited_surface=[] 仅说明没有写出字面 stmt 号，不能消除这项语义依赖。下一步需在第2步为 ω(G) 给出唯一、独立的定义依据（如 ω(G):=max{|A|: A 是 G 的团}），并删除或改写把 stmt:000043 作为定义依据的引用及其依赖登记；在完成上述修改前，第4步的“无循环”一项仍未通过。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\n  \"verdict\": \"有毛病\",\n  \"defect_step\": 4,\n  \"quote\": \"只用到「clique」（stmt:000030）、「clique number」（stmt:000043）与「顶点数」等先行概念，不以 maximum clique 自身为定义项。\",\n  \"why\": \"第4步的无循环断言不成立：第2步所引 stmt:000043 的定义是「最大团的顶点数」，语义上正使用本稿所定义的 maximum clique（000033），形成 000033→000043→000033 的回环；cited_surface=[] 只说明未写字面 stmt 号，不能消除该语义依赖。\",\n  \"findings\": [\n    {\n      \"level\": \"error\",\n      \"step\": 4,\n      \"kind\": \"循环定义/依赖回环\",\n      \"detail\": \"第2步把 stmt:000043 作为 ω(G) 的在册定义引用；但只读读数给出的 000043 定义是「图 G 的团数 ω(G)，即 G 中最大团的顶点数」，其中「最大团」就是本稿正在定义的 maximum clique（stmt:000033）。因此第4步「不以 maximum clique 自身为定义项」不成立，构成 000033→000043→000033 的语义回环。即使第2步另写了 ω(G):=max{|A|: A 是 G 的团}，也必须明确这是唯一独立定义，并去掉或改写把 000043 当作定义依据的引用及其依赖登记；否则「无循环」这一件未过。\"\n    }\n  ],\n  \"citation_checks\": [\n    {\n      \"stmt_id\": \"000030\",\n      \"verdict\": \"consistent\",\n      \"quote_verbatim\": true,\n      \"note\": \"000030 明写空集与单点集都诱导完全图，F 用「空集是团」与之一致（只取空集这一部分）。\"\n    },\n    {\n      \"stmt_id\": \"000043\",\n      \"verdict\": \"consistent\",\n      \"quote_verbatim\": true,\n      \"note\": \"就「ω(G) 是团的最大顶点数」而言与 000043 的表面定义一致，但该定义以「最大团」表述，因而回指 000033（见 finding），并非字面抄录问题。\"\n    }\n  ]\n}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 4
+              },
+              "label": ""
+            },
+            "statement_id": "000033",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 52480,
+        "prompt_cache_miss_tokens": 1606,
+        "tokens_in": 54086,
+        "tokens_out": 8433,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000590"
+    },
+    {
+      "index": 10,
+      "shape": "final",
+      "payload": {
+        "final": "重审 manuscripts/B/b-proof-000033.md（文件 sha 632ab763b0d75a43c4504818c1325eb1568f075b262000116a26229b60d9ff8f）：**有毛病**（v-000003，defect_step=4，不签发）。\n\n一、依赖段诊断（回应你的问题）：`## 依赖` 表这次**读得出了**。`verify.cited_surface` 返回 `checked=true, surface_n=2, problems=[], not_in_ledger=[]`；两条分别是 stmt:000030（clique，第 1 步原句「空集是团」）与 stmt:000043（clique number，第 2 步原句「该记号另在在册概念 clique number（stmt:000043）中定义」）。上一轮的 `dependency_section_unreadable` 已消除，五列问题不再出现。\n\n二、缺陷（唯一一条，error，第 4 步）：第 4 步断言「只用到『clique』（000030）、『clique number』（000043）与『顶点数』等先行概念，不以 maximum clique 自身为定义项」，但第 2 步同时把 stmt:000043 当作 ω(G) 的在册定义依据，而 000043 的在册定义是「图 G 的团数 ω(G)，即 G 中**最大团**的顶点数」——「最大团」正是本稿正在定义的 maximum clique（000033）。于是形成 000033→000043→000033 的语义依赖回环（不是字面抄录问题：000043 的稿 `## 依赖` 段为空，cited_surface=[] 只能说明它没写字面 stmt 号，消不掉这层语义依赖）。所以「无循环」这一关未过。\n\n三、最小补法（退回给 B，改一处即可）：在第 2 步把 ω(G) 的唯一独立定义写成公式定义「ω(G) := max{|A| : A 是 G 的团}」，并**去掉或改写**「该记号另在在册概念 clique number（stmt:000043）中定义」这句把它当定义依据的引用；同时把 `## 依赖` 第 2 行对 stmt:000043 的登记相应删除或改标为「仅同名记号注记、不作定义依据」。第 4 步的「无循环」段随之改为只列 clique（000030）与顶点数等先行概念。改完（正文 sha 会变，属新的一份）重送即可。\n\n四、其余六条角度已过，无需重写：前提轴上「G 为有限简单图」已在第 1 步显式声明（本文所论之图均为有限简单图），有限性真被用到（团全体 ⊆ V(G) 的幂集，有限）；计算轴：max{|A|:A 是团} 定义与 000030 的「空集与单点集都诱导完全图」一致；强度轴：命题是外部文献概念行（origin=external_lit, kind=concept, grade=not_applicable），第 3 步已把行末「the corollary uses it as A…」标为用法注记、不属定义内容，未夸大；台账一致轴：与被审的 000033 行字面一致；依赖面轴：两条在册概念均已登记且引用原句逐字可回。",
+        "evidence": [
+          "stmt:000033",
+          "stmt:000030",
+          "stmt:000043",
+          "v-000003",
+          "manuscripts/B/b-proof-000033.md"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 53248,
+        "prompt_cache_miss_tokens": 5021,
+        "tokens_in": 58269,
+        "tokens_out": 1095,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000590"
+    }
+  ],
+  "final": "重审 manuscripts/B/b-proof-000033.md（文件 sha 632ab763b0d75a43c4504818c1325eb1568f075b262000116a26229b60d9ff8f）：**有毛病**（v-000003，defect_step=4，不签发）。\n\n一、依赖段诊断（回应你的问题）：`## 依赖` 表这次**读得出了**。`verify.cited_surface` 返回 `checked=true, surface_n=2, problems=[], not_in_ledger=[]`；两条分别是 stmt:000030（clique，第 1 步原句「空集是团」）与 stmt:000043（clique number，第 2 步原句「该记号另在在册概念 clique number（stmt:000043）中定义」）。上一轮的 `dependency_section_unreadable` 已消除，五列问题不再出现。\n\n二、缺陷（唯一一条，error，第 4 步）：第 4 步断言「只用到『clique』（000030）、『clique number』（000043）与『顶点数』等先行概念，不以 maximum clique 自身为定义项」，但第 2 步同时把 stmt:000043 当作 ω(G) 的在册定义依据，而 000043 的在册定义是「图 G 的团数 ω(G)，即 G 中**最大团**的顶点数」——「最大团」正是本稿正在定义的 maximum clique（000033）。于是形成 000033→000043→000033 的语义依赖回环（不是字面抄录问题：000043 的稿 `## 依赖` 段为空，cited_surface=[] 只能说明它没写字面 stmt 号，消不掉这层语义依赖）。所以「无循环」这一关未过。\n\n三、最小补法（退回给 B，改一处即可）：在第 2 步把 ω(G) 的唯一独立定义写成公式定义「ω(G) := max{|A| : A 是 G 的团}」，并**去掉或改写**「该记号另在在册概念 clique number（stmt:000043）中定义」这句把它当定义依据的引用；同时把 `## 依赖` 第 2 行对 stmt:000043 的登记相应删除或改标为「仅同名记号注记、不作定义依据」。第 4 步的「无循环」段随之改为只列 clique（000030）与顶点数等先行概念。改完（正文 sha 会变，属新的一份）重送即可。\n\n四、其余六条角度已过，无需重写：前提轴上「G 为有限简单图」已在第 1 步显式声明（本文所论之图均为有限简单图），有限性真被用到（团全体 ⊆ V(G) 的幂集，有限）；计算轴：max{|A|:A 是团} 定义与 000030 的「空集与单点集都诱导完全图」一致；强度轴：命题是外部文献概念行（origin=external_lit, kind=concept, grade=not_applicable），第 3 步已把行末「the corollary uses it as A…」标为用法注记、不属定义内容，未夸大；台账一致轴：与被审的 000033 行字面一致；依赖面轴：两条在册概念均已登记且引用原句逐字可回。",
+  "evidence": [
+    "stmt:000033",
+    "stmt:000030",
+    "stmt:000043",
+    "v-000003",
+    "manuscripts/B/b-proof-000033.md"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 11,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 20,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 10,
+    "tokens_in": 477902,
+    "tokens_out": 49520,
+    "usd": 0.035221,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 10,
+    "no_request_calls": 0,
+    "hit": 450176,
+    "miss": 27726,
+    "unknown_calls": 0,
+    "tokens_in": 477902,
+    "hit_rate": 0.942,
+    "mismatched_calls": 0,
+    "saved_usd": 0.066176,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 357.328,
+  "end_ts": "2026-12-22T21:16:56+08:00",
+  "notes": [
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000589：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 450176 / 未命中 27726 token，命中率 94.2%（10 次调用）；按 modelcost 口径估算可省 约 0.066176 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000596（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "重审 manuscripts/B/b-proof-000033.md（文件 sha 632ab763b0d75a43c4504818c1325eb1568f075b262000116a26229b60d9ff8f）：**有毛病**（v-000003，defect_step=4，不签发）。\n\n一、依赖段诊断（回应你的问题）：`## 依赖` 表这次**读得出了**。`verify.cited_surface` 返回 `checked=true, surface_n=2, problems=[], not_in_ledger=[]`；两条分别是 stmt:000030（clique，第 1 步原句「空集是团」）与 stmt:000043（clique number，第 2 步原句「该记号另在在册概念 clique number（stmt:000043）中定义」）。上一轮的 `dependency_section_unreadable` 已消除，五列问题不再出现。\n\n二、缺陷（唯一一条，error，第 4 步）：第 4 步断言「只用到『clique』（000030）、『clique number』（000043）与『顶点数』等先行概念，不以 maximum clique 自身为定义项」，但第 2 步同时把 stmt:000043 当作 ω(G) 的在册定义依据，而 000043 的在册定义是「图 G 的团数 ω(G)，即 G 中**最大团**的顶点数」——「最大团」正是本稿正在定义的 maximum clique（000033）。于是形成 000033→000043→000033 的语义依赖回环（不是字面抄录问题：000043 的稿 `## 依赖` 段为空，cited_surface=[] 只能说明它没写字面 stmt 号，消不掉这层语义依赖）。所以「无循环」这一关未过。\n\n三、最小补法（退回给 B，改一处即可）：在第 2 步把 ω(G) 的唯一独立定义写成公式定义「ω(G) := max{|A| : A 是 G 的团}」，并**去掉或改写**「该记号另在在册概念 clique number（stmt:000043）中定义」这句把它当定义依据的引用；同时把 `## 依赖` 第 2 行对 stmt:000043 的登记相应删除或改标为「仅同名记号注记、不作定义依据」。第 4 步的「无循环」段随之改为只列 clique（000030）与顶点数等先行概念。改完（正文 sha 会变，属新的一份）重送即可。\n\n四、其余六条角度已过，无需重写：前提轴上「G 为有限简单图」已在第 1 步显式声明（本文所论之图均为有限简单图），有限性真被用到（团全体 ⊆ V(G) 的幂集，有限）；计算轴：max{|A|:A 是团} 定义与 000030 的「空集与单点集都诱导完全图」一致；强度轴：命题是外部文献概念行（origin=external_lit, kind=concept, grade=not_applicable），第 3 步已把行末「the corollary uses it as A…」标为用法注记、不属定义内容，未夸大；台账一致轴：与被审的 000033 行字面一致；依赖面轴：两条在册概念均已登记且引用原句逐字可回。",
+    "evidence": [
+      "stmt:000033",
+      "stmt:000030",
+      "stmt:000043",
+      "v-000003",
+      "manuscripts/B/b-proof-000033.md"
+    ]
+  },
+  "task_id": "t-000590"
+}

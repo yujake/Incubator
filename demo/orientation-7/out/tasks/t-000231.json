@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:34:47+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2352,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"三份 F 证明稿已按稿路径登记进 statements（只递指针，命题/证明/依赖全部从稿里读；以每份稿的 `## 命题` 一节认命题，不按错位的稿头标题）：\\n\\n| 稿 | → stmt | kind | 现算等级 | V 签 | 依赖边 | 档位 |\\n|---|---|---|---|---|---|---|\\n| manuscripts/F/f-proof-000000.md（sha e217f37e…） | **stmt:000064** | proposition | pre_theorem | 成立（u-000003，盖现行正文 sha） | 4 条（000005/000002/000003/000022） | T1 |\\n| manuscripts/F/f-proof-000001.md（sha 7068b31c…） | **stmt:000065** | theorem | pre_theorem | 成立（u-000005，盖现行正文 sha） | 4 条（000005/000002/000003/000022） | T3 |\\n| manuscripts/F/f-proof-000002.md（sha 568f6f25…） | **stmt:000066** | lemma | pre_theorem | 成立（u-000007，盖现行正文 sha） | 4 条（000053/000005/000002/000003） | T1 |\\n\\n命题按 `## 命题` 认，与稿头标题错位的情况已按指正处理：f-proof-000001 → 强连通定向存在性定理（000065，稿头写 P3）；f-proof-000002 → k>n/2 正则图的三角形计数/连通无桥引理（000066，稿头写 P1）；f-proof-000000 → 全局三角定向存在性刻画（000064）。\\n\\n三条的收录回执都带 `conjecture_ledger.landed_by=statement`、`reviewed_by_proof={\\\"1\\\":true}`、`registration_settled` 各收口 1 条 b-register 义务项（t-000090 / t-000199 / t-000214，全部 completed），`proof_vs_source` 均 same=true（与稿逐字相同）。round-trip 回读 stmt:000064 确认：statement_full 取自稿、grade=pre_theorem、bits.reviewed_by_proof={1:true}、derived_from=[000002,000003,000005,000022]。\\n\\n二阶段：这三份都是「F 产出 + 真 V 签（盖现行正文 sha）」的自产稿，按 2026-12-22 口径不自动进入二阶段、不拦收工；`optimized_by_proof={\\\"1\\\":false}` 如实留读（仅点名优化时才动）。\\n\\n另：本轮新到的板项 t-000233（V 指出 000036#p1 缺陷需重送或放弃）与 t-000032 那一族是另一笔旧账，不在本次「登记三份 F 稿」的委托内；如需我处置 000036 的改稿重送，请另派。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261222-193447-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 9, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "28e14019b7da0bfb7e9645fe458a523ccbfcfdfc6aa6048f6c95816a66d40479",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000231"
+}

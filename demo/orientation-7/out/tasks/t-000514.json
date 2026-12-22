@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:57:43+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3299,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：有毛病；defect_step = 2。\\n\\n审的是 manuscripts/B/b-proof-000028.md（稿 sha 0bb6a02b…，其中 `## 证明` 一节 sha = 4b10cca36d4ea85545c0a19b4272e0779051490c8ed259040716bb714f1704c8）。该证明全文逐字即 v-000002 已经打回的那一版，v-000001 所指的命题层与桥接问题已在第 1 步补上，但第 2、3 步未改。\\n\\n写入记录：verify.verify_proof 这一趟被重送闸挡下（同一份正文 sha 4b10cca3… 上已有秘书语义判 axis=fault 的 v-000002 ⇒ 框架按「同一份正文不重复判」打回，这一趟不落新台账行、不签发，sign_issuance.issued=false）。要重新起门槛必须改字使正文 sha 变化。\\n\\nfindings（逐条带步号）：\\n1) 【第2步·error·承重】原文「与选择无关。该定向的弧方向由线性顺序唯一决定，换顶点标号只换同构类，不依赖代表元选取。」只证了「序 → 定向」（给定线性顺序，弧方向被唯一决定）；命题「A K↻3-free orientation of a complete graph, which induces a unique vertex ordering」断的是「定向 → 序」的唯一性，第 2 步没有给出。最小补法：令 x≺y ⟺ x→y；由第 1 步的传递性（x→y、y→z ⇒ x→z）与完全图每对顶点必有一条弧，得 ≺ 严格、完全、传递的严格线性序，且由定向唯一读出 —— 唯一性由此成立。\\n2) 【第2步·warning·措辞】「换顶点标号只换同构类」说反了：新标号得到的是同构的定向，同构类不变，换的是代表元。应改为「换顶点标号得到同构的定向，同构类不变」。\\n3) 【第3步·warning·指代】原文「定向是边集到「两个方向之一」的映射，全体基数为 2^{n(n−1)/2}，有限」未点明所数的是哪个集合：2^{n(n−1)/2} 数的是全部定向；标号 n 顶点上的 K↻3-free 定向恰为 n! 个（每个线性顺序给一个，传递定向唯一决定顺序）。需写清指代。\\n4) 【第3步与命题层·warning】「顶点集有限」是第 3 步新加的限定，命题正文未写；命题是含「which induces a unique vertex ordering」的名词短语，「诱导」的对应关系、是否按同构类商都未说明。命题层措辞的改动属 B（在册行命题正文只读 ⇒ 改正文 = 放弃旧的 + 登记新的）。\\n\\n逐轴核过、没有写成 finding 的部分（不是漏看，是核成立）：第 1 步的桥接正确（若弧 x→y、y→z 而 z→x，则 {x,y,z} 上三条弧首尾相接成有向 3-圈，与 K↻3-free 矛盾 ⇒ 传递定向）；按线性顺序从较前指向较后所得定向任一三角形按序传递 ⇒ K↻3-free，故非空；被引面经 verify.cited_surface 读为空、`## 依赖` 空表合法，无循环那一句与事实相符。\\n\\n下一步（给 B）：补第 2 步反方向（定向 → 唯一线性序）、改第 2 步那句措辞、点明第 3 步基数指代；改到字变（正文 sha 改变）后重送。第 4 条若采纳需在命题层由 B 改，不改不影响第 1–3 条改后过签。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-205737-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 7, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "31bc5b18d776d7261d02f79332d070a63e832cc1f895ac9483441b2c93d9790a",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000514"
+}

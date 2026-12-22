@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T23:58:25+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2866,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"对 manuscripts/F/f-proof-000005.md（正文 sha e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3，未在册，未传命题号）已调 verify_proof，台账落 u-000014：有毛病（negative，未发签；V 稿 verifications/reviews/v-review-000044.md）。**但台账 u-000014 上那条 finding 的记录有误，下面先纠正**：它写「依赖面读数为空、应在依赖表补 stmt:000003 与 stmt:000049」——这与实读不符。verify.cited_surface 回 surface_n=2、not_in_ledger 为空，稿的 `## 依赖` 表两行都在：stmt:000003（用在第 1、2、3 步）、stmt:000049（用在第 2、3、4 步）；table.list 也确认 stmt:000049 是 kind=concept / status=active。所以不要为这条去补依赖行。\\n\\n按正文本身重读后的实质结论：\\n- **成立的部分**：第 1 步把约定挂到 stmt:000003（弧集 A⊆{(u,v): u,v∈V, u≠v}，同一有序对至多一条弧），字面一致；第 2 步有限情形的线性序用双射 f:{1,…,n}→V 逐条验了自反/反对称/传递/完全（n=0 时为空双射成立），无限情形明写依赖选择公理（良序定理）——是用了比必要更强的公理，不是缺陷；σ(e) 取线性序下较小端点、E=∅ 时 A=∅ 已单独交代；第 3 步反向令 E′={{u,v}:(u,v)∈A′}，用「无自环」得 {u,v} 为二元子集、用「任意两不同顶点间至多一条弧」排掉 (u,v) 与 (v,u) 同时在 A′，故 E′ 无重边，G′ 简单；唯一性由 E′ 完全由 A′ 决定，成立。\\n- **要改的一处（defect_step=1，实际在命题与第 2 步都出现）**：命题与第 2 步把弧写成 (σ(e), e∖{σ(e)})，第二个坐标是一个**单元素集合**而不是顶点，与 stmt:000003 的弧定义（有序顶点对）类型不符；字面读，A 落不进 V×V。最小补法：令 τ(e) 为 e∖{σ(e)} 的唯一元素（即另一端），弧写作 (σ(e), τ(e))，命题句与第 2 步两处同改。这一步承重（A 的定义就在这里），故按零 finding 才成立的判据，本次仍判有毛病。\\n- **advisory（不挡签）**：第 4 步「不依赖线性序的选取」的论证抓的是 σ′ 的定义域 E 与 σ′(e)∈e 这两条不随 ≤′ 变，其实刻画谓词「无自环、任意两不同顶点间至多一条弧」里根本不含 ≤，独立性可直接由这一点一句说清；另可顺带注明并非每个定向都来自某个线性序（如 3-圈的定向），免得读者把这句话读成满射断言。\\n\\n改稿后正文 sha 会变（新的一份），按新稿重送 V 即可；这一步不需要再补什么依赖登记。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-235825-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "dbf5ca15f2192b2b5f157f1dd8a52ed6866e8fb8f8260843dd9773652749262d",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000677"
+}

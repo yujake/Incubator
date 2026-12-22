@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T18:54:38+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2533,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"【没查成：材料缺，不是「成立」也不是「有毛病」】送审对象 manuscripts/B/b-proof-000005.md 不存在，这一签不发，台账未落行。\\n\\n我核到的事实（四条独立读数）：\\n1. fs.read(manuscripts/B/b-proof-000005.md) → path_denied「文件不存在」；verify.cited_surface 同路径 → FileNotFoundError，被引面读不出来（checked=false）。\\n2. fs.list(manuscripts, recursive=true) → 全树 23 项，manuscripts/B 下只有 b-proof-000000.md、b-proof-000001.md，没有 b-proof-000005.md。\\n3. statements 表此刻只有两行：000000（小阶连通无桥 k-正则图计数）、000001（4≤n≤7 全局三角定向刻画）；两行 source_lit_id 均为 null，没有任何一行以 lit:000001（《Cyclic Triangle Factors in Regular Tournaments》）为源，也没有你说的「Theorem 4 证明摘要」那条命题。statement 000000 在册的稿是 manuscripts/E/e-num-000000.md 与 manuscripts/B/b-proof-000000.md（后者即前者的 B 副本，sha256=8cb481f4aae8f9a96ab919ad331db5b66508887f119a214be707bf5c697e4610，是「E 的数值实验手稿」体，正文没有 `## 证明` 一节，不能当证明审）。\\n4. verify.list_verifications(statement_id=000000) → 共 0 行，此前从未送审过。\\n\\n所以：statement_id=000000 与 proof_manuscript=manuscripts/B/b-proof-000005.md 对不上号，且该稿在盘上不存在；我既没有可审的正文，也不能把 statement 000000 的数值稿拿来充数（那会是审错对象）。按三态纪律记「没查成（材料缺）」，不是「没找到缺陷」。\\n\\n要 B 做的（重送即可）：① 确认这一次要审的到底是哪条命题 —— 若确是 lit:000001 的 Theorem 4 摘要，先由 B 把该命题登记进 statements（现有两行都不是它）；② 把证明稿按规范名落盘（manuscripts/B/b-proof-<号>.md 或 F 的 manuscripts/F/f-proof-<稿号>.md，须有非空的 `## 证明` 一节）；③ 按上面那一对（statement_id + 真实存在的 proof_manuscript）重新送审，我再做两态判定。\\n\\n未做的事：未调 verify.verify_proof（没有可签的稿，且同一路径已被 fs.read / verify.cited_surface 两次证实不存在，不重试）；未颁发 out/vsigns/<sha>.json（无正文 sha 可签）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-185438-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 13, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "96b2aff658a499295ed798b36677ca1c6b34bfbb094868fd5ab1ba9e8085c5c0",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000018"
+}

@@ -1,0 +1,1578 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审这一份证明稿 manuscripts/F/f-proof-000002.md（稿号 000002，正文 sha 568f6f254ee2…）：用 verify_proof，proof_manuscript 给 manuscripts/F/f-proof-000002.md（不传 proof_no，不传命题号），逐行走查 P3「n 顶点简单 k-正则图、k>n/2 ⇒ 每条边 uv 的 |N(u)∩N(v)| ≥ 2(k−1)−(n−2)=2k−n≥1、G 连通且无桥、每顶点落在三角形中」的每一步：计数界（N(u)∖{v} 与 N(v)∖{u} 同落 V∖{u,v}）、连通性（非邻接两点用直径≤2）、无桥（边在三角形里⇒在圈上）、以及由此可套用 P2 得强连通三角定向的结论；判它成立 / 有毛病并给逐条 findings；有毛病请指到步号与原句。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/F/f-proof-000002.md",
+          "why": "读被审证明稿全文（命题 + 证明 + 依赖 + 签块）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：证明 P1：有限无向简单图 G 存在定向使每个顶点属于某个有向 3-圈，当且仅当每个顶点落在某个三角形中（贪心扩充部分…\n\n- 计划：000000 · 子目标：s1\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：f-proof\n- 产出者：t-000044\n- 正文sha：568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442\n- 命题指纹：9d0e86f3a64b89a4bf8496e868e5b2b028730156b9d8df9f0b0a8c3bae928a9f\n- 命题类型：lemma\n- 登记时间：2026-12-22T19:26:30+08:00\n- 标签：F 攻坚 000000 子目标 s1\n- 版本：2026-12-22T19:26:30+08:00@568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442\n\n## 命题\n\n设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。则：(a) 对每条边 uv∈E，含 uv 的三角形个数等于 |N(u)∩N(v)|，且 |N(u)∩N(v)| ≥ 2(k−1)−(n−2) = 2k−n ≥ 1；(b) G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。\n\n## 证明\n\n1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 |N(v)|=k；称 {x,y,z}⊆V 为一个三角形，若 xy、yz、zx 都是 E 的边。（依据：stmt:000053、stmt:000005、stmt:000002、stmt:000003）\n2. 范围：简单图每个顶点至多有 n−1 个邻点，故 k ≤ n−1；与 k > n/2 合起来得 n/2 < n−1，即 n > 2，故 n ≥ 3，且因 k 为正整数有 k ≥ 1。（依据：stmt:000053）\n3. 对边 uv∈E：w∈N(u)∩N(v) 当且仅当 uw∈E、vw∈E，即 {u,v,w} 三边齐。又因 G 无自环，u∉N(u)、v∉N(v)，故 N(u)∩N(v) 中的元素都不等于 u、v，且 uv∈E 蕴含 u≠v。于是含 uv 的三角形与集合 N(u)∩N(v) 一一对应，含 uv 的三角形个数等于 |N(u)∩N(v)|。（依据：stmt:000005）\n4. 对边 uv∈E：由 uv∈E 有 v∈N(u)、u∈N(v)，故 N(u)∩N(v) = (N(u)∖{v}) ∩ (N(v)∖{u})。两边集合 N(u)∖{v} 与 N(v)∖{u} 都是 V∖{u,v} 的子集，而 |V∖{u,v}| = n−2，且 |N(u)∖{v}| = |N(v)∖{u}| = k−1。两个子集之交至少 (k−1)+(k−1)−(n−2) = 2k−n 个元素，即 |N(u)∩N(v)| ≥ 2k−n。（依据：stmt:000053）\n5. 由 k > n/2 得 2k−n > 0；2k−n 是整数，故 2k−n ≥ 1。结合第 3、4 步：每条边 uv∈E 落在至少 2k−n ≥ 1 个三角形中，这就证明了 (a)。（依据：stmt:000005）\n6. 连通性：任取不同顶点 x,y∈V。若 xy∈E 则 x,y 由长 1 的路相连；若 xy∉E，则 x∉N(x)、y∉N(y)、y∉N(x)、x∉N(y)，故 N(x)、N(y) 都是 V∖{x,y}（n−2 个元素）的子集，各含 k 个元素，于是 |N(x)∩N(y)| ≥ 2k−(n−2) = 2k−n+2 ≥ 3 > 0。取 w∈N(x)∩N(y)，得长 2 的路 x−w−y。所以任意两点都能由长度至多 2 的路相连，G 连通。（依据：stmt:000053）\n7. 无桥：设 e=uv∈E。由第 5 步存在 w∈N(u)∩N(v)（即 {u,v,w} 为三角形，且 w∉{u,v}）。任取 x,y∈V 及 G 中一条 x-y 路 P：若 P 不使用 e，则 P 已在 G−e 中；若 P 使用 e，则把其中使用 e 的那一步（u→v 或 v→u）替换为 u−w−v（或 v−w−u），得到一条不含 e 的 x-y 游走，游走中含一条 x-y 路，故 x、y 在 G−e 中仍连通。于是 G−e 连通对每条 e 成立，即 G 无桥。（依据：stmt:000005）\n8. 每顶点在三角形中：设 v∈V。由第 2 步 k ≥ 1，故存在 u∈…（落档截断，原 2598 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000002.md",
+          "encoding": "utf-8",
+          "bytes_read": 4455,
+          "total_bytes": 4455,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 36,
+          "total_lines": 36,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 36 行",
+          "file_chars": 2598,
+          "shown_chars": 2598,
+          "line_range": [
+            1,
+            36
+          ],
+          "sha256": "c81ccd2971215284f7badced9525a6e92e8a022f9974d370b3b4e7e672cf724b"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1391,
+        "tokens_in": 39151,
+        "tokens_out": 59,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000209"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000002.md"
+        },
+        "why": "读这一份稿的被引面（引到的命题、等级、依赖原话）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/F/f-proof-000002.md",
+          "surface": [
+            {
+              "stmt_id": "000053",
+              "label": "regular graph",
+              "statement_text": "A graph that is r-regular for some degree r; in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r.",
+              "grade": "not_applicable",
+              "dep_quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …"
+            },
+            {
+              "stmt_id": "000005",
+              "label": "triangle",
+              "statement_text": "A 3-cycle is also called a triangle.",
+              "grade": "not_applicable",
+              "dep_quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …"
+            },
+            {
+              "stmt_id": "000002",
+              "label": "oriented graph",
+              "statement_text": "An orientation of a simple graph is referred to as an oriented graph.；A digraph in which there is at most one arc between any pair of vertices; the text uses D as an oriented graph.",
+              "grade": "not_applicable",
+              "dep_quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …"
+            },
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "statement_text": "有向图；本文只考虑不含自环和平行弧的有向图。",
+              "grade": "not_applicable",
+              "dep_quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …"
+            }
+          ],
+          "surface_n": 4,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 2932,
+        "tokens_in": 41332,
+        "tokens_out": 127,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000209"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 200,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade"
+          ]
+        },
+        "why": "核被引四条在台账里的类型/等级，并看有没有与本稿命题同文的在册条目"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000000",
+              "label": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k",
+              "kind": "conjecture",
+              "status": "active",
+              "grade": "pre_theorem"
+            },
+            {
+              "stmt_id": "000001",
+              "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "status": "active",
+              "grade": "strong_conjecture"
+            },
+            {
+              "stmt_id": "000002",
+              "label": "oriented graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000004",
+              "label": "triangle-free oriented graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000005",
+              "label": "triangle",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000006",
+              "label": "minimum outdegree",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000007",
+              "label": "minimum indegree",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000008",
+              "label": "minimum semidegree",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000009",
+              "label": "l-cycle",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000010",
+              "label": "Caccetta-Häggkvist conjecture",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000011",
+              "label": "distance",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000012",
+              "label": "diameter",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000013",
+              "label": "transitive triangle",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000014",
+              "label": "xy-butterfly",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000015",
+              "label": "4-cycle",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000016",
+              "label": "5-cycle",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000017",
+              "label": "6-cycle",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000018",
+              "label": "outneighbourhood",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000019",
+              "label": "inneighbourhood",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000020",
+              "label": "vertex",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000021",
+              "label": "H-free orientation",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000022",
+              "label": "strongly connected triangle",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000023",
+              "label": "balanced complete bipartite graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000024",
+              "label": "extremal families",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000025",
+              "label": "compatible orientations",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000026",
+              "label": "D(G, K↻3)",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000027",
+              "label": "extG(A, B)",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000028",
+              "label": "transitive orientation",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000029",
+              "label": "transitive ordering",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000030",
+              "label": "clique",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000031",
+              "label": "dG(v, W)",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000032",
+              "label": "neighbors of v in W",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000033",
+              "label": "maximum clique",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000034",
+              "label": "Kr+1-free graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000035",
+              "label": "K4-free graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000036",
+              "label": "K−4 graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000037",
+              "label": "disjoint cliques",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000038",
+              "label": "K↻3-free orientation",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000039",
+              "label": "complete tripartite graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000040",
+              "label": "K1,ℓ,ℓ",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000041",
+              "label": "matching",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000042",
+              "label": "vertex-disjoint triangles",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000043",
+              "label": "clique number",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000044",
+              "label": "Mantel’s Theorem",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000045",
+              "label": "Tur´an’s Theorem",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000046",
+              "label": "K3-free graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000047",
+              "label": "independent set",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000048",
+              "label": "maximum matching",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000049",
+              "label": "orientations of graphs",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000050",
+              "label": "strongly connected tournaments",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000051",
+              "label": "triangle-degree",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000052",
+              "label": "triangle-distinct graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000053",
+              "label": "regular graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000054",
+              "label": "adjacency matrix",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000055",
+              "label": "RGn,r",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000056",
+              "label": "f1(G)",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000057",
+              "label": "f2(G)",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000058",
+              "label": "edge switching",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000059",
+              "label": "neighbourhood relation",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000060",
+              "label": "greedy search",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000061",
+              "label": "variable neighbourhood search",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000062",
+              "label": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "status": "active",
+              "grade": "strong_conjecture"
+            },
+            {
+              "stmt_id": "000063",
+              "label": "D 的奇 n 构造图的无桥性与无三角形性",
+              "kind": "conjecture",
+              "status": "active",
+              "grade": "strong_conjecture"
+            }
+          ],
+          "total": 64,
+          "returned": 64,
+          "limit": 200,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 64,
+          "returned": 64,
+          "offset": 0,
+          "limit": 200,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40576,
+        "prompt_cache_miss_tokens": 1451,
+        "tokens_in": 42027,
+        "tokens_out": 9421,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000209"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 30,
+          "offset": 45,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000045",
+              "label": "Tur´an’s Theorem",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000046",
+              "label": "K3-free graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000047",
+              "label": "independent set",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000048",
+              "label": "maximum matching",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000049",
+              "label": "orientations of graphs",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000050",
+              "label": "strongly connected tournaments",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000051",
+              "label": "triangle-degree",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000052",
+              "label": "triangle-distinct graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000053",
+              "label": "regular graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000054",
+              "label": "adjacency matrix",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000055",
+              "label": "RGn,r",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000056",
+              "label": "f1(G)",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000057",
+              "label": "f2(G)",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000058",
+              "label": "edge switching",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000059",
+              "label": "neighbourhood relation",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000060",
+              "label": "greedy search",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000061",
+              "label": "variable neighbourhood search",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable"
+            },
+            {
+              "stmt_id": "000062",
+              "label": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "status": "active",
+              "grade": "strong_conjecture"
+            },
+            {
+              "stmt_id": "000063",
+              "label": "D 的奇 n 构造图的无桥性与无三角形性",
+              "kind": "conjecture",
+              "status": "active",
+              "grade": "strong_conjecture"
+            }
+          ],
+          "total": 64,
+          "returned": 19,
+          "limit": 30,
+          "offset": 45
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 64,
+          "returned": 19,
+          "offset": 45,
+          "limit": 30,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41216,
+        "prompt_cache_miss_tokens": 3813,
+        "tokens_in": 45029,
+        "tokens_out": 4073,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000209"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "正则",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "grade",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'grade' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.search 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；query: string，必填，要查找的子串（不做正则解释）。statements 表按内容面匹配：label / statement_full 做归一化后包含（全半角 / 大小写 / 标点 / 空白不敏感）；归一后为空 ⇒ 受控拒绝；fields: array，限定扫描字段；省略时：statements 表 = label / statement_full（与命题查口同一把尺），其它表 = 全部标量字符串字段。statements 上点名这两列之外的字段 ⇒ 受控拒绝（要按其它；select: array，字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定；limit: integer（参数表是封闭集合：多传一个键会被拒）",
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.list 成功：64；第 2 条 table.search 被拒：statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 4,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.list 成功：64；第 2 条 table.search 被拒：statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 3,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              3,
+              4
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000209"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "正则",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_full",
+            "evidence_kind"
+          ],
+          "limit": 20
+        },
+        "why": "查有没有与本稿命题同文的在册命题行（核“台账一致”这一角）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "正则",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000000",
+              "label": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k",
+              "kind": "conjecture",
+              "status": "active",
+              "statement_full": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k=2→1, k=4→1；n=6: k=2→1, k=3→2, k=4→1, k=5→1。",
+              "evidence_kind": "cross_check"
+            },
+            {
+              "stmt_id": "000062",
+              "label": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "status": "active",
+              "statement_full": "设 G 为 n ∈ {8,9,10} 上的简单连通无桥 k-正则图，(n,k) ∈ {(8,3),(8,4),(8,5),(9,4),(9,6),(10,6)}。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。",
+              "evidence_kind": "cross_check"
+            },
+            {
+              "stmt_id": "000063",
+              "label": "D 的奇 n 构造图的无桥性与无三角形性",
+              "kind": "conjecture",
+              "status": "active",
+              "statement_full": "对 (n,k) ∈ {(9,4),(11,4),(13,6),(15,6)}，D 的奇 n 构造（q:000001 notes 第 (3) 条）所给的图 G 是 n 顶点简单、连通、无桥的 k-正则图，且其顶点 v 不属于任何三角形（从而 G 没有全局三角定向）。",
+              "evidence_kind": "cross_check"
+            }
+          ],
+          "total": 3,
+          "returned": 3
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 3,
+          "returned": 3,
+          "matched_fields": {
+            "000000": [
+              "label",
+              "statement_full"
+            ],
+            "000062": [
+              "label",
+              "statement_full"
+            ],
+            "000063": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_full",
+            "evidence_kind"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44160,
+        "prompt_cache_miss_tokens": 3544,
+        "tokens_in": 47704,
+        "tokens_out": 5418,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000209"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000002.md",
+          "readonly_facts": "被审稿：manuscripts/F/f-proof-000002.md（稿号 000002，正文 sha 568f6f254ee2…，文件 sha c81ccd2971215284f7badced9525a6e92e8a022f9974d370b3b4e7e672cf724b）；未给命题号，按未在册档送审。\n## 逐行读（written-as-is）\n第 1 步：记 N(v)={w∈V: vw∈E}、|N(v)|=k、三角形三边齐的定义 —— 定义可读，无自相矛盾。\n第 2 步：简单图 k≤n−1，与 k>n/2 合得 n/2<n−1 ⇒ n>2 ⇒ n≥3，k 为正整数 ⇒ k≥1。式算对（乘 2：n<2n−2）。(依据 stmt:000053 是 regular graph 概念行)\n第 3 步：uv∈E ⇒ u≠v（无自环）；w∈N(u)∩N(v) ⇒ w≠u 且 w≠v ⇒ 含 uv 的三角形与 N(u)∩N(v) 一一对应，个数相等。正确，(a) 的前半。\n第 4 步：v∈N(u)、u∈N(v) ⇒ N(u)∩N(v)=(N(u)∖{v})∩(N(v)∖{u})；两集合都是 V∖{u,v}（n−2 个元素）的子集，各 k−1 个 ⇒ 交至少 (k−1)+(k−1)−(n−2)=2k−n。包含排除用的就是 n−2 这个上界，数对。\n第 5 步：k>n/2 ⇒ 2k−n>0，整数 ⇒ 2k−n≥1；结合 3、4 得每条边至少落在 1 个三角形里，(a) 证毕。正确。\n第 6 步：非邻接 x,y ⇒ y∉N(x)、x∉N(y)、且无自环 ⇒ N(x),N(y)⊆V∖{x,y}，各 k 个 ⇒ |N(x)∩N(y)|≥2k−(n−2)=2k−n+2≥3>0，取 w 得长 2 路 x−w−y；邻接则长 1 路 ⇒ 任意两点可由长度≤2 的路相连 ⇒ G 连通。正确。\n第 7 步：设 e=uv，由第 5 步（经第 3 步 w∉{u,v}）存在 w∈N(u)∩N(v)；对任一道 x-y 路 P，不用 e 则在 G−e 中，用 e 则把那一步换成 u−w−v（或对称），得一条不含 e 的游走，游走含一条 x-y 路 ⇒ G−e 连通；连通性由第 6 步给（保证 x-y 路存在）⇒ 每条 e 非桥，G 无桥。正确。\n第 8 步：k≥1（第 2 步）⇒ 任取 v 有 u∈N(v)，uv∈E ⇒ 由第 5 步 uv 落在某三角 {u,v,w} 中 ⇒ v 在三角形中。(b) 证毕。正确。\n## 六条角度\n① 前提：图条件（简单、k-正则、k>n/2）全被用到（第 2、5 步）；没有偷偷多用的假设；结论未超出原文；(a)(b) 与命题逐字对应。\n② 计算：第 2、4、5、6 步的算术与包含排除逐项复核，全部吻合（2(k−1)−(n−2)=2k−n；2k−(n−2)=2k−n+2）。\n③ 逻辑：无循环依赖（3→4→5→6,7,8；7 引 6 与 5；8 引 2 与 5）；情形划分（邻接/非邻接；路用 e/不用 e）穷尽。\n④ 强度：结论与命题一字不差，无 stronger_than_source。\n⑤ 台账一致：本稿未在册（无命题号），table 里没有同文行；所引四条 000053/000005/000002/000003 均为 concept（grade=not_applicable）定义行，不是定理引理，不存在引到猜想/已作废命题的问题；依赖段原话与第 1 步文本一致。\n⑥ 依赖面：正文点了名的前置都写进了依赖段（第 1、2、4、6、8 步 ↔ stmt:000053；第 1、3、5、7、8 步 ↔ stmt:000005，与依赖表逐步吻合）；无该引而没引的。第 1 步另引了 stmt:000002（oriented graph）与 stmt:000003（digraph）两条概念行而本证明未用到有向概念 —— 属多引不属该引未引，不影响任何一步的推理，不记为要改的缺陷（仅提示可删，非缺陷）。\n## 反例尝试（失败，记录以说明试过）\n- 最小情形 n=3,k=2（K3）：边 uv 有 |N(u)∩N(v)|=1，2k−n=1，等号成立；连通、无桥、每顶点在三角中。\n- n=4,k=3（K4）：|N(u)∩N(v)|=2=2k−n；成立。\n- 2k−n 取最小正值的 n=5,k=3：2k−n=1，包含排除下界刚好够；非邻接两点交至少 3 个邻点，仍成立。\n- 试把第 4 步的 n−2 换成 n（多算两个位置）：会得 2k−n−2，可能为负 —— 但第 4 步已显式证明 N(u)∖{v}、N(v)∖{u} 都落在 V∖{u,v}（因无自环且已去掉 v/u），此路走不通。\n- 试在第 7 步找反例（e 在三角形里却不是非桥）：不存在 —— 含 e 的三角形本身是含 e 的圈，三角形内两点间有绕路。\n## 结论\n沿六条角度逐条过完，未找到任何一处要改的：findings 为空，判 成立。\n（说明：稿头 “证明 P1：…” 是计划/子目标标签的框架渲染元数据，不在 ## 命题/## 证明 内；本稿命题类型标为 lemma，二者不冲突，不构成这份证明的缺陷。）",
+          "why": "把这一份稿按写成后的样子整体重读后落两态结论：逐行走查 8 步计数界/连通性/无桥/每顶点在三角中，六条角度都很干净，findings 为空 ⇒ 成立"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_unregistered_signed",
+          "statement_id": "",
+          "verification_id": "u-000007",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "manuscript_signed": true,
+            "manuscript_write": {
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "state": "written",
+              "path": "manuscripts/F/f-proof-000002.md",
+              "line": 4,
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "proof_sha256": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
+                "at": "2026-12-22T19:29:01+08:00",
+                "signer": "secretary:F",
+                "ledger": "verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl#u-000007",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442；时间=2026-12-22T19:29:01+08:00；签名者=secretary:F；台账=verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl#u-000007；手稿号=000002",
+                "problem": "",
+                "manuscript_id": "000002",
+                "manuscript_key": "000002",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000002 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
+              "signed_sha256": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
+              "why": "签由收方秘书 secretary:F 落进 `manuscripts/F/f-proof-000002.md`（连续 2/2 成立；V 只颁发，不写块）"
+            },
+            "sign_issued": true,
+            "written": false,
+            "filed": "not_read_by_v",
+            "already_signed": false,
+            "reason": "签块在 `manuscripts/F/f-proof-000002.md` 第 4 行（未在册那一档：块上命题号=未在册、手稿号=这一份稿的稿号）",
+            "v_review": {},
+            "registration": {
+              "checked": true,
+              "state": "opened",
+              "key": "b-register@000002@568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
+              "item_id": "t-000214",
+              "owner": "",
+              "owner_known": false,
+              "code": "",
+              "reason": "新开「必须收录」义务 t-000214（没有可判定的收件实例 ⇒ 按角色地址，由该角色的实例领取）",
+              "wake": {
+                "checked": true,
+                "state": "role_addressed",
+                "task_id": "",
+                "at": "",
+                "key": "b-awake@000002@568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
+                "instance": "",
+                "instance_code": "",
+                "reason": "这一条按角色地址落在板上（b-awake@000002@568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442）：盘上有 6 趟 B 的台账号，而没有点名收件实例 ⇒ 不按「唯一在飞 / 最近开始」挑一趟（该角色任一实例都能领，见 `Conductor.open_items_for`）"
+              },
+              "owner_instance": "",
+              "owner_source": "role",
+              "owner_instance_code": "",
+              "recipient_address": "",
+              "recipient_state": "unowned",
+              "owner_why": "没有可判定的收件实例 ⇒ 这一条按角色地址落在板上（不按「唯一在飞 / 最近开始」挑一趟）",
+              "problems": [],
+              "statement_id": ""
+            },
+            "signed_delivery": {
+              "checked": true,
+              "state": "dispatched",
+              "receipt": "delivered",
+              "item_id": "t-000215",
+              "key": "v-signed@46d74bdf0f6e",
+              "role": "F",
+              "parent_task_id": "t-000044",
+              "reason": "已投给 t-000044 的板项 t-000215",
+              "detail_path": "V 已经把签签进稿里：`manuscripts/F/f-proof-000002.md`\n- 稿路径：`manuscripts/F/f-proof-000002.md`\n- 正文 sha256：`568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442`\n- 签 id：`out/vsigns/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.json`\n- 签于：2026-12-22T19:29:01+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:F；台账：`verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl#u-000007`\n- 门槛：2/2（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。\n",
+              "existing": false
+            }
+          },
+          "ledger": "verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl#u-000007",
+          "reason": "（未在册）签由收方秘书 secretary:F 落进 `manuscripts/F/f-proof-000002.md`（连续 2/2 成立；V 只颁发，不写块）",
+          "detail": "签块由收方秘书落进了 `manuscripts/F/f-proof-000002.md`（连续 2/2 成立；背书台账 `verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl#u-000007`）——B 收录这条命题时从稿上读到它、按正文 sha 认领；这里 `signed_bit3=False` 是诚实的：没有命题行可翻。没有命题号是这一档的常态（业主 2026-11-05：V 不假定有号，全签在稿上）。 收编义务：opened（新开「必须收录」义务 t-000214（没有可判定的收件实例 ⇒ 按角色地址，由该角色的实例领取））；已召唤/叫醒 B：role_addressed （时刻没读到）。这一条按角色地址落在板上（b-awake@000002@568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442）：盘上有 6 趟 B 的台账号，而没有点名收件实例 ⇒ 不按「唯一在飞 / 最近开始」挑一趟（该角色任一实例都能领，见 `Conductor.open_items_for`）",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "没问题",
+            "axis": "clean",
+            "unwired": false,
+            "reason": "V（验证者）明确逐行复核了证明各步，并判定推导与边界情形均成立、未发现需改之处，未指出任何缺陷。",
+            "basis": [
+              "逐行复核定义、交集下界、边上三角形计数、连通性、无桥与每点属于三角形各步，推导与边界情形均成立，未发现需改之处。",
+              "\"findings\":[]"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000952",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 906,
+              "prompt_sha256": "1f7e5fada52eb6c60421abf945ae4b3eb504efd0e76abe6c4b36b61025e4ed60",
+              "tokens": 1968,
+              "usd": 0.000379
+            },
+            "verdict": "成立",
+            "defect_step": null,
+            "fault_kind": "",
+            "fault_cause": "report_gap",
+            "report_gap": "未记录反例构造尝试的具体情况。",
+            "advisory_kind": "",
+            "statement_id": "",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"逐行复核定义、交集下界、边上三角形计数、连通性、无桥与每点属于三角形各步，推导与边界情形均成立，未发现需改之处。\",\"findings\":[],\"citation_checks\":[]}",
+              "ledger_row": {
+                "verdict": "成立",
+                "defect_step": null
+              }
+            },
+            "defect_scope": "",
+            "defect_step_basis": "",
+            "source": "secretary:v_reply_defect"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "",
+              "verification_id": "u-000006",
+              "at": "2026-12-22T19:28:40+08:00",
+              "proof_sha256": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
+              "review_call": "46d74bdf0f6e",
+              "review_pass": 1,
+              "object_sha256": "c81ccd2971215284f7badced9525a6e92e8a022f9974d370b3b4e7e672cf724b",
+              "object_path": "manuscripts/F/f-proof-000002.md"
+            },
+            {
+              "pass": 2,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "signed",
+              "verification_id": "u-000007",
+              "at": "2026-12-22T19:29:01+08:00",
+              "proof_sha256": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
+              "review_call": "46d74bdf0f6e",
+              "review_pass": 2,
+              "object_sha256": "c81ccd2971215284f7badced9525a6e92e8a022f9974d370b3b4e7e672cf724b",
+              "object_path": "manuscripts/F/f-proof-000002.md"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46848,
+        "prompt_cache_miss_tokens": 2291,
+        "tokens_in": 49139,
+        "tokens_out": 5412,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000209"
+    },
+    {
+      "index": 7,
+      "shape": "final",
+      "payload": {
+        "final": "V 判词：成立（findings 为空）。已用 verify_proof 对 manuscripts/F/f-proof-000002.md（正文 sha 568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442）逐行整体重读，落台账 verifications/pending/568f6f25….jsonl#u-000007，连续 2/2 成立、签块已由收方秘书 secretary:F 落进该稿第 4 行。\n\n逐行核对（按写成后的样子）：第 1 步定义 N(v)={w∈V: vw∈E}、|N(v)|=k、三角形＝三边齐 —— 定义自洽。第 2 步 k≤n−1 与 k>n/2 合推 n>2（乘 2 得 n<2n−2）⇒ n≥3、k≥1 —— 边界对。第 3 步 uv∈E ⇒ u≠v（无自环），w∈N(u)∩N(v) ⇒ w≠u,v，故含 uv 的三角形与 N(u)∩N(v) 一一对应 —— 得 (a) 前半。第 4 步 N(u)∖{v}、N(v)∖{u} 均含 k−1 个元素且同落 V∖{u,v}（n−2 个），|N(u)∩N(v)| ≥ (k−1)+(k−1)−(n−2)=2k−n —— 容斥算式逐项对。第 5 步 2k−n>0 且为整数 ⇒ ≥1 —— 得 (a)。第 6 步 非邻接 x,y：y∉N(x)、x∉N(y) ⇒ N(x),N(y) ⊆ V∖{x,y}，|N(x)∩N(y)| ≥ 2k−(n−2)=2k−n+2 ≥ 3>0 ⇒ 长 2 的路，直径≤2、G 连通 —— 成立（这一步比第 4 步多算的 +2 用得对）。第 7 步 由第 5 步取 w∈N(u)∩N(v)，把路上 u→v 换成 u−w−v，游走含路 ⇒ G−e 连通 ⇒ 无桥 —— 成立（依赖第 6 步的连通性已在前）。第 8 步 k≥1 ⇒ 存在邻点 u ⇒ 由第 5 步得含该边（从而含 v）的三角形 —— 得 (b)。\n\n六条角度结论：①前提未偷加；②计算（2k−2−n+2、2k−n+2 两处）核过；③逻辑（一一对应、量词、连通→无桥的依赖顺序）核过；④结论强度与 命题 字面 (a)(b) 逐字一致，未越出（题目提到的『套用 P2 得强连通三角定向』不在本稿 命题 字面内，未据此要求补写）；⑤台账：被引 stmt:000053/000005/000002/000003 皆 kind=concept、grade=not_applicable（概念行，无 proof 依赖诉求），无低等级命题被引；⑥依赖面：稿内 `## 依赖` 与正文 `（依据：stmt:…）` 相符，无该引未引。报告质量读数（不写 finding）：稿未记录反例尝试（report_gap）；稿头『证明 P1：…』系计划子目标标签，与 命题 段（lemma 型 k-正则命题）非同一层元数据，不构成证明缺陷。\n\n未由我落的部分：签的写盘/席位在册门槛按框架现数走——未在册档这一签已由框架按同一正文 sha 颁发并写入稿上签块（台账 u-000007），正式台账位（五元位第 3 位）仍由收方秘书/B 收录时按 sha 认领。",
+        "evidence": [
+          "manuscripts/F/f-proof-000002.md",
+          "verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl#u-000007",
+          "u-000006",
+          "u-000007",
+          "stmt:000053",
+          "stmt:000005",
+          "stmt:000002",
+          "stmt:000003",
+          "t-000214"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48384,
+        "prompt_cache_miss_tokens": 4405,
+        "tokens_in": 52789,
+        "tokens_out": 1184,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000209"
+    }
+  ],
+  "final": "V 判词：成立（findings 为空）。已用 verify_proof 对 manuscripts/F/f-proof-000002.md（正文 sha 568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442）逐行整体重读，落台账 verifications/pending/568f6f25….jsonl#u-000007，连续 2/2 成立、签块已由收方秘书 secretary:F 落进该稿第 4 行。\n\n逐行核对（按写成后的样子）：第 1 步定义 N(v)={w∈V: vw∈E}、|N(v)|=k、三角形＝三边齐 —— 定义自洽。第 2 步 k≤n−1 与 k>n/2 合推 n>2（乘 2 得 n<2n−2）⇒ n≥3、k≥1 —— 边界对。第 3 步 uv∈E ⇒ u≠v（无自环），w∈N(u)∩N(v) ⇒ w≠u,v，故含 uv 的三角形与 N(u)∩N(v) 一一对应 —— 得 (a) 前半。第 4 步 N(u)∖{v}、N(v)∖{u} 均含 k−1 个元素且同落 V∖{u,v}（n−2 个），|N(u)∩N(v)| ≥ (k−1)+(k−1)−(n−2)=2k−n —— 容斥算式逐项对。第 5 步 2k−n>0 且为整数 ⇒ ≥1 —— 得 (a)。第 6 步 非邻接 x,y：y∉N(x)、x∉N(y) ⇒ N(x),N(y) ⊆ V∖{x,y}，|N(x)∩N(y)| ≥ 2k−(n−2)=2k−n+2 ≥ 3>0 ⇒ 长 2 的路，直径≤2、G 连通 —— 成立（这一步比第 4 步多算的 +2 用得对）。第 7 步 由第 5 步取 w∈N(u)∩N(v)，把路上 u→v 换成 u−w−v，游走含路 ⇒ G−e 连通 ⇒ 无桥 —— 成立（依赖第 6 步的连通性已在前）。第 8 步 k≥1 ⇒ 存在邻点 u ⇒ 由第 5 步得含该边（从而含 v）的三角形 —— 得 (b)。\n\n六条角度结论：①前提未偷加；②计算（2k−2−n+2、2k−n+2 两处）核过；③逻辑（一一对应、量词、连通→无桥的依赖顺序）核过；④结论强度与 命题 字面 (a)(b) 逐字一致，未越出（题目提到的『套用 P2 得强连通三角定向』不在本稿 命题 字面内，未据此要求补写）；⑤台账：被引 stmt:000053/000005/000002/000003 皆 kind=concept、grade=not_applicable（概念行，无 proof 依赖诉求），无低等级命题被引；⑥依赖面：稿内 `## 依赖` 与正文 `（依据：stmt:…）` 相符，无该引未引。报告质量读数（不写 finding）：稿未记录反例尝试（report_gap）；稿头『证明 P1：…』系计划子目标标签，与 命题 段（lemma 型 k-正则命题）非同一层元数据，不构成证明缺陷。\n\n未由我落的部分：签的写盘/席位在册门槛按框架现数走——未在册档这一签已由框架按同一正文 sha 颁发并写入稿上签块（台账 u-000007），正式台账位（五元位第 3 位）仍由收方秘书/B 收录时按 sha 认领。",
+  "evidence": [
+    "manuscripts/F/f-proof-000002.md",
+    "verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl#u-000007",
+    "u-000006",
+    "u-000007",
+    "stmt:000053",
+    "stmt:000005",
+    "stmt:000002",
+    "stmt:000003",
+    "t-000214"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 8,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 14,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 7,
+    "tokens_in": 317171,
+    "tokens_out": 25694,
+    "usd": 0.019281,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 7,
+    "no_request_calls": 0,
+    "hit": 297344,
+    "miss": 19827,
+    "unknown_calls": 0,
+    "tokens_in": 317171,
+    "hit_rate": 0.9375,
+    "mismatched_calls": 0,
+    "saved_usd": 0.043711,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 165.234,
+  "end_ts": "2026-12-22T19:29:19+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 297344 / 未命中 19827 token，命中率 93.8%（7 次调用）；按 modelcost 口径估算可省 约 0.043711 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000216（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "V 判词：成立（findings 为空）。已用 verify_proof 对 manuscripts/F/f-proof-000002.md（正文 sha 568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442）逐行整体重读，落台账 verifications/pending/568f6f25….jsonl#u-000007，连续 2/2 成立、签块已由收方秘书 secretary:F 落进该稿第 4 行。\n\n逐行核对（按写成后的样子）：第 1 步定义 N(v)={w∈V: vw∈E}、|N(v)|=k、三角形＝三边齐 —— 定义自洽。第 2 步 k≤n−1 与 k>n/2 合推 n>2（乘 2 得 n<2n−2）⇒ n≥3、k≥1 —— 边界对。第 3 步 uv∈E ⇒ u≠v（无自环），w∈N(u)∩N(v) ⇒ w≠u,v，故含 uv 的三角形与 N(u)∩N(v) 一一对应 —— 得 (a) 前半。第 4 步 N(u)∖{v}、N(v)∖{u} 均含 k−1 个元素且同落 V∖{u,v}（n−2 个），|N(u)∩N(v)| ≥ (k−1)+(k−1)−(n−2)=2k−n —— 容斥算式逐项对。第 5 步 2k−n>0 且为整数 ⇒ ≥1 —— 得 (a)。第 6 步 非邻接 x,y：y∉N(x)、x∉N(y) ⇒ N(x),N(y) ⊆ V∖{x,y}，|N(x)∩N(y)| ≥ 2k−(n−2)=2k−n+2 ≥ 3>0 ⇒ 长 2 的路，直径≤2、G 连通 —— 成立（这一步比第 4 步多算的 +2 用得对）。第 7 步 由第 5 步取 w∈N(u)∩N(v)，把路上 u→v 换成 u−w−v，游走含路 ⇒ G−e 连通 ⇒ 无桥 —— 成立（依赖第 6 步的连通性已在前）。第 8 步 k≥1 ⇒ 存在邻点 u ⇒ 由第 5 步得含该边（从而含 v）的三角形 —— 得 (b)。\n\n六条角度结论：①前提未偷加；②计算（2k−2−n+2、2k−n+2 两处）核过；③逻辑（一一对应、量词、连通→无桥的依赖顺序）核过；④结论强度与 命题 字面 (a)(b) 逐字一致，未越出（题目提到的『套用 P2 得强连通三角定向』不在本稿 命题 字面内，未据此要求补写）；⑤台账：被引 stmt:000053/000005/000002/000003 皆 kind=concept、grade=not_applicable（概念行，无 proof 依赖诉求），无低等级命题被引；⑥依赖面：稿内 `## 依赖` 与正文 `（依据：stmt:…）` 相符，无该引未引。报告质量读数（不写 finding）：稿未记录反例尝试（report_gap）；稿头『证明 P1：…』系计划子目标标签，与 命题 段（lemma 型 k-正则命题）非同一层元数据，不构成证明缺陷。\n\n未由我落的部分：签的写盘/席位在册门槛按框架现数走——未在册档这一签已由框架按同一正文 sha 颁发并写入稿上签块（台账 u-000007），正式台账位（五元位第 3 位）仍由收方秘书/B 收录时按 sha 认领。",
+    "evidence": [
+      "manuscripts/F/f-proof-000002.md",
+      "verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl#u-000007",
+      "u-000006",
+      "u-000007",
+      "stmt:000053",
+      "stmt:000005",
+      "stmt:000002",
+      "stmt:000003",
+      "t-000214"
+    ]
+  },
+  "task_id": "t-000209"
+}

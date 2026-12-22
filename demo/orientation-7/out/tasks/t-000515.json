@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:56:23+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2790,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"这一趟没有落下两态判定，也没有签：verify.verify_proof 被闸挡住（reason=statement_scope_fault_unamended，checked=false，未写台账行、未签发）。\\n\\n【事实】\\n1) 上一趟审（v-000001，2026-12-22T19:17:59+08:00）判「有毛病」，缺陷归在命题层（defect_scope=statement）：`## 命题` 只写「The number of neighbors of vertex v in W.」，没有引入被定义项 dG(v, W)，没有给出参数范围（G 有限简单图、v ∈ V(G)、W ⊆ V(G)）与定义式 dG(v, W) := |N(v) ∩ W|；秘书同判 fault / statement（需先补全命题）。\\n2) 这一趟稿子换过（盘上 manuscripts/B/b-proof-000031.md 现 sha256 = f163fb75ad0a11c0b3d07ba5725708458bf38808a9781278806a7e396c381c17；v-000001 那次 object sha 是 46a15a0a…，proof sha 是 ba4438…）：第 1 步现在写全了「设 G 为有限简单图，v ∈ V(G)，W ⊆ V(G)，定义 dG(v, W) := |N(v) ∩ W|」。\\n3) 但命题行没动：statements 000031 仍是 status=active、statement_full 逐字为「The number of neighbors of vertex v in W.」；闸读数 _statement_amend_history 现有 0 条（既无 abandoned / refuted / superseded，也无改 statement_full / label）。被引面为空（verify.cited_surface: surface_n=0，problems 为空），依赖段空表与正文一致。\\n\\n【结论】缺陷仍在命题层：命题原文一字未改，只改证明（把定义与范围写进第 1 步）正是这道闸要挡的形状。因此我不收回归类（没有在 verify_proof 里补 defect_scope=proof / style）—— 命题行字面没变，上一轮的命题层判定没有被撤回的理由。这一趟没有可落的两态结论，也没有签。\\n\\n【要往前走（请 B 定）】\\n(a) 改命题：在册行命题正文只读 ⇒ 放弃 stmt:000031 + 按完整表述重新登记（命题正文要含被定义项 dG(v, W)、定义式 dG(v, W) := |N(v) ∩ W|、参数范围 G 有限简单图 / v ∈ V(G) / W ⊆ V(G)），再重送同一份稿；\\n(b) 若认定概念条（kind=concept，定义来自 lit:000000，p.3）的命题就该保持文献短语、定义式写在证明里即可，那是要由我这一侧显式收回归类（verify_proof 带 defect_scope=proof）才能重开的一档 —— 那是 V 的判断，不由送审方指定；就本稿看，我不做这个撤回。\\n\\n【顺带（不是本次判定）】第 1 步的 |N(v) ∩ W| 用了 N(v)，稿内没有给出它的公式级定义；若重送，顺手补上 N(v) := {u ∈ V(G) : u 与 v 相邻}，可少一处下一轮会被指的地方。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-205615-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "557afce0eb1e726b1374d98ff9c41aacb1b8e7cbae0332a0a102f73c8033e0f0",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000515"
+}

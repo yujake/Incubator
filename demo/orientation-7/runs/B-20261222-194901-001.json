@@ -1,0 +1,4042 @@
+{
+  "role": "B",
+  "task": "B：这一趟派给你的活是 —— 把 F 刚交回的主定理合成推论证明稿登记进 statements（只递指针）：稿是 manuscripts/F 目录下最新的那份 f-proof 手稿（V 刚判「成立」，被签正文 sha 3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8）。请先 fs.list('manuscripts/F') 认出它，再按稿上的 ## 命题 / ## 证明 / ## 依赖 读正文——命题正文、证明正文、kind、evidence_kind 一律由你从稿里读，不要在通知里内联，也不要在通知里抄一遍。登记后回执：命题号、现算等级、V 签读数（verdict 与 sha）；登不上就如实说缺哪一格。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "manuscripts/F"
+        },
+        "why": "先认出最新的 f-proof 手稿"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/F",
+          "entries": [
+            {
+              "name": "f-proof-000000.md",
+              "path": "manuscripts/F/f-proof-000000.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4947,
+              "mtime": "2026-12-22T19:15:02+08:00"
+            },
+            {
+              "name": "f-proof-000001.md",
+              "path": "manuscripts/F/f-proof-000001.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9258,
+              "mtime": "2026-12-22T19:25:02+08:00"
+            },
+            {
+              "name": "f-proof-000002.md",
+              "path": "manuscripts/F/f-proof-000002.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4772,
+              "mtime": "2026-12-22T19:29:06+08:00"
+            },
+            {
+              "name": "f-proof-000003.md",
+              "path": "manuscripts/F/f-proof-000003.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2838,
+              "mtime": "2026-12-22T19:45:17+08:00"
+            }
+          ],
+          "total": 4,
+          "returned": 4,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 4,
+          "returned": 4,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 70272,
+        "prompt_cache_miss_tokens": 1985,
+        "tokens_in": 72257,
+        "tokens_out": 33,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000319"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/F/f-proof-000003.md"
+        },
+        "why": "读最新那份 f-proof 手稿的 ## 命题 / ## 证明 / ## 依赖"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：核对三条依赖命题（stmt:000066 度数条件引理、stmt:000064 全局三角定向刻画、stmt:00006…\n\n- 计划：000001 · 子目标：s1\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8；时间=2026-12-22T19:45:16+08:00；签名者=secretary:F；台账=verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009；手稿号=000003\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：f-proof\n- 产出者：t-000277\n- 正文sha：3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8\n- 命题指纹：443ed3164ff65c5f95d9eb4bcce7da26a969b0cf827a45f37be3ab43831a767d\n- 命题类型：corollary\n- 登记时间：2026-12-22T19:41:18+08:00\n- 标签：F 攻坚 000001 子目标 s1\n- 版本：2026-12-22T19:41:18+08:00@3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8\n\n## 命题\n\n设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。\n\n## 证明\n\n1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n| 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。 | stmt:000053 | 第 1 步 |\n| 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。 | stmt:000066 | 第 2、4 步 |\n| 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向… | stmt:000064 | 第 3、4 步 |\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000003.md",
+          "encoding": "utf-8",
+          "bytes_read": 2838,
+          "total_bytes": 2838,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 32,
+          "total_lines": 32,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 32 行",
+          "file_chars": 1655,
+          "shown_chars": 1655,
+          "line_range": [
+            1,
+            32
+          ],
+          "sha256": "6d6769c94ede51745dc2912578d66cb63c218bbc6e84790f296b4f45e7047f44"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 71168,
+        "prompt_cache_miss_tokens": 1518,
+        "tokens_in": 72686,
+        "tokens_out": 109,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000319"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "每个顶点都属于 D 的某个有向 3-圈",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "origin",
+            "manuscript_id",
+            "quote_verified"
+          ],
+          "limit": 10
+        },
+        "why": "收录前先查这一条推论是不是已经在册（同一性判重），以及看既有 F 手稿行的形状"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['manuscript_id']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'manuscript_id' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.search 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；query: string，必填，要查找的子串（不做正则解释）。statements 表按内容面匹配：label / statement_full 做归一化后包含（全半角 / 大小写 / 标点 / 空白不敏感）；归一后为空 ⇒ 受控拒绝；fields: array，限定扫描字段；省略时：statements 表 = label / statement_full（与命题查口同一把尺），其它表 = 全部标量字符串字段。statements 上点名这两列之外的字段 ⇒ 受控拒绝（要按其它；select: array，字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定；limit: integer（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 71552,
+        "prompt_cache_miss_tokens": 2561,
+        "tokens_in": 74113,
+        "tokens_out": 511,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000319"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "每个顶点都属于 D 的某个有向 3-圈",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "origin",
+            "quote_verified",
+            "evidence_kind",
+            "status"
+          ],
+          "limit": 15
+        },
+        "why": "收录前查这一条推论是否已在册"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "每个顶点都属于 D 的某个有向 3-圈",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000064",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "kind": "proposition",
+              "origin": "own_result",
+              "quote_verified": null,
+              "evidence_kind": "heuristic",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000065",
+              "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+              "kind": "theorem",
+              "origin": "own_result",
+              "quote_verified": null,
+              "evidence_kind": "heuristic",
+              "status": "active"
+            }
+          ],
+          "total": 2,
+          "returned": 2
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 2,
+          "returned": 2,
+          "matched_fields": {
+            "000064": [
+              "statement_full"
+            ],
+            "000065": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "origin",
+            "quote_verified",
+            "evidence_kind",
+            "status"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 73088,
+        "prompt_cache_miss_tokens": 2071,
+        "tokens_in": 75159,
+        "tokens_out": 218,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000319"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000065"
+        },
+        "why": "看同批 F 手稿登记的在册行形状（origin / doc_id / line_range 怎么填）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000065",
+          "origin": "own_result",
+          "kind": "theorem",
+          "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+          "statement_text": "设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。",
+          "statement_full": "设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。",
+          "proof_text": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000002）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减（旧三角形不改动、新三角形含 v），故至多 |V| 轮后无未覆盖顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000002）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上，C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000001.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000002）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减（旧三角形不改动、新三角形含 v），故至多 |V| 轮后无未覆盖顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000002）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上，C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "u-000005",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/pending/7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2.jsonl#u-000005",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2",
+                "manuscript": "manuscripts/F/f-proof-000001.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "1": false
+              },
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [
+            "000002",
+            "000003",
+            "000005",
+            "000022"
+          ],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "manuscripts/F/f-proof-000001.md"
+          },
+          "created_at": "2026-12-22T19:33:56+08:00",
+          "created_by": "t-000231",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+            "same_as": "",
+            "basis": "条件：本条要求有限简单无向图连通、无桥且每个顶点属于某个三角形；候选限定 n∈{4,5,6}、k 合法且图为 n 顶点连通无桥 k-正则简单图，二者不是同一条件组，也不存在等价改写关系。；结论：本条结论是存在强连通定向且每个顶点属于有向 3-圈；候选结论是给出各 (n,k) 对应的图个数表，二者不同。；候选表 000000 的 statement_full 为计数表，与本条的存在性命题不构成同一『条件⇒结论』。；两条命题的条件与结论均不相同：本条讨论连通无桥且每点在三角形中的图存在强定向，候选讨论小阶连通无桥 k-正则图的计数。",
+            "reason": "两条命题的条件与结论均不相同：本条讨论连通无桥且每点在三角形中的图存在强定向，候选讨论小阶连通无桥 k-正则图的计数。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-22T19:33:56+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "F"
+          ],
+          "proof_author_codes": [
+            "t-000044"
+          ],
+          "proof_no": 1,
+          "proof_sha256": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2",
+          "manuscript_id": "000001",
+          "manuscript_family": "f-proof",
+          "manuscripts": {
+            "1": "manuscripts/F/f-proof-000001.md"
+          },
+          "manuscript_sha256": {
+            "1": "132c899e449044bd8022cd4e8e48a55d39476554aa996f2581589b6efdf2a4bd"
+          },
+          "_grade_recomputed": {
+            "checked": true,
+            "from": "conjecture",
+            "to": "pre_theorem",
+            "from_kind": "heuristic",
+            "to_kind": "proof_review",
+            "channel": "text",
+            "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+            "basis": "verifications/pending/7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2.jsonl#u-000005",
+            "proof_no": 1,
+            "at": "2026-12-22T19:33:56+08:00"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000065",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 74112,
+        "prompt_cache_miss_tokens": 1519,
+        "tokens_in": 75631,
+        "tokens_out": 316,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000319"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "own.register_statement",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000003.md",
+          "label": "k>n/2 正则图的每点有向 3-圈定向存在性",
+          "origin": "own_result",
+          "line_range": {
+            "label": "manuscripts/F/f-proof-000003.md",
+            "start": null,
+            "end": null
+          },
+          "quote_verified": false,
+          "quote_reason": "手稿收录（只递指针）：命题正文取自 manuscripts/F/f-proof-000003.md 的 ## 命题，证明正文取自 ## 证明，依赖面取自 ## 依赖；这是自产成果而非文献摘录，引文逐字回验不适用。",
+          "derived_from": [
+            "000053",
+            "000064",
+            "000066"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "own.register_statement",
+        "ok": true,
+        "data": {
+          "ok": true,
+          "stmt_id": "000067",
+          "source_lit_id": null,
+          "self_authored_review": {
+            "needs_v": true,
+            "signed": true,
+            "in_ledger": false,
+            "checked": false,
+            "verification_id": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+            "why": "手稿里的签块：手稿里的签块：连续 2/2 成立、正文 sha 相符（签于 2026-12-22T19:45:16+08:00） —— B 收录时从稿上读到（业主 2026-11-01：「随 B 侧将手稿中的定理或命题收录时读到」）"
+          },
+          "proposition_form": {
+            "judged": false,
+            "released": true,
+            "family": "f-proof",
+            "checked": false,
+            "model_calls": 0,
+            "ledger_appended": false,
+            "release_basis": "producer_gate",
+            "reason": "这一族由产出侧闸负责，B 侧放行：F 在写稿之前（`AgentF._proposition_form_precheck`，真机 `octahedron-20261113` 判过并落了形态台账）已经用同一道判据（`Secretary.judge_proposition_form`）判过 ⇒ 按稿收录这一路不判、不写形态台账、零次模型调用"
+          },
+          "quote_verified": null,
+          "origin": "own_result",
+          "quote_mode": "",
+          "quote_span": "",
+          "quote_evidence": {
+            "ok": true,
+            "action": "keep",
+            "why": "",
+            "where": "statements.proof_text"
+          },
+          "evidence_kind": "heuristic",
+          "row": {
+            "stmt_id": "000067",
+            "origin": "own_result",
+            "kind": "corollary",
+            "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+            "statement_text": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。",
+            "statement_full": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。",
+            "proof_text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）",
+            "source_lit_id": null,
+            "page_range": {
+              "start": null,
+              "end": null,
+              "label": ""
+            },
+            "quote_verified": null,
+            "quote_mode": "",
+            "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000003.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+            "quote_span": "",
+            "quote_call_sha256": "",
+            "evidence_kind": "heuristic",
+            "bits": {
+              "numeric": "pending",
+              "proof": true,
+              "reviewed": true,
+              "formal": "pending",
+              "audited": false,
+              "origin": "own_result",
+              "evidence": {
+                "numeric": {},
+                "numeric_reason": "",
+                "proof_process": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）",
+                "proof_source": "own",
+                "reviewed_by": {
+                  "verifier": "V",
+                  "verification_id": "u-000009",
+                  "round": null,
+                  "verdict": "成立",
+                  "evidence": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+                  "findings": [],
+                  "proof_no": 1,
+                  "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+                  "manuscript": "manuscripts/F/f-proof-000003.md",
+                  "manuscript_checked": true
+                },
+                "reviewed_source": "",
+                "formal": {},
+                "formal_reason": "",
+                "audited_by": {},
+                "optimized_by_proof": {
+                  "1": false
+                },
+                "reviewed_by_proof": {
+                  "1": true
+                },
+                "reviewed_sha_by_proof": {
+                  "1": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8"
+                }
+              },
+              "voided_by": {},
+              "grade": "pre_theorem",
+              "audited_badge": false
+            },
+            "status": "active",
+            "derived_from": [
+              "000053",
+              "000064",
+              "000066"
+            ],
+            "aliases": [],
+            "doc_id": null,
+            "line_range": {
+              "start": null,
+              "end": null,
+              "label": "manuscripts/F/f-proof-000003.md"
+            },
+            "created_at": "2026-12-22T19:48:16+08:00",
+            "created_by": "t-000319",
+            "_proposition_adjudication": {
+              "checked": true,
+              "attempted": true,
+              "verdict": "different",
+              "canonical_name": "k>n/2 的 k-正则图的全局三角定向存在性",
+              "same_as": "",
+              "basis": "条件：本命题要求 G 是 n 顶点简单无向 k-正则图且 k>n/2；候选 000001 的条件是 4≤n≤7 的简单连通无桥图；候选 000063 的条件是特定 (n,k) 的 D 奇 n 构造图；三者条件强弱/对象不同，不一致。；结论：本命题结论是存在定向 D 使每个顶点属于有向 3-圈；候选 000001 结论是存在全局三角定向当且仅当每顶点属于某个三角形（并另有强连通版本）；候选 000063 结论是所构造图无三角形从而无全局三角定向；结论均不一致。；按准绳，仅条件组与结论组一致才算同一命题；此处条件不同且结论不同，不能判 same。；该命题与候选 000001、000063 在条件组和结论组上都不一致，且候选 000001 与 000063 的条件均不是本命题条件的等价改写。",
+              "reason": "该命题与候选 000001、000063 在条件组和结论组上都不一致，且候选 000001 与 000063 的条件均不是本命题条件的等价改写。",
+              "reused": false,
+              "seam_source": "secretary（LlmSeam.for_secretary）",
+              "seam_attempted": true,
+              "at": "2026-12-22T19:48:16+08:00"
+            },
+            "created_by_role": "secretary-B",
+            "proof_authors": [
+              "F"
+            ],
+            "proof_author_codes": [
+              "t-000276"
+            ],
+            "proof_no": 1,
+            "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+            "manuscript_id": "000003",
+            "manuscript_family": "f-proof",
+            "manuscripts": {
+              "1": "manuscripts/F/f-proof-000003.md"
+            },
+            "manuscript_sha256": {
+              "1": "6d6769c94ede51745dc2912578d66cb63c218bbc6e84790f296b4f45e7047f44"
+            },
+            "_grade_recomputed": {
+              "checked": true,
+              "from": "conjecture",
+              "to": "pre_theorem",
+              "from_kind": "heuristic",
+              "to_kind": "proof_review",
+              "channel": "text",
+              "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+              "basis": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+              "proof_no": 1,
+              "at": "2026-12-22T19:48:16+08:00"
+            }
+          },
+          "sign_filing": {
+            "checked": true,
+            "manuscript_signed": true,
+            "filed": true,
+            "state": "filed",
+            "abandoned": false,
+            "manuscript": {
+              "found": true,
+              "signed": true,
+              "verdict": "成立",
+              "streak": 2,
+              "need": 2,
+              "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+              "at": "2026-12-22T19:45:16+08:00",
+              "signer": "secretary:F",
+              "ledger": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+              "statement_id": "",
+              "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8；时间=2026-12-22T19:45:16+08:00；签名者=secretary:F；台账=verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009；手稿号=000003",
+              "problem": "",
+              "manuscript_id": "000003",
+              "manuscript_key": "000003",
+              "identity_state": "resolved",
+              "identity_why": "签块的手稿号 000003 与这一份稿相同",
+              "state": "signed",
+              "checked": true,
+              "sha_matches": true,
+              "body_mismatch": false,
+              "body_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+              "withdrawn": false,
+              "why": "手稿里的签块：连续 2/2 成立、正文 sha 相符（签于 2026-12-22T19:45:16+08:00）"
+            },
+            "statement": {
+              "found": true,
+              "stmt_id": "000067",
+              "reviewed": true,
+              "proof_no": 1,
+              "grade": "pre_theorem",
+              "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+              "status": "active",
+              "proof_rows": 1,
+              "current_proof_no": 1,
+              "current_proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8"
+            },
+            "why": "000067#p1 已入台账：正文 sha 与签块相符、第 3 位为真",
+            "sign": {
+              "checked": true,
+              "state": "signed",
+              "body_state": "present",
+              "votes": 2,
+              "need": 2,
+              "votes_source": "call",
+              "sha": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+              "statement_id": "000067",
+              "proof_no": 1,
+              "credential": {
+                "path": "out/vsigns/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.json",
+                "artifact_sha": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+                "at": "2026-12-22T19:45:16+08:00",
+                "verification_id": "u-000009",
+                "review_call": "15bf55a9257b",
+                "recomputable": true,
+                "problem": "",
+                "found": true,
+                "tier": "call",
+                "got": 2,
+                "why": "复算通过：2/2 份同源、每行签得住（call=15bf55a9257b）",
+                "manuscript": {
+                  "checked": true,
+                  "matched": true,
+                  "path_matched": true,
+                  "sha_matched": true,
+                  "sign_path": "manuscripts/F/f-proof-000003.md",
+                  "effective_path": "manuscripts/F/f-proof-000003.md",
+                  "ledger_path": "manuscripts/F/f-proof-000003.md",
+                  "target_path": "manuscripts/F/f-proof-000003.md",
+                  "target_sha": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+                  "code": "",
+                  "why": "签的稿路径 manuscripts/F/f-proof-000003.md 与目标稿逐字相同，正文 sha 3c22bab421c3… 也相同"
+                },
+                "sign_statement_id": "",
+                "anchor": {
+                  "used": false,
+                  "checked": false,
+                  "owned": false,
+                  "path": "",
+                  "manuscript_id": "",
+                  "why": ""
+                },
+                "body_backing": {
+                  "checked": true,
+                  "state": "matched",
+                  "row_found": true,
+                  "row_kind": "corollary",
+                  "row_shas": [
+                    "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8"
+                  ],
+                  "artifact_sha": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+                  "enforced": false,
+                  "why": "对上了：这一行（kind=corollary）的正文指纹里有 3c22bab421c3…"
+                }
+              },
+              "evidence": {
+                "rows": 2,
+                "covering": 2,
+                "last_row": {
+                  "at": "2026-12-22T19:45:16+08:00",
+                  "citation_checks": [],
+                  "defect_step": null,
+                  "findings": [],
+                  "landed": "pending",
+                  "manuscript": "manuscripts/F/f-proof-000003.md",
+                  "manuscript_kind": "proof",
+                  "object_path": "manuscripts/F/f-proof-000003.md",
+                  "object_sha256": "25249df2759728214a5943608320ee5146250ca883fc65d6c080d83f647b0493",
+                  "producer_code": "t-000277",
+                  "producer_name": "F-main-1",
+                  "producer_role": "F",
+                  "proof_chars": 446,
+                  "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+                  "quote": "",
+                  "review_call": "15bf55a9257b",
+                  "review_mode": "prose_streak",
+                  "review_pass": 2,
+                  "reviewer_instance_code": "t-000300",
+                  "reviewer_task_id": "t-000300",
+                  "round": 2,
+                  "rounds_planned": 2,
+                  "secretary_judge": {
+                    "advisory_kind": "",
+                    "answer": "没问题",
+                    "axis": "clean",
+                    "basis": [
+                      "\"沿假设关、定理链关、记号关、条件性措辞关与依赖面关核读：第1步假设（有限简单无向、k-正则、n,k为正整数且k>n/2）齐备；第2步按stmt:000066得每个顶点落在某个三角形中；第3步按stmt:000064的刻画；第4步由“每个顶点在三角形”这一条件使用该刻画的充分方向得存在所需定向，无未写前提、无依据步骤或同段跳步\"",
+                      "\"题给引用核实无登记条目，故citation_checks为空；未找到要改之处。\"",
+                      "\"findings\": [], \"citation_checks\": []"
+                    ],
+                    "checked": true,
+                    "cost": {
+                      "call_index": 1189,
+                      "charged": true,
+                      "ledger": "001244",
+                      "ledger_reason": "charged",
+                      "prompt_sha256": "2d91f825ac59c1e42e612b071d7ea04b01da539664abe555bd98e7650b3807cf",
+                      "tokens": 2013,
+                      "usd": 0.000344
+                    },
+                    "defect_scope": "",
+                    "defect_step": null,
+                    "defect_step_basis": "",
+                    "fault_cause": "report_gap",
+                    "fault_kind": "",
+                    "material": {
+                      "ledger_row": {
+                        "defect_step": null,
+                        "verdict": "成立"
+                      },
+                      "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"沿假设关、定理链关、记号关、条件性措辞关与依赖面关核读：第1步假设（有限简单无向、k-正则、n,k为正整数且k>n/2）齐备；第2步按stmt:000066得每个顶点落在某个三角形中；第3步按stmt:000064的刻画；第4步由“每个顶点在三角形”这一条件使用该刻画的充分方向得存在所需定向，无未写前提、无依据步骤或同段跳步；题给引用核实无登记条目，故citation_checks为空；未找到要改之处。\", \"findings\": [], \"citation_checks\": []}"
+                    },
+                    "proof_no": 1,
+                    "reason": "回复逐条走查了第1至4步（假设、三角形存在性、stmt:000064 刻画、充分方向定向）并核实引用登记面，未指出这份证明的任何缺陷，也没有留下未决的判定。",
+                    "refused": "",
+                    "report_gap": "未记录反例构造尝试的位置/结果，也未写“引用登记面”具体核了哪些条目（citation_checks 直接留空）。",
+                    "source": "secretary:v_reply_defect",
+                    "statement_id": "",
+                    "unwired": false,
+                    "verdict": "成立"
+                  },
+                  "statement_id": "000067",
+                  "stmt_id": "000067",
+                  "submission_id": "",
+                  "unresolved_errors": 0,
+                  "used_faces": [],
+                  "verdict": "成立",
+                  "verification_id": "u-000009",
+                  "verifier": "agent-V-V1",
+                  "why": "沿假设关、定理链关、记号关、条件性措辞关与依赖面关核读：第1步假设（有限简单无向、k-正则、n,k为正整数且k>n/2）齐备；第2步按stmt:000066得每个顶点落在某个三角形中；第3步按stmt:000064的刻画；第4步由“每个顶点在三角形”这一条件使用该刻画的充分方向得存在所需定向，无未写前提、无依据步骤或同段跳步；题给引用核实无登记条目，故citation_checks为空；未找到要改之处。",
+                  "path_group": 1,
+                  "claimed_at": "2026-12-22T19:48:17+08:00"
+                },
+                "axis": "clean",
+                "verdict": "成立",
+                "fault_kind": "",
+                "kind_source": "row",
+                "fault_at": "2026-12-22T19:45:16+08:00",
+                "void_rows": 0,
+                "last_call": "15bf55a9257b",
+                "secretary_unjudged": false,
+                "secretary_fault": false
+              },
+              "filed": true,
+              "abandoned": false,
+              "filed_why": "000067#p1 在册；第 3 位=True（命题没有被放弃）",
+              "body_why": "正文取自调用方给的那一段（446 字）",
+              "why": "凭据 `out/vsigns/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.json` 复算通过：2/2 转同源、每行签得住；稿路径 `manuscripts/F/f-proof-000003.md` 与正文 sha 3c22bab421c3… 都对上 ⇒ 这一份签了（2/2 才算签）",
+              "sign_manuscript_mismatch": false,
+              "sign_then_fault": false
+            }
+          },
+          "searched": {
+            "checked": true,
+            "keyword_checked": true,
+            "keywords": [
+              "k-正则图",
+              "简单无向图",
+              "定向",
+              "有向3-圈",
+              "每个顶点",
+              "k>n/2"
+            ],
+            "hits_total": 6,
+            "hits_named": [
+              {
+                "stmt_id": "000062",
+                "hit_words": [
+                  "k-正则图",
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000064",
+                "hit_words": [
+                  "简单无向图",
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000065",
+                "hit_words": [
+                  "简单无向图",
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000066",
+                "hit_words": [
+                  "k-正则图",
+                  "每个顶点",
+                  "k>n/2"
+                ]
+              },
+              {
+                "stmt_id": "000001",
+                "hit_words": [
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000063",
+                "hit_words": [
+                  "k-正则图",
+                  "定向"
+                ]
+              }
+            ],
+            "found": "",
+            "why": "该命题与候选 000001、000063 在条件组和结论组上都不一致，且候选 000001 与 000063 的条件均不是本命题条件的等价改写。",
+            "judged": true,
+            "model_calls": 3,
+            "problems": [],
+            "refused": "",
+            "candidates_total": 6,
+            "pages_total": 2,
+            "pages_judged": 2,
+            "page_exhausted": true,
+            "judge_ledger": {
+              "at": "2026-12-22T19:48:16+08:00",
+              "stage": "judge",
+              "statement_sha256": "443ed3164ff65c5f95d9eb4bcce7da26a969b0cf827a45f37be3ab43831a767d",
+              "statement_chars": 87,
+              "checked": true,
+              "keywords": [
+                "k-正则图",
+                "简单无向图",
+                "定向",
+                "有向3-圈",
+                "每个顶点",
+                "k>n/2"
+              ],
+              "hits_total": 6,
+              "candidates": [
+                "000062",
+                "000064",
+                "000065",
+                "000066",
+                "000001",
+                "000063"
+              ],
+              "found": "",
+              "why": "该命题与候选 000001、000063 在条件组和结论组上都不一致，且候选 000001 与 000063 的条件均不是本命题条件的等价改写。",
+              "seam_source": "",
+              "label": "F 攻坚 000001 子目标 s1",
+              "kind": "corollary",
+              "role": "B",
+              "task_id": ""
+            }
+          },
+          "found": "",
+          "why": "",
+          "same_statement": {
+            "checked": true,
+            "keyword_checked": true,
+            "keywords": [
+              "k-正则图",
+              "简单无向图",
+              "定向",
+              "有向3-圈",
+              "每个顶点",
+              "k>n/2"
+            ],
+            "hits_total": 6,
+            "hits_named": [
+              {
+                "stmt_id": "000062",
+                "hit_words": [
+                  "k-正则图",
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000064",
+                "hit_words": [
+                  "简单无向图",
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000065",
+                "hit_words": [
+                  "简单无向图",
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000066",
+                "hit_words": [
+                  "k-正则图",
+                  "每个顶点",
+                  "k>n/2"
+                ]
+              },
+              {
+                "stmt_id": "000001",
+                "hit_words": [
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000063",
+                "hit_words": [
+                  "k-正则图",
+                  "定向"
+                ]
+              }
+            ],
+            "found": "",
+            "why": "该命题与候选 000001、000063 在条件组和结论组上都不一致，且候选 000001 与 000063 的条件均不是本命题条件的等价改写。",
+            "judged": true,
+            "model_calls": 3,
+            "problems": [],
+            "refused": "",
+            "candidates_total": 6,
+            "pages_total": 2,
+            "pages_judged": 2,
+            "page_exhausted": true,
+            "judge_ledger": {
+              "at": "2026-12-22T19:48:16+08:00",
+              "stage": "judge",
+              "statement_sha256": "443ed3164ff65c5f95d9eb4bcce7da26a969b0cf827a45f37be3ab43831a767d",
+              "statement_chars": 87,
+              "checked": true,
+              "keywords": [
+                "k-正则图",
+                "简单无向图",
+                "定向",
+                "有向3-圈",
+                "每个顶点",
+                "k>n/2"
+              ],
+              "hits_total": 6,
+              "candidates": [
+                "000062",
+                "000064",
+                "000065",
+                "000066",
+                "000001",
+                "000063"
+              ],
+              "found": "",
+              "why": "该命题与候选 000001、000063 在条件组和结论组上都不一致，且候选 000001 与 000063 的条件均不是本命题条件的等价改写。",
+              "seam_source": "",
+              "label": "F 攻坚 000001 子目标 s1",
+              "kind": "corollary",
+              "role": "B",
+              "task_id": ""
+            }
+          },
+          "adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "k>n/2 的 k-正则图的全局三角定向存在性",
+            "same_as": "",
+            "route": "",
+            "condition": "G 是 n 顶点简单无向 k-正则图，n、k 为正整数且 k>n/2（这样的简单图存在）。",
+            "conclusion": "G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。",
+            "basis": "条件：本命题要求 G 是 n 顶点简单无向 k-正则图且 k>n/2；候选 000001 的条件是 4≤n≤7 的简单连通无桥图；候选 000063 的条件是特定 (n,k) 的 D 奇 n 构造图；三者条件强弱/对象不同，不一致。；结论：本命题结论是存在定向 D 使每个顶点属于有向 3-圈；候选 000001 结论是存在全局三角定向当且仅当每顶点属于某个三角形（并另有强连通版本）；候选 000063 结论是所构造图无三角形从而无全局三角定向；结论均不一致。；按准绳，仅条件组与结论组一致才算同一命题；此处条件不同且结论不同，不能判 same。；该命题与候选 000001、000063 在条件组和结论组上都不一致，且候选 000001 与 000063 的条件均不是本命题条件的等价改写。",
+            "reason": "该命题与候选 000001、000063 在条件组和结论组上都不一致，且候选 000001 与 000063 的条件均不是本命题条件的等价改写。",
+            "reused": false,
+            "cached": true,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "candidates": [
+              "000062",
+              "000064",
+              "000065",
+              "000066",
+              "000001",
+              "000063"
+            ],
+            "keywords": [
+              "k-正则图",
+              "简单无向图",
+              "定向",
+              "有向3-圈",
+              "每个顶点",
+              "k>n/2"
+            ],
+            "hits_total": 6,
+            "hits_named": [
+              {
+                "stmt_id": "000062",
+                "hit_words": [
+                  "k-正则图",
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000064",
+                "hit_words": [
+                  "简单无向图",
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000065",
+                "hit_words": [
+                  "简单无向图",
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000066",
+                "hit_words": [
+                  "k-正则图",
+                  "每个顶点",
+                  "k>n/2"
+                ]
+              },
+              {
+                "stmt_id": "000001",
+                "hit_words": [
+                  "定向",
+                  "每个顶点"
+                ]
+              },
+              {
+                "stmt_id": "000063",
+                "hit_words": [
+                  "k-正则图",
+                  "定向"
+                ]
+              }
+            ],
+            "judged": true,
+            "why": "",
+            "cost": {
+              "ledger": "",
+              "reason": "查不到：会话里没有这次判断的 llm_call 事件",
+              "call_index": 1253
+            },
+            "keyword_checked": false,
+            "candidates_total": 6,
+            "pages_total": 2,
+            "pages_judged": 2,
+            "candidates_seen": 0,
+            "page_exhausted": true
+          },
+          "canonical_name": "k>n/2 的 k-正则图的全局三角定向存在性",
+          "label_washed": {
+            "from": "F 攻坚 000001 子目标 s1",
+            "to": "k>n/2 的 k-正则图的全局三角定向存在性",
+            "class": "路线/自证草稿/待审签",
+            "why": "标签里的路线 / 自证草稿 / 待 V 审签那一类修饰被洗掉了（秘书判同一性那趟给的名字）；被洗掉的路线落进证明那一层，不丢"
+          },
+          "proof_route": "",
+          "deps_state": "",
+          "deps_written": 3,
+          "deps_stmt_edges": 3,
+          "deps_dangling": [],
+          "deps_unmappable": [],
+          "deps_missing": {
+            "state": "present",
+            "stmt_id": "000067",
+            "proof_no": 1,
+            "proof_chars": 446,
+            "deps_written": 3,
+            "scanned_refs": 3,
+            "derived_from": [
+              "000053",
+              "000066",
+              "000064"
+            ],
+            "why": "这一行落了 3 条依赖（其中命题→命题 3 条），依赖面建起来了",
+            "next_step": "",
+            "manuscript": {
+              "present": true,
+              "heading_line": 26,
+              "rows": 3,
+              "problems": 0,
+              "refs_in_proof": 3
+            },
+            "manuscript_source": "param",
+            "manuscript_proof": {
+              "checked": true,
+              "state": "present",
+              "present": true,
+              "heading_line": 19,
+              "body": "\n1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）\n",
+              "chars": 446,
+              "why": "稿里有 `## 证明` 那一节（第 19 行起，正文 446 字）"
+            },
+            "proof_body_state": "present",
+            "manuscript_washed": true,
+            "manuscript_owner": "000003",
+            "manuscript_owner_ok": true,
+            "deps_receipt": "依赖边 3 条（其中命题→命题 3 条）",
+            "deps_stmt_edges": 3
+          },
+          "v_sign": {
+            "checked": true,
+            "found": true,
+            "applied": true,
+            "artifact_sha": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+            "state": "",
+            "why": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009 是命题还没在册时 V 审的那一签（verdict='成立'）⇒ 按（登记稿路径, 这一份正文的 sha）认领、第 3 位按签写；登记拿到号之后回写 statement_id（同一份正文只认领一次）；并已把 statement_id 回写到 pending 台账行（同一份正文只认领一次）",
+            "pathology": {
+              "checked": true,
+              "found": true,
+              "state": "clean",
+              "pathological": false,
+              "unrepaired": false,
+              "blocker": "",
+              "already_withdrawn": false,
+              "sha": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+              "sign_at": "2026-12-22T19:45:16+08:00",
+              "last_fault_at": "",
+              "fault": {},
+              "why": "同一份正文没有站得住的 fault ⇒ 不是「签后 fault」",
+              "carrier": "manuscripts/F/f-proof-000003.md",
+              "pairing": "",
+              "withdrawn_carrier_mismatch": {},
+              "known_defect": {},
+              "pairing_why": "",
+              "other_carrier_faults": []
+            },
+            "block": {
+              "found": true,
+              "signed": true,
+              "verdict": "成立",
+              "streak": 2,
+              "need": 2,
+              "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+              "at": "2026-12-22T19:45:16+08:00",
+              "signer": "secretary:F",
+              "ledger": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+              "statement_id": "",
+              "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8；时间=2026-12-22T19:45:16+08:00；签名者=secretary:F；台账=verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009；手稿号=000003",
+              "problem": "",
+              "manuscript_id": "000003",
+              "manuscript_key": "000003",
+              "identity_state": "resolved",
+              "identity_why": "签块的手稿号 000003 与这一份稿相同",
+              "state": "signed",
+              "checked": true,
+              "sha_matches": true,
+              "body_mismatch": false,
+              "body_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+              "withdrawn": false,
+              "why": "手稿里的签块：连续 2/2 成立、正文 sha 相符（签于 2026-12-22T19:45:16+08:00）"
+            },
+            "carrier": "manuscripts/F/f-proof-000003.md",
+            "manuscript": {
+              "applied": true,
+              "checked": true,
+              "code": "",
+              "manuscript": "manuscripts/F/f-proof-000003.md",
+              "sign_manuscript": "manuscripts/F/f-proof-000003.md",
+              "carried": false,
+              "sign_sha": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+              "target_sha": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+              "why": "这一签背的是 `manuscripts/F/f-proof-000003.md`（正文 sha 3c22bab421c3…），与目标稿逐字相同"
+            },
+            "claim": {
+              "ledger": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+              "verification_id": "u-000009",
+              "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+              "object_sha256": "25249df2759728214a5943608320ee5146250ca883fc65d6c080d83f647b0493",
+              "bound_id": "000067",
+              "bound": true,
+              "manuscript": "manuscripts/F/f-proof-000003.md",
+              "statement_manuscript": "manuscripts/F/f-proof-000003.md",
+              "bind": {
+                "checked": true,
+                "bound": true,
+                "already": false,
+                "statement_id": "000067",
+                "ledger": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+                "bound_files": [
+                  "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl"
+                ],
+                "why": "这一签认给 stmt:000067：pending 台账行回写了 statement_id（同一份正文只认领一次；同一份正文的几叠一起绑）"
+              }
+            }
+          },
+          "manuscript_source": "param",
+          "proof_text_source": "param",
+          "addressing": {
+            "checked": true,
+            "mode": "auto",
+            "source": "param",
+            "hit": true,
+            "address": "manuscripts/F/f-proof-000003.md",
+            "list_report": "",
+            "list_item": 0,
+            "list_line": 0,
+            "list_sha256": "",
+            "refusal": "",
+            "reason": "",
+            "suggestion": ""
+          },
+          "manuscript_washed": true,
+          "manuscript_wash": {
+            "washed": true,
+            "actor": "secretary-F",
+            "filled": "",
+            "mark": "- 依赖面洗稿：已洗=true；执行者=secretary-F"
+          },
+          "proof_vs_source": {
+            "checked": true,
+            "same": true,
+            "matched": "proof_body",
+            "source": "param",
+            "chars": 446,
+            "source_chars": 448,
+            "why": "与来源手稿逐字相同（只把换行归一，别的一字不改；对上的是 证明正文那一节）",
+            "source_state": "present"
+          },
+          "has_proof": true,
+          "proof_no": 1,
+          "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+          "proof_no_source": "path_group",
+          "pending_definitions": [],
+          "proof_text_dropped": "",
+          "proofs_dropped": [],
+          "pending": [],
+          "note": "登记 ≠ 核对：quote_verified 是三态（True/False/None），它不是 True 时下游必须按 `quote_reason` 读，不许当成通过。五元位已随这一行落库（现算等级 pre_theorem；第 2 位来源 own）——等级不许自报，判据永远现算。这一笔由秘书落盘（洗格式 / 拿编号 / 查重 / 改表四件一起做完），表格 ['statements', 'dependencies']、路径组 1。；依赖边 3 条（其中命题→命题 3 条）",
+          "pointer": {
+            "path": "manuscripts/F/f-proof-000003.md",
+            "statement_id": "",
+            "proposition_source": "manuscript",
+            "proposition_matches_manuscript": true,
+            "d_gave_only_pointers": true
+          },
+          "mode": "register",
+          "manuscript": {
+            "path": "manuscripts/F/f-proof-000003.md",
+            "family": "f-proof",
+            "tier": "family",
+            "manuscript_id": "000003",
+            "proof_no": 1,
+            "sha256": "6d6769c94ede51745dc2912578d66cb63c218bbc6e84790f296b4f45e7047f44",
+            "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+            "proof_state": "present",
+            "sign": {
+              "found": false,
+              "signed": false,
+              "state": ""
+            },
+            "canonical": ""
+          },
+          "target": {
+            "stmt_id": "000067",
+            "before": {}
+          },
+          "requested_cells": [
+            "statement_full",
+            "proof_text",
+            "dependencies"
+          ],
+          "cells": {
+            "statement_full": {
+              "requested": true,
+              "writable": true,
+              "outcome": "filled",
+              "reason": "登记这一笔按稿回填",
+              "source": {
+                "section": "## 命题",
+                "lines": [
+                  15,
+                  18
+                ],
+                "sha": "443ed3164ff65c5f95d9eb4bcce7da26a969b0cf827a45f37be3ab43831a767d"
+              },
+              "value": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。"
+            },
+            "proof_text": {
+              "requested": true,
+              "writable": true,
+              "outcome": "filled",
+              "reason": "登记这一笔按稿回填",
+              "source": {
+                "section": "## 证明",
+                "lines": [
+                  19,
+                  25
+                ],
+                "sha": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8"
+              },
+              "value": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）"
+            },
+            "dependencies": {
+              "requested": true,
+              "writable": true,
+              "outcome": "filled",
+              "reason": "依赖段三列照写",
+              "source": {
+                "section": "## 依赖",
+                "lines": [
+                  26,
+                  33
+                ],
+                "sha": "05c79de6b14975ee6ca0a04ea7a4837496142199a152a44f021de6880e2c17ee"
+              },
+              "value": [
+                {
+                  "line": 30,
+                  "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。",
+                  "stmt_id": "000053",
+                  "step": "第 1 步",
+                  "path_group": 1
+                },
+                {
+                  "line": 31,
+                  "quote": "由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。",
+                  "stmt_id": "000066",
+                  "step": "第 2、4 步",
+                  "path_group": 1
+                },
+                {
+                  "line": 32,
+                  "quote": "由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向…",
+                  "stmt_id": "000064",
+                  "step": "第 3、4 步",
+                  "path_group": 1
+                }
+              ]
+            },
+            "kind": {
+              "requested": false,
+              "writable": false,
+              "outcome": "not_requested",
+              "source": {
+                "section": "head: - 命题类型：",
+                "lines": [],
+                "sha": ""
+              }
+            },
+            "numeric_evidence": {
+              "requested": false,
+              "writable": false,
+              "outcome": "not_requested",
+              "source": {
+                "section": "## 数值结果",
+                "lines": [],
+                "sha": ""
+              }
+            }
+          },
+          "diff": {
+            "requested_not_filled": [],
+            "filled_not_requested": []
+          },
+          "derived_write": [
+            "bits",
+            "proof_no",
+            "proof_sha256",
+            "kind",
+            "proofs"
+          ],
+          "write": {
+            "statements": true,
+            "dependencies": true,
+            "deps_written": 3,
+            "written": true,
+            "sink": "record_statement（登记新命题）"
+          },
+          "refused": "",
+          "reason": "",
+          "caller_reason": "按手稿路径收录（D 只递指针）",
+          "intake_claim": {
+            "checked": true,
+            "state": "free",
+            "rel": "manuscripts/F/f-proof-000003.md",
+            "holder": {
+              "owner": "agent-B-B-carry-1",
+              "role": "B",
+              "task_id": "t-000319",
+              "instance_code": "t-000319",
+              "instance": "t-000319",
+              "roster_name": "B-carry-1",
+              "attributed": true,
+              "identity_conflict": "",
+              "purpose": "intake",
+              "sha256": "6d6769c94ede51745dc2912578d66cb63c218bbc6e84790f296b4f45e7047f44",
+              "family": "f-proof",
+              "target": "",
+              "previous": {},
+              "at": "2026-12-22T19:46:56+08:00"
+            },
+            "why": "",
+            "identity": {
+              "checked": true,
+              "role": "B",
+              "task_id": "t-000319",
+              "instance": "B-carry-1",
+              "actor": "agent-B-B-carry-1",
+              "source": "roster",
+              "attributed": true,
+              "conflict": "",
+              "tasks_instance": "B-carry-1",
+              "roster_name": "B-carry-1",
+              "roster_checked": true,
+              "roster_why": "",
+              "instance_checked": true,
+              "instance_code": "t-000319",
+              "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+              "instance_name": "B-carry-1",
+              "instance_why": "实例级绝对编码 = 名册项 'B-carry-1'（父 t-000002）的出生号 t-000319；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+            }
+          },
+          "register": {
+            "stmt_id": "000067",
+            "new_row": false,
+            "origin": "own_result",
+            "kind": "corollary",
+            "pointer": {
+              "path": "manuscripts/F/f-proof-000003.md",
+              "statement_id": "",
+              "proposition_source": "manuscript",
+              "proposition_matches_manuscript": true,
+              "d_gave_only_pointers": true
+            },
+            "kind_upgraded_from_manuscript": {}
+          },
+          "pending_claim": {
+            "checked": true,
+            "bound": false,
+            "already": false,
+            "statement_id": "",
+            "ledger": "",
+            "bound_files": [],
+            "bound_elsewhere": "",
+            "why": "这一笔没有认到 pending 台账上的签（`evidence.sign_claim.claim` 空）⇒ 没有要回写的行"
+          },
+          "b_submission": {
+            "checked": true,
+            "written": false,
+            "already": false,
+            "manuscript_id": "",
+            "family": "",
+            "token": "",
+            "via": "ingested_to_ledger",
+            "path_group": 0,
+            "why": "`manuscripts/F/f-proof-000003.md` 不是 B 的稿（产出方 F）⇒ 这一笔不写 B 的提交记号"
+          },
+          "conjecture_ledger": {
+            "ok": true,
+            "promoted_to_statement": "000067",
+            "landing": {
+              "checked": true,
+              "statement": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。",
+              "reason": "台账里有同一条命题",
+              "matches": [
+                "000067"
+              ],
+              "stmt_id": "000067"
+            },
+            "landed_by": "statement",
+            "conjecture_ids": [],
+            "experiment_ids": []
+          },
+          "registration_settled": {
+            "checked": true,
+            "settled": [
+              {
+                "item_id": "t-000306",
+                "key": "b-register@000003@3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+                "adopted_key": "b-register@000067@3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+                "close": "completed",
+                "matched_by": "manuscript_id",
+                "why": "000067#p1 已经入库（有正文、reviewed=true）⇒ 义务已清（按稿 manuscripts/F/f-proof-000003.md 认的）"
+              }
+            ],
+            "left": [],
+            "problems": [],
+            "reason": "收录落成：收口 1 条"
+          },
+          "d_handoff_settled": {
+            "checked": true,
+            "stmt_id": "000067",
+            "closed": [],
+            "expired": [],
+            "left": [
+              {
+                "key": "d-handoff@000007",
+                "why": "义务还在（`statements` 里没有与猜想 000007 同文的命题）"
+              },
+              {
+                "key": "d-handoff@000009",
+                "why": "义务还在（`statements` 里没有与猜想 000009 同文的命题）"
+              }
+            ],
+            "problems": [],
+            "reason": "收口 0 条、作废 0 条，仍开着 2 条"
+          },
+          "stage_two": {
+            "checked": true,
+            "enabled": true,
+            "in_task": true,
+            "candidates": 54,
+            "debt_count": 0,
+            "debt": [],
+            "unwashed_count": 0,
+            "unwashed": [],
+            "blank_count": 0,
+            "blank": [],
+            "blank_open": [
+              {
+                "stmt_id": "000002",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": false,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000002",
+                    "000063"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000002.md、manuscripts/B/b-proof-000063.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000002",
+                  "000063"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000002.md",
+                  "manuscripts/B/b-proof-000063.md"
+                ]
+              },
+              {
+                "stmt_id": "000004",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000004",
+                    "000065"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000004.md、manuscripts/B/b-proof-000065.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000004",
+                  "000065"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000004.md",
+                  "manuscripts/B/b-proof-000065.md"
+                ]
+              },
+              {
+                "stmt_id": "000005",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000005",
+                    "000066"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000005.md、manuscripts/B/b-proof-000066.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000005",
+                  "000066"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000005.md",
+                  "manuscripts/B/b-proof-000066.md"
+                ]
+              },
+              {
+                "stmt_id": "000006",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000006",
+                    "000067"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000006.md、manuscripts/B/b-proof-000067.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000006",
+                  "000067"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000006.md",
+                  "manuscripts/B/b-proof-000067.md"
+                ]
+              },
+              {
+                "stmt_id": "000007",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000007",
+                    "000068"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000007.md、manuscripts/B/b-proof-000068.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000007",
+                  "000068"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000007.md",
+                  "manuscripts/B/b-proof-000068.md"
+                ]
+              },
+              {
+                "stmt_id": "000008",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000008",
+                    "000069"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000008.md、manuscripts/B/b-proof-000069.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000008",
+                  "000069"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000008.md",
+                  "manuscripts/B/b-proof-000069.md"
+                ]
+              },
+              {
+                "stmt_id": "000009",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000009",
+                    "000070"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000009.md、manuscripts/B/b-proof-000070.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000009",
+                  "000070"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000009.md",
+                  "manuscripts/B/b-proof-000070.md"
+                ]
+              },
+              {
+                "stmt_id": "000010",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000010",
+                    "000071"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000010.md、manuscripts/B/b-proof-000071.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000010",
+                  "000071"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000010.md",
+                  "manuscripts/B/b-proof-000071.md"
+                ]
+              },
+              {
+                "stmt_id": "000011",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000011",
+                    "000072"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000011.md、manuscripts/B/b-proof-000072.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000011",
+                  "000072"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000011.md",
+                  "manuscripts/B/b-proof-000072.md"
+                ]
+              },
+              {
+                "stmt_id": "000012",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000012",
+                    "000073"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000012.md、manuscripts/B/b-proof-000073.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000012",
+                  "000073"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000012.md",
+                  "manuscripts/B/b-proof-000073.md"
+                ]
+              },
+              {
+                "stmt_id": "000013",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000013",
+                    "000074"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000013.md、manuscripts/B/b-proof-000074.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000013",
+                  "000074"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000013.md",
+                  "manuscripts/B/b-proof-000074.md"
+                ]
+              },
+              {
+                "stmt_id": "000014",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000014",
+                    "000075"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000014.md、manuscripts/B/b-proof-000075.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000014",
+                  "000075"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000014.md",
+                  "manuscripts/B/b-proof-000075.md"
+                ]
+              },
+              {
+                "stmt_id": "000015",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000015",
+                    "000076"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000015.md、manuscripts/B/b-proof-000076.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000015",
+                  "000076"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000015.md",
+                  "manuscripts/B/b-proof-000076.md"
+                ]
+              },
+              {
+                "stmt_id": "000016",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000016",
+                    "000077"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000016.md、manuscripts/B/b-proof-000077.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000016",
+                  "000077"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000016.md",
+                  "manuscripts/B/b-proof-000077.md"
+                ]
+              },
+              {
+                "stmt_id": "000017",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000017",
+                    "000078"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000017.md、manuscripts/B/b-proof-000078.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000017",
+                  "000078"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000017.md",
+                  "manuscripts/B/b-proof-000078.md"
+                ]
+              },
+              {
+                "stmt_id": "000018",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000018",
+                    "000079"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000018.md、manuscripts/B/b-proof-000079.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000018",
+                  "000079"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000018.md",
+                  "manuscripts/B/b-proof-000079.md"
+                ]
+              },
+              {
+                "stmt_id": "000019",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000019",
+                    "000080"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000019.md、manuscripts/B/b-proof-000080.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000019",
+                  "000080"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000019.md",
+                  "manuscripts/B/b-proof-000080.md"
+                ]
+              },
+              {
+                "stmt_id": "000020",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000020",
+                    "000081"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000020.md、manuscripts/B/b-proof-000081.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000020",
+                  "000081"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000020.md",
+                  "manuscripts/B/b-proof-000081.md"
+                ]
+              },
+              {
+                "stmt_id": "000021",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000021"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000021.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000021"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000021.md"
+                ]
+              },
+              {
+                "stmt_id": "000023",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000023"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000023.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000023"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000023.md"
+                ]
+              },
+              {
+                "stmt_id": "000026",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000026"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000026.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000026"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000026.md"
+                ]
+              },
+              {
+                "stmt_id": "000027",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000027"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000027.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000027"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000027.md"
+                ]
+              },
+              {
+                "stmt_id": "000028",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000028"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000028.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000028"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000028.md"
+                ]
+              },
+              {
+                "stmt_id": "000029",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000029"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000029.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000029"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000029.md"
+                ]
+              },
+              {
+                "stmt_id": "000031",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000031"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000031.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000031"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000031.md"
+                ]
+              },
+              {
+                "stmt_id": "000033",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000033"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000033.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000033"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000033.md"
+                ]
+              },
+              {
+                "stmt_id": "000034",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000034"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000034.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000034"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000034.md"
+                ]
+              },
+              {
+                "stmt_id": "000036",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000036"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000036.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000036"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000036.md"
+                ]
+              },
+              {
+                "stmt_id": "000039",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000039"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000039.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000039"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000039.md"
+                ]
+              },
+              {
+                "stmt_id": "000040",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000040"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000040.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000040"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000040.md"
+                ]
+              },
+              {
+                "stmt_id": "000041",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000041"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000041.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000041"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000041.md"
+                ]
+              },
+              {
+                "stmt_id": "000042",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000042"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000042.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000042"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000042.md"
+                ]
+              },
+              {
+                "stmt_id": "000044",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000044"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000044.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000044"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000044.md"
+                ]
+              },
+              {
+                "stmt_id": "000045",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000045"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000045.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000045"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000045.md"
+                ]
+              },
+              {
+                "stmt_id": "000047",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000047"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000047.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000047"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000047.md"
+                ]
+              },
+              {
+                "stmt_id": "000051",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000051",
+                    "000082"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000051.md、manuscripts/B/b-proof-000082.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000051",
+                  "000082"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000051.md",
+                  "manuscripts/B/b-proof-000082.md"
+                ]
+              },
+              {
+                "stmt_id": "000052",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000052",
+                    "000083"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000052.md、manuscripts/B/b-proof-000083.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000052",
+                  "000083"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000052.md",
+                  "manuscripts/B/b-proof-000083.md"
+                ]
+              },
+              {
+                "stmt_id": "000053",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000053",
+                    "000084"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000053.md、manuscripts/B/b-proof-000084.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000053",
+                  "000084"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000053.md",
+                  "manuscripts/B/b-proof-000084.md"
+                ]
+              },
+              {
+                "stmt_id": "000054",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000054",
+                    "000085"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000054.md、manuscripts/B/b-proof-000085.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000054",
+                  "000085"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000054.md",
+                  "manuscripts/B/b-proof-000085.md"
+                ]
+              },
+              {
+                "stmt_id": "000055",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000055",
+                    "000086"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000055.md、manuscripts/B/b-proof-000086.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000055",
+                  "000086"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000055.md",
+                  "manuscripts/B/b-proof-000086.md"
+                ]
+              },
+              {
+                "stmt_id": "000056",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000056",
+                    "000087"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000056.md、manuscripts/B/b-proof-000087.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000056",
+                  "000087"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000056.md",
+                  "manuscripts/B/b-proof-000087.md"
+                ]
+              },
+              {
+                "stmt_id": "000057",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000057",
+                    "000088"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000057.md、manuscripts/B/b-proof-000088.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000057",
+                  "000088"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000057.md",
+                  "manuscripts/B/b-proof-000088.md"
+                ]
+              },
+              {
+                "stmt_id": "000058",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000058",
+                    "000089"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000058.md、manuscripts/B/b-proof-000089.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000058",
+                  "000089"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000058.md",
+                  "manuscripts/B/b-proof-000089.md"
+                ]
+              },
+              {
+                "stmt_id": "000059",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000059",
+                    "000090"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000059.md、manuscripts/B/b-proof-000090.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000059",
+                  "000090"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000059.md",
+                  "manuscripts/B/b-proof-000090.md"
+                ]
+              },
+              {
+                "stmt_id": "000060",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000060",
+                    "000091"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000060.md、manuscripts/B/b-proof-000091.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000060",
+                  "000091"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000060.md",
+                  "manuscripts/B/b-proof-000091.md"
+                ]
+              },
+              {
+                "stmt_id": "000061",
+                "kind": "concept",
+                "prompt_class": "well_defined",
+                "unoptimized_proofs": [],
+                "draft_available": true,
+                "optimization_open": {
+                  "checked": true,
+                  "found": true,
+                  "copies": [
+                    "000061",
+                    "000092"
+                  ],
+                  "why": "",
+                  "state": "optimizing",
+                  "state_label": "优化中",
+                  "active_tasks": [
+                    "t-000011"
+                  ]
+                },
+                "opened": true,
+                "next_step": "已开 b 稿（manuscripts/B/b-proof-000061.md、manuscripts/B/b-proof-000092.md）：这条概念/定义还没有已签的良定义证明——在稿的 `## 证明` 上按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）写，或按 V 的 finding 改正文（`fs.edit`；占位句「待写：良定性证明…」不算完成）→ 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录入账；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+                "copies": [
+                  "000061",
+                  "000092"
+                ],
+                "paths": [
+                  "manuscripts/B/b-proof-000061.md",
+                  "manuscripts/B/b-proof-000092.md"
+                ]
+              }
+            ],
+            "blank_open_count": 46,
+            "proofs_total": 19,
+            "washed_count": 14,
+            "opened": [],
+            "skipped_open": [],
+            "skipped_no_draft": [],
+            "refused": [],
+            "next_action": "这一批还有 46 条概念/定义的良定义证明没完成（已开 b 稿）：stmt:000002（manuscripts/B/b-proof-000002.md、manuscripts/B/b-proof-000063.md）；stmt:000004（manuscripts/B/b-proof-000004.md、manuscripts/B/b-proof-000065.md）；stmt:000005（manuscripts/B/b-proof-000005.md、manuscripts/B/b-proof-000066.md）；stmt:000006（manuscripts/B/b-proof-000006.md、manuscripts/B/b-proof-000067.md）；stmt:000007（manuscripts/B/b-proof-000007.md、manuscripts/B/b-proof-000068.md）；stmt:000008（manuscripts/B/b-proof-000008.md、manuscripts/B/b-proof-000069.md）（另有 40 条见 `blank_open`）。占位句「待写：良定性证明（存在 / 与选择无关 / 范围与类型 / 无循环）」不算完成：在 b 稿的 `## 证明` 上按四件写全（V 判有毛病的按 finding 改）→ `fs.edit` 落盘 → 派 V（`V.verify_proof` 带 `statement_id` + `proof_manuscript`）拿签 → 签到位用 `own.ingest_manuscript(mode=\"apply\", path_group≥1)` 收录；引文类概念（external_lit）同样要补全证明稿，术语的 quote_span / page_range 是另一格来源面，不能拿它顶替良定义证明。",
+            "why": "这一拍查过：54 条候选里 0 条有正文还没洗、0 条是空白 b 稿待开（全表已洗 14/19 份；逐条见 `unwashed` / `blank`）；这一拍没有新开的稿；另有 46 条概念/定义的良定义证明稿已开、待写/待签/待收录（见 `blank_open`）；照 `next_action` 接着写良定义证明。"
+          },
+          "nontriviality_record": {
+            "recorded": true,
+            "tri": "computed",
+            "level": 1,
+            "label": "T1",
+            "stmt_id": "000067",
+            "path_group": 1,
+            "reason": ""
+          },
+          "kind_judgement": {
+            "checked": true,
+            "kind": "",
+            "declared": "",
+            "changed": false,
+            "row_kind": "corollary",
+            "basis": "`origin=own_result` ⇒ 这一行是我们自己的：kind 是作者写下的判断，这一格不改（无签的定理级声明由 B-2 那道闸管）",
+            "why": ""
+          },
+          "grade": "pre_theorem",
+          "grade_why": "",
+          "grade_reading": {
+            "checked": true,
+            "grade": "pre_theorem",
+            "stored_grade": "pre_theorem",
+            "mismatch": false,
+            "why": ""
+          },
+          "citation_fit": {
+            "checked": true,
+            "lit_id": "",
+            "verdict": "not_applicable",
+            "why": [],
+            "words_in_claim": [],
+            "note": "这一行没有 `source_lit_id`（自产 / 手稿侧命题的出处不是文献）⇒ 这一格不适用；它不是「对上了」。"
+          }
+        },
+        "error": "",
+        "meta": {},
+        "新消息": [
+          {
+            "板": "- （新）[t-000325] message·要一个回执 来自 handover：`manuscripts/B/b-proof-000001.md` 原来归 agent-B-B-digest-1（实例出生号 t-000011，台账号 t-000011）。它已收工，这一格转交给你（t-000319）。收工理由：B t-000011 收尾：写权占用转交同族活实例。\n你接手之后若还要改这份稿，用你自己的写口续写；要换人接手，再走一次收工转交或让它用 `manuscripts.adopt_claim` 接手。\n- （新）[t-000326] message·要一个回执 来自 handover：`manuscripts/B/b-proof-000063.md` 原来归 agent-B-B-digest-1（实例出生号 t-000011，台账号 t-000011）。它已收工，这一格转交给你（t-000319）。收工理由：B t-000011 收尾：写权占用转交同族活实例。\n你接手之后若还要改这份稿，用你自己的写口续写；要换人接手，再走一次收工转交或让它用 `manuscripts.adopt_claim` 接手。"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000325] message·要一个回执 来自 handover：`manuscripts/B/b-proof-000001.md` 原来归 agent-B-B-digest-1（实例出生号 t-000011，台账号 t-000011）。它已收工，这一格转交给你（t-000319）。收工理由：B t-000011 收尾：写权占用转交同族活实例。\n你接手之后若还要改这份稿，用你自己的写口续写；要换人接手，再走一次收工转交或让它用 `manuscripts.adopt_claim` 接手。\n- （新）[t-000326] message·要一个回执 来自 handover：`manuscripts/B/b-proof-000063.md` 原来归 agent-B-B-digest-1（实例出生号 t-000011，台账号 t-000011）。它已收工，这一格转交给你（t-000319）。收工理由：B t-000011 收尾：写权占用转交同族活实例。\n你接手之后若还要改这份稿，用你自己的写口续写；要换人接手，再走一次收工转交或让它用 `manuscripts.adopt_claim` 接手。"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：派你这趟活的那一方（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ 送稿方（F / E / A 的回执随这一趟的返回值带回）；形态：`statements` 行（第一阶段・快录：概念行与命题行）+ `relations` 行 + `manuscripts/B/b-proof-<B稿号>.md` 副本（第二阶段・逐个优化）；可核字段：`statements.stmt_id` / `statements.kind` / `statements.quote_verified` / `statements.proof_text` / `relations.quote` / `relations.page_range` / `relations.quote_verified`；算做完：每一份送来的证明都有处置结论 —— 洗过的给副本、盖在新正文上的 V 签，没洗完的逐份点名还剩哪几份、卡在哪；每条关系的 `quote_verified` 有值（true / false / 未核到，不许空）。\n我在本条线上的位置：文献整理：第一阶段是快录 —— E/F 侧交来的成果几乎自动录入（机械录入：证明原文 ＋ 那一份已有的 V 签；只有「自己分析引文落稿」那一档要花力气）；第二阶段（逐个优化）是你的主职，**自驱、不必等 M 派** —— 优化 → 重拿 V 签 → 精准替换（每一步的入口、判据与自驱入口写在 policy 那一节）。",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000021 B→D：三份 F 证明稿已登记入 statements：f-proof-000000→stmt:000064、f-proof-000001→stmt:000065、f-proof-000002→stmt:000066（均 pre_theorem、V 签认到现行正文 sha）\n- 000022 V→B：5 份概念良定义稿复核完：000038 成立已签；000034/000036/000039/000040 有毛病未签（两份卡命题正文、一份差 K4 边传递论证、一份重复段与量词域冲突）\n- 000023 D→M：方向三（强连通变体）上界已证：k>n/2 即够（stmt:000064/65/66 三条 V 签，q:000000 收口 answered）；下界未落稿，交付 manuscripts/D/RESEARCH.md\n- 000024 A→M：A.run_once 收工：全表待裁 0 条，r-000011 终局 all_rejected，lit:000000/000001 在架并已由 B 落行（relations 29+2、statements 30+0），三处缺口如实上报\n- 000025 F→D：主定理合成推论稿 f-proof-000003 已落并获 V「成立」签（sha 3c22bab4…），交你携带给 B 收录"
+        },
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.register_statement 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 5,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.register_statement 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 5,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              5
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 74496,
+        "prompt_cache_miss_tokens": 5631,
+        "tokens_in": 80127,
+        "tokens_out": 748,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000319"
+    },
+    {
+      "index": 6,
+      "shape": "final",
+      "payload": {
+        "final": "B 收工：F 的主定理合成推论稿 manuscripts/F/f-proof-000003.md 已按「只递指针」登记进 statements。回执 —— ① 命题号 stmt:000067（V 签栏为 reviewed=true，按现行正文 sha 认定）；② 现算等级 pre_theorem（第 2 位：有证明正文，来源 own_result；第 3 位：V 签已认到现行正文；evidence_kind 历史列为 heuristic，kind=corollary，取自稿头「命题类型：corollary」；label 由秘书洗成「k>n/2 的 k-正则图的全局三角定向存在性」）；③ V 签读数：verdict=成立、连续 2/2、正文sha=3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8、时间 2026-12-22T19:45:16+08:00，台账 verifications/pending/3c22bab4….jsonl#u-000009；④ 依赖边 3 条（stmt:000053 / stmt:000064 / stmt:000066），derived_from 同步落盘；⑤ quote_verified=null，并已写 quote_reason（本行来自自产手稿，不是文献摘录，逐字回验不适用）；citation_fit=not_applicable（没有 source_lit_id）；存档 T1。board 上的 b-register@000067@3c22bab4… 义务项（t-000306）已随收录 completed。另：本回合新收到两条 handover 板项 t-000325 / t-000326（manuscripts/B/b-proof-000001.md、b-proof-000063.md 写权转交给我）—— 本回合是监控回合，不能调用 ack，留给下一轮正常回合处理；同样，register 回执里的 stage_two 读数被观测层截断，我这一轮没有据此对二阶段欠优化做处置，下一轮读全再办。",
+        "evidence": [
+          "stmt:000067",
+          "manuscripts/F/f-proof-000003.md",
+          "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+          "t-000306"
+        ],
+        "notify": {
+          "to": "D",
+          "summary": "f-proof-000003 已收录为 stmt:000067（pre_theorem，V 签成立，sha 3c22bab4…）",
+          "body": "## 收录回执\n\n- 来源稿：`manuscripts/F/f-proof-000003.md`（F 的主定理合成推论稿，按只递指针收录；命题取 `## 命题`、证明取 `## 证明`、kind 取稿头 `- 命题类型：corollary`）\n- 命题号：**stmt:000067**；label（秘书洗名后）：k>n/2 的 k-正则图的全局三角定向存在性\n- 现算等级：**pre_theorem**（proof 位：有正文、来源 own_result；reviewed 位：V 签认到现行正文 sha）\n- V 签读数：verdict=**成立**，连续 **2/2**，正文 sha=`3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8`（verifications/pending/3c22bab4….jsonl#u-000009）；签块在稿上，收录时从这个稿上读到。\n- 依赖面：3 条边——stmt:000053（第 1 步）、stmt:000066（第 2、4 步）、stmt:000064（第 3、4 步）；derived_from=[000053,000064,000066]。\n- quote_verified=null + quote_reason（自产手稿指针收录，引文回验不适用）；citation_fit=not_applicable。\n- 板项：b-register@000067@3c22bab4…（t-000306）已 completed。\n\n## 未办 / 待下一轮\n\n- 两条 handover 板项 t-000325 / t-000326（b-proof-000001、b-proof-000063 的写权转交）本回合是监控回合，不能调用 ack，留下轮处理。\n- register 回执里的 `stage_two` 读数在本步被观测层截断，这一轮没有据此处置二阶段欠优化项；下一轮先读全 `stage_two.unwashed`。",
+          "refs": [
+            "stmt:000067",
+            "stmt:000053",
+            "stmt:000064",
+            "stmt:000066"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000026",
+          "ok": true,
+          "id": "000026",
+          "path": "work/handoffs.jsonl#000026",
+          "to": "D",
+          "brief": "f-proof-000003 已收录为 stmt:000067（pre_theorem，V 签成立，sha 3c22bab4…）",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "D",
+            "kind": "parent",
+            "name": "D1",
+            "task_id": "t-000002",
+            "role": "D",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 D1（t-000002）",
+            "why": "名册成员（parent）⇒ 手稿写角色 D，通知投实例 D",
+            "delivery": "roster",
+            "manuscript_to": "D",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000333",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 79104,
+        "prompt_cache_miss_tokens": 6568,
+        "tokens_in": 85672,
+        "tokens_out": 1978,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000319"
+    }
+  ],
+  "final": "B 收工：F 的主定理合成推论稿 manuscripts/F/f-proof-000003.md 已按「只递指针」登记进 statements。回执 —— ① 命题号 stmt:000067（V 签栏为 reviewed=true，按现行正文 sha 认定）；② 现算等级 pre_theorem（第 2 位：有证明正文，来源 own_result；第 3 位：V 签已认到现行正文；evidence_kind 历史列为 heuristic，kind=corollary，取自稿头「命题类型：corollary」；label 由秘书洗成「k>n/2 的 k-正则图的全局三角定向存在性」）；③ V 签读数：verdict=成立、连续 2/2、正文sha=3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8、时间 2026-12-22T19:45:16+08:00，台账 verifications/pending/3c22bab4….jsonl#u-000009；④ 依赖边 3 条（stmt:000053 / stmt:000064 / stmt:000066），derived_from 同步落盘；⑤ quote_verified=null，并已写 quote_reason（本行来自自产手稿，不是文献摘录，逐字回验不适用）；citation_fit=not_applicable（没有 source_lit_id）；存档 T1。board 上的 b-register@000067@3c22bab4… 义务项（t-000306）已随收录 completed。另：本回合新收到两条 handover 板项 t-000325 / t-000326（manuscripts/B/b-proof-000001.md、b-proof-000063.md 写权转交给我）—— 本回合是监控回合，不能调用 ack，留给下一轮正常回合处理；同样，register 回执里的 stage_two 读数被观测层截断，我这一轮没有据此对二阶段欠优化做处置，下一轮读全再办。",
+  "evidence": [
+    "stmt:000067",
+    "manuscripts/F/f-proof-000003.md",
+    "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+    "t-000306"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 7,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000325",
+    "t-000326"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 2,
+  "monitor_turns": 1,
+  "wakes": 1,
+  "wake_ids": [
+    "wk-000070"
+  ],
+  "wake_events": [
+    {
+      "wake_id": "wk-000070",
+      "task_id": "t-000319",
+      "role": "B",
+      "timer_id": "tm-000216",
+      "kind": "lifeline",
+      "reason": "收件箱里有未读的来信",
+      "purpose": "收件箱里有未读的来信",
+      "purpose_missing": false,
+      "message": "",
+      "waited_sec": 112.70174,
+      "triggered_by": "inbox",
+      "wait_for": "task:t-000319",
+      "due_at": "",
+      "fired_at": "2026-12-22T11:48:23.298308+00:00",
+      "mailbox_item_id": "",
+      "state": "pending"
+    }
+  ],
+  "clock_pumps": 13,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "名下没有「已登记、V 签还没到」的稿（正文本目录下 99 份 f-proof/b-proof/e-proof 的稿里有 26 份「已登记」（b-proof×20、e-proof×2、f-proof×4））；另有 17 份已登记稿没有绝对编码（老行 / 手写稿 ⇒ 归属 unknown，不计入任何实例）：manuscripts/B/b-proof-000003.md、manuscripts/B/b-proof-000021.md、manuscripts/B/b-proof-000022.md",
+      "problems": [],
+      "producer": "B",
+      "owner_task": "t-000319",
+      "owner_instance": "B-carry-1",
+      "owner_source": "roster",
+      "unattributed": [
+        {
+          "manuscript_id": "000003",
+          "manuscript": "manuscripts/B/b-proof-000003.md",
+          "text": "# B 的证明手稿：有向图；本文只考虑不含自环和平行弧的有向图。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=062c77a1c1c9236a28d607f061d0ce83fad0a5a2508af265493ade793fc9a45a；时间=2026-12-22T19:17:37+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000003；手稿号=000003\n- 标签：digraph\n\n## 命题\n\n有向图；本文只考虑不含自环和平行弧的有向图。\n\n## 证明\n\n良定性证明（四件）。定义：有向图（digraph）D=(V,A) 由顶点集 V 与弧集 A ⊆ V×V 构成；本文只考虑不含自环、也不含平行弧（同一有序对至多一条弧）的有向图。\n\n1. 存在：任给集合 V，取 A=∅ 即得一个满足条件的有向图（空弧集无自环、无平行弧）；任一简单图的定向也给出这样的有向图，故所述对象存在。\n2. 与选择无关：定义只用 V 与 A ⊆ V×V 以及「无自环、无平行弧」两条性质刻画，不依赖顶点或弧的列举次序。\n3. 范围与类型：V 为集合（不限定有限），A(D) ⊆ V×V 为二元关系；对 x,y ∈ V，「x→y」即断言 (x,y) ∈ A(D)。\n4. 无循环：定义只引用集合 V 及其笛卡尔积的子集，不引用 digraph 自身，也不借用尚未定义的记号。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "digraph",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "digraph",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:17:37+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000021",
+          "manuscript": "manuscripts/B/b-proof-000021.md",
+          "text": "# B 的证明手稿：An orientation of a graph G that contains no copy of a give…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=159b8dd2ee502d82ad56f0dc9b29245f78b8ddf3e2eeea69767d6eda8e211edf；时间=2026-12-22T19:35:37+08:00；签名者=secretary:B；台账=verifications/000021.jsonl#v-000004；手稿号=000021\n- 标签：H-free orientation\n\n## 命题\n\nAn orientation of a graph G that contains no copy of a given oriented graph H.\n\n## 证明\n\n**存在。** 设 G 为有限简单图、H 为给定有限有向图。G 的定向集合非空（G 无边时为空定向，否则每条边任取一个方向），而「H-free 的定向」是定向集合中满足「不含 H 的同构拷贝」这一条件的子集，因此对任意 (G, H) 都有确定的外延，定义不落空。\n\n**与选择无关。** 条件「不含 H 的同构拷贝」只涉及定向自身的局部结构：是否存在一个保弧方向的子图嵌入。它不依赖顶点标号、边列举次序，也不涉及代表元选取或商构造。\n\n**范围与类型。** G 取遍有限简单图，H 为给定的有限有向图；「拷贝」指保弧单射 f: V(H) → V(G) 给出的同构嵌入，量词域是这些嵌入的集合（有限集，不必非空：当 |V(H)| > |V(G)| 时它是空集，此时「不含 H 的拷贝」空洞成立；当 V(H) = ∅ 时它恰含那个空嵌入）。\n\n**无循环。** 定义只用到「图」「定向」「有向图的同构嵌入」等先行概念，不以 H-free 定向自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "H-free orientation",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "H-free orientation",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:35:38+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000022",
+          "manuscript": "manuscripts/B/b-proof-000022.md",
+          "text": "# B 的证明手稿：The strongly connected tournament on three vertices, denote…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=e32abdf86f5501ac30e987b5c5c1662c5ab9c34d338ada0fc2f06d3e6a24e5d4；时间=2026-12-22T19:13:39+08:00；签名者=secretary:B；台账=verifications/000022.jsonl#v-000002；手稿号=000022\n- 标签：strongly connected triangle\n\n## 命题\n\nThe strongly connected tournament on three vertices, denoted by K↻3.\n\n## 证明\n\n**存在。** 三个顶点上的锦标赛共有 2^3 = 8 个，其中恰有两个是强连通的（有向 3-圈 a→b→c→a 及其反定向），故 K↻3 这一对象存在，且在同类中按同构唯一。\n\n**与选择无关。** 定义只用到「三顶点上的强连通锦标赛」，不依赖顶点标号或代表元；换一个标号得到的是同一个同构类。\n\n**范围与类型。** 顶点集为三元素集，弧集有三条且首尾相接成 3-圈；量词域有限且非空。\n\n**无循环。** 只用到「锦标赛」「强连通」等先行概念，不以 K↻3 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "strongly connected triangle",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "strongly connected triangle",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:13:40+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000024",
+          "manuscript": "manuscripts/B/b-proof-000024.md",
+          "text": "# B 的证明手稿：Families of n-vertex graphs attaining the extremal number o…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=c5245293d6ca727e72583d8d3ae5b9567ab85291812979af95191fc468ccf04e；时间=2026-12-22T19:39:05+08:00；签名者=secretary:B；台账=verifications/000024.jsonl#v-000003；手稿号=000024\n- 标签：extremal families\n\n## 命题\n\nFamilies of n-vertex graphs attaining the extremal number of orientations discussed in the paper.\n\n## 证明\n\n**存在。** 对固定 n，n 顶点简单图 G 只有有限多个，且每个 G 的定向只有 2^{|E(G)|} 个；记 D(G, K↻3) 为 G 的不含（有向）三圈 K↻3 的定向个数（即本文统计的那个极值计数函数），它是有限非负整数。于是这些值在有限多个 n 顶点图上取到最大值，取到该最大值的 n 顶点图所成的族存在。\n\n**与选择无关。** 「取到极值」是对图的同构类说的性质，换顶点标号或换图的列举次序不改变该族的外延。\n\n**范围与类型。** n 为正整数；族是 n 顶点图的集合（逐同构类），量词域有限非空。\n\n**无循环。** 只用到「n 顶点图」「K↻3-free orientation」「最大值」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "extremal families",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "extremal families",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:39:06+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000025",
+          "manuscript": "manuscripts/B/b-proof-000025.md",
+          "text": "# B 的证明手稿：Orientations of two disjoint edge sets S and T whose union …\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=ede28f1814500b368a46a700c459f8f4140f8c7dba822176da5e58bdaf86ed14；时间=2026-12-22T19:21:29+08:00；签名者=secretary:B；台账=verifications/000025.jsonl#v-000002；手稿号=000025\n- 标签：compatible orientations\n\n## 命题\n\nOrientations of two disjoint edge sets S and T whose union is K↻3-free.\n\n## 证明\n\n**存在。** 给定图 G 与两条互不相交的边集 S、T，S 与 T 的定向各是 2^{|S|} 与 2^{|T|} 个确定的映射，二者并起来是 S∪T 上的一个定向，故「并起来 K↻3-free 的定向对」这一集合是确定的（S=T=∅ 时非空）。\n\n**与选择无关。** 「union is K↻3-free」只依赖每条边的方向与弧的存在性，不依赖边的列举次序或顶点标号。\n\n**范围与类型。** S、T 为图 G 的不相交边集；定向是「每条边取两个方向之一」的映射，量词域有限非空。\n\n**无循环。** 只用到「边集」「定向」「K↻3-free」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "compatible orientations",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "compatible orientations",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:21:29+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000030",
+          "manuscript": "manuscripts/B/b-proof-000030.md",
+          "text": "# B 的证明手稿：A set of vertices that induces a complete graph.；团；正文中当 A 为…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030\n- 标签：clique\n\n## 命题\n\nA set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。\n\n## 证明\n\n**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "clique",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "clique",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:38:16+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000032",
+          "manuscript": "manuscripts/B/b-proof-000032.md",
+          "text": "# B 的证明手稿：The vertices of W that are adjacent to v.\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=fd88c7fce32451f2ff66ec8c62d908c47dc055441d3521fcdb3355e957f2a76e；时间=2026-12-22T19:18:49+08:00；签名者=secretary:B；台账=verifications/000032.jsonl#v-000002；手稿号=000032\n- 标签：neighbors of v in W\n\n## 命题\n\nThe vertices of W that are adjacent to v.\n\n## 证明\n\n**存在。** 对固定的有限图 G、顶点 v ∈ V(G) 与集合 W ⊆ V(G)，集合 {w ∈ W : vw ∈ E(G)} 是 V(G) 的确定子集，故存在（可为空集）。\n\n**与选择无关。** 它只依赖 G 的邻接关系与 W 的元素，与顶点标号、列举次序无关，不含代表元选取。\n\n**范围与类型。** v 取遍 V(G)，W 取遍 V(G) 的子集；结果是 V(G) 的子集，量词域有限非空。\n\n**无循环。** 只用到「邻接」「子集」等先行概念，不以本定义自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "neighbors of v in W",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "neighbors of v in W",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:18:49+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000035",
+          "manuscript": "manuscripts/B/b-proof-000035.md",
+          "text": "# B 的证明手稿：A graph G with no copy of K4.；不含 K4 的图。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=0a313feb7d73a3f644aa8284ccd9a866bc0a59447a67059eafa7f4ba5247bad7；时间=2026-12-22T19:16:33+08:00；签名者=secretary:B；台账=verifications/000035.jsonl#v-000002；手稿号=000035\n- 标签：K4-free graph\n\n## 命题\n\nA graph G with no copy of K4.；不含 K4 的图。\n\n## 证明\n\n**存在。** 任意不含四点完全子图的有限简单图都是 K4-free 图（例如空图、无三角形图），故该类非空。\n\n**与选择无关。** 「不含 K4 的拷贝」只依赖 G 的邻接关系，与顶点标号、边的列举次序无关。\n\n**范围与类型。** G 取遍有限简单图；量词域有限非空。\n\n**无循环。** 只用到「K4」「子图拷贝」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "K4-free graph",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "K4-free graph",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:16:33+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000037",
+          "manuscript": "manuscripts/B/b-proof-000037.md",
+          "text": "# B 的证明手稿：Disjoint subsets A, B ⊆ V(G) that are cliques; Lemmas 9 and…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=430fa417aca5edc9555c1c3d6596bffe0352e67ccf0972c12dccc75ad2d4741b；时间=2026-12-22T19:18:33+08:00；签名者=secretary:B；台账=verifications/000037.jsonl#v-000002；手稿号=000037\n- 标签：disjoint cliques\n\n## 命题\n\nDisjoint subsets A, B ⊆ V(G) that are cliques; Lemmas 9 and 12 use cliques of size 2 and 3, respectively.\n\n## 证明\n\n**存在。** 对固定 G，取 A = B = ∅（或取两个不相交的单点集）即满足「A、B ⊆ V(G) 均为团且 A ∩ B = ∅」，故这类对有定义；文中用到的是 |A|=2 与 |B|=3 的情形。\n\n**与选择无关。** 条件只依赖 G 的邻接关系与集合的交、包含，不依赖顶点标号或列举次序。\n\n**范围与类型。** A、B 为 V(G) 的子集且 A ∩ B = ∅；量词域有限非空。\n\n**无循环。** 只用到「clique」「不交集合」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "disjoint cliques",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "disjoint cliques",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:18:33+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000038",
+          "manuscript": "manuscripts/B/b-proof-000038.md",
+          "text": "# B 的证明手稿：不含 K↻3 的定向；文中计数图 G 的这类定向数记为 D(G, K↻3)。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=6e9014b1cde1811761f86c18bd5bce46472a464f2db1f6f61ecd8e2f339fa5d6；时间=2026-12-22T19:33:33+08:00；签名者=secretary:B；台账=verifications/000038.jsonl#v-000003；手稿号=000038\n- 标签：K↻3-free orientation\n\n## 命题\n\n不含 K↻3 的定向；文中计数图 G 的这类定向数记为 D(G, K↻3)。\n\n## 证明\n\n**存在。** 构造：取有限简单图 G 的任一线性顺序 v₁,…,v_n，把每条边从较前的顶点指向较后的顶点，得一个无有向圈的定向；有向 3-圈必是有向圈，故它不含 K↻3（注意：一般有限图未必有传递定向，所以这里不用「传递定向」作前提）。\n\n**与选择无关。** 「不含 K↻3 的拷贝」只涉及弧的方向，与顶点标号、边的列举次序无关。\n\n**范围与类型。** 对象是图 G 的定向，全体的基数为 2^{|E(G)|}，量词域有限非空。\n\n**无循环。** 只用到「K↻3」「定向」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "K↻3-free orientation",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "K↻3-free orientation",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:33:33+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000041",
+          "manuscript": "manuscripts/B/b-proof-000041.md",
+          "text": "# B 的证明手稿：匹配；正文用 {e1, e2} 表示匹配边集。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688；时间=2026-12-22T19:34:25+08:00；签名者=secretary:B；台账=verifications/000041.jsonl#v-000003；手稿号=000041\n- 标签：matching\n\n## 命题\n\n匹配；正文用 {e1, e2} 表示匹配边集。\n\n## 证明\n\n**存在。** 定义式：设 G 为有限简单图，M ⊆ E(G) 称为匹配，当且仅当 M 中任意两条边不共端点。空集也是匹配，故匹配非空；匹配全体是 E(G) 幂集的子集，有限。\n\n**与选择无关。** 「两两不共端点」只看边集内部的关系，与顶点标号、边的列举次序无关。\n\n**范围与类型。** 匹配是 E(G) 的子集，G 为有限简单图；对固定 G，匹配全体是 E(G) 幂集的子集（有限；E(G) 可空，此时匹配只有空集）。\n\n**无循环。** 只用到「边集」「共端点」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "matching",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "matching",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:34:26+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000043",
+          "manuscript": "manuscripts/B/b-proof-000043.md",
+          "text": "# B 的证明手稿：图 G 的团数 ω(G)，即 G 中最大团的顶点数。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c；时间=2026-12-22T19:17:52+08:00；签名者=secretary:B；台账=verifications/000043.jsonl#v-000002；手稿号=000043\n- 标签：clique number\n\n## 命题\n\n图 G 的团数 ω(G)，即 G 中最大团的顶点数。\n\n## 证明\n\n**存在。** G 的团全体取自 V(G) 的幂集，有限非空；其中最大团的顶点数存在，是确定的非负整数，故 ω(G) 有定义。\n\n**与选择无关。** 它是「所有团的顶点数」的最大值，只依赖 G 的邻接关系；任取一个最大团得到的数相同。\n\n**范围与类型。** G 为有限简单图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "clique number",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "clique number",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:17:52+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000044",
+          "manuscript": "manuscripts/B/b-proof-000044.md",
+          "text": "# B 的证明手稿：Mantel 定理；正文在 r=2 情形引用。；关于无三角图最大边数的极值图论定理。；正文用于限制 triangle-…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=b73d22fb742dc9527d7108248fb6479765e6ccaa65a3f8c45ce866ad55ca912b；时间=2026-12-22T19:47:53+08:00；签名者=secretary:B；台账=verifications/000044.jsonl#v-000006；手稿号=000044\n- 标签：Mantel’s Theorem\n\n## 命题\n\nMantel 定理；正文在 r=2 情形引用。；关于无三角图最大边数的极值图论定理。；正文用于限制 triangle-free 图边数的极值图论定理，其极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉。\n\n## 证明\n\n**存在。** 「Mantel 定理」是一个命名：它指称命题「n 顶点无三角形简单图的边数至多 ⌊n²/4⌋，且极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉」。本行只登记这一命名，并确认该命题的陈述对象是确定的（量词遍历 n 顶点无三角形简单图，上界 ⌊n²/4⌋ 是确定整数）；不在本行断言其为真（其证明属极值图论文献，不在本行、不在本稿的依赖面内）。\n\n**与选择无关。** 命题的量词遍历全部 n 顶点无三角形简单图，边数上界 ⌊n²/4⌋ 是确定的整数，陈述只依赖 n 与图的同构类，不依赖顶点标号或代表元的选取。本行只登记「Mantel 定理」这一命名，不断言极值图在同构意义下唯一 —— 那是被命名定理结论的一部分，需要独立依据，不在本行、也不在本稿的依赖面内。\n\n**范围与类型。** n 为正整数，无三角形图即不含 K3 的简单图，上界 ⌊n²/4⌋ 为整数。量词域非空：n ≥ 1 时，n 顶点的空边图是简单图且不含 K3，故量词域至少含一个元素。量词域有限：n 顶点简单图的边集取自顶点集上 C(n,2) 条可能的边，故这样的图至多 2^{C(n,2)} 个。\n\n**无循环。** 只用到「无三角形图」「边数」「完全二部图」等先行概念，不以 Mantel 定理自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "Mantel’s Theorem",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "Mantel’s Theorem",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:47:53+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000046",
+          "manuscript": "manuscripts/B/b-proof-000046.md",
+          "text": "# B 的证明手稿：不含三角形 K3 的图。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=8524c09585b7189cf07a551195e10167b6d27176f0edf26da27feabd87942870；时间=2026-12-22T19:14:33+08:00；签名者=secretary:B；台账=verifications/000046.jsonl#v-000002；手稿号=000046\n- 标签：K3-free graph\n\n## 命题\n\n不含三角形 K3 的图。\n\n## 证明\n\n**存在。** 不含 3 顶点完全子图的有限简单图存在（例如空图、K2、任意完全二部图），故 K3-free 图构成非空类。\n\n**与选择无关。** 「不含 K3 的拷贝」只看 G 的邻接关系，与顶点标号、边的列举次序无关。\n\n**范围与类型。** G 取遍有限简单图；量词域为有限图的集合，非空。\n\n**无循环。** 只用到「三角形 K3」「简单图」等先行概念，不以本定义自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "K3-free graph",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "K3-free graph",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:14:33+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000048",
+          "manuscript": "manuscripts/B/b-proof-000048.md",
+          "text": "# B 的证明手稿：边数最多的匹配。；边数达到最大值的匹配。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=d1e99c4f1d4c4959091c1e32d24b3a66092e96849e4d707dad41df034de53264；时间=2026-12-22T19:16:48+08:00；签名者=secretary:B；台账=verifications/000048.jsonl#v-000002；手稿号=000048\n- 标签：maximum matching\n\n## 命题\n\n边数最多的匹配。；边数达到最大值的匹配。\n\n## 证明\n\n**存在。** G 的匹配全体是 E(G) 幂集的子集，有限非空；在有限集上取边数最多者即得最大匹配（空集也是匹配，故存在性不落空）。\n\n**与选择无关。** 「边数最多」只按基数比较，不依赖顶点标号或代表元；最大匹配的边数（匹配数）是 G 决定的定值，虽然取法可能不唯一，文中用到的界只依赖这个数。\n\n**范围与类型。** 匹配是 E(G) 的子集，G 为有限图；量词域有限非空。\n\n**无循环。** 只用到「matching」「边数」等先行概念，不以 maximum matching 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "maximum matching",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "maximum matching",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:16:48+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000049",
+          "manuscript": "manuscripts/B/b-proof-000049.md",
+          "text": "# B 的证明手稿：给图的每条边指定方向所得到的定向。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=859a66c7acf7a1c84723851693fb7fbf069d03cc7ceef4a59c767d72da99fe7f；时间=2026-12-22T19:17:40+08:00；签名者=secretary:B；台账=verifications/000049.jsonl#v-000002；手稿号=000049\n- 标签：orientations of graphs\n\n## 命题\n\n给图的每条边指定方向所得到的定向。\n\n## 证明\n\n**存在。** 对任意有限图 G，每条边有 2 种取向；定向是「每条边取一个方向」的映射，全体基数为 2^{|E(G)|}，故定向存在（G 无边时是空映射）。\n\n**与选择无关。** 定向只依赖每条边被指定的方向，与顶点标号、边的列举次序无关；换一种列举只是同一个映射的不同写法。\n\n**范围与类型。** 定向是从 E(G) 到「边的两个方向之一」的映射，量词域为有限边集（可为空）。\n\n**无循环。** 只用到「图」「边的方向」等先行概念，不以 orientations of graphs 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "orientations of graphs",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "orientations of graphs",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:17:40+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000050",
+          "manuscript": "manuscripts/B/b-proof-000050.md",
+          "text": "# B 的证明手稿：强连通的锦标赛，即任意两个顶点之间均可达的完全有向图。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=f482fec44d8ba3774d7c237b9cd42784a578f225b1d5bdc8476bff5d24fa3b9d；时间=2026-12-22T19:18:51+08:00；签名者=secretary:B；台账=verifications/000050.jsonl#v-000002；手稿号=000050\n- 标签：strongly connected tournaments\n\n## 命题\n\n强连通的锦标赛，即任意两个顶点之间均可达的完全有向图。\n\n## 证明\n\n**存在。** 三顶点上的有向 3-圈 K↻3 是强连通锦标赛；对一般 n，完全图的循环定向（正则锦标赛）在 n 为奇数时存在，故强连通锦标赛这一类对象非空。\n\n**与选择无关。** 「任意两顶点之间均可达」只看弧的方向与可达关系，与顶点标号、弧的列举次序无关。\n\n**范围与类型。** 对象是有限顶点集上的锦标赛（每对顶点恰有一条弧）；量词域有限非空。\n\n**无循环。** 只用到「锦标赛」「可达性」等先行概念，不以 strongly connected tournaments 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "strongly connected tournaments",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "strongly connected tournaments",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:18:51+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        }
+      ]
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000026"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "B",
+    "prompt_sha256": "30d3d99e1eb0fb89215ac9cd221ef4ea162e9378e63d515c599c7c83ca5a64da",
+    "prompt_chars": 89157,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 7,
+    "tokens_in": 535645,
+    "tokens_out": 3913,
+    "usd": 0.007167,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 7,
+    "no_request_calls": 0,
+    "hit": 513792,
+    "miss": 21853,
+    "unknown_calls": 0,
+    "tokens_in": 535645,
+    "hit_rate": 0.9592,
+    "mismatched_calls": 0,
+    "saved_usd": 0.075528,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 150.64,
+  "end_ts": "2026-12-22T19:49:01+08:00",
+  "notes": [
+    "退场转交写权占用：转交 2 条、无主 0 条（manuscripts/B/b-proof-000001.md、manuscripts/B/b-proof-000063.md）",
+    "缓存读数：命中 513792 / 未命中 21853 token，命中率 95.9%（7 次调用）；按 modelcost 口径估算可省 约 0.075528 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "B 收工：F 的主定理合成推论稿 manuscripts/F/f-proof-000003.md 已按「只递指针」登记进 statements。回执 —— ① 命题号 stmt:000067（V 签栏为 reviewed=true，按现行正文 sha 认定）；② 现算等级 pre_theorem（第 2 位：有证明正文，来源 own_result；第 3 位：V 签已认到现行正文；evidence_kind 历史列为 heuristic，kind=corollary，取自稿头「命题类型：corollary」；label 由秘书洗成「k>n/2 的 k-正则图的全局三角定向存在性」）；③ V 签读数：verdict=成立、连续 2/2、正文sha=3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8、时间 2026-12-22T19:45:16+08:00，台账 verifications/pending/3c22bab4….jsonl#u-000009；④ 依赖边 3 条（stmt:000053 / stmt:000064 / stmt:000066），derived_from 同步落盘；⑤ quote_verified=null，并已写 quote_reason（本行来自自产手稿，不是文献摘录，逐字回验不适用）；citation_fit=not_applicable（没有 source_lit_id）；存档 T1。board 上的 b-register@000067@3c22bab4… 义务项（t-000306）已随收录 completed。另：本回合新收到两条 handover 板项 t-000325 / t-000326（manuscripts/B/b-proof-000001.md、b-proof-000063.md 写权转交给我）—— 本回合是监控回合，不能调用 ack，留给下一轮正常回合处理；同样，register 回执里的 stage_two 读数被观测层截断，我这一轮没有据此对二阶段欠优化做处置，下一轮读全再办。",
+    "evidence": [
+      "stmt:000067",
+      "manuscripts/F/f-proof-000003.md",
+      "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+      "t-000306"
+    ],
+    "notify": {
+      "to": "D",
+      "summary": "f-proof-000003 已收录为 stmt:000067（pre_theorem，V 签成立，sha 3c22bab4…）",
+      "body": "## 收录回执\n\n- 来源稿：`manuscripts/F/f-proof-000003.md`（F 的主定理合成推论稿，按只递指针收录；命题取 `## 命题`、证明取 `## 证明`、kind 取稿头 `- 命题类型：corollary`）\n- 命题号：**stmt:000067**；label（秘书洗名后）：k>n/2 的 k-正则图的全局三角定向存在性\n- 现算等级：**pre_theorem**（proof 位：有正文、来源 own_result；reviewed 位：V 签认到现行正文 sha）\n- V 签读数：verdict=**成立**，连续 **2/2**，正文 sha=`3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8`（verifications/pending/3c22bab4….jsonl#u-000009）；签块在稿上，收录时从这个稿上读到。\n- 依赖面：3 条边——stmt:000053（第 1 步）、stmt:000066（第 2、4 步）、stmt:000064（第 3、4 步）；derived_from=[000053,000064,000066]。\n- quote_verified=null + quote_reason（自产手稿指针收录，引文回验不适用）；citation_fit=not_applicable。\n- 板项：b-register@000067@3c22bab4…（t-000306）已 completed。\n\n## 未办 / 待下一轮\n\n- 两条 handover 板项 t-000325 / t-000326（b-proof-000001、b-proof-000063 的写权转交）本回合是监控回合，不能调用 ack，留下轮处理。\n- register 回执里的 `stage_two` 读数在本步被观测层截断，这一轮没有据此处置二阶段欠优化项；下一轮先读全 `stage_two.unwashed`。",
+      "refs": [
+        "stmt:000067",
+        "stmt:000053",
+        "stmt:000064",
+        "stmt:000066"
+      ]
+    }
+  },
+  "task_id": "t-000319"
+}

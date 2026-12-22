@@ -1,0 +1,2894 @@
+{
+  "role": "B",
+  "task": "B：这一趟派给你的活是 —— 把 E 刚交回的一条『有数值实验支持、尚未证明』的猜想，按其 e-proof 手稿登记进 statements（只递指针）。稿子在 manuscripts/E 目录下、e-proof 族里最近落盘的那一份（同目录另有 e-num 族稿，别混）；请先 fs.list('manuscripts/E') 认出它。命题正文、证明正文、## 依赖 一律由你从那份稿里读，不要在通知里内联、也不要抄一遍；证据出处取该稿引用的 experiments 行。登记后回执：命题号、现算等级、V 签读数（若这一档不需要 V 签请如实说明）；登不上就如实说缺哪一格。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "manuscripts/E"
+        },
+        "why": "认出 E 最近落盘的 e-proof 稿（与 e-num 族区分）"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/E",
+          "entries": [
+            {
+              "name": "e-num-000000.md",
+              "path": "manuscripts/E/e-num-000000.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1013,
+              "mtime": "2026-12-22T18:49:00+08:00"
+            },
+            {
+              "name": "e-num-000001.md",
+              "path": "manuscripts/E/e-num-000001.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1380,
+              "mtime": "2026-12-22T18:51:42+08:00"
+            },
+            {
+              "name": "e-num-000002.md",
+              "path": "manuscripts/E/e-num-000002.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1669,
+              "mtime": "2026-12-22T19:03:57+08:00"
+            },
+            {
+              "name": "e-num-000003.md",
+              "path": "manuscripts/E/e-num-000003.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1293,
+              "mtime": "2026-12-22T19:05:43+08:00"
+            },
+            {
+              "name": "e-num-000004.md",
+              "path": "manuscripts/E/e-num-000004.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1642,
+              "mtime": "2026-12-22T19:46:08+08:00"
+            },
+            {
+              "name": "e-proof-000000.md",
+              "path": "manuscripts/E/e-proof-000000.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2440,
+              "mtime": "2026-12-22T19:40:36+08:00"
+            }
+          ],
+          "total": 6,
+          "returned": 6,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 6,
+          "returned": 6,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 70272,
+        "prompt_cache_miss_tokens": 1952,
+        "tokens_in": 72224,
+        "tokens_out": 85,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000320"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/E/e-proof-000000.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# E 的证明手稿：设 G 是 n≤10 顶点的简单连通无桥 k-正则图，2≤k≤n−1，nk 为偶数，且 2k>n；则存在 G 的一个定向…\n\n- 实验号：exp:000004\n- 命题：设 G 是 n≤10 顶点的简单连通无桥 k-正则图，2≤k≤n−1，nk 为偶数，且 2k>n；则存在 G 的一个定向，使得每个顶点都属于某个有向 3-圈。\n- 命题键：E-global-triangle-orientation-k-gt-n-half-n-le-10\n- 程序：code/exp/exp-000004.py（sha256 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32）\n- 命题类型：theorem\n- 搜索空间：{\"algorithm\": \"backtracking generator with N(0)={1..d}, d=min(k,n-1-k), complement when d<k; individualization-refinement canonical-certificate dedupe; complete MRV witness-choice backtracking; brute force over 2^m orientations when m<=16\", \"n_max\": 10, \"space\": \"{(n,k): 3<=n<=10, 2<=k<=n-1, nk even, 2k>n} x all isomorphism classes of simple connected bridgeless k-regular graphs\"}\n- 结论：supports（档位 proof）\n\n## 命题\n\n设 G 是 n≤10 顶点的简单连通无桥 k-正则图，2≤k≤n−1，nk 为偶数，且 2k>n；则存在 G 的一个定向，使得每个顶点都属于某个有向 3-圈。\n\n## 证明\n\n穷举论证：穷举论证：搜索空间 = 所有 (n,k) 满足 3<=n<=10、2<=k<=n-1、nk 偶数且 2k>n，以及每个 (n,k) 的全部同构类。完备性依据：(a) 固定 N(0)={1..d} 不丢类——任一 d-正则图都可把 0 的邻点重标为 1..d；(b) 取补是 k-正则 <-> (n-1-k)-正则的同构类双射；(c) 典范证书按同构不变规则取最小值，同构 <=> 证书相等，每个类恰好留一个代表。剪枝只删『剩余度数超过可能』与『度数和为奇 / 超过 c(c-1) 上限』的状态，这些状态补不成 d-正则图，故不丢解；无其它剪枝。生成的带标号图个数、同构类数、连通无桥类数逐 (n,k) 印在 PROGRESS 与 REPRO_RESULT 的 scaling 表里（generated / iso_classes / connected_bridgeless）。边界：n 上界是 10；n=10 只枚举 k>n/2 的 k in {6,7,8,9}，n<=9 枚举全部合法 k（其中 k<=n/2 的图只作额外读数，不进本 claim）；k=n-1 时 d=0 退化为 K_n；k=2 时是圈；判定对 m<=16 另有 2^m 全定向穷举交叉验证。\n\n## 依赖\n\n| 引用（E 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n（这一份证明没有引用任何在册命题 —— 空表就是声明。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/E/e-proof-000000.md",
+          "encoding": "utf-8",
+          "bytes_read": 2440,
+          "total_bytes": 2440,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 23,
+          "total_lines": 23,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 23 行",
+          "file_chars": 1488,
+          "shown_chars": 1488,
+          "line_range": [
+            1,
+            23
+          ],
+          "sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 71168,
+        "prompt_cache_miss_tokens": 1677,
+        "tokens_in": 72845,
+        "tokens_out": 99,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000320"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "有向 3-圈",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "origin",
+            "status",
+            "evidence_kind"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "有向 3-圈",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000001",
+              "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "origin": "own_result",
+              "status": "active",
+              "evidence_kind": "cross_check"
+            },
+            {
+              "stmt_id": "000062",
+              "label": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "origin": "own_result",
+              "status": "active",
+              "evidence_kind": "cross_check"
+            },
+            {
+              "stmt_id": "000064",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "kind": "proposition",
+              "origin": "own_result",
+              "status": "active",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000065",
+              "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+              "kind": "theorem",
+              "origin": "own_result",
+              "status": "active",
+              "evidence_kind": "heuristic"
+            }
+          ],
+          "total": 4,
+          "returned": 4
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 4,
+          "returned": 4,
+          "matched_fields": {
+            "000001": [
+              "statement_full"
+            ],
+            "000062": [
+              "statement_full"
+            ],
+            "000064": [
+              "statement_full"
+            ],
+            "000065": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "origin",
+            "status",
+            "evidence_kind"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 2
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 71808,
+        "prompt_cache_miss_tokens": 2251,
+        "tokens_in": 74059,
+        "tokens_out": 623,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000320"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "manuscripts.submission_reading",
+        "args": {
+          "manuscript": "manuscripts/E/e-proof-000000.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "manuscripts.submission_reading",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "manuscript": "manuscripts/E/e-proof-000000.md",
+          "manuscript_id": "000000",
+          "producer_role": "E",
+          "producer_code": "",
+          "state": "unsubmitted",
+          "submitted_at": "",
+          "via": "",
+          "signed": false,
+          "signed_sha": "9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3",
+          "sign_sha": "",
+          "sign_at": "",
+          "token": "",
+          "task_id": "",
+          "task_role": "",
+          "problems": [],
+          "why": "签状态 unsigned：`tasks.artifacts` 里没有 e-proof 稿号 000000 的 `mss:` 记号 ⇒ 未提交（via 没有来源）"
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "manuscript": "manuscripts/E/e-proof-000000.md",
+          "manuscript_id": "000000",
+          "producer_role": "E",
+          "producer_code": "",
+          "state": "unsubmitted",
+          "submitted_at": "",
+          "via": "",
+          "signed": false,
+          "signed_sha": "9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3",
+          "sign_sha": "",
+          "sign_at": "",
+          "token": "",
+          "task_id": "",
+          "task_role": "",
+          "problems": [],
+          "why": "签状态 unsigned：`tasks.artifacts` 里没有 e-proof 稿号 000000 的 `mss:` 记号 ⇒ 未提交（via 没有来源）"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.search 成功：4；第 2 条 manuscripts.submission_reading 成功：unsubmitted。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 3,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.search 成功：4；第 2 条 manuscripts.submission_reading 成功：unsubmitted。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 2,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              2,
+              3
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000320"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "experiments",
+          "id": "000004"
+        },
+        "why": "读该稿引用的 experiments 行 exp:000004，作为证据出处"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "experiment_id": "000004",
+          "claim": "设 G 是 n≤10 顶点的简单连通无桥 k-正则图，2≤k≤n−1，nk 为偶数，且 2k>n；则存在 G 的一个定向，使得每个顶点都属于某个有向 3-圈。",
+          "claim_key": "E-global-triangle-orientation-k-gt-n-half-n-le-10",
+          "method": "exhaustive_search",
+          "evidence_kind": "proof",
+          "result": "supports",
+          "negation_kind": "not_proved",
+          "code_path": "code/exp/exp-000004.py",
+          "code_hash": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32",
+          "params": {
+            "n_max": 10,
+            "cases_scope": "n=3..9 all valid k (nk even, 2<=k<=n-1) plus n=10 with k in {6,7,8,9}",
+            "claim_scope": "2k>n subset of the enumerated graphs",
+            "task": "E task (1)"
+          },
+          "observations": {
+            "strategy": "backtracking generator N(0)={1..d} d=min(k,n-1-k) + complement when d<k + individualization-refinement canonical dedupe (pairwise iso check cross-checked for small cases) + complete witness-choice backtracking (MRV+forward checking), brute force over 2^m orientations when m<=16",
+            "progress": [
+              {
+                "n": 3,
+                "k": 2,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.0
+              },
+              {
+                "n": 4,
+                "k": 2,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 0.0
+              },
+              {
+                "n": 4,
+                "k": 3,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.0
+              },
+              {
+                "n": 5,
+                "k": 2,
+                "generated": 2,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 0.0
+              },
+              {
+                "n": 5,
+                "k": 4,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.0
+              },
+              {
+                "n": 6,
+                "k": 2,
+                "generated": 7,
+                "iso_classes": 2,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 0.0
+              },
+              {
+                "n": 6,
+                "k": 3,
+                "generated": 7,
+                "iso_classes": 2,
+                "connected_bridgeless": 2,
+                "W_true": 1,
+                "W_false": 1,
+                "sec": 0.01
+              },
+              {
+                "n": 6,
+                "k": 4,
+                "generated": 3,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.0
+              },
+              {
+                "n": 6,
+                "k": 5,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.01
+              },
+              {
+                "n": 7,
+                "k": 2,
+                "generated": 31,
+                "iso_classes": 2,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 0.03
+              },
+              {
+                "n": 7,
+                "k": 4,
+                "generated": 31,
+                "iso_classes": 2,
+                "connected_bridgeless": 2,
+                "W_true": 2,
+                "W_false": 0,
+                "sec": 0.03
+              },
+              {
+                "n": 7,
+                "k": 6,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.07
+              },
+              {
+                "n": 8,
+                "k": 2,
+                "generated": 167,
+                "iso_classes": 3,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 0.29
+              },
+              {
+                "n": 8,
+                "k": 3,
+                "generated": 553,
+                "iso_classes": 6,
+                "connected_bridgeless": 5,
+                "W_true": 1,
+                "W_false": 4,
+                "sec": 0.59
+              },
+              {
+                "n": 8,
+                "k": 4,
+                "generated": 553,
+                "iso_classes": 6,
+                "connected_bridgeless": 6,
+                "W_true": 5,
+                "W_false": 1,
+                "sec": 1.0
+              },
+              {
+                "n": 8,
+                "k": 5,
+                "generated": 167,
+                "iso_classes": 3,
+                "connected_bridgeless": 3,
+                "W_true": 3,
+                "W_false": 0,
+                "sec": 0.32
+              },
+              {
+                "n": 8,
+                "k": 6,
+                "generated": 15,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.14
+              },
+              {
+                "n": 8,
+                "k": 7,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 0.69
+              },
+              {
+                "n": 9,
+                "k": 2,
+                "generated": 1072,
+                "iso_classes": 4,
+                "connected_bridgeless": 1,
+                "W_true": 0,
+                "W_false": 1,
+                "sec": 3.46
+              },
+              {
+                "n": 9,
+                "k": 4,
+                "generated": 14634,
+                "iso_classes": 16,
+                "connected_bridgeless": 16,
+                "W_true": 14,
+                "W_false": 2,
+                "sec": 13.65
+              },
+              {
+                "n": 9,
+                "k": 6,
+                "generated": 1072,
+                "iso_classes": 4,
+                "connected_bridgeless": 4,
+                "W_true": 4,
+                "W_false": 0,
+                "sec": 3.36
+              },
+              {
+                "n": 9,
+                "k": 8,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 6.81
+              },
+              {
+                "n": 10,
+                "k": 6,
+                "generated": 133105,
+                "iso_classes": 21,
+                "connected_bridgeless": 21,
+                "W_true": 21,
+                "W_false": 0,
+                "sec": 170.78
+              },
+              {
+                "n": 10,
+                "k": 7,
+                "generated": 7969,
+                "iso_classes": 5,
+                "connected_bridgeless": 5,
+                "W_true": 5,
+                "W_false": 0,
+                "sec": 43.78
+              },
+              {
+                "n": 10,
+                "k": 8,
+                "generated": 105,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 12.82
+              },
+              {
+                "n": 10,
+                "k": 9,
+                "generated": 1,
+                "iso_classes": 1,
+                "connected_bridgeless": 1,
+                "W_true": 1,
+                "W_false": 0,
+                "sec": 114.9
+              }
+            ],
+            "conclusion_source": "line",
+            "toy_example": {
+              "declared": {
+                "auto": true,
+                "source": "progress[22].n",
+                "n": 10
+              },
+              "checked": true,
+              "within_limit": false,
+              "n": 10,
+              "limit": 8,
+              "executed": true,
+              "exit_code": 0,
+              "script_path": "code/exp/exp-000004.py",
+              "script_sha256": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32",
+              "why": "由规模自动判定：n=10 超过玩具例子的上限 8（出处 progress[22].n）⇒ 这一条不是玩具例子（它是一份扫描清单：读数是'扫到哪儿'，不是'这一个数人能手算出来对不上'）"
+            },
+            "design": "程序设计思路：判定 2k>n 的每个简单连通无桥 k-正则图是否有全局三角定向。(1) 生成：对每个 (n,k) 取 d=min(k,n-1-k)，先回溯枚举 [0..n-1] 上全部 d-正则带标号图且固定 N(0)={1..d}：按顶点编号从小到大给每个顶点选 deg(v) 个编号更大的未满度邻点，剪枝只保留『剩余活跃顶点度数 <= 活跃数-1、度数和为偶、度数和 <= c(c-1)』的状态。k-正则图与 (n-1-k)-正则图在取补下是双射，故 d<k 时对枚举结果取补即得全部 k-正则图。(2) 去重：对生成图算个体化-细化（individualization-refinement）典范证书，按同构不变的规则选要个体化的颜色类（(size, colour) 最小者），取全部叶子证书的字典序最小值；同构 <=> 证书相等，故每个同构类恰好留一个代表。(3) 过滤：连通（位掩码 BFS）、无桥（逐条边删去后看是否仍连通）。(4) 判定：v 被覆盖 <=> 存在有序对 (a,b)，a,b in N(v)，ab in E，且弧 v->a, a->b, b->v 都在定向里；把『给每个顶点选一个见证对』当 CSP，用 MRV 加前向检查回溯，冲突=同一弧被要求两个方向。一致的见证集可任意补全成定向，故判定完备；m=|E|<=16 的图另用 2^m 穷举全定向交叉验证。",
+            "enumeration": "穷举论证：搜索空间 = 所有 (n,k) 满足 3<=n<=10、2<=k<=n-1、nk 偶数且 2k>n，以及每个 (n,k) 的全部同构类。完备性依据：(a) 固定 N(0)={1..d} 不丢类——任一 d-正则图都可把 0 的邻点重标为 1..d；(b) 取补是 k-正则 <-> (n-1-k)-正则的同构类双射；(c) 典范证书按同构不变规则取最小值，同构 <=> 证书相等，每个类恰好留一个代表。剪枝只删『剩余度数超过可能』与『度数和为奇 / 超过 c(c-1) 上限』的状态，这些状态补不成 d-正则图，故不丢解；无其它剪枝。生成的带标号图个数、同构类数、连通无桥类数逐 (n,k) 印在 PROGRESS 与 REPRO_RESULT 的 scaling 表里（generated / iso_classes / connected_bridgeless）。边界：n 上界是 10；n=10 只枚举 k>n/2 的 k in {6,7,8,9}，n<=9 枚举全部合法 k（其中 k<=n/2 的图只作额外读数，不进本 claim）；k=n-1 时 d=0 退化为 K_n；k=2 时是圈；判定对 m<=16 另有 2^m 全定向穷举交叉验证。",
+            "exhaustive": true,
+            "search_space": "逐 (n,k) 的搜索空间大小（带标号生成数 / 同构类数 / 连通无桥类数）由脚本实测并印在 REPRO_RESULT.scaling 与 PROGRESS 行里；n<=9 覆盖全部合法 k，n=10 覆盖 k in {6,7,8,9}（即 2k>n 的全部档）。",
+            "statement_kind": "theorem",
+            "exhaustion_report": {
+              "path": "out/experiments/000004/exhaustion.md",
+              "bytes": 3358,
+              "sha256": "ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5",
+              "ok": true,
+              "problems": [],
+              "blocks": {
+                "design": 592,
+                "enumeration": 532,
+                "environment": 46
+              },
+              "missing": [],
+              "experiment_id": "000004",
+              "at": "2026-12-22T11:40:36+00:00"
+            },
+            "program": {
+              "rel": "code/exp/exp-000004.py",
+              "adopted_from": "code/exp/e_task1_enum.py",
+              "adopted": true
+            },
+            "e_signature": {
+              "signed_by": "",
+              "signer_required": "V",
+              "review_state": "pending_review",
+              "proof_authors": [
+                "E"
+              ],
+              "method": "exhaustive_search",
+              "evidence_kind": "proof",
+              "proof_reason": "exhaustion",
+              "script_path": "code/exp/exp-000004.py",
+              "script_sha256": "2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32",
+              "design": "程序设计思路：判定 2k>n 的每个简单连通无桥 k-正则图是否有全局三角定向。(1) 生成：对每个 (n,k) 取 d=min(k,n-1-k)，先回溯枚举 [0..n-1] 上全部 d-正则带标号图且固定 N(0)={1..d}：按顶点编号从小到大给每个顶点选 deg(v) 个编号更大的未满度邻点，剪枝只保留『剩余活跃顶点度数 <= 活跃数-1、度数和为偶、度数和 <= c(c-1)』的状态。k-正则图与 (n-1-k)-正则图在取补下是双射，故 d<k 时对枚举结果取补即得全部 k-正则图。(2) 去重：对生成图算个体化-细化（individualization-refinement）典范证书，按同构不变的规则选要个体化的颜色类（(size, colour) 最小者），取全部叶子证书的字典序最小值；同构 <=> 证书相等，故每个同构类恰好留一个代表。(3) 过滤：连通（位掩码 BFS）、无桥（逐条边删去后看是否仍连通）。(4) 判定：v 被覆盖 <=> 存在有序对 (a,b)，a,b in N(v)，ab in E，且弧 v->a, a->b, b->v 都在定向里；把『给每个顶点选一个见证对』当 CSP，用 MRV 加前向检查回溯，冲突=同一弧被要求两个方向。一致的见证集可任意补全成定向，故判定完备；m=|E|<=16 的图另用 2^m 穷举全定向交叉验证。",
+              "enumeration": "穷举论证：搜索空间 = 所有 (n,k) 满足 3<=n<=10、2<=k<=n-1、nk 偶数且 2k>n，以及每个 (n,k) 的全部同构类。完备性依据：(a) 固定 N(0)={1..d} 不丢类——任一 d-正则图都可把 0 的邻点重标为 1..d；(b) 取补是 k-正则 <-> (n-1-k)-正则的同构类双射；(c) 典范证书按同构不变规则取最小值，同构 <=> 证书相等，每个类恰好留一个代表。剪枝只删『剩余度数超过可能』与『度数和为奇 / 超过 c(c-1) 上限』的状态，这些状态补不成 d-正则图，故不丢解；无其它剪枝。生成的带标号图个数、同构类数、连通无桥类数逐 (n,k) 印在 PROGRESS 与 REPRO_RESULT 的 scaling 表里（generated / iso_classes / connected_bridgeless）。边界：n 上界是 10；n=10 只枚举 k>n/2 的 k in {6,7,8,9}，n<=9 枚举全部合法 k（其中 k<=n/2 的图只作额外读数，不进本 claim）；k=n-1 时 d=0 退化为 K_n；k=2 时是圈；判定对 m<=16 另有 2^m 全定向穷举交叉验证。",
+              "proof_text": "穷举论证：穷举论证：搜索空间 = 所有 (n,k) 满足 3<=n<=10、2<=k<=n-1、nk 偶数且 2k>n，以及每个 (n,k) 的全部同构类。完备性依据：(a) 固定 N(0)={1..d} 不丢类——任一 d-正则图都可把 0 的邻点重标为 1..d；(b) 取补是 k-正则 <-> (n-1-k)-正则的同构类双射；(c) 典范证书按同构不变规则取最小值，同构 <=> 证书相等，每个类恰好留一个代表。剪枝只删『剩余度数超过可能』与『度数和为奇 / 超过 c(c-1) 上限』的状态，这些状态补不成 d-正则图，故不丢解；无其它剪枝。生成的带标号图个数、同构类数、连通无桥类数逐 (n,k) 印在 PROGRESS 与 REPRO_RESULT 的 scaling 表里（generated / iso_classes / connected_bridgeless）。边界：n 上界是 10；n=10 只枚举 k>n/2 的 k in {6,7,8,9}，n<=9 枚举全部合法 k（其中 k<=n/2 的图只作额外读数，不进本 claim）；k=n-1 时 d=0 退化为 K_n；k=2 时是圈；判定对 m<=16 另有 2^m 全定向穷举交叉验证。",
+              "search_space": {
+                "space": "{(n,k): 3<=n<=10, 2<=k<=n-1, nk even, 2k>n} x all isomorphism classes of simple connected bridgeless k-regular graphs",
+                "n_max": 10,
+                "algorithm": "backtracking generator with N(0)={1..d}, d=min(k,n-1-k), complement when d<k; individualization-refinement canonical-certificate dedupe; complete MRV witness-choice backtracking; brute force over 2^m orientations when m<=16"
+              },
+              "bound_check": {
+                "verdict": "no_bound",
+                "cases": null,
+                "bound_cases": null,
+                "dimensions": [],
+                "missing": [
+                  "n_cases",
+                  "search_bound"
+                ],
+                "why": "无从比对（缺 n_cases、search_bound）：没有 `n_cases/cases/enumerated_total/n_enumerated` 这一格；界里没有 `[lo, hi]` 形态的整数区间。这一档是'判不了'，不是'一致'，也不是'不一致'"
+              },
+              "problems": []
+            },
+            "proof_manuscript": {
+              "path": "manuscripts/E/e-proof-000000.md",
+              "bytes": 2440,
+              "sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768",
+              "ok": true,
+              "problems": [],
+              "experiment_id": "000004",
+              "manuscript_id": "000000",
+              "proof_no": 0,
+              "proof_sha256": "9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3",
+              "at": "2026-12-22T11:40:36+00:00",
+              "claim": {
+                "checked": true,
+                "state": "free",
+                "rel": "manuscripts/E/e-proof-000000.md",
+                "holder": {
+                  "owner": "agent-E-E1",
+                  "role": "E",
+                  "task_id": "t-000180",
+                  "instance_code": "t-000180",
+                  "instance": "t-000180",
+                  "roster_name": "E1",
+                  "attributed": true,
+                  "identity_conflict": "",
+                  "purpose": "",
+                  "sha256": "",
+                  "family": "",
+                  "target": "",
+                  "previous": {},
+                  "at": "2026-12-22T19:40:36+08:00"
+                },
+                "why": "",
+                "identity": {
+                  "checked": true,
+                  "role": "E",
+                  "task_id": "t-000180",
+                  "instance": "E1",
+                  "actor": "agent-E-E1",
+                  "source": "roster",
+                  "attributed": true,
+                  "conflict": "",
+                  "tasks_instance": "",
+                  "roster_name": "E1",
+                  "roster_checked": true,
+                  "roster_why": "",
+                  "instance_checked": true,
+                  "instance_code": "t-000180",
+                  "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                  "instance_name": "E1",
+                  "instance_why": "实例级绝对编码 = 名册项 'E1'（父 t-000002）的出生号 t-000180；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                }
+              }
+            }
+          },
+          "exit_code": 0,
+          "runtime_sec": 373.078,
+          "artifact_paths": [
+            "out/exp-logs/exp-000004.log"
+          ],
+          "counterexample": null,
+          "verifier_output": "",
+          "verifier_subject_key": "",
+          "certificate": {
+            "kind": "enumeration_bound",
+            "detail": "all simple connected bridgeless k-regular graphs on n<=10 vertices with 2k>n, up to isomorphism, enumerated; decision exact (witness-choice CSP, brute-force cross-check for m<=16)"
+          },
+          "search_bound": {
+            "space": "{(n,k): 3<=n<=10, 2<=k<=n-1, nk even, 2k>n} x all isomorphism classes of simple connected bridgeless k-regular graphs",
+            "n_max": 10,
+            "algorithm": "backtracking generator with N(0)={1..d}, d=min(k,n-1-k), complement when d<k; individualization-refinement canonical-certificate dedupe; complete MRV witness-choice backtracking; brute force over 2^m orientations when m<=16"
+          },
+          "for_question_id": null,
+          "notes": "[run] exit_code=0，runtime=373.078s，脚本 code/exp/e_task1_enum.py（sha256 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32）\n[program] 程序按号落盘 code/exp/exp-000004.py（源 code/exp/e_task1_enum.py；号 = exp:000004 —— 程序文件的号就是台账行号）；**源草稿已被搬走、原路径不再存在** —— 以后读 / 改这一份程序都用 code/exp/exp-000004.py",
+          "status": "active",
+          "voided_by": "",
+          "voided_at": "",
+          "void_reason": "",
+          "void_reason_note": "",
+          "void_reason_code": "",
+          "voided_code_to": "",
+          "voided_by_instance_code": "",
+          "voided_by_task": "",
+          "owner_task": "t-000180",
+          "owner_instance": "E1",
+          "owner_instance_code": "t-000180",
+          "created_at": "2026-12-22T19:40:36+08:00",
+          "created_by": "agent-E-E1",
+          "manuscript": "manuscripts/E/e-proof-000000.md",
+          "manuscript_sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768"
+        },
+        "error": "",
+        "meta": {
+          "table": "experiments",
+          "id": "000004",
+          "id_field": "experiment_id",
+          "found": true,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 72960,
+        "prompt_cache_miss_tokens": 2876,
+        "tokens_in": 75836,
+        "tokens_out": 1082,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000320"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000062"
+        },
+        "why": "看一条既有 E 稿登记的命题行形状（origin 必填项、出处格怎么填），照它登记这一条"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000062",
+          "origin": "own_result",
+          "kind": "conjecture",
+          "label": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+          "statement_text": "e-regular-n8-10-ws",
+          "statement_full": "设 G 为 n ∈ {8,9,10} 上的简单连通无桥 k-正则图，(n,k) ∈ {(8,3),(8,4),(8,5),(9,4),(9,6),(10,6)}。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。",
+          "proof_text": "",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：普通数值手稿 `manuscripts/E/e-num-000002.md` —— 命题逐字取自 `## 命题`，证明栏空着（业主 2026-11-08：普通数值档不写证明正文），程序在实验行的 `code_path`，引文面不适用",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "cross_check",
+          "bits": {
+            "numeric": "verified",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {
+                "entries": [
+                  {
+                    "script": "code/exp/exp-000002.py",
+                    "range": "",
+                    "n_cases": 0,
+                    "n_counterexamples": 0,
+                    "code_hash": "3a07655e40bd61a4c98a5e220a35c92a6786057a87e190b7b52b72fc0b1b5467",
+                    "exp": "exp:000002"
+                  }
+                ],
+                "experiments": [
+                  "000002"
+                ],
+                "experiment_id": "000002",
+                "script": "code/exp/exp-000002.py",
+                "code_hash": "3a07655e40bd61a4c98a5e220a35c92a6786057a87e190b7b52b72fc0b1b5467",
+                "manuscript": "manuscripts/E/e-num-000002.md",
+                "manuscript_sha256": "3f9833e481596e4763c8ed7f3f68994288f6681d38bba71fc23b1e9c6b9d29a2",
+                "certificate": false
+              },
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "strong_conjecture",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "exp:000002"
+          },
+          "created_at": "2026-12-22T19:15:39+08:00",
+          "created_by": "t-000094",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+            "same_as": "",
+            "basis": "条件：候选为『4≤n≤7 顶点的简单连通无桥图』，本条为『n∈{8,9,10} 上 k-正则、且 (n,k)∈{(8,3),(8,4),(8,5),(9,4),(9,6),(10,6)} 的简单连通无桥图』，条件强弱不同（顶点数区间不同且本条多出 k-正则与指定 (n,k) 限制），不一致；结论：两者都是『(W) 存在全局三角定向 ⟺ 每顶点属于某三角形；(S) 存在强连通全局三角定向 ⟺ 每顶点属于某三角形』，结论一致；材料 candidates[0].stmt_id=000001 的 statement_full 与本题标签、statement_full 逐条比对所得；候选表只给出这一条，按『条件强弱不同 ⇒ different』处理；结论相同（两式全局三角定向刻画一致），但条件不同：候选是 4≤n≤7 的简单连通无桥图，本条是 n∈{8,9,10} 且带指定 (n,k) 的 k-正则简单连通无桥图，条件强弱不同（顶点数范围与正则性限制都不同），故不是同一个定理。",
+            "reason": "结论相同（两式全局三角定向刻画一致），但条件不同：候选是 4≤n≤7 的简单连通无桥图，本条是 n∈{8,9,10} 且带指定 (n,k) 的 k-正则简单连通无桥图，条件强弱不同（顶点数范围与正则性限制都不同），故不是同一个定理。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-22T19:15:39+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "manuscripts": {
+            "1": "manuscripts/E/e-num-000002.md",
+            "2": "manuscripts/B/b-proof-000062.md"
+          },
+          "manuscript_sha256": {
+            "1": "3f9833e481596e4763c8ed7f3f68994288f6681d38bba71fc23b1e9c6b9d29a2",
+            "2": "3f9833e481596e4763c8ed7f3f68994288f6681d38bba71fc23b1e9c6b9d29a2"
+          },
+          "manuscript_id": "000002",
+          "manuscript_family": "e-num",
+          "proof_routes": {},
+          "route": "",
+          "grade": "strong_conjecture"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000062",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 74752,
+        "prompt_cache_miss_tokens": 5202,
+        "tokens_in": 79954,
+        "tokens_out": 1089,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000320"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "own.register_statement",
+        "args": {
+          "proof_manuscript": "manuscripts/E/e-proof-000000.md",
+          "origin": "own_result",
+          "line_range": {
+            "label": "exp:000004"
+          },
+          "quote_verified": null,
+          "quote_reason": "自产命题、按手稿指针登记：命题逐字取稿的 ## 命题、证明取 ## 证明、依赖面取 ## 依赖；引文面不适用（外部文献引文才逐字回验）"
+        },
+        "why": "按 E 的 e-proof-000000.md 指针登记这条命题（只递路径，不内联正文）"
+      },
+      "result": {
+        "tool": "own.register_statement",
+        "ok": true,
+        "data": {
+          "ok": false,
+          "kind": "proof_needs_third_party_signature",
+          "reason": "缺 V 的会审签名：命题台账（这一条还没有在册的证明栏）与 pending 两路里都没有盖住这一份 E 报告（`out/experiments/000004/exhaustion.md`，sha ebf06e333022…）的签 —— V 从没审过它（不是「审过、没毛病」）。E 的 `observations.e_signature` 是 E 自己盖的章，它不构成第三方签字；这一条要 proof，先让 V 会审这一份报告（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<对象 sha>.jsonl`），签「成立」之后再来；补不齐就最多是 cross_check（有数值实验支持（cross_check，不构成证明））",
+          "refusal_reason": "proof_needs_third_party_signature",
+          "why": "缺 V 的会审签名：命题台账（这一条还没有在册的证明栏）与 pending 两路里都没有盖住这一份 E 报告（`out/experiments/000004/exhaustion.md`，sha ebf06e333022…）的签 —— V 从没审过它（不是「审过、没毛病」）。E 的 `observations.e_signature` 是 E 自己盖的章，它不构成第三方签字；这一条要 proof，先让 V 会审这一份报告（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<对象 sha>.jsonl`），签「成立」之后再来；补不齐就最多是 cross_check（有数值实验支持（cross_check，不构成证明））",
+          "refused": "proof_needs_third_party_signature"
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.register_statement 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 6,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 6,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.register_statement 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 6,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              6
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 78848,
+        "prompt_cache_miss_tokens": 3314,
+        "tokens_in": 82162,
+        "tokens_out": 1086,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000320"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "verifications",
+          "recursive": true,
+          "limit": 100
+        },
+        "why": "看 V 的会审台账里是否已有盖住这份 e-proof 稿 / exhaustion 报告的签（未在册档在 pending/ 或 out/vsigns/）"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "verifications",
+          "entries": [
+            {
+              "name": "000000.jsonl",
+              "path": "verifications/000000.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3155,
+              "mtime": "2026-12-22T19:04:40+08:00"
+            },
+            {
+              "name": "000001.jsonl",
+              "path": "verifications/000001.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 19734,
+              "mtime": "2026-12-22T19:31:26+08:00"
+            },
+            {
+              "name": "000002.jsonl",
+              "path": "verifications/000002.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3847,
+              "mtime": "2026-12-22T19:25:17+08:00"
+            },
+            {
+              "name": "000003.jsonl",
+              "path": "verifications/000003.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6985,
+              "mtime": "2026-12-22T19:17:37+08:00"
+            },
+            {
+              "name": "000021.jsonl",
+              "path": "verifications/000021.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8360,
+              "mtime": "2026-12-22T19:35:37+08:00"
+            },
+            {
+              "name": "000022.jsonl",
+              "path": "verifications/000022.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3401,
+              "mtime": "2026-12-22T19:14:41+08:00"
+            },
+            {
+              "name": "000023.jsonl",
+              "path": "verifications/000023.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6318,
+              "mtime": "2026-12-22T19:36:51+08:00"
+            },
+            {
+              "name": "000024.jsonl",
+              "path": "verifications/000024.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6182,
+              "mtime": "2026-12-22T19:39:05+08:00"
+            },
+            {
+              "name": "000025.jsonl",
+              "path": "verifications/000025.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3450,
+              "mtime": "2026-12-22T19:23:20+08:00"
+            },
+            {
+              "name": "000026.jsonl",
+              "path": "verifications/000026.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4301,
+              "mtime": "2026-12-22T19:22:38+08:00"
+            },
+            {
+              "name": "000027.jsonl",
+              "path": "verifications/000027.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4316,
+              "mtime": "2026-12-22T19:15:30+08:00"
+            },
+            {
+              "name": "000028.jsonl",
+              "path": "verifications/000028.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9667,
+              "mtime": "2026-12-22T19:35:42+08:00"
+            },
+            {
+              "name": "000029.jsonl",
+              "path": "verifications/000029.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9776,
+              "mtime": "2026-12-22T19:37:11+08:00"
+            },
+            {
+              "name": "000030.jsonl",
+              "path": "verifications/000030.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7076,
+              "mtime": "2026-12-22T19:38:16+08:00"
+            },
+            {
+              "name": "000031.jsonl",
+              "path": "verifications/000031.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2948,
+              "mtime": "2026-12-22T19:17:59+08:00"
+            },
+            {
+              "name": "000032.jsonl",
+              "path": "verifications/000032.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3426,
+              "mtime": "2026-12-22T19:19:57+08:00"
+            },
+            {
+              "name": "000033.jsonl",
+              "path": "verifications/000033.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4414,
+              "mtime": "2026-12-22T19:12:37+08:00"
+            },
+            {
+              "name": "000034.jsonl",
+              "path": "verifications/000034.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6029,
+              "mtime": "2026-12-22T19:32:14+08:00"
+            },
+            {
+              "name": "000035.jsonl",
+              "path": "verifications/000035.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3572,
+              "mtime": "2026-12-22T19:23:25+08:00"
+            },
+            {
+              "name": "000036.jsonl",
+              "path": "verifications/000036.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7674,
+              "mtime": "2026-12-22T19:32:54+08:00"
+            },
+            {
+              "name": "000037.jsonl",
+              "path": "verifications/000037.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3431,
+              "mtime": "2026-12-22T19:23:37+08:00"
+            },
+            {
+              "name": "000038.jsonl",
+              "path": "verifications/000038.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7365,
+              "mtime": "2026-12-22T19:37:10+08:00"
+            },
+            {
+              "name": "000039.jsonl",
+              "path": "verifications/000039.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9509,
+              "mtime": "2026-12-22T19:34:51+08:00"
+            },
+            {
+              "name": "000040.jsonl",
+              "path": "verifications/000040.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7522,
+              "mtime": "2026-12-22T19:35:29+08:00"
+            },
+            {
+              "name": "000041.jsonl",
+              "path": "verifications/000041.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6767,
+              "mtime": "2026-12-22T19:34:25+08:00"
+            },
+            {
+              "name": "000042.jsonl",
+              "path": "verifications/000042.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7711,
+              "mtime": "2026-12-22T19:36:38+08:00"
+            },
+            {
+              "name": "000043.jsonl",
+              "path": "verifications/000043.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3178,
+              "mtime": "2026-12-22T19:23:43+08:00"
+            },
+            {
+              "name": "000044.jsonl",
+              "path": "verifications/000044.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 15711,
+              "mtime": "2026-12-22T19:47:53+08:00"
+            },
+            {
+              "name": "000045.jsonl",
+              "path": "verifications/000045.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7566,
+              "mtime": "2026-12-22T19:13:37+08:00"
+            },
+            {
+              "name": "000046.jsonl",
+              "path": "verifications/000046.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3150,
+              "mtime": "2026-12-22T19:23:49+08:00"
+            },
+            {
+              "name": "000047.jsonl",
+              "path": "verifications/000047.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3916,
+              "mtime": "2026-12-22T19:15:41+08:00"
+            },
+            {
+              "name": "000048.jsonl",
+              "path": "verifications/000048.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3385,
+              "mtime": "2026-12-22T19:23:53+08:00"
+            },
+            {
+              "name": "000049.jsonl",
+              "path": "verifications/000049.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3197,
+              "mtime": "2026-12-22T19:23:57+08:00"
+            },
+            {
+              "name": "000050.jsonl",
+              "path": "verifications/000050.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3318,
+              "mtime": "2026-12-22T19:24:03+08:00"
+            },
+            {
+              "name": "pending",
+              "path": "verifications/pending",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T19:45:16+08:00"
+            },
+            {
+              "name": "13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2.jsonl",
+              "path": "verifications/pending/13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3841,
+              "mtime": "2026-12-22T19:13:41+08:00"
+            },
+            {
+              "name": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl",
+              "path": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6094,
+              "mtime": "2026-12-22T19:45:16+08:00"
+            },
+            {
+              "name": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl",
+              "path": "verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4916,
+              "mtime": "2026-12-22T19:34:22+08:00"
+            },
+            {
+              "name": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2.jsonl",
+              "path": "verifications/pending/7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6700,
+              "mtime": "2026-12-22T19:33:57+08:00"
+            },
+            {
+              "name": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963.jsonl",
+              "path": "verifications/pending/e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6521,
+              "mtime": "2026-12-22T19:33:29+08:00"
+            },
+            {
+              "name": "reviews",
+              "path": "verifications/reviews",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 8192,
+              "mtime": "2026-12-22T19:45:09+08:00"
+            },
+            {
+              "name": "index.jsonl",
+              "path": "verifications/reviews/index.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 24378,
+              "mtime": "2026-12-22T19:45:09+08:00"
+            },
+            {
+              "name": "v-review-000001.md",
+              "path": "verifications/reviews/v-review-000001.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2398,
+              "mtime": "2026-12-22T19:08:58+08:00"
+            },
+            {
+              "name": "v-review-000002.md",
+              "path": "verifications/reviews/v-review-000002.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1984,
+              "mtime": "2026-12-22T19:12:32+08:00"
+            },
+            {
+              "name": "v-review-000003.md",
+              "path": "verifications/reviews/v-review-000003.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2430,
+              "mtime": "2026-12-22T19:12:37+08:00"
+            },
+            {
+              "name": "v-review-000004.md",
+              "path": "verifications/reviews/v-review-000004.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3339,
+              "mtime": "2026-12-22T19:13:37+08:00"
+            },
+            {
+              "name": "v-review-000005.md",
+              "path": "verifications/reviews/v-review-000005.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1691,
+              "mtime": "2026-12-22T19:13:41+08:00"
+            },
+            {
+              "name": "v-review-000006.md",
+              "path": "verifications/reviews/v-review-000006.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1999,
+              "mtime": "2026-12-22T19:13:56+08:00"
+            },
+            {
+              "name": "v-review-000007.md",
+              "path": "verifications/reviews/v-review-000007.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1991,
+              "mtime": "2026-12-22T19:13:57+08:00"
+            },
+            {
+              "name": "v-review-000008.md",
+              "path": "verifications/reviews/v-review-000008.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1993,
+              "mtime": "2026-12-22T19:15:25+08:00"
+            },
+            {
+              "name": "v-review-000009.md",
+              "path": "verifications/reviews/v-review-000009.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2432,
+              "mtime": "2026-12-22T19:15:30+08:00"
+            },
+            {
+              "name": "v-review-000010.md",
+              "path": "verifications/reviews/v-review-000010.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2172,
+              "mtime": "2026-12-22T19:15:41+08:00"
+            },
+            {
+              "name": "v-review-000011.md",
+              "path": "verifications/reviews/v-review-000011.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2885,
+              "mtime": "2026-12-22T19:15:44+08:00"
+            },
+            {
+              "name": "v-review-000012.md",
+              "path": "verifications/reviews/v-review-000012.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1987,
+              "mtime": "2026-12-22T19:16:12+08:00"
+            },
+            {
+              "name": "v-review-000013.md",
+              "path": "verifications/reviews/v-review-000013.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2274,
+              "mtime": "2026-12-22T19:16:15+08:00"
+            },
+            {
+              "name": "v-review-000014.md",
+              "path": "verifications/reviews/v-review-000014.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2243,
+              "mtime": "2026-12-22T19:16:25+08:00"
+            },
+            {
+              "name": "v-review-000015.md",
+              "path": "verifications/reviews/v-review-000015.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2063,
+              "mtime": "2026-12-22T19:16:43+08:00"
+            },
+            {
+              "name": "v-review-000016.md",
+              "path": "verifications/reviews/v-review-000016.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2225,
+              "mtime": "2026-12-22T19:16:51+08:00"
+            },
+            {
+              "name": "v-review-000017.md",
+              "path": "verifications/reviews/v-review-000017.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2148,
+              "mtime": "2026-12-22T19:17:03+08:00"
+            },
+            {
+              "name": "v-review-000018.md",
+              "path": "verifications/reviews/v-review-000018.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2040,
+              "mtime": "2026-12-22T19:17:08+08:00"
+            },
+            {
+              "name": "v-review-000019.md",
+              "path": "verifications/reviews/v-review-000019.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2128,
+              "mtime": "2026-12-22T19:17:24+08:00"
+            },
+            {
+              "name": "v-review-000020.md",
+              "path": "verifications/reviews/v-review-000020.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1923,
+              "mtime": "2026-12-22T19:17:59+08:00"
+            },
+            {
+              "name": "v-review-000021.md",
+              "path": "verifications/reviews/v-review-000021.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1987,
+              "mtime": "2026-12-22T19:18:45+08:00"
+            },
+            {
+              "name": "v-review-000022.md",
+              "path": "verifications/reviews/v-review-000022.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2433,
+              "mtime": "2026-12-22T19:19:16+08:00"
+            },
+            {
+              "name": "v-review-000023.md",
+              "path": "verifications/reviews/v-review-000023.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2095,
+              "mtime": "2026-12-22T19:19:23+08:00"
+            },
+            {
+              "name": "v-review-000024.md",
+              "path": "verifications/reviews/v-review-000024.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2879,
+              "mtime": "2026-12-22T19:22:38+08:00"
+            },
+            {
+              "name": "v-review-000025.md",
+              "path": "verifications/reviews/v-review-000025.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4269,
+              "mtime": "2026-12-22T19:22:58+08:00"
+            },
+            {
+              "name": "v-review-000026.md",
+              "path": "verifications/reviews/v-review-000026.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2546,
+              "mtime": "2026-12-22T19:25:17+08:00"
+            },
+            {
+              "name": "v-review-000027.md",
+              "path": "verifications/reviews/v-review-000027.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2213,
+              "mtime": "2026-12-22T19:31:26+08:00"
+            },
+            {
+              "name": "v-review-000028.md",
+              "path": "verifications/reviews/v-review-000028.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2068,
+              "mtime": "2026-12-22T19:32:14+08:00"
+            },
+            {
+              "name": "v-review-000029.md",
+              "path": "verifications/reviews/v-review-000029.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1840,
+              "mtime": "2026-12-22T19:32:54+08:00"
+            },
+            {
+              "name": "v-review-000030.md",
+              "path": "verifications/reviews/v-review-000030.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1891,
+              "mtime": "2026-12-22T19:34:51+08:00"
+            },
+            {
+              "name": "v-review-000031.md",
+              "path": "verifications/reviews/v-review-000031.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2437,
+              "mtime": "2026-12-22T19:35:29+08:00"
+            },
+            {
+              "name": "v-review-000032.md",
+              "path": "verifications/reviews/v-review-000032.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2674,
+              "mtime": "2026-12-22T19:35:42+08:00"
+            },
+            {
+              "name": "v-review-000033.md",
+              "path": "verifications/reviews/v-review-000033.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2761,
+              "mtime": "2026-12-22T19:36:38+08:00"
+            },
+            {
+              "name": "v-review-000034.md",
+              "path": "verifications/reviews/v-review-000034.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1924,
+              "mtime": "2026-12-22T19:36:51+08:00"
+            },
+            {
+              "name": "v-review-000035.md",
+              "path": "verifications/reviews/v-review-000035.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2633,
+              "mtime": "2026-12-22T19:37:11+08:00"
+            },
+            {
+              "name": "v-review-000036.md",
+              "path": "verifications/reviews/v-review-000036.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2387,
+              "mtime": "2026-12-22T19:38:50+08:00"
+            },
+            {
+              "name": "v-review-000037.md",
+              "path": "verifications/reviews/v-review-000037.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1960,
+              "mtime": "2026-12-22T19:45:09+08:00"
+            }
+          ],
+          "total": 79,
+          "returned": 79,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 79,
+          "returned": 79,
+          "truncated": false
+        },
+        "新消息": [
+          {
+            "板": "- （新）[t-000323] notice·要一个回执 来自 agent-V-V10：V 已经把签签进稿里：`manuscripts/B/b-proof-000044.md`\n- 稿路径：`manuscripts/B/b-proof-000044.md`\n- 正文 sha256：`b73d22fb742dc9527d7108248fb6479765e6ccaa65a3f8c45ce866ad55ca912b`\n- 签 id：`out/vsigns/b73d22fb742dc9527d7108248fb6479765e6ccaa65a3f8c45ce866ad55ca912b.json`\n- 签于：2026-12-22T19:47:53+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:B；台账：`verifications/000044.jsonl#v-000006`\n- 门槛：2/2（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000323] notice·要一个回执 来自 agent-V-V10：V 已经把签签进稿里：`manuscripts/B/b-proof-000044.md`\n- 稿路径：`manuscripts/B/b-proof-000044.md`\n- 正文 sha256：`b73d22fb742dc9527d7108248fb6479765e6ccaa65a3f8c45ce866ad55ca912b`\n- 签 id：`out/vsigns/b73d22fb742dc9527d7108248fb6479765e6ccaa65a3f8c45ce866ad55ca912b.json`\n- 签于：2026-12-22T19:47:53+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:B；台账：`verifications/000044.jsonl#v-000006`\n- 门槛：2/2（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：派你这趟活的那一方（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ 送稿方（F / E / A 的回执随这一趟的返回值带回）；形态：`statements` 行（第一阶段・快录：概念行与命题行）+ `relations` 行 + `manuscripts/B/b-proof-<B稿号>.md` 副本（第二阶段・逐个优化）；可核字段：`statements.stmt_id` / `statements.kind` / `statements.quote_verified` / `statements.proof_text` / `relations.quote` / `relations.page_range` / `relations.quote_verified`；算做完：每一份送来的证明都有处置结论 —— 洗过的给副本、盖在新正文上的 V 签，没洗完的逐份点名还剩哪几份、卡在哪；每条关系的 `quote_verified` 有值（true / false / 未核到，不许空）。\n我在本条线上的位置：文献整理：第一阶段是快录 —— E/F 侧交来的成果几乎自动录入（机械录入：证明原文 ＋ 那一份已有的 V 签；只有「自己分析引文落稿」那一档要花力气）；第二阶段（逐个优化）是你的主职，**自驱、不必等 M 派** —— 优化 → 重拿 V 签 → 精准替换（每一步的入口、判据与自驱入口写在 policy 那一节）。",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000021 B→D：三份 F 证明稿已登记入 statements：f-proof-000000→stmt:000064、f-proof-000001→stmt:000065、f-proof-000002→stmt:000066（均 pre_theorem、V 签认到现行正文 sha）\n- 000022 V→B：5 份概念良定义稿复核完：000038 成立已签；000034/000036/000039/000040 有毛病未签（两份卡命题正文、一份差 K4 边传递论证、一份重复段与量词域冲突）\n- 000023 D→M：方向三（强连通变体）上界已证：k>n/2 即够（stmt:000064/65/66 三条 V 签，q:000000 收口 answered）；下界未落稿，交付 manuscripts/D/RESEARCH.md\n- 000024 A→M：A.run_once 收工：全表待裁 0 条，r-000011 终局 all_rejected，lit:000000/000001 在架并已由 B 落行（relations 29+2、statements 30+0），三处缺口如实上报\n- 000025 F→D：主定理合成推论稿 f-proof-000003 已落并获 V「成立」签（sha 3c22bab4…），交你携带给 B 收录"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 81024,
+        "prompt_cache_miss_tokens": 2588,
+        "tokens_in": 83612,
+        "tokens_out": 2164,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000320"
+    },
+    {
+      "index": 8,
+      "shape": "summon",
+      "payload": {
+        "role": "V",
+        "action": "",
+        "params": {
+          "proof_manuscript": "manuscripts/E/e-proof-000000.md",
+          "experiment_id": "000004",
+          "exhaustion_report": "out/experiments/000004/exhaustion.md",
+          "manuscript_sha256": "ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768",
+          "exhaustion_sha256": "ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5",
+          "statement_registered": false
+        },
+        "why": "登记被拒的唯一缺口是 V 的会审签；e-proof 族没有 V 签进不了 statements（proof_needs_third_party_signature）",
+        "brief": "会审 E e-proof-000000 穷举证明并发签",
+        "name": "V1",
+        "task": "会审 E 的穷举证明手稿 manuscripts/E/e-proof-000000.md（实验行 exp:000004，配套穷举报告 out/experiments/000004/exhaustion.md，sha256 ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5）：按写成后的样子整体重读这份穷举论证（搜索空间与完备性依据、典范证书去重、剪枝、判定完备性与交叉验证），给两态判词并发签。该命题尚未在册（B 的 own.register_statement 被受控拒 proof_needs_third_party_signature，因为没有盖住这份 E 报告的签）⇒ 请按未在册档落签（verifications/pending/<对象 sha>.jsonl 或 out/vsigns/<sha>.json），把信封交收方秘书。签「成立」之后 B 再按 e-proof 稿登记。"
+      },
+      "result": {
+        "summoned": "V",
+        "action": "",
+        "review_dispatch": {
+          "applies": true,
+          "allowed": false,
+          "checked": true,
+          "rel": "manuscripts/E/e-proof-000000.md",
+          "rel_source": "params",
+          "writer_instance_code": "t-000180",
+          "writer_task_id": "t-000180",
+          "writer_owner": "agent-E-E1",
+          "writer_source": "claims",
+          "identity_conflict": "",
+          "mine_instance_code": "t-000320",
+          "same_instance": false,
+          "same_task": false,
+          "unattributed": false,
+          "dispatched_by": "",
+          "refused": "manuscript_not_mine",
+          "why": "`manuscripts/E/e-proof-000000.md` 归 instance_code=t-000180 写（claims），本趟实例码=t-000320 没有写过它 ⇒ 每个产出者只送审自己的稿：这份稿由写它的那个实例送审（若确实是上级代派，由 D/M 派）",
+          "candidates": [
+            "manuscripts/E/e-proof-000000.md"
+          ]
+        },
+        "ok": false,
+        "error": "manuscript_not_mine：`manuscripts/E/e-proof-000000.md` 归 instance_code=t-000180 写（claims），本趟实例码=t-000320 没有写过它 ⇒ 每个产出者只送审自己的稿：这份稿由写它的那个实例送审（若确实是上级代派，由 D/M 派）（派活前就判过 ⇒ 这一趟不派、不起模型调用）",
+        "refusal_reason": "manuscript_not_mine",
+        "detail": "`manuscripts/E/e-proof-000000.md` 归 instance_code=t-000180 写（claims），本趟实例码=t-000320 没有写过它 ⇒ 每个产出者只送审自己的稿：这份稿由写它的那个实例送审（若确实是上级代派，由 D/M 派）",
+        "prechecked": true,
+        "秘书": {
+          "alarms": [],
+          "fail_open": false,
+          "wash": {
+            "checked": true,
+            "washed": false,
+            "refused": "",
+            "reason": ""
+          },
+          "changes": [],
+          "surface_fit": {
+            "checked": false,
+            "fits": null,
+            "paths": [],
+            "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+            "shape": "summon",
+            "reach": {
+              "checked": true,
+              "verdict": "unknown",
+              "hops": [],
+              "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+            }
+          },
+          "reach_fit": {
+            "checked": true,
+            "verdict": "unknown",
+            "hops": [],
+            "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+          },
+          "assessment": {
+            "decision": "可派",
+            "reason": "这一条没点名具体动作（role 级派活）⇒ 不拿动作表去卡它；角色存在性由预筛管",
+            "basis": [
+              "specs/<role>.py 的动作表",
+              "tasks: 同 key 的既有终态行",
+              "没点名动作 ⇒ 动作表那一格不适用"
+            ],
+            "duplicates": [],
+            "alarms": [],
+            "novel": false,
+            "surface": {
+              "checked": false,
+              "fits": null,
+              "paths": [],
+              "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+              "shape": "summon",
+              "reach": {
+                "checked": true,
+                "verdict": "unknown",
+                "hops": [],
+                "reason": "角色 '' 不在能力表里（['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'L', 'M', 'V']）⇒ 判不了"
+              }
+            },
+            "judge": {
+              "checked": false,
+              "reason": "预筛没有报警、也没有重复候选 ⇒ 不必判断"
+            },
+            "engaged": false,
+            "seq": 3
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 82560,
+        "prompt_cache_miss_tokens": 4327,
+        "tokens_in": 86887,
+        "tokens_out": 2958,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000320"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000044"
+          },
+          "limit": 1,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "evidence_kind",
+            "origin",
+            "manuscript_id",
+            "manuscripts",
+            "grade",
+            "bits"
+          ]
+        },
+        "why": "核实板项 t-000323 点名的 stmt:000044 是否已收录那份 b-proof-000044 签稿（决定这条 notice 怎么回执）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['manuscripts']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'line_range', 'manuscript_id', 'optimized', 'origin', 'page_range', 'proof_routes', 'proof_routes_problem', 'proof_sha256', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'route', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。这一格不存在为可投影列：稿号用派生列 `manuscript_id`，稿正文用 `manuscripts.read`（按路径读）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "新消息": [
+          {
+            "板": "- （新）[t-000335] message·要一个回执 来自 handover：`manuscripts/B/b-proof-000001.md` 原来归 agent-B-B-carry-1（实例出生号 t-000319，台账号 t-000319）。它已收工，这一格转交给你（t-000320）。收工理由：B t-000319 收尾：写权占用转交同族活实例。\n你接手之后若还要改这份稿，用你自己的写口续写；要换人接手，再走一次收工转交或让它用 `manuscripts.adopt_claim` 接手。\n- （新）[t-000336] message·要一个回执 来自 handover：收工转交稿：manuscripts/B/b-proof-000063.md"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000335] message·要一个回执 来自 handover：`manuscripts/B/b-proof-000001.md` 原来归 agent-B-B-carry-1（实例出生号 t-000319，台账号 t-000319）。它已收工，这一格转交给你（t-000320）。收工理由：B t-000319 收尾：写权占用转交同族活实例。\n你接手之后若还要改这份稿，用你自己的写口续写；要换人接手，再走一次收工转交或让它用 `manuscripts.adopt_claim` 接手。\n- （新）[t-000336] message·要一个回执 来自 handover：收工转交稿：manuscripts/B/b-proof-000063.md"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：派你这趟活的那一方（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ 送稿方（F / E / A 的回执随这一趟的返回值带回）；形态：`statements` 行（第一阶段・快录：概念行与命题行）+ `relations` 行 + `manuscripts/B/b-proof-<B稿号>.md` 副本（第二阶段・逐个优化）；可核字段：`statements.stmt_id` / `statements.kind` / `statements.quote_verified` / `statements.proof_text` / `relations.quote` / `relations.page_range` / `relations.quote_verified`；算做完：每一份送来的证明都有处置结论 —— 洗过的给副本、盖在新正文上的 V 签，没洗完的逐份点名还剩哪几份、卡在哪；每条关系的 `quote_verified` 有值（true / false / 未核到，不许空）。\n我在本条线上的位置：文献整理：第一阶段是快录 —— E/F 侧交来的成果几乎自动录入（机械录入：证明原文 ＋ 那一份已有的 V 签；只有「自己分析引文落稿」那一档要花力气）；第二阶段（逐个优化）是你的主职，**自驱、不必等 M 派** —— 优化 → 重拿 V 签 → 精准替换（每一步的入口、判据与自驱入口写在 policy 那一节）。",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000022 V→B：5 份概念良定义稿复核完：000038 成立已签；000034/000036/000039/000040 有毛病未签（两份卡命题正文、一份差 K4 边传递论证、一份重复段与量词域冲突）\n- 000023 D→M：方向三（强连通变体）上界已证：k>n/2 即够（stmt:000064/65/66 三条 V 签，q:000000 收口 answered）；下界未落稿，交付 manuscripts/D/RESEARCH.md\n- 000024 A→M：A.run_once 收工：全表待裁 0 条，r-000011 终局 all_rejected，lit:000000/000001 在架并已由 B 落行（relations 29+2、statements 30+0），三处缺口如实上报\n- 000025 F→D：主定理合成推论稿 f-proof-000003 已落并获 V「成立」签（sha 3c22bab4…），交你携带给 B 收录\n- 000026 B→D：f-proof-000003 已收录为 stmt:000067（pre_theorem，V 签成立，sha 3c22bab4…）"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.list 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；limit: integer，返回条数上限（1-500）；offset: integer，跳过的行数；filter: object，等值过滤：{字段: 期望值}；模糊匹配请用 table.search；fields: array，字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 85760,
+        "prompt_cache_miss_tokens": 3013,
+        "tokens_in": 88773,
+        "tokens_out": 5240,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000320"
+    }
+  ],
+  "final": "B 这一趟：用户叫停（开关文件 .agentflow-stop；`by=user`、`reason=user`）：第 10 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+  "evidence": [],
+  "stop_reason": "stop_file",
+  "bad_json": 0,
+  "blocked_remaining": {
+    "checked": false,
+    "blocked": [],
+    "blocked_items": [],
+    "why": "stop_file",
+    "reason": "这一趟还没落台账号 ⇒ 剩余任务翻不了（没查成）"
+  },
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 1,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "param_error",
+  "refusal_reading": "{\"data\": null, \"error\": \"statements 没有字段 ['manuscripts']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'line_range', 'manuscript_id', 'optimized', 'origin', 'page_range', 'proof_routes', 'proof_routes_problem', 'proof_sha256', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'route', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。这一格不存在为可投影列：稿号用派生列 `manuscript_id`，稿正文用 `manuscripts.read`（按路径读）\", \"meta\": {\"kind\": \"param_error\", \"table\": \"statements\"}, \"ok\": false, \"tool\": \"table.list\", \"新消息\": [{\"板\": \"- （新）[t-000335] message·要一个回执 来自 handover：`manuscripts/B/b-proof-000001.md` 原来归 agent-B-B-carry-1（实例出生号 t-000319，台账号 t-000319）。它已收工，这一格转交给你（t-000320）。收工理由：B t-000319 收尾：写权占用转交同族活实例。\\n你接手之后若还要改这份稿，用你自己的写口续写；要换人接手，再走一次收工转交或让它用 `manuscripts.adopt_claim` 接手。\\n- （新）[t-000336] message·要一个回执 来自 handover：收工转交稿：manuscripts/B/b-proof-000063.md\"}], \"秘书加工\": {\"handoffs_digest\": \"- 000022 V→B：5 份概念良定义稿复核完：000038 成立已签；000034/000036/000039/000040 有毛病未签（两份卡命题正文、一份差 K4 边传递论证、一份重复段与量词域冲突）\\n- 000023 D→M：方向三（强连通变体）上界已证：k>n/2 即够（stmt:000064/65/66 三条 V 签，q:000000 收口 answered）；下界未落稿，交付 manuscripts/D/RESEARCH.md\\n- 000024 A→M：A.run_once 收工：全表待裁 0 条，r-000011 终局 all_rejected，lit:000000/000001 在架并已由 B 落行（relations 29+2、statements 30+0），三处缺口如实上报\\n- 000025 F→D：主定理合成推论稿 f-proof-000003 已落并获 V「成立」签（sha 3c22bab4…），交你携带给 B 收录\\n- 000026 B→D：f-proof-000003 已收录为 stmt:000067（pre_theorem，V 签成立，sha 3c22bab4…）\", \"reworked\": [{\"addendum\": \"我的产出物口径：交付状态 —— 交给谁：派你这趟活的那一方（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ 送稿方（F / E / A 的回执随这一趟的返回值带回）；形态：`statements` 行（第一阶段・快录：概念行与命题行）+ `relations` 行 + `manuscripts/B/b-proof-<B稿号>.md` 副本（第二阶段・逐个优化）；可核字段：`statements.stmt_id` / `statements.kind` / `statements.quote_verified` / `statements.proof_text` / `relations.quote` / `relations.page_range` / `relations.quote_verified`；算做完：每一份送来的证明都有处置结论 —— 洗过的给副本、盖在新正文上的 V 签，没洗完的逐份点名还剩哪几份、卡在哪；每条关系的 `quote_verified` 有值（true / false / 未核到，不许空）。\\n我在本条线上的位置：文献整理：第一阶段是快录 —— E/F 侧交来的成果几乎自动录入（机械录入：证明原文 ＋ 那一份已有的 V 签；只有「自己分析引文落稿」那一档要花力气）；第二阶段（逐个优化）是你的主职，**自驱、不必等 M 派** —— 优化 → 重拿 V 签 → 精准替换（每一步的入口、判据与自驱入口写在 policy 那一节）。\", \"fail_open\": false, \"item\": {\"板\": \"- （新）[t-000335] message·要一个回执 来自 handover：`manuscripts/B/b-proof-000001.md` 原来归 agent-B-B-carry-1（实例出生号 t-000319，台账号 t-000319）。它已收工，这一格转交给你（t-000320）。收工理由：B t-000319 收尾：写权占用转交同族活实例。\\n你接手之后若还要改这份稿，用你自己的写口续写；要换人接手，再走一次收工转交或让它用 `manuscripts.adopt_claim` 接手。\\n- （新）[t-000336] message·要一个回执 来自 handover：收工转交稿：manuscripts/B/b-proof-000063.md\"}, \"problem\": \"\"}]}}",
+  "refusal_streak": 1,
+  "counters_reset_at": 10,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000323",
+    "t-000324",
+    "t-000335",
+    "t-000336"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 4,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 19,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "名下没有「已登记、V 签还没到」的稿（正文本目录下 99 份 f-proof/b-proof/e-proof 的稿里有 26 份「已登记」（b-proof×20、e-proof×2、f-proof×4））；另有 17 份已登记稿没有绝对编码（老行 / 手写稿 ⇒ 归属 unknown，不计入任何实例）：manuscripts/B/b-proof-000003.md、manuscripts/B/b-proof-000021.md、manuscripts/B/b-proof-000022.md",
+      "problems": [],
+      "producer": "B",
+      "owner_task": "t-000320",
+      "owner_instance": "B-carry-2",
+      "owner_source": "roster",
+      "unattributed": [
+        {
+          "manuscript_id": "000003",
+          "manuscript": "manuscripts/B/b-proof-000003.md",
+          "text": "# B 的证明手稿：有向图；本文只考虑不含自环和平行弧的有向图。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=062c77a1c1c9236a28d607f061d0ce83fad0a5a2508af265493ade793fc9a45a；时间=2026-12-22T19:17:37+08:00；签名者=secretary:B；台账=verifications/000003.jsonl#v-000003；手稿号=000003\n- 标签：digraph\n\n## 命题\n\n有向图；本文只考虑不含自环和平行弧的有向图。\n\n## 证明\n\n良定性证明（四件）。定义：有向图（digraph）D=(V,A) 由顶点集 V 与弧集 A ⊆ V×V 构成；本文只考虑不含自环、也不含平行弧（同一有序对至多一条弧）的有向图。\n\n1. 存在：任给集合 V，取 A=∅ 即得一个满足条件的有向图（空弧集无自环、无平行弧）；任一简单图的定向也给出这样的有向图，故所述对象存在。\n2. 与选择无关：定义只用 V 与 A ⊆ V×V 以及「无自环、无平行弧」两条性质刻画，不依赖顶点或弧的列举次序。\n3. 范围与类型：V 为集合（不限定有限），A(D) ⊆ V×V 为二元关系；对 x,y ∈ V，「x→y」即断言 (x,y) ∈ A(D)。\n4. 无循环：定义只引用集合 V 及其笛卡尔积的子集，不引用 digraph 自身，也不借用尚未定义的记号。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "digraph",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "digraph",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:17:37+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000021",
+          "manuscript": "manuscripts/B/b-proof-000021.md",
+          "text": "# B 的证明手稿：An orientation of a graph G that contains no copy of a give…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=159b8dd2ee502d82ad56f0dc9b29245f78b8ddf3e2eeea69767d6eda8e211edf；时间=2026-12-22T19:35:37+08:00；签名者=secretary:B；台账=verifications/000021.jsonl#v-000004；手稿号=000021\n- 标签：H-free orientation\n\n## 命题\n\nAn orientation of a graph G that contains no copy of a given oriented graph H.\n\n## 证明\n\n**存在。** 设 G 为有限简单图、H 为给定有限有向图。G 的定向集合非空（G 无边时为空定向，否则每条边任取一个方向），而「H-free 的定向」是定向集合中满足「不含 H 的同构拷贝」这一条件的子集，因此对任意 (G, H) 都有确定的外延，定义不落空。\n\n**与选择无关。** 条件「不含 H 的同构拷贝」只涉及定向自身的局部结构：是否存在一个保弧方向的子图嵌入。它不依赖顶点标号、边列举次序，也不涉及代表元选取或商构造。\n\n**范围与类型。** G 取遍有限简单图，H 为给定的有限有向图；「拷贝」指保弧单射 f: V(H) → V(G) 给出的同构嵌入，量词域是这些嵌入的集合（有限集，不必非空：当 |V(H)| > |V(G)| 时它是空集，此时「不含 H 的拷贝」空洞成立；当 V(H) = ∅ 时它恰含那个空嵌入）。\n\n**无循环。** 定义只用到「图」「定向」「有向图的同构嵌入」等先行概念，不以 H-free 定向自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "H-free orientation",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "H-free orientation",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:35:38+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000022",
+          "manuscript": "manuscripts/B/b-proof-000022.md",
+          "text": "# B 的证明手稿：The strongly connected tournament on three vertices, denote…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=e32abdf86f5501ac30e987b5c5c1662c5ab9c34d338ada0fc2f06d3e6a24e5d4；时间=2026-12-22T19:13:39+08:00；签名者=secretary:B；台账=verifications/000022.jsonl#v-000002；手稿号=000022\n- 标签：strongly connected triangle\n\n## 命题\n\nThe strongly connected tournament on three vertices, denoted by K↻3.\n\n## 证明\n\n**存在。** 三个顶点上的锦标赛共有 2^3 = 8 个，其中恰有两个是强连通的（有向 3-圈 a→b→c→a 及其反定向），故 K↻3 这一对象存在，且在同类中按同构唯一。\n\n**与选择无关。** 定义只用到「三顶点上的强连通锦标赛」，不依赖顶点标号或代表元；换一个标号得到的是同一个同构类。\n\n**范围与类型。** 顶点集为三元素集，弧集有三条且首尾相接成 3-圈；量词域有限且非空。\n\n**无循环。** 只用到「锦标赛」「强连通」等先行概念，不以 K↻3 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "strongly connected triangle",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "strongly connected triangle",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:13:40+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000024",
+          "manuscript": "manuscripts/B/b-proof-000024.md",
+          "text": "# B 的证明手稿：Families of n-vertex graphs attaining the extremal number o…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=c5245293d6ca727e72583d8d3ae5b9567ab85291812979af95191fc468ccf04e；时间=2026-12-22T19:39:05+08:00；签名者=secretary:B；台账=verifications/000024.jsonl#v-000003；手稿号=000024\n- 标签：extremal families\n\n## 命题\n\nFamilies of n-vertex graphs attaining the extremal number of orientations discussed in the paper.\n\n## 证明\n\n**存在。** 对固定 n，n 顶点简单图 G 只有有限多个，且每个 G 的定向只有 2^{|E(G)|} 个；记 D(G, K↻3) 为 G 的不含（有向）三圈 K↻3 的定向个数（即本文统计的那个极值计数函数），它是有限非负整数。于是这些值在有限多个 n 顶点图上取到最大值，取到该最大值的 n 顶点图所成的族存在。\n\n**与选择无关。** 「取到极值」是对图的同构类说的性质，换顶点标号或换图的列举次序不改变该族的外延。\n\n**范围与类型。** n 为正整数；族是 n 顶点图的集合（逐同构类），量词域有限非空。\n\n**无循环。** 只用到「n 顶点图」「K↻3-free orientation」「最大值」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "extremal families",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "extremal families",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:39:06+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000025",
+          "manuscript": "manuscripts/B/b-proof-000025.md",
+          "text": "# B 的证明手稿：Orientations of two disjoint edge sets S and T whose union …\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=ede28f1814500b368a46a700c459f8f4140f8c7dba822176da5e58bdaf86ed14；时间=2026-12-22T19:21:29+08:00；签名者=secretary:B；台账=verifications/000025.jsonl#v-000002；手稿号=000025\n- 标签：compatible orientations\n\n## 命题\n\nOrientations of two disjoint edge sets S and T whose union is K↻3-free.\n\n## 证明\n\n**存在。** 给定图 G 与两条互不相交的边集 S、T，S 与 T 的定向各是 2^{|S|} 与 2^{|T|} 个确定的映射，二者并起来是 S∪T 上的一个定向，故「并起来 K↻3-free 的定向对」这一集合是确定的（S=T=∅ 时非空）。\n\n**与选择无关。** 「union is K↻3-free」只依赖每条边的方向与弧的存在性，不依赖边的列举次序或顶点标号。\n\n**范围与类型。** S、T 为图 G 的不相交边集；定向是「每条边取两个方向之一」的映射，量词域有限非空。\n\n**无循环。** 只用到「边集」「定向」「K↻3-free」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "compatible orientations",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "compatible orientations",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:21:29+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000030",
+          "manuscript": "manuscripts/B/b-proof-000030.md",
+          "text": "# B 的证明手稿：A set of vertices that induces a complete graph.；团；正文中当 A 为…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030\n- 标签：clique\n\n## 命题\n\nA set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。\n\n## 证明\n\n**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "clique",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "clique",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:38:16+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000032",
+          "manuscript": "manuscripts/B/b-proof-000032.md",
+          "text": "# B 的证明手稿：The vertices of W that are adjacent to v.\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=fd88c7fce32451f2ff66ec8c62d908c47dc055441d3521fcdb3355e957f2a76e；时间=2026-12-22T19:18:49+08:00；签名者=secretary:B；台账=verifications/000032.jsonl#v-000002；手稿号=000032\n- 标签：neighbors of v in W\n\n## 命题\n\nThe vertices of W that are adjacent to v.\n\n## 证明\n\n**存在。** 对固定的有限图 G、顶点 v ∈ V(G) 与集合 W ⊆ V(G)，集合 {w ∈ W : vw ∈ E(G)} 是 V(G) 的确定子集，故存在（可为空集）。\n\n**与选择无关。** 它只依赖 G 的邻接关系与 W 的元素，与顶点标号、列举次序无关，不含代表元选取。\n\n**范围与类型。** v 取遍 V(G)，W 取遍 V(G) 的子集；结果是 V(G) 的子集，量词域有限非空。\n\n**无循环。** 只用到「邻接」「子集」等先行概念，不以本定义自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "neighbors of v in W",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "neighbors of v in W",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:18:49+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000035",
+          "manuscript": "manuscripts/B/b-proof-000035.md",
+          "text": "# B 的证明手稿：A graph G with no copy of K4.；不含 K4 的图。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=0a313feb7d73a3f644aa8284ccd9a866bc0a59447a67059eafa7f4ba5247bad7；时间=2026-12-22T19:16:33+08:00；签名者=secretary:B；台账=verifications/000035.jsonl#v-000002；手稿号=000035\n- 标签：K4-free graph\n\n## 命题\n\nA graph G with no copy of K4.；不含 K4 的图。\n\n## 证明\n\n**存在。** 任意不含四点完全子图的有限简单图都是 K4-free 图（例如空图、无三角形图），故该类非空。\n\n**与选择无关。** 「不含 K4 的拷贝」只依赖 G 的邻接关系，与顶点标号、边的列举次序无关。\n\n**范围与类型。** G 取遍有限简单图；量词域有限非空。\n\n**无循环。** 只用到「K4」「子图拷贝」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "K4-free graph",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "K4-free graph",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:16:33+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000037",
+          "manuscript": "manuscripts/B/b-proof-000037.md",
+          "text": "# B 的证明手稿：Disjoint subsets A, B ⊆ V(G) that are cliques; Lemmas 9 and…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=430fa417aca5edc9555c1c3d6596bffe0352e67ccf0972c12dccc75ad2d4741b；时间=2026-12-22T19:18:33+08:00；签名者=secretary:B；台账=verifications/000037.jsonl#v-000002；手稿号=000037\n- 标签：disjoint cliques\n\n## 命题\n\nDisjoint subsets A, B ⊆ V(G) that are cliques; Lemmas 9 and 12 use cliques of size 2 and 3, respectively.\n\n## 证明\n\n**存在。** 对固定 G，取 A = B = ∅（或取两个不相交的单点集）即满足「A、B ⊆ V(G) 均为团且 A ∩ B = ∅」，故这类对有定义；文中用到的是 |A|=2 与 |B|=3 的情形。\n\n**与选择无关。** 条件只依赖 G 的邻接关系与集合的交、包含，不依赖顶点标号或列举次序。\n\n**范围与类型。** A、B 为 V(G) 的子集且 A ∩ B = ∅；量词域有限非空。\n\n**无循环。** 只用到「clique」「不交集合」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "disjoint cliques",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "disjoint cliques",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:18:33+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000038",
+          "manuscript": "manuscripts/B/b-proof-000038.md",
+          "text": "# B 的证明手稿：不含 K↻3 的定向；文中计数图 G 的这类定向数记为 D(G, K↻3)。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=6e9014b1cde1811761f86c18bd5bce46472a464f2db1f6f61ecd8e2f339fa5d6；时间=2026-12-22T19:33:33+08:00；签名者=secretary:B；台账=verifications/000038.jsonl#v-000003；手稿号=000038\n- 标签：K↻3-free orientation\n\n## 命题\n\n不含 K↻3 的定向；文中计数图 G 的这类定向数记为 D(G, K↻3)。\n\n## 证明\n\n**存在。** 构造：取有限简单图 G 的任一线性顺序 v₁,…,v_n，把每条边从较前的顶点指向较后的顶点，得一个无有向圈的定向；有向 3-圈必是有向圈，故它不含 K↻3（注意：一般有限图未必有传递定向，所以这里不用「传递定向」作前提）。\n\n**与选择无关。** 「不含 K↻3 的拷贝」只涉及弧的方向，与顶点标号、边的列举次序无关。\n\n**范围与类型。** 对象是图 G 的定向，全体的基数为 2^{|E(G)|}，量词域有限非空。\n\n**无循环。** 只用到「K↻3」「定向」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "K↻3-free orientation",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "K↻3-free orientation",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:33:33+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000041",
+          "manuscript": "manuscripts/B/b-proof-000041.md",
+          "text": "# B 的证明手稿：匹配；正文用 {e1, e2} 表示匹配边集。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688；时间=2026-12-22T19:34:25+08:00；签名者=secretary:B；台账=verifications/000041.jsonl#v-000003；手稿号=000041\n- 标签：matching\n\n## 命题\n\n匹配；正文用 {e1, e2} 表示匹配边集。\n\n## 证明\n\n**存在。** 定义式：设 G 为有限简单图，M ⊆ E(G) 称为匹配，当且仅当 M 中任意两条边不共端点。空集也是匹配，故匹配非空；匹配全体是 E(G) 幂集的子集，有限。\n\n**与选择无关。** 「两两不共端点」只看边集内部的关系，与顶点标号、边的列举次序无关。\n\n**范围与类型。** 匹配是 E(G) 的子集，G 为有限简单图；对固定 G，匹配全体是 E(G) 幂集的子集（有限；E(G) 可空，此时匹配只有空集）。\n\n**无循环。** 只用到「边集」「共端点」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "matching",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "matching",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:34:26+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000043",
+          "manuscript": "manuscripts/B/b-proof-000043.md",
+          "text": "# B 的证明手稿：图 G 的团数 ω(G)，即 G 中最大团的顶点数。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c；时间=2026-12-22T19:17:52+08:00；签名者=secretary:B；台账=verifications/000043.jsonl#v-000002；手稿号=000043\n- 标签：clique number\n\n## 命题\n\n图 G 的团数 ω(G)，即 G 中最大团的顶点数。\n\n## 证明\n\n**存在。** G 的团全体取自 V(G) 的幂集，有限非空；其中最大团的顶点数存在，是确定的非负整数，故 ω(G) 有定义。\n\n**与选择无关。** 它是「所有团的顶点数」的最大值，只依赖 G 的邻接关系；任取一个最大团得到的数相同。\n\n**范围与类型。** G 为有限简单图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "clique number",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "clique number",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:17:52+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000044",
+          "manuscript": "manuscripts/B/b-proof-000044.md",
+          "text": "# B 的证明手稿：Mantel 定理；正文在 r=2 情形引用。；关于无三角图最大边数的极值图论定理。；正文用于限制 triangle-…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=b73d22fb742dc9527d7108248fb6479765e6ccaa65a3f8c45ce866ad55ca912b；时间=2026-12-22T19:47:53+08:00；签名者=secretary:B；台账=verifications/000044.jsonl#v-000006；手稿号=000044\n- 标签：Mantel’s Theorem\n\n## 命题\n\nMantel 定理；正文在 r=2 情形引用。；关于无三角图最大边数的极值图论定理。；正文用于限制 triangle-free 图边数的极值图论定理，其极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉。\n\n## 证明\n\n**存在。** 「Mantel 定理」是一个命名：它指称命题「n 顶点无三角形简单图的边数至多 ⌊n²/4⌋，且极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉」。本行只登记这一命名，并确认该命题的陈述对象是确定的（量词遍历 n 顶点无三角形简单图，上界 ⌊n²/4⌋ 是确定整数）；不在本行断言其为真（其证明属极值图论文献，不在本行、不在本稿的依赖面内）。\n\n**与选择无关。** 命题的量词遍历全部 n 顶点无三角形简单图，边数上界 ⌊n²/4⌋ 是确定的整数，陈述只依赖 n 与图的同构类，不依赖顶点标号或代表元的选取。本行只登记「Mantel 定理」这一命名，不断言极值图在同构意义下唯一 —— 那是被命名定理结论的一部分，需要独立依据，不在本行、也不在本稿的依赖面内。\n\n**范围与类型。** n 为正整数，无三角形图即不含 K3 的简单图，上界 ⌊n²/4⌋ 为整数。量词域非空：n ≥ 1 时，n 顶点的空边图是简单图且不含 K3，故量词域至少含一个元素。量词域有限：n 顶点简单图的边集取自顶点集上 C(n,2) 条可能的边，故这样的图至多 2^{C(n,2)} 个。\n\n**无循环。** 只用到「无三角形图」「边数」「完全二部图」等先行概念，不以 Mantel 定理自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "Mantel’s Theorem",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "Mantel’s Theorem",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:47:53+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000046",
+          "manuscript": "manuscripts/B/b-proof-000046.md",
+          "text": "# B 的证明手稿：不含三角形 K3 的图。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=8524c09585b7189cf07a551195e10167b6d27176f0edf26da27feabd87942870；时间=2026-12-22T19:14:33+08:00；签名者=secretary:B；台账=verifications/000046.jsonl#v-000002；手稿号=000046\n- 标签：K3-free graph\n\n## 命题\n\n不含三角形 K3 的图。\n\n## 证明\n\n**存在。** 不含 3 顶点完全子图的有限简单图存在（例如空图、K2、任意完全二部图），故 K3-free 图构成非空类。\n\n**与选择无关。** 「不含 K3 的拷贝」只看 G 的邻接关系，与顶点标号、边的列举次序无关。\n\n**范围与类型。** G 取遍有限简单图；量词域为有限图的集合，非空。\n\n**无循环。** 只用到「三角形 K3」「简单图」等先行概念，不以本定义自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "K3-free graph",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "K3-free graph",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:14:33+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000048",
+          "manuscript": "manuscripts/B/b-proof-000048.md",
+          "text": "# B 的证明手稿：边数最多的匹配。；边数达到最大值的匹配。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=d1e99c4f1d4c4959091c1e32d24b3a66092e96849e4d707dad41df034de53264；时间=2026-12-22T19:16:48+08:00；签名者=secretary:B；台账=verifications/000048.jsonl#v-000002；手稿号=000048\n- 标签：maximum matching\n\n## 命题\n\n边数最多的匹配。；边数达到最大值的匹配。\n\n## 证明\n\n**存在。** G 的匹配全体是 E(G) 幂集的子集，有限非空；在有限集上取边数最多者即得最大匹配（空集也是匹配，故存在性不落空）。\n\n**与选择无关。** 「边数最多」只按基数比较，不依赖顶点标号或代表元；最大匹配的边数（匹配数）是 G 决定的定值，虽然取法可能不唯一，文中用到的界只依赖这个数。\n\n**范围与类型。** 匹配是 E(G) 的子集，G 为有限图；量词域有限非空。\n\n**无循环。** 只用到「matching」「边数」等先行概念，不以 maximum matching 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "maximum matching",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "maximum matching",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:16:48+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000049",
+          "manuscript": "manuscripts/B/b-proof-000049.md",
+          "text": "# B 的证明手稿：给图的每条边指定方向所得到的定向。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=859a66c7acf7a1c84723851693fb7fbf069d03cc7ceef4a59c767d72da99fe7f；时间=2026-12-22T19:17:40+08:00；签名者=secretary:B；台账=verifications/000049.jsonl#v-000002；手稿号=000049\n- 标签：orientations of graphs\n\n## 命题\n\n给图的每条边指定方向所得到的定向。\n\n## 证明\n\n**存在。** 对任意有限图 G，每条边有 2 种取向；定向是「每条边取一个方向」的映射，全体基数为 2^{|E(G)|}，故定向存在（G 无边时是空映射）。\n\n**与选择无关。** 定向只依赖每条边被指定的方向，与顶点标号、边的列举次序无关；换一种列举只是同一个映射的不同写法。\n\n**范围与类型。** 定向是从 E(G) 到「边的两个方向之一」的映射，量词域为有限边集（可为空）。\n\n**无循环。** 只用到「图」「边的方向」等先行概念，不以 orientations of graphs 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "orientations of graphs",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "orientations of graphs",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:17:40+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        },
+        {
+          "manuscript_id": "000050",
+          "manuscript": "manuscripts/B/b-proof-000050.md",
+          "text": "# B 的证明手稿：强连通的锦标赛，即任意两个顶点之间均可达的完全有向图。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=f482fec44d8ba3774d7c237b9cd42784a578f225b1d5bdc8476bff5d24fa3b9d；时间=2026-12-22T19:18:51+08:00；签名者=secretary:B；台账=verifications/000050.jsonl#v-000002；手稿号=000050\n- 标签：strongly connected tournaments\n\n## 命题\n\n强连通的锦标赛，即任意两个顶点之间均可达的完全有向图。\n\n## 证明\n\n**存在。** 三顶点上的有向 3-圈 K↻3 是强连通锦标赛；对一般 n，完全图的循环定向（正则锦标赛）在 n 为奇数时存在，故强连通锦标赛这一类对象非空。\n\n**与选择无关。** 「任意两顶点之间均可达」只看弧的方向与可达关系，与顶点标号、弧的列举次序无关。\n\n**范围与类型。** 对象是有限顶点集上的锦标赛（每对顶点恰有一条弧）；量词域有限非空。\n\n**无循环。** 只用到「锦标赛」「可达性」等先行概念，不以 strongly connected tournaments 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+          "entry": {
+            "statement_id": "",
+            "plan_id": "",
+            "sid": "",
+            "label": "strongly connected tournaments",
+            "proof_no": 0,
+            "sha256": "",
+            "fingerprint": "",
+            "kind": "",
+            "kind_label": "",
+            "registered_at": "",
+            "versions": [],
+            "checked": false,
+            "problems": [],
+            "family": "",
+            "producer": ""
+          },
+          "label": "strongly connected tournaments",
+          "family": "b-proof",
+          "producer_role": "B",
+          "producer_source": "manuscript_family",
+          "producer_instance": "",
+          "producer_actor": "agent-B",
+          "producer_task_id": "",
+          "producer_instance_code": "",
+          "instance_source": "",
+          "producer_checked": true,
+          "registered_at": "2026-12-22T19:18:51+08:00",
+          "why": "台账登记的产出者是 'agentflow.vsigns'（角色 'agentflow.vsigns'），稿族是 B ⇒ 按稿族定产出者，这条不一致进读数"
+        }
+      ]
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [
+    {
+      "to": "V",
+      "refused": "manuscript_not_mine",
+      "outcome": "",
+      "error": "manuscript_not_mine：`manuscripts/E/e-proof-000000.md` 归 instance_code=t-000180 写（claims），本趟实例码=t-000320 没有写过它 ⇒ 每个产出者只送审自己的稿：这份稿由写它的那个实例送审（若确实是上级代派，由 D/M 派）（派活前就判过 ⇒ 这一趟不派、不起模型调用）"
+    }
+  ],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "B",
+    "prompt_sha256": "30d3d99e1eb0fb89215ac9cd221ef4ea162e9378e63d515c599c7c83ca5a64da",
+    "prompt_chars": 89157,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 9,
+    "tokens_in": 716352,
+    "tokens_out": 14426,
+    "usd": 0.014803,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 9,
+    "no_request_calls": 0,
+    "hit": 689152,
+    "miss": 27200,
+    "unknown_calls": 0,
+    "tokens_in": 716352,
+    "hit_rate": 0.962,
+    "mismatched_calls": 0,
+    "saved_usd": 0.101306,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 141.797,
+  "end_ts": "2026-12-22T19:49:07+08:00",
+  "notes": [
+    "工作项 t-000324 没标成 seen：t-000324 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000324 没标成 seen：t-000324 已经到过 'done'（不许倒退或重复迁移）",
+    "停机（优雅停）：这一次名下没有在跑的程序；账面各有 1 条早已收口、进程也不在：C:\\Users\\ysc20\\AppData\\Local\\Programs\\Python\\Python311\\python.exe(pid 52760)（already_exited：查过了，不是又杀成一次）",
+    "我名下此刻没有在飞的直接子代理 ⇒ 这一趟没有边要通知（不是『通知过了』）",
+    "退场转交写权占用：转交 0 条、无主 2 条（；无主已开义务）",
+    "缓存读数：命中 689152 / 未命中 27200 token，命中率 96.2%（9 次调用）；按 modelcost 口径估算可省 约 0.101306 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000337（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {},
+  "task_id": "t-000320"
+}

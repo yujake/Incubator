@@ -1,0 +1,4463 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 对 5 份已按 V 的 finding 改过的 B 号概念良定义证明稿做证明级验证并给签（一对一条，均已在册）：\n- statement_id=000028 · proof_manuscript=manuscripts/B/b-proof-000028.md\n- statement_id=000029 · proof_manuscript=manuscripts/B/b-proof-000029.md\n- statement_id=000030 · proof_manuscript=manuscripts/B/b-proof-000030.md\n- statement_id=000031 · proof_manuscript=manuscripts/B/b-proof-000031.md\n- statement_id=000033 · proof_manuscript=manuscripts/B/b-proof-000033.md\n每份按写成后的样子整体重读，判成立 / 有毛病，落 verify 台账（verifications/<号>.jsonl）；成立就给签。这 5 份之前各有一份有毛病的判词（v-000001），已逐条改稿（000028 补「完全图 K↻3-free 定向必为传递定向」桥接；000029 改为线性顺序定向的直接构造；000030 写出团的定义式并划清 mA,B 边界；000031 写出 dG(v,W) 定义式与参数范围；000033 写明有限简单图、给 ω(G) 记号），请核这些点是否改到位、以及是否引入新问题。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000028.md"
+        },
+        "why": "读被审稿 000028 全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A K↻3-free orientation of a complete graph, which induces a…\n\n- 标签：transitive orientation\n\n## 命题\n\nA K↻3-free orientation of a complete graph, which induces a unique vertex ordering.\n\n## 证明\n\n**存在。** 先补桥接：完全图的任一 K↻3-free 定向必为传递定向 —— 若存在弧 x→y、y→z 而 z→x，则 {x,y,z} 上三条弧首尾相接成 K↻3，与 K↻3-free 矛盾；于是定向中无有向 3-圈，即为传递定向。另一方面，取 K_n 的任一线性顺序、把每条边从较前的顶点指向较后的顶点，所得定向是 K↻3-free 的（任一三角形按序传递），故此类定向非空。\n\n**与选择无关。** 该定向的弧方向由线性顺序唯一决定，换顶点标号只换同构类，不依赖代表元选取。\n\n**范围与类型。** 被定义对象是完全图（顶点集有限，边为全部二元子集）上的 K↻3-free 定向；定向是边集到「两个方向之一」的映射，全体基数为 2^{n(n−1)/2}，有限。\n\n**无循环。** 只用到「完全图」「K↻3-free orientation」「线性顺序」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000028.md",
+          "encoding": "utf-8",
+          "bytes_read": 1377,
+          "total_bytes": 1377,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 703,
+          "shown_chars": 703,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "0bb6a02b8ababf86ad8440cbfdfab89044fc10bfaf77626ce3f2f90fac175d0b"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1469,
+        "tokens_in": 39229,
+        "tokens_out": 257,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000028.md"
+        },
+        "why": "取 000028 被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000028.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000028",
+          "limit": 10
+        },
+        "why": "读 000028 之前的判词（v-000001）看 finding 是否改到位"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 1,
+          "items": [
+            {
+              "at": "2026-12-22T19:16:15+08:00",
+              "citation_checks": [],
+              "defect_step": 3,
+              "findings": [
+                {
+                  "detail": "命题“A K↻3-free orientation of a complete graph, which induces a unique vertex ordering.”不是一个完整定义或命题：没有说明要定义哪个术语，也没有说清量词是对所有 K↻3-free 定向断言还是仅断言此类对象存在；同时 K↻3 与“诱导唯一顶点排序”未定义。第3步只补了“有限、非空、弧集映射”，不足以判定该定义的取值范围与真值。缺陷在命题层，第3步的“范围与类型”未补足。",
+                  "kind": "命题层：定义标的与量词不清",
+                  "level": "error",
+                  "step": 3
+                },
+                {
+                  "detail": "第2步只论证“同一个传递定向所对应的线性顺序”唯一，但命题写的是 K↻3-free orientation；第1、2步都没有补出“完全图的 K↻3-free 定向必为传递定向”这一桥接。要么补上该推导，要么把命题限定为传递定向。",
+                  "kind": "证明对象不等同于命题对象",
+                  "level": "error",
+                  "step": 2
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000028.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000028.md",
+              "object_sha256": "d806093591f2df03869fe73339f82b2b0634d442b840742b60f146becbc544db",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 244,
+              "proof_sha256": "9176837a3b78d27576e7fea37ba392ea7f1ad2db3dc2d4064f9d1738d95c61a3",
+              "quote": "完全图的顶点集有限；定向为弧集映射，量词域有限非空。",
+              "review_call": "bec37a7cd5e6",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000057",
+              "reviewer_task_id": "t-000057",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "该回复明确指认命题定义与量词不清，并指出第2步所证的传递定向未与命题的 K↻3-free 定向接上，属于指出了缺陷。",
+                "report_gap": ""
+              },
+              "statement_id": "000028",
+              "stmt_id": "000028",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 2,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V4",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "命题“A K↻3-free orientation of a complete graph, which induces a unique vertex ordering.”不是一个完整定义或命题：没有说明要定义哪个术语，也没有说清量词是对所有 K↻3-free 定向断言还是仅断言此类对象存在；同时 K↻3 与“诱导唯一顶点排序”未定义。",
+                    "why": "指出命题层缺少定义标的、量词范围及关键术语定义。"
+                  },
+                  {
+                    "quote": "第3步只补了“有限、非空、弧集映射”，不足以判定该定义的取值范围与真值。",
+                    "why": "说明第3步现有补充仍不足以确定定义的取值范围与真值。"
+                  },
+                  {
+                    "quote": "第2步只论证“同一个传递定向所对应的线性顺序”唯一，但命题写的是 K↻3-free orientation；第1、2步都没有补出“完全图的 K↻3-free 定向必为传递定向”这一桥接。",
+                    "why": "指出第2步证明对象与命题对象不一致，缺少必要桥接。"
+                  },
+                  {
+                    "quote": "要么补上该推导，要么把命题限定为传递定向。",
+                    "why": "给出下一步可执行的两种修改路径。"
+                  }
+                ],
+                "text": "1. 第3步：命题层尚未把定义标的和量词交代清楚。命题中的 K↻3 与“诱导唯一顶点排序”缺少定义，量词究竟覆盖全部 K↻3-free 定向还是只断言存在也未说明；第3步现有补充仅为“有限、非空、弧集映射”，还不足以判断该定义的取值范围与真值。下一步应在命题层写明要定义的术语、量词范围，并补齐上述未定义项。\n2. 第2步：证明对象和命题对象没有对齐。第2步处理的是同一个传递定向对应的线性顺序唯一性，命题对象却是 K↻3-free orientation；第1、2步缺少“完全图的 K↻3-free 定向必为传递定向”的衔接。下一步需补出该推导，或把命题改为限定在传递定向上。"
+              },
+              "why": "命题只是含混的名词短语，未说明定义标的与量词，且第2步只证传递定向的唯一排序，未把它同命题所说的 K↻3-free 定向接上。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 1 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 2102,
+        "tokens_in": 40502,
+        "tokens_out": 1540,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000028"
+        },
+        "why": "核 000028 命题那一行字面与等级，判断上次命题层 finding 是否已改"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000028",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "transitive orientation",
+          "statement_text": "A K↻3-free orientation of a complete graph, which induces a unique vertex ordering.",
+          "statement_full": "A K↻3-free orientation of a complete graph, which induces a unique vertex ordering.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000028.md"
+          },
+          "manuscript_sha256": {
+            "1": "4ea938a9b320662e70024ae02b541093434b4430aa7fc6c637671c0682922dd6"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000028",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 0,
+          "calls": 4,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39680,
+        "prompt_cache_miss_tokens": 2796,
+        "tokens_in": 42476,
+        "tokens_out": 3457,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000029.md"
+        },
+        "why": "读被审稿 000029 全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：The unique vertex ordering induced by a transitive orientat…\n\n- 标签：transitive ordering\n\n## 命题\n\nThe unique vertex ordering induced by a transitive orientation of a complete graph, with every edge directed from the earlier to the later vertex.\n\n## 证明\n\n**存在。** 直接构造：取完全图 K_n 的任一线性顺序 v₁,…,v_n，把每条边从较前的顶点指向较后的顶点，所得定向是 K↻3-free 的（任一三角形上三点按序成传递）；令 x 先于 y 当且仅当边 xy 从 x 指向 y，则该关系是顶点集上的全序（反对称、传递、完全），故诱导出的顶点排序存在，不诉诸任何未登记者。\n\n**与选择无关。** 该排序由定向本身唯一决定（「先于」关系完全由弧方向定义），不含任何选取；同一同构类上的排序在同构意义下一致。\n\n**范围与类型。** 顶点集有限；排序是顶点集上的全序；对每个固定的顶点集，线性顺序全体有限。\n\n**无循环。** 只用到「完全图」「线性顺序」「全序」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000029.md",
+          "encoding": "utf-8",
+          "bytes_read": 1335,
+          "total_bytes": 1335,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 689,
+          "shown_chars": 689,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "60fcce15aa4d734fc46e8efee589a9f0b84067883993eb9122d6c5dce73bb4dd"
+        },
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 1,
+          "calls": 4,
+          "step_index": 4
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000029.md"
+        },
+        "why": "取 000029 被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000029.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 2,
+          "calls": 4,
+          "step_index": 5
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000029"
+        },
+        "why": "读 000029 上一次判词（v-000001）"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 1,
+          "items": [
+            {
+              "at": "2026-12-22T19:16:51+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第1步原句「由传递定向的存在性（见 transitive orientation）」既未引到可核的在册条目，`## 依赖` 也是 0 行；同段没有给出完全图上传递定向的存在性推导。若该词只是概念定义，也不自动给出存在性。需补上已签概念/条目的登记依据，或在此步内给出存在性的推导；否则良定性证明的「存在」一项未被支撑。",
+                  "kind": "无依据步骤（缺必要概念依赖）",
+                  "level": "error",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000029.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000029.md",
+              "object_sha256": "48ab552bd3e535d35d1b6f08502beb84a25d5aa97f6b68966938464ccb0a49cc",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 248,
+              "proof_sha256": "0a202c442d7b6cc5427c0c9bf7a742b19573a1a8a217bd83fc9060a125ea40e8",
+              "quote": "由传递定向的存在性（见 transitive orientation）",
+              "review_call": "42a72c96268b",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000057",
+              "reviewer_task_id": "t-000057",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 明确指出第 1 步诉诸未登记、无在册 id 的「transitive orientation」，同段也未给出构造或推导，导致存在性这一步缺少依据，属于证明链上的洞（报告还有缺漏：citation_checks 为空，且只点了第 1 步）。",
+                "report_gap": ""
+              },
+              "statement_id": "000029",
+              "stmt_id": "000029",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V4",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "由传递定向的存在性（见 transitive orientation）",
+                    "why": "第1步把存在性诉诸一个未登记依赖、未给在册 id 的条目，同段未构造，存在性一步无依据。"
+                  },
+                  {
+                    "quote": "既未引到可核的在册条目，`## 依赖` 也是 0 行",
+                    "why": "该引用没有可核的登记依据，依赖表为空。"
+                  },
+                  {
+                    "quote": "同段没有给出完全图上传递定向的存在性推导。若该词只是概念定义，也不自动给出存在性。",
+                    "why": "同段缺少存在性推导；概念定义本身不构成存在性结论。"
+                  },
+                  {
+                    "quote": "需补上已签概念/条目的登记依据，或在此步内给出存在性的推导；否则良定性证明的「存在」一项未被支撑。",
+                    "why": "指出的补救方向：补登记依据或补存在性推导，否则「存在」一项无支撑。"
+                  }
+                ],
+                "text": "第1步：良定性证明中「存在」这一项缺支撑。该步用「由传递定向的存在性（见 transitive orientation）」带出完全图上传递定向的存在性，但没有落到可核的在册条目（`## 依赖` 为 0 行），同段也没有给出该存在性的推导；即便这里只是把它当概念定义，也不等于给出了存在性。下一步补：补上已签概念或条目的登记依据，或者在该步内补出完全图上传递定向存在性的推导，使「存在」一项有据。"
+              },
+              "why": "第1步把完全图上传递定向的存在性诉诸未登记依赖、未给在册 id 的「transitive orientation」，同段也未构造，故存在性一步无依据。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 1 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 4 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 fs.read 成功；第 3 条 verify.cited_surface 成功；第 4 条 verify.list_verifications 成功：1。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 3,
+          "calls": 4,
+          "step_index": 6,
+          "summary": "这一步给了 4 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 fs.read 成功；第 3 条 verify.cited_surface 成功；第 4 条 verify.list_verifications 成功：1。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 3,
+            "calls": 4,
+            "items": 4,
+            "steps": [
+              3,
+              4,
+              5,
+              6
+            ],
+            "executed": 4,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000030.md"
+        },
+        "why": "读被审稿 000030 全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A set of vertices that induces a complete graph.；团；正文中当 A 为…\n\n- 标签：clique\n\n## 命题\n\nA set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。\n\n## 证明\n\n**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000030.md",
+          "encoding": "utf-8",
+          "bytes_read": 1149,
+          "total_bytes": 1149,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 563,
+          "shown_chars": 563,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "ee13342f1fb05adf90c534cbb4ef16fc777f25b7b78a36edc76781d67bd2890a"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41728,
+        "prompt_cache_miss_tokens": 4335,
+        "tokens_in": 46063,
+        "tokens_out": 213,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "limit": 10,
+          "statement_id": "000030"
+        },
+        "why": "读 000030 上一次判词（v-000001）"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 1,
+          "items": [
+            {
+              "at": "2026-12-22T19:17:24+08:00",
+              "citation_checks": [],
+              "defect_step": 3,
+              "findings": [
+                {
+                  "detail": "缺陷在命题层：命题正文引入 mA,B 与“界”但没有定义 B 的类型/范围、mA,B 的定义公式与值域、以及“界”所界定的对象和量词顺序。第3步只写了 A ⊆ V(G)、V(G) 有限和幂集量词域非空，未覆盖这些符号。需补全 mA,B 的完整定义（含 B 的范围与唯一性/值域），或删除该元描述，否则该定义正文无法使用。",
+                  "kind": "范围与类型（命题层）",
+                  "level": "error",
+                  "step": 3
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000030.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000030.md",
+              "object_sha256": "79f48e3a06876810886632a54f57137bb751b1067d90e6426f9d29203acca163",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 176,
+              "proof_sha256": "5d38332562427eed2526627285d2295c7ee4c62a9d5d76f3ccda75ab47a07ca1",
+              "quote": "正文中当 A 为团时定义 mA,B 并使用界。",
+              "review_call": "9d0b210cd2f9",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000057",
+              "reviewer_task_id": "t-000057",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 明确指出命题层引入了 mA,B 与“界”却未给出 B 的范围、m 的定义式/值域及界的量词对象，第3步的类型声明也没覆盖，属定义不完整的实质缺陷，不是纯措辞建议。",
+                "report_gap": ""
+              },
+              "statement_id": "000030",
+              "stmt_id": "000030",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V4",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "正文中当 A 为团时定义 mA,B 并使用界。",
+                    "why": "问题出现在命题正文的这段定义性表述上：mA,B 与「界」被直接引入。"
+                  },
+                  {
+                    "quote": "缺陷在命题层：命题正文引入 mA,B 与“界”但没有定义 B 的类型/范围、mA,B 的定义公式与值域、以及“界”所界定的对象和量词顺序。",
+                    "why": "点明定义不完整的具体缺项：B 的类型/范围、mA,B 的定义公式与值域、「界」的界定对象与量词顺序均未给出。"
+                  },
+                  {
+                    "quote": "第3步只写了 A ⊆ V(G)、V(G) 有限和幂集量词域非空，未覆盖这些符号。",
+                    "why": "说明第3步的范围与类型声明没有覆盖到这些符号，因而无法据此判断定义是否良定义。"
+                  },
+                  {
+                    "quote": "需补全 mA,B 的完整定义（含 B 的范围与唯一性/值域），或删除该元描述，否则该定义正文无法使用。",
+                    "why": "给出可执行的下一步：补全完整定义或删除该元描述。"
+                  }
+                ],
+                "text": "指到第3步。\n\n问题：命题层的定义不完整。命题正文引入了 mA,B 与「界」，但没有交代 B 的类型/范围、mA,B 的定义公式与值域，也没有说明「界」所界定的对象和量词顺序；第3步的声明只覆盖 A ⊆ V(G)、V(G) 有限与幂集量词域非空，并未覆盖这些符号，因此无法判断该定义是否良定义。\n\n下一步：补齐 mA,B 的完整定义（含 B 的范围与唯一性/值域），或删除该元描述；否则该定义正文无法使用。"
+              },
+              "why": "命题层定义不完整：引入了 mA,B 与“界”却未给出 B 的范围、m 的定义式/值域及界的量词对象，第3步的范围与类型声明也没有覆盖它们，无法判断该定义是否良定义。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 1 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 0,
+          "calls": 4,
+          "step_index": 8
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45312,
+        "prompt_cache_miss_tokens": 1561,
+        "tokens_in": 46873,
+        "tokens_out": 310,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000030.md"
+        },
+        "why": "取 000030 被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000030.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 1,
+          "calls": 4,
+          "step_index": 9
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000031.md"
+        },
+        "why": "读被审稿 000031 全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：The number of neighbors of vertex v in W.\n\n- 标签：dG(v, W)\n\n## 命题\n\nThe number of neighbors of vertex v in W.\n\n## 证明\n\n**存在。** 先把被定义项与定义式写全：设 G 为有限简单图，v ∈ V(G)，W ⊆ V(G)，定义 dG(v, W) := |N(v) ∩ W|，即 v 在 W 中的邻居个数。N(v) ∩ W 是 V(G) 的确定子集，其基数是确定存在的非负整数，故 dG(v, W) 有定义。\n\n**与选择无关。** 它只依赖 G 的邻接关系与 W 的元素，与顶点标号、列举次序无关，不含代表元选取。\n\n**范围与类型。** G 为有限简单图；v 取遍 V(G)，W 取遍 V(G) 的子集；值域为非负整数。\n\n**无循环。** 只用到「邻接」「集合的基数」等先行概念，不以 dG 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000031.md",
+          "encoding": "utf-8",
+          "bytes_read": 1021,
+          "total_bytes": 1021,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 535,
+          "shown_chars": 535,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "f163fb75ad0a11c0b3d07ba5725708458bf38808a9781278806a7e396c381c17"
+        },
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 2,
+          "calls": 4,
+          "step_index": 10
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000033.md"
+        },
+        "why": "读被审稿 000033 全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A clique of G that is maximum; the corollary uses it as A w…\n\n- 标签：maximum clique\n\n## 命题\n\nA clique of G that is maximum; the corollary uses it as A when bounding extensions to B.\n\n## 证明\n\n**存在。** 设 G 为有限简单图（本文所论之图均为有限简单图，命题中的「G」按此解读）。G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团），按顶点数取最多者即得最大团，故最大团存在。\n\n**与选择无关。** 「最大」只按顶点数比较，不依赖顶点标号或代表元选取；任取一个最大团，其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在 clique number 一条定义），与取法无关。\n\n**范围与类型。** G 为有限简单图；A ⊆ V(G) 为团，最大团指 |A| 取到 ω(G) 的团；V(G) 有限。命题行末段「the corollary uses it as A when bounding extensions to B」是原文后文的用法注记，不属于本定义的内容。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念，不以 maximum clique 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000033.md",
+          "encoding": "utf-8",
+          "bytes_read": 1343,
+          "total_bytes": 1343,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 729,
+          "shown_chars": 729,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "6cdbfabffe02aa6188af812d6fa1316a19b231c075458aeec18c4b39a1a5e2d8"
+        },
+        "warn": "这一步给了 4 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：1；第 2 条 verify.cited_surface 成功；第 3 条 fs.read 成功；第 4 条 fs.read 成功。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 3,
+          "calls": 4,
+          "step_index": 11,
+          "summary": "这一步给了 4 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：1；第 2 条 verify.cited_surface 成功；第 3 条 fs.read 成功；第 4 条 fs.read 成功。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 8,
+            "calls": 4,
+            "items": 4,
+            "steps": [
+              8,
+              9,
+              10,
+              11
+            ],
+            "executed": 4,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000031"
+        },
+        "why": "读 000031 上一次判词"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 1,
+          "items": [
+            {
+              "at": "2026-12-22T19:17:59+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "缺陷在命题层：`## 命题` 仅写“The number of neighbors of vertex v in W.”，没有引入被定义项 dG(v, W)，没有说明 G 有限、v∈V(G)、W⊆V(G)，也没有明确给出 dG(v, W):=|N(v)∩W|；第 1 步却直接补充这些条件并断言 dG(v, W) 有定义。需先在命题层把被定义项、定义式及全部参数范围写全，证明才有明确对象可核。",
+                  "kind": "命题层定义不完整",
+                  "level": "error",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000031.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000031.md",
+              "object_sha256": "46a15a0aeb9d8fccaff6ca4da43624ba12ededcadbfc9e6787809d584ab32995",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 257,
+              "proof_sha256": "ba44389445d9b6f3682b42366203721ce4ac22d1de6218ecf6411b9b5e8dea84",
+              "quote": "故 dG(v, W) 有定义。",
+              "review_call": "bd9ab01c8742",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000057",
+              "reviewer_task_id": "t-000057",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 明确指出命题层未定义 dG(v, W) 及相关参数范围，需先补全命题，属于必须修改的缺陷。",
+                "report_gap": ""
+              },
+              "statement_id": "000031",
+              "stmt_id": "000031",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V4",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "故 dG(v, W) 有定义。",
+                    "why": "第 1 步直接断言 dG(v, W) 有定义，而命题层尚未明确给出该定义及参数范围。"
+                  },
+                  {
+                    "quote": "没有引入被定义项 dG(v, W)，没有说明 G 有限、v∈V(G)、W⊆V(G)，也没有明确给出 dG(v, W):=|N(v)∩W|；第 1 步却直接补充这些条件并断言 dG(v, W) 有定义。",
+                    "why": "该句列出命题层缺少的三项：被定义项、参数范围和定义式，并指出第 1 步才补出这些条件。"
+                  }
+                ],
+                "text": "1. 指向第 1 步。\n2. 问题：命题正文没有写出被定义项 dG(v,W)，也没有交代 G 有限、v∈V(G)、W⊆V(G) 这些参数范围及定义式 dG(v,W):=|N(v)∩W|；这些内容到第 1 步才由证明补出并据此断言 dG(v,W) 有定义，证明所谈的定义并非命题正文已明确给出的。\n3. 下一步：先在命题层补全被定义项、定义式及全部参数范围，使证明有明确对象可核。"
+              },
+              "why": "命题层只写了一个名词短语，未定义 dG(v, W)，也未给出有限图 G、v∈V(G)、W⊆V(G) 等参数范围；这些内容在第 1 步才由证明补出，因此证明所谈的并不是命题正文已明确给出的定义。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 1 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 12,
+          "call_index": 0,
+          "calls": 4,
+          "step_index": 12
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46080,
+        "prompt_cache_miss_tokens": 3986,
+        "tokens_in": 50066,
+        "tokens_out": 346,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000033"
+        },
+        "why": "读 000033 上一次判词"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 1,
+          "items": [
+            {
+              "at": "2026-12-22T19:12:37+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第1步用“有限非空”推出可取顶点数最多者，这要求 V(G) 有限；命题正文没有这个前提，而第3步才写“V(G) 为有限集”。缺陷在命题层：应把 G 为有限图写进命题。否则在无限图中可能没有按顶点数最大的团。",
+                  "kind": "无条件前提",
+                  "level": "error",
+                  "step": 1
+                },
+                {
+                  "detail": "第2步出现 ω(G)，但证明没有定义它，也没有登记为先行概念；接着断言“文中用到的界只依赖这个数”，未给出该界或推导。不能据此落实“与选择无关”。",
+                  "kind": "未定义记号与无依据断言",
+                  "level": "error",
+                  "step": 2
+                },
+                {
+                  "detail": "命题原句“A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.”不是完整的定义陈述：没有明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。缺陷在命题层。",
+                  "kind": "命题层表述不清",
+                  "level": "error",
+                  "step": null
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000033.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000033.md",
+              "object_sha256": "54ec97fb1a54adb601bb21fa5f1cec5eda7830d298434c8f682368ba3550d989",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 230,
+              "proof_sha256": "182b2cd0724c94d3a34e0f37fad984a6080e24522e2e8e5dc1bed00c79f2245d",
+              "quote": "G 的团全体是 V(G) 幂集的子集，有限非空（空集是团），取顶点数最多者即得最大团，故最大团存在。",
+              "review_call": "97457a4049fc",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000054",
+              "reviewer_task_id": "t-000054",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "回复逐条指出第1步依赖未声明的有限性前提、第2步记号未定义且断言无依据，并明确称缺陷在命题层，故属于有缺陷要指出。",
+                "report_gap": ""
+              },
+              "statement_id": "000033",
+              "stmt_id": "000033",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 3,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V1",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "第1步用“有限非空”推出可取顶点数最多者，这要求 V(G) 有限；命题正文没有这个前提，而第3步才写“V(G) 为有限集”。",
+                    "why": "说明第1步存在性论证无条件依赖 V(G) 有限，命题层缺少有限图前提。"
+                  },
+                  {
+                    "quote": "第2步出现 ω(G)，但证明没有定义它，也没有登记为先行概念；接着断言“文中用到的界只依赖这个数”，未给出该界或推导。",
+                    "why": "说明第2步使用未定义记号且断言无依据，不能据此落实与选择无关。"
+                  },
+                  {
+                    "quote": "命题原句“A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.”不是完整的定义陈述：没有明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。",
+                    "why": "说明命题层陈述不清，缺少被定义项、A/B 来源与 maximum 的比较方式。"
+                  }
+                ],
+                "text": "指到第1步：存在性论证使用了“有限非空”来取顶点数最多者，但命题正文未声明 G 为有限图；第3步只把 V(G) 为有限集写成范围，未纳入命题。下一步在命题中补入“G 为有限图”这一前提，并检查无限图中按顶点数最大的团是否可能不存在。\n指到第2步：证明中出现 ω(G)，但未定义该记号，也未登记为先行概念；随后“文中用到的界只依赖这个数”的断言没有给出该界或推导。下一步补充 ω(G) 的定义或先行概念登记，给出该界及推导，再据此落实与选择无关。\n指到命题层：命题原句不是完整定义，未明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。下一步补齐被定义项、A/B 来源及比较方式，或把相关约定前移。"
+              },
+              "why": "第1步的存在性论证依赖 V(G) 有限，但命题没有声明 G 为有限图；第3步仅把 V(G) 为有限集写成范围，未纳入命题。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 1 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 12,
+          "call_index": 1,
+          "calls": 4,
+          "step_index": 13
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 14,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000031.md"
+        },
+        "why": "取 000031 被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000031.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 12,
+          "call_index": 2,
+          "calls": 4,
+          "step_index": 14
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 15,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md"
+        },
+        "why": "取 000033 被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 4 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：1；第 2 条 verify.list_verifications 成功：1；第 3 条 verify.cited_surface 成功；第 4 条 verify.cited_surface 成功。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 12,
+          "call_index": 3,
+          "calls": 4,
+          "step_index": 15,
+          "summary": "这一步给了 4 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：1；第 2 条 verify.list_verifications 成功：1；第 3 条 verify.cited_surface 成功；第 4 条 verify.cited_surface 成功。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 12,
+            "calls": 4,
+            "items": 4,
+            "steps": [
+              12,
+              13,
+              14,
+              15
+            ],
+            "executed": 4,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 16,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000029"
+        },
+        "why": "核 000029 命题字面是否改过"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000029",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "transitive ordering",
+          "statement_text": "The unique vertex ordering induced by a transitive orientation of a complete graph, with every edge directed from the earlier to the later vertex.",
+          "statement_full": "The unique vertex ordering induced by a transitive orientation of a complete graph, with every edge directed from the earlier to the later vertex.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000029.md"
+          },
+          "manuscript_sha256": {
+            "1": "103cf70eceb5a3a27fa81c6f70bc37758f7ffc4e1e84f2124f8303556aed1708"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000029",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 16,
+          "call_index": 0,
+          "calls": 4,
+          "step_index": 16
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 49280,
+        "prompt_cache_miss_tokens": 4136,
+        "tokens_in": 53416,
+        "tokens_out": 10624,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 17,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000030"
+        },
+        "why": "核 000030 命题字面是否改过"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000030",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "clique",
+          "statement_text": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+          "statement_full": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000030.md"
+          },
+          "manuscript_sha256": {
+            "1": "bf70799f5575c87198abeb0ba5c817be50bf6a8b4fbdde590fcb30df88ffa102"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000030",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 16,
+          "call_index": 1,
+          "calls": 4,
+          "step_index": 17
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 18,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000031"
+        },
+        "why": "核 000031 命题字面是否改过"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000031",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "dG(v, W)",
+          "statement_text": "The number of neighbors of vertex v in W.",
+          "statement_full": "The number of neighbors of vertex v in W.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000031.md"
+          },
+          "manuscript_sha256": {
+            "1": "5fad345e25df6287677a3b769c7e4b523b6d9163bd2c96180374309a4eabf3af"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000031",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 16,
+          "call_index": 2,
+          "calls": 4,
+          "step_index": 18
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 19,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000033"
+        },
+        "why": "核 000033 命题字面是否改过"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000033",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "maximum clique",
+          "statement_text": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "statement_full": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 4,
+            "end": 4,
+            "label": "p. 4"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000033.md"
+          },
+          "manuscript_sha256": {
+            "1": "9f37ae2b62e6310949edcba956d579538efa2814f89ac30a32339b0181f36680"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000033",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 4 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功；第 3 条 table.get 成功；第 4 条 table.get 成功。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 16,
+          "call_index": 3,
+          "calls": 4,
+          "step_index": 19,
+          "summary": "这一步给了 4 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功；第 3 条 table.get 成功；第 4 条 table.get 成功。（真的执行 4 / 4 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 16,
+            "calls": 4,
+            "items": 4,
+            "steps": [
+              16,
+              17,
+              18,
+              19
+            ],
+            "executed": 4,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 20,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.read_proof",
+        "args": {
+          "statement_id": "000028"
+        },
+        "why": "读上一次被审的旧正文，对比本次改稿改了什么、第2步有没有变弱"
+      },
+      "result": {
+        "tool": "verify.read_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "statement_id": "000028",
+          "proof_text": "**存在。** 先补桥接：完全图的任一 K↻3-free 定向必为传递定向 —— 若存在弧 x→y、y→z 而 z→x，则 {x,y,z} 上三条弧首尾相接成 K↻3，与 K↻3-free 矛盾；于是定向中无有向 3-圈，即为传递定向。另一方面，取 K_n 的任一线性顺序、把每条边从较前的顶点指向较后的顶点，所得定向是 K↻3-free 的（任一三角形按序传递），故此类定向非空。\n\n**与选择无关。** 该定向的弧方向由线性顺序唯一决定，换顶点标号只换同构类，不依赖代表元选取。\n\n**范围与类型。** 被定义对象是完全图（顶点集有限，边为全部二元子集）上的 K↻3-free 定向；定向是边集到「两个方向之一」的映射，全体基数为 2^{n(n−1)/2}，有限。\n\n**无循环。** 只用到「完全图」「K↻3-free orientation」「线性顺序」等先行概念。",
+          "source": "manuscript",
+          "sha256": "4b10cca36d4ea85545c0a19b4272e0779051490c8ed259040716bb714f1704c8",
+          "proof_chars": 387,
+          "verifications": 1,
+          "last_verdict": "有毛病",
+          "last_verification_id": "v-000001",
+          "problems": [
+            "读不出这一条的稿号（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回按命题号拼手稿名"
+          ],
+          "reason": "从手稿读到了证明全文"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 20,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 20
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 52608,
+        "prompt_cache_miss_tokens": 4381,
+        "tokens_in": 56989,
+        "tokens_out": 8295,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 21,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "clique number",
+          "limit": 10,
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "kind"
+          ]
+        },
+        "why": "核 000033 正文里说的「clique number 一条定义」在册是否真有这么一条"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "clique number",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000043",
+              "label": "clique number",
+              "statement_full": "图 G 的团数 ω(G)，即 G 中最大团的顶点数。",
+              "kind": "concept"
+            }
+          ],
+          "total": 1,
+          "returned": 1
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "matched_fields": {
+            "000043": [
+              "label"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "kind"
+          ]
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.read_proof 成功；第 2 条 table.search 成功：1。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 20,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 21,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.read_proof 成功；第 2 条 table.search 成功：1。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 20,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              20,
+              21
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 22,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000043.md"
+        },
+        "why": "000033 第2步点名「clique number 一条定义」，核该条是否真在册、其定义是否反过来依赖「最大团」（判有无循环与依赖面漏引）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：图 G 的团数 ω(G)，即 G 中最大团的顶点数。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c；时间=2026-12-22T19:17:52+08:00；签名者=secretary:B；台账=verifications/000043.jsonl#v-000002；手稿号=000043\n- 标签：clique number\n\n## 命题\n\n图 G 的团数 ω(G)，即 G 中最大团的顶点数。\n\n## 证明\n\n**存在。** G 的团全体取自 V(G) 的幂集，有限非空；其中最大团的顶点数存在，是确定的非负整数，故 ω(G) 有定义。\n\n**与选择无关。** 它是「所有团的顶点数」的最大值，只依赖 G 的邻接关系；任取一个最大团得到的数相同。\n\n**范围与类型。** G 为有限简单图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000043.md",
+          "encoding": "utf-8",
+          "bytes_read": 1137,
+          "total_bytes": 1137,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 25,
+          "total_lines": 25,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 25 行",
+          "file_chars": 598,
+          "shown_chars": 598,
+          "line_range": [
+            1,
+            25
+          ],
+          "sha256": "aba1ba361076f7f7684eefc29f8b45676685749d0967b0ee18b13eb7a34d2faf"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 56192,
+        "prompt_cache_miss_tokens": 2522,
+        "tokens_in": 58714,
+        "tokens_out": 14721,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 23,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 80,
+          "filter": {
+            "kind": "concept"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "status"
+          ]
+        },
+        "why": "看 concept 条目的命题字面常态，判断「名词短语式命题」在本台账是否是可接受形态（校准对 000028/000031 命题层的判法）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000002",
+              "label": "oriented graph",
+              "statement_full": "An orientation of a simple graph is referred to as an oriented graph.；A digraph in which there is at most one arc between any pair of vertices; the text uses D as an oriented graph.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "statement_full": "有向图；本文只考虑不含自环和平行弧的有向图。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000004",
+              "label": "triangle-free oriented graph",
+              "statement_full": "不包含有向三角形的 oriented graph。；An oriented graph that contains no triangle; the text repeatedly uses the condition that D is triangle-free.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000005",
+              "label": "triangle",
+              "statement_full": "A 3-cycle is also called a triangle.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000006",
+              "label": "minimum outdegree",
+              "statement_full": "δ+(D) = min{d+_D(x): x ∈ V(D)}，即有向图所有顶点出度的最小值。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000007",
+              "label": "minimum indegree",
+              "statement_full": "δ−(D) = min{d−_D(x): x ∈ V(D)}，即有向图所有顶点入度的最小值。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000008",
+              "label": "minimum semidegree",
+              "statement_full": "δ0(D) = min{δ+(D), δ−(D)}，即最小出度与最小入度中的较小者。；The minimum semidegree of D, denoted δ0(D) in the text, used in the condition δ0(D) ⩾ βn.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000009",
+              "label": "l-cycle",
+              "statement_full": "长度为 l 的有向环；正文把 cycles of length l 称为 l-cycles。；A cycle of length l.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000010",
+              "label": "Caccetta-Häggkvist conjecture",
+              "statement_full": "任一 n 个顶点、最小出度为 d 的有向图都含有长度至多 ⌈n/d⌉ 的环。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000011",
+              "label": "distance",
+              "statement_full": "dist(x, y) 是从 x 到 y 的最短有向路径长度。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000012",
+              "label": "diameter",
+              "statement_full": "The diameter of D is the maximum distance between any ordered pair of vertices.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000013",
+              "label": "transitive triangle",
+              "statement_full": "将无向 3-cycle 的边定向，使其不形成有向三角形而得到的三角形。；A triangle whose vertices x, a, y satisfy xa, xy, ay ∈ A(D), i.e. a transitive orientation.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000014",
+              "label": "xy-butterfly",
+              "statement_full": "An oriented graph with vertices x, y, a, b, c, d, e and with arcs xa, xb, ab, bc, bd, cd, de, dy and ey.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000015",
+              "label": "4-cycle",
+              "statement_full": "A cycle of length 4.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000016",
+              "label": "5-cycle",
+              "statement_full": "A cycle of length 5.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000017",
+              "label": "6-cycle",
+              "statement_full": "A cycle of length 6.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000018",
+              "label": "outneighbourhood",
+              "statement_full": "The outneighbourhood N +(x) of a vertex x, i.e. the set of outneighbours of x.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000019",
+              "label": "inneighbourhood",
+              "statement_full": "The inneighbourhood of a vertex x, i.e. the set of inneighbours of x, denoted N −(x) in the text.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000020",
+              "label": "vertex",
+              "statement_full": "A vertex of the oriented graph D, written x ∈ V(D) in the text.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000021",
+              "label": "H-free orientation",
+              "statement_full": "An orientation of a graph G that contains no copy of a given oriented graph H.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000022",
+              "label": "strongly connected triangle",
+              "statement_full": "The strongly connected tournament on three vertices, denoted by K↻3.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000023",
+              "label": "balanced complete bipartite graph",
+              "statement_full": "A complete bipartite graph on n vertices whose two parts have sizes ⌊n/2⌋ and ⌈n/2⌉.；二部两侧顶点数尽可能相等（相差至多 1）的完全二部图。；在 n 个顶点上两部分尽量均衡的完全二部图。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000024",
+              "label": "extremal families",
+              "statement_full": "Families of n-vertex graphs attaining the extremal number of orientations discussed in the paper.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000025",
+              "label": "compatible orientations",
+              "statement_full": "Orientations of two disjoint edge sets S and T whose union is K↻3-free.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000026",
+              "label": "D(G, K↻3)",
+              "statement_full": "The number of K↻3-free orientations of a graph G.；图 G 的 K↻3-free orientations 的数量。；图 G 的避免有向三角形 K↻ 3 的定向数。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000027",
+              "label": "extG(A, B)",
+              "statement_full": "The maximum, over K↻3-free orientations of G[A]∪G[B], of the number of compatible K↻3-free orientations of the edges between A and B.；图 G 中集合 A 与 B 之间的扩展数，用于分解计数定向。；The number of extensions between A and B, denoted extG(A, B), which the text bounds in corollaries and lemmas.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000028",
+              "label": "transitive orientation",
+              "statement_full": "A K↻3-free orientation of a complete graph, which induces a unique vertex ordering.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000029",
+              "label": "transitive ordering",
+              "statement_full": "The unique vertex ordering induced by a transitive orientation of a complete graph, with every edge directed from the earlier to the later vertex.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000030",
+              "label": "clique",
+              "statement_full": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000031",
+              "label": "dG(v, W)",
+              "statement_full": "The number of neighbors of vertex v in W.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000032",
+              "label": "neighbors of v in W",
+              "statement_full": "The vertices of W that are adjacent to v.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000033",
+              "label": "maximum clique",
+              "statement_full": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000034",
+              "label": "Kr+1-free graph",
+              "statement_full": "A graph G that is Kr+1-free.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000035",
+              "label": "K4-free graph",
+              "statement_full": "A graph G with no copy of K4.；不含 K4 的图。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000036",
+              "label": "K−4 graph",
+              "statement_full": "The graph obtained from K4 by removing one edge.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000037",
+              "label": "disjoint cliques",
+              "statement_full": "Disjoint subsets A, B ⊆ V(G) that are cliques; Lemmas 9 and 12 use cliques of size 2 and 3, respectively.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000038",
+              "label": "K↻3-free orientation",
+              "statement_full": "不含 K↻3 的定向；文中计数图 G 的这类定向数记为 D(G, K↻3)。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000039",
+              "label": "complete tripartite graph",
+              "statement_full": "完全三部图；正文中 K1,ℓ,ℓ 是其例子。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000040",
+              "label": "K1,ℓ,ℓ",
+              "statement_full": "顶点划分为 {v}∪A∪B 的完全三部图。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000041",
+              "label": "matching",
+              "statement_full": "匹配；正文用 {e1, e2} 表示匹配边集。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000042",
+              "label": "vertex-disjoint triangles",
+              "statement_full": "顶点不相交的三角形。；顶点集互不相交的两个或多个三角形。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000043",
+              "label": "clique number",
+              "statement_full": "图 G 的团数 ω(G)，即 G 中最大团的顶点数。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000044",
+              "label": "Mantel’s Theorem",
+              "statement_full": "Mantel 定理；正文在 r=2 情形引用。；关于无三角图最大边数的极值图论定理。；正文用于限制 triangle-free 图边数的极值图论定理，其极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000045",
+              "label": "Tur´an’s Theorem",
+              "statement_full": "Turán 定理；正文用于推出 H1 同构于 K1,2,2。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000046",
+              "label": "K3-free graph",
+              "statement_full": "不含三角形 K3 的图。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000047",
+              "label": "independent set",
+              "statement_full": "任意两个顶点均不相邻的顶点集合。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000048",
+              "label": "maximum matching",
+              "statement_full": "边数最多的匹配。；边数达到最大值的匹配。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000049",
+              "label": "orientations of graphs",
+              "statement_full": "给图的每条边指定方向所得到的定向。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000050",
+              "label": "strongly connected tournaments",
+              "statement_full": "强连通的锦标赛，即任意两个顶点之间均可达的完全有向图。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000051",
+              "label": "triangle-degree",
+              "statement_full": "The number of triangles in a simple graph G that contain a vertex v.；图中顶点的一个度数型属性，正文中记作 t(v) 或 tG(u)，并按其大小对顶点进行排序；TD 图要求各顶点的 triangle-degree 互不相同。；表格中的列标题，用于给出与顶点 v 对应的 t(v) 值。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000052",
+              "label": "triangle-distinct graph",
+              "statement_full": "A simple graph in which all vertices have distinct triangle-degrees.；triangle-distinct graph，即所有顶点的 triangle-degree 互不相同的图。",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000053",
+              "label": "regular graph",
+              "statement_full": "A graph that is r-regular for some degree r; in the text, regularity is ensured by requiring all diagonal entries of A2 to be equal to r.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000054",
+              "label": "adjacency matrix",
+              "statement_full": "For a graph G, the matrix A denoted in the text, whose diagonal entries of A2 represent vertex degrees and whose diagonal entries of A3 represent twice the triangle-degrees.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000055",
+              "label": "RGn,r",
+              "statement_full": "The search space consisting of all r-regular graphs on n vertices for fixed values of n and r < n.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000056",
+              "label": "f1(G)",
+              "statement_full": "The cardinality of the set {t(u): u ∈ V}; TD graphs are those for which this objective reaches n as its maximum value.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000057",
+              "label": "f2(G)",
+              "statement_full": "The cardinality of the set of unordered vertex pairs with equal triangle-degrees; TD graphs are those for which this objective reaches 0 as its minimum value.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000058",
+              "label": "edge switching",
+              "statement_full": "An operation that deletes the edges us and vt and adds the edges ut and vs, without changing the degrees of the involved vertices.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000059",
+              "label": "neighbourhood relation",
+              "statement_full": "A relation on RGn,r in which two graphs are neighbours if one can be obtained from the other by some edge switching.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000060",
+              "label": "greedy search",
+              "statement_full": "A local search that starts from a graph, enumerates feasible edge switchings, and moves to the neighbouring graph that most improves the objective function.",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000061",
+              "label": "variable neighbourhood search",
+              "statement_full": "An optimisation procedure built over greedy search that repeatedly shakes the current local minimum by applying a sequence of random edge switchings and then restarts the greedy search.；一种用于在 RGn,r 上最小化目标函数 f3、从而搜索 regular TD graph 的搜索方法。",
+              "status": "active"
+            }
+          ],
+          "total": 60,
+          "returned": 60,
+          "limit": 80,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 60,
+          "returned": 60,
+          "offset": 0,
+          "limit": 80,
+          "fields": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "status"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 23,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 23
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 57856,
+        "prompt_cache_miss_tokens": 2113,
+        "tokens_in": 59969,
+        "tokens_out": 24368,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 24,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "complete graph",
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "kind"
+          ],
+          "limit": 20
+        },
+        "why": "查 000028 正文点名的「完全图」「K↻3-free orientation」是否在册（判依赖面/该引而没引）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "complete graph",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000028",
+              "label": "transitive orientation",
+              "statement_full": "A K↻3-free orientation of a complete graph, which induces a unique vertex ordering.",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000029",
+              "label": "transitive ordering",
+              "statement_full": "The unique vertex ordering induced by a transitive orientation of a complete graph, with every edge directed from the earlier to the later vertex.",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000030",
+              "label": "clique",
+              "statement_full": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+              "kind": "concept"
+            }
+          ],
+          "total": 3,
+          "returned": 3
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 3,
+          "returned": 3,
+          "matched_fields": {
+            "000028": [
+              "statement_full"
+            ],
+            "000029": [
+              "statement_full"
+            ],
+            "000030": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "kind"
+          ]
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.list 成功：60；第 2 条 table.search 成功：3。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 23,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 24,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.list 成功：60；第 2 条 table.search 成功：3。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 23,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              23,
+              24
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000211"
+    },
+    {
+      "index": 25,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000028",
+          "defect_scope": "proof",
+          "proof_manuscript": "manuscripts/B/b-proof-000028.md"
+        },
+        "why": "整体重读改稿后的 000028（桥接已补），按两态判并落验证台账"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000028",
+          "verification_id": "v-000002",
+          "verdict": "有毛病",
+          "defect_step": 2,
+          "findings": [
+            {
+              "level": "error",
+              "step": 2,
+              "kind": "与选择无关/唯一性方向错位",
+              "detail": "这一步只说明「给定线性顺序，弧方向被唯一决定」，是从序到定向；命题说的是 K↻3-free 定向诱导唯一顶点排序，需要从定向到序的唯一性。固定顶点集上不同线性顺序产生不同定向，原文未说明对象是否按同构类/无标号图商掉，也未说明这些不同构造为何给出同一个定义对象或同一真值，故「与选择无关」未被证明。"
+            },
+            {
+              "level": "warning",
+              "step": 3,
+              "kind": "范围/基数指代不清",
+              "detail": "第3步先称被定义对象是 K↻3-free 定向，随即写「定向是边集到『两个方向之一』的映射，全体基数为 2^{n(n−1)/2}，有限」。若「全体」指 K↻3-free 定向，则有限 n 个标号顶点的传递定向数为 n!，不是该式；该式只适用于所有定向。需明确这里数的是哪个集合。"
+            },
+            {
+              "level": "warning",
+              "step": null,
+              "kind": "命题层定义不清",
+              "detail": "命题原句没有明说「诱导」的对应关系、是否把同构的定向视作同一对象，以及有限性是否包含在定义中；这些决定第2步的选择无关应如何判。缺陷在命题层。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "4b10cca36d4ea85545c0a19b4272e0779051490c8ed259040716bb714f1704c8",
+          "proof_chars": 387,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 先补桥接：完全图的任一 K↻3-free 定向必为传递定向 —— 若存在弧 x→y、y→z 而 z→x，则 {x,y,z} 上三条弧首尾相接成 K↻3，与 K↻3-free 矛盾；于是定向中无有向 3-圈，即为传递定向。另一方面，取 K_n 的任一线性顺序、把每条边从较前的顶点指向较后的顶点，所得定向是 K↻3-free 的（任一三角形按序传递），故此类定向非空。\n\n**与选择无关。** 该定向的弧方向由线性顺序唯一决定，换顶点标号只换同构类，不依赖代表元选取。\n\n**范围与类型。** 被定义对象是完全图（顶点集有限，边为全部二元子集）上的 K↻3-free 定向；定向是边集到「两个方向之一」的映射，全体基数为 2^{n(n−1)/2}，有限。\n\n**无循环。** 只用到「完全图」「K↻3-free orientation」「线性顺序」等先行概念。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000028",
+            "proof_no": 1,
+            "proof_sha256": "4b10cca36d4ea85545c0a19b4272e0779051490c8ed259040716bb714f1704c8",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000002）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000032",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000032.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000253",
+                "key": "v-review@v-review-000032",
+                "role": "B",
+                "parent_task_id": "t-000011",
+                "reason": "已投给 t-000011 的板项 t-000253",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000032.md`\n- 被审稿：`manuscripts/B/b-proof-000028.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000028.jsonl#v-000002`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000032.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000028.jsonl#v-000002",
+          "reason": "v-000002：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "V 明确指出第2步把“线性顺序唯一决定弧方向”误当成“选择无关/定向唯一诱导序”，没有证明从 K↻3-free 定向到唯一顶点排序的唯一性，故指出的是证明链上的实质缺陷。",
+            "basis": [
+              "第2步把“线性顺序唯一决定弧方向”误当成“选择无关/定向唯一诱导序”",
+              "它没有证明从 K↻3-free 定向到唯一顶点排序的唯一性",
+              "故「与选择无关」未被证明。"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "001075",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 1024,
+              "prompt_sha256": "07cdeefb50f2f28b10e7d736b62fc8750896e043c5466ec0ea92c2dc5ffbc0ee",
+              "tokens": 3491,
+              "usd": 0.001105
+            },
+            "verdict": "有毛病",
+            "defect_step": 2,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000028",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\":\"有毛病\",\"defect_step\":2,\"quote\":\"该定向的弧方向由线性顺序唯一决定，换顶点标号只换同构类，不依赖代表元选取。\",\"why\":\"第2步把“线性顺序唯一决定弧方向”误当成“选择无关/定向唯一诱导序”；它没有证明从 K↻3-free 定向到唯一顶点排序的唯一性，也未说明不同线性顺序得到的定向是否按同构类视为同一对象。\",\"findings\":[{\"level\":\"error\",\"step\":2,\"kind\":\"与选择无关/唯一性方向错位\",\"detail\":\"这一步只说明「给定线性顺序，弧方向被唯一决定」，是从序到定向；命题说的是 K↻3-free 定向诱导唯一顶点排序，需要从定向到序的唯一性。固定顶点集上不同线性顺序产生不同定向，原文未说明对象是否按同构类/无标号图商掉，也未说明这些不同构造为何给出同一个定义对象或同一真值，故「与选择无关」未被证明。\"},{\"level\":\"warning\",\"step\":3,\"kind\":\"范围/基数指代不清\",\"detail\":\"第3步先称被定义对象是 K↻3-free 定向，随即写「定向是边集到『两个方向之一』的映射，全体基数为 2^{n(n−1)/2}，有限」。若「全体」指 K↻3-free 定向，则有限 n 个标号顶点的传递定向数为 n!，不是该式；该式只适用于所有定向。需明确这里数的是哪个集合。\"},{\"level\":\"warning\",\"step\":null,\"kind\":\"命题层定义不清\",\"detail\":\"命题原句没有明说「诱导」的对应关系、是否把同构的定向视作同一对象，以及有限性是否包含在定义中；这些决定第2步的选择无关应如何判。缺陷在命题层。\"}],\"citation_checks\":[]}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 2
+              }
+            },
+            "defect_scope": "proof",
+            "defect_step_basis": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "math",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/2",
+              "row=v-000002"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000028",
+              "proof_no": 1,
+              "sha": "4b10cca36d4ea85545c0a19b4272e0779051490c8ed259040716bb714f1704c8",
+              "verification_id": "v-000002",
+              "verdict": "有毛病",
+              "round": 2,
+              "unresolved_errors": 1,
+              "rows": 2,
+              "proof_rows": 2,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-22T19:16:15+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "9176837a3b78d27576e7fea37ba392ea7f1ad2db3dc2d4064f9d1738d95c61a3",
+                  "signed_bit3": false,
+                  "unresolved_errors": 2,
+                  "why": "命题只是含混的名词短语，未说明定义标的与量词，且第2步只证传递定向的唯一排序，未把它同命题所说的 K↻3-free 定向接上。"
+                }
+              ],
+              "superseded_total": 1,
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000028.jsonl",
+              "why": "000028#p1 的现行正文（sha 4b10cca36d4e…）最近一签是 v-000002：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：第2步把“线性顺序唯一决定弧方向”误当成“选择无关/定向唯一诱导序”；它没有证明从 K↻3-free 定向到唯一顶点排序的唯一性，也未说明不同线性顺序得到的定向是否按同构类视为同一对象。）；更早的 1 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000028"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000002",
+              "review_call": "079b49af04a2",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000028",
+            "manuscript_id": "000028",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "这一次送审自己带 `defect_scope=proof`：V 说缺陷不在命题层 ⇒ 上一次的命题层归类（v-000001）算撤回（出路 (ii)）；这一趟照常判",
+            "statement_id": "000028",
+            "rows": 1,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {
+              "verification_id": "v-000001",
+              "at": "2026-12-22T19:16:15+08:00",
+              "defect_step": 3,
+              "proof_sha256": "9176837a3b78d27576e7fea37ba392ea7f1ad2db3dc2d4064f9d1738d95c61a3",
+              "detail": "该回复明确指认命题定义与量词不清，并指出第2步所证的传递定向未与命题的 K↻3-free 定向接上，属于指出了缺陷。"
+            },
+            "retraction": {
+              "source": "this_submission",
+              "verification_id": "",
+              "at": "",
+              "axis": "fault",
+              "defect_scope": "proof"
+            },
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "第2步：现有论证只说明了给定线性顺序后弧方向如何确定，即从序到定向；命题需要的是从 K↻3-free 定向得到唯一顶点排序，仍缺从定向到序的唯一性证明。固定顶点集上不同线性顺序会产生不同定向，还需说明对象是否按同构类或无标号图商掉，以及不同构造为何对应同一定义对象或同一真值，否则“选择无关”没有被证明。\n第3步：被定义对象先写作 K↻3-free 定向，随后又对“定向”的整体基数作说明，所指范围不清；若“全体”指 K↻3-free 定向，则有限 n 个标号顶点的传递定向数是 n!，而 2^{n(n−1)/2} 只适用于所有定向。下一步明确这里所数的是哪个集合。\n命题层：需补明“诱导”的对应关系、是否把同构定向视作同一对象，以及有限性是否包含在定义中；这些决定第2步的选择无关应如何判定。缺陷在命题层。",
+            "findings": [
+              {
+                "quote": "这一步只说明「给定线性顺序，弧方向被唯一决定」，是从序到定向；命题说的是 K↻3-free 定向诱导唯一顶点排序，需要从定向到序的唯一性。",
+                "why": "第2步只给出从序到定向，没有证明从定向到序的唯一性，方向错位。"
+              },
+              {
+                "quote": "固定顶点集上不同线性顺序产生不同定向，原文未说明对象是否按同构类/无标号图商掉，也未说明这些不同构造为何给出同一个定义对象或同一真值，故「与选择无关」未被证明。",
+                "why": "第2步还需说明不同线性顺序所得定向是否按同构类视为同一对象，否则“选择无关”未被证明。"
+              },
+              {
+                "quote": "若「全体」指 K↻3-free 定向，则有限 n 个标号顶点的传递定向数为 n!，不是该式；该式只适用于所有定向。需明确这里数的是哪个集合。",
+                "why": "第3步的基数说明指代不清，需明确所数集合是 K↻3-free 定向还是所有定向。"
+              },
+              {
+                "quote": "命题原句没有明说「诱导」的对应关系、是否把同构的定向视作同一对象，以及有限性是否包含在定义中；这些决定第2步的选择无关应如何判。缺陷在命题层。",
+                "why": "命题层定义未说清“诱导”的对应关系、同构定向是否同一及有限性是否在定义中。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：4 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "第2步：现有论证只说明了给定线性顺序后弧方向如何确定，即从序到定向；命题需要的是从 K↻3-free 定向得到唯一顶点排序，仍缺从定向到序的唯一性证明。固定顶点集上不同线性顺序会产生不同定向，还需说明对象是否按同构类或无标号图商掉，以及不同构造为何对应同一定义对象或同一真值，否则“选择无关”没有被证明。\n第3步：被定义对象先写作 K↻3-free 定向，随后又对“定向”的整体基数作说明，所指范围不清；若“全体”指 K↻3-free 定向，则有限 n 个标号顶点的传递定向数是 n!，而 2^{n(n−1)/2} 只适用于所有定向。下一步明确这里所数的是哪个集合。\n命题层：需补明“诱导”的对应关系、是否把同构定向视作同一对象，以及有限性是否包含在定义中；这些决定第2步的选择无关应如何判定。缺陷在命题层。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\":\"有毛病\",\"defect_step\":2,\"quote\":\"该定向的弧方向由线性顺序唯一决定，换顶点标号只换同构类，不依赖代表元选取。\",\"why\":\"第2步把“线性顺序唯一决定弧方向”误当成“选择无关/定向唯一诱导序”；它没有证明从 K↻3-free 定向到唯一顶点排序的唯一性，也未说明不同线性顺序得到的定向是否按同构类视为同一对象。\",\"findings\":[{\"level\":\"error\",\"step\":2,\"kind\":\"与选择无关/唯一性方向错位\",\"detail\":\"这一步只说明「给定线性顺序，弧方向被唯一决定」，是从序到定向；命题说的是 K↻3-free 定向诱导唯一顶点排序，需要从定向到序的唯一性。固定顶点集上不同线性顺序产生不同定向，原文未说明对象是否按同构类/无标号图商掉，也未说明这些不同构造为何给出同一个定义对象或同一真值，故「与选择无关」未被证明。\"},{\"level\":\"warning\",\"step\":3,\"kind\":\"范围/基数指代不清\",\"detail\":\"第3步先称被定义对象是 K↻3-free 定向，随即写「定向是边集到『两个方向之一』的映射，全体基数为 2^{n(n−1)/2}，有限」。若「全体」指 K↻3-free 定向，则有限 n 个标号顶点的传递定向数为 n!，不是该式；该式只适用于所有定向。需明确这里数的是哪个集合。\"},{\"level\":\"warning\",\"step\":null,\"kind\":\"命题层定义不清\",\"detail\":\"命题原句没有明说「诱导」的对应关系、是否把同构的定向视作同一对象，以及有限性是否包含在定义中；这些决定第2步的选择无关应如何判。缺陷在命题层。\"}],\"citation_checks\":[]}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 2
+              },
+              "label": ""
+            },
+            "statement_id": "000028",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 59136,
+        "prompt_cache_miss_tokens": 4326,
+        "tokens_in": 63462,
+        "tokens_out": 12322,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 26,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "defect_scope": "proof",
+          "proof_manuscript": "manuscripts/B/b-proof-000029.md",
+          "statement_id": "000029"
+        },
+        "why": "整体重读改稿后的 000029（已改为线性顺序直接构造，不再诉诸未登记条目），两态判并落验证台账"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000029",
+          "verification_id": "v-000003",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "level": "error",
+              "step": 1,
+              "kind": "量词/存在性对象不符",
+              "detail": "定义正文的对象是“给定完全图的传递定向所诱导的排序”，因此存在性应对任意允许的传递定向 D 成立。这里先选线性顺序构造一个特定 D，再对这一个 D 定义先于关系并断言全序；未证明任取给定 D 时 x<y iff xy 从 x 指向 y 是传递、完全且反对称。应固定任意传递定向并用其传递性推出先于关系为全序，或明确本文只定义该构造出的特定定向。"
+            },
+            {
+              "level": "warning",
+              "step": 1,
+              "kind": "未定义记号/未说明等价",
+              "detail": "“所得定向是 K↻3-free 的（任一三角形上三点按序成传递）”中的 K↻3-free 未在命题、证明或依赖中定义，也未说明 K↻3-free 与 transitive orientation 的关系；若它意在表达无有向三环，应明确记号并补上完全图定向中无有向三环推出传递性的依据，或直接验证所构造定向的传递性。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108",
+          "proof_chars": 313,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 直接构造：取完全图 K_n 的任一线性顺序 v₁,…,v_n，把每条边从较前的顶点指向较后的顶点，所得定向是 K↻3-free 的（任一三角形上三点按序成传递）；令 x 先于 y 当且仅当边 xy 从 x 指向 y，则该关系是顶点集上的全序（反对称、传递、完全），故诱导出的顶点排序存在，不诉诸任何未登记者。\n\n**与选择无关。** 该排序由定向本身唯一决定（「先于」关系完全由弧方向定义），不含任何选取；同一同构类上的排序在同构意义下一致。\n\n**范围与类型。** 顶点集有限；排序是顶点集上的全序；对每个固定的顶点集，线性顺序全体有限。\n\n**无循环。** 只用到「完全图」「线性顺序」「全序」等先行概念。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000029",
+            "proof_no": 1,
+            "proof_sha256": "23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000003）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000035",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000035.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000266",
+                "key": "v-review@v-review-000035",
+                "role": "B",
+                "parent_task_id": "t-000011",
+                "reason": "已投给 t-000011 的板项 t-000266",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000035.md`\n- 被审稿：`manuscripts/B/b-proof-000029.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000029.jsonl#v-000003`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000035.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000029.jsonl#v-000003",
+          "reason": "v-000003：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "回复明确指到第 1 步的证明漏洞：只对由自选线性顺序构造出的那一个定向断言先于关系为全序，未证明命题所要求的任意传递定向都会诱导出顶点排序，并另指出 K↻3-free 记号未定义，故不是「没问题」。",
+            "basis": [
+              "\"verdict\": \"有毛病\", \"defect_step\": 1",
+              "\"存在段只对由自选线性顺序构造出的那个定向断言先于关系为全序，却没有证明命题所要求的任意传递定向都会诱导出顶点排序。\"",
+              "\"level\": \"error\", \"step\": 1, \"kind\": \"量词/存在性对象不符\"",
+              "\"应固定任意传递定向并用其传递性推出先于关系为全序，或明确本文只定义该构造出的特定定向。\""
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "001114",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 1062,
+              "prompt_sha256": "c1b209cfc8edd54b702663419f8cd2db72a74a5be1370b0ca008edb304816b50",
+              "tokens": 2321,
+              "usd": 0.00043
+            },
+            "verdict": "有毛病",
+            "defect_step": 1,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000029",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"令 x 先于 y 当且仅当边 xy 从 x 指向 y，则该关系是顶点集上的全序（反对称、传递、完全），故诱导出的顶点排序存在，不诉诸任何未登记者。\", \"why\": \"存在段只对由自选线性顺序构造出的那个定向断言先于关系为全序，却没有证明命题所要求的任意传递定向都会诱导出顶点排序。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"量词/存在性对象不符\", \"detail\": \"定义正文的对象是“给定完全图的传递定向所诱导的排序”，因此存在性应对任意允许的传递定向 D 成立。这里先选线性顺序构造一个特定 D，再对这一个 D 定义先于关系并断言全序；未证明任取给定 D 时 x<y iff xy 从 x 指向 y 是传递、完全且反对称。应固定任意传递定向并用其传递性推出先于关系为全序，或明确本文只定义该构造出的特定定向。\"}, {\"level\": \"warning\", \"step\": 1, \"kind\": \"未定义记号/未说明等价\", \"detail\": \"“所得定向是 K↻3-free 的（任一三角形上三点按序成传递）”中的 K↻3-free 未在命题、证明或依赖中定义，也未说明 K↻3-free 与 transitive orientation 的关系；若它意在表达无有向三环，应明确记号并补上完全图定向中无有向三环推出传递性的依据，或直接验证所构造定向的传递性。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              }
+            },
+            "defect_scope": "proof",
+            "defect_step_basis": "回复的 findings 首条明写 \"step\": 1，并说明该漏洞落在存在段的论证上，即第 1 步。"
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "math",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/2",
+              "row=v-000003"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000029",
+              "proof_no": 1,
+              "sha": "23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108",
+              "verification_id": "v-000003",
+              "verdict": "有毛病",
+              "round": 3,
+              "unresolved_errors": 1,
+              "rows": 3,
+              "proof_rows": 3,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-22T19:16:51+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "0a202c442d7b6cc5427c0c9bf7a742b19573a1a8a217bd83fc9060a125ea40e8",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第1步把完全图上传递定向的存在性诉诸未登记依赖、未给在册 id 的「transitive orientation」，同段也未构造，故存在性一步无依据。"
+                },
+                {
+                  "verification_id": "v-000002",
+                  "verdict": "成立",
+                  "round": 2,
+                  "at": "2026-12-22T19:36:22+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "四件承重内容均覆盖：以线性顺序构造传递定向故存在，由弧方向定义“先于”故排序对固定定向唯一且与代表元选择无关，有限顶点集、严格全序及有限个线性顺序的范围类型清楚，且只用先行概念而无循环；未发现需改之处。"
+                }
+              ],
+              "superseded_total": 2,
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000029.jsonl",
+              "why": "000029#p1 的现行正文（sha 23a4d87df83a…）最近一签是 v-000003：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：存在段只对由自选线性顺序构造出的那个定向断言先于关系为全序，却没有证明命题所要求的任意传递定向都会诱导出顶点排序。）；更早的 2 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000029"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "decision": "不签发",
+              "streak": 1,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "成立",
+              "verification_id": "v-000002",
+              "review_call": "89d47e1bd731",
+              "terminal": ""
+            },
+            {
+              "pass": 2,
+              "axis": "fault",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000003",
+              "review_call": "89d47e1bd731",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000029",
+            "manuscript_id": "000029",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000029",
+            "rows": 1,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "第1步：存在性论证需要覆盖任意给定的传递定向 D。当前先选线性顺序构造出一个特定 D，再只对这个 D 定义先于关系并断言全序，未证明任取给定 D 时 x<y 当且仅当 xy 从 x 指向 y 具有传递、完全、反对称。下一步应固定任意传递定向，用其传递性推出先于关系为全序；或者明确本文只定义该构造出的特定定向。另需处理 K↻3-free：在命题、证明或依赖中定义该记号并说明它与 transitive orientation 的关系；若其意为无有向三环，则应明确记号，补上完全图定向中无有向三环推出传递性的依据，或直接验证所构造定向的传递性。",
+            "findings": [
+              {
+                "quote": "存在段只对由自选线性顺序构造出的那个定向断言先于关系为全序，却没有证明命题所要求的任意传递定向都会诱导出顶点排序。",
+                "why": "说明存在性论证存在量词/对象不符：只处理了特定构造出的定向。"
+              },
+              {
+                "quote": "这里先选线性顺序构造一个特定 D，再对这一个 D 定义先于关系并断言全序；未证明任取给定 D 时 x<y iff xy 从 x 指向 y 是传递、完全且反对称。",
+                "why": "指出需要固定任意传递定向并证明先于关系为全序，或明确只定义特定定向。"
+              },
+              {
+                "quote": "“所得定向是 K↻3-free 的（任一三角形上三点按序成传递）”中的 K↻3-free 未在命题、证明或依赖中定义，也未说明 K↻3-free 与 transitive orientation 的关系；若它意在表达无有向三环，应明确记号并补上完全图定向中无有向三环推出传递性的依据，或直接验证所构造定向的传递性。",
+                "why": "指出记号未定义、与传递定向的关系未说明，并给出补定义或补推导的下一步。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：3 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "第1步：存在性论证需要覆盖任意给定的传递定向 D。当前先选线性顺序构造出一个特定 D，再只对这个 D 定义先于关系并断言全序，未证明任取给定 D 时 x<y 当且仅当 xy 从 x 指向 y 具有传递、完全、反对称。下一步应固定任意传递定向，用其传递性推出先于关系为全序；或者明确本文只定义该构造出的特定定向。另需处理 K↻3-free：在命题、证明或依赖中定义该记号并说明它与 transitive orientation 的关系；若其意为无有向三环，则应明确记号，补上完全图定向中无有向三环推出传递性的依据，或直接验证所构造定向的传递性。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"令 x 先于 y 当且仅当边 xy 从 x 指向 y，则该关系是顶点集上的全序（反对称、传递、完全），故诱导出的顶点排序存在，不诉诸任何未登记者。\", \"why\": \"存在段只对由自选线性顺序构造出的那个定向断言先于关系为全序，却没有证明命题所要求的任意传递定向都会诱导出顶点排序。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"量词/存在性对象不符\", \"detail\": \"定义正文的对象是“给定完全图的传递定向所诱导的排序”，因此存在性应对任意允许的传递定向 D 成立。这里先选线性顺序构造一个特定 D，再对这一个 D 定义先于关系并断言全序；未证明任取给定 D 时 x<y iff xy 从 x 指向 y 是传递、完全且反对称。应固定任意传递定向并用其传递性推出先于关系为全序，或明确本文只定义该构造出的特定定向。\"}, {\"level\": \"warning\", \"step\": 1, \"kind\": \"未定义记号/未说明等价\", \"detail\": \"“所得定向是 K↻3-free 的（任一三角形上三点按序成传递）”中的 K↻3-free 未在命题、证明或依赖中定义，也未说明 K↻3-free 与 transitive orientation 的关系；若它意在表达无有向三环，应明确记号并补上完全图定向中无有向三环推出传递性的依据，或直接验证所构造定向的传递性。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              },
+              "label": ""
+            },
+            "statement_id": "000029",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 62592,
+        "prompt_cache_miss_tokens": 4755,
+        "tokens_in": 67347,
+        "tokens_out": 1751,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    },
+    {
+      "index": 27,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "defect_scope": "proof",
+          "proof_manuscript": "manuscripts/B/b-proof-000030.md",
+          "statement_id": "000030"
+        },
+        "why": "整体重读改稿后的 000030（已写出团的定义式并划清 mA,B 边界），两态判并落验证台账"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000030",
+          "verification_id": "v-000003",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+          "proof_chars": 272,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "deferred_to": "filing:B",
+            "sign_issued": true,
+            "append_state": "appended_by_caller",
+            "vsign": {
+              "written": true,
+              "idempotent": false,
+              "conflict": false,
+              "path": "out/vsigns/a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f.json",
+              "archive_error": "",
+              "reason": "签已落盘",
+              "sign": {
+                "schema": "vsign/1",
+                "artifact_sha": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "artifact_path": "manuscripts/B/b-proof-000030.md",
+                "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+                "ledger": "verifications/000030.jsonl#v-000003",
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "counted_by": "sign_counting",
+                "decided_by": "secretary_judge",
+                "count_unit": "manuscript+proof_sha256",
+                "crossed_calls": 1,
+                "count": 2,
+                "legacy": false,
+                "passes": [
+                  {
+                    "verification_id": "v-000002",
+                    "at": "2026-12-22T19:37:46+08:00",
+                    "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                    "review_call": "5b02f926ee47",
+                    "review_pass": 1,
+                    "object_sha256": "ee13342f1fb05adf90c534cbb4ef16fc777f25b7b78a36edc76781d67bd2890a",
+                    "object_path": "manuscripts/B/b-proof-000030.md",
+                    "round": 2,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  },
+                  {
+                    "verification_id": "v-000003",
+                    "at": "2026-12-22T19:38:16+08:00",
+                    "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                    "review_call": "5b02f926ee47",
+                    "review_pass": 2,
+                    "object_sha256": "ee13342f1fb05adf90c534cbb4ef16fc777f25b7b78a36edc76781d67bd2890a",
+                    "object_path": "manuscripts/B/b-proof-000030.md",
+                    "round": 3,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  }
+                ],
+                "objections": [],
+                "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+                "at": "2026-12-22T19:38:16+08:00",
+                "written_by": "secretary:B",
+                "envelope": {
+                  "kind": "v-sign-issued",
+                  "to": "secretary:B",
+                  "at": "2026-12-22T19:38:16+08:00",
+                  "issued_by": "agent-V-V7"
+                }
+              },
+              "payload_problem": "",
+              "envelope": {
+                "kind": "v-sign-issued",
+                "to": "secretary:B",
+                "at": "2026-12-22T19:38:16+08:00",
+                "issued_by": "agent-V-V7"
+              },
+              "land": {
+                "checked": true,
+                "landed": true,
+                "state": "landed",
+                "code": "",
+                "by": "secretary:B",
+                "artifact_sha": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "manuscript_id": "000030",
+                "body_mismatch": false,
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000030.md",
+                  "line": 3,
+                  "why": "签块写进 `manuscripts/B/b-proof-000030.md` 第 3 行（连续 2/2）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 2,
+                    "need": 2,
+                    "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                    "at": "2026-12-22T19:38:16+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000030.jsonl#v-000003",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030",
+                    "problem": "",
+                    "manuscript_id": "000030",
+                    "manuscript_key": "000030",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000030 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "signed_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000030.md",
+                    "sha256": "75cca5f2a9ec3d2d43bbd87fef3caa5d5e6cbd37a5da31fbd571e9b79a2ef238",
+                    "bytes": 1400,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=75cca5f2a9ec… bytes=1400"
+                  }
+                },
+                "ledger_bit": "not_attempted",
+                "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                "sign_recorded": true,
+                "anchor": {
+                  "checked": true,
+                  "found": true,
+                  "ledger": "verifications/000030.jsonl#v-000003",
+                  "verification_id": "v-000003",
+                  "at": "2026-12-22T19:38:16+08:00",
+                  "verdict": "成立",
+                  "clean": true,
+                  "defect_steps": [],
+                  "why": "台账上最后一行盖着这个 sha 的是 v-000003（成立，2026-12-22T19:38:16+08:00）"
+                },
+                "anchor_source": "ledger",
+                "reason": "签块落进 `manuscripts/B/b-proof-000030.md` 第 3 行（手稿号 000030）"
+              },
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000030.md",
+                "line": 3,
+                "why": "签块写进 `manuscripts/B/b-proof-000030.md` 第 3 行（连续 2/2）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "at": "2026-12-22T19:38:16+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000030.jsonl#v-000003",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030",
+                  "problem": "",
+                  "manuscript_id": "000030",
+                  "manuscript_key": "000030",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000030 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "signed_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000030.md",
+                  "sha256": "75cca5f2a9ec3d2d43bbd87fef3caa5d5e6cbd37a5da31fbd571e9b79a2ef238",
+                  "bytes": 1400,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=75cca5f2a9ec… bytes=1400"
+                }
+              },
+              "submission": {
+                "checked": false,
+                "written": false,
+                "already": false,
+                "via": "",
+                "why": "调用方没给可写的 `store`（要 `rows` + `tx`）⇒ 签触发提交这一格没查（不是「没签」，也不是「已提交」）"
+              },
+              "refused_below_need": false,
+              "code": ""
+            },
+            "land": {
+              "checked": true,
+              "landed": true,
+              "state": "landed",
+              "code": "",
+              "by": "secretary:B",
+              "artifact_sha": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+              "manuscript_id": "000030",
+              "body_mismatch": false,
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000030.md",
+                "line": 3,
+                "why": "签块写进 `manuscripts/B/b-proof-000030.md` 第 3 行（连续 2/2）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "at": "2026-12-22T19:38:16+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000030.jsonl#v-000003",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030",
+                  "problem": "",
+                  "manuscript_id": "000030",
+                  "manuscript_key": "000030",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000030 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "signed_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000030.md",
+                  "sha256": "75cca5f2a9ec3d2d43bbd87fef3caa5d5e6cbd37a5da31fbd571e9b79a2ef238",
+                  "bytes": 1400,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=75cca5f2a9ec… bytes=1400"
+                }
+              },
+              "ledger_bit": "not_attempted",
+              "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+              "sign_recorded": true,
+              "anchor": {
+                "checked": true,
+                "found": true,
+                "ledger": "verifications/000030.jsonl#v-000003",
+                "verification_id": "v-000003",
+                "at": "2026-12-22T19:38:16+08:00",
+                "verdict": "成立",
+                "clean": true,
+                "defect_steps": [],
+                "why": "台账上最后一行盖着这个 sha 的是 v-000003（成立，2026-12-22T19:38:16+08:00）"
+              },
+              "anchor_source": "ledger",
+              "reason": "签块落进 `manuscripts/B/b-proof-000030.md` 第 3 行（手稿号 000030）"
+            },
+            "manuscript_write": {
+              "state": "written",
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "path": "manuscripts/B/b-proof-000030.md",
+              "line": 3,
+              "why": "签块写进 `manuscripts/B/b-proof-000030.md` 第 3 行（连续 2/2）",
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "at": "2026-12-22T19:38:16+08:00",
+                "signer": "secretary:B",
+                "ledger": "verifications/000030.jsonl#v-000003",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030",
+                "problem": "",
+                "manuscript_id": "000030",
+                "manuscript_key": "000030",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000030 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+              "signed_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+              "artifact": {
+                "checked": true,
+                "registered": true,
+                "path": "manuscripts/B/b-proof-000030.md",
+                "sha256": "75cca5f2a9ec3d2d43bbd87fef3caa5d5e6cbd37a5da31fbd571e9b79a2ef238",
+                "bytes": 1400,
+                "producer": "agentflow.vsigns",
+                "why": "签块落盘后重登记：sha256=75cca5f2a9ec… bytes=1400"
+              }
+            },
+            "registration": {
+              "checked": true,
+              "state": "opened",
+              "key": "b-register@000030@a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+              "item_id": "t-000278",
+              "owner": "",
+              "owner_known": true,
+              "code": "",
+              "reason": "新开「必须收录」义务 t-000278（收件实例 B-digest-1，此刻不在飞）",
+              "wake": {
+                "checked": true,
+                "state": "woken",
+                "task_id": "t-000011",
+                "at": "2026-12-22T19:38:16+08:00",
+                "key": "b-awake@000030@a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "instance": "B-digest-1",
+                "instance_code": "t-000011",
+                "reason": "收件实例 B-digest-1 静默未销号 ⇒ 按实例码 t-000011 同号继续叫醒（t-000011 已按同号继续（status 由 终态 改回 running、这一趟起于 2026-12-22T19:38:22+08:00，因为收到了 lifeline -））"
+              },
+              "owner_instance": "B-digest-1",
+              "owner_source": "statements.created_by",
+              "owner_instance_code": "t-000011",
+              "recipient_address": "B-digest-1",
+              "recipient_state": "addressed",
+              "owner_why": "收件实例 B-digest-1（实例码 t-000011，来源 statements.created_by），此刻没有在飞的台账号（义务等它下一次起跑）",
+              "problems": [],
+              "statement_id": "000030"
+            },
+            "statement_id": "000030",
+            "proof_no": 1,
+            "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+            "grade": "",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 2,
+            "need": 2,
+            "streak_ok": true,
+            "reason": "签已颁发并落回手稿；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）",
+            "manuscript_signed": true,
+            "filed": "not_read_by_v",
+            "v_review": {},
+            "signed_delivery": {
+              "checked": true,
+              "state": "dispatched",
+              "receipt": "delivered",
+              "item_id": "t-000279",
+              "key": "v-signed@5b02f926ee47",
+              "role": "B",
+              "parent_task_id": "t-000011",
+              "reason": "已投给 t-000011 的板项 t-000279",
+              "detail_path": "V 已经把签签进稿里：`manuscripts/B/b-proof-000030.md`\n- 稿路径：`manuscripts/B/b-proof-000030.md`\n- 正文 sha256：`a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f`\n- 签 id：`out/vsigns/a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f.json`\n- 签于：2026-12-22T19:38:16+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:B；台账：`verifications/000030.jsonl#v-000003`\n- 门槛：2/2（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。\n",
+              "existing": false
+            }
+          },
+          "ledger": "verifications/000030.jsonl#v-000003",
+          "reason": "v-000003：成立（签在稿上；命题行由 B 收录时认领）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "没问题",
+            "axis": "clean",
+            "unwired": false,
+            "reason": "该回复逐条核对了存在性、与选择无关、范围类型、无循环四关，明确记录尝试反驳均被排除且未指出任何缺陷。",
+            "basis": [
+              "\"verdict\": \"成立\"",
+              "\"findings\": []",
+              "\"citation_checks\": []",
+              "四关均覆盖：存在性由空集与单点集的任意两不同顶点相邻条件直接给出（包括 V(G)=∅ 时幂集非空）；与选择无关，定义只依赖 G 的邻接关系；范围与类型明确为有限简单图 G 与 A⊆V(G)；无循环，定义右边只用邻接关系及先行概念，未回头使用团本身。",
+              "尝试反驳空集/单点是否应为团、无顶点图是否存在候选、以及命题行末 mA,B 和“界”是否造成未定义记号，均被正文的显式定义与“不属本定义内容”的说明排除"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "001142",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 1089,
+              "prompt_sha256": "33223d4486dcd3e0cee1ced506bf488b128c1855219bf11d2991e9dee3057e01",
+              "tokens": 2152,
+              "usd": 0.000419
+            },
+            "verdict": "成立",
+            "defect_step": null,
+            "fault_kind": "",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000030",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"四关均覆盖：存在性由空集与单点集的任意两不同顶点相邻条件直接给出（包括 V(G)=∅ 时幂集非空）；与选择无关，定义只依赖 G 的邻接关系；范围与类型明确为有限简单图 G 与 A⊆V(G)；无循环，定义右边只用邻接关系及先行概念，未回头使用团本身。尝试反驳空集/单点是否应为团、无顶点图是否存在候选、以及命题行末 mA,B 和“界”是否造成未定义记号，均被正文的显式定义与“不属本定义内容”的说明排除；依赖面未引在册命题，citation_checks 为空。\", \"findings\": [], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "成立",
+                "defect_step": null
+              }
+            },
+            "defect_scope": "",
+            "defect_step_basis": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": true,
+            "issued": true,
+            "decision": "签发",
+            "landed": true,
+            "writeback": {
+              "written": false,
+              "rolled_back": false,
+              "deferred_to": "filing:B",
+              "sign_issued": true,
+              "append_state": "appended_by_caller",
+              "vsign": {
+                "written": true,
+                "idempotent": false,
+                "conflict": false,
+                "path": "out/vsigns/a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f.json",
+                "archive_error": "",
+                "reason": "签已落盘",
+                "sign": {
+                  "schema": "vsign/1",
+                  "artifact_sha": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "artifact_path": "manuscripts/B/b-proof-000030.md",
+                  "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+                  "ledger": "verifications/000030.jsonl#v-000003",
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "counted_by": "sign_counting",
+                  "decided_by": "secretary_judge",
+                  "count_unit": "manuscript+proof_sha256",
+                  "crossed_calls": 1,
+                  "count": 2,
+                  "legacy": false,
+                  "passes": [
+                    {
+                      "verification_id": "v-000002",
+                      "at": "2026-12-22T19:37:46+08:00",
+                      "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                      "review_call": "5b02f926ee47",
+                      "review_pass": 1,
+                      "object_sha256": "ee13342f1fb05adf90c534cbb4ef16fc777f25b7b78a36edc76781d67bd2890a",
+                      "object_path": "manuscripts/B/b-proof-000030.md",
+                      "round": 2,
+                      "verdict": "成立",
+                      "axis": "clean"
+                    },
+                    {
+                      "verification_id": "v-000003",
+                      "at": "2026-12-22T19:38:16+08:00",
+                      "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                      "review_call": "5b02f926ee47",
+                      "review_pass": 2,
+                      "object_sha256": "ee13342f1fb05adf90c534cbb4ef16fc777f25b7b78a36edc76781d67bd2890a",
+                      "object_path": "manuscripts/B/b-proof-000030.md",
+                      "round": 3,
+                      "verdict": "成立",
+                      "axis": "clean"
+                    }
+                  ],
+                  "objections": [],
+                  "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+                  "at": "2026-12-22T19:38:16+08:00",
+                  "written_by": "secretary:B",
+                  "envelope": {
+                    "kind": "v-sign-issued",
+                    "to": "secretary:B",
+                    "at": "2026-12-22T19:38:16+08:00",
+                    "issued_by": "agent-V-V7"
+                  }
+                },
+                "payload_problem": "",
+                "envelope": {
+                  "kind": "v-sign-issued",
+                  "to": "secretary:B",
+                  "at": "2026-12-22T19:38:16+08:00",
+                  "issued_by": "agent-V-V7"
+                },
+                "land": {
+                  "checked": true,
+                  "landed": true,
+                  "state": "landed",
+                  "code": "",
+                  "by": "secretary:B",
+                  "artifact_sha": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "manuscript_id": "000030",
+                  "body_mismatch": false,
+                  "manuscript_write": {
+                    "state": "written",
+                    "written": true,
+                    "idempotent": false,
+                    "missing": false,
+                    "path": "manuscripts/B/b-proof-000030.md",
+                    "line": 3,
+                    "why": "签块写进 `manuscripts/B/b-proof-000030.md` 第 3 行（连续 2/2）",
+                    "reading": {
+                      "found": true,
+                      "signed": true,
+                      "verdict": "成立",
+                      "streak": 2,
+                      "need": 2,
+                      "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                      "at": "2026-12-22T19:38:16+08:00",
+                      "signer": "secretary:B",
+                      "ledger": "verifications/000030.jsonl#v-000003",
+                      "statement_id": "",
+                      "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030",
+                      "problem": "",
+                      "manuscript_id": "000030",
+                      "manuscript_key": "000030",
+                      "identity_state": "resolved",
+                      "identity_why": "签块的手稿号 000030 与这一份稿相同"
+                    },
+                    "code": "",
+                    "body_mismatch": false,
+                    "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                    "signed_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                    "artifact": {
+                      "checked": true,
+                      "registered": true,
+                      "path": "manuscripts/B/b-proof-000030.md",
+                      "sha256": "75cca5f2a9ec3d2d43bbd87fef3caa5d5e6cbd37a5da31fbd571e9b79a2ef238",
+                      "bytes": 1400,
+                      "producer": "agentflow.vsigns",
+                      "why": "签块落盘后重登记：sha256=75cca5f2a9ec… bytes=1400"
+                    }
+                  },
+                  "ledger_bit": "not_attempted",
+                  "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                  "sign_recorded": true,
+                  "anchor": {
+                    "checked": true,
+                    "found": true,
+                    "ledger": "verifications/000030.jsonl#v-000003",
+                    "verification_id": "v-000003",
+                    "at": "2026-12-22T19:38:16+08:00",
+                    "verdict": "成立",
+                    "clean": true,
+                    "defect_steps": [],
+                    "why": "台账上最后一行盖着这个 sha 的是 v-000003（成立，2026-12-22T19:38:16+08:00）"
+                  },
+                  "anchor_source": "ledger",
+                  "reason": "签块落进 `manuscripts/B/b-proof-000030.md` 第 3 行（手稿号 000030）"
+                },
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000030.md",
+                  "line": 3,
+                  "why": "签块写进 `manuscripts/B/b-proof-000030.md` 第 3 行（连续 2/2）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 2,
+                    "need": 2,
+                    "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                    "at": "2026-12-22T19:38:16+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000030.jsonl#v-000003",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030",
+                    "problem": "",
+                    "manuscript_id": "000030",
+                    "manuscript_key": "000030",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000030 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "signed_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000030.md",
+                    "sha256": "75cca5f2a9ec3d2d43bbd87fef3caa5d5e6cbd37a5da31fbd571e9b79a2ef238",
+                    "bytes": 1400,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=75cca5f2a9ec… bytes=1400"
+                  }
+                },
+                "submission": {
+                  "checked": false,
+                  "written": false,
+                  "already": false,
+                  "via": "",
+                  "why": "调用方没给可写的 `store`（要 `rows` + `tx`）⇒ 签触发提交这一格没查（不是「没签」，也不是「已提交」）"
+                },
+                "refused_below_need": false,
+                "code": ""
+              },
+              "land": {
+                "checked": true,
+                "landed": true,
+                "state": "landed",
+                "code": "",
+                "by": "secretary:B",
+                "artifact_sha": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "manuscript_id": "000030",
+                "body_mismatch": false,
+                "manuscript_write": {
+                  "state": "written",
+                  "written": true,
+                  "idempotent": false,
+                  "missing": false,
+                  "path": "manuscripts/B/b-proof-000030.md",
+                  "line": 3,
+                  "why": "签块写进 `manuscripts/B/b-proof-000030.md` 第 3 行（连续 2/2）",
+                  "reading": {
+                    "found": true,
+                    "signed": true,
+                    "verdict": "成立",
+                    "streak": 2,
+                    "need": 2,
+                    "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                    "at": "2026-12-22T19:38:16+08:00",
+                    "signer": "secretary:B",
+                    "ledger": "verifications/000030.jsonl#v-000003",
+                    "statement_id": "",
+                    "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030",
+                    "problem": "",
+                    "manuscript_id": "000030",
+                    "manuscript_key": "000030",
+                    "identity_state": "resolved",
+                    "identity_why": "签块的手稿号 000030 与这一份稿相同"
+                  },
+                  "code": "",
+                  "body_mismatch": false,
+                  "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "signed_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "artifact": {
+                    "checked": true,
+                    "registered": true,
+                    "path": "manuscripts/B/b-proof-000030.md",
+                    "sha256": "75cca5f2a9ec3d2d43bbd87fef3caa5d5e6cbd37a5da31fbd571e9b79a2ef238",
+                    "bytes": 1400,
+                    "producer": "agentflow.vsigns",
+                    "why": "签块落盘后重登记：sha256=75cca5f2a9ec… bytes=1400"
+                  }
+                },
+                "ledger_bit": "not_attempted",
+                "ledger_why": "调用方说这一笔的台账位由外层事务落（`ledger_bit=False`）",
+                "sign_recorded": true,
+                "anchor": {
+                  "checked": true,
+                  "found": true,
+                  "ledger": "verifications/000030.jsonl#v-000003",
+                  "verification_id": "v-000003",
+                  "at": "2026-12-22T19:38:16+08:00",
+                  "verdict": "成立",
+                  "clean": true,
+                  "defect_steps": [],
+                  "why": "台账上最后一行盖着这个 sha 的是 v-000003（成立，2026-12-22T19:38:16+08:00）"
+                },
+                "anchor_source": "ledger",
+                "reason": "签块落进 `manuscripts/B/b-proof-000030.md` 第 3 行（手稿号 000030）"
+              },
+              "manuscript_write": {
+                "state": "written",
+                "written": true,
+                "idempotent": false,
+                "missing": false,
+                "path": "manuscripts/B/b-proof-000030.md",
+                "line": 3,
+                "why": "签块写进 `manuscripts/B/b-proof-000030.md` 第 3 行（连续 2/2）",
+                "reading": {
+                  "found": true,
+                  "signed": true,
+                  "verdict": "成立",
+                  "streak": 2,
+                  "need": 2,
+                  "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "at": "2026-12-22T19:38:16+08:00",
+                  "signer": "secretary:B",
+                  "ledger": "verifications/000030.jsonl#v-000003",
+                  "statement_id": "",
+                  "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030",
+                  "problem": "",
+                  "manuscript_id": "000030",
+                  "manuscript_key": "000030",
+                  "identity_state": "resolved",
+                  "identity_why": "签块的手稿号 000030 与这一份稿相同"
+                },
+                "code": "",
+                "body_mismatch": false,
+                "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "signed_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "artifact": {
+                  "checked": true,
+                  "registered": true,
+                  "path": "manuscripts/B/b-proof-000030.md",
+                  "sha256": "75cca5f2a9ec3d2d43bbd87fef3caa5d5e6cbd37a5da31fbd571e9b79a2ef238",
+                  "bytes": 1400,
+                  "producer": "agentflow.vsigns",
+                  "why": "签块落盘后重登记：sha256=75cca5f2a9ec… bytes=1400"
+                }
+              },
+              "registration": {
+                "checked": true,
+                "state": "opened",
+                "key": "b-register@000030@a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "item_id": "t-000278",
+                "owner": "",
+                "owner_known": true,
+                "code": "",
+                "reason": "新开「必须收录」义务 t-000278（收件实例 B-digest-1，此刻不在飞）",
+                "wake": {
+                  "checked": true,
+                  "state": "woken",
+                  "task_id": "t-000011",
+                  "at": "2026-12-22T19:38:16+08:00",
+                  "key": "b-awake@000030@a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "instance": "B-digest-1",
+                  "instance_code": "t-000011",
+                  "reason": "收件实例 B-digest-1 静默未销号 ⇒ 按实例码 t-000011 同号继续叫醒（t-000011 已按同号继续（status 由 终态 改回 running、这一趟起于 2026-12-22T19:38:22+08:00，因为收到了 lifeline -））"
+                },
+                "owner_instance": "B-digest-1",
+                "owner_source": "statements.created_by",
+                "owner_instance_code": "t-000011",
+                "recipient_address": "B-digest-1",
+                "recipient_state": "addressed",
+                "owner_why": "收件实例 B-digest-1（实例码 t-000011，来源 statements.created_by），此刻没有在飞的台账号（义务等它下一次起跑）",
+                "problems": [],
+                "statement_id": "000030"
+              },
+              "statement_id": "000030",
+              "proof_no": 1,
+              "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+              "grade": "",
+              "kind_upgrade": {},
+              "upgrade_note": "",
+              "grade_recomputed": {},
+              "streak": 2,
+              "need": 2,
+              "streak_ok": true,
+              "reason": "签已颁发并落回手稿；命题行的第 3 位与等级由 B 收录时按正文 sha 认领/现算（V 不写 statements）"
+            },
+            "streak": 2,
+            "need": 2,
+            "streak_ok": true,
+            "projected": 2,
+            "same_sha": true,
+            "state": "signed",
+            "reason": "系统计数 2/2（sign_counting）⇒ 地板已过：由 V 的秘书自动发签（不问模型）；签已颁发并由收方秘书落回手稿（命题行由 B 收录时按正文 sha 认领）",
+            "within_call": 2,
+            "review_call": "5b02f926ee47",
+            "ledger_streak": 2,
+            "counted_by": "sign_counting",
+            "sign_count": {
+              "checked": true,
+              "ok": true,
+              "count": 2,
+              "need": 2,
+              "review_call": "5b02f926ee47",
+              "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+              "passes": [
+                {
+                  "verification_id": "v-000002",
+                  "at": "2026-12-22T19:37:46+08:00",
+                  "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "review_call": "5b02f926ee47",
+                  "review_pass": 1,
+                  "object_sha256": "ee13342f1fb05adf90c534cbb4ef16fc777f25b7b78a36edc76781d67bd2890a",
+                  "object_path": "manuscripts/B/b-proof-000030.md",
+                  "round": 2,
+                  "verdict": "成立",
+                  "axis": "clean"
+                },
+                {
+                  "verification_id": "v-000003",
+                  "at": "2026-12-22T19:38:16+08:00",
+                  "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "review_call": "5b02f926ee47",
+                  "review_pass": 2,
+                  "object_sha256": "ee13342f1fb05adf90c534cbb4ef16fc777f25b7b78a36edc76781d67bd2890a",
+                  "object_path": "manuscripts/B/b-proof-000030.md",
+                  "round": 3,
+                  "verdict": "成立",
+                  "axis": "clean"
+                }
+              ],
+              "legacy": false,
+              "counted_by": "sign_counting",
+              "legacy_rows": 0,
+              "decided_by": "secretary_judge",
+              "count_unit": "manuscript+proof_sha256",
+              "unit_manuscript": "manuscripts/B/b-proof-000030.md",
+              "crossed_calls": 1,
+              "calls": [
+                "5b02f926ee47"
+              ],
+              "anchor_is_last": true,
+              "fault": {},
+              "faults": 0,
+              "non_standing_faults": 0,
+              "mechanical_rows": 0,
+              "replayed": 0,
+              "terminated": "",
+              "why": "秘书断言累计：同一份正文（`manuscripts/B/b-proof-000030.md` / a2bae3163cdc…）按时间跨送审连续 clean 2/2 轮（跨 1 个 review_call；同号重放 0 条不计；老行 0 条不进这一组），已达门槛",
+              "review_call_count": {
+                "checked": true,
+                "ok": true,
+                "count": 2,
+                "need": 2,
+                "review_call": "5b02f926ee47",
+                "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "passes": [
+                  {
+                    "verification_id": "v-000002",
+                    "at": "2026-12-22T19:37:46+08:00",
+                    "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                    "review_call": "5b02f926ee47",
+                    "review_pass": 1,
+                    "object_sha256": "ee13342f1fb05adf90c534cbb4ef16fc777f25b7b78a36edc76781d67bd2890a",
+                    "object_path": "manuscripts/B/b-proof-000030.md",
+                    "round": 2,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  },
+                  {
+                    "verification_id": "v-000003",
+                    "at": "2026-12-22T19:38:16+08:00",
+                    "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                    "review_call": "5b02f926ee47",
+                    "review_pass": 2,
+                    "object_sha256": "ee13342f1fb05adf90c534cbb4ef16fc777f25b7b78a36edc76781d67bd2890a",
+                    "object_path": "manuscripts/B/b-proof-000030.md",
+                    "round": 3,
+                    "verdict": "成立",
+                    "axis": "clean"
+                  }
+                ],
+                "legacy": false,
+                "counted_by": "sign_counting",
+                "legacy_rows": 0,
+                "decided_by": "",
+                "count_unit": "",
+                "unit_manuscript": "",
+                "crossed_calls": 0,
+                "calls": [],
+                "anchor_is_last": true,
+                "fault": {},
+                "faults": 0,
+                "non_standing_faults": 0,
+                "mechanical_rows": 0,
+                "replayed": 0,
+                "terminated": "",
+                "why": "系统计数：`5b02f926ee47` 这一趟连续 clean 2/2 轮（同号重放 0 条不计；老行 0 条不进这一组）"
+              },
+              "anchor_pass": 2,
+              "anchor_call": "5b02f926ee47",
+              "rounds_planned": 2,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "plan_source": "row"
+            },
+            "decided_by": "secretary_judge",
+            "count_unit": "manuscript+proof_sha256",
+            "crossed_calls": 1,
+            "blocked_by_fault": {},
+            "fault": false,
+            "basis": [
+              "system_count=2",
+              "need=2",
+              "decided_by=secretary_judge",
+              "count_unit=manuscript+proof_sha256",
+              "crossed_calls=1",
+              "within_call=2（调用方自称，只作读数）",
+              "counted_by=sign_counting",
+              "auto_issue:floor_passed"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "signed",
+              "ok": true,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000030",
+              "proof_no": 1,
+              "sha": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+              "verification_id": "v-000003",
+              "verdict": "成立",
+              "round": 3,
+              "unresolved_errors": 0,
+              "rows": 3,
+              "proof_rows": 3,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-22T19:17:24+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "5d38332562427eed2526627285d2295c7ee4c62a9d5d76f3ccda75ab47a07ca1",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "命题层定义不完整：引入了 mA,B 与“界”却未给出 B 的范围、m 的定义式/值域及界的量词对象，第3步的范围与类型声明也没有覆盖它们，无法判断该定义是否良定义。"
+                },
+                {
+                  "verification_id": "v-000002",
+                  "verdict": "成立",
+                  "round": 2,
+                  "at": "2026-12-22T19:37:46+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "四项均覆盖：以空集给出团的存在，说明团只依赖邻接关系而与选择/次序无关，界定有限简单图与幂集量词域且提及的后文记号未参与定义，并只使用完全图、诱导子图等先行概念；未发现要改之处。"
+                }
+              ],
+              "superseded_total": 2,
+              "streak": 2,
+              "need": 2,
+              "streak_ok": true,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000030.jsonl",
+              "why": "000030#p1 的现行正文（sha a2bae3163cdc…）连续 2/2 签「成立」（这一签计划的 2 趟已达成，计划来路 row），最近一签是 v-000003（`verifications/000030.jsonl`）；更早的 2 签已降为历史（见 superseded，不参与判定）",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 2,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "clean",
+              "secretary_fault": false,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {
+              "statement_id": "000030",
+              "proof_no": 1,
+              "within_call": 2,
+              "counted_by": "sign_counting",
+              "count": 2,
+              "streak": 2,
+              "need": 2,
+              "projected": 2,
+              "streak_ok": true,
+              "same_sha": true,
+              "candidate_verdict": "成立",
+              "candidate_axis": "clean",
+              "candidate_defect_step": null,
+              "reading_why": "这一签的门槛由框架按同一份正文的秘书断言现数（按时间跨送审累计、同号重放不增加、fault 立即终止并打回、读不到不算 clean）；调用方递进来的轮数只作读数"
+            },
+            "statement_id": "000030",
+            "manuscript_write": {
+              "state": "written",
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "path": "manuscripts/B/b-proof-000030.md",
+              "line": 3,
+              "why": "签块写进 `manuscripts/B/b-proof-000030.md` 第 3 行（连续 2/2）",
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "at": "2026-12-22T19:38:16+08:00",
+                "signer": "secretary:B",
+                "ledger": "verifications/000030.jsonl#v-000003",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030",
+                "problem": "",
+                "manuscript_id": "000030",
+                "manuscript_key": "000030",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000030 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+              "signed_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+              "artifact": {
+                "checked": true,
+                "registered": true,
+                "path": "manuscripts/B/b-proof-000030.md",
+                "sha256": "75cca5f2a9ec3d2d43bbd87fef3caa5d5e6cbd37a5da31fbd571e9b79a2ef238",
+                "bytes": 1400,
+                "producer": "agentflow.vsigns",
+                "why": "签块落盘后重登记：sha256=75cca5f2a9ec… bytes=1400"
+              }
+            }
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "decision": "不签发",
+              "streak": 1,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "成立",
+              "verification_id": "v-000002",
+              "review_call": "5b02f926ee47",
+              "terminal": ""
+            },
+            {
+              "pass": 2,
+              "axis": "clean",
+              "fault_kind": "",
+              "fault_cause": "",
+              "decision": "签发",
+              "streak": 2,
+              "need": 2,
+              "streak_ok": true,
+              "issue": true,
+              "issued": true,
+              "verdict": "成立",
+              "verification_id": "v-000003",
+              "review_call": "5b02f926ee47",
+              "terminal": "signed"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000030",
+            "manuscript_id": "000030",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "这一次送审自己带 `defect_scope=proof`：V 说缺陷不在命题层 ⇒ 上一次的命题层归类（v-000001）算撤回（出路 (ii)）；这一趟照常判",
+            "statement_id": "000030",
+            "rows": 1,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {
+              "verification_id": "v-000001",
+              "at": "2026-12-22T19:17:24+08:00",
+              "defect_step": 3,
+              "proof_sha256": "5d38332562427eed2526627285d2295c7ee4c62a9d5d76f3ccda75ab47a07ca1",
+              "detail": "V 明确指出命题层引入了 mA,B 与“界”却未给出 B 的范围、m 的定义式/值域及界的量词对象，第3步的类型声明也没覆盖，属定义不完整的实质缺陷，不是纯措辞建议。"
+            },
+            "retraction": {
+              "source": "this_submission",
+              "verification_id": "",
+              "at": "",
+              "axis": "fault",
+              "defect_scope": "proof"
+            },
+            "amend": {}
+          }
+        },
+        "error": "",
+        "meta": {},
+        "新消息": [
+          {
+            "板": "- （新）[t-000270] notice·要一个回执 来自 B：停止通知（义务 t-000081 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿）沿边下发给 V：收到即 ack（ack 才算传达到，`draft/84` §2.2）\n- （新）[t-000271] notice·要一个回执 来自 B：停止通知（义务 t-000081 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿）沿边下发给 V：收到即 ack（ack 才算传达到，`draft/84` §2.2）\n- （新）[t-000272] notice·要一个回执 来自 B：停止通知（义务 t-000081 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿）沿边下发给 V：收到即 ack（ack 才算传达到，`draft/84` §2.2）"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000270] notice·要一个回执 来自 B：停止通知（义务 t-000081 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿）沿边下发给 V：收到即 ack（ack 才算传达到，`draft/84` §2.2）\n- （新）[t-000271] notice·要一个回执 来自 B：停止通知（义务 t-000081 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿）沿边下发给 V：收到即 ack（ack 才算传达到，`draft/84` §2.2）\n- （新）[t-000272] notice·要一个回执 来自 B：停止通知（义务 t-000081 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿）沿边下发给 V：收到即 ack（ack 才算传达到，`draft/84` §2.2）"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：送审方（F / E / B）+ 收方 B（收录时读这一行与稿上的签）；形态：`verifications/<命题号>.jsonl` 的一行 + 未在册档的签发信封 `out/vsigns/<被审正文的 sha>.json` + 稿上的签块；可核字段：`v-NNNN` / `verdict`（成立 / 有毛病）/ `statement_id` / `proof_sha256` / `findings[].step` / `findings[].defect_step`；算做完：两态结论已落、`成立` 时 findings 必须为空（零 finding 才是成立）、`有毛病` 时每条 findings 都带步号且 `defect_step` 非空。\n我在本条线上的位置：证明级验证：把交进来的证明按写成后的样子整体重读，逐条查硬禁令与同段依据，给两态结论；**发签的判定与写盘是两件事**：**签只由你（V 这一侧）颁发**（未在册档写 `out/vsigns/<被审正文的 sha>.json`，把信封交给收方秘书）；**在册档够不够门槛由框架按这一趟的台账现数，落签由收方秘书**（手稿签块与五元位第 3 位都不在你手上）",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000018 V→B：六份概念良定义稿验证完毕：000022、000025 成立已落签；000021、000023、000024、000026 判有毛病不签，逐条给出 defect_step 与要补的内容。\n- 000019 V→B：V 复审 b-proof-000001 新版：有毛病（v-000003，不签发），第 4 步 k 已改好，但依赖段与穷举材料仍有 4 条要改\n- 000020 V→B：v-000005：这一版仍判有毛病（缺陷在第 2 步：穷举报告缺），未签发；附对 v-000005 finding 措辞的一处订正与两件待补事项\n- 000021 B→D：三份 F 证明稿已登记入 statements：f-proof-000000→stmt:000064、f-proof-000001→stmt:000065、f-proof-000002→stmt:000066（均 pre_theorem、V 签认到现行正文 sha）\n- 000022 V→B：5 份概念良定义稿复核完：000038 成立已签；000034/000036/000039/000040 有毛病未签（两份卡命题正文、一份差 K4 边传递论证、一份重复段与量词域冲突）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 66560,
+        "prompt_cache_miss_tokens": 4672,
+        "tokens_in": 71232,
+        "tokens_out": 149,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000211"
+    }
+  ],
+  "final": "V 这一趟：parent_exit 自己叫停（取消信号；`by=parent_exit`、`reason=user`）：第 28 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+  "evidence": [],
+  "stop_reason": "stop_file",
+  "bad_json": 0,
+  "blocked_remaining": {
+    "checked": false,
+    "blocked": [],
+    "blocked_items": [],
+    "why": "stop_file",
+    "reason": "这一趟还没落台账号 ⇒ 剩余任务翻不了（没查成）"
+  },
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 28,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000270",
+    "t-000271",
+    "t-000272"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 3,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 41,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 13,
+    "tokens_in": 696338,
+    "tokens_out": 78353,
+    "usd": 0.055446,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 13,
+    "no_request_calls": 0,
+    "hit": 653184,
+    "miss": 43154,
+    "unknown_calls": 0,
+    "tokens_in": 696338,
+    "hit_rate": 0.938,
+    "mismatched_calls": 0,
+    "saved_usd": 0.096018,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 615.234,
+  "end_ts": "2026-12-22T19:39:08+08:00",
+  "notes": [
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000002：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000002：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "停止通知 t-000270 已 ack（第 27 步读到）",
+    "停止通知 t-000271 已 ack（第 27 步读到）",
+    "停止通知 t-000272 已 ack（第 27 步读到）",
+    "取消信号已置位（user，by=parent_exit）⇒ 第 28 步之后收工；这一趟不再发起新活，也不再执行收口之外的步骤",
+    "我名下此刻没有在飞的直接子代理 ⇒ 这一趟没有边要通知（不是『通知过了』）",
+    "缓存读数：命中 653184 / 未命中 43154 token，命中率 93.8%（13 次调用）；按 modelcost 口径估算可省 约 0.096018 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000286（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {},
+  "task_id": "t-000211"
+}

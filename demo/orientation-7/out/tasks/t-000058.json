@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:19:06+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3456,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"6 份 B 号概念良定义证明稿已逐份按写成后的样子整体重读完毕，6/6 落台账、两态结论如下（4 成立已签发、2 有毛病已退回）：\\n\\n| 命题号 | 台账行 | 结论 | 签 | 要点 |\\n|---|---|---|---|---|\\n| 000045 Turán 定理 | verifications/000045.jsonl#v-000001 | **有毛病**（fault） | 不签发 | defect_step=1；第1步把 ex(n,K_{r+1})=t_r(n) 整条等式称为「确定的真命题」而只论证了最大值存在、未证也未引；第2步「极值图同构唯一」无依据；第3步用了 t_r(n) 却没定义各部大小、量词域非空也没构造；第4步先行概念漏「Turán 图」；此外 `## 命题` 写了「正文用于推出 H1 同构于 K1,2,2」而正文根本没出现 H1/K_{1,2,2} |\\n| 000046 K3-free graph | verifications/000046.jsonl#v-000002 | 成立 | 已签（clean 2/2） | 存在性给出空图/K2/完全二部图等具体例子；与标号、列举次序无关；范围明确为非空有限简单图类；无循环 |\\n| 000047 independent set | verifications/000047.jsonl#v-000001 | **有毛病**（fault，秘书定为 statement 层） | 不签发 | defect_step=1；`## 命题` 只写「任意两个顶点均不相邻的顶点集合」，缺被定义项「独立集」、缺参数图 G 与有限性；第1步却直接使用「独立集」这一未命名对象，无法按写成的定义核对外延 |\\n| 000048 maximum matching | verifications/000048.jsonl#v-000002 | 成立 | 已签（clean 2/2） | 由 E(G) 幂集的有限非空子族上取最大基数得存在性；说明最大匹配可不唯一但匹配数由 G 决定；范围明确；无循环 |\\n| 000049 orientations of graphs | verifications/000049.jsonl#v-000002 | 成立 | 已签（clean 2/2） | 每条边两种取向下定向集基数 2^{|E(G)|}（无边时是空映射）；与标号、列举次序无关；范围与类型明确；无循环 |\\n| 000050 strongly connected tournaments | verifications/000050.jsonl#v-000002 | 成立 | 已签（clean 2/2） | 三顶点有向 3-圈给出具体实例（非空）；可达性只看弧向；范围为每对顶点恰有一弧的有限锦标赛；无循环 |\\n\\n两张退回稿要补什么（给 B 的可操作清单）：\\n- **000045**：第1步要么给「由完全 r-部 Turán 图取到」的依据（或引在册结论），要么把整段改写为「所定义的指称命题」而不宣称已证真；第2步删去或补证唯一性；第3步在范围与类型处给出 t_r(n) 的部大小定义，并给出量词域非空的构造（如 n 个孤立点）；第4步把「Turán 图」列入先行概念；另需处理命题里的用途句「正文用于推出 H1 同构于 K1,2,2」（正文无 H1 或 K_{1,2,2} 出现）。\\n- **000047**：缺陷在命题层（秘书判定 defect_scope=statement）—— 需把 `## 命题` 补成完整定义（写出被定义项「独立集」、参数图 G、有限性）；注意只改证明不改命题会被重送闸（statement_scope_fault_unamended）挡住，重送时若只在证明层改要显式给 defect_scope=proof/style 作为撤回。\\n\\n其余四份（000046/000048/000049/000050）签块已按这一版正文 sha 落回各自稿上，正文改一个字则该签作废。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-191906-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 21, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "1f14dab7eed80fc9d284036f6247da10dea9767bd8db6a3b513c3f763f28389a",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000058"
+}

@@ -1,0 +1,760 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审 manuscripts/B/b-proof-000031.md：stmt:000031（概念 dG(v, W)）的良定义证明。判「成立」或「有毛病」，成立即签发。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000031.md"
+        },
+        "why": "读被审的那一份稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：The number of neighbors of vertex v in W.\n\n- 标签：dG(v, W)\n\n## 命题\n\nThe number of neighbors of vertex v in W.\n\n## 证明\n\n**存在。** 先把被定义项与定义式写全：设 G 为有限简单图，v ∈ V(G)，W ⊆ V(G)，定义 dG(v, W) := |N(v) ∩ W|，即 v 在 W 中的邻居个数。N(v) ∩ W 是 V(G) 的确定子集，其基数是确定存在的非负整数，故 dG(v, W) 有定义。\n\n**与选择无关。** 它只依赖 G 的邻接关系与 W 的元素，与顶点标号、列举次序无关，不含代表元选取。\n\n**范围与类型。** G 为有限简单图；v 取遍 V(G)，W 取遍 V(G) 的子集；值域为非负整数。\n\n**无循环。** 只用到「邻接」「集合的基数」等先行概念，不以 dG 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000031.md",
+          "encoding": "utf-8",
+          "bytes_read": 1021,
+          "total_bytes": 1021,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 535,
+          "shown_chars": 535,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "f163fb75ad0a11c0b3d07ba5725708458bf38808a9781278806a7e396c381c17"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1205,
+        "tokens_in": 38965,
+        "tokens_out": 142,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000515"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000031.md"
+        },
+        "why": "读这一份稿的被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000031.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000515"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000031"
+        },
+        "why": "读被审命题的那一行：命题正文、等级与五元位"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000031",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "dG(v, W)",
+          "statement_text": "The number of neighbors of vertex v in W.",
+          "statement_full": "The number of neighbors of vertex v in W.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000031.md"
+          },
+          "manuscript_sha256": {
+            "1": "5fad345e25df6287677a3b769c7e4b523b6d9163bd2c96180374309a4eabf3af"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000031",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38144,
+        "prompt_cache_miss_tokens": 1906,
+        "tokens_in": 40050,
+        "tokens_out": 1194,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000515"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000031",
+          "limit": 10
+        },
+        "why": "先看这一条此前有没有审过、有没有出现过 fault（fault 是终止符）"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 1,
+          "items": [
+            {
+              "at": "2026-12-22T19:17:59+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "缺陷在命题层：`## 命题` 仅写“The number of neighbors of vertex v in W.”，没有引入被定义项 dG(v, W)，没有说明 G 有限、v∈V(G)、W⊆V(G)，也没有明确给出 dG(v, W):=|N(v)∩W|；第 1 步却直接补充这些条件并断言 dG(v, W) 有定义。需先在命题层把被定义项、定义式及全部参数范围写全，证明才有明确对象可核。",
+                  "kind": "命题层定义不完整",
+                  "level": "error",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000031.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000031.md",
+              "object_sha256": "46a15a0aeb9d8fccaff6ca4da43624ba12ededcadbfc9e6787809d584ab32995",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 257,
+              "proof_sha256": "ba44389445d9b6f3682b42366203721ce4ac22d1de6218ecf6411b9b5e8dea84",
+              "quote": "故 dG(v, W) 有定义。",
+              "review_call": "bd9ab01c8742",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000057",
+              "reviewer_task_id": "t-000057",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 明确指出命题层未定义 dG(v, W) 及相关参数范围，需先补全命题，属于必须修改的缺陷。",
+                "report_gap": ""
+              },
+              "statement_id": "000031",
+              "stmt_id": "000031",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V4",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "故 dG(v, W) 有定义。",
+                    "why": "第 1 步直接断言 dG(v, W) 有定义，而命题层尚未明确给出该定义及参数范围。"
+                  },
+                  {
+                    "quote": "没有引入被定义项 dG(v, W)，没有说明 G 有限、v∈V(G)、W⊆V(G)，也没有明确给出 dG(v, W):=|N(v)∩W|；第 1 步却直接补充这些条件并断言 dG(v, W) 有定义。",
+                    "why": "该句列出命题层缺少的三项：被定义项、参数范围和定义式，并指出第 1 步才补出这些条件。"
+                  }
+                ],
+                "text": "1. 指向第 1 步。\n2. 问题：命题正文没有写出被定义项 dG(v,W)，也没有交代 G 有限、v∈V(G)、W⊆V(G) 这些参数范围及定义式 dG(v,W):=|N(v)∩W|；这些内容到第 1 步才由证明补出并据此断言 dG(v,W) 有定义，证明所谈的定义并非命题正文已明确给出的。\n3. 下一步：先在命题层补全被定义项、定义式及全部参数范围，使证明有明确对象可核。"
+              },
+              "why": "命题层只写了一个名词短语，未定义 dG(v, W)，也未给出有限图 G、v∈V(G)、W⊆V(G) 等参数范围；这些内容在第 1 步才由证明补出，因此证明所谈的并不是命题正文已明确给出的定义。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 1 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39296,
+        "prompt_cache_miss_tokens": 1945,
+        "tokens_in": 41241,
+        "tokens_out": 3290,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000515"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000031",
+          "proof_manuscript": "manuscripts/B/b-proof-000031.md"
+        },
+        "why": "按写成后的样子整体重读这一份稿，落两态结论 + 指到步号"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "",
+          "statement_id": "000031",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "statement_scope_fault_unamended",
+          "detail": "V 上一次把缺陷归到了命题层（v-000001，2026-12-22T19:17:59+08:00）：命题本身不成立 / 表述错 —— 改证明改不掉它。而那条判定之后，这条命题的 `_statement_amend_history` 没有新增一条改命题本身的记录（status→['abandoned', 'refuted', 'superseded'] 或 ['statement_full', 'label'] 任一；现有 0 条）。所以这一趟重送受控拒：不问模型、不落台账行、不签发。出路二选一：(i) 先把命题改了再重送 —— 按正确表述重述并重新登记（在册行的命题正文是只读的；改正文只能「放弃旧的 + 登记新的」，而只改证明正文、命题原文一字不动地重送，正是这条闸要挡的形状）；(ii) 收回归类 —— 这一次送审在 `verify_proof` 里显式给 `defect_scope=\"proof\"`（或 `\"style\"`）就是撤回信号：闸认它、这一趟照常判（那是 V 自己说「缺陷不在命题层」；改前这条出路只能靠再落一行台账实现，而落行要先过这道闸，所以它在带号那一侧根本走不通）。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000031"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000031",
+            "manuscript_id": "000031",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": true,
+            "refused": "statement_scope_fault_unamended",
+            "why": "V 上一次把缺陷归到了命题层（v-000001，2026-12-22T19:17:59+08:00）：命题本身不成立 / 表述错 —— 改证明改不掉它。而那条判定之后，这条命题的 `_statement_amend_history` 没有新增一条改命题本身的记录（status→['abandoned', 'refuted', 'superseded'] 或 ['statement_full', 'label'] 任一；现有 0 条）。所以这一趟重送受控拒：不问模型、不落台账行、不签发。出路二选一：(i) 先把命题改了再重送 —— 按正确表述重述并重新登记（在册行的命题正文是只读的；改正文只能「放弃旧的 + 登记新的」，而只改证明正文、命题原文一字不动地重送，正是这条闸要挡的形状）；(ii) 收回归类 —— 这一次送审在 `verify_proof` 里显式给 `defect_scope=\"proof\"`（或 `\"style\"`）就是撤回信号：闸认它、这一趟照常判（那是 V 自己说「缺陷不在命题层」；改前这条出路只能靠再落一行台账实现，而落行要先过这道闸，所以它在带号那一侧根本走不通）。",
+            "statement_id": "000031",
+            "rows": 1,
+            "problems": [],
+            "incoming_scope": "",
+            "trigger": {
+              "verification_id": "v-000001",
+              "at": "2026-12-22T19:17:59+08:00",
+              "defect_step": 1,
+              "proof_sha256": "ba44389445d9b6f3682b42366203721ce4ac22d1de6218ecf6411b9b5e8dea84",
+              "detail": "V 明确指出命题层未定义 dG(v, W) 及相关参数范围，需先补全命题，属于必须修改的缺陷。"
+            },
+            "retraction": {},
+            "amend": {
+              "history": 0,
+              "after": [],
+              "revoked": []
+            }
+          }
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：1；第 2 条 verify.verify_proof 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 4,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：1；第 2 条 verify.verify_proof 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 3,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              3,
+              4
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000515"
+    },
+    {
+      "index": 5,
+      "shape": "final",
+      "payload": {
+        "final": "这一趟没有落下两态判定，也没有签：verify.verify_proof 被闸挡住（reason=statement_scope_fault_unamended，checked=false，未写台账行、未签发）。\n\n【事实】\n1) 上一趟审（v-000001，2026-12-22T19:17:59+08:00）判「有毛病」，缺陷归在命题层（defect_scope=statement）：`## 命题` 只写「The number of neighbors of vertex v in W.」，没有引入被定义项 dG(v, W)，没有给出参数范围（G 有限简单图、v ∈ V(G)、W ⊆ V(G)）与定义式 dG(v, W) := |N(v) ∩ W|；秘书同判 fault / statement（需先补全命题）。\n2) 这一趟稿子换过（盘上 manuscripts/B/b-proof-000031.md 现 sha256 = f163fb75ad0a11c0b3d07ba5725708458bf38808a9781278806a7e396c381c17；v-000001 那次 object sha 是 46a15a0a…，proof sha 是 ba4438…）：第 1 步现在写全了「设 G 为有限简单图，v ∈ V(G)，W ⊆ V(G)，定义 dG(v, W) := |N(v) ∩ W|」。\n3) 但命题行没动：statements 000031 仍是 status=active、statement_full 逐字为「The number of neighbors of vertex v in W.」；闸读数 _statement_amend_history 现有 0 条（既无 abandoned / refuted / superseded，也无改 statement_full / label）。被引面为空（verify.cited_surface: surface_n=0，problems 为空），依赖段空表与正文一致。\n\n【结论】缺陷仍在命题层：命题原文一字未改，只改证明（把定义与范围写进第 1 步）正是这道闸要挡的形状。因此我不收回归类（没有在 verify_proof 里补 defect_scope=proof / style）—— 命题行字面没变，上一轮的命题层判定没有被撤回的理由。这一趟没有可落的两态结论，也没有签。\n\n【要往前走（请 B 定）】\n(a) 改命题：在册行命题正文只读 ⇒ 放弃 stmt:000031 + 按完整表述重新登记（命题正文要含被定义项 dG(v, W)、定义式 dG(v, W) := |N(v) ∩ W|、参数范围 G 有限简单图 / v ∈ V(G) / W ⊆ V(G)），再重送同一份稿；\n(b) 若认定概念条（kind=concept，定义来自 lit:000000，p.3）的命题就该保持文献短语、定义式写在证明里即可，那是要由我这一侧显式收回归类（verify_proof 带 defect_scope=proof）才能重开的一档 —— 那是 V 的判断，不由送审方指定；就本稿看，我不做这个撤回。\n\n【顺带（不是本次判定）】第 1 步的 |N(v) ∩ W| 用了 N(v)，稿内没有给出它的公式级定义；若重送，顺手补上 N(v) := {u ∈ V(G) : u 与 v 相邻}，可少一处下一轮会被指的地方。",
+        "evidence": [
+          "stmt:000031",
+          "v-000001",
+          "manuscripts/B/b-proof-000031.md"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40448,
+        "prompt_cache_miss_tokens": 4422,
+        "tokens_in": 44870,
+        "tokens_out": 21422,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000515"
+    }
+  ],
+  "final": "这一趟没有落下两态判定，也没有签：verify.verify_proof 被闸挡住（reason=statement_scope_fault_unamended，checked=false，未写台账行、未签发）。\n\n【事实】\n1) 上一趟审（v-000001，2026-12-22T19:17:59+08:00）判「有毛病」，缺陷归在命题层（defect_scope=statement）：`## 命题` 只写「The number of neighbors of vertex v in W.」，没有引入被定义项 dG(v, W)，没有给出参数范围（G 有限简单图、v ∈ V(G)、W ⊆ V(G)）与定义式 dG(v, W) := |N(v) ∩ W|；秘书同判 fault / statement（需先补全命题）。\n2) 这一趟稿子换过（盘上 manuscripts/B/b-proof-000031.md 现 sha256 = f163fb75ad0a11c0b3d07ba5725708458bf38808a9781278806a7e396c381c17；v-000001 那次 object sha 是 46a15a0a…，proof sha 是 ba4438…）：第 1 步现在写全了「设 G 为有限简单图，v ∈ V(G)，W ⊆ V(G)，定义 dG(v, W) := |N(v) ∩ W|」。\n3) 但命题行没动：statements 000031 仍是 status=active、statement_full 逐字为「The number of neighbors of vertex v in W.」；闸读数 _statement_amend_history 现有 0 条（既无 abandoned / refuted / superseded，也无改 statement_full / label）。被引面为空（verify.cited_surface: surface_n=0，problems 为空），依赖段空表与正文一致。\n\n【结论】缺陷仍在命题层：命题原文一字未改，只改证明（把定义与范围写进第 1 步）正是这道闸要挡的形状。因此我不收回归类（没有在 verify_proof 里补 defect_scope=proof / style）—— 命题行字面没变，上一轮的命题层判定没有被撤回的理由。这一趟没有可落的两态结论，也没有签。\n\n【要往前走（请 B 定）】\n(a) 改命题：在册行命题正文只读 ⇒ 放弃 stmt:000031 + 按完整表述重新登记（命题正文要含被定义项 dG(v, W)、定义式 dG(v, W) := |N(v) ∩ W|、参数范围 G 有限简单图 / v ∈ V(G) / W ⊆ V(G)），再重送同一份稿；\n(b) 若认定概念条（kind=concept，定义来自 lit:000000，p.3）的命题就该保持文献短语、定义式写在证明里即可，那是要由我这一侧显式收回归类（verify_proof 带 defect_scope=proof）才能重开的一档 —— 那是 V 的判断，不由送审方指定；就本稿看，我不做这个撤回。\n\n【顺带（不是本次判定）】第 1 步的 |N(v) ∩ W| 用了 N(v)，稿内没有给出它的公式级定义；若重送，顺手补上 N(v) := {u ∈ V(G) : u 与 v 相邻}，可少一处下一轮会被指的地方。",
+  "evidence": [
+    "stmt:000031",
+    "v-000001",
+    "manuscripts/B/b-proof-000031.md"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 6,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 9,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 4,
+    "tokens_in": 165126,
+    "tokens_out": 26048,
+    "usd": 0.017518,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 4,
+    "no_request_calls": 0,
+    "hit": 155648,
+    "miss": 9478,
+    "unknown_calls": 0,
+    "tokens_in": 165126,
+    "hit_rate": 0.9426,
+    "mismatched_calls": 0,
+    "saved_usd": 0.02288,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 216.156,
+  "end_ts": "2026-12-22T20:56:13+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 155648 / 未命中 9478 token，命中率 94.3%（4 次调用）；按 modelcost 口径估算可省 约 0.022880 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000534（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "这一趟没有落下两态判定，也没有签：verify.verify_proof 被闸挡住（reason=statement_scope_fault_unamended，checked=false，未写台账行、未签发）。\n\n【事实】\n1) 上一趟审（v-000001，2026-12-22T19:17:59+08:00）判「有毛病」，缺陷归在命题层（defect_scope=statement）：`## 命题` 只写「The number of neighbors of vertex v in W.」，没有引入被定义项 dG(v, W)，没有给出参数范围（G 有限简单图、v ∈ V(G)、W ⊆ V(G)）与定义式 dG(v, W) := |N(v) ∩ W|；秘书同判 fault / statement（需先补全命题）。\n2) 这一趟稿子换过（盘上 manuscripts/B/b-proof-000031.md 现 sha256 = f163fb75ad0a11c0b3d07ba5725708458bf38808a9781278806a7e396c381c17；v-000001 那次 object sha 是 46a15a0a…，proof sha 是 ba4438…）：第 1 步现在写全了「设 G 为有限简单图，v ∈ V(G)，W ⊆ V(G)，定义 dG(v, W) := |N(v) ∩ W|」。\n3) 但命题行没动：statements 000031 仍是 status=active、statement_full 逐字为「The number of neighbors of vertex v in W.」；闸读数 _statement_amend_history 现有 0 条（既无 abandoned / refuted / superseded，也无改 statement_full / label）。被引面为空（verify.cited_surface: surface_n=0，problems 为空），依赖段空表与正文一致。\n\n【结论】缺陷仍在命题层：命题原文一字未改，只改证明（把定义与范围写进第 1 步）正是这道闸要挡的形状。因此我不收回归类（没有在 verify_proof 里补 defect_scope=proof / style）—— 命题行字面没变，上一轮的命题层判定没有被撤回的理由。这一趟没有可落的两态结论，也没有签。\n\n【要往前走（请 B 定）】\n(a) 改命题：在册行命题正文只读 ⇒ 放弃 stmt:000031 + 按完整表述重新登记（命题正文要含被定义项 dG(v, W)、定义式 dG(v, W) := |N(v) ∩ W|、参数范围 G 有限简单图 / v ∈ V(G) / W ⊆ V(G)），再重送同一份稿；\n(b) 若认定概念条（kind=concept，定义来自 lit:000000，p.3）的命题就该保持文献短语、定义式写在证明里即可，那是要由我这一侧显式收回归类（verify_proof 带 defect_scope=proof）才能重开的一档 —— 那是 V 的判断，不由送审方指定；就本稿看，我不做这个撤回。\n\n【顺带（不是本次判定）】第 1 步的 |N(v) ∩ W| 用了 N(v)，稿内没有给出它的公式级定义；若重送，顺手补上 N(v) := {u ∈ V(G) : u 与 v 相邻}，可少一处下一轮会被指的地方。",
+    "evidence": [
+      "stmt:000031",
+      "v-000001",
+      "manuscripts/B/b-proof-000031.md"
+    ]
+  },
+  "task_id": "t-000515"
+}

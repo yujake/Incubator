@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T23:46:00+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3461,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：**没查成（missing_material）** —— 既不是「成立」也不是「有毛病」，verifications 台账未落行、无签。\\n\\n【为什么】`verify.verify_proof(proof_manuscript=\\\"manuscripts/E/e-proof-000000.md\\\", readonly_facts=…)` 返回 `checked=false, reason=missing_material`，`detail`：「穷举型证据会审缺材料（②③ 的落盘读数）⇒ 这一格没查成：既不判「成立」（缺材料不许判成立）、也不判「有毛病」（没有找到缺陷，不许按缺陷打回 F），台账里不留行。」唯一未过的一项七项机械检查是第 ② 项「报告落盘且三块齐」：\\n- 检查 detail（逐字）：「盘上那份读数的字节数变了（行上记 3358，现在 3352）：它不是 E 签名时那一份了；盘上那份读数的 sha256 与行上记的不一致：E 签名之后它被改过（行上 ebf06e333022…，现在 47e36acb648c…）」\\n- 即：盘上 `out/experiments/000004/exhaustion.md` 现稿 sha256=47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade（3352 字节，三块齐：程序设计思路 / 穷举论证 / 运行环境）与本次送审指定的 object_sha256 一致；但 `experiments` 行 000004 的 `observations.exhaustion_report` 快照还记着改档位之前的 ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5 / 3358 字节 —— 行内快照没随改稿刷新，机械检查 ② 按行内记的 sha 对盘上字节，判不一致。\\n\\n【其余六项】均 ok=true：① 程序 code/exp/exp-000004.py 在盘上可读（15820 字符，sha256 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32，与行上 code_hash 一致）；③ 搜索空间数字与代码一致（n=3..9 全合法 k + n=10 的 k∈{6,7,8,9}，claim 取 2k>n 的 k_gt_half 桶，k_le_half 只作额外读数已在 ③ 披露）；④ 剪枝/去重理由成立（只删补不成 d-正则的状态；固定 N(0)={1..d} 不丢类；取补双射；典范证书去重 + 小规模 pairwise 交叉查）；⑤ 边界覆盖（k=n-1→K_n，k=2→圈，n 上界 10）；⑥ 穷尽非抽样（k_gt_half: 46 图 / W_true 46 / W_false 0，逐 (n,k) 计数与 scaling 表逐项对得上）；⑦ 形式化格 = numeric，填 code/exp/exp-000004.py 对。\\n\\n【要求的回报字段】verdict = 没查成（无两态判词）；defect_step = null（无 finding，只有 missing 项「②③ 的落盘读数」）；落点路径 = 未落（`verifications/pending/<正文 sha>.jsonl` 与 `out/vsigns/<正文 sha>.json` 都未写）；verification_id = （空，未分配）；object_sha256 = 未落行（现取盘上报告字节 sha = 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade）；proof_sha256 = （空，未读到被审正文 sha，因会审早退）。\\n\\n【补齐做法（给 E）】把 `experiments` 行 000004 的 `observations.exhaustion_report` 快照（sha256 / bytes）刷新到 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade / 3352 字节（或重跑 e_signature 生成新快照），使行内记的读数与盘上现稿一致；之后重送 V 复核即可（其余六项已全过）。这不是证明的缺陷，是行内读数滞后，故不改判「有毛病」。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\",
+ "payload_sha256": "f9866b4d1e0e02694c58c72f081d8ba384a43583c11b631a7f6b866298054366",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000662"
+}

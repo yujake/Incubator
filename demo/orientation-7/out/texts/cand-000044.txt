@@ -1,0 +1,1704 @@
+===== page 1 =====
+arXiv:2102.12830v2  [math.CO]  18 Jan 2024
+Degree conditions forcing directed cycles∗
+Andrzej Grzesik†
+Jan Volec‡
+Abstract
+Caccetta–H¨aggkvist conjecture is a longstanding open problem on degree condi-
+tions that force an oriented graph to contain a directed cycle of a bounded length.
+Motivated by this conjecture, Kelly, K¨uhn, and Osthus initiated a study of degree
+conditions forcing the containment of a directed cycle of a given length. In particular,
+they found the optimal minimum semidegree, that is, the smaller of the minimum
+indegree and the minimum outdegree, which forces a large oriented graph to contain
+a directed cycle of a given length not divisible by 3, and conjectured the optimal
+minimum semidegree for all the other cycles except the directed triangle.
+In this paper, we establish the best possible minimum semidegree that forces a
+large oriented graph to contain a directed cycle of a given length divisible by 3 yet
+not equal to 3, hence fully resolve the conjecture by Kelly, K¨uhn, and Osthus. We
+also ﬁnd an asymptotically optimal semidegree threshold of any cycle with a given
+orientation of its edges with the sole exception of a directed triangle.
+1
+Introduction
+One of the most famous open problems in graph theory is the conjecture of Caccetta and
+H¨aggkvist from 1978.
+Conjecture 1.1 (Caccetta–H¨aggkvist [6]). Every oriented graph G on n vertices with
+minimum outdegree δ+(G) ≥n
+ℓcontains a directed cycle of length at most ℓ.
+By an oriented graph, we understand a directed graph without loops and multiple
+edges. Since the time the conjecture was stated, it attracted a great amount of researchers.
+In particular, it was the topic of a 2006 workshop at the American Institute of Mathemat-
+ics. Partial results on Conjecture 1.1 include its proofs for large values of ℓ[6,14,17,33],
+results with an additive error term in the bound for the cycle length [7, 28, 34] and a
+multiplicative error term in the minimum outdegree assumption [5,6,12,16,25,32], as well
+as solutions with an additional assumption on forbidden subgraphs [11, 30].
+For more
+results and problems related to the Caccetta–H¨aggkvist conjecture, see a summary of
+Sullivan [35].
+A weaker conjecture, where n
+ℓlower bounds the minimum semidegree, that is, the
+smaller of the minimum outdegree and the minimum indegree, is also widely open and
+is very closely related to a conjecture of Behzad, Chartrand, and Wall [4] from 1970 on
+directed cages, that is, directed graphs that are regular and have a prescribed girth.
+Motivated by these open problems, Kelly, K¨uhn, and Osthus [21] conjectured the
+minimum semidegree guaranteeing existence of a directed cycle of a given length.
+∗This work was partially supported by the National Science Centre grant 2016/21/D/ST1/00998 and
+the ERC Consolidator Grant LaDIST 648509.
+†Faculty of Mathematics and Computer Science, Jagiellonian University, ul. Prof. St. Lojasiewicza 6,
+30-348 Krak´ow, Poland. E-mail: Andrzej.Grzesik@uj.edu.pl.
+‡Department of Mathematics, Faculty of Nuclear Sciences and Physical Engineering, Czech Technical
+University in Prague, Trojanova 13, 120 00 Prague, Czech Republic. E-mail: jan@ucw.cz.
+1
+===== page 2 =====
+Conjecture 1.2 (Kelly–K¨uhn–Osthus [21]). For every ℓ≥4 there exists n0 := n0(ℓ)
+such that every oriented graph G on n ≥n0 vertices with δ±(G) ≥
+n
+k + 1
+k contains a
+directed cycle of length exactly ℓ, where k is the smallest integer greater than 2 that does
+not divide ℓ.
+Observe that the conjectured semidegree threshold, if true, would be the best possible.
+Indeed, consider a so-called balanced blow-up of Ck, that is, an oriented graph on n = b·k
+vertices split into k cyclically ordered parts each of size b, where the edges go from all the
+vertices of a given part to all the vertices of the next part. The considered graph has no
+ℓ-cycles and both the indegree and the outdegree of all its vertices equals to b = n
+k.
+In their paper, Kelly, K¨uhn and Osthus proved Conjecture 1.2 for k = 3, that is, when
+the cycle length is not divisible by 3. Moreover, they showed that the corresponding bound
+(n + 1)/3 on the minimum semidegree force any cycle of a ﬁxed length ℓ≥4.
+Theorem 1.3 ([21]). For every ℓ≥4 there exists n0 := n0(ℓ) such that every oriented
+graph G on n ≥n0 vertices with δ±(G) ≥n
+3 + 1
+3 contains a directed cycle of length exactly ℓ.
+Note that if Conjecture 1.1 is true for ℓ= 3, then the bound n+1
+3
+on the minimum
+semidegree of a suﬃciently large n-vertex oriented graph guarantees existence of any di-
+rected cycle of a ﬁxed length.
+In 1978, Thomassen [38] actually conjectured that n/3
+should also be the semidegree threshold for containing a Hamilton cycle, that is, a cy-
+cle going through all the vertices. However, this was disproved about 15 years later by
+H¨aggkivst [15] who presented non-Hamiltonian n-vertex graphs with the minimum semide-
+gree
+ 3n−4
+8
+
+−1. Building on an asymptotic solution of Kelly, K¨uhn, and Osthus [20],
+Keevash, K¨uhn, and Osthus [19] proved that any suﬃciently large n-vertex graph with
+the minimum semidegree
+ 3n−4
+8
+
+contains a Hamilton cycle. In fact, the results in [19,21]
+yield that
+ 3n−4
+8
+
+is the semidegree threshold for an oriented graph on n vertices to be
+pancyclic, that is, contain directed cycles of every length between 3 and n.
+One of the natural ways to tackle Conjecture 1.2 is to consider its asymptotic relax-
+ation, that is, adding an extra o(n) term to the minimum semidegree assumption. In [21],
+Kelly, K¨uhn, and Osthus proved Conjecture 1.2 asymptotically for k ∈{4, 5} with an ad-
+ditional assumption on the cycle lengths. Speciﬁcally, they assumed ℓ≥42 and ℓ≥2556
+when k = 4 and k = 5, respectively.
+This was later extended by K¨uhn, Osthus, and
+Piguet [24] to an asymptotic version of Conjecture 1.2 for any k ≥7 and ℓ≥107k6.
+1.1
+Our results
+In this paper, we determine the exact value of the semidegree threshold of every directed
+cycle of length ℓ≥4 in large enough oriented graphs.
+Theorem 1.4. Fix an integer ℓ≥4 and let k be the smallest integer greater than 2 that
+does not divide ℓ. There exists n0 := n0(ℓ) such that the following is true for every oriented
+graph G on n ≥n0 vertices:
+• if ℓ̸ ≡3 mod 12 and δ±(G) ≥n
+k + k−1
+2k , then G contains Cℓ, and
+• if ℓ≡3 mod 12 and δ±(G) ≥n
+4 + 1
+4, then G contains Cℓ.
+Moreover, for every ℓ≥4 the stated bound is the best possible.
+In particular, the threshold conjectured in [21] is correct only when either ℓis not
+divisible by 3, or ℓ≡3 mod 12.
+When k ≥5, that is, when ℓis divisible by 12, we also prove a stability-type result.
+2
+===== page 3 =====
+Theorem 1.5. Fix an integer ℓthat is divisible by 12 and let k be the smallest integer
+greater than 2 that does not divide ℓ. There exists n0 := n0(ℓ) such that every oriented
+graph H on n ≥n0 vertices with δ±(H) ≥n
+k
+1 −
+1
+30k
+
+that contains no closed walk of
+length ℓis homomorphic to Ck.
+Observe now that Theorem 1.5 cannot hold in this form when ℓ= 3a for odd integers a.
+Indeed, any balanced orientation of Kn/2,n/2 yields an oriented graph G with semidegree
+δ±(G) = n
+4 yet every closed walk in G has an even length. Nevertheless, when k = 4 and
+ℓ≥9, we prove the following stability-type result.
+Theorem 1.6. Fix an integer ℓ≥9 that is divisible by 3 and not divisible by 4. Every
+oriented graph H on n vertices with δ±(H) ≥n
+4 −o(n) that does not contain a closed walk
+of length ℓcan be made bipartite by removing o(n) vertices.
+The case of C6 is even more exceptional. Consider a balanced blow-up of C4 and place
+inside one of the blobs an arbitrary one-way oriented bipartite graph B, that is, a bipartite
+graph with all its edges going from one part to the other one. Clearly, the obtained graph
+is C6-free. However, if B is a one-way oriented K n
+8 , n
+8 then one must remove n
+8 vertices to
+make the resulting graph bipartite.
+This paper is organized as follows. Section 2 introduces the notation and tools we
+use. In Section 3, we construct oriented graphs with large minimum semidegree showing
+that the threshold in Theorem 1.4 is the best possible. Most of the paper is devoted to
+the proof of Theorem 1.4.
+Based on the discussion above, our presentation is divided
+into three more or less independent parts: In Section 4, we focus on the cycle lengths ℓ
+with k ≥5, Section 5 deals with the case ℓ≥9 and k = 4, and we devote Section 6
+to the semidegree threshold of C6. Finally, Section 7 is concerned with asymptotics of
+the semidegree thresholds for cycles with a ﬁxed non-cyclic orientation, and Section 8
+concludes the paper by discussing possible future directions.
+2
+Notation and Preliminaries
+Unless explicitly stated, all the graphs considered in this paper are oriented graphs, that
+is, directed graphs without loops and multiple edges (regardless of the direction). Given a
+graph G, we write V (G) and E(G) to denote its vertex-set and its edge-set, respectively.
+For two vertices u ∈V (G) and w ∈V (G), we write uw to denote the edge oriented from
+u to w. Note that if uw ∈E(G) then wu /∈E(G), and vice versa.
+For a graph G and a vertex v ∈V (G), we denote by N +
+G (v) and N −
+G (v) the outneighbor-
+hood and the inneighborhood of v, respectively. If the graph G is known from the context,
+we omit the subscript and simply write N +(v) and N −(v). More generally, for S ⊆V (G),
+we deﬁne N +(S) := S
+v∈S N +(v) and N −(S) := S
+v∈S N −(v).
+The sizes of the outneighborhood and the inneighborhood of a vertex v are referred
+as the outdegree and the indegree of v, and we write δ+(G) and δ−(G) to denote the
+minimum outdegree and the minimum indegree over all the vertices of G, respectively. By
+the minimum semidegree δ±(G) we mean the minimum of δ+(G) and δ−(G).
+Whenever we write a path or a walk of length ℓ, we always mean a directed path or a
+directed walk with ℓedges. For brevity, we write Cℓor ℓ-cycle to denote a directed cycle
+of length ℓ, and Pℓto denote a directed path of length ℓ. Given an integer s ≥2, the
+s-shortcut is a path of length s with an additional edge from the ﬁrst vertex to the last
+one, that is, the graph obtained from Cs+1 after changing the orientation of one edge, see
+Figure 1. We call its unique vertex of outdegree 2 the source, and the unique vertex of
+indegree 2 the sink.
+3
+===== page 4 =====
+. . .
+Figure 1: The 2-shortcut, the 3-shortcut, the 4-shortcut and a general s-shortcut.
+Throughout the paper, we use the standard Bachmann–Landau notation: for two
+functions f and g from N to R, we write f(n) = o(g(n)) if lim f(n)
+g(n) = 0. With a slight
+abuse of notation, we also write f(n) ≥o(g(n)) to denote that lim inf f(n)
+g(n) ≥0.
+We say that a graph F is homomorphic to a graph H if there exists a map f : V (F) →
+V (H) that preserves the adjacencies, that is, if uv ∈E(F) then f(u)f(v) ∈E(H). A
+blow-up of a graph H is a graph obtained from H by placing an independent set Iv for
+every v ∈V (H), and, for every uv ∈E(H), connecting x to y for all x ∈Iu and y ∈Iv.
+In case |Iv| = b for every v ∈V (G), we call the obtained graph a b-blow-up of G, or a
+balanced blow-up of G. Note that a graph F is homomorphic to H if and only if F is a
+subgraph of some blow-up of H.
+For a ﬁxed graph F, we say that a graph G is F-free if G has no (not necessarily
+induced) subgraph isomorphic to F. More generally, if F is a ﬁxed family of graphs, we
+say that G is F-free if G is F-free for every F ∈F.
+One of the most important and powerful results in graph theory is the Regularity
+Lemma introduced in 1976 by Szemer´edi [37]; see also [23, 31] for excellent surveys on
+the topic. A well known application of the regularity method is the so-called Removal
+Lemma [9]. Here we state its degree-form for oriented graphs, which can be derived, for
+example, using the regularity lemma for directed graphs of Alon and Shapira [2].
+Proposition 2.1. Fix an ℓ-vertex oriented graph F. If an n-vertex oriented graph G
+contains o(nℓ) copies of F, then G contains an F-free subgraph H with |E(G)| −o(n2)
+edges. Moreover, one can remove o(n) vertices from H to get an F-free H′ ⊆G with
+δ±(H′) = δ±(G) −o(n).
+2.1
+Caccetta–H¨aggkvist conjecture
+In order to prove Theorem 1.4, we will make use of some results on Caccetta–H¨aggkvist
+conjecture. As we stated in the introduction, the conjecture has been extensively studied
+and various relaxations has been considered. A particular interest is given to the so-called
+triangle case of the conjecture, that is, when ℓ= 3.
+The triangle case of the conjecture states that every oriented graph G on n vertices
+with δ+(G) ≥n/3 must contain a directed triangle.
+The original paper of Caccetta–
+H¨aggkvist [6] established a weaker bound δ+(G) ≥0.3820n which forces an n-vertex
+oriented graph G to contain C3. After a series of improvements due to Bondy [5], Shen [32]
+and Hamburger, Haxell and Kostochka [12] as well as Hladk´y, Kr´al’ and Norin [16] applied
+the ﬂag algebra method of Razborov [29] and established the following:
+Theorem 2.2 ([16]). Every n-vertex oriented graph G with δ+(G) ≥0.3465n contains C3.
+Note that De Joannis de Verclos, Sereni and the second author [18] established an
+improvement to 0.3388n; however, for our purposes the bound from [16] will be suﬃcient.
+Following an idea of Shen [34, Theorem 1], we use Theorem 2.2 to obtain a bound for
+longer cycle lengths in Conjecture 1.1. The obtained bound is rather weak, nevertheless
+it will be suﬃcient for our purposes.
+4
+===== page 5 =====
+Lemma 2.3. Every n-vertex oriented graph G with δ+(G) ≥(1 −0.65351/m)n contains a
+directed cycle of length at most 3m.
+Proof. Let c := 1 −0.65351/m. For the sake of a contradiction, let G be a counterexample
+with the smallest number of vertices n. We have that δ+(G) ≥cn, G contains no directed
+cycle of length at most 3m, but any graph G′ on n′ < n vertices with δ+(G′) ≥cn′ does
+contain a cycle of length at most 3m.
+Consider an arbitrary vertex x ∈V (G), and let X1 := N +(x) and Xi+1 := Xi∪N +(Xi).
+Clearly, for any 1 ≤i < m, the induced graph G[Xi] contains no directed cycle of length
+at most 3m.
+Since it has less vertices than graph G, there exists xi ∈Xi such that
+|N +(xi) ∩Xi| < c|Xi|. Thus,
+|Xi+1| > |Xi| + |N +(xi)| −c|Xi| ≥cn + (1 −c)|Xi|.
+Since |X1| ≥cn, we obtain that for every 1 < i ≤m,
+|Xi| > (1 −(1 −c)i)n.
+In particular,
+|Xm| > (1 −(1 −c)m)n = 0.3465n.
+(1)
+Therefore, from any vertex of G there is a path of length at most m to at least 0.3465n
+vertices.
+Consider an auxiliary directed graph Gm on the same set of vertices as G has, where we
+put an edge from a vertex u to vertex v if G contains a path from u to v of length at most m.
+Clearly, if uv ∈E(Gm), then vu /∈E(Gm) since G contains no directed cycle of length at
+most 2m. Also, by (1), the graph Gm has the minimum outdegree δ+(Gm) ≥0.3465n.
+However, Theorem 2.2 yields a directed triangle in Gm, which translates to a directed
+cycle of length at most 3m in G; a contradiction.
+Two speciﬁc cases of our proof of Theorem 1.4 are going to need better bounds than
+those given by Lemma 2.3. This will be provided by the following two lemmas, which are
+straightforward applications of the ﬂag algebra method similar to those used in [16].
+Lemma 2.4. There exists n0 such that there is no {C3, C6}-free oriented graph G on
+n ≥n0 vertices with |N +(v)| = 0.2509n for every v ∈V (G).
+Lemma 2.5. There exists n0 such that there is no {C3, C4, C6}-free oriented graph G on
+n ≥n0 vertices with |N +(v)| = 0.20009n for every v ∈V (G).
+The proofs of both lemmas are computer aided, and the veriﬁcation SAGE-scripts are
+available at http://honza.ucw.cz/proj/sd_cycle. The two lemmas in turn yield the
+following.
+Corollary 2.6. There is n0 ∈N such that the following is true for every oriented graph G
+on n ≥n0 vertices.
+(1) If δ+(G) ≥0.251n then G contains C6.
+(2) If δ+(G) ≥0.2001n then G contains C12.
+Proof. We prove only the ﬁrst part as the other one is completely analogous. Suppose
+there exists an n-vertex oriented graph G with δ+(G) ≥0.251n that has no C6. By the
+minimum degree variant of Removal Lemma stated in the moreover part of Proposition 2.1,
+we ﬁnd H ⊆G on n′ vertices with δ+(H) ≥0.2509n′ that is also C3-free. Moreover, we
+5
+===== page 6 =====
+may assume that |N +(v)| = 0.2509n′ for every v ∈V (H) as otherwise we remove edges
+going from vertices with larger outdegree.
+Let m :=
+ n0
+n′
+
+, where n0 is the constant in Lemma 2.4, and let Hm be the m-blow-up
+of H. Clearly, Hm is {C3, C6}-free and every vertex has outdegree 0.2509n′m. However,
+this contradicts Lemma 2.4.
+2.2
+Additive number theory
+In order to concatenate diﬀerent closed walks together, we use Kneser’s theorem, a gener-
+alization of the classical Cauchy–Davenport theorem.
+Theorem 2.7 (Kneser’s theorem [22], see also [10]). If A and B are nonempty subsets of
+an additive group Zk, then
+|A + B| ≥|A + Stab(A + B)| + |B + Stab(A + B)| −| Stab(A + B)|,
+where Stab(A + B) = {x ∈Zk : x + A + B = A + B}.
+The main usage of Kneser’s theorem is the following lemma.
+Lemma 2.8. Let ℓbe a multiple of 12, k ≥5 the smallest integer that does not divide ℓ,
+and (A1, . . . , Am) a collection of m sets of non-zero remainders modulo k. If the sum
+of remainders from A1, . . . , Am (at most one remainder from each set) cannot be equal
+to ℓmod k, then there are at least |A1| + . . . + |Am| diﬀerent non-zero values modulo k
+obtainable by such sums.
+Proof. Let Bi := Ai ∪{0}. Observe that the elements obtainable by summing up some
+of the remainders from A1, . . . , Am are in one-to-one correspondence with the elements of
+the sumset B1 +. . .+Bm. Since |X +Stab(X +Y )| ≥|X| and | Stab(X +Y )| ≥| Stab(Y )|
+for any two sets X and Y , an iterative application of Theorem 2.7 yields that
+|B1 + . . . + Bm| ≥|B1| + |B2 + . . . + Bm| −| Stab(B1 + . . . + Bm)|
+≥|B1| + |B2| + |B3 + . . . + Bm| −2| Stab(B1 + . . . + Bm)|
+≥. . . ≥|B1| + . . . + |Bm| −(m −1)| Stab(B1 + . . . + Bm)|.
+If Stab(B1 +. . . +Bm) is non-trivial, then k cannot be prime and thus k = pq for some
+prime number p and an integer q ≥2. Since ℓis divisible by all the integers smaller than k
+(so, in particular by pq−1), we have ℓ≡cpq−1 mod k. Therefore, Stab(B1 +. . .+Bm) must
+contain ℓmod k. Since 0 ∈B1 + . . . + Bm, the sumset B1 + . . . + Bm contains ℓmod k as
+well.
+On the other hand, if Stab(B1 + . . . + Bm) is trivial, then we have
+|B1 + . . . + Bm| ≥|B1| + . . . + |Bm| −(m −1) = |A1| + . . . + |Am| + 1,
+and removing 0 from the sumset B1 + . . . + Bm yields the desired bound.
+An easy corollary of the above lemma is the following.
+Corollary 2.9. Let ℓbe a multiple of 12 and k ≥5 the smallest integer that does not
+divide ℓ. If S is a multiset of k −1 non-zero reminders modulo k, then there exists S′ ⊆S
+such that
+ℓ≡
+X
+x∈S′
+x
+mod k.
+We note that this corollary is also a consequence of [1, Lemma 4.2].
+6
+===== page 7 =====
+3
+Constructions of Cℓ-free graphs with the best possible
+semidegree
+In this section, we show that the minimum semidegree threshold in Theorem 1.4 is best
+possible. Given a length of the forbidden cycle ℓ, recall that k denotes the smallest integer
+greater than 2 that does not divide ℓ. We describe the desired constructions separately
+for odd and even values of k.
+3.1
+The value of k is odd
+We shall construct an n-vertex graph G with no Cℓand minimum semidegree equal to
+δ±(G) = n
+k + k−3
+2k . In particular, n + (k −3)/2 must be divisible by k. Consider ﬁrst a
+balanced blow-up of Ck on n + (k −3)/2 vertices, which has both the correct minimum
+semidegree and contains no Cℓ. Our aim is to remove (k −3)/2 vertices from the blow-up
+with neither changing the minimum semidegree nor creating Cℓ. In order to do so, we use
+(k −3)/2 times one of the three maneuvers described in Figure 2.
+. . .
+. . .
+...
+...
+...
+...
+Figure 2: Maneuvers used when k is odd. In the ﬁrst one, adding the middle vertex and
+incident edges, which creates cycles of length (k + 1)/2 and (k −1)/2, allows to remove a
+vertex in the leftmost blob and in the rightmost blob. In the remaining two maneuvers,
+adding edges to an arbitrary vertex in each of the two bottommost blobs allows to remove
+a vertex in the topmost blob.
+Before applying any of the maneuvers to the blow-up, one can obtain only cycles of
+lengths congruent to 0 mod k. An application of the ﬁrst maneuver allows us to change
+the remainder modulo k of an obtainable cycle length by (k +1)/2 or (k −1)/2. Similarly,
+applying the second maneuver allows us to change the remainder of an obtainable cycle
+length twice by (k −1)/2. Finally, the third maneuver allows us to change the remainder
+twice by (k + 1)/2.
+Let r := ℓmod k, and consider the following (k −3)/2 applications of the maneuvers:
+• If 0 < r < k
+4, then apply 2r −1 times the ﬁrst maneuver and (k −1)/2 −2r times
+the second one.
+• If k
+4 < r < k
+2, then apply k −1 −2r times the ﬁrst maneuver and 2r −(k + 1)/2
+times the third one.
+• If k
+2 < r < 3k
+4 , then apply 2r −k −1 times the ﬁrst maneuver and (3k −1)/2 −2r
+times the second one.
+• If 3k
+4 < r < k, then apply 2k −1 −2r times the ﬁrst maneuver and 2r −(3k + 1)/2
+times the third one.
+7
+===== page 8 =====
+Clearly, each application of a maneuver reduces the number of vertices by one, thus the
+resulting graph has n vertices. We assert that it also does not contain Cℓ. Let us discuss in
+detail only the case 0 < r < k
+4 since the other three cases are resolved analogously. In this
+case, any obtainable cycle length has the remainder modulo k equal to a · k+1
+2 + b · k−1
+2
+for
+some a ∈{0, 1, . . . , 2r−1} and b ∈{0, 1, . . . , k−2r−2}. In order to obtain the remainder r,
+the equality a· k+1
+2 +b· k−1
+2
+≡r mod k must hold. However, this is equivalent to a−b ≡2r
+mod k, which cannot be satisﬁed. Therefore, the resulting graph does not contain a cycle
+of length ℓ.
+3.2
+The value of k is even
+In this case, k must be a power of 2. Observe that if ℓis even then ℓ≡k
+2 mod k, and
+if ℓis odd then k = 4. Also note that if ℓ≡3 mod 4, then the optimal construction
+for Theorem 1.4 is simply a balanced blow-up of C4. For the rest of this section, we will
+assume ℓ̸ ≡3 mod 4, and our aim will be to construct an n-vertex graph without Cℓthat
+has minimum semidegree δ±(G) = n
+k + k−2
+2k .
+Analogously to the case when k is odd, we start with a balanced blow-up of Ck on
+n + (k −2)/2 vertices, and apply a sequence of (k −2)/2 speciﬁc maneuvers.
+. . .
+Figure 3: Maneuvers used when k is even. In the ﬁrst one, adding the middle vertex and
+incident edges allows to remove one vertex in each of the two bottommost blobs. In the
+other one, adding the middle two vertices and incident edges allows to remove a vertex in
+each blob except the bottom right one.
+Again, a single application of a maneuver decreases the total number of vertices by
+one. Now consider the following (k −2)/2 applications of the maneuvers based on the two
+possible relations between k and ℓ:
+• If ℓ≡k/2 mod k, then applying (k −2)/2 times the ﬁrst maneuver yields a
+graph where any obtainable cycle length modulo k is equal to m or −m for some
+m ≤(k −2)/2. Therefore, the resulting graph contains no Cℓ.
+• If ℓ≡1 mod 4, then a single application of the second maneuver yields a graph
+where every cycle has length 0, 2, or 3 mod 4. In particular, it does not contain Cℓ.
+4
+Semidegree threshold of Cℓwith k ≥5
+Throughout the whole section, we assume that k ≥5 and k is deﬁned from ℓas in the
+statement of Theorem 1.4. In particular, ℓis divisible by all the numbers from 3 to k −1
+and not divisible by k. Also, k needs to be a prime power.
+We start with proving Theorem 1.5, which is for closed walks instead of cycles, but on
+the other hand, it gives an additional structural information.
+8
+===== page 9 =====
+Proof of Theorem 1.5. The proof contains two major claims about graph H: one bounds
+the maximal possible length of a minimal path between any two vertices, and the other
+one forbids certain subgraphs. Using the two, we will be able to understand the structure
+of H so that we can prove the theorem.
+Firstly, we use Lemma 2.3 to ﬁnd a short path between any two vertices of H.
+Claim 4.1. For any vertices x, y ∈V (H) there exists a directed path from x to y of length
+at most 10
+ k−1
+3
+
+. Additionally, for k = 7, there exists such a path of length at most 12.
+Proof. We follow the main idea used in the proof of Lemma 2.3.
+Let m :=
+ k−1
+3
+
+,
+c := 1 −0.65351/m, and ﬁx an arbitrary vertex x ∈V (H).
+We deﬁne X1 := N +(x),
+and Xi+1 := Xi ∪N +(Xi) for every i ∈[5m −1].
+For each i ∈[5m], the induced graph H[Xi] cannot contain a directed cycle of length
+at most 3m ≤k −1, as otherwise H contains a closed walk of length ℓ. Therefore, there
+exists xi ∈Xi such that |N +(xi) ∩Xi| < c|Xi| by Lemma 2.3, and
+|Xi+1| > |Xi| + |N +(xi)| −c|Xi| ≥n
+k
+
+1 −
+1
+30k
+
++ (1 −c)|Xi|.
+Combining this estimate with |X1| ≥n
+k(1 −
+1
+30k) yields that
+|Xi| > n
+k
+
+1 −
+1
+30k
+ 1 −(1 −c)i
+c
+= n
+k
+
+1 −
+1
+30k
+ 1 −0.6535i/m
+1 −0.65351/m .
+In particular,
+|X5m| > n
+k
+
+1 −
+1
+30k
+
+1 −0.65355
+1 −0.65351/m .
+(2)
+Recall that m =
+ k−1
+3
+
+. For k ∈{5, 7, 9} we get |X5m| > 0.505n, |X5m| > 0.653n
+and |X5m| > 0.508n, respectively. Since (2) is ascending in terms of k when considered
+separately for each reminder modulo 3, we have that |X5m| > n/2 for every considered
+value of k. Note that we used the fact k̸ = 6 since k must be a prime power. Therefore,
+there are paths of length at most 5
+ k−1
+3
+
+from x to more than half of the vertices of the
+graph H.
+Now, ﬁx y ∈V (H) arbitrarily. Using the bound on the minimum indegree, we analo-
+gously ﬁnd paths of length at most 5
+ k−1
+3
+
+to y from more than half of the vertices of H.
+Therefore, there is a path from x to y of length at most 10
+ k−1
+3
+
+.
+In order to show the additional part of the statement, we notice that in the case k = 7
+we have |Xi| > 0.534n > n/2 already when i = 6 (note that 5m = 10 in that case). This
+improvement yields a path of length at most 12 from any x ∈V (H) to any y ∈V (H).
+Note that we established a bound valid also for small values of k, which is highly
+overestimating for big k. In particular, one can obtain better bound (below 1.6k) assuming
+k is large enough. Nevertheless, for our purposes, the bound proved in Claim 4.1 is going
+to be suﬃcient.
+The next major step in the proof is forbidding shortcuts of a limited length. Recall
+that an s-shortcut is a directed path of length s with an additional edge from its ﬁrst
+vertex to the last one.
+Claim 4.2. H does not contain an s-shortcut for any s ≤
+ k
+2
+
++ 1.
+9
+===== page 10 =====
+Proof. Since the cases k = 5 and k = 7 need a more careful analysis, we split the proof
+into three parts.
+Case k ≥8.
+Suppose for contradiction that the graph H contains an s-shortcut with s ≤
+ k
+2
+
++ 1,
+and let u and v be its source and its sink vertex, respectively. From Claim 4.1, there is a
+directed path P of length at most 10
+ k−1
+3
+
+from v to u. Together with the vertices of the
+s-shortcut, we obtain two closed walks of length |P| + 1 and |P| + s.
+Sylvester’s solution [36] of the well-known Frobenius Coin Problem asserts that if an
+integral multiple of gcd(a, b) cannot be obtained as an integer-weighted sum of positive
+integers a and b, then it is at most (a −1)(b −1) −1. Since
+gcd(|P| + 1, |P| + s) ≤s −1 < k −1,
+we conclude that ℓis divisible by gcd(|P| + 1, |P| + s). We also have
+|P| · (|P| + s −1) ≤10
+3 (k −1) ·
+10
+3 (k −1) + k
+2 + 1
+
+< 13k2.
+Therefore, ℓ< 13k2 as otherwise H would contain a closed walk of length ℓ.
+We know that ℓis greater than or equal to the least common multiple of all the integers
+less than k. It is known (see, e.g., [27]) that this is greater than 2k−1 for k ≥8. Since
+2k−1 > 13k2 for k ≥12, we need to address only the cases k = 8, k = 9, and k = 11. If
+k = 9 or k = 11, then the smallest possible value of ℓis 840 > 20 · 24 or 2520 > 30 · 35,
+respectively. In particular, in both cases, we conclude that H contains a closed walk of
+length ℓ; a contradiction.
+It remains to consider the case k = 8, when ℓis divisible by 420 and |P| ≤20. However,
+|P| cannot be equal to 20 or 19, because it would create C21 or C20, respectively, which
+readily yields a closed walk of length ℓ. Therefore, |P|(|P| + s −1) ≤18 · 22 = 396 < 420,
+contradicting that H contains no closed walk of length ℓ.
+Case k = 7.
+This is the case of all ℓdivisible by 60 and not divisible by 7. It is enough to prove it
+for ℓ= 60.
+Firstly, we will observe that for any x ∈V (H) the sets N +(x) and N −(x) do not
+contain directed cycles. By symmetry, it is enough to prove it for N +(x). Suppose on the
+contrary that N +(x) contains a cycle, and so it contains a directed path P of length 6,
+say from u to v. From Claim 4.1, there is a directed path R of length at most 12 from
+v to x. Notice, that together with vertices from P it creates directed cycles of lengths
+|R| + 1, |R| + 2, . . . , |R| + 7. In each possible case of the length of R, one can ﬁnd C6,
+C12 or C15, in particular a closed walk of length ℓ, which gives a contradiction. Since the
+set N +(x) does not contain directed cycles, it contains a vertex without outneighbors in
+N +(x). Similarly, the set N −(x) contains a vertex without inneighbors in N −(x).
+Knowing this, we can improve our bound in Claim 4.1 and prove that for any vertices
+x, y ∈V (H) there is a directed path of length at most 10 from x to y. As previously,
+we deﬁne X1 = N +(x) and Xi+1 = Xi ∪N +(Xi) for i ≥1. We have |X1| ≥n
+7 (1 −
+1
+210).
+From the above observation, in X1, there is a vertex x1 such that N +(x1) ∩X1 = ∅, so
+|X2| ≥2n
+7 (1−1
+210). Now, for each i ≥2, we use Lemma 2.3 for m = 2 for the induced graph
+H[Xi] obtaining xi ∈Xi such that |N +(xi)∩Xi| < c|Xi|, where c = 1−
+√
+0.6535 < 0.1917.
+Therefore, |X3| > 0.372n, |X4| > 0.4428n and |X5| > n/2. Analogously, as in the end of
+the proof of Claim 4.1, it means that there is a directed path of length at most 10 from x
+to y.
+10
+===== page 11 =====
+Using this observation for x = y, we get that each vertex needs to appear in a cycle of
+length at most 10. Since there is no closed walk of length 60, the only possible such short
+cycles are of length 7, 8, and 9. Now notice that 60 can be expressed as a sum of multiples
+of 11 and multiples of each of the numbers 7, 8 and 9, and so an existence of C11 would
+create a closed walk of length 60. Thus, there is no C11 in H.
+We can now ﬁnish the proof as in the case k ≥8. Consider an s-shortcut for s ≤4
+with u being the source vertex and v being the sink vertex. From the above observations
+there is a directed path P of length at most 10 from v to u. Together with the vertices of
+the s-shortcut, we obtain two closed walks of length |P| + 1 and |P| + s. In each possible
+case of the length of P and s ≤4 we have a closed walk of length 60 or C11, which is
+forbidden.
+Case k = 5.
+This is the case of all ℓdivisible by 12 and not divisible by 5. It is enough to prove it
+for ℓ= 12. We follow the lines of the proof for the case k = 7.
+Firstly, we will prove that for any x ∈V (H) the sets N +(x) and N −(x) do not contain
+directed cycles. By symmetry, it is enough to prove it for N +(x). Suppose on the contrary
+that N +(x) contains a cycle, and so it contains a directed walk P of length 5, say from
+u to v (we allow that u = v). From Claim 4.1, there is a directed path R of length at
+most 10 from v to x. Notice, that together with vertices from P it creates closed walks
+of lengths |R| + 1, |R| + 2, . . . , |R| + 6. In each possible case of the length of R, one can
+ﬁnd a closed walk of length 12, which gives a contradiction. Since the set N +(x) does not
+contain directed cycles, it contains a vertex without outneighbors in N +(x). Similarly,
+the set N −(x) contains a vertex without inneighbors in N −(x).
+Knowing this, we can improve our bound in Claim 4.1 and prove that for any vertices
+x, y ∈V (H) there is a directed path of length at most 6 from x to y. As previously, we
+deﬁne X1 = N +(x) and Xi+1 = Xi ∪N +(Xi) for i ≥1. We have |X1| ≥n
+5 (1 −
+1
+150).
+From the above observation, in X1, there is a vertex x1 such that N +(x1) ∩X1 = ∅, so
+|X2| ≥2n
+5 (1 −
+1
+150). Now, we use Corollary 2.6 for the induced graph H[X2] obtaining
+x2 ∈X2 such that |N +(x2) ∩X2| < 0.24|X2|. Therefore, |X3| > n/2. Analogously as
+in the end of the proof of Claim 4.1, it means that there is a directed path of length at
+most 6 from x to y.
+Using this observation for x = y we get that each vertex needs to appear in a cycle of
+length at most 6. Since there is no closed walk of length 12, each vertex appears in C5.
+Thus, there is no C7 in H.
+We can now ﬁnish the proof as in the previous cases. Consider an s-shortcut for s ≤3
+with u being the source vertex and v being the sink vertex. From the above observations
+there is a directed path P of length at most 6 from v to u. Together with the vertices of
+the s-shortcut, we obtain two closed walks of length |P| + 1 and |P| + s. In each possible
+case of the length of P and s ≤3 we have a closed walk of length 12 or C7, which is
+forbidden.
+We are now ready to analyze the structure of graph H and ﬁnish the proof of Theorem 1.5.
+Take any directed path x1x2 . . . xk−1 of length k −2 in H and consider the following
+k + 1 sets: for 1 ≤i ≤⌊k/2⌋+ 1 the sets N −(xi), and for ⌊k/2⌋≤j ≤k −1 the sets
+N +(xj). The sum of their sizes is above n, so they need to have a non-empty intersection.
+Notice that if for i and i′ any two sets N −(xi) and N −(xi′) intersect, then we obtain an
+s-shortcut, where s is at most ⌊k/2⌋+ 1 contradicting Claim 4.2. From the same reason,
+the sets N +(xj) and N +(xj′) cannot intersect for any j and j′. If the sets N −(xi) and
+N +(xj) intersect, then we obtain a forbidden 2-shortcut or a directed cycle of length at
+11
+===== page 12 =====
+most k. Since in H there are no cycles of length less than k, there must be always Ck.
+Take such a directed k-cycle y1y2 . . . yk and deﬁne sets Yi = N +(yi). From now on,
+we denote them cyclically, in particular, by Y0 we understand Yk. Notice that they are
+disjoint, because otherwise we obtain a shortcut forbidden by Claim 4.2. Let T be the set
+of the remaining vertices of H. We know that
+|T| ≤n −k
+n
+k
+
+1 −
+1
+30k
+
+=
+n
+30k .
+For any yi the set N −(yi) must be contained in Yi−2 ∪T, because otherwise we obtain
+a cycle of length less than k or a forbidden 2-shortcut. Moreover, a vertex in T cannot
+have edges to two diﬀerent vertices yi and yi′, because it creates a forbidden shortcut.
+Therefore, we can move from S Yi to T at most n/30k vertices to ensure that for all i, all
+vertices of Yi−2 have an edge to yi.
+Now, consider any vertex in Yi. It can have edges only to Yi+1 ∪T and edges from
+Yi−1 ∪T; otherwise, it creates forbidden cycles or shortcuts. In particular, any vertex in
+Yi has edges to at least n
+k
+14
+15 −
+1
+30k
+
+> 13
+15
+n
+k vertices of Yi+1. Similarly from Yi−1.
+We will now describe a procedure that moves one-by-one every vertex t ∈T to one of
+the sets Yi for some i ∈[k], at each step maintaining the following conditions for every
+j ∈[k] and every vertex v ∈Yj:
+• v has edges only to Yj+1 ∪T and hence N +(v) ∩Yj+1 > 13
+15
+n
+k , and
+• v has edges only from Yj−1 ∪T and hence N −(v) ∩Yj−1 > 13
+15
+n
+k .
+At the end of this procedure, the set T will be empty so the vertex-partition (Yi) witnesses
+that H is a subgraph of a blow-up of Ck, that is, H is homomorphic to Ck.
+Take any vertex v ∈T. Since |T| ≤n/15k, the vertex v needs to have more than
+13
+15
+n
+k outneighbors in S Yi. If v has edges to two non-consecutive sets Yj and Yj′ then
+it creates a forbidden shortcut, so it can have edges only to Yj and Yj+1 for some
+j ∈[k]. Now suppose for contradiction it has edges to both, and let w ∈N +(v) ∩Yj and
+u ∈N +(v) ∩Yj+1. N +(w) ∩N +(v) = ∅because the graph H has no 2-shortcut. How-
+ever, |N +(w) ∩Yj+1| > 13
+15
+n
+k , thus |N +(v) ∩Yj+1| <
+3
+15
+n
+k . Similarly, N −(u) ∩N +(v) = ∅,
+but |N −(u) ∩Yj| > 13
+15
+n
+k , thus |N +(v) ∩Yj| <
+3
+15
+n
+k . In total, we have |N +(v)| <
+6
+15
+n
+k ; a
+contradiction.
+By the same reasoning applied to the inneighborhood of v, we conclude there are
+indices i, o ∈[k] such that v has inneighbors and outneighbors only inside the sets Yi and
+Yo, respectively. In the case o = i, we can ﬁnd a 3-shortcut contradicting Claim 4.2. If
+o = i + 1 or o = i −1 then there is an edge between N +(v) and N −(v) which together
+with v creates a 2-shortcut or a directed triangle. Finally, in the other cases with o̸ = i+2,
+we can ﬁnd a directed cycle of length less than k. Therefore, o = i + 2 so the vertex v can
+be moved to Yi+1 without violating the conditions of the procedure.
+We showed that the graph H is homomorphic to Ck, which ﬁnishes the proof of
+Theorem 1.5.
+Using Theorem 1.5, we are ready to prove Theorem 1.4 for k ≥5. Recall that ℓis an
+integer divisible by all positive integers less than k but not divisible by k, and suppose
+there exists a Cℓ-free graph G on n vertices with δ±(G) ≥n
+k + k−1
+2k for inﬁnitely many n.
+Since every closed walk of length ℓin G contains at most ℓ−1 vertices, there are at most
+nℓ−1 closed walks of length ℓin G. Therefore, by the moreover part of Proposition 2.1,
+one can remove o(n) vertices and o(n2) edges from G in order to ﬁnd its subgraph H that
+satisﬁes the assumptions of Theorem 1.5. Thus, the vertices of the initial graph G can be
+12
+===== page 13 =====
+partitioned into sets T and blobs Xi for 1 ≤i ≤k, where |T| = o(n), |Xi| = n
+k + o(n) and
+each vertex in blob Xi has edges to all but o(n) vertices in Xi+1 and from all but o(n)
+vertices in Xi−1.
+Let us refer to the edges inside one blob or between two blobs that do not fulﬁll the
+cycle order as extra edges. Notice that if we have a set of at least k−1 disjoint extra edges,
+then using Corollary 2.9 we can connect some of them by going around the k blobs and
+using one extra edge each time (making at most k + 1 steps between them). In particular,
+if ℓ≥(k −1)(k + 2) then G contains Cℓ. Thus, unless ℓ= 12 or ℓ= 24, there cannot
+be such a set, and we can move at most k −2 vertices from the blobs to T in order to
+remove all the extra edges. In the case ℓ= 24, note that 4 disjoint edges inside some blob
+can also be connected to obtain C24, so we can move at most 3 vertices from each blob
+to T in order to remove all the edges inside blobs. Now, any set of 3 disjoint extra edges
+between the blobs contains extra edges that can be combined by going around the blobs
+which would again yield C24, hence we can move additional at most 2 vertices from the
+blobs to T to remove such edges. We conclude that in case ℓ= 24, there are at most 17
+vertices that are incident to all the extra edges. Finally, in the remaining case ℓ= 12,
+note that in any set of 4 disjoint extra edges from a blob Xi to a blob Xj for some indices
+i, j ∈[k] such that j̸ = i + 1, one can ﬁnd a subset of extra edges that can be connected
+by going around the blobs to construct C12. Thus, by moving at most 60 vertices from
+blobs to T we can remove all the extra edges. We conclude that we may assume that H
+is an induced subgraph of G on n −o(n) vertices that is homomorphic to Ck.
+The proof of Theorem 1.4 for k ≥5 follows from the next lemma.
+Lemma 4.3. Fix an integer ℓthat is divisible by 12 and let k be the smallest integer
+greater than 2 that does not divide ℓ. Let G be an n-vertex graph with δ±(G) ≥n
+k + k−1
+2k .
+If G contains an induced subgraph on n −o(n) vertices that is homomorphic to Ck, then
+G contains Cℓ.
+Proof. Assume by contrary, that there exists an n-vertex Cℓ-free graph G with semidegree
+δ±(G) ≥
+n
+k + k−1
+2k
+for arbitrarily large n, and its vertices can be partitioned into set
+T := V (G) \ V (H) and sets Xi for 1 ≤i ≤k, where |T| = o(n), |Xi| = n
+k + o(n), and each
+vertex in Xi has edges only to vertices in Xi+1 ∪T and only from vertices in Xi−1 ∪T.
+We refer to the sets X1, X2, . . . , Xk as blobs and say that a blob Xi is an in-pointing
+blob or an out-pointing blob of a vertex t ∈T if |N −(t) ∩Xi| ≥2k or |N +(t) ∩Xi| ≥2k,
+respectively. Using just edges in H one can obtain only cycles of lengths divisible by k.
+We will use the semidegree assumption for ﬁnding suﬃciently many other edges in G that
+allows us to change the remainder modulo k and construct a cycle of length ℓ.
+A sidewalk is a path of length 2 starting and ﬁnishing in blobs that has the middle
+vertex in T.
+The value of a sidewalk is the change in the reminder modulo k that is
+achieved by this sidewalk. Formally, if Xi is an in-pointing blob and Xj is an out-pointing
+blob of a vertex t ∈T, then t with its corresponding neighbors create a sidewalk of value
+i−j+2 mod k. We say that two sidewalks are compatible if they are either vertex disjoint
+or they share exactly one vertex which is then the sink of one of the sidewalks and the
+source of the other one. A set of sidewalks is called compatible if and only if there exists a
+cycle in G that contains all of them. In particular, the sidewalks are pairwise compatible.
+We say that a remainder r ∈[k −1] can be combined using a set of sidewalks if r
+can be written as a sum of the sidewalk values modulo k, where the sum is taken over a
+compatible subset of sidewalks. Our aim is to show that the remainder ℓmod k can be
+combined using some set of sidewalks. After we do so, then it only remains to connect
+the chosen sidewalks to make Cℓ. The main tool we will use in combining the sidewalks
+13
+===== page 14 =====
+is Lemma 2.8 and its consequence Corollary 2.9. In our case it means that the remainder
+ℓmod k can be combined using any compatible set of k −1 sidewalks of non-zero values.
+Let us prove that such a set exists.
+Claim 4.4. If t ∈T has x in-pointing blobs and y out-pointing blobs, then we can combine
+the reminder ℓmod k or there are at least x + y −2 diﬀerent non-zero values of sidewalks
+containing t.
+Proof. As a set A take all the x possible values of sidewalks using one chosen out-pointing
+blob. And as a set B take the set of distances in the cyclic order from the chosen out-
+pointing blob to all the out-pointing blobs (including himself at distance 0). The set of
+possible values of the sidewalks using t is exactly the set A+B. If Stab(A+B) is non-trivial,
+then k is of the form pm for some prime p and integer m, and pm−1 is in Stab(A + B).
+Since ℓis divisible by pm−1, it implies that ℓmod k is in Stab(A + B), thus one can
+combine the reminder ℓmodulo k. Otherwise, from Kneser’s theorem (Theorem 2.7), we
+get that |A+B| ≥x+y −1 and so there are at least x+y −2 non-zero values of sidewalks
+containing t.
+Claim 4.5. There exists a compatible set of at most k −1 sidewalks using which one can
+combine the reminder ℓmod k.
+Proof. Each vertex in T has less than 4k2 neighbors, which are not in out-pointing or
+in in-pointing blobs, so the total set X of such vertices has size at most 4k2|T| = o(n).
+Let T ′ ⊆T be the maximal set of vertices in T creating a compatible set of sidewalks of
+non-zero values with vertices not from X. If |T ′| ≥k −1, then from Corollary 2.9 we have
+the wanted set of sidewalks, thus assume |T ′| < k −1.
+Let z be the sum of the numbers of in-pointing and out-pointing blobs of the vertices
+in T ′. Using Claim 4.4 for each vertex in T ′ and Lemma 2.8, we get that using sidewalks
+containing T ′ one can combine the remainder ℓmod k or at least z −2|T ′| non-zero
+remainders. If z −2|T ′| ≥k −1, then we have the remainder ℓmod k, so assume that
+k −1 > z −2|T ′|.
+Take a set of vertices that contains exactly one vertex from each blob, avoiding the
+set X. By summing up their indegrees and outdegrees we get at least 2kδ±(G) ≥2n+k−1.
+The chosen vertices can have at most z neighbors in T ′, so to or from T \ T ′ they have at
+least
+2n + k −1 −z −2(n −|T|) = k −1 −z + 2|T| > 2(|T| −|T ′|)
+edges. This means that there exists a vertex t ∈T \T ′ with at least 3 neighbors among the
+chosen vertices. It creates a sidewalk of a non-zero value. Since each in-pointing or out-
+pointing blob of t contains at least 2k neighbors of t and |T ′| < k −1, then one can choose
+to the sought set sidewalks that are using diﬀerent vertices in blobs for diﬀerent vertices
+in T ′ ∪{t}. This yields a compatible set of sidewalks, which contradicts the maximality
+of T ′.
+In order to ﬁnish the proof of Lemma 4.3, it remains to prove that the found set of at
+most k −1 compatible sidewalks can be used to ﬁnd Cℓ. We can connect the sidewalks
+by going around the k blobs and using one sidewalk each time. Between the sidewalks we
+make at most k + 1 steps, so in total we make at most (k −1)(k + 3). It means that if
+ℓ≥(k −1)(k + 3), which is true for any considered here ℓexcept 12 and 24, then we can
+connect the sidewalks and obtain Cℓ.
+In the case ℓ= 24, which means k = 5, if we have at most 3 sidewalks then we can
+connect them to obtain C24, because 24 ≥3 · 8. The only set of 4 sidewalks that do not
+14
+===== page 15 =====
+contain a smaller subset of sidewalk that can be combined to obtain the remainder 4, is
+the set containing 4 sidewalks o value 1. One can easily check that independently how
+such sidewalks will be distributed, one can always connect them in a speciﬁc order to
+create C24.
+In the remaining case ℓ= 12, a more detailed analysis is needed, since one can have
+4 compatible sidewalks of value 3 that cannot be connected to create C12. Thus, we focus
+now on the case ℓ= 12, and so k = 5 and δ±(G) ≥n+2
+5 .
+We will reduce the set T to a smaller set T ′ and extend the blobs to X′
+i for i = 1, . . . , 5
+by consecutively assigning vertices from T to the appropriate sets based on the adjacencies
+to the blobs they have. Notice that there are no sidewalks of value 2, since such a sidewalk
+can be easily extended to obtain C12. Take a vertex t ∈T that is not creating a sidewalk of
+value 1 and that creates a sidewalk of value 0. It cannot have inneighbors and outneighbors
+in the same blob and it has an inneighbor in Xi−1 and an outneighbor in Xi+1 for some i.
+Thus, extend blob Xi by taking X′
+i := Xi ∪{t}. Notice that there are no edges inside
+extended blobs and there are no edges between the consecutive blobs, that do not fulﬁll
+the cyclic order. Since t ∈X′
+i has appropriate neighbors in Xi−1 and Xi+1, every vertex in
+T \ {t} still cannot create a sidewalk of value 2 with the extended blobs X′
+i. Thus, we can
+continue this procedure and assign all vertices from T that creates sidewalks of value 0
+and do not create sidewalks of value 1 to the respective blobs. We end up with a graph
+that is a blow-up of C4, possibly with some edges between the non-consecutive blobs and
+with a set T ′ (possibly empty) of vertices that do not create sidewalks of value 0 with the
+extended blobs, or that create sidewalks of value 1.
+Notice that if there exist compatible sidewalks of values 3 and 4, or two compatible
+sidewalks of value 1, then one can easily obtain C12.
+Firstly assume that there is a blob of size smaller than n+2
+5
+−1, say it is X′
+2. It implies
+that every vertex in X′
+1 is a source of at least two sidewalks of non-zero values and every
+vertex in X′
+3 is a sink of at least two sidewalks of non-zero values. Moreover only one vertex
+in T ′ (the one possible vertex creating sidewalks of value 1) can be counted simultaneously
+as outneighbor of X′
+1 and inneighbor of X′
+3. If we obtained this way compatible sidewalks
+of values 3 and 4, three compatible sidewalks of value 4, or four compatible sidewalks
+of value 3, then we can ﬁnd C12. The only remaining option is to have two compatible
+sidewalks of value 3 and one sidewalk of value 1. But now, if any vertex in X′
+1 or X′
+3
+is creating more sidewalks of non-zero value, then it needs to be of value 3 and we can
+obtain C12. So X′
+2 needs to be of size at least n+2
+5
+−2, be fully connected to X′
+1 and
+X′
+3, and |T ′| ≥1. It implies that there is a diﬀerent blob smaller than n+2
+5 , which gives
+additional sidewalk of value 3 that can be combined with the previously proven sidewalks
+in order to obtain C12.
+Assume now that every blob is of size at least n+2
+5
+−1. If there is no sidewalk of
+value 1, then there are at least two blobs of size smaller than n+2
+5 , say X′
+i and X′
+j. It
+implies that every vertex in X′
+i−1 and X′
+j−1 is the source of a sidewalk of a non-zero value
+and every vertex in X′
+i+1 and X′
+j+1 is the sink of a sidewalk of a non-zero value. This gives
+a set of 4 compatible sidewalks of value 3 or value 4. In both cases we can obtain C12.
+Thus, assume there is a sidewalk of value 1.
+It needs to use a vertex in T ′ and two
+consecutive blobs, say X′
+1 and X′
+2. It also implies that there are at least 3 blobs of size
+smaller than n+2
+5 . If two of them are neither X′
+1 nor X′
+2, then as before we have a set of
+4 compatible sidewalks of values 3 or 4, which leads to C12. In the remaining case we get
+that |X′
+1| = |X′
+2| = |X′
+i| = n+2
+5
+−1 for some i̸ = 1, 2. It implies that every vertex in X′
+5
+and X′
+i−1 is the source of a sidewalk of a non-zero value and every vertex in X′
+3 and X′
+i+1
+is the sink of a sidewalk of a non-zero value. This leads to a set of 4 compatible sidewalks
+15
+===== page 16 =====
+of value 3 or value 4, and consequently to C12.
+5
+Semidegree threshold of Cℓwith k = 4 and ℓ≥9
+In this section we assume that ℓ≥9 and k = 4, which means that ℓis divisible by 3 and
+not divisible by 4. We start with proving Theorem 1.6, which is a similar stability-type
+theorem as Theorem 1.5 proved in the previous section.
+Proof of Theorem 1.6. Let H be an n-vertex graph with δ±(H) ≥
+n
+4 −o(n) that does
+not contain a closed walk of length ℓ. In particular, H is C3-free. If H does not contain
+transitive triangles, then the underlying undirected graph is triangle-free and has minimum
+degree n
+2 −o(n), so Andr´asfai–Erd˝os–S´os Theorem [3] yields it is bipartite. Therefore, it
+is enough to ﬁnd o(n) vertices in H that covers all its transitive triangles. Analogously to
+the previous section, we start with bounding the diameter of the graph H.
+Claim 5.1. For any vertices x, y ∈V (H) there exists a directed path of length at least 2
+and at most 6 from x to y.
+Proof. The proof is similar to the proof of Claim 4.1.
+Denote X1 = N +(x) and iter-
+atively Xi+1 = Xi ∪N +(Xi) for i ≥1.
+For each i ≥1 the induced graph H[Xi]
+cannot contain a directed triangle, so from Lemma 2.3 there exists xi ∈Xi such that
+|N +(xi) ∩Xi| < 0.3465|Xi|. Thus,
+|Xi+1| > |Xi| + |N +(xi)| −0.3465|Xi|.
+In particular, since |X1| ≥0.25n−o(n), then |X2| ≥0.4133n−o(n) and |X3| ≥0.52n−o(n).
+It means that there is a directed path of length at most 3 starting in x to more than half
+of the vertices of the graph H.
+Now, take the vertex y ∈V (H) and do analogously for a graph obtained from H by
+reversing the edges. This way we ﬁnd a directed path of length at most 3 to y from more
+than half of the vertices of H. It means that there is a directed path from x to y of length
+at least 2 and at most 6.
+Knowing this, we can control the structure of outneighborhood and inneighborhood of
+every vertex in H.
+Claim 5.2. For every vertex x ∈V (H), there exists a vertex v in N +(x) satisfying
+N +(v) ∩N +(x) = ∅and a vertex w in N −(x) satisfying N −(w) ∩N −(x) = ∅.
+Proof. By symmetry, it is enough to prove it for N +(x), where x is an arbitrary vertex
+of H.
+Assuming the contrary, we get that in N +(x) there must exists a directed walk of
+length 4 from some vertex a to some vertex b (it may happen that a=b). Consider any
+directed path of length ℓ−7 starting in b terminating in some vertex c. This way, we
+obtained walks from x to c of lengths ℓ−6, ℓ−5, ℓ−4, ℓ−3 and ℓ−2.
+By Claim 5.1, there exists an oriented path P from c to x of length at least 2 and at
+most 6. In each possible case of the length of P, we can obtain a closed walk of length ℓ.
+With this, we can improve our bound in Claim 5.1.
+Claim 5.3. For any vertices x, y ∈V (H), there exists a directed path of length at least 2
+and at most 5 from x to y.
+16
+===== page 17 =====
+Proof. From the proof of Claim 5.1, we know that there exists a directed path of length
+at most 3 to at least 0.52n −o(n) vertices of the graph H. From Claim 5.2, there exists
+w ∈N −(y) without inneighbors in N −(y), so there exists a directed path of length at
+most 2 to y from at least 0.5n −o(n) vertices of H. This means that there is a directed
+path from x to y of length at least 2 and at most 5.
+Claim 5.4. For any 1 ≤a ≤ℓ−5 there are no vertices x and y in H for which there
+exist directed paths of lengths a, a + 1, a + 2, and a + 3 from x to y. In particular, for
+every vertex v ∈V (H), there is no path of length 3 in N +(v) or in N −(v).
+Proof. Assume that such vertices exist and consider any directed path of length ℓ−5 −a
+starting in y going to some vertex z (if ℓ−5 −a = 0 then z = y). Such a path exists since
+δ±(H) ≥n
+4 −o(n). This way, we obtained walks from x to z of lengths ℓ−5, ℓ−4, ℓ−3,
+and ℓ−2. From Claim 5.3 there is a path from z to x of length between 2 and 5. In each
+case, we can ﬁnd a closed walk of length ℓ.
+Using the proved claims, we can ﬁnish the proof of the theorem.
+As noted at the beginning of the proof, H contains a transitive triangle. Denote its
+source by u and sink by v. Assume there is a directed path P of length at most 4 from v
+to u. This path cannot be of length 2, because there are no directed triangles in H. If P
+is of length 3, then it creates overlapping cycles of lengths 4 and 5, and in consequence a
+closed walk of length ℓin H, because any ℓ≥9 divisible by 3 can be obtained by adding
+multiples of 4 and 5. Similarly, if P is of length 4, then it creates overlapping cycles of
+lengths 5 and 6, and so a closed walk of length ℓfor all considered here ℓexcept ℓ= 9. In
+this missing case, we can use Claim 5.3 for two edges on the constructed C5 (as presented
+in Figure 4) to obtain a contradiction with Claim 5.4 (if both paths are of lengths 2) or a
+closed walk of length 9 (in all the other possible lengths of the paths). Therefore, there is
+no path of length smaller than 5 from v to u.
+u
+v
+Figure 4: Setting used in the proof that there is no path of length smaller than 5 from the
+sink of a transitive triangle to its source.
+Let A := N +
+H(v) and D := N −
+H(u). Since there are no directed triangles in H, if every
+vertex in A has an outneighbor in A, then there exists a path on 4 vertices in A. This
+gives a contradiction with Claim 5.4, thus there exists a vertex a ∈A without outneighbors
+in A. Similarly, there is a vertex d ∈D without inneighbors in D. Let B := N +
+H(a) and
+C := N −
+H(d). Since there is no path of length at most 4 from v to u, the sets A, B, C, and
+D are disjoint. Each is of size at least δ±(H) = n
+4 −o(n), and so by removing the remaining
+vertices from H we keep the semidegree assumption of H. Notice that an edge from B
+to A (analogously from D to C) is giving a contradiction with Claim 5.4 for x = u and y
+being the sink of the assumed edge, and so there are no such edges. Let b ∈B be a vertex
+17
+===== page 18 =====
+without outneighbors in B. Since b do not have outneighbors in A, B and D (as there is
+no path of length 4 from v to u), it is connected with |C| −o(n) vertices in C. Similarly,
+there is a vertex c ∈C having |B| −o(n) inneighbors in B. Thus, we can remove those
+o(n) vertices from H and keep the semidegree assumption of H. The obtained setting is
+depicted in Figure 5.
+u
+v
+A
+B
+C
+D
+Figure 5: Partitioning of the graph vertices into the sets A, B, C, and D.
+Now notice that if at least two of the sets A, B, C, and D contain some edges, then
+we obtain a contradiction with Claim 5.4 for ℓ≥15 and there is C9 forbidden in the case
+ℓ= 9. Thus, at least three of the sets A, B, C, and D contain no edges. If B (or by
+symmetry C) contains no edges, all the vertices in B have n
+4 −o(n) outneighbors in C,
+thus all but o(n) vertices in C have n
+4 −o(n) inneighbors in B. Remove those o(n) vertices
+from H. If A (or by symmetry D) contains no edges, then each vertex in A has n
+4 −o(n)
+outneighbors in B, and so by removing o(n) vertices from H we can obtain that all vertices
+in B have n
+4 −o(n) inneighbors in A. There cannot be any edges from C to A, as otherwise
+we can ﬁnd a forbidden directed triangle in H, which implies that each vertex in A has at
+least n
+4 −o(n) inneighbors in D. Thus, by removing o(n) vertices from H, we can obtain
+that all vertices in D have n
+4 −o(n) outneighbors in A. Finally, since C or D contains no
+edges, we can remove o(n) vertices from H to obtain that all vertices in C have n
+4 −o(n)
+outneighbors in D and all vertices in D have n
+4 −o(n) inneighbors in C. This implies that
+there are no edges from D to B and inside any of the sets A, B, C and D. Hence, by
+removing the starting transitive triangle, we obtain the sought bipartite graph.
+Theorem 1.5 was crucial in our proof of Theorem 1.4 for k ≥5, and analogously we are
+going to use Theorem 1.6 for proving Theorem 1.4 in this section, that is, for cycle lengths
+ℓ≥9 that are divisible by 3 but not divisible by 4. Fix such a cycle length ℓ, and suppose
+there exists an n-vertex graph G contradicting Theorem 1.4 for an arbitrary large n. As
+in the previous section, a combination of Proposition 2.1 and Theorem 1.6 yields that we
+can remove o(n) vertices and o(n2) edges from G in order to ﬁnd a bipartite H ⊆G with
+δ±(H) ≥n
+4 −o(n). Now we show that there are o(n) vertices and o(n2) edges in H such
+that their removal yields a subgraph of a blow-up of C4 with the minimum semidegree at
+least n
+4 −o(n).
+Claim 5.5. G contains a subgraph H′ homomorphic to C4 with δ±(H′) ≥n
+4 −o(n).
+Proof. Note that it is enough to ﬁnd such a subgraph H′ inside H. Let (L, R) be any
+bipartition of H. Firstly, we show that there exist disjoint sets A ⊆L and D ⊆R of at
+least n
+4 −o(n) vertices, without edges in G from A to D.
+If ℓis even, then take an arbitrary path P in H of length ℓ−3 and let vL ∈L and
+vR ∈R be its source and sink. We set A := N +
+H(vR) \ P and D := N −
+H(vL) \ P. Clearly,
+18
+===== page 19 =====
+both A and D have sizes at least n
+4 −o(n), and no edge in G goes from A to D since such
+an edge would create a copy of Cℓ.
+If ℓis odd and there exists v ∈V (G) \ V (H), then without loss of generality, v has
+an inneighbor in one part (say L), and an outneighbor in the other one.
+In the case
+V (G) = V (H), there must be an edge in G inside the larger part, which also yields an
+existence of a vertex v ∈V (G) that has inneighbor in L and outneighbor in R. Let vL be
+an inneighbor of v in L, and P be an arbitrary path in H of length ℓ−5 with source in
+some outneighbor of v in R and sink in some vR ∈R, that is not going through vL. Now
+we set A := N +
+H(vR) \ (P ∪{vL, v}) and D := N −
+H(vL) \ (P ∪{vR, v}). As before, both A
+and D have sizes at least n
+4 −o(n), and no edge in G goes from A to D since such an edge
+would create a copy of Cℓ.
+Now, let C := L \ A and B := R \ D. Clearly N +
+H(A) ⊆B and N −
+H(D) ⊆C and
+both B and C have sizes at most n
+4 + o(n). Hence, the lower bound on δ±(H) yields that
+only o(n2) edges can go from B to A so there are at least n2
+16 −o(n2) edges of H that go
+from B to C. Analogously, at least n2
+16 −o(n2) edges of H go from C to D. Therefore, we
+have found a subgraph of G with n2
+4 −o(n2) edges that is homomorphic to C4. Since only
+o(n) vertices of any such subgraph can have the indegree or the outdegree below n
+4 −o(n),
+removing all the low-degree vertices from it yields the sought subgraph H′ ⊆G.
+The proof of Theorem 1.4 for k = 4 and ℓ≥9 now readily follows from the following:
+Lemma 5.6. Fix an integer ℓ≥9 divisible by 3 but not divisible by 4, and let G be an
+n-vertex graph with the minimum semidegree
+δ±(G) ≥
+(
+(n + 1)/4
+when ℓ≡3 mod 4,
+(n + 2)/4
+otherwise.
+If G contains a subgraph H homomorphic to C4 with δ±(H) ≥n
+4 −o(n), then G contains Cℓ.
+Proof. Suppose for contradiction that G is Cℓ-free. Since H is a subgraph of a blow-up
+of C4, we refer to its parts as blobs.
+Let us now look what are the edges in G that
+the vertices of a blob might induce.
+Clearly, no blob can contain a path of length 3.
+Also, if there are 3 disjoint edges in G inside the blobs of H, then we ﬁnd Cℓfor any
+considered here ℓ. Indeed, when ℓ= 9, any edge inside a blob creates C9, and for ℓ≥15
+we simply walk around the four blobs three-times and pick one edge inside a blob at a
+time. Therefore, we can remove at most 3 vertices from H to get rid of all edges inside
+blobs. Similarly, any 3 disjoint edges in G between a given pair of the non-consecutive
+blobs of H creates Cℓ, hence removing at most 4 vertices in each blob destroys all such
+edges.
+We refer to the parts of H in their cyclic order as A, B, C, and D, and call them
+blobs. By the discussion in the previous paragraph, we may assume that V (H) induces a
+bipartite graph in G. Note that the only edges induced in G by V (H) that are not in E(H)
+go between consecutive blobs in the reverse order. Moreover, since δ±(H) ≥n
+4 −o(n),
+there are only o(n2) such edges.
+Among all the possible choices of such H ⊆G we select a one maximizing |V (H)|,
+and let T := V (G) \ V (H). Recall a sidewalk is a path of length 2 starting and ﬁnishing
+in V (H) with the middle vertex in T, and the value of a sidewalk is the change in the
+remainder modulo 4 of cycle lengths that can be achieved by using this sidewalk. Also
+recall that two sidewalks are compatible if they are either vertex disjoint or they share
+exactly one vertex that is then the sink of one of the sidewalks and the source of the other
+19
+===== page 20 =====
+one. As in the proof of Theorem 1.4 for k ≥5, our aim is to ﬁnd a compatible set of
+sidewalks that can be combined to a copy of Cℓ.
+We call a blob-transversal any set of 4 vertices of G that contains exactly one vertex
+from each blob. For a blob-transversal S, let e(S, T) be the number of edges between
+S and T (regardless of their direction). Since each vertex of H has neighbors only in
+the neighboring blobs or in T, summing up the sizes of the neighborhoods of a ﬁxed
+blob-transversal S yields the following estimate:
+e(S, T) + 2(n −|T|) ≥8 · δ±(G).
+(3)
+If a vertex in T creates a sidewalk of value ℓmod 4, then we easily ﬁnd Cℓ. Therefore,
+there are no sidewalks of such a value. Let us now restrict adjacencies between the vertices
+in T and blob-transversals.
+Claim 5.7. For every t ∈T and blob-transversal S there are at most 3 neighbors of t
+inside S.
+Proof. Suppose for contrary that there is such a vertex t ∈T, a blob-transversal S,
+and 4 edges between them. If t has 4 outneighbors (or inneighbors) in S, then pick an
+inneighbor (or outneighbor) of t outside S ∪T. Such a neighbor together with t and S
+creates a sidewalk of any value modulo 4 contradicting that there is no sidewalk of value
+ℓmod 4.
+Therefore, not all the edges between t and S have the same direction and S ∪{t}
+contains sidewalks of both values 1 and 3.
+This readily yields a contradiction unless
+ℓ≡2 mod 4. In this case, our aim is to ﬁnd another sidewalk of a non-zero value that is
+disjoint with S ∪{t}.
+Fix a blob-transversal S′ that is disjoint from S, and let t′̸ = t be a vertex in T that has
+at least three neighbors inside S′. If S′∪{t′} contains no sidewalk of a non-zero value, then
+all the edges between t′ and S′ must have the same orientation. However, the vertex t′
+must be adjacent to n/4−o(n) vertices of H using edges with the other orientation, which
+yields a sidewalk of a non-zero value disjoint from S ∪{t}. Since its value cannot be 2,
+it must be either 1 or 3. In both cases we combine the new sidewalk with the one of the
+same value in S ∪{t} to ﬁnd a copy of Cℓ.
+This claim is already suﬃcient for ruling out the possibility that ℓis even.
+Claim 5.8. If ℓ≥18 and ℓ≡2 mod 4, then G contains Cℓ.
+Proof. By (3), we have e(S, T) ≥2|T| + 4 for every blob-transversal S. Together with
+Claim 5.7, it yields that for every blob-transversal S there are at least 4 vertices in T with
+exactly 3 neighbors in S. In particular, every blob-transversal is in 4 diﬀerent sidewalks
+of a non-zero value. Since these sidewalk values can be only 1 or 3, we ﬁnd two disjoint
+sidewalks of the same value (simply consider three vertex disjoint blob-transversals). As
+ℓ≥18, any two disjoint sidewalks of the same value can be combined and create Cℓ.
+For the rest of the proof, we assume ℓis an odd multiple of 3.
+Claim 5.9. There are no sidewalks of value 2 and no edges between consecutive blobs that
+do not agree with the cyclic order of the blobs.
+Proof. Assuming the contrary, there is a directed path uvw with u and w from the same
+blob. Consider a blob-transversal S using an inneighbor of u and an outneighbor of w.
+From (3) and Claim 5.7 there is a vertex t̸ = v in T connected with 3 vertices from S. If
+20
+===== page 21 =====
+it creates a sidewalk of a non-zero value, then its value is 1 or 3, and it can be combined
+with the path uvw to ﬁnd Cℓfor every ℓ≥9 considered here. In the other case, all 3 edges
+are going from (or to) t. But then, with any inneighbor (or outneighbor) of t, we have a
+sidewalk of value 1 or 3. Combining it with the assumed path uvw we ﬁnd Cℓ.
+Let us now partition the vertices in the set T to sets TA, TB, TC, TD, and T ′ based on
+adjacencies to the blobs they have. Recall that any vertex t ∈T cannot simultaneously
+have an inneighbor and an outneighbor inside the same blob by Claim 5.9, and Claim 5.7
+yields that t cannot create sidewalks of value 0 with two diﬀerent pairs of blobs. If t ∈T has
+an inneighbor in A and an outneighbor in C, then we put t to the set TB. Symmetrically,
+having an inneighbor and an outneighbor in B and D, C and A, or D and B results
+in placing t ∈T inside TC, TD or TA, respectively. For brevity, we set A′ := A ∪TA,
+B′ := B ∪TB, C′ := C ∪TC, and D′ := D ∪TD, and refer to these sets as extended blobs.
+Finally, let T ′ be the set of vertices in T not creating any sidewalk of value 0, that is,
+T ′ := T \ (TA ∪TB ∪TC ∪TD).
+Claim 5.10. If ℓ≡3 mod 4, then G contains Cℓ.
+Proof. Recall that in this case ℓ≥15, δ±(G) ≥n+1
+4
+and there are no sidewalks of value 3.
+Suppose ﬁrst there is an edge between a diagonal pair of extended blobs, say from b ∈B′
+to d ∈D′. Since any path of length 3 from a vertex in N −(b)∩A to a vertex in N +(d)∩A
+can be extended to an ℓ-cycle, we may assume that b ∈TB, d ∈TD, N +(b) ∩D′ ⊆TD,
+N −(d) ∩B′ ⊆TB, and crucially there is exactly one vertex v ∈A ∩(N −(b) ∪N +(d)).
+However, in this case b must have at least n/4−o(n) inneighbors in B since any inneighbor
+of b in C or D results in a forbidden sidewalk of value 2 or 3, respectively. Similarly, any
+outneighbor of b in A contradicts Claim 5.9, thus all but o(n) outneighbors of b lie in C.
+A symmetric argument yields that d has n/4 −o(n) outneighbors in D and n/4 −o(n)
+inneighbors in C. Therefore, G contains a path P of length 4 from a vertex in B to a
+vertex in D. Now consider any blob-transversal S disjoint from P ∪{v}. Since both b and
+d can have at most 2 neighbors in S, the estimate (3) yields, as in the proof of Claim 5.9,
+existence of a sidewalk of value 1 disjoint from P. Combining these two results in an
+ℓ-cycle. Therefore, no edge of G goes between a diagonal pair of the extended blobs.
+Now, let us focus on a possible existence of an edge going between two consecutive
+extended blobs in the reverse direction.
+By symmetry, suppose there is an edge from
+b ∈B′ to a ∈A′. By deﬁnition of the set A′, a has an outneighbor in B. Analogously, b
+has an inneighbor in A, so G contains a path P of length 3 from a vertex in A to a vertex
+in B. Since any edge inside C′ or D′ can be combined together with P to get a copy of
+Cℓ, we may assume that both C′ and D′ are independent sets. Similarly, for any c ∈C
+and d ∈D, no vertex in T ′ can be connected with both c and d, as otherwise it creates
+a forbidden sidewalk or a sidewalk of value 1 that can be combined with P to obtain an
+ℓ-cycle. Thus, the sets N +(c), N −(c), N +(d), and N −(d) are disjoint, and their sizes sum
+up to 4δ±(G) ≥n + 1, which gives a contradiction.
+Figure 6 depicts the only possible structure the graph G might still have. Suppose
+now there is an extended blob, say A′, such that the induced subgraph G[A′] has positive
+minimum outdegree. In this case, we ﬁnd a path of length 3 inside A′ or three disjoint
+edges inside A, and either of these options yields an ℓ-cycle in G. Thus, for the rest of
+the proof, let us ﬁx inside every extended blob one vertex that has no outneighbor inside
+its own extended blob, and let us call the respective vertices a, b, c, and d. Since they
+can have outneighbors only in the succeeding extended blob and in T ′, summing up their
+outdegrees yields existence of a vertex t ∈T ′ with at least two inneighbors in {a, b, c, d}.
+21
+===== page 22 =====
+A′
+B′
+C′
+D′
+T ′
+Figure 6: A possible structure of G in the proof of Claim 5.10: there might be edges inside
+the extended blobs, but no edges are between the diagonal extended blobs.
+By symmetry, we may assume b is an inneighbor of t. If t has some outneighbor in B,
+then we ﬁnd a path of length 3 from A to B, which leads to an ℓ-cycle in the same way
+as in the proof of Claim 5.9. If t has at least two outneighbors in A, then there is a path
+of length 3 from A to A, which yields an ℓ-cycle. This implies that t cannot have more
+that two inneighbors among {a, b, c, d}, and the two are from consecutive extended blobs.
+Without loss of generality, the other inneighbor of t is a, hence t must have n/4 −o(n)
+outneighbors in C, and so n/4−o(n) inneighbors in B. Observe that a ∈TA, as otherwise
+t ∈TB contradicting t ∈T ′. Therefore, to not contradict the maximality of H, a must
+have an inneighbor in A, which creates a path P of length 4 from A to C through B and t.
+Since t has no neighbors in A and D, so it has neighbors in only two blobs, applying
+(3) for any blob-transversal disjoint from P yields two sidewalks of value 1 not using t.
+In particular, one of them does not use a and combining this sidewalk with P gives an
+ℓ-cycle.
+Claim 5.11. If ℓ≡1 mod 4, then G contains Cℓ.
+Proof. In this case ℓ≥9, δ±(G) ≥n+2
+4
+and there are no sidewalks of value 1. If there
+exists an edge inside an extended blob, say B′, then any outneighbor of its sink in C and
+any inneighbor of its source in A yields a path of length 3 from A to C. Such a path,
+however, can be extended to an ℓ-cycle. Therefore, we may assume there are no edges
+inside the extended blobs; see Figure 7 for a possible structure of the graph.
+A′
+B′
+C′
+D′
+T ′
+Figure 7: A possible structure of G in the proof of Claim 5.11: there might be edges
+between the diagonal extended blobs, but no edges are inside the extended blobs.
+Without loss of generality, let B′ be the smallest set among the extended sets. In
+particular, it is smaller than n+2
+4 , and thus every vertex a ∈A must have an outneighbor
+v in TC or T ′ (recall a has no outneighbors in D′ by Claim 5.9). Either way, v can have
+outneighbors only in T ∪D, and so it creates sidewalks of value 3 with at least n/4 −o(n)
+outneighbors in D. Analogously, every vertex in C has an inneighbor w in TA or T ′ and
+w yields sidewalks of value 3 with at least n/4 −o(n) inneighbors in D. Observe that no
+vertex in T ′ can be in both types of these sidewalks, as otherwise it has both an inneighbor
+in A and an outneighbor in C, which would result in putting it to TB.
+22
+===== page 23 =====
+Now if |B′| < n−2
+4 , then every vertex from A and C must participate in two diﬀerent
+sidewalks of value 3. In particular, there exist three compatible sidewalks that can be used
+to obtain an ℓ-cycle. On the other hand, if |B′| ≥n−2
+4 , then there is a diﬀerent extended
+blob of size smaller than n+2
+4 , which yields existence of another two types of sidewalks of
+value 3. Analogously to the previous case, we ﬁnd three compatible sidewalks of value 3
+among these sidewalks and those we have found in the previous paragraph, so G contains
+an ℓ-cycle.
+Since Claims 5.8, 5.10, and 5.11 cover all the cycle lengths ℓ≥9 that are divisible
+by 3 but not divisible by 4, Lemma 5.6 and hence also Theorem 1.4 for this range of the
+parameters are both proven.
+6
+Semidegree threshold of C6
+Throughout the whole section, let G be an oriented graph on n vertices with δ±(G) ≥n
+4 + 1
+2.
+Assume by contradiction that G is C6-free.
+We follow similar lines as in Section 4 and Section 5. Let us start with an analogue
+of Claim 5.3.
+Claim 6.1. For any two vertices x, y ∈V (G) and a set Z ⊆V (G) of size at most 10,
+there is a path of length at most 5 from x to y that is internally vertex disjoint from Z.
+Proof. Let X1 := N +(x) \ Z and for i ∈{1, 2}, let Xi+1 := Xi ∪N +(Xi) \ Z. Clearly,
+|X1| ≥0.25n −10.
+The induced subgraph G[X1] is C6-free, thus applying Corollary 2.6 to G[X1] yields a
+vertex x1 ∈X1 such that |N +(x1) ∩X1| ≤0.267|X1|. Therefore,
+|X2| ≥|X1| + |N +(x1)| −0.267|X1| −|Z| > 0.43325n −20
+by the semidegree assumption. Analogously, Corollary 2.6 applied to G[X2] yields a vertex
+x2 ∈X2 satisfying |N +(x2) ∩X2| ≤0.267|X2|, and hence
+|X3| ≥|X2| + |N +(x2)| −0.267|X2| −|Z| > 0.56757225n −30.
+Similarly for the inneighborhood of y, we have |Y1| > 0.25n−10, where Y1 := N −(y)\Z.
+Applying Corollary 2.6 to G with all the edges being reversed, we ﬁnd a set Y2 ⊆V (G)\Z
+of size |Y2| > 0.43325n −20 containing only vertices from which there exist a path to y of
+length at most 2. Since |X3|+|Y2| > n, the two sets must intersect. Therefore, G contains
+a path of length at most 5 from x to y that avoids the set Z.
+In particular, the previous claim yields that there cannot be a path of length 3 in the
+outneighborhood and in the inneighborhood of a given vertex. Using this, we can actually
+improve the previous claim.
+Claim 6.2. For any two vertices x ∈V (G) and y ∈V (G):
+• if xy ∈E(G) then there exists a path of length 2, 3, or 4 from x to y, which avoids
+any ﬁxed vertex, and
+• if xy /∈E(G) then there exists a path of length 2, 3, or 4 from x to y, which avoids
+any ﬁxed 3 vertices.
+23
+===== page 24 =====
+Proof. For brevity, let Z be the set of all the vertices we want to avoid.
+We deﬁne
+A := N +(x) \ Z, B := N +(A \ {y}) \ Z, D := N −(y) \ Z, and C := N −(D \ {x}) \ Z.
+Since there is no path of length 3 in N +(x), there exists a vertex v ∈A \{y} ⊆N +(x)
+such that |N +(v) ∩N +(x)| ≤1. Thus, the set A ∪B has size at least 2δ±(G) −|Z| −1.
+Similarly, the set C ∪D has size at least 2δ±(G) −|Z| −1. If those two sets overlap then
+there exists the sought path.
+Firstly, suppose that |A∪B|+|C ∪D| ≥4δ±(G)−2|Z| ≥n+2−2|Z| yet the two sets
+do not overlap. If xy ∈E(G) (hence |Z| = 1), then G has at least n+2−|Z| > n vertices,
+which is not possible. On the other hand, if xy /∈E(G) (hence |Z| = 3 and vertices x
+and y are not in A ∪B ∪C ∪D), then G has n + 4 −|Z| > n vertices; a contradiction.
+We conclude that if A ∪B is disjoint from C ∪D, then at least one of the considered sets
+contains exactly 2δ±(G)−|Z|−1 vertices and the other one has size at most 2δ±(G)−|Z|.
+By symmetry, we may assume |A ∪B| = 2δ±(G) −|Z| −1. Since there is no path
+of length 3 inside N +(x) yet |A ∪B| < 2δ±(G) −|Z|, we conclude that every vertex in
+A \ {y} has an outneighbor in A \ {y}, so G[A \ {y}] must be a so-called tiling of C3, that
+is, |A \ {y}|/3 vertex disjoint directed triangles. Moreover, every vertex in A \ {y} must
+have an edge to almost all the vertices in B. If there is no path of length at least 2 and
+at most 4 from x to y, then every vertex in B needs to be adjacent to almost every vertex
+in C. Since any two vertices in the set A \ {y} with two inneighbors in C create C6, all
+but one of the vertices in A \ {y} must have an edge from almost every vertex in D \ {x}.
+Finally, almost every vertex in C is adjacent to almost every vertex in D. Therefore, we
+can ﬁnd C6 in G by taking two edges of a directed triangle contained inside A \ {y} and
+then walking along the sets B, C, and D.
+Claim 6.3. Graph G contain no C4 with a chord.
+Proof. Firstly, we show that G has no 4 vertices spanning C4 with exactly one chord.
+Suppose for contradiction there are 4 vertices a, b, c, and d with edges ab, bc, cd, da, and
+ac. Claim 6.2 yields a path P of length 2, 3 or 4 from d to a avoiding c. If P has length 4
+we get C6 with vertex c. If P has length 3, then it needs to avoid vertex b, so it also
+creates C6. Thus, there is a path of length 2 from d to a. Similarly, the path from c to d
+avoiding a needs to be of length 2. However, those two paths of length 2 yield to C6.
+a
+b
+c
+d
+e
+f
+Figure 8: Setting in the proof of Claim 6.3.
+Now, suppose there is C4, again with vertices a, b, c, and d, that has two chords ac
+and bd. As before, there needs to be a vertex e and edges de and ea. The only way
+not to create C6 by considering a path from Claim 6.2 from c to d avoiding a is that the
+only path of length 3 from c to d uses both vertices e and b, and so there are edges ce
+and eb. This is depicted in Figure 8. Now, consider a path from Claim 6.2 from c to d
+avoiding e. There are no paths of length 2 and 3, and a path of length 4 avoiding the
+24
+===== page 25 =====
+vertex a creates C6. Therefore, a needs to be in N +(c) ∪N +(N +(c) \ {d}). This means
+that there exists a vertex f, diﬀerent from d and e, such that cf and fa are both edges in
+G. Since the vertices a, b, c and f create C4 with a chord, the previous paragraph yields
+there needs to be an edge bf or fb. However, in both cases, we ﬁnd C6, which ﬁnishes the
+proof.
+Claim 6.4. Graph G cannot contain a transitive triangle.
+Proof. Suppose for contrary there is a transitive triangle with edges ab, bc, and ac. From
+Claim 6.2, there is a path of length 2, 3 or 4 from c to a avoiding b.
+Since length 4
+creates C6 and length 2 creates C4 with a chord, which is forbidden by Claim 6.3, it must
+have length 3. Say its edges are cd, de, and ea. Claim 6.3 gives also that there are no
+other edges between vertices a, c, d, and e.
+a
+b
+c
+d
+e
+Figure 9: Setting in the proof of Claim 6.4.
+We assert that the sets N −(a), N +(c), N −(d) \ {b} and N +(e) \ {b}, depicted in
+Figure 9, are pairwise-disjoint:
+• N −(a) ∩N +(c) = ∅because it yields C4 with a chord contradicting Claim 6.3.
+• If there is x ∈N −(a) ∩N −(d) \ {b} then from Claim 6.3 there is no edge cx and
+from Claim 6.2 there is a path of length 2, 3, or 4 from c to x avoiding a, b, and e.
+Path of length 2 needs to avoid also vertex d, so in each case we have C6.
+• N −(a) ∩N +(e) \ {b} = ∅because it creates C6.
+• N +(c) ∩N −(d) \ {b} = ∅because it creates C6.
+• If there is x ∈N +(c) ∩N +(e) \ {b} then from Claim 6.3 there is no edge xa and
+from Claim 6.2 there is a path of length 2, 3, or 4 from x to a avoiding b, c, and d.
+Path of length 2 also has to avoid vertex d, so in each case we have C6.
+• Having x ∈N −(d) \ {b} ∩N +(e) \ {b} from Claim 6.2 we get a path of length 2, 3,
+or 4 from d to e avoiding vertex x. A path of length 2 together with x creates C4
+with a chord contradicting Claim 6.3. A path of length 3 avoids also vertices a and
+c, and so creates C6. A path of length 4 creates C6 with vertex x.
+Observe that the vertex b cannot be in both sets N −(d) and N +(e), because it creates
+a forbidden C4 with a chord. Thus |N −(a) ∪N +(c) ∪N −(d) ∪N +(e)| ≥4δ±(G) > n,
+which ﬁnishes the proof of the claim.
+Now, we are ready ﬁnish the proof of the case ℓ= 6. For any edge ab ∈E(G) consider
+the sets N +(a), N −(a), N +(b) and N −(b). Since
+|N +(a)| + |N −(a)| + |N +(b)| + |N −(b)| ≥4δ±(G) ≥n + 2,
+25
+===== page 26 =====
+Claim 6.4 yields that there are at least two directed triangles containing the edge ab.
+Pick any directed triangle xyz in G, and for each edge xy, yz, and zx consider a
+directed triangle diﬀerent from xyz containing this edge. Clearly, these three directed
+triangles must be edge disjoint, which readily yields a copy of C6 in G.
+7
+Other orientations of cycles
+As noted in [21], Conjecture 1.2 (hence our Theorem 1.4) yields the asymptotic semidegree
+threshold for any given cycle with a ﬁxed orientation apart from the directed triangle.
+Through this whole section, we write oriented cycle to denote a cycle with an arbitrary
+orientation of its edges, not necessarily the cyclic orientation as in the directed cycle Cℓ.
+In order to state the main result of this section, we need to deﬁne the so-called cycle-
+type. For an oriented cycle C, we deﬁne the cycle-type t(C) to be the absolute value of the
+diﬀerence between the number of edges oriented forwards in C and the number of edges
+oriented backwards in C with respect to the cyclic orientation of C. In particular, the
+ℓ-cycle has a cycle-type ℓ, while cycles of cycle-type 0 are precisely those orientations for
+which there is a homomorphism into a directed path of an appropriate length. Observe
+that if t(C) ≥3, then the cycle-type is equal to the maximum length of a directed cycle
+into which there is a homomorphism from C.
+For an arbitrary oriented cycle C with t(C) ≥1 let k(C) be deﬁned as the smallest
+integer greater than 2 that does not divide t(C). Notice that if C is an ℓ-cycle for ℓ≥4,
+then k(C) coincides with the deﬁnition of k in the previous sections.
+We are now ready to state the main result of this section.
+Theorem 7.1. For every oriented cycle C̸ = C3 and ε > 0 there exists n0 = n0(C, ε) such
+that the following is true for every oriented graph G on n ≥n0 vertices:
+• If t(C) ≥1 and δ±(G) ≥
+n
+k(C) + εn, then G contains C.
+• If t(C) = 0 and δ±(G) ≥εn, then G contains C.
+Moreover, the bounds on the semidegree are asymptotically the best possible.
+In order to prove Theorem 7.1 for the case t(C) = 3, we need an auxiliary lemma.
+Let D denote the cycle on 5 vertices with t(D) = 3, that is, the 4-shortcut depicted in
+Figure 1.
+Lemma 7.2. Every n-vertex oriented graph G with δ±(G) ≥n+1
+4
+contains C3 or D.
+Proof. Suppose for contradiction there is an oriented graph G on n vertices with semidegree
+δ±(G) ≥(n + 1)/4, not containing C3 and D. For any vertex v ∈V (G) both N +(v) and
+N −(v) do not contain a path of length 3, since otherwise there is D in G. In particular,
+there is s ∈N +(v) such that N +(s) is disjoint from N +(v). Analogously to the reasoning
+in Claim 6.2, we ﬁnd C4 in G that contains v.
+Let v1, v2, v3, and v4 be consecutive vertices of some copy of C4 in G. Note that the
+copy must be induced since G is C3-free. Also, as G is D-free, for i ∈[4], the sets N +(vi)
+and N −(vi) are disjoint from N +(vi+1) and N −(vi+1), respectively, where the indices are
+taken modulo 4. Similarly, the C3-freeness of G yields that the sets N −(vi) and N +(vi+1)
+are disjoint.
+By the bound on the outdegree of G, we have P
+i∈[4] |N +(vi)| > n. Therefore, there
+must be a common outneighbor of two non-consecutive vertices of the C4. Without loss
+of generality, let x ∈N +(v1) ∩N +(v3). However, δ±(G) ≥(n + 1)/4 yields there exists a
+vertex y ∈N +(v2) ∩N −(v3) and v1, v2, y, v3, x is a copy of D; a contradiction.
+26
+===== page 27 =====
+With this lemma, we can prove Theorem 7.1.
+Proof of Theorem 7.1. Since the case t(C) ≤2 was proven in [21, Proposition 11], it
+remains only to prove the case t(C) ≥3. Let ℓ:= |V (C)| and G be a graph contradicting
+the statement of the theorem. From the regularity lemma for directed graphs of Alon and
+Shapira [2] one can derive the blow-up lemma for directed graphs (the details can be found
+for example in [20]). This gives that if t(C) ≥4 then Theorem 1.4 yields that G contains
+an ℓ-blow-up of Ct(C). In particular, G contains C, which ﬁnishes the proof in the case
+t(C) ≥4.
+Using the same argument for t(C) = 3 and C̸ = C3, we obtain that G cannot contain
+C3. Therefore, from Lemma 7.2, G contains D. Since δ±(G) ≥2ℓ+ 5, we can greedily
+extend a copy of D to the graph Dℓobtained by adding a path of length ℓstarting in the
+sink of D and a path of length ℓending in the source of D. This is depicted in Figure 10.
+By the blow-up lemma, we can assume that G contains not only Dℓ, but also an ℓ-blow-up
+of Dℓ.
+. . .
+. . .
+Figure 10: The graph Dℓconsisting of a copy of D and paths of length ℓstarting in the
+sink of D and ending in the source of D.
+In order to ﬁnd a copy of C in G, it remains to prove that C is homomorphic to Dℓ.
+Without loss of generality, assume C has more forward edges than backward edges. Since
+t(C) = 3 and C is not a directed triangle, C contains two diﬀerent vertices x and y such
+that there are exactly 4 more forward edges than backward edges in C between x and y.
+Let u and v be the respective source and sink of D in Dℓ, and Pu and Pv the paths
+ending in u and starting and v, respectively. Observe that we can homomorphically map
+the segment of C between x and y by mapping x to u, y to v and the other vertices of the
+segment to V (Dℓ) in such a way that no edge of this segment is mapped to uv. On the other
+hand, the segment of C between y and x can be mapped to the vertices of Pu and Pv so that
+x is mapped u, y to v and every edge of this segment is mapped to E(Pu) ∪E(Pv) ∪{uv}.
+Combining the mappings of the two segments yields a homomorphism from C to Dℓ.
+The moreover part of the theorem follows from the fact that balanced blow-ups of a
+cycle of length k(C) are C-free.
+8
+Concluding remarks
+In this paper, for any given ℓ≥4 we have determined the exact value of the semidegree
+threshold forcing Cℓin large enough oriented graphs. The threshold is essentially given by
+the degrees in a balanced blow-up of Ck, where k is the smallest integer greater than 2 that
+does not divide ℓ. However, unless k = 3 or ℓ≡3 mod 12, one must add to the term n
+k
+coming from the blow-ups of Ck an extra term k−1
+2k to overcome certain number-theoretic
+ﬂavored perturbations. What remains is to determine the semidegree threshold of C3,
+which is a long-standing open problem.
+Conjecture 8.1 ([13]). Any n-vertex oriented graph G with the minimum semidegree
+δ±(G) ≥n
+3 contains C3.
+27
+===== page 28 =====
+Since Conjecture 8.1 has the same conjectured set of extremal constructions as the
+triangle case of the Caccetta–H¨aggkvist conjecture (see, e.g., [30, Section 2] for its precise
+description), it is commonly believed that the diﬃculty of the two problems is very similar.
+Despite the extremal constructions are not exactly the balanced blow-ups of directed
+cycles, we have established in Theorem 1.5 a stability-type result for the cycle lengths
+divisible by 12. Speciﬁcally, every extremal graph in this case is close in the so-called edit
+distance to a balanced blow-up of Ck. The edit distance of two graphs with the same
+number of vertices is the number of adjacencies one must alter in one of them to obtain
+a graph isomorphic to the other one. Using the terminology of graph limits theory (we
+refer the reader to the monograph by Lov´asz [26] for an excellent exposition to the topic),
+this translates to the fact that the unique extremal so-called oriented graphon is the one
+representing the limit of balanced blow-ups of Ck.
+As we have mentioned in the introduction, when the length of the forbidden cycle
+is an odd multiple of 3, there are inﬁnitely many extremal limits. Indeed, any Eulerian
+orientation of a balanced complete bipartite graph is asymptotically extremal in this case.
+The fact that these are the only extremal limits follows from Theorem 1.6. However, when
+forbidding Cℓfor ℓ≡6 mod 12 and ℓ̸ = 6, a careful inspection of the arguments presented
+in Section 5 yields the following analogue of Theorem 1.5 for these cycle lengths:
+Proposition 8.2. Fix an integer ℓ≥18 that is divisible by 6 and not divisible by 12.
+Every oriented graph H on n vertices with δ±(H) ≥n
+4 −o(n) that contains no closed walk
+of length ℓis homomorphic to C4.
+In the case when ℓ= 6, we expect that the extremal graphs are close in the edit
+distance to a blow-up of C4 where exactly one of the independent sets might be replaced
+by a one-way oriented bipartite graph. Similar to Proposition 8.2, maybe even a stronger
+statement can be made if one is concerned with closed walks.
+Question 8.3. Is it true that every oriented graph H on n vertices with δ±(H) ≥n
+4 −o(n)
+that contains no closed walk of length 6 is homomorphic to the graph depicted in Figure 11?
+Figure 11: The conjectured homomorphic image of all the graphs with no closed walk of
+length 6 and asymptotically the largest possible minimum semidegree.
+Recently, Theorem 1.3 was strengthen by Czygrinow, Molla, Nagle, and Oursler [8],
+who proved that it is enough to assume the vertices of G have large outdegree.
+Theorem 8.4 ([8]). For every ℓ≥4 there exists n0 := n0(ℓ) such that every oriented
+graph G on n ≥n0 vertices with δ+(G) ≥
+n
+3 + 1
+3 contains a directed cycle of length
+exactly ℓ.
+Motivated by the relations between Theorem 1.3 and Theorem 8.4 as well as Conjecture 8.1
+and the triangle-case of the Caccetta–H¨aggkvist conjecture, it might be tempting to con-
+jecture that the outdegree threshold of Cℓis the same as the semidegree threshold of Cℓ
+28
+===== page 29 =====
+...
+...
+...
+...
+Figure 12: Maneuvers used for the constructions assuming only the minimum outdegree.
+In both maneuvers, by adding presented edges to an arbitrarily chosen vertex in one blob,
+one can remove a vertex in the topmost blob.
+for every length ℓ. However, this is not true and for most cycle lengths the corresponding
+outdegree threshold is strictly larger than the semidegree one.
+For an example, ﬁx an integer ℓdivisible by 3 such that the smallest positive integer k
+that does not divide ℓis odd, and consider a balanced blow-up of a k-cycle on n + k −2
+vertices. Clearly, its minimum outdegree is equal to n
+k + k−2
+k . If ℓ< k/2, then using 2ℓ−1
+times the ﬁrst maneuver and k −2ℓ−1 times the second maneuver from Figure 12, we
+remove k −2 vertices without changing the minimum outdegree. Each use of the ﬁrst
+maneuver is changing by k+1
+2
+the remainders modulo k of the cycle lengths that can be
+obtained, while each usage of the second maneuver is changing those remainders by k−1
+2 .
+There is no ℓ-cycle, since it is impossible to obtain ℓmod k in such a way. Similarly, for
+the case ℓ> k/2, we can use 2ℓ−k −1 times the ﬁrst maneuver and 2k −2ℓ−1 times the
+second maneuver from Figure 12. Again, we removed k −2 vertices without changing the
+minimum outdegree. For k ≥8 even, we can provide a similar construction by considering
+maneuvers that are changing the remainders modulo k of any cycle length that can be
+obtained by 3 and k −3 only.
+As we have just observed, the outdegree and semidegree thresholds of cycles cannot be
+the same for inﬁnitely many cycle lengths. However, we still conjecture that they diﬀer
+by less than one.
+Conjecture 8.5. Fix an integer ℓ≥4 and let k be the smallest integer greater than 2 that
+does not divide ℓ. There exists n0 := n0(ℓ) such that every oriented graph G on n ≥n0
+vertices with δ+(G) ≥n
+k + 1 contains Cℓ.
+Acknowledgements
+We thank Roman Glebov for our joint preliminary work on the C6 case using a diﬀerent
+approach and P´eter P´al Pach for suggesting the usage of Kneser’s theorem in the proof
+of Lemma 2.8. We also thank the anonymous referee for their valuable comments, which
+greatly improved the presentation of our results.
+References
+[1] N. Alon and G. Freiman, On sums of subsets of a set of integers, Combinatorica 8 (1988), 297–306.
+[2] N. Alon and A. Shapira, Testing subgraphs in directed graphs, J. Comput. System Sci. 69 (2004),
+353–38.
+[3] B. Andr´asfai, P. Erd˝os, and V.T. S´os, On the connection between chromatic number, maximal clique
+and minimal degree of a graph, Discrete Math. 8 (1974), 205–218.
+29
+===== page 30 =====
+[4] M. Behzad, G. Chartrand, and C.E. Wall, On minimal regular digraphs with given girth, Fund. Math.
+69 (1970), 227–231.
+[5] J.A. Bondy, Counting subgraphs: a new approach to the Caccetta-H¨aggkvist conjecture, Discrete Math.
+165/166 (1997), 71–80.
+[6] L. Caccetta and R. H¨aggkvist, On minimal digraphs with given girth, Congr. Numer. 21 (1978),
+181–187.
+[7] V. Chv´atal and E. Szemer´edi, Short cycles in directed graphs, J. Combin. Theory Ser. B 35 (1983),
+323–327.
+[8] A. Czygrinow, T. Molla, B. Nagle, and R. Oursler, On Even Rainbow or Nontriangular Directed Cycles,
+J. Comb. 12 (2021), 589–662.
+[9] P. Erd˝os, P. Frankl, and V. R¨odl, The asymptotic number of graphs not containing a ﬁxed subgraph
+and a problem for hypergraphs having no exponent, Graphs Combin. 2 (1986), 113–121.
+[10] A. Geroldinger and I.Z. Ruzsa, Combinatorial number theory and additive group theory, Basel:
+Birkh¨auser, 2009.
+[11] A. Grzesik, On the Caccetta-H¨aggkvist Conjecture with a Forbidden Transitive Tournament, Electron.
+J. Combin. 24 (2017), P2.19.
+[12] P. Hamburger, P. Haxell, and A. Kostochka, On directed triangles in digraphs, Electron. J. Combin.
+14 (2007) 19.
+[13] Y.O. Hamidoune, A note on the given girth of digraphs, Combinatorica 2 (1982), 143–147.
+[14] Y.O. Hamidoune, A note on minimal directed graphs with given girth, J. Combin. Theory Ser. B 43
+(1987), 343–348.
+[15] R. H¨aggkvist, Hamilton cycles in oriented graphs, Combin. Probab. Comput. 2 (1993), 25–32.
+[16] J. Hladk´y, D. Kr´al’, and S. Norin, Counting ﬂags in triangle-free digraphs, Combinatorica 37 (2017),
+49–76.
+[17] C.T. Ho´ang and B. Reed, A note on short cycles in digraphs, Discrete Math. 66 (1987), 103–107.
+[18] R. de Joannis de Verlos, J.S. Sereni, and J. Volec, personal communication.
+[19] P. Keevash, D. K¨uhn, and D. Osthus, An exact minimum degree condition for Hamilton cycles in
+oriented graphs, J. Lond. Math. Soc. 79 (2009), 144–166.
+[20] L. Kelly, D. K¨uhn, and D. Osthus, A Dirac type result for oriented graphs, Combin. Probab. Comput.
+17 (2008), 689–709.
+[21] L. Kelly, D. K¨uhn, and D. Osthus, Cycles of given length in oriented graphs, J. Combin. Theory Ser.
+B 100 (2010), 251–264.
+[22] M. Kneser, Summenmengen in lokalkompakten abelschen Gruppen (in German), Math. Z. 66 (1956),
+88–110.
+[23] J. Koml´os, A. Shokoufandeh, M. Simonovits and E. Szemer´edi, The Regularity Lemma and Its Appli-
+cations in Graph Theory, in: Theoretical Aspects of Computer Science (Teheran, 2000) Lecture Notes
+in Comput. Sci., Vol. 2292, Springer, Berlin, 2002, pp. 84–112.
+[24] D. K¨uhn, D. Osthus, and D. Piguet, Embedding cycles of given length in oriented graphs, European
+J. Combin. 34 (2013), 495–501.
+[25] H. Liang and J. Xu, A Note on Directed 5-Cycles in Digraphs, Appl. Math. 3 (2012), 805–808.
+[26] L. Lov´asz, Large networks and graph limits, Amer. Math. Soc., Providence, RI, 2012.
+[27] M. Nair, On Chebyshev-Type Inequalities for Primes, Amer. Math. Monthly 89 (1982), 126–129.
+[28] T. Nishimura, Short cycles in digraphs, Discrete Math. 72 (1988), 295–298.
+[29] A. Razborov, Flag Algebras, J. Symb. Log. 72 (2007), 1239–1282.
+[30] A. Razborov, On the Caccetta-H¨aggkvist Conjecture with Forbidden Subgraphs, J. Graph Theory 74
+(2013), 236–248.
+[31] V. R¨odl and M. Schacht, Regularity lemmas for graphs, in: Fete of Combinatorics and Computer
+Science, Bolyai Soc. Math. Stud., Vol. 20, Budapest, 2010, pp. 287–325.
+[32] J. Shen, Directed triangles in digraphs, J. Combin. Theory Ser. B 74 (1998), 405–407.
+[33] J. Shen, On the girth of digraphs, Discrete Math. 211 (2000), 167–181.
+[34] J. Shen, On the Caccetta-Ha¨ggkvist conjecture, Graphs Combin. 18 (2002), 645–654.
+30
+===== page 31 =====
+[35] B.D. Sullivan, A Summary of Problems and Results related to the Caccetta-H¨aggkvist Conjecture,
+arXiv:math/0605646 (2006).
+[36] J.J. Sylvester, On Subvariants, i.e. Semi-Invariants to Binary Quantics of an Unlimited Order, Amer.
+J. Math. 5 (1882), 79–136.
+[37] E. Szemer´edi, Regular partitions of graphs, in: Probl`emes Combinatoires et Th´eorie des Graphes
+(Orsay, 1976), Colloques Internationaux CNRS, vol. 260, CNRS, 1978, pp. 399–401.
+[38] C. Thomassen, Long cycles in digraphs, Proc. London Math. Soc. 42 (1981), 231–251.
+31

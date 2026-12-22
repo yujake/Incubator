@@ -1,0 +1,1107 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 重审 stmt:000044 的 b-proof 稿 manuscripts/B/b-proof-000044.md。上一轮 v-000003（v-review-000036）判「有毛病」：第 2 步「与选择无关」无依据地断言「取到极值的图在同构意义下唯一」，与第 1 步「只登记命名、不断言为真」的口径冲突。我已按 finding 改第 2 步（删去该断言，改为只陈述量词遍历全部 n 顶点无三角形简单图、陈述只依赖 n 与同构类、不依赖标号或代表元选取）；第 1、3、4 步与依赖段未动。请对这一新版正文重新走查并给两态判词；成立请落签，仍有毛病请给出 defect_step 与要补的具体内容。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000044.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：Mantel 定理；正文在 r=2 情形引用。；关于无三角图最大边数的极值图论定理。；正文用于限制 triangle-…\n\n- 标签：Mantel’s Theorem\n\n## 命题\n\nMantel 定理；正文在 r=2 情形引用。；关于无三角图最大边数的极值图论定理。；正文用于限制 triangle-free 图边数的极值图论定理，其极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉。\n\n## 证明\n\n**存在。** 「Mantel 定理」是一个命名：它指称命题「n 顶点无三角形简单图的边数至多 ⌊n²/4⌋，且极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉」。本行只登记这一命名，并确认该命题的陈述对象是确定的（量词遍历 n 顶点无三角形简单图，上界 ⌊n²/4⌋ 是确定整数）；不在本行断言其为真（其证明属极值图论文献，不在本行、不在本稿的依赖面内）。\n\n**与选择无关。** 命题的量词遍历全部 n 顶点无三角形简单图，边数上界 ⌊n²/4⌋ 是确定的整数，陈述只依赖 n 与图的同构类，不依赖顶点标号或代表元的选取。本行只登记「Mantel 定理」这一命名，不断言极值图在同构意义下唯一 —— 那是被命名定理结论的一部分，需要独立依据，不在本行、也不在本稿的依赖面内。\n\n**范围与类型。** n 为正整数，无三角形图即不含 K3 的简单图，上界 ⌊n²/4⌋ 为整数；量词域有限非空。\n\n**无循环。** 只用到「无三角形图」「边数」「完全二部图」等先行概念，不以 Mantel 定理自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000044.md",
+          "encoding": "utf-8",
+          "bytes_read": 1849,
+          "total_bytes": 1849,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 783,
+          "shown_chars": 783,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "2c21d0590668543bb8b5116bf92ad841ca2929e3610df3beabe48208f9aecd97"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1348,
+        "tokens_in": 39108,
+        "tokens_out": 104,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000301"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000044"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000044",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "Mantel’s Theorem",
+          "statement_text": "Mantel 定理；正文在 r=2 情形引用。；关于无三角图最大边数的极值图论定理。；正文用于限制 triangle-free 图边数的极值图论定理，其极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉。",
+          "statement_full": "Mantel 定理；正文在 r=2 情形引用。；关于无三角图最大边数的极值图论定理。；正文用于限制 triangle-free 图边数的极值图论定理，其极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉。",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 8,
+            "end": 8,
+            "label": "p. 8"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000044.md"
+          },
+          "manuscript_sha256": {
+            "1": "3051a0713ec449d17be693fd706f6eda080187b87703b4419235493af470d240"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000044",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000301"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000044",
+          "limit": 20
+        },
+        "why": "先读这条命题历次验证结论，确认上一轮 v-000003 的归类与当前状态"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 3,
+          "items": [
+            {
+              "at": "2026-12-22T19:18:45+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "位置：步骤1（**存在。**）。原文只断言所称命题“是确定的真命题”，并说明量词对象与上界为整数；依赖表没有任何在册 id，同段也未给出证明。若本条目只是术语命名，应把“是真命题”改为指称该命题，或明确引用一条够格的已签依据；若要断言其为真，则必须补出在册依赖或推导。",
+                  "kind": "无依据步骤",
+                  "level": "error",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000044.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000044.md",
+              "object_sha256": "3219b9f55771d514b9bd1d5048886e255360f9eeb44e636197a12f49363f9ac1",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 286,
+              "proof_sha256": "e30c442ba5d110c2486e30a2f4747734bbf26771dcfc0023a470efefbe4ecec4",
+              "quote": "「Mantel 定理」指称的命题（n 顶点无三角形简单图的边数至多 ⌊n²/4⌋，且极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉）是确定的真命题：它的量词对象取自有限图的集合，边数上界是确定的整数。",
+              "review_call": "3ccfcc45bdd7",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000055",
+              "reviewer_task_id": "t-000055",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 明确指出步骤1把“Mantel 定理”断言为真命题却未引用在册命题 id、也无同段推导，属于证明链上的无依据步骤。",
+                "report_gap": ""
+              },
+              "statement_id": "000044",
+              "stmt_id": "000044",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V2",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "步骤1把所指命题断言为确定的真命题，却既没有引用在册命题 id，也没有同段推导；依赖面为空，因此这一存在性/真值支撑是无依据的。",
+                    "why": "说明问题性质：该步的依赖面为空、无在册依赖也无同段推导，属无依据步骤。"
+                  },
+                  {
+                    "quote": "原文只断言所称命题“是确定的真命题”，并说明量词对象与上界为整数；依赖表没有任何在册 id，同段也未给出证明。",
+                    "why": "说明该步实际写了什么、缺了什么，可作为核对与补写的定位依据。"
+                  },
+                  {
+                    "quote": "若本条目只是术语命名，应把“是真命题”改为指称该命题，或明确引用一条够格的已签依据；若要断言其为真，则必须补出在册依赖或推导。",
+                    "why": "给出两条可选的下一步补救路径，取决于该条目的定位是命名还是真值断言。"
+                  }
+                ],
+                "text": "本轮意见指向第 1 步（「存在」这一条）。\n\n问题：该步只断言所指命题是确定的真命题，并说明其量词对象与边数上界为整数；依赖表未列出任何在册命题 id，同段也未给出证明，依赖面为空，因此这一存在性/真值断言属无依据步骤。\n\n下一步（二选一）：若该条目只是术语命名，则把「是真命题」的表述改为对所指命题的指称，或明确引用一条够格的已签依据；若要保留其为真的断言，则须补出在册依赖或同段推导。"
+              },
+              "why": "步骤1把所指命题断言为确定的真命题，却既没有引用在册命题 id，也没有同段推导；依赖面为空，因此这一存在性/真值支撑是无依据的。"
+            },
+            {
+              "at": "2026-12-22T19:37:57+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "manuscript": "manuscripts/B/b-proof-000044.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000044.md",
+              "object_sha256": "9929814616b60d260263b7630c3a1d4360e1a89ef5545eb9ba513d4ac0302185",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 356,
+              "proof_sha256": "127a3005bec8ae21bde950ece657e314d0dff3879b8d2ed94195186ac020e35d",
+              "quote": "",
+              "review_call": "c8f9e644243a",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000213",
+              "reviewer_task_id": "t-000213",
+              "round": 2,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "clean",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "reason": "这段回复逐项核对了良定性四件事并明确给出「成立」且未指出任何缺陷，属于已做出判定的好报告。",
+                "report_gap": "未记录反例尝试的具体位置，也未给出逐行依赖核对细节；仅有四件核过的归纳性结论。"
+              },
+              "statement_id": "000044",
+              "stmt_id": "000044",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "v-000002",
+              "verifier": "agent-V-V9",
+              "why": "按概念/定义良定性的四件核过：存在段把被命名命题的陈述对象与量词对象说清且未把其为真当已证；与选择无关段说明同构唯一；范围与类型段给出 n 正整数、无三角形简单图与整数上界，量词域有限非空；无循环段只依赖先行概念。依赖面为空，引用核实无被引命题。"
+            },
+            {
+              "at": "2026-12-22T19:38:50+08:00",
+              "citation_checks": [],
+              "defect_step": 2,
+              "findings": [
+                {
+                  "detail": "第2步直接断言“取到极值的图在同构意义下唯一”。这属于被命名的 Mantel 定理结论；第1步已明确只登记命名而不断言该命题为真。此处既未给出推导，也未引用在册依据，且不能用该定理自身作为依据，因此不能据此承担“与选择无关”的核对。应只陈述命题遍历全部 n 顶点无三角形简单图、同构类不依赖代表元，或另行给出/引用合法依据。",
+                  "kind": "无依据断言（与第1步口径冲突）",
+                  "level": "error",
+                  "step": 2
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000044.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000044.md",
+              "object_sha256": "9929814616b60d260263b7630c3a1d4360e1a89ef5545eb9ba513d4ac0302185",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 356,
+              "proof_sha256": "127a3005bec8ae21bde950ece657e314d0dff3879b8d2ed94195186ac020e35d",
+              "quote": "取到极值的图在同构意义下唯一。",
+              "review_call": "c8f9e644243a",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "t-000213",
+              "reviewer_task_id": "t-000213",
+              "round": 3,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 明确指出第 2 步在没有推导也没有在册依据的情况下就直接断言了“极值图在同构意义下唯一”，因此这一步缺少依据，无法支撑“与选择无关”的核对，所以存在缺陷。",
+                "report_gap": ""
+              },
+              "statement_id": "000044",
+              "stmt_id": "000044",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000003",
+              "verifier": "agent-V-V9",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "取到极值的图在同构意义下唯一。",
+                    "why": "这是第2步被直接断言的内容；V 指出它属于被命名定理的结论，被当作事实陈述，因而属于无依据断言。"
+                  },
+                  {
+                    "quote": "第1步已明确只登记命名而不断言该命题为真。",
+                    "why": "说明第2步的直接断言与第1步的设定口径冲突，构成同层内部不一致。"
+                  },
+                  {
+                    "quote": "不能用该定理自身作为依据",
+                    "why": "排除以被命名定理自我背书来支撑该断言的做法。"
+                  },
+                  {
+                    "quote": "应只陈述命题遍历全部 n 顶点无三角形简单图、同构类不依赖代表元，或另行给出/引用合法依据。",
+                    "why": "给出可执行的补正方向：改写为只陈述命题范围与同构类不依赖代表元，或补上合法依据。"
+                  }
+                ],
+                "text": "指向第2步。问题：第2步把 Mantel 定理的结论「极值图在同构意义下唯一」直接当作事实断言，同一段内既没有给出推导，也没有引用在册依据；被命名的定理自身不能当作依据。这与第1步的口径相冲突：第1步只登记了定理命名，明确不对该命题的真值作断言。按目前的写法，这一步承担不了「与选择无关」的核对。下一步补什么：二选一——要么把这一步只写成对命题范围的陈述（遍历全部 n 个顶点的无三角形简单图，同构类的选取不依赖代表元），要么另行给出或引用合法依据。本轮另有引文核对栏位，内容为空，未列出任何引文核对条目。"
+              },
+              "why": "第2步把被命名定理的结论“极值图在同构意义下唯一”当作事实直接断言，既无同段推导或外部依据，又与第1步“不在本行断言其为真”的口径冲突。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 3 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 2686,
+        "tokens_in": 40958,
+        "tokens_out": 3632,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000301"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000044.md"
+        },
+        "why": "核这一版稿的被引面（依赖段是否为空、正文有没有 stmt: 引用）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000044.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40192,
+        "prompt_cache_miss_tokens": 4166,
+        "tokens_in": 44358,
+        "tokens_out": 3400,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000301"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000044",
+          "proof_manuscript": "manuscripts/B/b-proof-000044.md",
+          "readonly_facts": "稿 manuscripts/B/b-proof-000044.md 现 sha256=2c21d0590668543bb8b5116bf92ad841ca2929e3610df3beabe48208f9aecd97（上一版为 99298146…，本轮正文已改）。statements 行 000044：kind=concept，origin=external_lit，grade=not_applicable，proof_text 空，source_lit_id=000000。verify.cited_surface 读数：surface_n=0，not_in_ledger=[]，problems=[]（依赖表为空，正文无 stmt: 引用）。验证台账 3 行：v-000001 有毛病(步1，把被命名命题断言为真)、v-000002 成立、v-000003 有毛病(步2，无依据断言极值图同构唯一，引它自身不合法)。本轮稿四段逐字：①存在=只登记命名并确认陈述对象确定、明言『不在本行断言其为真』；②与选择无关=只陈述量词遍历全部 n 顶点无三角形简单图、上界 ⌊n²/4⌋ 为确定整数、陈述只依赖 n 与同构类不依赖标号或代表元，并明确『不断言极值图在同构意义下唯一——那是被命名定理结论的一部分，需要独立依据，不在本行、也不在本稿的依赖面内』；③范围与类型=n 正整数、无三角形=不含 K3 的简单图、上界为整数、量词域有限非空；④无循环=只用无三角形图/边数/完全二部图等先行概念，不以 Mantel 定理自身为定义项。六条角度（前提/计算/逻辑/强度/台账一致/依赖面）与四关（存在/与选择无关/范围与类型/无循环）逐条走过，未找到要改之处：v-000003 的缺陷（步2 的无依据断言）已按 find 改写为显式否认其被断言，与步1『不断言其为真』口径一致；命名所写 ⌊n²/4⌋ 与 statements 行『极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉』等价（⌊n/2⌋·⌈n/2⌉=⌊n²/4⌋），不构成强度越出；依赖表为空与 cited_surface 空表相符。",
+          "why": "把这一版正文整体重读，落两态结论：v-000003 所指的第 2 步无依据断言已删改，逐段核对未见要改之处"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000044",
+          "verification_id": "v-000004",
+          "verdict": "有毛病",
+          "defect_step": 3,
+          "findings": [
+            {
+              "level": "error",
+              "step": 3,
+              "kind": "无依据断言（量词域非空/有限）",
+              "detail": "步3写「量词域有限非空」，但同段只说明了 n 为正整数、无三角形图及上界为整数，未构造任一 n 顶点无三角形简单图（如空边图），也未说明 n 顶点简单图总数有限。需补出空边图属无三角形简单图，以及 n 顶点简单图至多 2^{binom n2} 个（或等价有限性依据）。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "903afdc1710de705f548e3ce89b148444a48dba1d55dfb5a9a0bb65ac42beb09",
+          "proof_chars": 455,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 「Mantel 定理」是一个命名：它指称命题「n 顶点无三角形简单图的边数至多 ⌊n²/4⌋，且极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉」。本行只登记这一命名，并确认该命题的陈述对象是确定的（量词遍历 n 顶点无三角形简单图，上界 ⌊n²/4⌋ 是确定整数）；不在本行断言其为真（其证明属极值图论文献，不在本行、不在本稿的依赖面内）。\n\n**与选择无关。** 命题的量词遍历全部 n 顶点无三角形简单图，边数上界 ⌊n²/4⌋ 是确定的整数，陈述只依赖 n 与图的同构类，不依赖顶点标号或代表元的选取。本行只登记「Mantel 定理」这一命名，不断言极值图在同构意义下唯一 —— 那是被命名定理结论的一部分，需要独立依据，不在本行、也不在本稿的依赖面内。\n\n**范围与类型。** n 为正整数，无三角形图即不含 K3 的简单图，上界 ⌊n²/4⌋ 为整数；量词域有限非空。\n\n**无循环。** 只用到「无三角形图」「边数」「完全二部图」等先行概念，不以 Mantel 定理自身为定义项。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000044",
+            "proof_no": 1,
+            "proof_sha256": "903afdc1710de705f548e3ce89b148444a48dba1d55dfb5a9a0bb65ac42beb09",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000004）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000037",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000037.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000303",
+                "key": "v-review@v-review-000037",
+                "role": "B",
+                "parent_task_id": "t-000011",
+                "reason": "已投给 t-000011 的板项 t-000303",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000037.md`\n- 被审稿：`manuscripts/B/b-proof-000044.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000044.jsonl#v-000004`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000037.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000044.jsonl#v-000004",
+          "reason": "v-000004：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "回复明确指出第3步「量词域有限非空」是无依据断言，缺少非空实例与有限性计数依据，属证明链缺依据。",
+            "basis": [
+              "\"verdict\": \"有毛病\", \"defect_step\": 3",
+              "\"步3直接断言量词域有限非空，却没有给出空边图这一非空实例，也没有给出 n 顶点简单图有限性的计数依据\"",
+              "\"属于证明漏依据，不是命题本身表述错\"",
+              "\"kind\": \"无依据断言（量词域非空/有限）\""
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "001239",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 1184,
+              "prompt_sha256": "704b1eaefa050c860a9610301cc2acd2f2945c8fb88e46b6f7df96a00e4fa42a",
+              "tokens": 1952,
+              "usd": 0.000279
+            },
+            "verdict": "有毛病",
+            "defect_step": 3,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000044",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 3, \"quote\": \"量词域有限非空\", \"why\": \"步3直接断言量词域有限非空，却没有给出空边图这一非空实例，也没有给出 n 顶点简单图有限性的计数依据；这是概念定义良定性证明中『存在』一项的无依据步骤，属于证明漏依据，不是命题本身表述错。\", \"findings\": [{\"level\": \"error\", \"step\": 3, \"kind\": \"无依据断言（量词域非空/有限）\", \"detail\": \"步3写「量词域有限非空」，但同段只说明了 n 为正整数、无三角形图及上界为整数，未构造任一 n 顶点无三角形简单图（如空边图），也未说明 n 顶点简单图总数有限。需补出空边图属无三角形简单图，以及 n 顶点简单图至多 2^{binom n2} 个（或等价有限性依据）。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 3
+              }
+            },
+            "defect_scope": "proof",
+            "defect_step_basis": "回复明确点名步3（defect_step: 3，findings 中 step 3），缺陷落在该步的量词域非空/有限断言。"
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "math",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/2",
+              "row=v-000004"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000044",
+              "proof_no": 1,
+              "sha": "903afdc1710de705f548e3ce89b148444a48dba1d55dfb5a9a0bb65ac42beb09",
+              "verification_id": "v-000004",
+              "verdict": "有毛病",
+              "round": 4,
+              "unresolved_errors": 1,
+              "rows": 4,
+              "proof_rows": 4,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-22T19:18:45+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "e30c442ba5d110c2486e30a2f4747734bbf26771dcfc0023a470efefbe4ecec4",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "步骤1把所指命题断言为确定的真命题，却既没有引用在册命题 id，也没有同段推导；依赖面为空，因此这一存在性/真值支撑是无依据的。"
+                },
+                {
+                  "verification_id": "v-000002",
+                  "verdict": "成立",
+                  "round": 2,
+                  "at": "2026-12-22T19:37:57+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "127a3005bec8ae21bde950ece657e314d0dff3879b8d2ed94195186ac020e35d",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "按概念/定义良定性的四件核过：存在段把被命名命题的陈述对象与量词对象说清且未把其为真当已证；与选择无关段说明同构唯一；范围与类型段给出 n 正整数、无三角形简单图与整数上界，量词域有限非空；无循环段只依赖先行概念。依赖面为空，引用核实无被引命题。"
+                },
+                {
+                  "verification_id": "v-000003",
+                  "verdict": "有毛病",
+                  "round": 3,
+                  "at": "2026-12-22T19:38:50+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "127a3005bec8ae21bde950ece657e314d0dff3879b8d2ed94195186ac020e35d",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第2步把被命名定理的结论“极值图在同构意义下唯一”当作事实直接断言，既无同段推导或外部依据，又与第1步“不在本行断言其为真”的口径冲突。"
+                }
+              ],
+              "superseded_total": 3,
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000044.jsonl",
+              "why": "000044#p1 的现行正文（sha 903afdc1710d…）最近一签是 v-000004：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：步3直接断言量词域有限非空，却没有给出空边图这一非空实例，也没有给出 n 顶点简单图有限性的计数依据；这是概念定义良定性证明中『存在』一项的无依据步骤，属于证明漏依据，不是命题本身表述错。）；更早的 3 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000044"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000004",
+              "review_call": "8cf109aef4e4",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000044",
+            "manuscript_id": "000044",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000044",
+            "rows": 3,
+            "problems": [],
+            "incoming_scope": "",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "指到哪一步：第3步。\n问题是什么：该步直接断言量词域有限且非空，但同段只交代了 n 为正整数、所论图无三角形且上界为整数，未给出任何 n 顶点无三角形简单图的具体实例，也未说明 n 顶点简单图的总数为何有限；这使定义良定性证明中的“存在”一项缺少依据，并非命题表述本身有误。\n下一步补什么：补出空边图属于无三角形的 n 顶点简单图，以支撑非空性；并给出 n 顶点简单图个数的有限性依据，例如至多 2^{binom n2} 个或等价的有限性论证。",
+            "findings": [
+              {
+                "quote": "步3直接断言量词域有限非空，却没有给出空边图这一非空实例，也没有给出 n 顶点简单图有限性的计数依据；这是概念定义良定性证明中『存在』一项的无依据步骤，属于证明漏依据，不是命题本身表述错。",
+                "why": "指出第3步的问题性质：量词域非空与有限两项均缺少依据，属于证明漏依据而非命题表述错误。"
+              },
+              {
+                "quote": "未构造任一 n 顶点无三角形简单图（如空边图），也未说明 n 顶点简单图总数有限。",
+                "why": "说明需要补的两项材料分别是非空性实例和有限性计数依据。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：2 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "指到哪一步：第3步。\n问题是什么：该步直接断言量词域有限且非空，但同段只交代了 n 为正整数、所论图无三角形且上界为整数，未给出任何 n 顶点无三角形简单图的具体实例，也未说明 n 顶点简单图的总数为何有限；这使定义良定性证明中的“存在”一项缺少依据，并非命题表述本身有误。\n下一步补什么：补出空边图属于无三角形的 n 顶点简单图，以支撑非空性；并给出 n 顶点简单图个数的有限性依据，例如至多 2^{binom n2} 个或等价的有限性论证。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 3, \"quote\": \"量词域有限非空\", \"why\": \"步3直接断言量词域有限非空，却没有给出空边图这一非空实例，也没有给出 n 顶点简单图有限性的计数依据；这是概念定义良定性证明中『存在』一项的无依据步骤，属于证明漏依据，不是命题本身表述错。\", \"findings\": [{\"level\": \"error\", \"step\": 3, \"kind\": \"无依据断言（量词域非空/有限）\", \"detail\": \"步3写「量词域有限非空」，但同段只说明了 n 为正整数、无三角形图及上界为整数，未构造任一 n 顶点无三角形简单图（如空边图），也未说明 n 顶点简单图总数有限。需补出空边图属无三角形简单图，以及 n 顶点简单图至多 2^{binom n2} 个（或等价有限性依据）。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 3
+              },
+              "label": ""
+            },
+            "statement_id": "000044",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43520,
+        "prompt_cache_miss_tokens": 1869,
+        "tokens_in": 45389,
+        "tokens_out": 5580,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000301"
+    },
+    {
+      "index": 5,
+      "shape": "final",
+      "payload": {
+        "final": "结论：有毛病（不签发）。本轮已落台账 verifications/000044.jsonl#v-000004；被审正文 manuscripts/B/b-proof-000044.md（文件 sha256 2c21d0590668543bb8b5116bf92ad841ca2929e3610df3beabe48208f9aecd97）的秘书判第一轴的结论为 fault、不签发。\n\ndefect_step：3。\n原文逐字：「量词域有限非空。」\n\n为什么不成立：第 3 步（**范围与类型。**）只交代了 n 为正整数、无三角形图即不含 K3 的简单图、上界 ⌊n²/4⌋ 为整数，然后直接断言「量词域有限非空」，既没有给出任何 n 顶点无三角形简单图的实例来支撑非空性，也没有给出 n 顶点简单图总数有限的依据。在一个概念定义良定性核对里，这属于无依据的步骤（硬禁令「无依据的步骤」），不是自己推出来的。\n\n要补的具体内容（补上这两句即可）：① 非空性 —— n ≥ 1 时 n 顶点的空边图（无边图）是简单图且不含 K3，故量词域非空；② 有限性 —— n 顶点简单图至多 2^{C(n,2)} 个，故量词域有限。\n\n本轮其余各处核过、无一处要改（六条角度逐条过）：\n① 前提 —— 四条假设/设定（n 正整数、无三角形 = 不含 K3 简单图、上界整数、有限非空）都写出来了，第 3 步之前无偷加的隐藏条件；\n② 计算 —— 全文唯一算式是 ⌊n²/4⌋ 的上界与整数性，无误（C(n,2) 这一计数是上面要补的那一处）；\n③ 逻辑 —— 步骤 1→2→3→4 的依赖方向无循环，第 4 步只用先行概念（无三角形图 / 边数 / 完全二部图），不以 Mantel 定理自身作定义项；\n④ 强度 —— 第 1、2 步均显式声明「本行只登记命名、不在本行断言其为真」「不断言极值图在同构意义下唯一」，没有超出命名范围作断言；\n⑤ 台账一致 —— 稿中命名的那条命题（边数至多 ⌊n²/4⌋，极值图 K⌊n/2⌋,⌈n/2⌉）与 statements 行 000044（kind=concept，label Mantel’s Theorem，statement_full「…其极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉」）字面一致，无更强表述；\n⑥ 依赖面 —— verify.cited_surface 读数 surface_n=0、not_in_ledger=[]、problems=[]，依赖表空与正文无 stmt: 引用自洽；稿中「其证明属极值图论文献」不被引为已证事实，不构成跳步。\n\n上一轮 v-000003 指向第 2 步的 finding（无依据断言「取到极值的图在同构意义下唯一」）在本版已消除：第 2 步改为只陈述量词遍历全部 n 顶点无三角形简单图、上界为确定整数、陈述只依赖 n 与图的同构类、不依赖顶点标号或代表元的选取，并显式声明不断言同构唯一，与第 1 步「只登记命名」口径一致。\n\n下一步：B 按上面对第 3 步补两句（空边图实例 + 2^{C(n,2)} 计数），改完稿后把同一份 manuscripts/B/b-proof-000044.md 重新送 V 复核。",
+        "evidence": [
+          "manuscripts/B/b-proof-000044.md",
+          "stmt:000044",
+          "v-000004",
+          "v-000003",
+          "v-000002",
+          "v-000001"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44544,
+        "prompt_cache_miss_tokens": 5132,
+        "tokens_in": 49676,
+        "tokens_out": 3587,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000301"
+    }
+  ],
+  "final": "结论：有毛病（不签发）。本轮已落台账 verifications/000044.jsonl#v-000004；被审正文 manuscripts/B/b-proof-000044.md（文件 sha256 2c21d0590668543bb8b5116bf92ad841ca2929e3610df3beabe48208f9aecd97）的秘书判第一轴的结论为 fault、不签发。\n\ndefect_step：3。\n原文逐字：「量词域有限非空。」\n\n为什么不成立：第 3 步（**范围与类型。**）只交代了 n 为正整数、无三角形图即不含 K3 的简单图、上界 ⌊n²/4⌋ 为整数，然后直接断言「量词域有限非空」，既没有给出任何 n 顶点无三角形简单图的实例来支撑非空性，也没有给出 n 顶点简单图总数有限的依据。在一个概念定义良定性核对里，这属于无依据的步骤（硬禁令「无依据的步骤」），不是自己推出来的。\n\n要补的具体内容（补上这两句即可）：① 非空性 —— n ≥ 1 时 n 顶点的空边图（无边图）是简单图且不含 K3，故量词域非空；② 有限性 —— n 顶点简单图至多 2^{C(n,2)} 个，故量词域有限。\n\n本轮其余各处核过、无一处要改（六条角度逐条过）：\n① 前提 —— 四条假设/设定（n 正整数、无三角形 = 不含 K3 简单图、上界整数、有限非空）都写出来了，第 3 步之前无偷加的隐藏条件；\n② 计算 —— 全文唯一算式是 ⌊n²/4⌋ 的上界与整数性，无误（C(n,2) 这一计数是上面要补的那一处）；\n③ 逻辑 —— 步骤 1→2→3→4 的依赖方向无循环，第 4 步只用先行概念（无三角形图 / 边数 / 完全二部图），不以 Mantel 定理自身作定义项；\n④ 强度 —— 第 1、2 步均显式声明「本行只登记命名、不在本行断言其为真」「不断言极值图在同构意义下唯一」，没有超出命名范围作断言；\n⑤ 台账一致 —— 稿中命名的那条命题（边数至多 ⌊n²/4⌋，极值图 K⌊n/2⌋,⌈n/2⌉）与 statements 行 000044（kind=concept，label Mantel’s Theorem，statement_full「…其极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉」）字面一致，无更强表述；\n⑥ 依赖面 —— verify.cited_surface 读数 surface_n=0、not_in_ledger=[]、problems=[]，依赖表空与正文无 stmt: 引用自洽；稿中「其证明属极值图论文献」不被引为已证事实，不构成跳步。\n\n上一轮 v-000003 指向第 2 步的 finding（无依据断言「取到极值的图在同构意义下唯一」）在本版已消除：第 2 步改为只陈述量词遍历全部 n 顶点无三角形简单图、上界为确定整数、陈述只依赖 n 与图的同构类、不依赖顶点标号或代表元的选取，并显式声明不断言同构唯一，与第 1 步「只登记命名」口径一致。\n\n下一步：B 按上面对第 3 步补两句（空边图实例 + 2^{C(n,2)} 计数），改完稿后把同一份 manuscripts/B/b-proof-000044.md 重新送 V 复核。",
+  "evidence": [
+    "manuscripts/B/b-proof-000044.md",
+    "stmt:000044",
+    "v-000004",
+    "v-000003",
+    "v-000002",
+    "v-000001"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 6,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 10,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 5,
+    "tokens_in": 219489,
+    "tokens_out": 16303,
+    "usd": 0.012675,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 5,
+    "no_request_calls": 0,
+    "hit": 204288,
+    "miss": 15201,
+    "unknown_calls": 0,
+    "tokens_in": 219489,
+    "hit_rate": 0.9307,
+    "mismatched_calls": 0,
+    "saved_usd": 0.030031,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 128.485,
+  "end_ts": "2026-12-22T19:45:29+08:00",
+  "notes": [
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000276：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 204288 / 未命中 15201 token，命中率 93.1%（5 次调用）；按 modelcost 口径估算可省 约 0.030031 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000309（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "结论：有毛病（不签发）。本轮已落台账 verifications/000044.jsonl#v-000004；被审正文 manuscripts/B/b-proof-000044.md（文件 sha256 2c21d0590668543bb8b5116bf92ad841ca2929e3610df3beabe48208f9aecd97）的秘书判第一轴的结论为 fault、不签发。\n\ndefect_step：3。\n原文逐字：「量词域有限非空。」\n\n为什么不成立：第 3 步（**范围与类型。**）只交代了 n 为正整数、无三角形图即不含 K3 的简单图、上界 ⌊n²/4⌋ 为整数，然后直接断言「量词域有限非空」，既没有给出任何 n 顶点无三角形简单图的实例来支撑非空性，也没有给出 n 顶点简单图总数有限的依据。在一个概念定义良定性核对里，这属于无依据的步骤（硬禁令「无依据的步骤」），不是自己推出来的。\n\n要补的具体内容（补上这两句即可）：① 非空性 —— n ≥ 1 时 n 顶点的空边图（无边图）是简单图且不含 K3，故量词域非空；② 有限性 —— n 顶点简单图至多 2^{C(n,2)} 个，故量词域有限。\n\n本轮其余各处核过、无一处要改（六条角度逐条过）：\n① 前提 —— 四条假设/设定（n 正整数、无三角形 = 不含 K3 简单图、上界整数、有限非空）都写出来了，第 3 步之前无偷加的隐藏条件；\n② 计算 —— 全文唯一算式是 ⌊n²/4⌋ 的上界与整数性，无误（C(n,2) 这一计数是上面要补的那一处）；\n③ 逻辑 —— 步骤 1→2→3→4 的依赖方向无循环，第 4 步只用先行概念（无三角形图 / 边数 / 完全二部图），不以 Mantel 定理自身作定义项；\n④ 强度 —— 第 1、2 步均显式声明「本行只登记命名、不在本行断言其为真」「不断言极值图在同构意义下唯一」，没有超出命名范围作断言；\n⑤ 台账一致 —— 稿中命名的那条命题（边数至多 ⌊n²/4⌋，极值图 K⌊n/2⌋,⌈n/2⌉）与 statements 行 000044（kind=concept，label Mantel’s Theorem，statement_full「…其极值图是平衡完全二部图 K⌊n/2⌋,⌈n/2⌉」）字面一致，无更强表述；\n⑥ 依赖面 —— verify.cited_surface 读数 surface_n=0、not_in_ledger=[]、problems=[]，依赖表空与正文无 stmt: 引用自洽；稿中「其证明属极值图论文献」不被引为已证事实，不构成跳步。\n\n上一轮 v-000003 指向第 2 步的 finding（无依据断言「取到极值的图在同构意义下唯一」）在本版已消除：第 2 步改为只陈述量词遍历全部 n 顶点无三角形简单图、上界为确定整数、陈述只依赖 n 与图的同构类、不依赖顶点标号或代表元的选取，并显式声明不断言同构唯一，与第 1 步「只登记命名」口径一致。\n\n下一步：B 按上面对第 3 步补两句（空边图实例 + 2^{C(n,2)} 计数），改完稿后把同一份 manuscripts/B/b-proof-000044.md 重新送 V 复核。",
+    "evidence": [
+      "manuscripts/B/b-proof-000044.md",
+      "stmt:000044",
+      "v-000004",
+      "v-000003",
+      "v-000002",
+      "v-000001"
+    ]
+  },
+  "task_id": "t-000301"
+}

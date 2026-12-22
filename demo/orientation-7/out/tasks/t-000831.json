@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T02:26:23+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3987,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"清账回执（B1 / t-000831）：台账侧清掉 4 条，板面 0 条自动收口 —— 卡点是 block 状态机，不是命题本身\\n\\n## 1) 清掉的 4 条（statements_unsigned 全清）\\n四条都按 no_longer_needed 结构化放弃（table.update，系统自动拼 quote_reason，未手写 abandoned@ 标记）：\\n- stmt:000001（4≤n≤7 图册刻画）—— 已被承重的 stmt:000064/000065 覆盖；其 v-000013/14/15 三条证明路径判「成立」，故不按 math_error 处置。\\n- stmt:000062（n∈{8,9,10} 有限图册猜想）—— 从未成稿送 V，已被 000064/000065 覆盖。\\n- stmt:000063（D 的奇 n 构造图性质）—— 下界结论由承重的 stmt:000068 承担。\\n- stmt:000069（D 的 G1–G3 构造图性质定理）—— 同上，由 stmt:000068（v 签成立 u-000013）承担。\\n回读 table.list(statements, status=abandoned) = 11 行：000001、000002、000027、000028、000029、000031、000034、000040、000062、000063、000069。前 7 条是此前轮次已放弃的。\\n\\n## 2) 板项层：一条都没自动收口（原文）\\n- 放弃 000001 的回执：`problems: [\\\"t-000221：t-000221 已经到过 'block'（不许倒退或重复迁移）\\\"]`、`fixes.problems: [\\\"t-000222：t-000222 已经到过 'block'（不许倒退或重复迁移）\\\"]` ⇒「作废 0 条重送项；作废 0 条修复义务；各 1 条没收成」。\\n- 放弃 000062/000063/000069 的回执：`resubmits: {closed: [], problems: [], reason: \\\"作废 0 条重送项\\\"}`、`fixes: {closed: [], …}` —— 没有找到可作废的板项。\\n- 回读 data/tasks.json：`\\\"item_state\\\": \\\"block\\\"` 条数 49 → 49（放弃前后一致，没减）。\\n\\n## 3) 枚举（tasks 表对我只有 visible-own，hidden_by_scope 759，table.get 也回 hidden_by_scope ⇒ 只能读盘）\\n从 data/tasks.json 按行号配对（task_id 行 → input_key 行 +6 → item_state 行 +19）读到的 12 条 v-resubmit oracle 名字里：\\n- t-000065 = v-resubmit@000033（concept maximum clique）\\n- t-000069 = v-resubmit@000045（concept Turán's Theorem）\\n- t-000104 = v-resubmit@000047（concept independent set，承重）\\n- t-000126 = v-resubmit@000023；t-000134 = v-resubmit@000042；t-000189 = v-resubmit@000026\\n- t-000203 = v-resubmit@000002（g-already abandoned）\\n- t-000221 = v-resubmit@000001（本趟放弃）；t-000233 对应 input_key 未读到（行 8680）。\\n承重的 12 条（MAPPING path_order：000002、000003、000005、000022、000047、000049、000053、000064–000068）我一条没动。\\n\\n## 4) 还剩什么、卡在哪\\n- 仍开着 v_sign 义务的 stmt：000033、000045、000047、000023、000042、000026（台账侧已签已收录，按 D 的手稿 000056 分诊，signed=true / via=ingested_to_ledger，但板项仍是 block）+ 000002、000001（已 abandoned，板项仍 block）。\\n- 卡点归因（不是命题、不是签）：block 是状态机终态，框架的自动收口路径回",
+ "payload_sha256": "ceba17fe6a03a535d75cee3f31ad67fec63c40fef99c729f1ce2caed3509c8e2",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000831"
+}

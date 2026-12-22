@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:16:54+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3011,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"论文已写成并经 H 复审通过（accepted，已签发）。\\n\\n【交付物】\\n- documents 行：doc_id=000002，kind=paper，title《Global triangle orientations of connected bridgeless k-regular graphs: the threshold k = n/2》，markdown_path=manuscripts/G/000002.md，content_sha256=9196b00b34bf242a8a54cc1f5df7bc75b9ff0ddb6fbb630fe4b67ea54b62286f，claims=5 条（citations 分别指 stmt:000064/000065/000066/000067/000068，evidence_kind=proof_review 且各带独立 disclaimer「逐行审阅过的证明，未经机器检查」），status=accepted（H 第 3 轮判词「成立」，签名已落）。\\n- 正文：out/package/main.tex（现行 sha256=a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d，257 行，全英文、无 CJK、无内部编号），out/package/main.pdf（10 页，253370 字节）；out/package/COMPILE-RECEIPT.json 的 tex_sha256 与盘上现行 main.tex 逐字一致（pdf_fresh=true，exit_codes=[0,0]，problems=[]，正文段 overfull 0 处）。\\n- 对应表：out/package/MAPPING.json / MAPPING.md / mapping-appendix.tex（doc.write_mapping 返回 state=pass）；12 行 = 7 条定义行（stmt:000002/000003/000005/000022/000047/000049/000053）+ 5 条定理类行（prop:WT=stmt:000064、thm:strong=stmt:000065、lem:density=stmt:000066、cor:W=stmt:000067、thm:lower=stmt:000068），path_order 逐字抄 C 报告 000006 的 12 节点先根后叶顺序，依赖 DAG 23 条边无倒挂，5 条承重命题稿与签齐（0 条缺）。\\n- 内部依赖已登记：doc.register_dependency 五行（dep 000026–000030，used_by=doc:000002）。\\n- 另落一份包内溯源文件 out/package/source-quotes.md（7 条定义行的引文 + 出处页 + library 路径，供 citation_loc 逐字核）。\\n\\n【H 审校】我派 H（H1）共两轮：第 1 轮 accepted_with_warnings，4 条 findings（000000 (T) 未定义 / 000001 陈述里「first stated here」元话语 / 000002 lit:000003 bibitem 标题与原文首页不符 / 000003 定义行 citation_loc 自指 main.tex），全部落 review_findings；我逐条改后（补 (T) 定义、把「first stated here」移到证明首句、改 bibitem 标题、把 definition 行 citation_loc 指到 source-quotes.md 的外部引文）重写对应表 pass、重编 PDF，再送 H verify_fixes：现行版判 accepted，四条 finding 全 fixed（同一去重键复核重登记，round=2），open findings=0。审校报告在 out/report/000002-review.md。\\n\\n【未做/边界】不做 ACCEPTANCE 文件（M 的活）；不改 statements；未写任何未签 conjecture 或 exp:000004/000006 为已证；论文正文只用「逐行审阅、未经机器检查」一处说明证据状态，无形式化/数值凭据（这条链上没有 exp 证据，已如实）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\G-20261223-00",
+ "payload_sha256": "85d8593ad434f543572ed42e481e94dc0540abdd3702237fdce24a16341d617f",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000661"
+}

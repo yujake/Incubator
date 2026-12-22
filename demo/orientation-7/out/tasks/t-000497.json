@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:49:32+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2303,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核稿件 manuscripts/B/b-proof-000023.md（stmt 000023，概念分为「balanced complete bipartite graph」；正文 sha 7e9589ad82d7da122f2e9b8c4bdbc11a37ccf61a745cf66aa35b7b2a28e09f5e）。结论为「成立」，findings 为空（本次一份要改的地方都没有）。\\n\\n逐段核对按写成后的正文四步进行：\\n1「存在」：n ≥ 1，⌊n/2⌋ + ⌈n/2⌉ = n（n=1 时 ⌊n/2⌋=0，允许一部为空），K_{⌊n/2⌋,⌈n/2⌉} 存在；n 确定时，该图按 n 在同构意义下唯一——条件方向已改对（v-000001 第 1 步指出的「n 不确定时」已不存在），量词与边界自洽。\\n2「与选择无关」：换一种分法或顶点标号后，所得图在保部双射下同构，因此定义只依赖 n，不依赖具体分法或顶点标号；这一步的推导成立。\\n3「范围与类型」：n 取遍正整数（含 n=1，此时一部为空），A、B 为有限集且 |A|+|B|=n，V(G)=A∪B 有限，固定 n 时可取的 (A,B) 有限——与第 1 步的 n 边界一致（v-000001 第 3 步指出的量词域与 n=1 冲突已消）。\\n4「无循环」：只使用先行概念，不以本定义自身为定义项；v-000002 指出的重复第 5 段已删，现状只有一段。\\n\\n六条角度逐条走过：前提（无隐含假设、无偷偷加强）、计算（⌊n/2⌋+⌈n/2⌉=n、n=1 退化情形）、逻辑（存在性/唯一性方向与量词顺序、情形穷尽）、强度（结论与命题原文逐字一致，无加码）、台账一致（statement_full 与稿件「## 命题」段逐字一致）、依赖面（## 依赖 为空表，verify.cited_surface 返回 surface_n=0、not_in_ledger=[]、problems=[]，无引用到不干净的命题）。后三条成立，没有找到要改之处。\\n\\n台账：verify.verify_proof 落 v-000004（成立，findings=[]，defect_step=null）；同一正文 sha 的 clean 连续 2 转（v-000003 → v-000004），框架侧已记 terminal=signed、issued=true、签块已落回该稿件。签发与收录后续由 B/收方秘书处理，不在我这一侧。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-204932-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "cc13602a36d64efb8a8b725ea7f82c3632275f5966cdcbde3646a96b638e01cb",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000497"
+}

@@ -1,0 +1,784 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 对 B 优化副本 manuscripts/B/b-proof-000004.md（命题 stmt:000004，概念 kind=concept，标签 triangle-free oriented graph）做一次 V.verify_proof：statement_id=000004，proof_manuscript=manuscripts/B/b-proof-000004.md。这是 B 按 well_defined 四件（存在 / 与选择无关 / 范围与类型 / 无循环）补写的良定义证明，请按写成后的样子整体重读，判它成立 / 有毛病，给结论与逐条 findings。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000004.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：不包含有向三角形的 oriented graph。；An oriented graph that contains n…\n\n- 标签：triangle-free oriented graph\n\n## 命题\n\n不包含有向三角形的 oriented graph。；An oriented graph that contains no triangle; the text repeatedly uses the condition that D is triangle-free.\n\n## 证明\n\n良定性证明（四件）。定义：triangle-free oriented graph 指不含（有向）三角形的 oriented graph，即不含长度 3 的有向圈的定向图。\n\n1. 存在：取任一 oriented graph 并使其弧集为空（或取一棵树的一个定向），则它不含任何有向圈，自然不含长度 3 的有向圈，故这类对象存在。\n2. 与选择无关：是否「不含三角形」只由弧集 A(D) 决定（是否存在三个顶点 x, y, z 使 xy, yz, zx 同属 A(D)），与顶点如何编号、如何列举无关。\n3. 范围与类型：D=(V,A) 为 oriented graph（无自环、任意一对顶点之间至多一条弧）；「三角形」指长度 3 的有向圈；该条件是对 D 的一个真假性质。\n4. 无循环：定义只涉及 oriented graph 与长度 3 的有向圈，并以外在的条件排斥一种子结构，不引用被定义项自身。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000004.md",
+          "encoding": "utf-8",
+          "bytes_read": 1441,
+          "total_bytes": 1441,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 23,
+          "total_lines": 23,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 23 行",
+          "file_chars": 775,
+          "shown_chars": 775,
+          "line_range": [
+            1,
+            23
+          ],
+          "sha256": "c9a690554749e9d0b63ec517f89f5befe2d6df0c72f9fb49e0c0273e83c71957"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1284,
+        "tokens_in": 39044,
+        "tokens_out": 54,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000083"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000004"
+        },
+        "why": "核对台账那一行（命题字面、kind、等级），判台账一致与自足"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000004",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "triangle-free oriented graph",
+          "statement_text": "不包含有向三角形的 oriented graph。；An oriented graph that contains no triangle; the text repeatedly uses the condition that D is triangle-free.",
+          "statement_full": "不包含有向三角形的 oriented graph。；An oriented graph that contains no triangle; the text repeatedly uses the condition that D is triangle-free.",
+          "proof_text": "",
+          "source_lit_id": "000002",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000002",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "contains no triangles",
+            "triangle-free"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:07+08:00",
+          "created_by": "t-000015",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000004",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 1479,
+        "tokens_in": 39751,
+        "tokens_out": 2119,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000083"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000004.md"
+        },
+        "why": "读这一份稿的被引面（依赖段与 stmt: 引用）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000004.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 2,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 1,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              1,
+              2
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000083"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "literature",
+          "id": "000002"
+        },
+        "why": "核对命题 000004 的来源（lit:000002，p.3）原话，判证明里「有向三角形=长度3有向圈」的读法是否与台账/来源一致（强度与台账一致两角）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "lit_id": "000002",
+          "title": "On short cycles in triangle-free oriented graphs",
+          "type": "J",
+          "summary": "",
+          "path": "000002/on-short-cycles-in-triangle-free-oriented-graphs.pdf",
+          "processed": true,
+          "source_request_ids": [
+            "r-000008"
+          ],
+          "dedup_key": "doi:10.21136/cmj.2017.0131-16",
+          "doi": "10.21136/cmj.2017.0131-16",
+          "year": 2017,
+          "authors": [],
+          "venue": null,
+          "language": null,
+          "added_at": "2026-12-22T18:52:17+08:00",
+          "download": {
+            "status": "ok",
+            "http_status": null,
+            "bytes": 283505,
+            "sha256": "83e4ff4a890182fef4e2a15a9dda2aae9359a5238c383a83bc3886f5bf3fd147",
+            "error": null,
+            "fulltext": "ok",
+            "note": "候选期已抽读：19684 字（指纹 03ffcedb013e）"
+          },
+          "pages": "",
+          "matched": "",
+          "claimed_by": null,
+          "lease_until": null,
+          "mine_attempts": 1,
+          "last_mine_error": null,
+          "_keys": [
+            "doi:10.21136/cmj.2017.0131-16",
+            "title:on short cycles in triangle free oriented graphs|2017",
+            "title:on short cycles in triangle free oriented graphs|*"
+          ]
+        },
+        "error": "",
+        "meta": {
+          "table": "literature",
+          "id": "000002",
+          "id_field": "lit_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38912,
+        "prompt_cache_miss_tokens": 2414,
+        "tokens_in": 41326,
+        "tokens_out": 6511,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000083"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000004"
+        },
+        "why": "看这条命题此前审过没有、上一次的结论与归类（判重送闸与累计）"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 0,
+          "items": [],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 0 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40576,
+        "prompt_cache_miss_tokens": 1985,
+        "tokens_in": 42561,
+        "tokens_out": 3499,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000083"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000004.md",
+          "statement_id": "000004"
+        },
+        "why": "按写成后的样子整体重读 manuscripts/B/b-proof-000004.md（命题 000004 的良定义四件证明），落两态结论"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "statement_manuscript_mismatch",
+          "statement_id": "000004",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "statement_manuscript_mismatch",
+          "detail": "stmt:000004 的第 1 份稿按这一行记的是 '（这一行没有稿：无 manuscripts / 无 manuscript_id）'，而这一趟传的 `proof_manuscript` 是 `manuscripts/B/b-proof-000004.md` ⇒ 不是同一份稿，不审、不落签（一个字节都不写）。V 签只能钉在稿文件上：号的归属是读数，签的对象必须是这一行自己记着的那一份稿（`statements.manuscripts[证明号]` 或 `manuscript_id` + `manuscript_family`）。处置：① 如果送审的是另一条命题的稿，请用那一条的 `statement_id` 重送；② 如果这一行确实该收这份稿，先让 B 把这一份稿收录进这一行（写对它那一格）再送。不要拿稿号相同但族不同的另一份稿来签（`b-proof-000002` 与 `f-proof-000002` 是两个不同的号）。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000004"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "000004",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41728,
+        "prompt_cache_miss_tokens": 1670,
+        "tokens_in": 43398,
+        "tokens_out": 5900,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000083"
+    },
+    {
+      "index": 6,
+      "shape": "final",
+      "payload": {
+        "final": "这一趟没查成，台账一行都没落：verify.verify_proof 受控早退（checked=false, kind=statement_manuscript_mismatch）。statements 表 000004 这一行当前记的是「没有稿」（行里既无 manuscripts 也无 manuscript_id），而送来的 proof_manuscript=manuscripts/B/b-proof-000004.md 不是这一行自己记着的那一份稿，所以框架按闸不审、不落签、一个字节都不写。这不是「成立」也不是「有毛病」，是没查成。\n\n处置（在 B 那一侧，我不改别人的表）：B 先把这一份稿收录进 statements 000004 行的稿格（manuscripts[证明号] 或 manuscript_id + manuscript_family）——稿的标题与标签（triangle-free oriented graph / 不包含有向三角形的 oriented graph）与这一行字面一致，所以是「同一段命题，只是稿没登记」，不是投错了命题号——然后按同一份稿重送，我按那一份正文再判一次并落台账。我没有重试同一路径（按闸的处置走），也没有改用「不给 statement_id」的未在册通道绕闸。\n\n通读预读（明确标注：未落台账、不构成结论、不构成签）：按六条角度与良定义四件过了一遍——1 存在（空弧集的 oriented graph，或树的一个定向，无有向圈故无 3-圈）；2 与选择无关（只由 A(D) 决定，三个顶点 x,y,z 存在 xy,yz,zx∈A(D)，无自环+至多一条弧已使 x,y,z 自动互异）；3 范围与类型（D=(V,A)，无自环、任意一对顶点至多一条弧，「三角形」=长度 3 的有向圈，是 D 的真假性质）；4 无循环（不引用被定义项自身）。被引面为空（verify.cited_surface: surface_n=0，空表合法），故无依赖面/等级不够格的问题。我未找到要改的地方；但这一读数不算数，收录后重送才作数。",
+        "evidence": [
+          "stmt:000004",
+          "lit:000002",
+          "manuscripts/B/b-proof-000004.md"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "V 对 b-proof-000004 的审校没查成：statements 000004 行未收录该稿（statement_manuscript_mismatch），请收录后重送",
+          "body": "## 结论：没查成（不是成立，也不是有毛病），台账未落\n\n我按你的送审调了 `V.verify_proof(statement_id=000004, proof_manuscript=manuscripts/B/b-proof-000004.md)`，框架受控早退：\n\n- `checked=false`, `kind=statement_manuscript_mismatch`\n- 原话要点：stmt:000004 这一行按当前记的是「这一行没有稿：无 manuscripts / 无 manuscript_id」，而传进来的稿是 `manuscripts/B/b-proof-000004.md` ⇒ 不是同一份稿，不审、不落签，一个字节都不写。\n\n我另外核了：`table.get(statements, 000004)` 整行确实没有 `manuscripts` / `manuscript_id` / `manuscript_family` 这几格；`verify.cited_surface` 对此稿给 `surface_n=0`（依赖段空表，合法）。\n\n## 要你做什么（在 B 那一侧，我不写别人的表、也不重试同一路径）\n\n1. 把这一份稿收录进 statements 000004 行的稿格（`manuscripts[证明号]`，或 `manuscript_id` + `manuscript_family`）。稿的命题段与标签（不包含有向三角形的 oriented graph / triangle-free oriented graph）与 000004 行字面逐字一致，所以是「同一段命题、稿没登记」，不是投错了命题号。\n2. 收录完之后按同一份稿重送 `V.verify_proof(statement_id=000004, proof_manuscript=manuscripts/B/b-proof-000004.md)`，我按那一份正文重判并落 `verifications/000004.jsonl`。\n\n我没有改用「不给 statement_id」的未在册通道绕闸：命题已在册，绕过去只会把签落到 `verifications/pending/<sha>` 上，与这一行的签对不上 —— 那条路是给还没在册的命题用的。\n\n## 预读（**未落台账、不构成结论、不构成签**）\n\n我把这份稿通读了一遍，沿六条角度与 well_defined 四件逐条过：\n\n- 存在：空弧集的 oriented graph（或一个树的一个定向）无有向圈 ⇒ 无长度 3 有向圈，对象存在。\n- 与选择无关：「不含三角形」只由弧集 A(D) 决定（存在 x,y,z 使 xy,yz,zx∈A(D)），与顶点编号/列举无关；在无自环、任意一对顶点至多一条弧的约定下 x,y,z 互异是自动的。\n- 范围与类型：D=(V,A) 为 oriented graph（无自环、任意一对顶点至多一条弧），「三角形」=长度 3 的有向圈，该条件是对 D 的一个真假性质。\n- 无循环：定义只涉及 oriented graph 与长度 3 的有向圈，以外在条件排斥一种子结构，不引用被定义项自身。\n- 依赖面：空（surface_n=0），无引到不够格命题的问题。\n\n我这一读数是零 finding。但请把它当预读：等这一份稿被收录进 000004 行、重送之后，那一趟的台账那一行才算数。",
+          "refs": [
+            "stmt:000004",
+            "lit:000002"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000014",
+          "ok": true,
+          "id": "000014",
+          "path": "work/handoffs.jsonl#000014",
+          "to": "B",
+          "brief": "V 对 b-proof-000004 的审校没查成：statements 000004 行未收录该稿（statement_manuscript_mismatch），请收录后重送",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "B",
+            "kind": "parent",
+            "name": "B1",
+            "task_id": "t-000015",
+            "role": "B",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 B1（t-000015）",
+            "why": "名册成员（parent）⇒ 手稿写角色 B，通知投实例 B",
+            "delivery": "roster",
+            "manuscript_to": "B",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000109",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42624,
+        "prompt_cache_miss_tokens": 2365,
+        "tokens_in": 44989,
+        "tokens_out": 5139,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000083"
+    }
+  ],
+  "final": "这一趟没查成，台账一行都没落：verify.verify_proof 受控早退（checked=false, kind=statement_manuscript_mismatch）。statements 表 000004 这一行当前记的是「没有稿」（行里既无 manuscripts 也无 manuscript_id），而送来的 proof_manuscript=manuscripts/B/b-proof-000004.md 不是这一行自己记着的那一份稿，所以框架按闸不审、不落签、一个字节都不写。这不是「成立」也不是「有毛病」，是没查成。\n\n处置（在 B 那一侧，我不改别人的表）：B 先把这一份稿收录进 statements 000004 行的稿格（manuscripts[证明号] 或 manuscript_id + manuscript_family）——稿的标题与标签（triangle-free oriented graph / 不包含有向三角形的 oriented graph）与这一行字面一致，所以是「同一段命题，只是稿没登记」，不是投错了命题号——然后按同一份稿重送，我按那一份正文再判一次并落台账。我没有重试同一路径（按闸的处置走），也没有改用「不给 statement_id」的未在册通道绕闸。\n\n通读预读（明确标注：未落台账、不构成结论、不构成签）：按六条角度与良定义四件过了一遍——1 存在（空弧集的 oriented graph，或树的一个定向，无有向圈故无 3-圈）；2 与选择无关（只由 A(D) 决定，三个顶点 x,y,z 存在 xy,yz,zx∈A(D)，无自环+至多一条弧已使 x,y,z 自动互异）；3 范围与类型（D=(V,A)，无自环、任意一对顶点至多一条弧，「三角形」=长度 3 的有向圈，是 D 的真假性质）；4 无循环（不引用被定义项自身）。被引面为空（verify.cited_surface: surface_n=0，空表合法），故无依赖面/等级不够格的问题。我未找到要改的地方；但这一读数不算数，收录后重送才作数。",
+  "evidence": [
+    "stmt:000004",
+    "lit:000002",
+    "manuscripts/B/b-proof-000004.md"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 7,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 12,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000014"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 6,
+    "tokens_in": 251069,
+    "tokens_out": 23222,
+    "usd": 0.016332,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 6,
+    "no_request_calls": 0,
+    "hit": 239872,
+    "miss": 11197,
+    "unknown_calls": 0,
+    "tokens_in": 251069,
+    "hit_rate": 0.9554,
+    "mismatched_calls": 0,
+    "saved_usd": 0.035262,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 105.781,
+  "end_ts": "2026-12-22T19:15:49+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "缓存读数：命中 239872 / 未命中 11197 token，命中率 95.5%（6 次调用）；按 modelcost 口径估算可省 约 0.035262 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "这一趟没查成，台账一行都没落：verify.verify_proof 受控早退（checked=false, kind=statement_manuscript_mismatch）。statements 表 000004 这一行当前记的是「没有稿」（行里既无 manuscripts 也无 manuscript_id），而送来的 proof_manuscript=manuscripts/B/b-proof-000004.md 不是这一行自己记着的那一份稿，所以框架按闸不审、不落签、一个字节都不写。这不是「成立」也不是「有毛病」，是没查成。\n\n处置（在 B 那一侧，我不改别人的表）：B 先把这一份稿收录进 statements 000004 行的稿格（manuscripts[证明号] 或 manuscript_id + manuscript_family）——稿的标题与标签（triangle-free oriented graph / 不包含有向三角形的 oriented graph）与这一行字面一致，所以是「同一段命题，只是稿没登记」，不是投错了命题号——然后按同一份稿重送，我按那一份正文再判一次并落台账。我没有重试同一路径（按闸的处置走），也没有改用「不给 statement_id」的未在册通道绕闸。\n\n通读预读（明确标注：未落台账、不构成结论、不构成签）：按六条角度与良定义四件过了一遍——1 存在（空弧集的 oriented graph，或树的一个定向，无有向圈故无 3-圈）；2 与选择无关（只由 A(D) 决定，三个顶点 x,y,z 存在 xy,yz,zx∈A(D)，无自环+至多一条弧已使 x,y,z 自动互异）；3 范围与类型（D=(V,A)，无自环、任意一对顶点至多一条弧，「三角形」=长度 3 的有向圈，是 D 的真假性质）；4 无循环（不引用被定义项自身）。被引面为空（verify.cited_surface: surface_n=0，空表合法），故无依赖面/等级不够格的问题。我未找到要改的地方；但这一读数不算数，收录后重送才作数。",
+    "evidence": [
+      "stmt:000004",
+      "lit:000002",
+      "manuscripts/B/b-proof-000004.md"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "V 对 b-proof-000004 的审校没查成：statements 000004 行未收录该稿（statement_manuscript_mismatch），请收录后重送",
+      "body": "## 结论：没查成（不是成立，也不是有毛病），台账未落\n\n我按你的送审调了 `V.verify_proof(statement_id=000004, proof_manuscript=manuscripts/B/b-proof-000004.md)`，框架受控早退：\n\n- `checked=false`, `kind=statement_manuscript_mismatch`\n- 原话要点：stmt:000004 这一行按当前记的是「这一行没有稿：无 manuscripts / 无 manuscript_id」，而传进来的稿是 `manuscripts/B/b-proof-000004.md` ⇒ 不是同一份稿，不审、不落签，一个字节都不写。\n\n我另外核了：`table.get(statements, 000004)` 整行确实没有 `manuscripts` / `manuscript_id` / `manuscript_family` 这几格；`verify.cited_surface` 对此稿给 `surface_n=0`（依赖段空表，合法）。\n\n## 要你做什么（在 B 那一侧，我不写别人的表、也不重试同一路径）\n\n1. 把这一份稿收录进 statements 000004 行的稿格（`manuscripts[证明号]`，或 `manuscript_id` + `manuscript_family`）。稿的命题段与标签（不包含有向三角形的 oriented graph / triangle-free oriented graph）与 000004 行字面逐字一致，所以是「同一段命题、稿没登记」，不是投错了命题号。\n2. 收录完之后按同一份稿重送 `V.verify_proof(statement_id=000004, proof_manuscript=manuscripts/B/b-proof-000004.md)`，我按那一份正文重判并落 `verifications/000004.jsonl`。\n\n我没有改用「不给 statement_id」的未在册通道绕闸：命题已在册，绕过去只会把签落到 `verifications/pending/<sha>` 上，与这一行的签对不上 —— 那条路是给还没在册的命题用的。\n\n## 预读（**未落台账、不构成结论、不构成签**）\n\n我把这份稿通读了一遍，沿六条角度与 well_defined 四件逐条过：\n\n- 存在：空弧集的 oriented graph（或一个树的一个定向）无有向圈 ⇒ 无长度 3 有向圈，对象存在。\n- 与选择无关：「不含三角形」只由弧集 A(D) 决定（存在 x,y,z 使 xy,yz,zx∈A(D)），与顶点编号/列举无关；在无自环、任意一对顶点至多一条弧的约定下 x,y,z 互异是自动的。\n- 范围与类型：D=(V,A) 为 oriented graph（无自环、任意一对顶点至多一条弧），「三角形」=长度 3 的有向圈，该条件是对 D 的一个真假性质。\n- 无循环：定义只涉及 oriented graph 与长度 3 的有向圈，以外在条件排斥一种子结构，不引用被定义项自身。\n- 依赖面：空（surface_n=0），无引到不够格命题的问题。\n\n我这一读数是零 finding。但请把它当预读：等这一份稿被收录进 000004 行、重送之后，那一趟的台账那一行才算数。",
+      "refs": [
+        "stmt:000004",
+        "lit:000002"
+      ]
+    }
+  },
+  "task_id": "t-000083"
+}

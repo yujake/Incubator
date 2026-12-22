@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:58:08+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3664,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核完成，结论：**成立**（findings 为空）——已落台账 v-000005，并已签发落盘。\\n\\n**被审对象**：`manuscripts/B/b-proof-000042.md`，stmt:000042（concept「vertex-disjoint triangles」，statement_full：顶点不相交的三角形。；顶点集互不相交的两个或多个三角形。）；正文 sha256 = `c7645cb46e6a1116e94d77ac3cd508593c26dce4efd0e39db1b33ac08f9dc1b6`（proof_chars=358）。\\n\\n**两态结论与路径**：第一次带号送审被闸挡为 `statement_scope_fault_unamended`（v-000002 曾把缺陷归到命题层，而命题原文未动）。核该条原话后确认：v-000002 指出的两处（① 命题写「两个或多个」而证明把对象放宽为可含空族的「若干」，未区分 1 个与 ≥2 个；② 「量词域有限非空」未点明且与空族容许相冲突）都已由**本稿证明正文**改掉 —— 现稿写「由至少两个三角形（3 顶点完全子图）组成的集合」，并写明「族的基数至少为 2」「量词域是『一切有限简单图 G』，非空（K₆ 上即有这样的族）」「G…顶点集有限，不要求非空」。缺陷不在命题层，故按闸给出的出路显式给 `defect_scope=\\\"proof\\\"` 撤回归类，闸放行（rows=3，incoming_scope=proof，retraction.axis=fault，blocked=false），照常判。\\n\\n**六条角度逐条过**：①前提——「至少两个」「有限简单图」「顶点集不要求非空」都被用到且与命题字面一致；②计算——K₆ 把 6 个顶点分成两个 3 元集各取三角形，因 K₆ 完全，两个三角形各自成 3 顶点完全子图且顶点集不交，构造正确；无边图/无三角形有限图确无此族，反例正确；③逻辑——量词域已点明为「一切有限简单图 G」，存在性只断言「并非每个 G 都有、K₆ 有实例」，未作全称推广（v-000001 的错误推广已消）；④强度——结论未强于命题（命题为定义式，证明未添断言）；⑤台账一致——证明字面与 statements 000042 的 statement_full 一致，kind=concept 等级现算 not_applicable；⑥依赖面——`verify.cited_surface` 读数 surface_n=0、not_in_ledger=[]、problems=[]，正文无 `stmt:` 引用，`## 依赖` 空表是合法声明；「triangle」在证明内自足地写成「3 顶点完全子图」，台账中亦无以「triangle」为 label 的先行命题必须引，故无该引而未引。\\n\\n**签发读数**：review_passes 两转 clean（v-000004 成立、streak=1；v-000005 成立、streak=2），need=2、count_unit=manuscript+proof_sha256、decided_by=secretary_judge，decision=签发、issued=true、landed=true；签块已落回 `manuscripts/B/b-proof-000042.md`（落签后重登记 sha256=`98c3a0ef7054d3173a6036b8bb2b21e51d95952651b74f93b0c2211f064bd84a`，bytes=2033，body_sha256 仍为 c7645cb4…，body_mismatch=false）。五元位第 3 位与命题行由 B 收录时认领，不在我这一侧。\\n\\n**报告质量读数（不作 finding）**：secretary_judge 记 `report_gap=\\\"未记录反例尝试的具体构造或位置\\\"`；按政策，报告未写反例尝试记录不算证明缺陷，`findings` 为空才是「成立」，故未据此改判。\\n\\n**未决/交回派活方**：无需 B 再改命题（收回提案层归类已由这一次 `defect_scope=proof` 完成）；若要留痕，B 收录时按 v-000005 与上述正文 sha 认领即可。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-205806-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\"",
+ "payload_sha256": "08c4999cf143a6311d2da1a3cc62933f68b35774f7a4466cf7c8284c2712ca16",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000523"
+}

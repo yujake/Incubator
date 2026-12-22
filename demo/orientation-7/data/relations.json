@@ -1,4 +1,2955 @@
 {
   "schema_version": 2,
-  "rows": []
+  "rows": [
+    {
+      "relation_id": "000000",
+      "concept_ids": [
+        "000002",
+        "000003"
+      ],
+      "description": "oriented graph 是一种不包含 2-cycles 的 digraph。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "A digraph D is an oriented graph if it does not contain 2-cycles",
+      "quote_normalized": "a digraph d is an oriented graph if it does not contain 2-cycles",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[1085:1149]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[1085:1149]",
+      "quote_call_sha256": "",
+      "statement": "oriented graph 是一种不包含 2-cycles 的 digraph。",
+      "concept_group_key": "000002|000003",
+      "dedup_key": "000002|000003::21eb0e19979f80ea",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000001",
+      "concept_ids": [
+        "000004",
+        "000005"
+      ],
+      "description": "triangle-free oriented graph 不包含有向三角形。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "So, an oriented graph is called triangle-free if it does not contain directed triangles.",
+      "quote_normalized": "so, an oriented graph is called triangle-free if it does not contain directed triangles.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[1242:1330]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[1242:1330]",
+      "quote_call_sha256": "",
+      "statement": "triangle-free oriented graph 不包含有向三角形。",
+      "concept_group_key": "000004|000005",
+      "dedup_key": "000004|000005::715da33dd9767f2a",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000002",
+      "concept_ids": [
+        "000006",
+        "000007",
+        "000008"
+      ],
+      "description": "minimum semidegree 取 minimum outdegree 与 minimum indegree 的最小值。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "minimum semidegree δ0(D) = min{δ+(D), δ−(D)}.",
+      "quote_normalized": "minimum semidegree δ0(d) = min{δ+(d), δ-(d)}.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[1792:1837]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[1792:1837]",
+      "quote_call_sha256": "",
+      "statement": "minimum semidegree 取 minimum outdegree 与 minimum indegree 的最小值。",
+      "concept_group_key": "000006|000007|000008",
+      "dedup_key": "000006|000007|000008::2a4bfcfea65fc99f",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000003",
+      "concept_ids": [
+        "000005",
+        "000009"
+      ],
+      "description": "长度为 l 的有向环称为 l-cycle，而 3-cycle 也称为 triangle。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "We refer to cycles of length l as l-cycles and a 3-cycle is also called\na triangle.",
+      "quote_normalized": "we refer to cycles of length l as l-cycles and a 3-cycle is also called a triangle.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[1001:1084]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[1001:1084]",
+      "quote_call_sha256": "",
+      "statement": "长度为 l 的有向环称为 l-cycle，而 3-cycle 也称为 triangle。",
+      "concept_group_key": "000005|000009",
+      "dedup_key": "000005|000009::0c9347d0e5f71cc5",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000004",
+      "concept_ids": [
+        "000006",
+        "000010"
+      ],
+      "description": "该猜想断言：n 个顶点、minimum outdegree 为 d 的 digraph 含有长度至多 ⌈n/d⌉ 的环。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "Any digraph on n vertices with mini-\nmum outdegree d contains a cycle of length at most ⌈n/d⌉.",
+      "quote_normalized": "any digraph on n vertices with minimum outdegree d contains a cycle of length at most ⌈n/d⌉.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[2072:2164]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[2072:2164]",
+      "quote_call_sha256": "",
+      "statement": "该猜想断言：n 个顶点、minimum outdegree 为 d 的 digraph 含有长度至多 ⌈n/d⌉ 的环。",
+      "concept_group_key": "000006|000010",
+      "dedup_key": "000006|000010::12b44713ec8bbf00",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000005",
+      "concept_ids": [
+        "000004",
+        "000008",
+        "000009"
+      ],
+      "description": "在 triangle-free oriented graph 中，若 minimum semidegree 达到给定阈值，则每个顶点都在指定长度范围内的 l-cycle 上。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "Let ε < (3−2α0)/(4−2α0) be a positive real and D be a triangle-\nfree oriented graph on n vertices. If δ0(D) ⩾(1/(4 −2α0) + ε)n, then for any vertex\nv ∈V (D), D contains an l-cycle through v for each 4 ⩽l < (4−2α0)εn/(3−2α0)+2.",
+      "quote_normalized": "let ε <(3-2α0)/(4-2α0) be a positive real and d be a trianglefree oriented graph on n vertices. if δ0(d) ⩾(1/(4 -2α0) + ε)n, then for any vertex v ∈v (d), d contains an l-cycle through v for each 4 ⩽l <(4-2α0)εn/(3-2α0)+2.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[1749:1971]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[1749:1971]",
+      "quote_call_sha256": "",
+      "statement": "在 triangle-free oriented graph 中，若 minimum semidegree 达到给定阈值，则每个顶点都在指定长度范围内的 l-cycle 上。",
+      "concept_group_key": "000004|000008|000009",
+      "dedup_key": "000004|000008|000009::dbc745a7891b0b34",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000006",
+      "concept_ids": [
+        "000004",
+        "000012"
+      ],
+      "description": "若 triangle-free oriented graph 的 minimum semidegree 至少 αn，则其 diameter 至多 4。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "If D is a triangle-free oriented graph on n vertices with δ0(D) ⩾αn,\nthen the diameter of D is at most 4.",
+      "quote_normalized": "if d is a triangle-free oriented graph on n vertices with δ0(d) ⩾αn, then the diameter of d is at most 4.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[596:701]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[596:701]",
+      "quote_call_sha256": "",
+      "statement": "若 triangle-free oriented graph 的 minimum semidegree 至少 αn，则其 diameter 至多 4。",
+      "concept_group_key": "000004|000012",
+      "dedup_key": "000004|000012::9cd40156c049ed43",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000007",
+      "concept_ids": [
+        "000004",
+        "000013"
+      ],
+      "description": "在满足相应 minimum semidegree 条件的 triangle-free oriented graph 中，每个顶点与其出邻域组成的诱导结构含有 transitive triangle。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "If D is a triangle-free oriented graph on n vertices with δ0(D) ⩾βn,\nthen for any vertex x, D[{x} ∪N +(x)] contains at least one transitive triangle.",
+      "quote_normalized": "if d is a triangle-free oriented graph on n vertices with δ0(d) ⩾βn, then for any vertex x, d[{x} ∪n +(x)] contains at least one transitive triangle.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[1464:1613]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[1464:1613]",
+      "quote_call_sha256": "",
+      "statement": "在满足相应 minimum semidegree 条件的 triangle-free oriented graph 中，每个顶点与其出邻域组成的诱导结构含有 transitive triangle。",
+      "concept_group_key": "000004|000013",
+      "dedup_key": "000004|000013::d33f370d57209774",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000008",
+      "concept_ids": [
+        "000011",
+        "000012"
+      ],
+      "description": "diameter 是所有有序顶点对之间 distance 的最大值。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "The diameter of D is the maximum distance\nbetween any ordered pair of vertices.",
+      "quote_normalized": "the diameter of d is the maximum distance between any ordered pair of vertices.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[448:527]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[448:527]",
+      "quote_call_sha256": "",
+      "statement": "diameter 是所有有序顶点对之间 distance 的最大值。",
+      "concept_group_key": "000011|000012",
+      "dedup_key": "000011|000012::f53dac86d9415587",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000009",
+      "concept_ids": [
+        "000003",
+        "000005",
+        "000006"
+      ],
+      "description": "定理指出：minimum outdegree 至少 0.3465n 的 n 顶点 digraph 含有 triangle。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "Every n-vertex digraph with minimum\noutdegree at least 0.3465n contains a triangle.",
+      "quote_normalized": "every n-vertex digraph with minimum outdegree at least 0.3465n contains a triangle.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[143:226]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[143:226]",
+      "quote_call_sha256": "",
+      "statement": "定理指出：minimum outdegree 至少 0.3465n 的 n 顶点 digraph 含有 triangle。",
+      "concept_group_key": "000003|000005|000006",
+      "dedup_key": "000003|000005|000006::901459040b662d5e",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000010",
+      "concept_ids": [
+        "000005",
+        "000013"
+      ],
+      "description": "transitive triangle 由无向 3-cycle 定向得到，并且不形成有向 triangle。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "A transitive triangle is obtained by orienting the edges of an undirected 3-cycle\nsuch that it does not form a directed triangle.",
+      "quote_normalized": "a transitive triangle is obtained by orienting the edges of an undirected 3-cycle such that it does not form a directed triangle.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[1323:1452]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[1323:1452]",
+      "quote_call_sha256": "",
+      "statement": "transitive triangle 由无向 3-cycle 定向得到，并且不形成有向 triangle。",
+      "concept_group_key": "000005|000013",
+      "dedup_key": "000005|000013::44c8027ee6cc1b7f",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000011",
+      "concept_ids": [
+        "000002",
+        "000014"
+      ],
+      "description": "xy-butterfly 是一种具有指定顶点和指定弧集的定向图结构。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 7,
+        "end": 7,
+        "label": "p. 7"
+      },
+      "quote": "An\nxy-butterﬂy is an oriented graph with vertices x, y, a, b, c, d, e and with arcs xa,\nxb, ab, bc, bd, cd, de, dy and ey (see Figure 1).",
+      "quote_normalized": "an xy-butterfly is an oriented graph with vertices x, y, a, b, c, d, e and with arcs xa, xb, ab, bc, bd, cd, de, dy and ey (see figure 1).",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:7-7，试过 未记）；命中区间 p7:norm[72:210]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p7:norm[72:210]",
+      "quote_call_sha256": "",
+      "statement": "xy-butterfly 是一种具有指定顶点和指定弧集的定向图结构。",
+      "concept_group_key": "000002|000014",
+      "dedup_key": "000002|000014::fcadce47ed29044a",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 7,
+        "window": "declared:7-7",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000012",
+      "concept_ids": [
+        "000009",
+        "000014"
+      ],
+      "description": "xy-butterfly 可用于构造含 x 的 l-cycle：其内部的 y-x 路径可与蝴蝶中的 x-y 路径组合。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 7,
+        "end": 7,
+        "label": "p. 7"
+      },
+      "quote": "The crucial fact about a butterﬂy is\nthat it contains x-y paths of lengths 3, 4, 5 and 6, and is thus a useful tool in ﬁnding\ncycles of prescribed length: any y-x path of length l −3, l −4, l −5 or l −6 whose\ninterior avoids the xy-butterﬂy can yield an l-cycle containing x.",
+      "quote_normalized": "the crucial fact about a butterfly is that it contains x-y paths of lengths 3, 4, 5 and 6, and is thus a useful tool in finding cycles of prescribed length: any y-x path of length l -3, l -4, l -5 or l -6 whose interior avoids the xy-butterfly can yield an l-cycle containing x.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:7-7，试过 未记）；命中区间 p7:norm[211:489]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p7:norm[211:489]",
+      "quote_call_sha256": "",
+      "statement": "xy-butterfly 可用于构造含 x 的 l-cycle：其内部的 y-x 路径可与蝴蝶中的 x-y 路径组合。",
+      "concept_group_key": "000009|000014",
+      "dedup_key": "000009|000014::0bb8c6bbcd8f9502",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 7,
+        "window": "declared:7-7",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000013",
+      "concept_ids": [
+        "000013",
+        "000018"
+      ],
+      "description": "对任意顶点 x，子图 D[{x} ∪ N +(x)] 含有传递三角形。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 9,
+        "end": 9,
+        "label": "p. 9"
+      },
+      "quote": "For any x ∈V (D), D[{x} ∪N +(x)]\ncontains a transitive triangle by Lemma 2.2.",
+      "quote_normalized": "for any x ∈v (d), d[{x} ∪n +(x)] contains a transitive triangle by lemma 2.2.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:9-9，试过 未记）；命中区间 p9:norm[36:113]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p9:norm[36:113]",
+      "quote_call_sha256": "",
+      "statement": "对任意顶点 x，子图 D[{x} ∪ N +(x)] 含有传递三角形。",
+      "concept_group_key": "000013|000018",
+      "dedup_key": "000013|000018::d320092e8b250a33",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 9,
+        "window": "declared:9-9",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000014",
+      "concept_ids": [
+        "000015",
+        "000020"
+      ],
+      "description": "D 的每个顶点都包含在一个 4-cycle 中。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 8,
+        "end": 8,
+        "label": "p. 8"
+      },
+      "quote": "Lemma 2.5. Each vertex of D is contained in a 4-cycle.",
+      "quote_normalized": "lemma 2.5. each vertex of d is contained in a 4-cycle.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:8-8，试过 未记）；命中区间 p8:norm[748:802]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p8:norm[748:802]",
+      "quote_call_sha256": "",
+      "statement": "D 的每个顶点都包含在一个 4-cycle 中。",
+      "concept_group_key": "000015|000020",
+      "dedup_key": "000015|000020::9f7aaccd3f83915c",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 8,
+        "window": "declared:8-8",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000015",
+      "concept_ids": [
+        "000016",
+        "000020"
+      ],
+      "description": "D 的每个顶点都包含在一个 5-cycle 中。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 8,
+        "end": 8,
+        "label": "p. 8"
+      },
+      "quote": "Lemma 2.6. Each vertex of D is contained in a 5-cycle.",
+      "quote_normalized": "lemma 2.6. each vertex of d is contained in a 5-cycle.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:8-8，试过 未记）；命中区间 p8:norm[1413:1467]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p8:norm[1413:1467]",
+      "quote_call_sha256": "",
+      "statement": "D 的每个顶点都包含在一个 5-cycle 中。",
+      "concept_group_key": "000016|000020",
+      "dedup_key": "000016|000020::854f18b8eb429ec9",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 8,
+        "window": "declared:8-8",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000016",
+      "concept_ids": [
+        "000017",
+        "000020"
+      ],
+      "description": "D 的每个顶点都包含在一个 6-cycle 中。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 9,
+        "end": 9,
+        "label": "p. 9"
+      },
+      "quote": "Lemma 2.7. Each vertex of D is contained in a 6-cycle.",
+      "quote_normalized": "lemma 2.7. each vertex of d is contained in a 6-cycle.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:9-9，试过 未记）；命中区间 p9:norm[621:675]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p9:norm[621:675]",
+      "quote_call_sha256": "",
+      "statement": "D 的每个顶点都包含在一个 6-cycle 中。",
+      "concept_group_key": "000017|000020",
+      "dedup_key": "000017|000020::95038ba159b5993f",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 9,
+        "window": "declared:9-9",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000017",
+      "concept_ids": [
+        "000009",
+        "000020"
+      ],
+      "description": "D 的每个顶点都包含在一个长度 l 的圈中，其中 l 满足给定的范围条件。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 7,
+        "end": 7,
+        "label": "p. 7"
+      },
+      "quote": "Lemma 2.4. Each vertex of D is contained in an l-cycle for each 7 ⩽l <\nεn/(1 −α) + 2 = (4 −2α0)εn/(3 −2α0) + 2.",
+      "quote_normalized": "lemma 2.4. each vertex of d is contained in an l-cycle for each 7 ⩽l <εn/(1 -α) + 2 = (4 -2α0)εn/(3 -2α0) + 2.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:7-7，试过 未记）；命中区间 p7:norm[1432:1542]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p7:norm[1432:1542]",
+      "quote_call_sha256": "",
+      "statement": "D 的每个顶点都包含在一个长度 l 的圈中，其中 l 满足给定的范围条件。",
+      "concept_group_key": "000009|000020",
+      "dedup_key": "000009|000020::bb4bb47becc79664",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 7,
+        "window": "declared:7-7",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000018",
+      "concept_ids": [
+        "000018",
+        "000019"
+      ],
+      "description": "对任意顶点 x，可分别选取 αn 个出邻点和 αn 个入邻点组成集合 X 与 Y。",
+      "lit_id": "000002",
+      "page_range": {
+        "start": 8,
+        "end": 8,
+        "label": "p. 8"
+      },
+      "quote": "For any x ∈V (D), let X be a set of αn outneighbours and Y be a set\nof αn inneighbours of x.",
+      "quote_normalized": "for any x ∈v (d), let x be a set of αn outneighbours and y be a set of αn inneighbours of x.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:8-8，试过 未记）；命中区间 p8:norm[814:906]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p8:norm[814:906]",
+      "quote_call_sha256": "",
+      "statement": "对任意顶点 x，可分别选取 αn 个出邻点和 αn 个入邻点组成集合 X 与 Y。",
+      "concept_group_key": "000018|000019",
+      "dedup_key": "000018|000019::b2ec9ace34eb2e89",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:08+08:00",
+      "merged_at": "2026-12-22T18:54:08+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 8,
+        "window": "declared:8-8",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000019",
+      "concept_ids": [
+        "000023",
+        "000024"
+      ],
+      "description": "The characterization identifies the balanced complete bipartite graph as the only n-vertex graph attaining exactly the specified extremal orientation count, thereby determining the extremal families.",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 1,
+        "end": 1,
+        "label": "p. 1"
+      },
+      "quote": "characterize the extremal families by showing that the balanced\ncomplete bipartite graph with n vertices is the only n-vertex graph for which there\nare exactly 2⌊n2/4⌋such orientations.",
+      "quote_normalized": "characterize the extremal families by showing that the balanced complete bipartite graph with n vertices is the only n-vertex graph for which there are exactly 2⌊n2/4⌋such orientations.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:1-1，试过 未记）；命中区间 p1:norm[527:712]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p1:norm[527:712]",
+      "quote_call_sha256": "",
+      "statement": "The characterization identifies the balanced complete bipartite graph as the only n-vertex graph attaining exactly the specified extremal orientation count, thereby determining the extremal families.",
+      "concept_group_key": "000023|000024",
+      "dedup_key": "000023|000024::dad95b13c0ec238d",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 1,
+        "window": "declared:1-1",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000020",
+      "concept_ids": [
+        "000023",
+        "000026"
+      ],
+      "description": "Among n-vertex graphs, the orientation count reaches the stated bound if and only if the graph is the balanced complete bipartite graph.",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "Furthermore, among all graphs G\nwith n vertices, D(G, K↻\n3 ) = 2⌊n2/4⌋if and only if G ≃K⌊n/2⌋,⌈n/2⌉.",
+      "quote_normalized": "furthermore, among all graphs g with n vertices, d(g, k↻ 3) = 2⌊n2/4⌋if and only if g ≃k⌊n/2⌋,⌈n/2⌉.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[762:862]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[762:862]",
+      "quote_call_sha256": "",
+      "statement": "Among n-vertex graphs, the orientation count reaches the stated bound if and only if the graph is the balanced complete bipartite graph.",
+      "concept_group_key": "000023|000026",
+      "dedup_key": "000023|000026::32ce615e1fc1932a",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000021",
+      "concept_ids": [
+        "000025",
+        "000027"
+      ],
+      "description": "extG(A, B) captures the maximum number of ways to extend a K↻3-free orientation of G[A]∪G[B] to G[A∪B] through orientations of the edges between A and B that are compatible with the fixed orientation.",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "It is useful to have an upper bound on number of K↻\n3 -free orientations of EG(A, B) that\nare compatible with a ﬁxed orientation of G[A] ∪G[B]. This quantity is precisely the\nmaximum number of ways one can extend a K↻\n3 -free orientation of G[A] ∪G[B] to a\nK↻\n3 -free orientation of G[A ∪B].",
+      "quote_normalized": "it is useful to have an upper bound on number of k↻ 3 -free orientations of eg(a, b) that are compatible with a fixed orientation of g[a] ∪g[b]. this quantity is precisely the maximum number of ways one can extend a k↻ 3 -free orientation of g[a] ∪g[b] to a k↻ 3 -free orientation of g[a ∪b].",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[0:292]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[0:292]",
+      "quote_call_sha256": "",
+      "statement": "extG(A, B) captures the maximum number of ways to extend a K↻3-free orientation of G[A]∪G[B] to G[A∪B] through orientations of the edges between A and B that are compatible with the fixed orientation.",
+      "concept_group_key": "000025|000027",
+      "dedup_key": "000025|000027::e54d9dae387a5b7b",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000022",
+      "concept_ids": [
+        "000027",
+        "000031"
+      ],
+      "description": "When G[W] is complete, the extension value extG(v, W) equals dG(v, W)+1.",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "Proposition 6. Given a graph G, v ∈V (G) and W ⊆V (G)\\{v}. If G[W] is a complete\ngraph, then extG(v, W) = dG(v, W) + 1.",
+      "quote_normalized": "proposition 6. given a graph g, v ∈v (g) and w ⊆v (g)\\{v}. if g[w] is a complete graph, then extg(v, w) = dg(v, w) + 1.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[1536:1655]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[1536:1655]",
+      "quote_call_sha256": "",
+      "statement": "When G[W] is complete, the extension value extG(v, W) equals dG(v, W)+1.",
+      "concept_group_key": "000027|000031",
+      "dedup_key": "000027|000031::e8dcb8505dea40ba",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000023",
+      "concept_ids": [
+        "000031",
+        "000032"
+      ],
+      "description": "dG(v, W) is defined as the number of neighbors of v in the clique W.",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "Given a graph G, a vertex v ∈V (G) and a clique W ⊆V (G) \\ {v}, we denote\nby dG(v, W) the number of neighbors of v in W.",
+      "quote_normalized": "given a graph g, a vertex v ∈v (g) and a clique w ⊆v (g) \\ {v}, we denote by dg(v, w) the number of neighbors of v in w.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[998:1118]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[998:1118]",
+      "quote_call_sha256": "",
+      "statement": "dG(v, W) is defined as the number of neighbors of v in the clique W.",
+      "concept_group_key": "000031|000032",
+      "dedup_key": "000031|000032::296a2f89dbd24cdc",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000024",
+      "concept_ids": [
+        "000028",
+        "000029"
+      ],
+      "description": "A transitive orientation induces a unique ordering of the vertices called its transitive ordering.",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "is a transitive orientation, which thus induces a unique\nordering (v1, . . . , vk) of the vertices of A, called the transitive ordering",
+      "quote_normalized": "is a transitive orientation, which thus induces a unique ordering (v1,..., vk) of the vertices of a, called the transitive ordering",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[783:914]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[783:914]",
+      "quote_call_sha256": "",
+      "statement": "A transitive orientation induces a unique ordering of the vertices called its transitive ordering.",
+      "concept_group_key": "000028|000029",
+      "dedup_key": "000028|000029::ccd7e14e5bfd729b",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000025",
+      "concept_ids": [
+        "000027",
+        "000033"
+      ],
+      "description": "The corollary bounds the number of extensions extG(A, B) when A is a maximum clique of G and B is an edge.",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "The following corollary bounds the number of extensions extG(A, B) when A is a\nmaximum clique of G and B = {u, v} is an edge.",
+      "quote_normalized": "the following corollary bounds the number of extensions extg(a, b) when a is a maximum clique of g and b = {u, v} is an edge.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[181:306]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[181:306]",
+      "quote_call_sha256": "",
+      "statement": "The corollary bounds the number of extensions extG(A, B) when A is a maximum clique of G and B is an edge.",
+      "concept_group_key": "000027|000033",
+      "dedup_key": "000027|000033::679e4aacbecc19c5",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000026",
+      "concept_ids": [
+        "000035",
+        "000037"
+      ],
+      "description": "Lemma 9 considers a K4-free graph together with two disjoint cliques of size 2.",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "Let G be a K4-free graph and let A, B ⊆V (G) be disjoint cliques of size 2.",
+      "quote_normalized": "let g be a k4-free graph and let a, b ⊆v (g) be disjoint cliques of size 2.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[1552:1627]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[1552:1627]",
+      "quote_call_sha256": "",
+      "statement": "Lemma 9 considers a K4-free graph together with two disjoint cliques of size 2.",
+      "concept_group_key": "000035|000037",
+      "dedup_key": "000035|000037::584417cdd31b96a2",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000027",
+      "concept_ids": [
+        "000035",
+        "000036"
+      ],
+      "description": "In a K4-free graph, if G[B] induces a copy of K−4, then the vertex u has exactly three neighbors in B spanning an induced path.",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "Since G is K4-free and G[B] induces a\ncopy of K−\n4 , the vertex u must have exactly three neighbors in B, which span an induced\npath v1v2v3.",
+      "quote_normalized": "since g is k4-free and g[b] induces a copy of k- 4, the vertex u must have exactly three neighbors in b, which span an induced path v1v2v3.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[831:970]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[831:970]",
+      "quote_call_sha256": "",
+      "statement": "In a K4-free graph, if G[B] induces a copy of K−4, then the vertex u has exactly three neighbors in B spanning an induced path.",
+      "concept_group_key": "000035|000036",
+      "dedup_key": "000035|000036::fe39f870af54eb67",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000028",
+      "concept_ids": [
+        "000027",
+        "000035"
+      ],
+      "description": "An upper bound for extG(A, B) is provided in a specific configuration of a K4-free graph G.",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "We now provide an upper bound for extG(A, B) (see Lemma 12 below) in a speciﬁc\nconﬁguration of a K4-free graph G, and subsets of vertices A and B, which is proved using\nthe following proposition.",
+      "quote_normalized": "we now provide an upper bound for extg(a, b) (see lemma 12 below) in a specific configuration of a k4-free graph g, and subsets of vertices a and b, which is proved using the following proposition.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[1349:1546]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[1349:1546]",
+      "quote_call_sha256": "",
+      "statement": "An upper bound for extG(A, B) is provided in a specific configuration of a K4-free graph G.",
+      "concept_group_key": "000027|000035",
+      "dedup_key": "000027|000035::d4c89b9f2511b75a",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000029",
+      "concept_ids": [
+        "000039",
+        "000040"
+      ],
+      "description": "K1,ℓ,ℓ 的顶点可划分为 {v}∪A∪B，是一个完全三部图。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 7,
+        "end": 7,
+        "label": "p. 7"
+      },
+      "quote": "Let K1,ℓ,ℓbe a complete tripartite graph with vertex partition {v} ∪A ∪B.",
+      "quote_normalized": "let k1,l,lbe a complete tripartite graph with vertex partition {v} ∪a ∪b.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:7-7，试过 未记）；命中区间 p7:norm[269:342]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p7:norm[269:342]",
+      "quote_call_sha256": "",
+      "statement": "K1,ℓ,ℓ 的顶点可划分为 {v}∪A∪B，是一个完全三部图。",
+      "concept_group_key": "000039|000040",
+      "dedup_key": "000039|000040::c6f8b6dfe6bdaf30",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 7,
+        "window": "declared:7-7",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000030",
+      "concept_ids": [
+        "000026",
+        "000027"
+      ],
+      "description": "将图 G 的顶点划分为 A、B 后，可从 extG(A, B) 的定义得到 D(G, K↻3) 的分解上界。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 7,
+        "end": 7,
+        "label": "p. 7"
+      },
+      "quote": "For a partition of the vertices of a graph G into sets A and B we have, from\nthe deﬁnition of extG(A, B), that",
+      "quote_normalized": "for a partition of the vertices of a graph g into sets a and b we have, from the definition of extg(a, b), that",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:7-7，试过 未记）；命中区间 p7:norm[1014:1125]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p7:norm[1014:1125]",
+      "quote_call_sha256": "",
+      "statement": "将图 G 的顶点划分为 A、B 后，可从 extG(A, B) 的定义得到 D(G, K↻3) 的分解上界。",
+      "concept_group_key": "000026|000027",
+      "dedup_key": "000026|000027::cdf9bffb274f2918",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 7,
+        "window": "declared:7-7",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000031",
+      "concept_ids": [
+        "000027",
+        "000030"
+      ],
+      "description": "当 A 是团时，定义 mA,B 并用其给出 extG(A, B) 的界。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 7,
+        "end": 7,
+        "label": "p. 7"
+      },
+      "quote": "When A is a clique, we deﬁne mA,B = max{|N(v, B)| + 1 : v ∈A} and use the bound",
+      "quote_normalized": "when a is a clique, we define ma,b = max{|n(v, b)| + 1: v ∈a} and use the bound",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:7-7，试过 未记）；命中区间 p7:norm[1182:1261]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p7:norm[1182:1261]",
+      "quote_call_sha256": "",
+      "statement": "当 A 是团时，定义 mA,B 并用其给出 extG(A, B) 的界。",
+      "concept_group_key": "000027|000030",
+      "dedup_key": "000027|000030::768968a807afa8ef",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 7,
+        "window": "declared:7-7",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000032",
+      "concept_ids": [
+        "000026",
+        "000035"
+      ],
+      "description": "对 K4-free 图，可用 Lemma 12 来界定两个三角形之间的扩展数，从而帮助计数 K↻3-free 定向。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 7,
+        "end": 7,
+        "label": "p. 7"
+      },
+      "quote": "For K4-free graphs we may use Lemma 12 to bound the number of extensions\nbetween two triangles.",
+      "quote_normalized": "for k4-free graphs we may use lemma 12 to bound the number of extensions between two triangles.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:7-7，试过 未记）；命中区间 p7:norm[1383:1478]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p7:norm[1383:1478]",
+      "quote_call_sha256": "",
+      "statement": "对 K4-free 图，可用 Lemma 12 来界定两个三角形之间的扩展数，从而帮助计数 K↻3-free 定向。",
+      "concept_group_key": "000026|000035",
+      "dedup_key": "000026|000035::e8923fb3c9fa9c0e",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 7,
+        "window": "declared:7-7",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000033",
+      "concept_ids": [
+        "000035",
+        "000042"
+      ],
+      "description": "Lemma 14 的条件包括：H 是 7 顶点 K4-free 图，含三角形和匹配，且不含两个顶点不相交的三角形。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 7,
+        "end": 7,
+        "label": "p. 7"
+      },
+      "quote": "Let H be a K4-free graph with 7 vertices that contains a triangle T, a\nmatching {e1, e2} such that e1 and e2 are not incident to the vertices of T, and that does\nnot contains two vertex-disjoint triangles.",
+      "quote_normalized": "let h be a k4-free graph with 7 vertices that contains a triangle t, a matching {e1, e2} such that e1 and e2 are not incident to the vertices of t, and that does not contains two vertex-disjoint triangles.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:7-7，试过 未记）；命中区间 p7:norm[1579:1784]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p7:norm[1579:1784]",
+      "quote_call_sha256": "",
+      "statement": "Lemma 14 的条件包括：H 是 7 顶点 K4-free 图，含三角形和匹配，且不含两个顶点不相交的三角形。",
+      "concept_group_key": "000035|000042",
+      "dedup_key": "000035|000042::b70daa5b9e7c6e2c",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 7,
+        "window": "declared:7-7",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000034",
+      "concept_ids": [
+        "000026",
+        "000035"
+      ],
+      "description": "在 Lemma 14 的条件下，H 的 K↻3-free 定向数小于 2^12。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 7,
+        "end": 7,
+        "label": "p. 7"
+      },
+      "quote": "Then, D(H, K↻\n3 ) < 212.",
+      "quote_normalized": "then, d(h, k↻ 3) <212.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:7-7，试过 未记）；命中区间 p7:norm[1785:1807]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p7:norm[1785:1807]",
+      "quote_call_sha256": "",
+      "statement": "在 Lemma 14 的条件下，H 的 K↻3-free 定向数小于 2^12。",
+      "concept_group_key": "000026|000035",
+      "dedup_key": "000026|000035::38beb9d84b7daeea",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 7,
+        "window": "declared:7-7",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000035",
+      "concept_ids": [
+        "000027",
+        "000041"
+      ],
+      "description": "若匹配边 e1 与 e2 之间至多有一条边，则 extH(e1, e2) ≤ 2。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 8,
+        "end": 8,
+        "label": "p. 8"
+      },
+      "quote": "First note that if there is at most one edge between e1 and e2, then extH(e1, e2) 󰃑2.",
+      "quote_normalized": "first note that if there is at most one edge between e1 and e2, then exth(e1, e2) 󰃑2.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:8-8，试过 未记）；命中区间 p8:norm[0:85]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p8:norm[0:85]",
+      "quote_call_sha256": "",
+      "statement": "若匹配边 e1 与 e2 之间至多有一条边，则 extH(e1, e2) ≤ 2。",
+      "concept_group_key": "000027|000041",
+      "dedup_key": "000027|000041::cdcecaa877566ecf",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 8,
+        "window": "declared:8-8",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000036",
+      "concept_ids": [
+        "000027",
+        "000041"
+      ],
+      "description": "若 H[e1∪e2] 是 triangle-free，则 EH(e1, e2) ≤ 2，从而 extH(e1, e2) ≤ 4。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 7,
+        "end": 7,
+        "label": "p. 7"
+      },
+      "quote": "H[e1 ∪e2] is triangle-free, EH(e1, e2) 󰃑2 and hence extH(e1, e2) 󰃑4.",
+      "quote_normalized": "h[e1 ∪e2] is triangle-free, eh(e1, e2) 󰃑2 and hence exth(e1, e2) 󰃑4.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:7-7，试过 未记）；命中区间 p7:norm[1974:2042]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p7:norm[1974:2042]",
+      "quote_call_sha256": "",
+      "statement": "若 H[e1∪e2] 是 triangle-free，则 EH(e1, e2) ≤ 2，从而 extH(e1, e2) ≤ 4。",
+      "concept_group_key": "000027|000041",
+      "dedup_key": "000027|000041::22a898c097a8f626",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 7,
+        "window": "declared:7-7",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000037",
+      "concept_ids": [
+        "000035",
+        "000045"
+      ],
+      "description": "在 K4-free 图的结构分析中，Turán 定理用于推出 H1 同构于 K1,2,2。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 8,
+        "end": 8,
+        "label": "p. 8"
+      },
+      "quote": "and, by Tur´an’s Theorem, H1 = H[e1 ∪V (T)] is isomorphic to\nK1,2,2.",
+      "quote_normalized": "and, by tur ́an's theorem, h1 = h[e1 ∪v (t)] is isomorphic to k1,2,2.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:8-8，试过 未记）；命中区间 p8:norm[1071:1140]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p8:norm[1071:1140]",
+      "quote_call_sha256": "",
+      "statement": "在 K4-free 图的结构分析中，Turán 定理用于推出 H1 同构于 K1,2,2。",
+      "concept_group_key": "000035|000045",
+      "dedup_key": "000035|000045::18789569824d5007",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 8,
+        "window": "declared:8-8",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000038",
+      "concept_ids": [
+        "000030",
+        "000043"
+      ],
+      "description": "团数 ω(G) 定义为图 G 中最大团的顶点数。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 8,
+        "end": 8,
+        "label": "p. 8"
+      },
+      "quote": "Recall that the clique number of a graph G, denoted\nby ω(G), is the size of a clique in G with a maximum number of vertices.",
+      "quote_normalized": "recall that the clique number of a graph g, denoted by ω(g), is the size of a clique in g with a maximum number of vertices.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:8-8，试过 未记）；命中区间 p8:norm[1904:2028]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p8:norm[1904:2028]",
+      "quote_call_sha256": "",
+      "statement": "团数 ω(G) 定义为图 G 中最大团的顶点数。",
+      "concept_group_key": "000030|000043",
+      "dedup_key": "000030|000043::62742fc1706a114a",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 8,
+        "window": "declared:8-8",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000039",
+      "concept_ids": [
+        "000026",
+        "000044"
+      ],
+      "description": "在 r=2 的情形，结果由 Mantel 定理推出。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 8,
+        "end": 8,
+        "label": "p. 8"
+      },
+      "quote": "then the result follows from Mantel’s Theorem",
+      "quote_normalized": "then the result follows from mantel's theorem",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:8-8，试过 未记）；命中区间 p8:norm[2528:2573]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p8:norm[2528:2573]",
+      "quote_call_sha256": "",
+      "statement": "在 r=2 的情形，结果由 Mantel 定理推出。",
+      "concept_group_key": "000026|000044",
+      "dedup_key": "000026|000044::0f10903331199a08",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 8,
+        "window": "declared:8-8",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000040",
+      "concept_ids": [
+        "000046",
+        "000047"
+      ],
+      "description": "在该结构下，G′ 是无三角形的，同时 Z 是独立集。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 10,
+        "end": 10,
+        "label": "p. 10"
+      },
+      "quote": "Clearly, G′ is a K3-free graph and Z is an independent set.",
+      "quote_normalized": "clearly, g′ is a k3-free graph and z is an independent set.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:10-10，试过 未记）；命中区间 p10:norm[0:59]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p10:norm[0:59]",
+      "quote_call_sha256": "",
+      "statement": "在该结构下，G′ 是无三角形的，同时 Z 是独立集。",
+      "concept_group_key": "000046|000047",
+      "dedup_key": "000046|000047::66506008d259e2d7",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 10,
+        "window": "declared:10-10",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000041",
+      "concept_ids": [
+        "000046",
+        "000048"
+      ],
+      "description": "由于 G′ 不含三角形，Z 中的顶点不会同时邻接最大匹配 M 中同一条边的两个端点。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 10,
+        "end": 10,
+        "label": "p. 10"
+      },
+      "quote": "G′ is K3-free, no vertex in Z is adjacent to two vertices of the same edge in M",
+      "quote_normalized": "g′ is k3-free, no vertex in z is adjacent to two vertices of the same edge in m",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:10-10，试过 未记）；命中区间 p10:norm[368:447]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p10:norm[368:447]",
+      "quote_call_sha256": "",
+      "statement": "由于 G′ 不含三角形，Z 中的顶点不会同时邻接最大匹配 M 中同一条边的两个端点。",
+      "concept_group_key": "000046|000048",
+      "dedup_key": "000046|000048::0f689759e47020aa",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 10,
+        "window": "declared:10-10",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000042",
+      "concept_ids": [
+        "000004",
+        "000026"
+      ],
+      "description": "当 G 不含三角形时，原文给出 D(G, K↻ 3 ) = 2|E(G)|。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 11,
+        "end": 11,
+        "label": "p. 11"
+      },
+      "quote": "Since G is triangle-free, we have D(G, K↻\n3 ) = 2|E(G)|.",
+      "quote_normalized": "since g is triangle-free, we have d(g, k↻ 3) = 2|e(g)|.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:11-11，试过 未记）；命中区间 p11:norm[260:315]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p11:norm[260:315]",
+      "quote_call_sha256": "",
+      "statement": "当 G 不含三角形时，原文给出 D(G, K↻ 3 ) = 2|E(G)|。",
+      "concept_group_key": "000004|000026",
+      "dedup_key": "000004|000026::20e4d144ff6ac11d",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 11,
+        "window": "declared:11-11",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000043",
+      "concept_ids": [
+        "000023",
+        "000026",
+        "000044"
+      ],
+      "description": "借助 Mantel 定理，当 G 是平衡完全二部图时得到 D(G, K↻ 3 ) = 2⌊n2/4⌋。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 13,
+        "end": 13,
+        "label": "p. 13"
+      },
+      "quote": "By Mantel’s Theorem, we have D(G, K↻\n3 ) = 2⌊n2/4⌋\nwhen G is the balanced complete bipartite graph.",
+      "quote_normalized": "by mantel's theorem, we have d(g, k↻ 3) = 2⌊n2/4⌋ when g is the balanced complete bipartite graph.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:13-13，试过 未记）；命中区间 p13:norm[331:429]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p13:norm[331:429]",
+      "quote_call_sha256": "",
+      "statement": "借助 Mantel 定理，当 G 是平衡完全二部图时得到 D(G, K↻ 3 ) = 2⌊n2/4⌋。",
+      "concept_group_key": "000023|000026|000044",
+      "dedup_key": "000023|000026|000044::180f549de72843a4",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 13,
+        "window": "declared:13-13",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000044",
+      "concept_ids": [
+        "000049",
+        "000050"
+      ],
+      "description": "文中考虑避免强连通锦标赛的图定向，并用 Sk(n) 表示对应的最大定向数。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 12,
+        "end": 12,
+        "label": "p. 12"
+      },
+      "quote": "Consider the number of orientations of graphs that avoids strongly connected tourna-\nments. We denote by Sk(n) the maximum number of orientations of a graph G in which\nno copy of Kk is strongly connected, for every n-vertex graph G.",
+      "quote_normalized": "consider the number of orientations of graphs that avoids strongly connected tournaments. we denote by sk(n) the maximum number of orientations of a graph g in which no copy of kk is strongly connected, for every n-vertex graph g.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:12-12，试过 未记）；命中区间 p12:norm[504:734]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p12:norm[504:734]",
+      "quote_call_sha256": "",
+      "statement": "文中考虑避免强连通锦标赛的图定向，并用 Sk(n) 表示对应的最大定向数。",
+      "concept_group_key": "000049|000050",
+      "dedup_key": "000049|000050::497ae79aef54537d",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 12,
+        "window": "declared:12-12",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000045",
+      "concept_ids": [
+        "000004",
+        "000005"
+      ],
+      "description": "在相应情形下进一步假设 G′ 不含三角形，即具有 triangle-free 性质。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 14,
+        "end": 14,
+        "label": "p. 14"
+      },
+      "quote": "Finally, assume that G′ contains no triangles.",
+      "quote_normalized": "finally, assume that g′ contains no triangles.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:14-14，试过 未记）；命中区间 p14:norm[1481:1527]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p14:norm[1481:1527]",
+      "quote_call_sha256": "",
+      "statement": "在相应情形下进一步假设 G′ 不含三角形，即具有 triangle-free 性质。",
+      "concept_group_key": "000004|000005",
+      "dedup_key": "000004|000005::3fadc93bb5f54b4f",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 14,
+        "window": "declared:14-14",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000046",
+      "concept_ids": [
+        "000004",
+        "000048"
+      ],
+      "description": "在不含三角形的 G′ 情形中，用 G′ 的 maximum matching 的边数来定义变量 x。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 14,
+        "end": 14,
+        "label": "p. 14"
+      },
+      "quote": "Finally, assume that G′ contains no triangles. Then, similarly as before, letting x be\nthe number of edges in a maximum matching of G′",
+      "quote_normalized": "finally, assume that g′ contains no triangles. then, similarly as before, letting x be the number of edges in a maximum matching of g′",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:14-14，试过 未记）；命中区间 p14:norm[1481:1615]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p14:norm[1481:1615]",
+      "quote_call_sha256": "",
+      "statement": "在不含三角形的 G′ 情形中，用 G′ 的 maximum matching 的边数来定义变量 x。",
+      "concept_group_key": "000004|000048",
+      "dedup_key": "000004|000048::52fbd5c444aee353",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 14,
+        "window": "declared:14-14",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000047",
+      "concept_ids": [
+        "000004",
+        "000023",
+        "000044"
+      ],
+      "description": "在 G 为 triangle-free 的情形下，应用 Mantel’s Theorem；除平衡完全二部图 K⌊n/2⌋,⌈n/2⌉ 外，计数严格小于给定上界。",
+      "lit_id": "000000",
+      "page_range": {
+        "start": 16,
+        "end": 16,
+        "label": "p. 16"
+      },
+      "quote": "Case r = 2. Since G is triangle-free, we have D(G, K↻\n3 ) = 2|E(G)|. Thus, by Mantel’s\nTheorem, if G is not isomorphic to K⌊n/2⌋,⌈n/2⌉, we have\nD(G, K↻\n3 ) < 2⌊n2/4⌋.",
+      "quote_normalized": "case r = 2. since g is triangle-free, we have d(g, k↻ 3) = 2|e(g)|. thus, by mantel's theorem, if g is not isomorphic to k⌊n/2⌋,⌈n/2⌉, we have d(g, k↻ 3) <2⌊n2/4⌋.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:16-16，试过 未记）；命中区间 p16:norm[668:831]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p16:norm[668:831]",
+      "quote_call_sha256": "",
+      "statement": "在 G 为 triangle-free 的情形下，应用 Mantel’s Theorem；除平衡完全二部图 K⌊n/2⌋,⌈n/2⌉ 外，计数严格小于给定上界。",
+      "concept_group_key": "000004|000023|000044",
+      "dedup_key": "000004|000023|000044::223ca2c4ceeebd8d",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:54:23+08:00",
+      "merged_at": "2026-12-22T18:54:23+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 16,
+        "window": "declared:16-16",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000048",
+      "concept_ids": [
+        "000051",
+        "000052"
+      ],
+      "description": "A simple graph is triangle-distinct when all of its vertices have distinct triangle-degrees.",
+      "lit_id": "000003",
+      "page_range": {
+        "start": 1,
+        "end": 1,
+        "label": "p. 1"
+      },
+      "quote": "A simple graph is triangle-distinct if\nall its vertices have distinct triangle-degrees.",
+      "quote_normalized": "a simple graph is triangle-distinct if all its vertices have distinct triangle-degrees.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:1-1，试过 未记）；命中区间 p1:norm[483:570]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p1:norm[483:570]",
+      "quote_call_sha256": "",
+      "statement": "A simple graph is triangle-distinct when all of its vertices have distinct triangle-degrees.",
+      "concept_group_key": "000051|000052",
+      "dedup_key": "000051|000052::81aaab3e9dea0ed6",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:55:32+08:00",
+      "merged_at": "2026-12-22T18:55:32+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 1,
+        "window": "declared:1-1",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000049",
+      "concept_ids": [
+        "000052",
+        "000053"
+      ],
+      "description": "The paper poses the question of whether a regular graph can also be triangle-distinct.",
+      "lit_id": "000003",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "Does there exist a regular graph that is triangle-distinct?",
+      "quote_normalized": "does there exist a regular graph that is triangle-distinct?",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[1022:1081]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[1022:1081]",
+      "quote_call_sha256": "",
+      "statement": "The paper poses the question of whether a regular graph can also be triangle-distinct.",
+      "concept_group_key": "000052|000053",
+      "dedup_key": "000052|000053::f3b701de1b242f04",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:55:32+08:00",
+      "merged_at": "2026-12-22T18:55:32+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000050",
+      "concept_ids": [
+        "000052",
+        "000053"
+      ],
+      "description": "No TD graph among those with up to 11 vertices was regular.",
+      "lit_id": "000003",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "none of TD graphs with up to 11 vertices turned out to be regular.",
+      "quote_normalized": "none of td graphs with up to 11 vertices turned out to be regular.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[1553:1619]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[1553:1619]",
+      "quote_call_sha256": "",
+      "statement": "No TD graph among those with up to 11 vertices was regular.",
+      "concept_group_key": "000052|000053",
+      "dedup_key": "000052|000053::1d19e9a50290f8a4",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:55:32+08:00",
+      "merged_at": "2026-12-22T18:55:32+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "weak_only",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述；但有 1 条弱线索（否定词出现与否不一致），它们**不构成矛盾判定**，只作为线索交给 C/D 继续查（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": [
+          {
+            "relation_id": "000049",
+            "strength": "weak",
+            "signals": [
+              "否定标记出现与否不一致（000049 neg=False / 000050 neg=True）—— **这只是线索，不是对立主张**"
+            ],
+            "strong_signals": [],
+            "weak_signals": [
+              "否定标记出现与否不一致（000049 neg=False / 000050 neg=True）—— **这只是线索，不是对立主张**"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "relation_id": "000051",
+      "concept_ids": [
+        "000051",
+        "000052",
+        "000053",
+        "000054"
+      ],
+      "description": "For an r-regular TD graph, diagonal entries of A2 represent vertex degrees, while those of A3 represent twice the triangle-degrees.",
+      "lit_id": "000003",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "If A denotes the adjacency matrix of an r-regular TD\ngraph G with n vertices, then the diagonal entries of A2 represent the vertex\ndegrees, while the diagonal entries of A3 represent twice the triangle-degrees.",
+      "quote_normalized": "if a denotes the adjacency matrix of an r-regular td graph g with n vertices, then the diagonal entries of a2 represent the vertex degrees, while the diagonal entries of a3 represent twice the triangle-degrees.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[1705:1915]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[1705:1915]",
+      "quote_call_sha256": "",
+      "statement": "For an r-regular TD graph, diagonal entries of A2 represent vertex degrees, while those of A3 represent twice the triangle-degrees.",
+      "concept_group_key": "000051|000052|000053|000054",
+      "dedup_key": "000051|000052|000053|000054::a391ced0df3db505",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:55:32+08:00",
+      "merged_at": "2026-12-22T18:55:32+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000052",
+      "concept_ids": [
+        "000053",
+        "000055"
+      ],
+      "description": "RGn,r is defined as the set of all r-regular graphs on n vertices.",
+      "lit_id": "000003",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "the set RGn,r of all r-regular graphs on\nn vertices",
+      "quote_normalized": "the set rgn,r of all r-regular graphs on n vertices",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[1157:1208]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[1157:1208]",
+      "quote_call_sha256": "",
+      "statement": "RGn,r is defined as the set of all r-regular graphs on n vertices.",
+      "concept_group_key": "000053|000055",
+      "dedup_key": "000053|000055::9f07b69caea521ad",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:55:32+08:00",
+      "merged_at": "2026-12-22T18:55:32+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000053",
+      "concept_ids": [
+        "000052",
+        "000055",
+        "000056"
+      ],
+      "description": "In RGn,r, TD graphs are characterized as those attaining the maximum value n of f1(G).",
+      "lit_id": "000003",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "TD graphs\nare those graphs G in RGn,r for which f1(G) reaches n as its maximum\nvalue",
+      "quote_normalized": "td graphs are those graphs g in rgn,r for which f1(g) reaches n as its maximum value",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[1392:1476]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[1392:1476]",
+      "quote_call_sha256": "",
+      "statement": "In RGn,r, TD graphs are characterized as those attaining the maximum value n of f1(G).",
+      "concept_group_key": "000052|000055|000056",
+      "dedup_key": "000052|000055|000056::902f0d2ab97ee786",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:55:32+08:00",
+      "merged_at": "2026-12-22T18:55:32+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000054",
+      "concept_ids": [
+        "000052",
+        "000055",
+        "000057"
+      ],
+      "description": "In RGn,r, TD graphs are characterized as those attaining the minimum value 0 of f2(G).",
+      "lit_id": "000003",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "then TD graphs are those graphs G in RGn,r for which f2(G)\nreaches 0 as its minimum value",
+      "quote_normalized": "then td graphs are those graphs g in rgn,r for which f2(g) reaches 0 as its minimum value",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[1560:1649]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[1560:1649]",
+      "quote_call_sha256": "",
+      "statement": "In RGn,r, TD graphs are characterized as those attaining the minimum value 0 of f2(G).",
+      "concept_group_key": "000052|000055|000057",
+      "dedup_key": "000052|000055|000057::18ad80f13d3df4a0",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:55:32+08:00",
+      "merged_at": "2026-12-22T18:55:32+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000055",
+      "concept_ids": [
+        "000055",
+        "000058",
+        "000059"
+      ],
+      "description": "The neighbourhood relation on RGn,r declares two graphs to be neighbours when one can be obtained from the other by edge switching.",
+      "lit_id": "000003",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "two graphs G, H ∈RGn,r are neighbours if one can be\nobtained from the other by some edge switching.",
+      "quote_normalized": "two graphs g, h ∈rgn,r are neighbours if one can be obtained from the other by some edge switching.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[2273:2372]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[2273:2372]",
+      "quote_call_sha256": "",
+      "statement": "The neighbourhood relation on RGn,r declares two graphs to be neighbours when one can be obtained from the other by edge switching.",
+      "concept_group_key": "000055|000058|000059",
+      "dedup_key": "000055|000058|000059::506982ff644528b4",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:55:32+08:00",
+      "merged_at": "2026-12-22T18:55:32+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000056",
+      "concept_ids": [
+        "000057",
+        "000060"
+      ],
+      "description": "The second greedy search moves to the neighbouring graph that most decreases f2.",
+      "lit_id": "000003",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "The second greedy search, which moves to the neighbouring graph that\nmostly decreases the value of f2, was much more encouraging.",
+      "quote_normalized": "the second greedy search, which moves to the neighbouring graph that mostly decreases the value of f2, was much more encouraging.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[359:488]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[359:488]",
+      "quote_call_sha256": "",
+      "statement": "The second greedy search moves to the neighbouring graph that most decreases f2.",
+      "concept_group_key": "000057|000060",
+      "dedup_key": "000057|000060::85ec25d5412afe32",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:55:32+08:00",
+      "merged_at": "2026-12-22T18:55:32+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000057",
+      "concept_ids": [
+        "000060",
+        "000061"
+      ],
+      "description": "VNS is described as being built upon the greedy search.",
+      "lit_id": "000003",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "VNS,\nproposed by Mladenović and Hansen [7], is a clever buildup over the greedy\nsearch.",
+      "quote_normalized": "vns, proposed by mladenović and hansen [7], is a clever buildup over the greedy search.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[931:1018]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[931:1018]",
+      "quote_call_sha256": "",
+      "statement": "VNS is described as being built upon the greedy search.",
+      "concept_group_key": "000060|000061",
+      "dedup_key": "000060|000061::9e01a547514d9062",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:55:32+08:00",
+      "merged_at": "2026-12-22T18:55:32+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000058",
+      "concept_ids": [
+        "000055",
+        "000061"
+      ],
+      "description": "The authors separately implemented VNS for the space RGn,r of regular graphs.",
+      "lit_id": "000003",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "so we separately implemented VNS for RGn,r,",
+      "quote_normalized": "so we separately implemented vns for rgn,r,",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[2397:2440]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[2397:2440]",
+      "quote_call_sha256": "",
+      "statement": "The authors separately implemented VNS for the space RGn,r of regular graphs.",
+      "concept_group_key": "000055|000061",
+      "dedup_key": "000055|000061::4d31575ae1d4611e",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:55:32+08:00",
+      "merged_at": "2026-12-22T18:55:32+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000059",
+      "concept_ids": [
+        "000002",
+        "000008"
+      ],
+      "description": "引理19对 n 顶点 oriented graph 施加最小半度下界 δ0(G) ⩾(1/2 −c)n。",
+      "lit_id": "000001",
+      "page_range": {
+        "start": 11,
+        "end": 11,
+        "label": "p. 11"
+      },
+      "quote": "G = (V, E) is an oriented graph on n\nvertices such that δ0(G) ⩾(1/2 −c)n.",
+      "quote_normalized": "g = (v, e) is an oriented graph on n vertices such that δ0(g) ⩾(1/2 -c)n.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:11-11，试过 未记）；命中区间 p11:norm[40:113]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p11:norm[40:113]",
+      "quote_call_sha256": "",
+      "statement": "引理19对 n 顶点 oriented graph 施加最小半度下界 δ0(G) ⩾(1/2 −c)n。",
+      "concept_group_key": "000002|000008",
+      "dedup_key": "000002|000008::6a1c844ee2d3264d",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T18:56:34+08:00",
+      "merged_at": "2026-12-22T18:56:34+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 11,
+        "window": "declared:11-11",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000060",
+      "concept_ids": [
+        "000002",
+        "000008"
+      ],
+      "description": "引理条件中的有向图 G 满足最小半度下界 δ0(G) ⩾ (1/2−c)n。",
+      "lit_id": "000001",
+      "page_range": {
+        "start": 16,
+        "end": 16,
+        "label": "p. 16"
+      },
+      "quote": "and G = (V, E) is an oriented graph such that δ0(G) ⩾(1/2−c)n.",
+      "quote_normalized": "and g = (v, e) is an oriented graph such that δ0(g) ⩾(1/2-c)n.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:16-16，试过 未记）；命中区间 p16:norm[2030:2092]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p16:norm[2030:2092]",
+      "quote_call_sha256": "",
+      "statement": "引理条件中的有向图 G 满足最小半度下界 δ0(G) ⩾ (1/2−c)n。",
+      "concept_group_key": "000002|000008",
+      "dedup_key": "000002|000008::9b2c851d049f9db1",
+      "status": "suspect",
+      "duplicate_of": "000059",
+      "created_at": "2026-12-22T18:56:34+08:00",
+      "merged_at": "",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 16,
+        "window": "declared:16-16",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": []
+      }
+    }
+  ]
 }

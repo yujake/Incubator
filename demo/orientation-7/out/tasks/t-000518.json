@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T20:57:05+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2147,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审 manuscripts/B/b-proof-000029.md（stmt:000029，概念「transitive ordering」的良定义证明）。结论：有毛病（打回，不签发）。verify.verify_proof 回 state=rejected：这份稿 `## 证明` 的 sha=23a4d87df83af20f0e1236f3ebd80f712572e672d6ed14a581fae3e8aea3d108，与 v-000003 审的是同一份（文件 sha 60fcce15aa4d734fc46e8efee589a9f0b84067883993eb9122d6c5dce73bb4dd，正文一字未改）；台账上最近一签的秘书轴是 fault ⇒ 同一份正文不重复判、不落新台账行、不签发，改过字（正文 sha 变了）再重送才重新数门槛。缺陷（defect_step=1）：(1) 第 1 步「存在」段量词/存在性对象不符 —— 概念说的是「完全图的一个传递定向所诱导的（唯一）顶点排序」，良定义须证对任意传递定向 D，关系 x≺y ⇔ xy 从 x 指向 y 是顶点集上的全序（传递性由 D 的传递性给、完全性由 K_n 完全给）；现文先取任一线性顺序构造出一个特定定向，再对它断言先于关系为全序，只证了反方向的特例，且该特例的传递性也是断言。补法：固定任意传递定向 D，由 D 的传递性 ⇒ ≺ 传递、K_n 完全 ⇒ ≺ 完全，故 ≺ 是严格全序、排序由 D 唯一决定；或明确本定义只针对该构造出的定向。(2) 第 1 步 K↻3-free 这一记号在命题/证明/依赖里均未定义，也未说明它与 transitive orientation 的关系，只是断言；补定义并补「K_n 定向无有向三角形 ⇒ 传递」，或删去它直接验证构造定向的传递性。已核无事：`## 依赖` 为空且 verify.cited_surface 读数 surface_n=0、not_in_ledger 空（无引用不干净条目）；四段只用完全图/线性顺序/全序等先行概念，无循环依赖；「与选择无关」「范围与类型」两段没有要改之处。下一步给 B：改 `## 证明` 使 sha 改变后再送审。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-205657-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "8747fbdc15fc88d4679cf555a6b62b4efe6480f83ba50519e3f4494cde519d01",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000518"
+}

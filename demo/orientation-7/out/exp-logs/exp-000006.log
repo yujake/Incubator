@@ -1,15 +1,33 @@
-# k3factor-threshold-sufficiency-n6n9n12
-# 脚本 code/exp/exp-000006.py  sha256=8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b
-# exit_code=0  runtime=20.875s
-# claim: 设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}（即 k >= 2n/3 的可行对）；则 G 存在 K_3-因子（顶点不交三角形覆盖全部顶点）。
+# e-atlas-n7-ws
+# 脚本 code/exp/exp-000001.py  sha256=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396
+# exit_code=0  runtime=0.859s
+# claim: 设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形
 ----- stdout -----
-PROGRESS: {"n": 6, "k": 4, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 6, "k": 5, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 9, "k": 6, "total_classes": 4, "connected_bridgeless": 4, "has_K3_factor": 4, "no_K3_factor": 0, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 9, "k": 8, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 12, "k": 8, "total_classes": 94, "connected_bridgeless": 94, "has_K3_factor": 94, "no_K3_factor": 0, "sec": 20.67, "phase": "pair_done"}
-PROGRESS: {"n": 12, "k": 9, "total_classes": 9, "connected_bridgeless": 9, "has_K3_factor": 9, "no_K3_factor": 0, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 12, "k": 10, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "sec": 0.0, "phase": "pair_done"}
-PROGRESS: {"n": 12, "k": 11, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "sec": 0.0, "phase": "pair_done"}
-REPRO_RESULT: {"result": "supports", "bound": {"n": [6, 9, 12], "pairs_run": 8, "pairs": [[6, 4], [6, 5], [9, 6], [9, 8], [12, 8], [12, 9], [12, 10], [12, 11]]}, "strategy": "iso-rejection exhaustive: complement symmetry kk=min(k,n-1-k); k<=2 closed form; k>=3 2-switch BFS + canonical(); per class exact-cover K_3-factor", "scaling": [{"n": 6, "k": 4, "classes": 1, "sec": 0.0}, {"n": 6, "k": 5, "classes": 1, "sec": 0.0}, {"n": 9, "k": 6, "classes": 4, "sec": 0.0}, {"n": 9, "k": 8, "classes": 1, "sec": 0.0}, {"n": 12, "k": 8, "classes": 94, "sec": 20.67}, {"n": 12, "k": 9, "classes": 9, "sec": 0.0}, {"n": 12, "k": 10, "classes": 1, "sec": 0.0}, {"n": 12, "k": 11, "classes": 1, "sec": 0.0}], "records": [{"n": 6, "k": 4, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "sec": 0.0}, {"n": 6, "k": 5, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "sec": 0.0}, {"n": 9, "k": 6, "total_classes": 4, "connected_bridgeless": 4, "has_K3_factor": 4, "no_K3_factor": 0, "sec": 0.0}, {"n": 9, "k": 8, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "sec": 0.0}, {"n": 12, "k": 8, "total_classes": 94, "connected_bridgeless": 94, "has_K3_factor": 94, "no_K3_factor": 0, "sec": 20.67}, {"n": 12, "k": 9, "total_classes": 9, "connected_bridgeless": 9, "has_K3_factor": 9, "no_K3_factor": 0, "sec": 0.0}, {"n": 12, "k": 10, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "sec": 0.0}, {"n": 12, "k": 11, "total_classes": 1, "connected_bridgeless": 1, "has_K3_factor": 1, "no_K3_factor": 0, "sec": 0.0}], "total_classes": 112, "total_connected_bridgeless": 112, "runtime_sec": 20.7}
+candidate connected bridgeless graphs (n=4..7): 576
+PROGRESS: {"n": 4, "checked": 3, "elapsed_sec": 0.09}
+PROGRESS: {"n": 5, "checked": 11, "elapsed_sec": 0.09}
+PROGRESS: {"n": 6, "checked": 60, "elapsed_sec": 0.12}
+PROGRESS: {"n": 7, "checked": 502, "elapsed_sec": 0.26}
+== T1: connected bridgeless k-regular graphs, by (n,k) ==
+{"a": 0, "a_status": {"no_vertex_no_triangle": 1}, "b": 0, "b_status": {"no_vertex_no_triangle": 1}, "c": 0, "fails_a": [], "fails_b": [], "k": 2, "n": 4, "nn": 1}
+{"a": 1, "a_status": {"yes_witness": 1}, "b": 1, "b_status": {"yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 3, "n": 4, "nn": 1}
+{"a": 0, "a_status": {"no_vertex_no_triangle": 1}, "b": 0, "b_status": {"no_vertex_no_triangle": 1}, "c": 0, "fails_a": [], "fails_b": [], "k": 2, "n": 5, "nn": 1}
+{"a": 1, "a_status": {"yes_witness": 1}, "b": 1, "b_status": {"yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 4, "n": 5, "nn": 1}
+{"a": 0, "a_status": {"no_vertex_no_triangle": 1}, "b": 0, "b_status": {"no_vertex_no_triangle": 1}, "c": 0, "fails_a": [], "fails_b": [], "k": 2, "n": 6, "nn": 1}
+{"a": 1, "a_status": {"no_vertex_no_triangle": 1, "yes_witness": 1}, "b": 1, "b_status": {"no_vertex_no_triangle": 1, "yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 3, "n": 6, "nn": 2}
+{"a": 1, "a_status": {"yes_witness": 1}, "b": 1, "b_status": {"yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 4, "n": 6, "nn": 1}
+{"a": 1, "a_status": {"yes_witness": 1}, "b": 1, "b_status": {"yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 5, "n": 6, "nn": 1}
+{"a": 0, "a_status": {"no_vertex_no_triangle": 1}, "b": 0, "b_status": {"no_vertex_no_triangle": 1}, "c": 0, "fails_a": [], "fails_b": [], "k": 2, "n": 7, "nn": 1}
+{"a": 2, "a_status": {"yes_witness": 2}, "b": 2, "b_status": {"yes_witness": 2}, "c": 2, "fails_a": [], "fails_b": [], "k": 4, "n": 7, "nn": 2}
+{"a": 1, "a_status": {"yes_witness": 1}, "b": 1, "b_status": {"yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 6, "n": 7, "nn": 1}
+== T2: all connected bridgeless graphs, by n ==
+{"a": 2, "b": 2, "c": 2, "ce_a": [], "ce_b": [], "n": 4, "nn": 3, "undetermined": 0}
+{"a": 7, "b": 7, "c": 7, "ce_a": [], "ce_b": [], "n": 5, "nn": 11, "undetermined": 0}
+{"a": 36, "b": 36, "c": 36, "ce_a": [], "ce_b": [], "n": 6, "nn": 60, "undetermined": 0}
+{"a": 282, "b": 282, "c": 282, "ce_a": [], "ce_b": [], "n": 7, "nn": 502, "undetermined": 0}
+counterexample c_true_a_false: 0
+counterexample c_true_b_false: 0
+undetermined: 0
+REPRO_RESULT: {"result": "supports", "bound": "n<=7 全部连通无桥简单图 576 个 (graph_atlas_g 完备)", "strategy": "graph_atlas_g + witness DFS(MRV) + strong completion + exact verify", "scaling": {"checked": 576, "elapsed_sec": 0.26, "by_n": {"4": 3, "5": 11, "6": 60, "7": 502}}, "t1": {"4,2": {"n": 4, "k": 2, "nn": 1, "c": 0, "a": 0, "b": 0, "fails_a": [], "fails_b": [], "a_status": {"no_vertex_no_triangle": 1}, "b_status": {"no_vertex_no_triangle": 1}}, "4,3": {"n": 4, "k": 3, "nn": 1, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1}, "b_status": {"yes_witness": 1}}, "5,2": {"n": 5, "k": 2, "nn": 1, "c": 0, "a": 0, "b": 0, "fails_a": [], "fails_b": [], "a_status": {"no_vertex_no_triangle": 1}, "b_status": {"no_vertex_no_triangle": 1}}, "5,4": {"n": 5, "k": 4, "nn": 1, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1}, "b_status": {"yes_witness": 1}}, "6,2": {"n": 6, "k": 2, "nn": 1, "c": 0, "a": 0, "b": 0, "fails_a": [], "fails_b": [], "a_status": {"no_vertex_no_triangle": 1}, "b_status": {"no_vertex_no_triangle": 1}}, "6,3": {"n": 6, "k": 3, "nn": 2, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1, "no_vertex_no_triangle": 1}, "b_status": {"yes_witness": 1, "no_vertex_no_triangle": 1}}, "6,4": {"n": 6, "k": 4, "nn": 1, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1}, "b_status": {"yes_witness": 1}}, "6,5": {"n": 6, "k": 5, "nn": 1, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1}, "b_status": {"yes_witness": 1}}, "7,2": {"n": 7, "k": 2, "nn": 1, "c": 0, "a": 0, "b": 0, "fails_a": [], "fails_b": [], "a_status": {"no_vertex_no_triangle": 1}, "b_status": {"no_vertex_no_triangle": 1}}, "7,4": {"n": 7, "k": 4, "nn": 2, "c": 2, "a": 2, "b": 2, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 2}, "b_status": {"yes_witness": 2}}, "7,6": {"n": 7, "k": 6, "nn": 1, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1}, "b_status": {"yes_witness": 1}}}, "t2": {"4": {"n": 4, "nn": 3, "c": 2, "a": 2, "b": 2, "ce_a": [], "ce_b": [], "undetermined": 0}, "5": {"n": 5, "nn": 11, "c": 7, "a": 7, "b": 7, "ce_a": [], "ce_b": [], "undetermined": 0}, "6": {"n": 6, "nn": 60, "c": 36, "a": 36, "b": 36, "ce_a": [], "ce_b": [], "undetermined": 0}, "7": {"n": 7, "nn": 502, "c": 282, "a": 282, "b": 282, "ce_a": [], "ce_b": [], "undetermined": 0}}, "counterexamples_c_true_a_false": [], "counterexamples_c_true_b_false": [], "undetermined": []}
+total_elapsed_sec: 0.26
 ----- stderr -----

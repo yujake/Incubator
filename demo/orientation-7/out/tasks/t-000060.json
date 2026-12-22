@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T15:25:04+08:00",
+ "at": "2026-12-22T19:13:48+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 2589,
+ "payload_bytes": 2177,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,8 +15,8 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核 manuscripts/B/b-proof-000104.md（命题 000003 的 B 号优化副本，path_group=6）：**成立**，findings 为空；已落台账 verifications/000003.jsonl#v-000013（verified, verdict=成立, proof_sha256=4f8bff1a87d8a55662ee834d25a923bb809c26534f3de4f912f153d21df7e473, proof_chars=1211）。\\n\\n核对记录（六条角度逐条过）：\\n①前提：非边刻画对（A–B 与 C–D 两类，共 18 条边），G 为 8-正则，δ(G)=11−3=8=2n/3；条件写全且被用到。\\n②计算：C(12,3)=220；三角形 4（块内）+ 4窗口×(C(3,2)·3 + 3·C(3,2)) = 4+4×18 = 76，与 exp:000002 的 triangle_type_hist{within_part:4, two_in_one_part:72} 一致；δ(G−T)=8−3=5<6=2(n−3)/3，逐项复算一致。\\n③逻辑：三角形不能同含 A、B 或同含 C、D ⇒ 必落 A∪C、A∪D、B∪C、B∪D 之一；A∪C 下四种分布 (3,0)/(2,1)/(1,2)/(0,3) 逐一给出 v∉T 且 |N_G(v)∩T|=3；其余三窗口的替换（C→D、A→B、A→B 且 C→D）逐项验过结构同构、成立；再由任一 v∉T 有 |N_G(v)∩T|≤3 得 deg_{G−T}(v)≥5 并有取等号的 v ⇒ δ(G−T)=5。无循环、无量词换序。\\n④强度：结论与 statements.000003 的 statement_full 逐字一致，未加强。\\n⑤台账一致：## 命题 与 statements.statement_full 逐字相同；exp:000002 的 220/76/5 与实验行 observations 一致。\\n⑥依赖面：verify.cited_surface 读回 surface_n=0（稿的 ## 依赖 段为空表，正文无 stmt: 引用）⇒ 无引文轴阻断。\\n\\n与源稿 b-proof-000040.md 的差异核对：数学内容一字未改；对照组一句按任务说明改写为「作为对照……与上面的手写论证一致」；另发现对称性那一段由「把 A 换成 B、C 换成 D 逐字照搬即可」扩写为三个窗口分别列出——这与「只改了一处措辞」的描述不合，但两版数学内容等价、扩写后更精确，不构成缺陷（故不写 finding，仅在此说明）。\\n\\n过程说明：首两次 verify.verify_proof 因 proof_no 取 1 / 3 触发 statement_manuscript_mismatch 早退（未写任何字节）；按 statements.000003 的 manuscripts[6]=manuscripts/B/b-proof-000104.md 以 proof_no=6 重送即通过。工具返回读数：v-000013 成立、秘书判 axis=clean、sign_issuance decision=签发 issued=true landed=true（streak 3/3）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-152504-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 10, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "efa8ce8cea7ddaa785bb7c34d71b576268c5382f071f04b531b974727c37f19f",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：**有毛病**（defect_step=1，负判，未签发、未写手稿签块）。\\n\\n被审：manuscripts/B/b-proof-000002.md（正文 sha256 13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2），命题 stmt:000002（kind=concept，label=oriented graph，origin=external_lit，grade=not_applicable）。依赖段为空，verify.cited_surface 现读确认为空（surface_n=0），无被引命题要核；此前该命题验证台账 0 行。\\n\\n**findings（1 条，已落台账）**\\n- level=warning，step=1，kind=构造例子无效：第 1 步原句「例如取 E 的一个全序，把每条边定向为序中靠前者指向靠后者」——全序的元素是**边**，只能比较不同边之间，决定不了每条边**内部两个端点**谁指向谁，故这个示例构造给不出定向。最小补法：改为给顶点集 V（或每条边的两个端点）规定次序、以端点次序定向；或直接把括号里的例子删去。\\n\\n**补充提示（同一步，请一并改，不在本次落台账的那一条里）**：第 1 步开头「G 的边集 E 有限」与第 3 步「V 为有限顶点集」都是命题原文里没有的前提——原文写的是「An orientation of a simple graph」，简单图不必有限。存在性那一步要么显式写出有限性假设，要么按无穷图处理（逐边选向在一般情况下要用选择公理），别把「有限」当默认事实。\\n\\n**落盘与流转**：本次判词落 verifications/pending/13f30ae3…79d1d2.jsonl#u-000001（因为 statements 000002 那一行未记 manuscripts / manuscript_id，带 statement_id 送审被 statement_manuscript_mismatch 挡了；未在册路照样收下了结论）。V 稿 verifications/reviews/v-review-000005.md 已落并已投给 B（板项 t-000074）。请 B 先把这一份稿收录进 stmt:000002 那一行，改完第 1 步后按同一份稿重新送 V；负判不签第 3 位、也不写手稿签块。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-191348-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 8, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "93a4e7cc2de94eeffbbc382b1e6a3f53e3c90da32d96882142657d7e525f14a3",
  "readings": {},
  "role": "V",
  "status": "done",

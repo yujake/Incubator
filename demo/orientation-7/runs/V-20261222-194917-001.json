@@ -1,0 +1,1003 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审这一份穷举证明稿 manuscripts/E/e-proof-000001.md（稿号 000001，正文 sha 0a46412369aa…，对应新登记的 exp:000006，method=exhaustive_search、exhaustive=true、evidence_kind=proof）。这一条是对命题「设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形」（claim_key=e-atlas-n7-ws）的穷举证据会审（七项机械会审这一支，不是逐行走查文字证明）。送审参数：verify_proof(..., proof_manuscript=\"manuscripts/E/e-proof-000001.md\")，不给 statement_id（这一条尚未在册，拿到号后按正文 sha 认领）。只读读数附上：程序 code/exp/exp-000001.py（sha256=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396，411 行，networkx.graph_atlas_g() 完备覆盖 4≤n≤7 全部简单连通无桥图）；日志 out/exp-logs/exp-000001.log（576 图：n=4:3、5:11、6:60、7:502；c/a/b 三栏逐 n 相等；counterexample c_true_a_false: 0、c_true_b_false: 0、undetermined: 0）；三块报告 out/experiments/000006/exhaustion.md（search space / design / enumeration，作者 E，exp:000006）。请特别核两处：(1) 程序里 node_budget=30000 与 max_solutions=30 的截断是否已如实写进 enumeration，以及该截断会不会漏解（截到且无解 ⇒ a_status=undetermined_budget，截到但已找到解 ⇒ 解已由 verify_orientation 独立核验，故截断不影响已判定的 supports；日志 undetermined: 0 说明没有任何图落在未定出口）；(2) 报告三块与代码是否对得上（筛图逻辑、c 判定、DFS 覆盖、边界 n≤7 由 graph_atlas_g 完备性覆盖）。判完请给出两态结论（成立 / 有毛病）与逐条 findings，落 verifications/pending/<正文sha>.jsonl。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/E/e-proof-000001.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# E 的证明手稿：设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每…\n\n- 实验号：exp:000006\n- 命题：设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形\n- 命题键：e-atlas-n7-ws\n- 程序：code/exp/exp-000001.py（sha256 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396）\n- 搜索空间：{\"boundary_handling\": \"n=4 and n=7 endpoints are inside the scan (3 and 502 graphs counted in the PROGRESS lines); n<=3 outside the claim, n>=8 outside the completeness range of graph_atlas_g; disconnected or bridged graphs are outside the quantifier, not omissions\", \"by_n\": {\"4\": 3, \"5\": 11, \"6\": 60, \"7\": 502}, \"n_cases\": 576, \"n_range\": [4, 7], \"prompt_cutoffs\": {\"max_solutions\": 30, \"node_budget\": 30000, \"strong_tries\": 4}, \"search_algorithm\": \"full scan of graph_atlas_g (1253 graphs) filtered by connectivity and bridgelessness; per graph a per-vertex triangle enumeration (c), then MRV backtracking DFS over cyclic triangle orientations with node_budget=30000, max_solutions=30 (a), then randomized SCC-condensation strong completion with strong_tries=4 and exact verification verify_orientation (b)\", \"space\": \"connected bridgeless simple graphs on 4..7 vertices, one representative per isomorphism class (networkx.graph_atlas_g, complete for n<=7)\"}\n- 结论：supports（档位 proof）\n\n## 命题\n\n设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形\n\n## 证明\n\n穷举论证：① 搜索空间多大、怎么算出：图这一层 = 4≤n≤7 的全部无标号简单图（graph_atlas_g 完备，1253 个）中连通无桥者 = 576 个（n=4:3，5:11，6:60，7:502；576=3+11+60+502）。这个数由程序现算并打印：日志首行 candidate connected bridgeless graphs (n=4..7): 576，四条 PROGRESS 行（checked 3/11/60/502）逐 n 对账，REPRO_RESULT 的 scaling.by_n 与 T2 的 nn 三处一致。\n② 对称性/剪枝：图这一层不再做商 —— graph_atlas_g 每个同构类恰给一个代表，而题设三性质（连通性、无桥性、各顶点的三角形关系与 (W)/(S) 存在性）在顶点重标号下不变，故取代表不丢解；被筛掉的图（不连通或有桥）不属于命题的论域，不是漏项。单图这一层的 MRV 只决定「先展开哪个未覆盖顶点」，是搜索顺序而不是剪枝，不砍掉任何候选；全程序无对称破缺剪枝。\n③ 截断会不会漏解（如实写）：程序有三处上限 —— node_budget=30000（每图 DFS 展开结点上限）、max_solutions=30（每图最多保留 30 个覆盖解）、stron…（落档截断，原 3396 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/E/e-proof-000001.md",
+          "encoding": "utf-8",
+          "bytes_read": 5554,
+          "total_bytes": 5554,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 27,
+          "total_lines": 27,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 27 行",
+          "file_chars": 3396,
+          "shown_chars": 3396,
+          "line_range": [
+            1,
+            27
+          ],
+          "sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1737,
+        "tokens_in": 39497,
+        "tokens_out": 159,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000321"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/experiments/000006/exhaustion.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# exp:000006 的数值实验读数（作者：E）\n\n- 命题：设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形\n- 命题键：e-atlas-n7-ws\n- 程序：code/exp/exp-000001.py（sha256 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396）\n- 搜索空间：{\"boundary_handling\": \"n=4 and n=7 endpoints are inside the scan (3 and 502 graphs counted in the PROGRESS lines); n<=3 outside the claim, n>=8 outside the completeness range of graph_atlas_g; disconnected or bridged graphs are outside the quantifier, not omissions\", \"by_n\": {\"4\": 3, \"5\": 11, \"6\": 60, \"7\": 502}, \"n_cases\": 576, \"n_range\": [4, 7], \"prompt_cutoffs\": {\"max_solutions\": 30, \"node_budget\": 30000, \"strong_tries\": 4}, \"search_algorithm\": \"full scan of graph_atlas_g (1253 graphs) filtered by connectivity and bridgelessness; per graph a per-vertex triangle enumeration (c), then MRV backtracking DFS over cyclic triangle orientations with node_budget=30000, max_solutions=30 (a), then randomized SCC-condensation strong completion with strong_tries=4 and exact verification verify_orientation (b)\", \"space\": \"connected bridgeless simple graphs on 4..7 vertices, one representative per isomorphism class (networkx.graph_atlas_g, complete for n<=7)\"}\n- 结论：supports（档位 cross_check）\n- 读数落点：out/experiments/000006/exhaustion.md\n\n## 程序设计思路\n\n要判定命题（4≤n≤7 的全部简单连通无桥图上的 (W)/(S) 双向等价）。程序分两级搜：(1) 图的空间：取 networkx.graph_atlas_g()（对 n≤7 的无标号简单图完备，n=0..7 共 1253 个），按连通性与无桥性（逐条边删除后从 0 号顶点 BFS，若到达顶点数不足 n 即为桥）筛出候选，按 (n, |E|, 图册序号) 排序，共 576 个，逐个处理，不抽样、不商、不做对称性破缺。(2) 单个图：先判 c（每个顶点是否落在某个三角形里——对每个顶点枚举所有含它的三角形；只要存在一个顶点没有任何含它的三角形就 c=false，此时两条左向方向的否定由平凡蕴含直接给出：顶点不在任何三角形里 ⇒ 不可能属于任何有向 3-圈 ⇒ (W)、(S) 都不成立，记 a_status=b_status=no_vertex_no_triangle）；c=true 时，用 MRV（每次挑候选项最少的未覆盖顶点）回溯 DFS 在「三角形圆周定向」的候选集里挑一组彼此边定向不冲突、覆盖全顶点的三角形集 ⇒ (W) 的构造性见证（rec['a']=True）；再对这组见证跑 complete_strong（把当前定向的 SCC 缩点后按 sink/source 补边定向，最多 strong_tries=4 次，每次随机），成功则由 verify_orientation 独立核验（逐顶点查是否落在某个有向 3-圈里 + SCC 个数是否为 1）⇒ (S) 见证（rec['b']=True）。为什么覆盖全域：结论只依赖「图册完备枚举 ＋ …（落档截断，原 4052 字）",
+        "error": "",
+        "meta": {
+          "path": "out/experiments/000006/exhaustion.md",
+          "encoding": "utf-8",
+          "bytes_read": 6782,
+          "total_bytes": 6782,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 27,
+          "total_lines": 27,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 27 行",
+          "file_chars": 4052,
+          "shown_chars": 4052,
+          "line_range": [
+            1,
+            27
+          ],
+          "sha256": "e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000321"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "start_line": 1,
+          "max_lines": 220
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n# e1_atlas.py -- E: n<=7 全图册扫描 (W)/(S) 判定\n# Source: networkx.graph_atlas_g() (complete for n<=7).\n# For every connected bridgeless simple graph G on n=4..7 vertices decide:\n#   (c) every vertex lies in some triangle\n#   (a) exists a global triangle orientation (every vertex in a directed 3-cycle)\n#   (b) exists a strongly connected global triangle orientation\n# Output: T1 = connected bridgeless k-regular graphs by (n,k);\n#         T2 = all connected bridgeless graphs by n;\n#         counterexample lists.\n# Each n prints PROGRESS; last line prints REPRO_RESULT:<json>\nimport json\nimport random\nimport sys\nimport time\n\nimport networkx as nx\n\n\ndef bridgeless(n, edges):\n    adj = [[] for _ in range(n)]\n    for i, (u, v) in enumerate(edges):\n        adj[u].append((v, i))\n        adj[v].append((u, i))\n    for skip in range(len(edges)):\n        seen = [False] * n\n        seen[0] = True\n        stack = [0]\n        cnt = 1\n        while stack:\n            u = stack.pop()\n            for (w, i) in adj[u]:\n                if i == skip or seen[w]:\n                    continue\n                seen[w] = True\n                cnt += 1\n                stack.append(w)\n        if cnt != n:\n            return False\n    return True\n\n\ndef build_struct(n, edges):\n    adj = [set() for _ in range(n)]\n    for u, v in edges:\n        adj[u].add(v)\n        adj[v].add(u)\n    es = sorted(tuple(sorted(e)) for e in edges)\n    eid = {e: i for i, e in enumerate(es)}\n    return adj, es, eid\n\n\ndef vertex_candidates(n, adj, eid):\n    # per vertex v: list of (cover_mask, {edge_idx: val}) for each cyclic orientation\n    # of each triangle containing v. val=1 means min-endpoint -> max-endpoint.\n    cands = [[] for _ in range(n)]\n    for v in range(n):\n        nb = sorted(adj[v])\n        for i in range(len(nb)):\n            for j in range(i + 1, len(nb)):\n                a, b = nb[i], nb[j]\n                if b not in adj[a]:\n                    continue\n        …（落档截断，原 6870 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 220,
+          "total_lines": 411,
+          "next_line": 221,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–220 行（共 411 行）；续读 start_line=221",
+          "file_chars": 14058,
+          "shown_chars": 6870,
+          "line_range": [
+            1,
+            220
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38656,
+        "prompt_cache_miss_tokens": 5421,
+        "tokens_in": 44077,
+        "tokens_out": 314,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000321"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "start_line": 188,
+          "max_lines": 240
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "                    orient[ei] = rng.randint(0, 1)\n            return orient\n        has_out = set()\n        has_in = set()\n        for (u, v) in arcs:\n            if comp[u] != comp[v]:\n                has_out.add(comp[u])\n                has_in.add(comp[v])\n        sinks = [x for x in range(c) if x not in has_out]\n        sources = [y for y in range(c) if y not in has_in]\n        progress = False\n        for X in sinks:\n            for ei in range(m):\n                if ei in orient:\n                    continue\n                u, v = es[ei]\n                cu, cv = comp[u], comp[v]\n                if cu == X and cv != X:\n                    orient[ei] = 1\n                    progress = True\n                    break\n                if cv == X and cu != X:\n                    orient[ei] = 0\n                    progress = True\n                    break\n            if progress:\n                break\n        if not progress:\n            for Y in sources:\n                for ei in range(m):\n                    if ei in orient:\n                        continue\n                    u, v = es[ei]\n                    cu, cv = comp[u], comp[v]\n                    if cv == Y and cu != Y:\n                        orient[ei] = 1\n                        progress = True\n                        break\n                    if cu == Y and cv != Y:\n                        orient[ei] = 0\n                        progress = True\n                        break\n                if progress:\n                    break\n        if not progress:\n            return None\n    return None\n\n\ndef verify_orientation(n, es, orient):\n    out = [set() for _ in range(n)]\n    for ei, val in orient.items():\n        u, v = es[ei]\n        a, b = (u, v) if val == 1 else (v, u)\n        out[a].add(b)\n    for v in range(n):\n        ok = False\n        for a in out[v]:\n            for b in out[a]:\n                if v in out[b]:\n                    ok = True\n                    break\n            if ok:\n               …（落档截断，原 8296 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 188,
+          "lines_read": 224,
+          "total_lines": 411,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 188–411 行（共 411 行）",
+          "file_chars": 14058,
+          "shown_chars": 8296,
+          "line_range": [
+            188,
+            411
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43264,
+        "prompt_cache_miss_tokens": 3143,
+        "tokens_in": 46407,
+        "tokens_out": 91,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000321"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "start_line": 351,
+          "max_lines": 80
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "        d['b_status'][r['b_status']] = d['b_status'].get(r['b_status'], 0) + 1\n        if r['c'] and not r['a']:\n            d['fails_a'].append(r['graph6'])\n        if r['c'] and not r['b']:\n            d['fails_b'].append(r['graph6'])\n    print('== T1: connected bridgeless k-regular graphs, by (n,k) ==')\n    for key in sorted(t1, key=lambda s: (t1[s]['n'], t1[s]['k'])):\n        print(json.dumps(t1[key], ensure_ascii=False, sort_keys=True))\n\n    t2 = {}\n    for r in recs:\n        d = t2.setdefault(r['n'], {'n': r['n'], 'nn': 0, 'c': 0, 'a': 0, 'b': 0,\n                                   'ce_a': [], 'ce_b': [], 'undetermined': 0})\n        d['nn'] += 1\n        d['c'] += int(r['c'])\n        d['a'] += int(r['a'])\n        d['b'] += int(r['b'])\n        if r['a_status'].startswith('undetermined') or r['b_status'].startswith('undetermined'):\n            d['undetermined'] += 1\n        if r['c'] and not r['a']:\n            d['ce_a'].append(r['graph6'])\n        if r['c'] and not r['b']:\n            d['ce_b'].append(r['graph6'])\n    print('== T2: all connected bridgeless graphs, by n ==')\n    for n in sorted(t2):\n        print(json.dumps(t2[n], ensure_ascii=False, sort_keys=True))\n\n    ce_a = [r['graph6'] for r in recs if r['c'] and not r['a']]\n    ce_b = [r['graph6'] for r in recs if r['c'] and not r['b']]\n    und = [r['graph6'] for r in recs\n           if r['a_status'].startswith('undetermined') or r['b_status'].startswith('undetermined')]\n    print('counterexample c_true_a_false: %d' % len(ce_a))\n    print('counterexample c_true_b_false: %d' % len(ce_b))\n    print('undetermined: %d' % len(und))\n\n    if ce_a or ce_b:\n        res = 'refutes'\n    elif und:\n        res = 'inconclusive'\n    else:\n        res = 'supports'\n    out = {\n        'result': res,\n        'bound': 'n<=7 全部连通无桥简单图 %d 个 (graph_atlas_g 完备)' % len(recs),\n        'strategy': 'graph_atlas_g + witness DFS(MRV) + strong completion + exact verify',\n        'scaling': {'checked': len(recs), 'elapsed_sec': round(tim…（落档截断，原 2544 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 351,
+          "lines_read": 61,
+          "total_lines": 411,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 351–411 行（共 411 行）",
+          "file_chars": 14058,
+          "shown_chars": 2544,
+          "line_range": [
+            351,
+            411
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45568,
+        "prompt_cache_miss_tokens": 3060,
+        "tokens_in": 48628,
+        "tokens_out": 91,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000321"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/exp-logs/exp-000001.log"
+        },
+        "why": "读穷举日志，核对 T1/T2、PROGRESS、REPRO_RESULT 读数"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# e-atlas-n7-ws\n# 脚本 code/exp/e1_atlas.py  sha256=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396\n# exit_code=0  runtime=0.86s\n# claim: 设 G 为 4≤n≤7 顶点的简单连通无桥图。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。\n----- stdout -----\ncandidate connected bridgeless graphs (n=4..7): 576\nPROGRESS: {\"n\": 4, \"checked\": 3, \"elapsed_sec\": 0.07}\nPROGRESS: {\"n\": 5, \"checked\": 11, \"elapsed_sec\": 0.07}\nPROGRESS: {\"n\": 6, \"checked\": 60, \"elapsed_sec\": 0.09}\nPROGRESS: {\"n\": 7, \"checked\": 502, \"elapsed_sec\": 0.2}\n== T1: connected bridgeless k-regular graphs, by (n,k) ==\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 4, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 3, \"n\": 4, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 5, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 4, \"n\": 5, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 6, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"no_vertex_no_triangle\": 1, \"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"no_vertex_no_triangle\": 1, \"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 3, \"n\": 6, \"nn\": 2}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 4, \"n\": 6, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 5, \"n\": 6, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": []…（落档截断，原 5420 字）",
+        "error": "",
+        "meta": {
+          "path": "out/exp-logs/exp-000001.log",
+          "encoding": "utf-8",
+          "bytes_read": 5602,
+          "total_bytes": 5602,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 33,
+          "total_lines": 33,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 33 行",
+          "file_chars": 5420,
+          "shown_chars": 5420,
+          "line_range": [
+            1,
+            33
+          ],
+          "sha256": "87891624a78922b6bfa6a357b569088a3864ae4b25c0e4337914525618015052"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 47872,
+        "prompt_cache_miss_tokens": 2080,
+        "tokens_in": 49952,
+        "tokens_out": 188,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000321"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "start_line": 325,
+          "max_lines": 40
+        },
+        "why": "补齐程序第 325–360 行的观测缺口（前两次读取在字符层被截），核对 t1/T2 汇总与判定分支"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "        rec['idx'] = idx\n        rec['edges'] = edges\n        degs = [d for _, d in G.degree()]\n        rec['k'] = degs[0] if len(set(degs)) == 1 else None\n        try:\n            rec['graph6'] = nx.to_graph6_bytes(G, header=False).decode().strip()\n        except Exception:\n            rec['graph6'] = ''\n        recs.append(rec)\n        ns[n] = ns.get(n, 0) + 1\n    if cur_n is not None:\n        print('PROGRESS: ' + json.dumps({'n': cur_n, 'checked': ns.get(cur_n, 0),\n                                         'elapsed_sec': round(time.time() - t0, 2)}))\n\n    t1 = {}\n    for r in recs:\n        if r['k'] is None:\n            continue\n        key = '%d,%d' % (r['n'], r['k'])\n        d = t1.setdefault(key, {'n': r['n'], 'k': r['k'], 'nn': 0, 'c': 0, 'a': 0, 'b': 0,\n                                'fails_a': [], 'fails_b': [], 'a_status': {}, 'b_status': {}})\n        d['nn'] += 1\n        d['c'] += int(r['c'])\n        d['a'] += int(r['a'])\n        d['b'] += int(r['b'])\n        d['a_status'][r['a_status']] = d['a_status'].get(r['a_status'], 0) + 1\n        d['b_status'][r['b_status']] = d['b_status'].get(r['b_status'], 0) + 1\n        if r['c'] and not r['a']:\n            d['fails_a'].append(r['graph6'])\n        if r['c'] and not r['b']:\n            d['fails_b'].append(r['graph6'])\n    print('== T1: connected bridgeless k-regular graphs, by (n,k) ==')\n    for key in sorted(t1, key=lambda s: (t1[s]['n'], t1[s]['k'])):\n        print(json.dumps(t1[key], ensure_ascii=False, sort_keys=True))\n\n    t2 = {}\n    for r in recs:\n        d = t2.setdefault(r['n'], {'n': r['n'], 'nn': 0, 'c': 0, 'a': 0, 'b': 0,\n                                   'ce_a': [], 'ce_b': [], 'undetermined': 0})\n        d['nn'] += 1\n",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 325,
+          "lines_read": 40,
+          "total_lines": 411,
+          "next_line": 365,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 325–364 行（共 411 行）；续读 start_line=365",
+          "file_chars": 14058,
+          "shown_chars": 1715,
+          "line_range": [
+            325,
+            364
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 49152,
+        "prompt_cache_miss_tokens": 3970,
+        "tokens_in": 53122,
+        "tokens_out": 6548,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000321"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "experiments",
+          "id": "000006"
+        },
+        "why": "核 exp:000006 的行字段（method/exhaustive/evidence_kind/截断参数）与手稿报告是否一致（七项会审第②③⑦项）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "experiment_id": "000006",
+          "claim": "设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形",
+          "claim_key": "e-atlas-n7-ws",
+          "method": "exhaustive_search",
+          "evidence_kind": "proof",
+          "result": "supports",
+          "negation_kind": "not_proved",
+          "code_path": "code/exp/exp-000001.py",
+          "code_hash": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+          "params": {
+            "coverage": "all connected bridgeless simple graphs, 4<=n<=7",
+            "decides": [
+              "a: exists global triangle orientation",
+              "b: exists strongly connected global triangle orientation",
+              "c: every vertex in a triangle"
+            ],
+            "n_range": [
+              4,
+              7
+            ],
+            "source": "networkx.graph_atlas_g() (complete for n<=7)",
+            "node_budget": 30000,
+            "max_solutions": 30,
+            "strong_tries": 4,
+            "rng_seed": 20261222
+          },
+          "observations": {
+            "strategy": "graph_atlas_g + witness DFS(MRV) + strong completion + exact verify",
+            "progress": [
+              {
+                "n": 4,
+                "checked": 3,
+                "elapsed_sec": 0.09
+              },
+              {
+                "n": 5,
+                "checked": 11,
+                "elapsed_sec": 0.09
+              },
+              {
+                "n": 6,
+                "checked": 60,
+                "elapsed_sec": 0.12
+              },
+              {
+                "n": 7,
+                "checked": 502,
+                "elapsed_sec": 0.26
+              }
+            ],
+            "conclusion_source": "line",
+            "toy_example": {
+              "declared": {
+                "auto": true,
+                "source": "progress[3].n",
+                "n": 7
+              },
+              "checked": true,
+              "within_limit": true,
+              "n": 7,
+              "limit": 8,
+              "executed": true,
+              "exit_code": 0,
+              "script_path": "code/exp/exp-000001.py",
+              "script_sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+              "why": "由规模自动判定：n=7 都在上限内（n ≤ 8，搜索空间 ≤ 40320，出处 progress[3].n）⇒ 这一条是玩具例子"
+            },
+            "design": "要判定命题（4≤n≤7 的全部简单连通无桥图上的 (W)/(S) 双向等价）。程序分两级搜：(1) 图的空间：取 networkx.graph_atlas_g()（对 n≤7 的无标号简单图完备，n=0..7 共 1253 个），按连通性与无桥性（逐条边删除后从 0 号顶点 BFS，若到达顶点数不足 n 即为桥）筛出候选，按 (n, |E|, 图册序号) 排序，共 576 个，逐个处理，不抽样、不商、不做对称性破缺。(2) 单个图：先判 c（每个顶点是否落在某个三角形里——对每个顶点枚举所有含它的三角形；只要存在一个顶点没有任何含它的三角形就 c=false，此时两条左向方向的否定由平凡蕴含直接给出：顶点不在任何三角形里 ⇒ 不可能属于任何有向 3-圈 ⇒ (W)、(S) 都不成立，记 a_status=b_status=no_vertex_no_triangle）；c=true 时，用 MRV（每次挑候选项最少的未覆盖顶点）回溯 DFS 在「三角形圆周定向」的候选集里挑一组彼此边定向不冲突、覆盖全顶点的三角形集 ⇒ (W) 的构造性见证（rec['a']=True）；再对这组见证跑 complete_strong（把当前定向的 SCC 缩点后按 sink/source 补边定向，最多 strong_tries=4 次，每次随机），成功则由 verify_orientation 独立核验（逐顶点查是否落在某个有向 3-圈里 + SCC 个数是否为 1）⇒ (S) 见证（rec['b']=True）。为什么覆盖全域：结论只依赖「图册完备枚举 ＋ 见证构造/核验」，不依赖在定向空间内穷尽搜索；截断出口（undetermined_budget / undetermined_no_strong_witness_in_N_sols）把未定显式记成 undetermined，见 enumeration。",
+            "enumeration": "① 搜索空间多大、怎么算出：图这一层 = 4≤n≤7 的全部无标号简单图（graph_atlas_g 完备，1253 个）中连通无桥者 = 576 个（n=4:3，5:11，6:60，7:502；576=3+11+60+502）。这个数由程序现算并打印：日志首行 candidate connected bridgeless graphs (n=4..7): 576，四条 PROGRESS 行（checked 3/11/60/502）逐 n 对账，REPRO_RESULT 的 scaling.by_n 与 T2 的 nn 三处一致。\n② 对称性/剪枝：图这一层不再做商 —— graph_atlas_g 每个同构类恰给一个代表，而题设三性质（连通性、无桥性、各顶点的三角形关系与 (W)/(S) 存在性）在顶点重标号下不变，故取代表不丢解；被筛掉的图（不连通或有桥）不属于命题的论域，不是漏项。单图这一层的 MRV 只决定「先展开哪个未覆盖顶点」，是搜索顺序而不是剪枝，不砍掉任何候选；全程序无对称破缺剪枝。\n③ 截断会不会漏解（如实写）：程序有三处上限 —— node_budget=30000（每图 DFS 展开结点上限）、max_solutions=30（每图最多保留 30 个覆盖解）、strong_tries=4（每个解最多 4 次随机补全尝试）。前两处触顶时置 state['truncated']=True，处理方式是**显式未定出口**而不是吞掉：若触顶时已有解，则 (W) 见证由构造已成立（截断只限制「再找更多解」，不影响已得见证的正确性），再用这些解求 (S) 见证；若触顶时没有解，a_status 记 'undetermined_budget'；若已有解但 30 个解、每解 4 次尝试都没补出强连通定向，b_status 记 'undetermined_no_strong_witness_in_N_sols'；两者都以 undetermined 前缀计入 undetermined 计数，而**不**计入 counterexample。总判定规则：有 counterexample ⇒ refutes；无 counterexample 但有 undetermined ⇒ inconclusive；两者皆无 ⇒ supports。故截断只会把结论降级为 inconclusive，不可能造出假 supports，也不可能把反例藏掉。\n④ 日志读数为何仍支持穷尽：out/exp-logs/exp-000001.log（exit_code=0, runtime 0.86s）给出 undetermined: 0、counterexample c_true_a_false: 0、counterexample c_true_b_false: 0，且 T2 四行 undetermined 全为 0 ⇒ 576 个图上没有一次落在未定出口：每个 c=true 的图都拿到了 (W) 见证与经 verify_orientation 核验的 (S) 见证（c/a/b 的逐 n 计数都是 2/7/36/282），每个 c=false 的图都因存在无三角形的顶点而 a=b=false；REPRO_RESULT 的 counterexamples_c_true_a_false / counterexamples_c_true_b_false / undetermined 三列表均为空。故「全部 576 图判定完毕、无悬置、无反例」这一句由 undetermined=0 与完备图册共同背书，且可由该脚本按同一 sha256 重跑复核。\n⑤ 边界处理：n 的下边界 4 与上边界 7 都在扫描内（n=4 的 3 个图与 n=7 的 502 个图都在计数里，PROGRESS 行落在每个 n 结束时）；n≤3 不在命题范围；n≥8 超出 graph_atlas_g 的完备范围（该图册对 n≤7 完备）⇒ 不在本次断言范围。\n⑥ 一处如实声明（与 V 的 v-000005 警告一致）：(W) 的见证由 DFS 内的定向一致性保证（覆盖全顶点、每个被选三角形按圆周定向），程序**没有**把 (W) 见证再送 verify_orientation 独立核验（verify_orientation 只在 (S) 分支调用）。这一处不影响上面的穷尽性结论，但转述「独立核验」时须按程序实际行为写。",
+            "exhaustive": true,
+            "search_space": "4≤n≤7 的全部无标号简单图（networkx.graph_atlas_g()，n≤7 完备，共 1253 个）中连通且无桥者，共 576 个：n=4:3，n=5:11，n=6:60，n=7:502（576=3+11+60+502；日志首行 candidate 数与四条 PROGRESS 逐 n 相符）。",
+            "exhaustion_report": {
+              "path": "out/experiments/000006/exhaustion.md",
+              "bytes": 6782,
+              "sha256": "e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec",
+              "ok": true,
+              "problems": [],
+              "blocks": {
+                "design": 809,
+                "enumeration": 1852,
+                "environment": 44
+              },
+              "missing": [],
+              "experiment_id": "000006",
+              "at": "2026-12-22T11:47:05+00:00"
+            },
+            "program": {
+              "rel": "code/exp/exp-000001.py",
+              "adopted_from": "",
+              "adopted": false
+            },
+            "e_signature": {
+              "signed_by": "",
+              "signer_required": "V",
+              "review_state": "pending_review",
+              "proof_authors": [
+                "E"
+              ],
+              "method": "exhaustive_search",
+              "evidence_kind": "proof",
+              "proof_reason": "exhaustion",
+              "script_path": "code/exp/exp-000001.py",
+              "script_sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+              "design": "要判定命题（4≤n≤7 的全部简单连通无桥图上的 (W)/(S) 双向等价）。程序分两级搜：(1) 图的空间：取 networkx.graph_atlas_g()（对 n≤7 的无标号简单图完备，n=0..7 共 1253 个），按连通性与无桥性（逐条边删除后从 0 号顶点 BFS，若到达顶点数不足 n 即为桥）筛出候选，按 (n, |E|, 图册序号) 排序，共 576 个，逐个处理，不抽样、不商、不做对称性破缺。(2) 单个图：先判 c（每个顶点是否落在某个三角形里——对每个顶点枚举所有含它的三角形；只要存在一个顶点没有任何含它的三角形就 c=false，此时两条左向方向的否定由平凡蕴含直接给出：顶点不在任何三角形里 ⇒ 不可能属于任何有向 3-圈 ⇒ (W)、(S) 都不成立，记 a_status=b_status=no_vertex_no_triangle）；c=true 时，用 MRV（每次挑候选项最少的未覆盖顶点）回溯 DFS 在「三角形圆周定向」的候选集里挑一组彼此边定向不冲突、覆盖全顶点的三角形集 ⇒ (W) 的构造性见证（rec['a']=True）；再对这组见证跑 complete_strong（把当前定向的 SCC 缩点后按 sink/source 补边定向，最多 strong_tries=4 次，每次随机），成功则由 verify_orientation 独立核验（逐顶点查是否落在某个有向 3-圈里 + SCC 个数是否为 1）⇒ (S) 见证（rec['b']=True）。为什么覆盖全域：结论只依赖「图册完备枚举 ＋ 见证构造/核验」，不依赖在定向空间内穷尽搜索；截断出口（undetermined_budget / undetermined_no_strong_witness_in_N_sols）把未定显式记成 undetermined，见 enumeration。",
+              "enumeration": "① 搜索空间多大、怎么算出：图这一层 = 4≤n≤7 的全部无标号简单图（graph_atlas_g 完备，1253 个）中连通无桥者 = 576 个（n=4:3，5:11，6:60，7:502；576=3+11+60+502）。这个数由程序现算并打印：日志首行 candidate connected bridgeless graphs (n=4..7): 576，四条 PROGRESS 行（checked 3/11/60/502）逐 n 对账，REPRO_RESULT 的 scaling.by_n 与 T2 的 nn 三处一致。\n② 对称性/剪枝：图这一层不再做商 —— graph_atlas_g 每个同构类恰给一个代表，而题设三性质（连通性、无桥性、各顶点的三角形关系与 (W)/(S) 存在性）在顶点重标号下不变，故取代表不丢解；被筛掉的图（不连通或有桥）不属于命题的论域，不是漏项。单图这一层的 MRV 只决定「先展开哪个未覆盖顶点」，是搜索顺序而不是剪枝，不砍掉任何候选；全程序无对称破缺剪枝。\n③ 截断会不会漏解（如实写）：程序有三处上限 —— node_budget=30000（每图 DFS 展开结点上限）、max_solutions=30（每图最多保留 30 个覆盖解）、strong_tries=4（每个解最多 4 次随机补全尝试）。前两处触顶时置 state['truncated']=True，处理方式是**显式未定出口**而不是吞掉：若触顶时已有解，则 (W) 见证由构造已成立（截断只限制「再找更多解」，不影响已得见证的正确性），再用这些解求 (S) 见证；若触顶时没有解，a_status 记 'undetermined_budget'；若已有解但 30 个解、每解 4 次尝试都没补出强连通定向，b_status 记 'undetermined_no_strong_witness_in_N_sols'；两者都以 undetermined 前缀计入 undetermined 计数，而**不**计入 counterexample。总判定规则：有 counterexample ⇒ refutes；无 counterexample 但有 undetermined ⇒ inconclusive；两者皆无 ⇒ supports。故截断只会把结论降级为 inconclusive，不可能造出假 supports，也不可能把反例藏掉。\n④ 日志读数为何仍支持穷尽：out/exp-logs/exp-000001.log（exit_code=0, runtime 0.86s）给出 undetermined: 0、counterexample c_true_a_false: 0、counterexample c_true_b_false: 0，且 T2 四行 undetermined 全为 0 ⇒ 576 个图上没有一次落在未定出口：每个 c=true 的图都拿到了 (W) 见证与经 verify_orientation 核验的 (S) 见证（c/a/b 的逐 n 计数都是 2/7/36/282），每个 c=false 的图都因存在无三角形的顶点而 a=b=false；REPRO_RESULT 的 counterexamples_c_true_a_false / counterexamples_c_true_b_false / undetermined 三列表均为空。故「全部 576 图判定完毕、无悬置、无反例」这一句由 undetermined=0 与完备图册共同背书，且可由该脚本按同一 sha256 重跑复核。\n⑤ 边界处理：n 的下边界 4 与上边界 7 都在扫描内（n=4 的 3 个图与 n=7 的 502 个图都在计数里，PROGRESS 行落在每个 n 结束时）；n≤3 不在命题范围；n≥8 超出 graph_atlas_g 的完备范围（该图册对 n≤7 完备）⇒ 不在本次断言范围。\n⑥ 一处如实声明（与 V 的 v-000005 警告一致）：(W) 的见证由 DFS 内的定向一致性保证（覆盖全顶点、每个被选三角形按圆周定向），程序**没有**把 (W) 见证再送 verify_orientation 独立核验（verify_orientation 只在 (S) 分支调用）。这一处不影响上面的穷尽性结论，但转述「独立核验」时须按程序实际行为写。",
+              "proof_text": "穷举论证：① 搜索空间多大、怎么算出：图这一层 = 4≤n≤7 的全部无标号简单图（graph_atlas_g 完备，1253 个）中连通无桥者 = 576 个（n=4:3，5:11，6:60，7:502；576=3+11+60+502）。这个数由程序现算并打印：日志首行 candidate connected bridgeless graphs (n=4..7): 576，四条 PROGRESS 行（checked 3/11/60/502）逐 n 对账，REPRO_RESULT 的 scaling.by_n 与 T2 的 nn 三处一致。\n② 对称性/剪枝：图这一层不再做商 —— graph_atlas_g 每个同构类恰给一个代表，而题设三性质（连通性、无桥性、各顶点的三角形关系与 (W)/(S) 存在性）在顶点重标号下不变，故取代表不丢解；被筛掉的图（不连通或有桥）不属于命题的论域，不是漏项。单图这一层的 MRV 只决定「先展开哪个未覆盖顶点」，是搜索顺序而不是剪枝，不砍掉任何候选；全程序无对称破缺剪枝。\n③ 截断会不会漏解（如实写）：程序有三处上限 —— node_budget=30000（每图 DFS 展开结点上限）、max_solutions=30（每图最多保留 30 个覆盖解）、strong_tries=4（每个解最多 4 次随机补全尝试）。前两处触顶时置 state['truncated']=True，处理方式是**显式未定出口**而不是吞掉：若触顶时已有解，则 (W) 见证由构造已成立（截断只限制「再找更多解」，不影响已得见证的正确性），再用这些解求 (S) 见证；若触顶时没有解，a_status 记 'undetermined_budget'；若已有解但 30 个解、每解 4 次尝试都没补出强连通定向，b_status 记 'undetermined_no_strong_witness_in_N_sols'；两者都以 undetermined 前缀计入 undetermined 计数，而**不**计入 counterexample。总判定规则：有 counterexample ⇒ refutes；无 counterexample 但有 undetermined ⇒ inconclusive；两者皆无 ⇒ supports。故截断只会把结论降级为 inconclusive，不可能造出假 supports，也不可能把反例藏掉。\n④ 日志读数为何仍支持穷尽：out/exp-logs/exp-000001.log（exit_code=0, runtime 0.86s）给出 undetermined: 0、counterexample c_true_a_false: 0、counterexample c_true_b_false: 0，且 T2 四行 undetermined 全为 0 ⇒ 576 个图上没有一次落在未定出口：每个 c=true 的图都拿到了 (W) 见证与经 verify_orientation 核验的 (S) 见证（c/a/b 的逐 n 计数都是 2/7/36/282），每个 c=false 的图都因存在无三角形的顶点而 a=b=false；REPRO_RESULT 的 counterexamples_c_true_a_false / counterexamples_c_true_b_false / undetermined 三列表均为空。故「全部 576 图判定完毕、无悬置、无反例」这一句由 undetermined=0 与完备图册共同背书，且可由该脚本按同一 sha256 重跑复核。\n⑤ 边界处理：n 的下边界 4 与上边界 7 都在扫描内（n=4 的 3 个图与 n=7 的 502 个图都在计数里，PROGRESS 行落在每个 n 结束时）；n≤3 不在命题范围；n≥8 超出 graph_atlas_g 的完备范围（该图册对 n≤7 完备）⇒ 不在本次断言范围。\n⑥ 一处如实声明（与 V 的 v-000005 警告一致）：(W) 的见证由 DFS 内的定向一致性保证（覆盖全顶点、每个被选三角形按圆周定向），程序**没有**把 (W) 见证再送 verify_orientation 独立核验（verify_orientation 只在 (S) 分支调用）。这一处不影响上面的穷尽性结论，但转述「独立核验」时须按程序实际行为写。",
+              "search_space": {
+                "space": "connected bridgeless simple graphs on 4..7 vertices, one representative per isomorphism class (networkx.graph_atlas_g, complete for n<=7)",
+                "n_range": [
+                  4,
+                  7
+                ],
+                "n_cases": 576,
+                "by_n": {
+                  "4": 3,
+                  "5": 11,
+                  "6": 60,
+                  "7": 502
+                },
+                "search_algorithm": "full scan of graph_atlas_g (1253 graphs) filtered by connectivity and bridgelessness; per graph a per-vertex triangle enumeration (c), then MRV backtracking DFS over cyclic triangle orientations with node_budget=30000, max_solutions=30 (a), then randomized SCC-condensation strong completion with strong_tries=4 and exact verification verify_orientation (b)",
+                "prompt_cutoffs": {
+                  "node_budget": 30000,
+                  "max_solutions": 30,
+                  "strong_tries": 4
+                },
+                "boundary_handling": "n=4 and n=7 endpoints are inside the scan (3 and 502 graphs counted in the PROGRESS lines); n<=3 outside the claim, n>=8 outside the completeness range of graph_atlas_g; disconnected or bridged graphs are outside the quantifier, not omissions"
+              },
+              "bound_check": {
+                "verdict": "consistent",
+                "cases": 576,
+                "bound_cases": 4,
+                "dimensions": [
+                  "n_range"
+                ],
+                "missing": [],
+                "why": "枚举 576 例 ≥ 界 4 例（各维 n_range）⇒ 至少覆盖了声称的 B"
+              },
+              "problems": []
+            },
+            "proof_manuscript": {
+              "path": "manuscripts/E/e-proof-000001.md",
+              "bytes": 5554,
+              "sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539",
+              "ok": true,
+              "problems": [],
+              "experiment_id": "000006",
+              "manuscript_id": "000001",
+              "proof_no": 0,
+              "proof_sha256": "0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a",
+              "at": "2026-12-22T11:47:05+00:00",
+              "claim": {
+                "checked": true,
+                "state": "free",
+                "rel": "manuscripts/E/e-proof-000001.md",
+                "holder": {
+                  "owner": "agent-E-E1",
+                  "role": "E",
+                  "task_id": "t-000311",
+                  "instance_code": "t-000311",
+                  "instance": "t-000311",
+                  "roster_name": "E1",
+                  "attributed": true,
+                  "identity_conflict": "",
+                  "purpose": "",
+                  "sha256": "",
+                  "family": "",
+                  "target": "",
+                  "previous": {},
+                  "at": "2026-12-22T19:47:05+08:00"
+                },
+                "why": "",
+                "identity": {
+                  "checked": true,
+                  "role": "E",
+                  "task_id": "t-000311",
+                  "instance": "E1",
+                  "actor": "agent-E-E1",
+                  "source": "roster",
+                  "attributed": true,
+                  "conflict": "",
+                  "tasks_instance": "",
+                  "roster_name": "E1",
+                  "roster_checked": true,
+                  "roster_why": "",
+                  "instance_checked": true,
+                  "instance_code": "t-000311",
+                  "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                  "instance_name": "E1",
+                  "instance_why": "实例级绝对编码 = 名册项 'E1'（父 t-000276）的出生号 t-000311；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                }
+              }
+            }
+          },
+          "exit_code": 0,
+          "runtime_sec": 0.859,
+          "artifact_paths": [
+            "out/exp-logs/exp-000006.log"
+          ],
+          "counterexample": null,
+          "verifier_output": "",
+          "verifier_subject_key": "",
+          "certificate": {
+            "kind": "enumeration_bound",
+            "n_cases": 576,
+            "by_n": {
+              "4": 3,
+              "5": 11,
+              "6": 60,
+              "7": 502
+            },
+            "counterexamples": 0,
+            "undetermined": 0,
+            "evidence_log": "out/exp-logs/exp-000001.log"
+          },
+          "search_bound": {
+            "space": "connected bridgeless simple graphs on 4..7 vertices, one representative per isomorphism class (networkx.graph_atlas_g, complete for n<=7)",
+            "n_range": [
+              4,
+              7
+            ],
+            "n_cases": 576,
+            "by_n": {
+              "4": 3,
+              "5": 11,
+              "6": 60,
+              "7": 502
+            },
+            "search_algorithm": "full scan of graph_atlas_g (1253 graphs) filtered by connectivity and bridgelessness; per graph a per-vertex triangle enumeration (c), then MRV backtracking DFS over cyclic triangle orientations with node_budget=30000, max_solutions=30 (a), then randomized SCC-condensation strong completion with strong_tries=4 and exact verification verify_orientation (b)",
+            "prompt_cutoffs": {
+              "node_budget": 30000,
+              "max_solutions": 30,
+              "strong_tries": 4
+            },
+            "boundary_handling": "n=4 and n=7 endpoints are inside the scan (3 and 502 graphs counted in the PROGRESS lines); n<=3 outside the claim, n>=8 outside the completeness range of graph_atlas_g; disconnected or bridged graphs are outside the quantifier, not omissions"
+          },
+          "for_question_id": null,
+          "notes": "[run] exit_code=0，runtime=0.859s，脚本 code/exp/exp-000001.py（sha256 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396）",
+          "status": "active",
+          "voided_by": "",
+          "voided_at": "",
+          "void_reason": "",
+          "void_reason_note": "",
+          "void_reason_code": "",
+          "voided_code_to": "",
+          "voided_by_instance_code": "",
+          "voided_by_task": "",
+          "owner_task": "t-000311",
+          "owner_instance": "E1",
+          "owner_instance_code": "t-000311",
+          "created_at": "2026-12-22T19:47:05+08:00",
+          "created_by": "agent-E-E1",
+          "manuscript": "manuscripts/E/e-proof-000001.md",
+          "manuscript_sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539"
+        },
+        "error": "",
+        "meta": {
+          "table": "experiments",
+          "id": "000006",
+          "id_field": "experiment_id",
+          "found": true,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        },
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 7
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 52352,
+        "prompt_cache_miss_tokens": 2429,
+        "tokens_in": 54781,
+        "tokens_out": 9200,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000321"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "out/experiments/000006"
+        },
+        "why": "看 exp:000006 的读数落点里三块报告文件是否齐（②③ 缺一块就没查成）"
+      },
+      "result": {
+        "ok": false,
+        "not_executed": true,
+        "reason": "cancelled_by_stop",
+        "detail": "因业主叫停（停机档）未执行（第 2 条 fs.list）",
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 8,
+          "summary": "这一步给了 2 条调用，已按顺序逐条处理（有未执行的条目）：第 1 条 table.get 成功；第 2 条 fs.list 因业主叫停（停机档）未执行。（真的执行 1 / 2 条）这一次的未执行来自停机（业主 / 父叫停），不是「多发了一条」的错：多调用是能力；停机之后剩下的条目不再执行。",
+          "turn": {
+            "turn_index": 7,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              7,
+              8
+            ],
+            "executed": 1,
+            "not_executed": [
+              1
+            ]
+          }
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条处理（有未执行的条目）：第 1 条 table.get 成功；第 2 条 fs.list 因业主叫停（停机档）未执行。（真的执行 1 / 2 条）这一次的未执行来自停机（业主 / 父叫停），不是「多发了一条」的错：多调用是能力；停机之后剩下的条目不再执行。"
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000321"
+    }
+  ],
+  "final": "V 这一趟：用户叫停（开关文件 .agentflow-stop；`by=user`、`reason=user`）：第 8 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle`",
+  "evidence": [],
+  "stop_reason": "stop_file",
+  "bad_json": 0,
+  "blocked_remaining": {
+    "checked": false,
+    "blocked": [],
+    "blocked_items": [],
+    "why": "stop_file",
+    "reason": "这一趟还没落台账号 ⇒ 剩余任务翻不了（没查成）"
+  },
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 9,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 15,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 7,
+    "tokens_in": 336464,
+    "tokens_out": 16591,
+    "usd": 0.014174,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 7,
+    "no_request_calls": 0,
+    "hit": 314624,
+    "miss": 21840,
+    "unknown_calls": 0,
+    "tokens_in": 336464,
+    "hit_rate": 0.9351,
+    "mismatched_calls": 0,
+    "saved_usd": 0.046251,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 98.469,
+  "end_ts": "2026-12-22T19:48:53+08:00",
+  "notes": [
+    "停机（优雅停）：这一次名下没有在跑的程序；账面各有 1 条早已收口、进程也不在：C:\\Users\\ysc20\\AppData\\Local\\Programs\\Python\\Python311\\python.exe(pid 52760)（already_exited：查过了，不是又杀成一次）",
+    "我名下此刻没有在飞的直接子代理 ⇒ 这一趟没有边要通知（不是『通知过了』）",
+    "缓存读数：命中 314624 / 未命中 21840 token，命中率 93.5%（7 次调用）；按 modelcost 口径估算可省 约 0.046251 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000334（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {},
+  "task_id": "t-000321"
+}

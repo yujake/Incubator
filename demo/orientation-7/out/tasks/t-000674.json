@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:00:36+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2832,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已按 method='exhaustive_search' 在同一命题键 e-atlas-n7-ws 上重出穷举凭据并拿到 V 的签，交差。\\n\\n【新实验行】exp:000008（conjecture 台账自动并到 conjecture_id 000013）\\n- method=exhaustive_search；exhaustive 顶格布尔 true；result=supports；exit_code=0（真实退出码，runtime 1.391s）\\n- evidence_kind=proof（穷举 + 签 ⇒ 等级 theorem 那一档，非 cross_check）\\n- 脚本：code/exp/exp-000001.py，code_hash 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396（原脚本原样复用，未改动，未新建文件）\\n- 三块凭据齐：design 1197 字 / enumeration 1219 字 / exhaustive=true，均在回执 report_blocks 里读到；report_problems 空\\n- certificate：kind=enumeration_bound，n_cases=576，enumerated_total=576，n_range=[4,7]，by_n={4:3,5:11,6:60,7:502}，undetermined=0，counterexamples=0，source=networkx.graph_atlas_g() complete for n<=7\\n- search_bound 已给具体规模格（原 exp:000001 判 no_bound 就是缺这一格）；search_space 同步落了\\n\\n【落盘物】\\n- 穷举报告：out/experiments/000008/exhaustion.md，sha256 d7586f9264b8ab873945f95798eb987a0047c87cbb0f9efd45aa1b58550bcf74（含程序设计思路：graph_atlas_g 对 n≤7 完备 + 576 个连通无桥图的过滤计数 + DFS 节点预算 30000/解上限 30 的处置 + undetermined=0 的读法）\\n- 证明稿：manuscripts/E/e-proof-000003.md，正文 sha256 ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779\\n- 日志：out/exp-logs/ 对应 exp:000008（脚本原样输出，REPRO_RESULT 报 result=supports / bound / strategy / scaling，每 n 一行 PROGRESS）\\n\\n【V 会审】派 V（t-000676）走穷举七项机械会审 → 结论「成立」（零 finding），签已落稿，签 id out/vsigns/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.json，落签者 secretary:E，台账 verifications/pending/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.jsonl#u-000015，门槛 1/1。相关 notice 板项 t-000686/t-000687 已 ack；时钟唤醒 t-000688/t-000689 是等待到点的通知（本监控回合只允许 summon/final/note，未再动它们）。\\n\\n【没做/做不到的一格（如实）】原行 exp:000001 我撤不掉：table.get 返回 row_not_visible（它归同一角色的另一个实例，不是没有这一行；void_experiment 也只撤自己名下的行）。要作废旧行/换号，请 D 或 M 侧处置 —— 这不影响新行 exp:000008 与 V 签的效力。按流程我不直接找 B 入库，从 D 报告的索引四格走。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\E-20261223-000036-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 11,",
+ "payload_sha256": "0d7eaada287eb93ad5fb23289641440837188171e851d73477ea936d9af616c4",
+ "readings": {},
+ "role": "E",
+ "status": "done",
+ "task_id": "t-000674"
+}

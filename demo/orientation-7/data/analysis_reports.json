@@ -1,4 +1,3776 @@
 {
   "schema_version": 2,
-  "rows": []
+  "rows": [
+    {
+      "report_id": "000000",
+      "kind": "proof_chain",
+      "request": "stmt:000064",
+      "params": {
+        "max_depth": 8,
+        "k": 1,
+        "weights": {}
+      },
+      "summary": "有限简单无向图的全局三角定向存在性刻画：1 组可选路径，最短是第 1 组（1 跳）",
+      "payload": {
+        "checked": true,
+        "target": "stmt:000064",
+        "matched_by": "stmt_id",
+        "node": {
+          "stmt_id": "000064",
+          "kind": "proposition",
+          "label": "有限简单无向图的全局三角定向存在性刻画"
+        },
+        "groups": [
+          {
+            "group": 1,
+            "proof_no": 1,
+            "hops": [
+              {
+                "node": "stmt:000005",
+                "via_dep_id": "000000",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000001",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000003",
+                "via_dep_id": "000002",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000022",
+                "via_dep_id": "000003",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              }
+            ],
+            "length": 1,
+            "reached": true,
+            "truncated": false,
+            "cycle": false,
+            "unwritten": [],
+            "failures": [],
+            "why": "",
+            "leaves": [
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000022"
+            ],
+            "new_roots": 0,
+            "new_root_nodes": []
+          }
+        ],
+        "groups_total": 1,
+        "literature_citations": {
+          "checked": true,
+          "targets": [
+            "000064"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Counting Graph Orientations with No Directed Triangles",
+              "year": 2025,
+              "authors": "",
+              "cited_by": [
+                "000022"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "authors": "",
+              "cited_by": [
+                "000005",
+                "000002",
+                "000003"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000005"
+                ],
+                [
+                  "000064",
+                  "000002"
+                ],
+                [
+                  "000064",
+                  "000003"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000005",
+              "kind": "concept",
+              "label": "triangle",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000005"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000003",
+              "kind": "concept",
+              "label": "digraph",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000022",
+              "kind": "concept",
+              "label": "strongly connected triangle",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000022"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000064",
+              "kind": "proposition",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "cited_by": [],
+              "via": [
+                [
+                  "000064"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "dependency_provenance": {
+          "checked": true,
+          "targets": [
+            "000064"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Counting Graph Orientations with No Directed Triangles",
+              "year": 2025,
+              "authors": "",
+              "cited_by": [
+                "000022"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "authors": "",
+              "cited_by": [
+                "000005",
+                "000002",
+                "000003"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000005"
+                ],
+                [
+                  "000064",
+                  "000002"
+                ],
+                [
+                  "000064",
+                  "000003"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000005",
+              "kind": "concept",
+              "label": "triangle",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000005"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000003",
+              "kind": "concept",
+              "label": "digraph",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000022",
+              "kind": "concept",
+              "label": "strongly connected triangle",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000022"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000064",
+              "kind": "proposition",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "cited_by": [],
+              "via": [
+                [
+                  "000064"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "best_group": 1,
+        "best_proof_no": 1,
+        "closed": true,
+        "unknown": false,
+        "proof_nos": [
+          1
+        ],
+        "bad_used_by": [],
+        "unique_nodes": 4,
+        "truncated": false,
+        "path_shapes": [
+          {
+            "path_id": "p1g1",
+            "proof_no": 1,
+            "path_group": 1,
+            "hops": 4,
+            "steps": 4,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "support_edges": [
+              {
+                "dep_id": "000000",
+                "from": "stmt:000064",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000001",
+                "from": "stmt:000064",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000002",
+                "from": "stmt:000064",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000003",
+                "from": "stmt:000064",
+                "to": "stmt:000022"
+              }
+            ],
+            "alternatives": 0,
+            "reached": true,
+            "spine_found": true,
+            "spine_nodes": [
+              "stmt:000005",
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000022"
+            ],
+            "walked_nodes": [
+              "stmt:000064",
+              "stmt:000005",
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000022"
+            ],
+            "walked_edges": [
+              {
+                "dep_id": "000000",
+                "from": "stmt:000064",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000001",
+                "from": "stmt:000064",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000002",
+                "from": "stmt:000064",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000003",
+                "from": "stmt:000064",
+                "to": "stmt:000022"
+              }
+            ],
+            "frontier": [],
+            "why": ""
+          }
+        ],
+        "path_shapes_checked": true,
+        "path_shapes_note": "",
+        "frontier": [],
+        "frontier_checked": true,
+        "frontier_note": ""
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000000.md",
+      "created_at": "2026-12-22T23:43:50+08:00",
+      "created_by": "agent-C-C1"
+    },
+    {
+      "report_id": "000001",
+      "kind": "proof_chain",
+      "request": "stmt:000064",
+      "params": {
+        "targets": [
+          "stmt:000064",
+          "stmt:000064",
+          "stmt:000065",
+          "stmt:000066",
+          "stmt:000067",
+          "stmt:000068"
+        ],
+        "max_depth": 8,
+        "k": 1,
+        "weights": {}
+      },
+      "summary": "「有限简单无向图的全局三角定向存在性刻画」、「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）",
+      "payload": {
+        "checked": true,
+        "targets": [
+          {
+            "request": "stmt:000064",
+            "stmt_id": "000064",
+            "label": "有限简单无向图的全局三角定向存在性刻画",
+            "matched_by": "stmt_id"
+          },
+          {
+            "request": "stmt:000064",
+            "stmt_id": "000064",
+            "label": "有限简单无向图的全局三角定向存在性刻画",
+            "matched_by": "stmt_id"
+          },
+          {
+            "request": "stmt:000065",
+            "stmt_id": "000065",
+            "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+            "matched_by": "stmt_id"
+          },
+          {
+            "request": "stmt:000066",
+            "stmt_id": "000066",
+            "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+            "matched_by": "stmt_id"
+          },
+          {
+            "request": "stmt:000067",
+            "stmt_id": "000067",
+            "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+            "matched_by": "stmt_id"
+          },
+          {
+            "request": "stmt:000068",
+            "stmt_id": "000068",
+            "label": "存在无全局三角定向的连通无桥 k-正则图",
+            "matched_by": "stmt_id"
+          }
+        ],
+        "order": [
+          {
+            "node": "stmt:000002",
+            "kind": "concept",
+            "label": "oriented graph",
+            "why": "根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端",
+            "root_tier": "definition"
+          },
+          {
+            "node": "stmt:000003",
+            "kind": "concept",
+            "label": "digraph",
+            "why": "根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端",
+            "root_tier": "definition"
+          },
+          {
+            "node": "stmt:000005",
+            "kind": "concept",
+            "label": "triangle",
+            "why": "根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端",
+            "root_tier": "definition"
+          },
+          {
+            "node": "stmt:000022",
+            "kind": "concept",
+            "label": "strongly connected triangle",
+            "why": "根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端",
+            "root_tier": "definition"
+          },
+          {
+            "node": "stmt:000064",
+            "kind": "proposition",
+            "label": "有限简单无向图的全局三角定向存在性刻画",
+            "why": "首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「oriented graph」、「digraph」、「triangle」、「strongly connected triangle」"
+          },
+          {
+            "node": "stmt:000065",
+            "kind": "theorem",
+            "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+            "why": "没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后"
+          },
+          {
+            "node": "stmt:000053",
+            "kind": "concept",
+            "label": "regular graph",
+            "why": "根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端",
+            "root_tier": "definition"
+          },
+          {
+            "node": "stmt:000066",
+            "kind": "lemma",
+            "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+            "why": "首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「oriented graph」、「digraph」、「triangle」、「regular graph」"
+          },
+          {
+            "node": "stmt:000067",
+            "kind": "corollary",
+            "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+            "why": "没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后"
+          },
+          {
+            "node": "stmt:000047",
+            "kind": "concept",
+            "label": "independent set",
+            "why": "根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端",
+            "root_tier": "definition"
+          },
+          {
+            "node": "stmt:000049",
+            "kind": "concept",
+            "label": "orientations of graphs",
+            "why": "根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端",
+            "root_tier": "definition"
+          },
+          {
+            "node": "stmt:000068",
+            "kind": "theorem",
+            "label": "存在无全局三角定向的连通无桥 k-正则图",
+            "why": "没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后"
+          }
+        ],
+        "roots": [
+          {
+            "node": "stmt:000002",
+            "kind": "definition",
+            "node_kind": "concept",
+            "label": "oriented graph",
+            "why": "概念行有定义（定义性的根）",
+            "proof_grade": false
+          },
+          {
+            "node": "stmt:000003",
+            "kind": "definition",
+            "node_kind": "concept",
+            "label": "digraph",
+            "why": "概念行有定义（定义性的根）",
+            "proof_grade": false
+          },
+          {
+            "node": "stmt:000005",
+            "kind": "definition",
+            "node_kind": "concept",
+            "label": "triangle",
+            "why": "概念行有定义（定义性的根）",
+            "proof_grade": false
+          },
+          {
+            "node": "stmt:000022",
+            "kind": "definition",
+            "node_kind": "concept",
+            "label": "strongly connected triangle",
+            "why": "概念行有定义（定义性的根）",
+            "proof_grade": false
+          },
+          {
+            "node": "stmt:000053",
+            "kind": "definition",
+            "node_kind": "concept",
+            "label": "regular graph",
+            "why": "概念行有定义（定义性的根）",
+            "proof_grade": false
+          },
+          {
+            "node": "stmt:000047",
+            "kind": "definition",
+            "node_kind": "concept",
+            "label": "independent set",
+            "why": "概念行有定义（定义性的根）",
+            "proof_grade": false
+          },
+          {
+            "node": "stmt:000049",
+            "kind": "definition",
+            "node_kind": "concept",
+            "label": "orientations of graphs",
+            "why": "概念行有定义（定义性的根）",
+            "proof_grade": false
+          }
+        ],
+        "excluded": [
+          {
+            "node": "stmt:000026",
+            "kind": "concept",
+            "label": "D(G, K↻3)",
+            "why": "不是任何目标的前提：它反过来引用了路径上的 orientations of graphs，但没有任何目标用到它"
+          },
+          {
+            "node": "stmt:000038",
+            "kind": "concept",
+            "label": "K↻3-free orientation",
+            "why": "只服务 D(G, K↻3)（D(G, K↻3) 不在路径上）"
+          }
+        ],
+        "choices": [],
+        "missing": [],
+        "bad_used_by": [],
+        "excluded_note": "",
+        "note": "",
+        "stats": {
+          "targets": 6,
+          "nodes": 12,
+          "roots": 7,
+          "excluded": 2,
+          "choices": 0,
+          "bad_used_by": 0,
+          "max_depth": 64
+        },
+        "max_depth": 8,
+        "k": 1,
+        "weights": {}
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000001.md",
+      "created_at": "2026-12-22T23:43:54+08:00",
+      "created_by": "agent-C-C1"
+    },
+    {
+      "report_id": "000002",
+      "kind": "proof_chain",
+      "request": "stmt:000065",
+      "params": {
+        "max_depth": 8,
+        "k": 1,
+        "weights": {}
+      },
+      "summary": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向：1 组可选路径，最短是第 1 组（1 跳）",
+      "payload": {
+        "checked": true,
+        "target": "stmt:000065",
+        "matched_by": "stmt_id",
+        "node": {
+          "stmt_id": "000065",
+          "kind": "theorem",
+          "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向"
+        },
+        "groups": [
+          {
+            "group": 1,
+            "proof_no": 1,
+            "hops": [
+              {
+                "node": "stmt:000005",
+                "via_dep_id": "000004",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000005",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000003",
+                "via_dep_id": "000006",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000022",
+                "via_dep_id": "000007",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              }
+            ],
+            "length": 1,
+            "reached": true,
+            "truncated": false,
+            "cycle": false,
+            "unwritten": [],
+            "failures": [],
+            "why": "",
+            "leaves": [
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000022"
+            ],
+            "new_roots": 0,
+            "new_root_nodes": []
+          }
+        ],
+        "groups_total": 1,
+        "literature_citations": {
+          "checked": true,
+          "targets": [
+            "000065"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Counting Graph Orientations with No Directed Triangles",
+              "year": 2025,
+              "authors": "",
+              "cited_by": [
+                "000022"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "authors": "",
+              "cited_by": [
+                "000005",
+                "000002",
+                "000003"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000005"
+                ],
+                [
+                  "000065",
+                  "000002"
+                ],
+                [
+                  "000065",
+                  "000003"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000005",
+              "kind": "concept",
+              "label": "triangle",
+              "cited_by": [
+                "000065"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000005"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000065"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000003",
+              "kind": "concept",
+              "label": "digraph",
+              "cited_by": [
+                "000065"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000022",
+              "kind": "concept",
+              "label": "strongly connected triangle",
+              "cited_by": [
+                "000065"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000022"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000065",
+              "kind": "theorem",
+              "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+              "cited_by": [],
+              "via": [
+                [
+                  "000065"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "dependency_provenance": {
+          "checked": true,
+          "targets": [
+            "000065"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Counting Graph Orientations with No Directed Triangles",
+              "year": 2025,
+              "authors": "",
+              "cited_by": [
+                "000022"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "authors": "",
+              "cited_by": [
+                "000005",
+                "000002",
+                "000003"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000005"
+                ],
+                [
+                  "000065",
+                  "000002"
+                ],
+                [
+                  "000065",
+                  "000003"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000005",
+              "kind": "concept",
+              "label": "triangle",
+              "cited_by": [
+                "000065"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000005"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000065"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000003",
+              "kind": "concept",
+              "label": "digraph",
+              "cited_by": [
+                "000065"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000022",
+              "kind": "concept",
+              "label": "strongly connected triangle",
+              "cited_by": [
+                "000065"
+              ],
+              "via": [
+                [
+                  "000065",
+                  "000022"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000065",
+              "kind": "theorem",
+              "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+              "cited_by": [],
+              "via": [
+                [
+                  "000065"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "best_group": 1,
+        "best_proof_no": 1,
+        "closed": true,
+        "unknown": false,
+        "proof_nos": [
+          1
+        ],
+        "bad_used_by": [],
+        "unique_nodes": 4,
+        "truncated": false,
+        "path_shapes": [
+          {
+            "path_id": "p1g1",
+            "proof_no": 1,
+            "path_group": 1,
+            "hops": 4,
+            "steps": 4,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "support_edges": [
+              {
+                "dep_id": "000004",
+                "from": "stmt:000065",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000005",
+                "from": "stmt:000065",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000006",
+                "from": "stmt:000065",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000007",
+                "from": "stmt:000065",
+                "to": "stmt:000022"
+              }
+            ],
+            "alternatives": 0,
+            "reached": true,
+            "spine_found": true,
+            "spine_nodes": [
+              "stmt:000005",
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000022"
+            ],
+            "walked_nodes": [
+              "stmt:000065",
+              "stmt:000005",
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000022"
+            ],
+            "walked_edges": [
+              {
+                "dep_id": "000004",
+                "from": "stmt:000065",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000005",
+                "from": "stmt:000065",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000006",
+                "from": "stmt:000065",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000007",
+                "from": "stmt:000065",
+                "to": "stmt:000022"
+              }
+            ],
+            "frontier": [],
+            "why": ""
+          }
+        ],
+        "path_shapes_checked": true,
+        "path_shapes_note": "",
+        "frontier": [],
+        "frontier_checked": true,
+        "frontier_note": ""
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000002.md",
+      "created_at": "2026-12-22T23:44:01+08:00",
+      "created_by": "agent-C-C1"
+    },
+    {
+      "report_id": "000003",
+      "kind": "proof_chain",
+      "request": "stmt:000066",
+      "params": {
+        "max_depth": 8,
+        "k": 1,
+        "weights": {}
+      },
+      "summary": "k>n/2 正则图的三角形存在性及连通无桥性：1 组可选路径，最短是第 1 组（1 跳）",
+      "payload": {
+        "checked": true,
+        "target": "stmt:000066",
+        "matched_by": "stmt_id",
+        "node": {
+          "stmt_id": "000066",
+          "kind": "lemma",
+          "label": "k>n/2 正则图的三角形存在性及连通无桥性"
+        },
+        "groups": [
+          {
+            "group": 1,
+            "proof_no": 1,
+            "hops": [
+              {
+                "node": "stmt:000053",
+                "via_dep_id": "000008",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000005",
+                "via_dep_id": "000009",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000010",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000003",
+                "via_dep_id": "000011",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              }
+            ],
+            "length": 1,
+            "reached": true,
+            "truncated": false,
+            "cycle": false,
+            "unwritten": [],
+            "failures": [],
+            "why": "",
+            "leaves": [
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000053"
+            ],
+            "new_roots": 0,
+            "new_root_nodes": []
+          }
+        ],
+        "groups_total": 1,
+        "literature_citations": {
+          "checked": true,
+          "targets": [
+            "000066"
+          ],
+          "rows": [
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "authors": "",
+              "cited_by": [
+                "000005",
+                "000002",
+                "000003"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000005"
+                ],
+                [
+                  "000066",
+                  "000002"
+                ],
+                [
+                  "000066",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000003",
+              "title": "On regular triangle-distinct graphs",
+              "year": 2024,
+              "authors": "",
+              "cited_by": [
+                "000053"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000053"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000053",
+              "kind": "concept",
+              "label": "regular graph",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000053"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000005",
+              "kind": "concept",
+              "label": "triangle",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000005"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000003",
+              "kind": "concept",
+              "label": "digraph",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000003"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000066",
+              "kind": "lemma",
+              "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+              "cited_by": [],
+              "via": [
+                [
+                  "000066"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "dependency_provenance": {
+          "checked": true,
+          "targets": [
+            "000066"
+          ],
+          "rows": [
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "authors": "",
+              "cited_by": [
+                "000005",
+                "000002",
+                "000003"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000005"
+                ],
+                [
+                  "000066",
+                  "000002"
+                ],
+                [
+                  "000066",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000003",
+              "title": "On regular triangle-distinct graphs",
+              "year": 2024,
+              "authors": "",
+              "cited_by": [
+                "000053"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000053"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000053",
+              "kind": "concept",
+              "label": "regular graph",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000053"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000005",
+              "kind": "concept",
+              "label": "triangle",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000005"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000003",
+              "kind": "concept",
+              "label": "digraph",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000003"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000066",
+              "kind": "lemma",
+              "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+              "cited_by": [],
+              "via": [
+                [
+                  "000066"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "best_group": 1,
+        "best_proof_no": 1,
+        "closed": true,
+        "unknown": false,
+        "proof_nos": [
+          1
+        ],
+        "bad_used_by": [],
+        "unique_nodes": 4,
+        "truncated": false,
+        "path_shapes": [
+          {
+            "path_id": "p1g1",
+            "proof_no": 1,
+            "path_group": 1,
+            "hops": 4,
+            "steps": 4,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "support_edges": [
+              {
+                "dep_id": "000008",
+                "from": "stmt:000066",
+                "to": "stmt:000053"
+              },
+              {
+                "dep_id": "000009",
+                "from": "stmt:000066",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000010",
+                "from": "stmt:000066",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000011",
+                "from": "stmt:000066",
+                "to": "stmt:000003"
+              }
+            ],
+            "alternatives": 0,
+            "reached": true,
+            "spine_found": true,
+            "spine_nodes": [
+              "stmt:000053",
+              "stmt:000005",
+              "stmt:000002",
+              "stmt:000003"
+            ],
+            "walked_nodes": [
+              "stmt:000066",
+              "stmt:000053",
+              "stmt:000005",
+              "stmt:000002",
+              "stmt:000003"
+            ],
+            "walked_edges": [
+              {
+                "dep_id": "000008",
+                "from": "stmt:000066",
+                "to": "stmt:000053"
+              },
+              {
+                "dep_id": "000009",
+                "from": "stmt:000066",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000010",
+                "from": "stmt:000066",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000011",
+                "from": "stmt:000066",
+                "to": "stmt:000003"
+              }
+            ],
+            "frontier": [],
+            "why": ""
+          }
+        ],
+        "path_shapes_checked": true,
+        "path_shapes_note": "",
+        "frontier": [],
+        "frontier_checked": true,
+        "frontier_note": ""
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000003.md",
+      "created_at": "2026-12-22T23:44:09+08:00",
+      "created_by": "agent-C-C1"
+    },
+    {
+      "report_id": "000004",
+      "kind": "proof_chain",
+      "request": "stmt:000067",
+      "params": {
+        "max_depth": 8,
+        "k": 1,
+        "weights": {}
+      },
+      "summary": "k>n/2 的 k-正则图的全局三角定向存在性：1 组可选路径，最短是第 1 组（2 跳）",
+      "payload": {
+        "checked": true,
+        "target": "stmt:000067",
+        "matched_by": "stmt_id",
+        "node": {
+          "stmt_id": "000067",
+          "kind": "corollary",
+          "label": "k>n/2 的 k-正则图的全局三角定向存在性"
+        },
+        "groups": [
+          {
+            "group": 1,
+            "proof_no": 1,
+            "hops": [
+              {
+                "node": "stmt:000053",
+                "via_dep_id": "000012",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000066",
+                "via_dep_id": "000013",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000053",
+                "via_dep_id": "000008",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000005",
+                "via_dep_id": "000009",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000010",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000003",
+                "via_dep_id": "000011",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000064",
+                "via_dep_id": "000014",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000005",
+                "via_dep_id": "000000",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000001",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000003",
+                "via_dep_id": "000002",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000022",
+                "via_dep_id": "000003",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              }
+            ],
+            "length": 2,
+            "reached": true,
+            "truncated": false,
+            "cycle": false,
+            "unwritten": [],
+            "failures": [],
+            "why": "",
+            "leaves": [
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000022",
+              "stmt:000053",
+              "stmt:000064",
+              "stmt:000066"
+            ],
+            "new_roots": 0,
+            "new_root_nodes": []
+          }
+        ],
+        "groups_total": 1,
+        "literature_citations": {
+          "checked": true,
+          "targets": [
+            "000067"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Counting Graph Orientations with No Directed Triangles",
+              "year": 2025,
+              "authors": "",
+              "cited_by": [
+                "000022"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000064",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "authors": "",
+              "cited_by": [
+                "000005",
+                "000002",
+                "000003"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000066",
+                  "000005"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000002"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000003",
+              "title": "On regular triangle-distinct graphs",
+              "year": 2024,
+              "authors": "",
+              "cited_by": [
+                "000053"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000053"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000053"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000053",
+              "kind": "concept",
+              "label": "regular graph",
+              "cited_by": [
+                "000067",
+                "000066"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000053"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000053"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000005",
+              "kind": "concept",
+              "label": "triangle",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000066",
+                  "000005"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000066",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000003",
+              "kind": "concept",
+              "label": "digraph",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000066",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000022",
+              "kind": "concept",
+              "label": "strongly connected triangle",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000064",
+                  "000022"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000067",
+              "kind": "corollary",
+              "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+              "cited_by": [],
+              "via": [
+                [
+                  "000067"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000066",
+              "kind": "lemma",
+              "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+              "cited_by": [
+                "000067"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000066"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000064",
+              "kind": "proposition",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "cited_by": [
+                "000067"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000064"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "dependency_provenance": {
+          "checked": true,
+          "targets": [
+            "000067"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Counting Graph Orientations with No Directed Triangles",
+              "year": 2025,
+              "authors": "",
+              "cited_by": [
+                "000022"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000064",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "authors": "",
+              "cited_by": [
+                "000005",
+                "000002",
+                "000003"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000066",
+                  "000005"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000002"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000003",
+              "title": "On regular triangle-distinct graphs",
+              "year": 2024,
+              "authors": "",
+              "cited_by": [
+                "000053"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000053"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000053"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000053",
+              "kind": "concept",
+              "label": "regular graph",
+              "cited_by": [
+                "000067",
+                "000066"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000053"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000053"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000005",
+              "kind": "concept",
+              "label": "triangle",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000066",
+                  "000005"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000066",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000003",
+              "kind": "concept",
+              "label": "digraph",
+              "cited_by": [
+                "000066"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000066",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000022",
+              "kind": "concept",
+              "label": "strongly connected triangle",
+              "cited_by": [
+                "000064"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000064",
+                  "000022"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000067",
+              "kind": "corollary",
+              "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+              "cited_by": [],
+              "via": [
+                [
+                  "000067"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000066",
+              "kind": "lemma",
+              "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+              "cited_by": [
+                "000067"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000066"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000064",
+              "kind": "proposition",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "cited_by": [
+                "000067"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000064"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "best_group": 1,
+        "best_proof_no": 1,
+        "closed": true,
+        "unknown": false,
+        "proof_nos": [
+          1
+        ],
+        "bad_used_by": [],
+        "unique_nodes": 7,
+        "truncated": false,
+        "path_shapes": [
+          {
+            "path_id": "p1g1",
+            "proof_no": 1,
+            "path_group": 1,
+            "hops": 11,
+            "steps": 7,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "support_edges": [
+              {
+                "dep_id": "000012",
+                "from": "stmt:000067",
+                "to": "stmt:000053"
+              },
+              {
+                "dep_id": "000013",
+                "from": "stmt:000067",
+                "to": "stmt:000066"
+              },
+              {
+                "dep_id": "000008",
+                "from": "stmt:000066",
+                "to": "stmt:000053"
+              },
+              {
+                "dep_id": "000009",
+                "from": "stmt:000066",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000010",
+                "from": "stmt:000066",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000011",
+                "from": "stmt:000066",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000014",
+                "from": "stmt:000067",
+                "to": "stmt:000064"
+              },
+              {
+                "dep_id": "000000",
+                "from": "stmt:000064",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000001",
+                "from": "stmt:000064",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000002",
+                "from": "stmt:000064",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000003",
+                "from": "stmt:000064",
+                "to": "stmt:000022"
+              }
+            ],
+            "alternatives": 0,
+            "reached": true,
+            "spine_found": true,
+            "spine_nodes": [
+              "stmt:000053",
+              "stmt:000066",
+              "stmt:000005",
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000064",
+              "stmt:000022"
+            ],
+            "walked_nodes": [
+              "stmt:000067",
+              "stmt:000053",
+              "stmt:000066",
+              "stmt:000005",
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000064",
+              "stmt:000022"
+            ],
+            "walked_edges": [
+              {
+                "dep_id": "000012",
+                "from": "stmt:000067",
+                "to": "stmt:000053"
+              },
+              {
+                "dep_id": "000013",
+                "from": "stmt:000067",
+                "to": "stmt:000066"
+              },
+              {
+                "dep_id": "000008",
+                "from": "stmt:000066",
+                "to": "stmt:000053"
+              },
+              {
+                "dep_id": "000009",
+                "from": "stmt:000066",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000010",
+                "from": "stmt:000066",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000011",
+                "from": "stmt:000066",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000014",
+                "from": "stmt:000067",
+                "to": "stmt:000064"
+              },
+              {
+                "dep_id": "000000",
+                "from": "stmt:000064",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000001",
+                "from": "stmt:000064",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000002",
+                "from": "stmt:000064",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000003",
+                "from": "stmt:000064",
+                "to": "stmt:000022"
+              }
+            ],
+            "frontier": [],
+            "why": ""
+          }
+        ],
+        "path_shapes_checked": true,
+        "path_shapes_note": "",
+        "frontier": [],
+        "frontier_checked": true,
+        "frontier_note": ""
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000004.md",
+      "created_at": "2026-12-22T23:44:13+08:00",
+      "created_by": "agent-C-C1"
+    },
+    {
+      "report_id": "000005",
+      "kind": "proof_chain",
+      "request": "stmt:000068",
+      "params": {
+        "max_depth": 8,
+        "k": 1,
+        "weights": {}
+      },
+      "summary": "存在无全局三角定向的连通无桥 k-正则图：1 组可选路径，最短是第 1 组（2 跳）",
+      "payload": {
+        "checked": true,
+        "target": "stmt:000068",
+        "matched_by": "stmt_id",
+        "node": {
+          "stmt_id": "000068",
+          "kind": "theorem",
+          "label": "存在无全局三角定向的连通无桥 k-正则图"
+        },
+        "groups": [
+          {
+            "group": 1,
+            "proof_no": 1,
+            "hops": [
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000015",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000003",
+                "via_dep_id": "000016",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000005",
+                "via_dep_id": "000017",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000022",
+                "via_dep_id": "000018",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000047",
+                "via_dep_id": "000019",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000049",
+                "via_dep_id": "000020",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000053",
+                "via_dep_id": "000021",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000064",
+                "via_dep_id": "000022",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000005",
+                "via_dep_id": "000000",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000002",
+                "via_dep_id": "000001",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000003",
+                "via_dep_id": "000002",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              },
+              {
+                "node": "stmt:000022",
+                "via_dep_id": "000003",
+                "path_group": 1,
+                "proof_no": 1,
+                "kind": "stmt",
+                "status": "closed",
+                "why": ""
+              }
+            ],
+            "length": 2,
+            "reached": true,
+            "truncated": false,
+            "cycle": false,
+            "unwritten": [],
+            "failures": [],
+            "why": "",
+            "leaves": [
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000022",
+              "stmt:000047",
+              "stmt:000049",
+              "stmt:000053",
+              "stmt:000064"
+            ],
+            "new_roots": 1,
+            "new_root_nodes": [
+              "stmt:000047"
+            ]
+          }
+        ],
+        "groups_total": 1,
+        "literature_citations": {
+          "checked": true,
+          "targets": [
+            "000068"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Counting Graph Orientations with No Directed Triangles",
+              "year": 2025,
+              "authors": "",
+              "cited_by": [
+                "000022",
+                "000047",
+                "000049"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000022"
+                ],
+                [
+                  "000068",
+                  "000047"
+                ],
+                [
+                  "000068",
+                  "000049"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "authors": "",
+              "cited_by": [
+                "000002",
+                "000003",
+                "000005"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000002"
+                ],
+                [
+                  "000068",
+                  "000003"
+                ],
+                [
+                  "000068",
+                  "000005"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000005"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000003",
+              "title": "On regular triangle-distinct graphs",
+              "year": 2024,
+              "authors": "",
+              "cited_by": [
+                "000053"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000053"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000068",
+                "000064"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000002"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000003",
+              "kind": "concept",
+              "label": "digraph",
+              "cited_by": [
+                "000068",
+                "000064"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000003"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000005",
+              "kind": "concept",
+              "label": "triangle",
+              "cited_by": [
+                "000068",
+                "000064"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000005"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000005"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000022",
+              "kind": "concept",
+              "label": "strongly connected triangle",
+              "cited_by": [
+                "000068",
+                "000064"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000022"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000047",
+              "kind": "concept",
+              "label": "independent set",
+              "cited_by": [
+                "000068"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000047"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000049",
+              "kind": "concept",
+              "label": "orientations of graphs",
+              "cited_by": [
+                "000068"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000049"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000053",
+              "kind": "concept",
+              "label": "regular graph",
+              "cited_by": [
+                "000068"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000053"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000068",
+              "kind": "theorem",
+              "label": "存在无全局三角定向的连通无桥 k-正则图",
+              "cited_by": [],
+              "via": [
+                [
+                  "000068"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000064",
+              "kind": "proposition",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "cited_by": [
+                "000068"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000064"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "dependency_provenance": {
+          "checked": true,
+          "targets": [
+            "000068"
+          ],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Counting Graph Orientations with No Directed Triangles",
+              "year": 2025,
+              "authors": "",
+              "cited_by": [
+                "000022",
+                "000047",
+                "000049"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000022"
+                ],
+                [
+                  "000068",
+                  "000047"
+                ],
+                [
+                  "000068",
+                  "000049"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "authors": "",
+              "cited_by": [
+                "000002",
+                "000003",
+                "000005"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000002"
+                ],
+                [
+                  "000068",
+                  "000003"
+                ],
+                [
+                  "000068",
+                  "000005"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000005"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000003",
+              "title": "On regular triangle-distinct graphs",
+              "year": 2024,
+              "authors": "",
+              "cited_by": [
+                "000053"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000053"
+                ]
+              ]
+            }
+          ],
+          "missing_lit": [],
+          "experiments": [],
+          "definitions": [
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000068",
+                "000064"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000002"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000003",
+              "kind": "concept",
+              "label": "digraph",
+              "cited_by": [
+                "000068",
+                "000064"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000003"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000005",
+              "kind": "concept",
+              "label": "triangle",
+              "cited_by": [
+                "000068",
+                "000064"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000005"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000005"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000022",
+              "kind": "concept",
+              "label": "strongly connected triangle",
+              "cited_by": [
+                "000068",
+                "000064"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000022"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000047",
+              "kind": "concept",
+              "label": "independent set",
+              "cited_by": [
+                "000068"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000047"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000049",
+              "kind": "concept",
+              "label": "orientations of graphs",
+              "cited_by": [
+                "000068"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000049"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000053",
+              "kind": "concept",
+              "label": "regular graph",
+              "cited_by": [
+                "000068"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000053"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000068",
+              "kind": "theorem",
+              "label": "存在无全局三角定向的连通无桥 k-正则图",
+              "cited_by": [],
+              "via": [
+                [
+                  "000068"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000064",
+              "kind": "proposition",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "cited_by": [
+                "000068"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000064"
+                ]
+              ]
+            }
+          ],
+          "problems": [],
+          "why": ""
+        },
+        "best_group": 1,
+        "best_proof_no": 1,
+        "closed": true,
+        "unknown": false,
+        "proof_nos": [
+          1
+        ],
+        "bad_used_by": [],
+        "unique_nodes": 8,
+        "truncated": false,
+        "path_shapes": [
+          {
+            "path_id": "p1g1",
+            "proof_no": 1,
+            "path_group": 1,
+            "hops": 12,
+            "steps": 8,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "support_edges": [
+              {
+                "dep_id": "000015",
+                "from": "stmt:000068",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000016",
+                "from": "stmt:000068",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000017",
+                "from": "stmt:000068",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000018",
+                "from": "stmt:000068",
+                "to": "stmt:000022"
+              },
+              {
+                "dep_id": "000019",
+                "from": "stmt:000068",
+                "to": "stmt:000047"
+              },
+              {
+                "dep_id": "000020",
+                "from": "stmt:000068",
+                "to": "stmt:000049"
+              },
+              {
+                "dep_id": "000021",
+                "from": "stmt:000068",
+                "to": "stmt:000053"
+              },
+              {
+                "dep_id": "000022",
+                "from": "stmt:000068",
+                "to": "stmt:000064"
+              },
+              {
+                "dep_id": "000000",
+                "from": "stmt:000064",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000001",
+                "from": "stmt:000064",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000002",
+                "from": "stmt:000064",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000003",
+                "from": "stmt:000064",
+                "to": "stmt:000022"
+              }
+            ],
+            "alternatives": 0,
+            "reached": true,
+            "spine_found": true,
+            "spine_nodes": [
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000022",
+              "stmt:000047",
+              "stmt:000049",
+              "stmt:000053",
+              "stmt:000064"
+            ],
+            "walked_nodes": [
+              "stmt:000068",
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000022",
+              "stmt:000047",
+              "stmt:000049",
+              "stmt:000053",
+              "stmt:000064"
+            ],
+            "walked_edges": [
+              {
+                "dep_id": "000015",
+                "from": "stmt:000068",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000016",
+                "from": "stmt:000068",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000017",
+                "from": "stmt:000068",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000018",
+                "from": "stmt:000068",
+                "to": "stmt:000022"
+              },
+              {
+                "dep_id": "000019",
+                "from": "stmt:000068",
+                "to": "stmt:000047"
+              },
+              {
+                "dep_id": "000020",
+                "from": "stmt:000068",
+                "to": "stmt:000049"
+              },
+              {
+                "dep_id": "000021",
+                "from": "stmt:000068",
+                "to": "stmt:000053"
+              },
+              {
+                "dep_id": "000022",
+                "from": "stmt:000068",
+                "to": "stmt:000064"
+              },
+              {
+                "dep_id": "000000",
+                "from": "stmt:000064",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000001",
+                "from": "stmt:000064",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000002",
+                "from": "stmt:000064",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000003",
+                "from": "stmt:000064",
+                "to": "stmt:000022"
+              }
+            ],
+            "frontier": [],
+            "why": ""
+          }
+        ],
+        "path_shapes_checked": true,
+        "path_shapes_note": "",
+        "frontier": [],
+        "frontier_checked": true,
+        "frontier_note": ""
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000005.md",
+      "created_at": "2026-12-22T23:44:16+08:00",
+      "created_by": "agent-C-C1"
+    },
+    {
+      "report_id": "000006",
+      "kind": "proof_chain",
+      "request": "为论文做 proof_chain 分析：五条已 V 签命题 stmt:000064/000065/000066/000067/000068 的最短证明依赖链 + 先根后叶 order + literature_citations + dependency_provenance",
+      "params": {
+        "max_depth": 8,
+        "k": 1,
+        "targets": [
+          "stmt:000064",
+          "stmt:000065",
+          "stmt:000066",
+          "stmt:000067",
+          "stmt:000068"
+        ]
+      },
+      "summary": "五条 V 已签命题 stmt:000064/000065/000066/000067/000068 的 proof_chain 全部 closed、gaps=0、0 处绕弯、0 个前沿：去重后 12 个节点、7 个定义根，已给出先根后叶 order（根 000002/000003/000005/000022/000047/000049/000053 → 000064/000065/000066/000067/000068）；三篇文献全由概念行引到（lit:000000→000022/000047/000049，lit:000002→000002/000003/000005，lit:000003→000053），experiments rows=[]",
+      "payload": {
+        "targets": [
+          "stmt:000064",
+          "stmt:000065",
+          "stmt:000066",
+          "stmt:000067",
+          "stmt:000068"
+        ],
+        "order": [
+          "stmt:000002",
+          "stmt:000003",
+          "stmt:000005",
+          "stmt:000022",
+          "stmt:000047",
+          "stmt:000049",
+          "stmt:000053",
+          "stmt:000064",
+          "stmt:000065",
+          "stmt:000066",
+          "stmt:000067",
+          "stmt:000068"
+        ],
+        "order_tool_original": [
+          "stmt:000002",
+          "stmt:000003",
+          "stmt:000005",
+          "stmt:000022",
+          "stmt:000064",
+          "stmt:000065",
+          "stmt:000053",
+          "stmt:000066",
+          "stmt:000067",
+          "stmt:000047",
+          "stmt:000049",
+          "stmt:000068"
+        ],
+        "roots": [
+          "stmt:000002",
+          "stmt:000003",
+          "stmt:000005",
+          "stmt:000022",
+          "stmt:000047",
+          "stmt:000049",
+          "stmt:000053"
+        ],
+        "excluded": [
+          {
+            "node": "stmt:000026",
+            "why": "不是任何目标的前提；它反过来引用了路径上的 orientations of graphs"
+          },
+          {
+            "node": "stmt:000038",
+            "why": "只服务 D(G, K↻3)，而 D(G, K↻3) 不在路径上"
+          }
+        ],
+        "choices": [],
+        "missing": [],
+        "bad_used_by": [],
+        "chains": {
+          "stmt:000064": {
+            "group": 1,
+            "proof_no": 1,
+            "length": 1,
+            "hops": 4,
+            "steps": 4,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "alternatives": 0,
+            "closed": true,
+            "leaves": [
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000022"
+            ],
+            "direct_deps": [
+              {
+                "dep_id": "000000",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000001",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000002",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000003",
+                "to": "stmt:000022"
+              }
+            ]
+          },
+          "stmt:000065": {
+            "group": 1,
+            "proof_no": 1,
+            "length": 1,
+            "hops": 4,
+            "steps": 4,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "alternatives": 0,
+            "closed": true,
+            "leaves": [
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000022"
+            ],
+            "direct_deps": [
+              {
+                "dep_id": "000004",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000005",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000006",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000007",
+                "to": "stmt:000022"
+              }
+            ]
+          },
+          "stmt:000066": {
+            "group": 1,
+            "proof_no": 1,
+            "length": 1,
+            "hops": 4,
+            "steps": 4,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "alternatives": 0,
+            "closed": true,
+            "leaves": [
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000053"
+            ],
+            "direct_deps": [
+              {
+                "dep_id": "000008",
+                "to": "stmt:000053"
+              },
+              {
+                "dep_id": "000009",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000010",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000011",
+                "to": "stmt:000003"
+              }
+            ]
+          },
+          "stmt:000067": {
+            "group": 1,
+            "proof_no": 1,
+            "length": 2,
+            "hops": 11,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "alternatives": 0,
+            "closed": true,
+            "leaves": [
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000022",
+              "stmt:000053",
+              "stmt:000064",
+              "stmt:000066"
+            ],
+            "direct_deps": [
+              {
+                "dep_id": "000012",
+                "to": "stmt:000053"
+              },
+              {
+                "dep_id": "000013",
+                "to": "stmt:000066"
+              },
+              {
+                "dep_id": "000014",
+                "to": "stmt:000064"
+              }
+            ]
+          },
+          "stmt:000068": {
+            "group": 1,
+            "proof_no": 1,
+            "length": 2,
+            "hops": 12,
+            "gaps": 0,
+            "gap_nodes": [],
+            "detour_nodes": [],
+            "off_path_ratio": 0.0,
+            "alternatives": 0,
+            "closed": true,
+            "new_roots": 1,
+            "new_root_nodes": [
+              "stmt:000047"
+            ],
+            "leaves": [
+              "stmt:000002",
+              "stmt:000003",
+              "stmt:000005",
+              "stmt:000022",
+              "stmt:000047",
+              "stmt:000049",
+              "stmt:000053",
+              "stmt:000064"
+            ],
+            "direct_deps": [
+              {
+                "dep_id": "000015",
+                "to": "stmt:000002"
+              },
+              {
+                "dep_id": "000016",
+                "to": "stmt:000003"
+              },
+              {
+                "dep_id": "000017",
+                "to": "stmt:000005"
+              },
+              {
+                "dep_id": "000018",
+                "to": "stmt:000022"
+              },
+              {
+                "dep_id": "000019",
+                "to": "stmt:000047"
+              },
+              {
+                "dep_id": "000020",
+                "to": "stmt:000049"
+              },
+              {
+                "dep_id": "000021",
+                "to": "stmt:000053"
+              },
+              {
+                "dep_id": "000022",
+                "to": "stmt:000064"
+              }
+            ]
+          }
+        },
+        "path_shapes_checked": true,
+        "frontier": [],
+        "literature_citations": {
+          "checked": true,
+          "missing_lit": [],
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "Counting Graph Orientations with No Directed Triangles",
+              "year": 2025,
+              "cited_by": [
+                "000022",
+                "000047",
+                "000049"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000022"
+                ],
+                [
+                  "000065",
+                  "000022"
+                ],
+                [
+                  "000067",
+                  "000064",
+                  "000022"
+                ],
+                [
+                  "000068",
+                  "000022"
+                ],
+                [
+                  "000068",
+                  "000047"
+                ],
+                [
+                  "000068",
+                  "000049"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000002",
+              "title": "On short cycles in triangle-free oriented graphs",
+              "year": 2017,
+              "cited_by": [
+                "000005",
+                "000002",
+                "000003"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000005"
+                ],
+                [
+                  "000064",
+                  "000002"
+                ],
+                [
+                  "000064",
+                  "000003"
+                ],
+                [
+                  "000065",
+                  "000005"
+                ],
+                [
+                  "000065",
+                  "000002"
+                ],
+                [
+                  "000065",
+                  "000003"
+                ],
+                [
+                  "000066",
+                  "000005"
+                ],
+                [
+                  "000066",
+                  "000002"
+                ],
+                [
+                  "000066",
+                  "000003"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000005"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000002"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000003"
+                ],
+                [
+                  "000068",
+                  "000002"
+                ],
+                [
+                  "000068",
+                  "000003"
+                ],
+                [
+                  "000068",
+                  "000005"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000005"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "lit_id": "000003",
+              "title": "On regular triangle-distinct graphs",
+              "year": 2024,
+              "cited_by": [
+                "000053"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000053"
+                ],
+                [
+                  "000067",
+                  "000053"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000053"
+                ],
+                [
+                  "000068",
+                  "000053"
+                ]
+              ]
+            }
+          ]
+        },
+        "dependency_provenance": {
+          "checked": true,
+          "experiments": [],
+          "problems": [],
+          "definitions": [
+            {
+              "stmt_id": "000002",
+              "kind": "concept",
+              "label": "oriented graph",
+              "cited_by": [
+                "000064",
+                "000065",
+                "000066",
+                "000067",
+                "000068"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000002"
+                ],
+                [
+                  "000065",
+                  "000002"
+                ],
+                [
+                  "000066",
+                  "000002"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000002"
+                ],
+                [
+                  "000068",
+                  "000002"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000002"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000003",
+              "kind": "concept",
+              "label": "digraph",
+              "cited_by": [
+                "000064",
+                "000065",
+                "000066",
+                "000067",
+                "000068"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000003"
+                ],
+                [
+                  "000065",
+                  "000003"
+                ],
+                [
+                  "000066",
+                  "000003"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000003"
+                ],
+                [
+                  "000068",
+                  "000003"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000003"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000005",
+              "kind": "concept",
+              "label": "triangle",
+              "cited_by": [
+                "000064",
+                "000065",
+                "000066",
+                "000067",
+                "000068"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000005"
+                ],
+                [
+                  "000065",
+                  "000005"
+                ],
+                [
+                  "000066",
+                  "000005"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000005"
+                ],
+                [
+                  "000068",
+                  "000005"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000005"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000022",
+              "kind": "concept",
+              "label": "strongly connected triangle",
+              "cited_by": [
+                "000064",
+                "000065",
+                "000067",
+                "000068"
+              ],
+              "via": [
+                [
+                  "000064",
+                  "000022"
+                ],
+                [
+                  "000065",
+                  "000022"
+                ],
+                [
+                  "000067",
+                  "000064",
+                  "000022"
+                ],
+                [
+                  "000068",
+                  "000022"
+                ],
+                [
+                  "000068",
+                  "000064",
+                  "000022"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000053",
+              "kind": "concept",
+              "label": "regular graph",
+              "cited_by": [
+                "000066",
+                "000067",
+                "000068"
+              ],
+              "via": [
+                [
+                  "000066",
+                  "000053"
+                ],
+                [
+                  "000067",
+                  "000053"
+                ],
+                [
+                  "000067",
+                  "000066",
+                  "000053"
+                ],
+                [
+                  "000068",
+                  "000053"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000047",
+              "kind": "concept",
+              "label": "independent set",
+              "cited_by": [
+                "000068"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000047"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000049",
+              "kind": "concept",
+              "label": "orientations of graphs",
+              "cited_by": [
+                "000068"
+              ],
+              "via": [
+                [
+                  "000068",
+                  "000049"
+                ]
+              ]
+            }
+          ],
+          "propositions": [
+            {
+              "stmt_id": "000064",
+              "kind": "proposition",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "cited_by": [
+                "000067",
+                "000068"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000064"
+                ],
+                [
+                  "000068",
+                  "000064"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000065",
+              "kind": "theorem",
+              "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+              "cited_by": [],
+              "via": [
+                [
+                  "000065"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000066",
+              "kind": "lemma",
+              "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+              "cited_by": [
+                "000067"
+              ],
+              "via": [
+                [
+                  "000067",
+                  "000066"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000067",
+              "kind": "corollary",
+              "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+              "cited_by": [],
+              "via": [
+                [
+                  "000067"
+                ]
+              ]
+            },
+            {
+              "stmt_id": "000068",
+              "kind": "theorem",
+              "label": "存在无全局三角定向的连通无桥 k-正则图",
+              "cited_by": [],
+              "via": [
+                [
+                  "000068"
+                ]
+              ]
+            }
+          ]
+        },
+        "suggestions": [],
+        "nontriviality_checked": false
+      },
+      "markdown_path": "manuscripts/C/c-analysis-000006.md",
+      "created_at": "2026-12-22T23:45:46+08:00",
+      "created_by": "agent-C"
+    }
+  ]
 }

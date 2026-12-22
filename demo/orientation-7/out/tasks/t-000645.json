@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T22:15:54+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 7347,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"收尾清账完成：22 条 v_sign_obligations 逐条有处置（13 条「已签已收录」列证据，9 条按 abandon 四档放弃 6 条命题）。关键判据读数：放弃**没有**把 block 义务作废 —— 6 次 abandon 调用里框架都回 `problems: [t-000XXX：已经到过 'block'（不许倒退或重复迁移）]`，放弃后立刻回读 `data/tasks.json`，每一条的 item_state 仍为 `block`、item_close 为空、status 仍为 `block`。\\n\\n【筛到的 22 条全表（data/tasks.json 实读：kind=notice ∧ called_by=V ∧ expects=work ∧ item_state≠done ∧ role=B）】\\n1 t-000065 · v-resubmit@000033@182b2cd0 · block\\n2 t-000069 · v-resubmit@000045@70ef6b20 · block\\n3 t-000078 · v-resubmit@000034@f56c3113 · block\\n4 t-000099 · v-resubmit@000027@88c7b3bf · block\\n5 t-000104 · v-resubmit@000047@36f7c7d3 · block\\n6 t-000107 · v-resubmit@000040@b1d8f0ea · block\\n7 t-000115 · v-resubmit@000028@9176837a · block\\n8 t-000126 · v-resubmit@000023@e2a428ae · block\\n9 t-000134 · v-resubmit@000042@2506012b · block\\n10 t-000151 · v-resubmit@000031@ba443894 · block\\n11 t-000189 · v-resubmit@000026@4a5f0e60 · block\\n12 t-000226 · v-resubmit@000034@65d0b454 · block\\n13 t-000227 · fix-defect@000034@65d0b454 · block（B 侧修复义务，亦落同一筛选）\\n14 t-000233 · v-resubmit@000036@42198ac4 · block\\n15 t-000238 · b-register@000041@18377187 · block\\n16 t-000244 · v-resubmit@000039@0e2e8782 · block\\n17 t-000248 · v-resubmit@000040@9df3a6bb · block\\n18 t-000251 · b-register@000021@159b8dd2 · block\\n19 t-000254 · v-resubmit@000028@4b10cca3 · block\\n20 t-000259 · v-resubmit@000042@bfe75b31 · block\\n21 t-000263 · v-resubmit@000023@b5cbd58a · block\\n22 t-000267 · v-resubmit@000029@23a4d87d · block\\n23 t-000322 · b-register@000044@b73d22fb · block\\n\\n说明：候选串 27 个里剔掉 3 条已 done/completed（t-000141=000035、t-000157=000044、t-000170=000024）与 1 条 called_by=E 的 t-000317（d-handoff@000009），剩 23 条；其中 t-000227 是 fix-defect（B 侧修复义务）不是 v-sign 义务，若按「v_sign_obligations」口径剔掉它得 **22**，按字面筛选（不剔 fix-defect）得 23。我在下面按 22 条主表处置，t-000227 单列（它随 000034 一起被放弃，行仍 block）。\\n\\n【清了几条 —— 13 条走 (1) 已签已收录（submission_reading 读数 + statements.proof_sha256 逐位相符）】\\n- t-000065 → stmt 000033：V 签 v-000005「成立」sha 230abbbec7c9",
+ "payload_sha256": "4e142683782c397d826bb4a7a371e7c4ae456cd8eb70962d5249d1d2872ec116",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000645"
+}

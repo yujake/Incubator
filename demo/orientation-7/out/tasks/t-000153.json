@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T16:19:38+08:00",
+ "at": "2026-12-22T19:25:15+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 3283,
+ "payload_bytes": 3380,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,8 +15,8 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核 manuscripts/B/b-proof-000141.md（stmt:000015，#p13 / path_group=13）：结论「成立」，findings 为空，台账 v-000025（verifications/000015.jsonl#v-000025），被签正文 sha 02306713339710eab37212ea3d9b0588ceb86e1ce51776a4b06c7741ad4a73c3；读数显示门槛已够（3/3，clean）、签发 issued=true、已落盘（签块写回稿上）。\\n\\n逐条核对（六角度）：① 前提——第 1 步自足定义全部术语；第 2 步逐一核验九个 (n,k) 对 k>n/2：(6,4)4>3、(6,5)5>3、(9,6)6>4.5、(9,8)8>4.5、(12,7)7>6、(12,8)8>6、(12,9)9>6、(12,10)10>6、(12,11)11>6，2k−n 依次 2,4,3,7,2,4,6,8,10 均 ≥1，我逐对复算无误；未偷用连通性/无桥性/ nk 偶。② 计算——第 3 步 |N(u)∩N(v)|=|N(u)|+|N(v)|−|N(u)∪N(v)|=2k−|N(u)∪N(v)|≥2k−n（对含 u=v 也对，u=v 时 = k ≥ 2k−n 由 n≥k 得；取 u=v 不影响），第 4 步由此得 ≥1。③ 逻辑——第 5 步取 u∈N(v)（u≠v）、w∈N(u)∩N(v) 得 w≠u、w≠v、u≠v，三点两两不同且 vu/uw/wv∈E，三角形成立；第 6 步扩张引理正确：F 中任一成员若用边 vx 就会含 v，与 v 未被覆盖矛盾 ⇒ vx、vy 未被用；xy 若被用则方向由相容性唯一确定，据此取 ρ，无冲突；第 7 步取成员数最大的相容族（有向三角形总数 ≤ 2C(n,3) 有限、空族相容），未覆盖顶点可扩张得 |F|+1，矛盾；第 8 步：被用边的方向与成员无关故 D(e) 良定义，未用边按线性序定方向，覆盖 v 的成员 (T,ρ) 的三条边方向与 ρ 一致 ⇒ T 是含 v 的有向 3-圈；无循环依赖。④ 强度——结论不强于命题（反而只用到 k>n/2 这条更弱的假设就推出结论，方向是加强结论的合法性：在题设全成立时成立）；⑤ 台账一致——稿中 ## 命题 段与 statements 行 000015 的 statement_full 逐字一致；⑥ 依赖面——稿中无 stmt: 引用，verify.cited_surface 回 surface_n=0、not_in_ledger=[]（扫描后结果为空，是合法的声明），不存在引到不干净命题的问题。\\n\\n上一轮 v-review-000009 所点的 defect_step=9（把题设假设说成在 k>n/2 之下成立）本版已改：「……都是题设给定的条件，而第 2 步只核验了命题所列九个 (n,k) 参数对满足 k>n/2；」条件关系已精确，该缺陷已修。第 9 步备注里点名的 v-000001 / v-000002 系已有验证记录，不是编造编号。\\n\\n程序性读数：初次 verify_proof 带 statement_id=000015 被 statement_manuscript_mismatch 拒（那一行 manuscripts[1] 记的是 e-proof-000006.md）；读 table.get 000015 后按 manuscripts[\\\"13\\\"]=manuscripts/B/b-proof-000141.md 以 proof_no=13 重送，manuscript_identity 判 matched_by=path_manuscript、found=true、path_group=13。defect_scope=proof（缺陷不在命题层，命题原文未改），statement_scope_gate 报不适用。\\n\\n留给下游（不在我手上）：statements 行 000015 的正文收录与 reviewed 位置由 B 办（已生 notice t-000154）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-161938-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 13, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "d0b1e1e3e44b0d3923b91704910831e6d4706ec3ed959277e0015b551a6b69c3",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"V 审 manuscripts/F/f-proof-000001.md（正文 sha 7068b31cd733…）：判 **成立**，findings 为空（零 finding）。已落台账 u-000005，连续 2/2 成立，签由收方秘书 secretary:F 落进该稿（`- V 签：` 第 4 行）；该稿 `## 命题` 在 statements 里无字面对应的在册行（000001/000062 是限域版命题），故按未在册档只以正文 sha 出签，未传 statement_id。\\n\\n逐行核对记录（六条角度：①前提 ②计算 ③逻辑 ④强度 ⑤台账一致 ⑥依赖面）：\\n- 第 1 步：记号与定义自足（三角形={x,y,z} 三边齐、定向、有向 3-圈）；所引 stmt:000005/000002/000003/000022 均为 concept（grade=not_applicable），作定义用，够格。\\n- 第 2–4 步：贪心构造。v 未被覆盖 ⇒ va、vb∉F（F 每条边落在某个 T' 内，若 va∈F 则 T' 含 v，矛盾）成立；ab∉F 时 v→a→b→v，ab∈F 时保留其已有方向（不妨记 a→b）后定向 b→v、v→a 得 a→b→v→a —— 两种情形新增边此前无方向、旧方向不被改写，故 D_F 良定义、每个 T 是有向 3-圈这一不变量按轮归纳成立；每轮至少新覆盖 v ⇒ 至多 |V| 轮终止。量词与情形划分穷尽、无循环依赖。\\n- 第 5 步：(V,F) 每个连通分支在 D_F 下强连通：每条 e_i 属于某 T_i，相邻边共享路径顶点 ⇒ T_i 与 T_{i+1} 共享顶点，强连通子图之并沿链仍强连通，x 到 y 与 y 到 x 皆可达。论证闭合。\\n- 第 6–8 步：收缩得无环多重图 M'（环对强连通无贡献，删之无损）；G 连通 ⇒ 商图连通（m=1 时单点平凡强连通）；对任一边 e∈E∖F，G−e 连通且每个 C_i 仍连通（e∉F），收缩得 M'−e 连通 ⇒ M' 无桥。无桥的定义（对每条 e 删去仍连通）与命题假设一致。\\n- 第 9 步：多重图版 Robbins 引理对 |E| 归纳：|E|=0 平凡；每条边在圈上（重边允许 2-圈）；收缩圈 C 得 H/C 连通、每边 e 仍在圈上 ⇒ 非桥，且 |E(H/C)|<|E(H)|；由归纳假设得强连通定向 D'，圈 C 按圈序定向、环边任意；进入点 p 到离开点 q 用圈上有向路替换即得 H 中的有向游走，含 u 或 v 在 C 内在两种情形也覆盖。边界情形与二重边情形都处理了。\\n- 第 10–12 步：对 M' 用第 9 步得强连通定向 D'，拼出 G 的定向 D（三类边互斥且穷尽 E）；同分支内由第 5 步可达，跨分支用 D' 的有向路并在中间分支内按第 5 步拼段 ⇒ D 强连通；第 3 步 V=⋃V(T)、第 4 步每个 T 有向 3-圈、第 10 步 D 在 F 上与 D_F 一致 ⇒ 每顶点属 D 的某个有向 3-圈。\\n\\n未找到需要改动的步骤（沿六条角度逐条试过；无「显然/易证」缝、无条件前提、无引到不干净命题）。报告质量读数：无反例尝试记录（report_gap，不作 finding）。\\n\\n注：此稿标题行写「证明 P3：n 顶点简单 k-正则图…」与 `## 命题` 段（P2 三角定向定理）不一致，这是稿头元信息的旧标签，非 `## 证明` 内的步；不记 finding，仅在此注明供 F 修版头文字时一并核对。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-192515-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 12, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "5cbeed2ef1021da40acd8d18669a522a613e519c4f579418fba1ecfc399a2a90",
  "readings": {},
  "role": "V",
  "status": "done",

@@ -1,0 +1,3 @@
+{"at": "2026-12-22T20:39:18+08:00", "branch": "waiting_no_children", "name": "E1", "owner": "t-000465", "reason": "t-000468 已交回执（手稿 000035），不再用；静默可销", "role": "E", "seq": 1, "task_id": "t-000468"}
+{"at": "2026-12-22T21:01:47+08:00", "branch": "waiting_no_children", "name": "F1", "owner": "t-000465", "reason": "t-000488 已交差（fixbrief 落盘），不再用；静默可销", "role": "F", "seq": 2, "task_id": "t-000488"}
+{"at": "2026-12-23T04:00:28+08:00", "branch": "waiting_no_children", "name": "B1", "owner": "t-000465", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "B", "seq": 3, "task_id": "t-000492"}

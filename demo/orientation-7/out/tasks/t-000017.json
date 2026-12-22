@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T18:54:20+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2590,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"没查成（材料缺 + 行与稿对不上），两态结论（成立 / 有毛病）都判不出来，这一趟不落验证行、也不发签。\\n\\n事实（都来自读数，非推测）：\\n1. 送审路径 `manuscripts/B/b-proof-000004.md` 在盘上不存在：`fs.read` 被拒（文件不存在）；`fs.list(manuscripts/B)` 两次（相隔多步）都只回 `b-proof-000000.md`、`b-proof-000001.md` 两份；`fs.list(manuscripts, recursive=true)` 全量 23 项里也没有 `b-proof-000004..000007`；`fs.search(\\\"b-proof-000004\\\")` 全库只命中任务文本/名册/秘书日志，没有实体正文。`verify.cited_surface` 对这份稿同样读不出来（FileNotFoundError）。\\n2. `verify.verify_proof(statement_id=000001, proof_manuscript=manuscripts/B/b-proof-000004.md)` 回 `checked=false, reason=statement_manuscript_mismatch, kind=statement_manuscript_mismatch`，一字节未写：`statements` 行 000001 第 1 份稿按这一行记的是 `manuscripts/E/e-num-000001.md`（该行的 manuscripts 映射为 {1: manuscripts/E/e-num-000001.md, 2: manuscripts/B/b-proof-000001.md}），与送审的这一份不是同一份稿。\\n3. 命题 000001 本身也对不上任务描述：它是 `e-atlas-n7-ws`（4≤n≤7 简单连通无桥图的 (W)/(S) 三角定向刻画），grade=strong_conjecture，`proof_text` 为空、`proof` 位 false —— 是数值实验手稿（exp:000001）支撑的猜想，不是「lit:000001 的 Corollary 5」；命题表 21 行里也没有一条 label 是 Corollary 5、或 source_lit_id=000001 的定理型命题（000002–000020 全是 lit:000002 的概念条目，grade=not_applicable）。\\n\\n给 B 的处置（按读数里的 detail）：① 若送审的是另一条命题的稿，改用那一条的 `statement_id` 重送；② 若这一行确实该收 `manuscripts/B/b-proof-000004.md`，先由 B 把这份稿真正写盘并把它收录进 statements 000001 的 manuscripts 映射那一格，再送审；③ 同时请核一下 statement_id — 「Corollary 5（原文 lit:000001，换了正文）」在当前命题表里没有对应的一行。材料补齐、行与稿对上之后重送，我按同一份正文 sha 认真重读。\\n\\n（按三态纪律：这是「没查成」，不是「没问题」、也不是「有毛病」；`findings`/`defect_step` 未落，验证台账没有新增行，签未颁发。）\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-185420-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 12, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "4e8f4ee172152f71589e70b1344024f7b89df86402ad73389e976c0a3cba8f5b",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000017"
+}

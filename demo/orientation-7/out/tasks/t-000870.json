@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T03:24:30+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 6310,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"这一趟按 lead 点名的路（own.ingest_manuscript → stmt:000001）把两份已获 V「成立」签的 F 稿各试了一次，**两条 apply 都被写口受控拒（refused，一个字节未写）**，sign_without_row 这一格**未因此可解析**。逐条读数如下。\\n\\n【stmt:000001 前后 status（未变）】\\n· 前（第 1 步 table.get）：status=abandoned、kind=conjecture、proof_no=4、proof_sha256=e391773a18408c31e175ad7c43772e132e0b05068ba89fc84e33b949ba4c7aeb、proof_text=\\\"\\\"、manuscripts={1:b-proof-000001, 2:b-proof-000001, 3:b-proof-000093, 4:b-proof-000094}、quote_reason 带 abandon_kind=no_longer_needed（t-000831）。\\n· 后（第 21 步 table.get，回读）：status=abandoned、proof_no=4、proof_sha256=e391773a…、manuscripts/proofs 与 quote_reason 逐字未变 ⇒ 两条 apply 都被拒在写盘前，status / 数学结论 / MAPPING / main.tex 一律未动；也没有去碰同号 concept 000006/000007。\\n\\n【每条调用的动作与返回值】\\n1) own.ingest_manuscript(mode=preview, target_stmt_id=000001, manuscript=manuscripts/F/f-proof-000006.md, cells=[\\\"statement_full\\\",\\\"proof_text\\\"]) → 拒 `proposition_locked`：「在册行的命题正文只读：稿里的命题与台账不同 ⇒ 改命题只能重新登记（台账 108 字 / 稿 115 字；conflict=refuse 也不放行）」。\\n2) 同上 preview, cells=[\\\"proof_text\\\"]（conflict 默认 refuse）→ 拒 `proof_text_exists_different`：「台账已有另一份正文；要覆盖给 overwrite、要追加给 append、要跳过给 keep（默认拒）」。\\n3) 同上 preview, cells=[\\\"proof_text\\\"], conflict=\\\"append\\\" → ok=true / writable=true（proof_text 取自稿 ## 证明 第 19–30 行，source sha=4977c2481f508a117dce65c6fb4a75872dd24a233ada3a1c06f8111272e5c748；derived_write=[bits,proof_no,proof_sha256,kind,proofs]）。\\n4) 同上 **apply**, cells=[\\\"proof_text\\\"], conflict=\\\"append\\\" → 拒 `proof_text_needs_a_manuscript_sign`，原话：「这一份正文（sha 4977c2481f50…）一次都没有被 V 签过 ⇒ 不能进台账。正路：先把正文落成一份稿（`manuscripts/F/f-proof-*.md`）→ 派 V 用 `verify.verify_proof` 带 `proof_manuscript` 审那一份稿→ 签块落回稿 → 再入库。」\\n5) own.ingest_manuscript(mode=preview, target_stmt_id=000001, manuscript=manuscripts/F/f-proof-000007.md, cells=[\\\"proof_text\\\"], conflict=\\\"append\\\") → ok=true / writable=true（proof sha=e391773a18408c31e175ad7c43772e132e0b05068ba89fc84e33b949ba4c7aeb，与 stmt:000001 现行 proof_sha256 同值；preview 的 sign 读数是 found=false / signed=false）。\\n6) 同上 **a",
+ "payload_sha256": "aeb7349f44ef0417f1a2bc20065a65b79a15a94d909b5cbebbe5dab2c86d8136",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000870"
+}

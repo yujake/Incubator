@@ -1,0 +1,3 @@
+{"at": "2026-12-22T21:08:20+08:00", "branch": "waiting_no_children", "name": "F-low1", "owner": "t-000464", "reason": "下界证明稿 f-proof-000004.md 已交差并经 V 签、B 收录 stmt:000068，不再用", "role": "F", "seq": 1, "task_id": "t-000467"}
+{"at": "2026-12-22T21:08:26+08:00", "branch": "waiting_no_children", "name": "B-lowreg", "owner": "t-000464", "reason": "stmt:000068 已收录入 statements（theorem/pre_theorem），B 不再用", "role": "B", "seq": 2, "task_id": "t-000505"}
+{"at": "2026-12-23T04:00:29+08:00", "branch": "waiting_no_children", "name": "F-rep27", "owner": "t-000464", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "F", "seq": 3, "task_id": "t-000563"}

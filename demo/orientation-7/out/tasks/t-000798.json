@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T01:25:00+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3243,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"V 对 exp:000004 穷举报告（现行 out/experiments/000004/exhaustion.md，sha256=47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade，3352 字节/22 行）的七项机械会审：**没查成（checked=false，reason=missing_material），verifications/ 未留行**。\\n\\n【拒绝码原话】reason=\\\"missing_material\\\"; missing=[\\\"②③ 的落盘读数\\\"]; detail=\\\"穷举型证据会审缺材料（②③ 的落盘读数）⇒ 这一格没查成：既不判「成立」（缺材料不许判成立）、也不判「有毛病」（没有找到缺陷，不许按缺陷打回 F），台账里不留行。补上缺的那几块之后重新送审（会审的七项读数在 exhaustion_review 里）。\\\"\\n\\n【卡在哪】第 ② 项「报告落盘且三块齐」ok=false，原话：\\\"盘上那份读数的字节数变了（行上记 3358，现在 3352）：它不是 E 签名时那一份了；盘上那份读数的 sha256 与行上记的不一致：E 签名之后它被改过（行上 ebf06e333022…，现在 47e36acb648c…）\\\"。即 experiments 行 000004 的 exhaustion_report 块记的是 sha256=ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5 / bytes=3358，而盘上现行文件是 47e36acb… / 3352 字节；out/experiments/000004/ 下只有这一份文件，没有能对上 ebf06e33 的副本。\\n\\n【其余六项机械读数（均为 ok=true）】① 程序地址 code/exp/exp-000004.py 在盘上可读（15820 字符，含本地依赖 0 份），sha256=2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32 与报告自述一致；③ 报告里的搜索空间数字都能在代码里找到着落；④ 代码与报告都提到剪枝/对称性（代码 isomorph/canonical/dedup/iso_/seen，报告 同构/剪枝/不丢解/iso_）；⑤ 边界的数字在报告与代码里都读得到；⑥ exhaustive=true，③ 写清了穷尽；⑦ 形式化那一格填的是 code/exp/exp-000004.py（读数为 ok=true；formal_slot 注：这条命题没有数值/形式化证明通道 ⇒ 该格不适用）。\\n\\n【可操作的最小补法（给 E，不由我改）】把 experiments 行 000004 的 exhaustion_report 块更新为盘上现行那一份的读数（203352→sha 47e36acb…，bytes 3352；或把盘上那份恢复成 ebf06e33… / 3358 字节的版本），让行上记的 sha/bytes 与盘上一致，然后对 manuscripts/E/e-proof-000000.md 重新送 verify_proof；这七项里其余六项已过，第 ② 项对上即可落 exhaustion_review 结论并出判词行。\\n\\n【入参注记】直接以 proof_manuscript=out/experiments/000004/exhaustion.md 送审被入口闸拒（reason=bad_manuscript_path，detail：\\\"`proof_manuscript` 只收 F 的证明手稿（manuscripts/F/f-proof*.md）\\\"）；真正可作载体的是 manuscripts/E/e-proof-000000.md（sha ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768，含 ## 命题 / ## 证明 / ## 依赖 三节，依赖空表），上面那次 missing_material 就是用这份稿送出的。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-012500-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 22, \"stop_reason\"",
+ "payload_sha256": "3205ea8b790a904ba5cb27c99d742f25a2ce39b5716e0680b8770d697d392df7",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000798"
+}

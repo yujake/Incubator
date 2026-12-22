@@ -1,0 +1,1635 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审 manuscripts/F/f-proof-000005.md（F 稿号 000005，正文 sha e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3）。上一轮 verifications/pending/e5c3a2645b15….jsonl#u-000014 的 finding 写「依赖面读数为空、应在依赖表补 stmt:000003 与 stmt:000049」，但你自己在 t-000681 已指出这与实读不符：verify.cited_surface 回 surface_n=2、not_in_ledger 为空；稿的 ## 依赖 表两行都在 —— stmt:000003（用在第 1、2、3 步）、stmt:000049（用在第 2、3、4 步），且 table.list 确认 stmt:000049 是 kind=concept / status=active。请按现行正文与实读重判这一份：若那条 finding 站不住，请判「成立」并落签；若还有别的缺陷，逐条点到步号与原句。若同一份正文重送被闸短接（已判过 / 打回站住），请如实回执被哪条闸短接。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/F/f-proof-000005.md"
+        },
+        "why": "读被审手稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：把该 F 手稿送 V 审（verify_proof 只点 proof_manuscript），拿干净的「成立」且签覆盖…\n\n- 计划：000005 · 子目标：s2\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：f-proof\n- 产出者：t-000670\n- 正文sha：e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3\n- 命题指纹：43dff0f35544d0d50d94b496180acdabcf6b4fe5a78ecb260a5a7a824605eb52\n- 命题类型：proposition\n- 登记时间：2026-12-22T23:53:08+08:00\n- 标签：F 攻坚 000005 子目标 s2\n- 版本：2026-12-22T23:53:08+08:00@e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3\n\n## 命题\n\n设 G=(V,E) 是简单无向图（无自环、无重边），V 为任意集合。则 V 上存在线性序；对任一 V 上的线性序 ≤，令 σ(e) 为每条边 e={u,v}∈E 的两个端点中关于 ≤ 的较小者，并令 A={(σ(e), e∖{σ(e)}) : e∈E}，则 D=(V,A) 是不含自环、且任意两个不同顶点之间至多一条弧的有向图；反之，任一不含自环、且任意两个不同顶点之间至多一条弧的有向图 D′ 都是唯一简单无向图 G′ 的定向。因此「简单图的定向」与「不含自环、且任意两个不同顶点之间至多一条弧的有向图」刻画同一个概念，且该刻画不依赖 V 上线性序的选取。\n\n## 证明\n\n1. 前提与约定：设 G=(V,E) 是简单无向图，即 E 是 V 的二元子集族（无自环、无重边），V 为任意集合。按 stmt:000003 的约定，本文所论有向图不含自环，也不含平行弧：弧集 A ⊆ {(u,v) : u,v∈V, u≠v}，且同一有序对至多一条弧。（依据：stmt:000003）\n2. 线性序的存在与定向的显式构造。先在 V 上造线性序 ≤：若 V 有限，取 n=|V| 与双射 f:{1,…,n}→V（由 |V|=n 存在这样的双射），对 x,y∈V 令 x ≤ y 当且仅当 f^{-1}(x) ≤ f^{-1}(y)，右边是 {1,…,n} 上的自然序；自反性：f^{-1}(x)≤f^{-1}(x)；反对称性：f^{-1}(x)≤f^{-1}(y) 且 f^{-1}(y)≤f^{-1}(x) 推出 f^{-1}(x)=f^{-1}(y)，由 f 单射得 x=y；传递性：由自然序的传递性；完全性：x≠y 时 f^{-1}(x)≠f^{-1}(y)，两个不同自然数中必有一个较小，故 x≤y 或 y≤x；于是 ≤ 是 V 上的线性序。若 V 无限，由选择公理（良序定理）取 V 上的一个良序，良序是全序，故 V 上线性序也存在。取定这样的 ≤。对每条边 e={u,v}∈E：因 G 简单有 u≠v；线性序下 u、v 恰有一个较小者，记 σ(e)∈e；按 stmt:000049，给每条边指定一个方向即得 G 的一个定向，这里把 e 定向为弧 (σ(e), e∖{σ(e)})。所得弧集 A={(σ(e), e∖{σ(e)}) : e∈E} 满足 stmt:000003 的约定：每条弧的两端是 e 的两个端点，故 u≠v，无自环；每条边只产出一条弧，且 G 简单使 E 中不同边有不同的端点对，故任意两个不同顶点之间至多一条弧（(u,v) 与 (v,u) 至多一个在 A 中）；若 E=∅ 则 σ 为空映射、A=∅，断言中「对每条 e∈E」的实例为空。于是每个简单图 G 都有定向下 D=(V,A)，且 D 是不含自环、任意两不同顶点间至多一条弧的有向图。（依据：stmt:000003、stmt:000049）\n3. 反向：任一不含自环、任意两个不同顶点之间至多一条弧的有向图 D′=(V′,A′) 都是唯一简单图 G′ 的定向。令 E′={{u,v} : (u,v)∈A′}。由无自环，各 {u,v} 是二元子集；由「任意两不同顶点间至多一条弧」，(u,v) 与 (v,u) 至多一个属于 A′，且无平行弧（stmt:000003）使同一有序对至多一条，故 E′ 中无重边（若 {u,v}={x,y} 则对应无序对相同、弧相同）；于是 G′=(V′,E′) 是简单无向图。按 stmt:000049，给每条边指定一个方向即得 E′ 上的一个定向；由 E′ 的定义，对每个 e={u,v}∈E′ 恰有 A′ 中一个弧以 {u,v} 为…（落档截断，原 2664 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000005.md",
+          "encoding": "utf-8",
+          "bytes_read": 5297,
+          "total_bytes": 5297,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 30,
+          "total_lines": 30,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 30 行",
+          "file_chars": 2664,
+          "shown_chars": 2664,
+          "line_range": [
+            1,
+            30
+          ],
+          "sha256": "e0cccd00768905f5b323e6cc2e6c870dad4d6ec739e4110e1004c94ed33cf0b0"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1449,
+        "tokens_in": 39209,
+        "tokens_out": 145,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000685"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000005.md"
+        },
+        "why": "读这一份稿的被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/F/f-proof-000005.md",
+          "surface": [
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "statement_text": "有向图；本文只考虑不含自环和平行弧的有向图。",
+              "grade": "not_applicable",
+              "dep_quote": "前提与约定：设 G=(V,E) 是简单无向图，即 E 是 V 的二元子集族（无自环、无重边），V 为任意集合。按 stmt:000003 的约定，本文所论有向…"
+            },
+            {
+              "stmt_id": "000049",
+              "label": "orientations of graphs",
+              "statement_text": "给图的每条边指定方向所得到的定向。",
+              "grade": "not_applicable",
+              "dep_quote": "线性序的存在与定向的显式构造。先在 V 上造线性序 ≤：若 V 有限，取 n=／V／ 与双射 f:{1,…,n}→V（由 ／V／=n 存在这样的双射），对 x…"
+            }
+          ],
+          "surface_n": 2,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000685"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000005"
+        },
+        "why": "查这一条此前的验证台账与结论"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 0,
+          "items": [],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 0 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 2
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 3592,
+        "tokens_in": 41992,
+        "tokens_out": 5111,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000685"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000005"
+        },
+        "why": "读在册命题 000005 的原文与等级"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000005",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "triangle",
+          "statement_text": "A 3-cycle is also called a triangle.",
+          "statement_full": "A 3-cycle is also called a triangle.",
+          "proof_text": "",
+          "source_lit_id": "000002",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000002",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "3-cycle",
+            "directed triangle",
+            "triangles"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:07+08:00",
+          "created_by": "t-000015",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000066.md"
+          },
+          "manuscript_sha256": {
+            "1": "8f6e6d8aad099cda64ae08706c4ed9d445b6038bdb90ee1708103e1bffa5adf7"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000005",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 3,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 2,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              2,
+              3
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000685"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl"
+        },
+        "why": "读这一份正文此前的待定验证台账（含 u-000014 那条 finding）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\"at\": \"2026-12-22T23:57:35+08:00\", \"citation_checks\": [], \"defect_step\": 1, \"findings\": [{\"detail\": \"第1步已以 stmt:000003 为约定依据，第2、3、4步又实际使用 stmt:000049 的定向概念；但依赖面显示这一份证明没有登记任何被引 stmt 依赖。应在依赖表补上实际用到的 stmt:000003 与 stmt:000049（若二者已在册且已签，补登记行；若未在册或未签，则不能如此作为依据引用）。\", \"kind\": \"缺必要概念依赖\", \"level\": \"error\", \"step\": 1}], \"landed\": \"pending\", \"manuscript\": \"manuscripts/F/f-proof-000005.md\", \"manuscript_kind\": \"proof\", \"object_path\": \"manuscripts/F/f-proof-000005.md\", \"object_sha256\": \"e0cccd00768905f5b323e6cc2e6c870dad4d6ec739e4110e1004c94ed33cf0b0\", \"producer_code\": \"t-000670\", \"producer_name\": \"repair-b\", \"producer_role\": \"F\", \"proof_chars\": 1612, \"proof_sha256\": \"e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3\", \"quote\": \"按 stmt:000003 的约定，本文所论有向图不含自环，也不含平行弧\", \"review_call\": \"ae4f02104592\", \"review_mode\": \"prose_streak\", \"review_pass\": 2, \"reviewer_instance_code\": \"t-000677\", \"reviewer_task_id\": \"t-000677\", \"round\": 1, \"rounds_planned\": 2, \"secretary_judge\": {\"advisory_kind\": \"\", \"answer\": \"有缺陷要指出\", \"axis\": \"fault\", \"basis\": [\"\\\"verdict\\\": \\\"有毛病\\\", \\\"defect_step\\\": 1\", \"正文在第1步起实际引用 stmt:000003 并在第2—4步引用 stmt:000049，但依赖面读数为空，缺这两个必要概念/定义的依赖登记行。\", \"第1步已以 stmt:000003 为约定依据，第2、3、4步又实际使用 stmt:000049 的定向概念；但依赖面显示这一份证明没有登记任何被引 stmt 依赖。\"], \"checked\": true, \"cost\": {\"call_index\": 245, \"charged\": true, \"ledger\": \"002623\", \"ledger_reason\": \"charged\", \"prompt_sha256\": \"cf5a13d9bb0a7f36680c8c83664459b46eeb2a0e9587ddad1bb5eae54b6cc2ab\", \"tokens\": 3075, \"usd\": 0.000971}, \"defect_scope\": \"proof\", \"defect_step\": 1, \"defect_step_basis\": \"\", \"fault_cause\": \"\", \"fault_kind\": \"contract\", \"material\": {\"ledger_row\": {\"defect_step\": 1, \"verdict\": \"有毛病\"}, \"v_reply\": \"{\\\"verdict\\\": \\\"有毛病\\\", \\\"defect_step\\\": 1, \\\"quote\\\": \\\"按 stmt:000003 的约定，本文所论有向图不含自环，也不含平行弧\\\", \\\"why\\\": \\\"正文在第1步起实际引用 stmt:000003 并在第2—4步引用 stmt:000049，但依赖面读数为空，缺这两个必要概念/定义的依赖登记行。\\\", \\\"findings\\\": [{\\\"level\\\": \\\"error\\\", \\\"step\\\": 1, \\\"kind\\\": \\\"缺必要概念依赖\\\", \\\"detail\\\": \\\"第1步已以 stmt:000003 为约定依据，第2、3、4步又实际使用 stmt:000049 …（落档截断，原 3209 字）",
+        "error": "",
+        "meta": {
+          "path": "verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl",
+          "encoding": "utf-8",
+          "bytes_read": 4789,
+          "total_bytes": 4789,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 1,
+          "total_lines": 1,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "",
+          "file_chars": 3209,
+          "shown_chars": 3209,
+          "line_range": [
+            1,
+            1
+          ],
+          "sha256": "9e2f34c9a5205156f6b4e31a89a98734cb1def3462ee10b40eb4bec4ca12c8c4"
+        },
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 4
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41216,
+        "prompt_cache_miss_tokens": 2353,
+        "tokens_in": 43569,
+        "tokens_out": 5295,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000685"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "定向",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "statement_text"
+          ],
+          "limit": 30
+        },
+        "why": "看这条命题是否已在册、以确认该给 statement_id 还是走 pending"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'grade' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.search 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；query: string，必填，要查找的子串（不做正则解释）。statements 表按内容面匹配：label / statement_full 做归一化后包含（全半角 / 大小写 / 标点 / 空白不敏感）；归一后为空 ⇒ 受控拒绝；fields: array，限定扫描字段；省略时：statements 表 = label / statement_full（与命题查口同一把尺），其它表 = 全部标量字符串字段。statements 上点名这两列之外的字段 ⇒ 受控拒绝（要按其它；select: array，字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；省略=整行。注意它不参与搜索：搜哪些字段仍由 `fields` 决定；limit: integer（参数表是封闭集合：多传一个键会被拒）",
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.search 被拒：statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 5,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.search 被拒：statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 4,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              4,
+              5
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000685"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "定向",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_text"
+          ],
+          "limit": 20
+        },
+        "why": "查这一份稿的命题是否已在册（决定要不要带 statement_id）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "定向",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000001",
+              "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "status": "active",
+              "statement_text": "e-atlas-n7-ws"
+            },
+            {
+              "stmt_id": "000013",
+              "label": "transitive triangle",
+              "kind": "concept",
+              "status": "active",
+              "statement_text": "将无向 3-cycle 的边定向，使其不形成有向三角形而得到的三角形。；A triangle whose vertices x, a, y satisfy xa, xy, ay ∈ A(D), i.e. a transitive orientation."
+            },
+            {
+              "stmt_id": "000026",
+              "label": "D(G, K↻3)",
+              "kind": "concept",
+              "status": "active",
+              "statement_text": "The number of K↻3-free orientations of a graph G.；图 G 的 K↻3-free orientations 的数量。；图 G 的避免有向三角形 K↻ 3 的定向数。"
+            },
+            {
+              "stmt_id": "000027",
+              "label": "extG(A, B)",
+              "kind": "concept",
+              "status": "abandoned",
+              "statement_text": "The maximum, over K↻3-free orientations of G[A]∪G[B], of the number of compatible K↻3-free orientations of the edges between A and B.；图 G 中集合 A 与 B 之间的扩展数，用于分解计数定向。；The number of extensions between A and B, denoted extG(A, B), which the text bounds in corollaries and lemmas."
+            },
+            {
+              "stmt_id": "000038",
+              "label": "K↻3-free orientation",
+              "kind": "concept",
+              "status": "active",
+              "statement_text": "不含 K↻3 的定向；文中计数图 G 的这类定向数记为 D(G, K↻3)。"
+            },
+            {
+              "stmt_id": "000049",
+              "label": "orientations of graphs",
+              "kind": "concept",
+              "status": "active",
+              "statement_text": "给图的每条边指定方向所得到的定向。"
+            },
+            {
+              "stmt_id": "000062",
+              "label": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "status": "active",
+              "statement_text": "e-regular-n8-10-ws"
+            },
+            {
+              "stmt_id": "000063",
+              "label": "D 的奇 n 构造图的无桥性与无三角形性",
+              "kind": "conjecture",
+              "status": "active",
+              "statement_text": "e-odd-construction-verify"
+            },
+            {
+              "stmt_id": "000064",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "kind": "proposition",
+              "status": "active",
+              "statement_text": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。"
+            },
+            {
+              "stmt_id": "000065",
+              "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+              "kind": "theorem",
+              "status": "active",
+              "statement_text": "设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。"
+            },
+            {
+              "stmt_id": "000067",
+              "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+              "kind": "corollary",
+              "status": "active",
+              "statement_text": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。"
+            },
+            {
+              "stmt_id": "000068",
+              "label": "存在无全局三角定向的连通无桥 k-正则图",
+              "kind": "theorem",
+              "status": "active",
+              "statement_text": "设 n 为整数且 n ≥ 4，k 为整数满足 2 ≤ k ≤ n/2 且 nk 为偶数。则存在 n 个顶点的简单、连通、无桥的 k-正则无向图 G，使 G 的某个顶点不属于 G 的任何三角形（等价地，该顶点的邻集是独立集）；从而 G 没有全局三角定向，即不存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。"
+            }
+          ],
+          "total": 12,
+          "returned": 12
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 12,
+          "returned": 12,
+          "matched_fields": {
+            "000001": [
+              "label",
+              "statement_full"
+            ],
+            "000013": [
+              "statement_full"
+            ],
+            "000026": [
+              "statement_full"
+            ],
+            "000027": [
+              "statement_full"
+            ],
+            "000038": [
+              "statement_full"
+            ],
+            "000049": [
+              "statement_full"
+            ],
+            "000062": [
+              "label",
+              "statement_full"
+            ],
+            "000063": [
+              "statement_full"
+            ],
+            "000064": [
+              "label",
+              "statement_full"
+            ],
+            "000065": [
+              "label",
+              "statement_full"
+            ],
+            "000067": [
+              "label",
+              "statement_full"
+            ],
+            "000068": [
+              "label",
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_text"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42752,
+        "prompt_cache_miss_tokens": 4262,
+        "tokens_in": 47014,
+        "tokens_out": 8638,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000685"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "线性序",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_text"
+          ],
+          "limit": 20
+        },
+        "why": "确认这一份稿的命题是否已在册（决定 verify_proof 要不要带 statement_id）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "线性序",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [],
+          "total": 0,
+          "returned": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 0,
+          "returned": 0,
+          "matched_fields": {},
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_text"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 7
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46208,
+        "prompt_cache_miss_tokens": 2820,
+        "tokens_in": 49028,
+        "tokens_out": 5175,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000685"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "out/vsigns",
+          "limit": 50
+        },
+        "why": "看这份正文 sha 是否已有签侧文件"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "out/vsigns",
+          "entries": [
+            {
+              "name": "062c77a1c1c9236a28d607f061d0ce83fad0a5a2508af265493ade793fc9a45a.json",
+              "path": "out/vsigns/062c77a1c1c9236a28d607f061d0ce83fad0a5a2508af265493ade793fc9a45a.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3773,
+              "mtime": "2026-12-22T19:17:37+08:00"
+            },
+            {
+              "name": "0a313feb7d73a3f644aa8284ccd9a866bc0a59447a67059eafa7f4ba5247bad7.json",
+              "path": "out/vsigns/0a313feb7d73a3f644aa8284ccd9a866bc0a59447a67059eafa7f4ba5247bad7.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:16:33+08:00"
+            },
+            {
+              "name": "159b8dd2ee502d82ad56f0dc9b29245f78b8ddf3e2eeea69767d6eda8e211edf.json",
+              "path": "out/vsigns/159b8dd2ee502d82ad56f0dc9b29245f78b8ddf3e2eeea69767d6eda8e211edf.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:35:38+08:00"
+            },
+            {
+              "name": "18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688.json",
+              "path": "out/vsigns/18377187229495590fdb151eb9a81a3838788c7f61938b0fc49b2ae16b9f1688.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:34:26+08:00"
+            },
+            {
+              "name": "230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3.json",
+              "path": "out/vsigns/230abbbec7c91253edc8617447a088dda1b137bd4497df4baae91ca8165b16f3.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T21:20:46+08:00"
+            },
+            {
+              "name": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f.json",
+              "path": "out/vsigns/2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3962,
+              "mtime": "2026-12-22T20:47:09+08:00"
+            },
+            {
+              "name": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.json",
+              "path": "out/vsigns/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3962,
+              "mtime": "2026-12-22T19:45:17+08:00"
+            },
+            {
+              "name": "3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c.json",
+              "path": "out/vsigns/3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:17:52+08:00"
+            },
+            {
+              "name": "417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4.json",
+              "path": "out/vsigns/417676bb0634740877736c5334f9d253dbbc9ab2133cc4a9b0d331ae3acb5ad4.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3758,
+              "mtime": "2026-12-22T20:50:53+08:00"
+            },
+            {
+              "name": "430fa417aca5edc9555c1c3d6596bffe0352e67ccf0972c12dccc75ad2d4741b.json",
+              "path": "out/vsigns/430fa417aca5edc9555c1c3d6596bffe0352e67ccf0972c12dccc75ad2d4741b.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:18:33+08:00"
+            },
+            {
+              "name": "4766cc6304870b70f61376006af0811965d6af8f24f31a95d2a5323b47a2f73c.json",
+              "path": "out/vsigns/4766cc6304870b70f61376006af0811965d6af8f24f31a95d2a5323b47a2f73c.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3765,
+              "mtime": "2026-12-22T20:55:30+08:00"
+            },
+            {
+              "name": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.json",
+              "path": "out/vsigns/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3961,
+              "mtime": "2026-12-22T19:29:06+08:00"
+            },
+            {
+              "name": "6e9014b1cde1811761f86c18bd5bce46472a464f2db1f6f61ecd8e2f339fa5d6.json",
+              "path": "out/vsigns/6e9014b1cde1811761f86c18bd5bce46472a464f2db1f6f61ecd8e2f339fa5d6.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:33:33+08:00"
+            },
+            {
+              "name": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2.json",
+              "path": "out/vsigns/7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3961,
+              "mtime": "2026-12-22T19:25:02+08:00"
+            },
+            {
+              "name": "7e9589ad82d7da122f2e9b8c4bdbc11a37ccf61a745cf66aa35b7b2a28e09f5e.json",
+              "path": "out/vsigns/7e9589ad82d7da122f2e9b8c4bdbc11a37ccf61a745cf66aa35b7b2a28e09f5e.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3758,
+              "mtime": "2026-12-22T20:49:08+08:00"
+            },
+            {
+              "name": "8524c09585b7189cf07a551195e10167b6d27176f0edf26da27feabd87942870.json",
+              "path": "out/vsigns/8524c09585b7189cf07a551195e10167b6d27176f0edf26da27feabd87942870.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:14:33+08:00"
+            },
+            {
+              "name": "859a66c7acf7a1c84723851693fb7fbf069d03cc7ceef4a59c767d72da99fe7f.json",
+              "path": "out/vsigns/859a66c7acf7a1c84723851693fb7fbf069d03cc7ceef4a59c767d72da99fe7f.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:17:40+08:00"
+            },
+            {
+              "name": "a1043982d8123a26c663e17f46b62c76cc6012eb8ef8ea236023627b0313beea.json",
+              "path": "out/vsigns/a1043982d8123a26c663e17f46b62c76cc6012eb8ef8ea236023627b0313beea.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T21:07:41+08:00"
+            },
+            {
+              "name": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f.json",
+              "path": "out/vsigns/a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:38:16+08:00"
+            },
+            {
+              "name": "b73d22fb742dc9527d7108248fb6479765e6ccaa65a3f8c45ce866ad55ca912b.json",
+              "path": "out/vsigns/b73d22fb742dc9527d7108248fb6479765e6ccaa65a3f8c45ce866ad55ca912b.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3765,
+              "mtime": "2026-12-22T19:47:53+08:00"
+            },
+            {
+              "name": "b7c854ed77b9e1a8c22559394ff853de5ecab1d013da7f82c383c4387aabe0ae.json",
+              "path": "out/vsigns/b7c854ed77b9e1a8c22559394ff853de5ecab1d013da7f82c383c4387aabe0ae.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3765,
+              "mtime": "2026-12-22T20:58:32+08:00"
+            },
+            {
+              "name": "c5245293d6ca727e72583d8d3ae5b9567ab85291812979af95191fc468ccf04e.json",
+              "path": "out/vsigns/c5245293d6ca727e72583d8d3ae5b9567ab85291812979af95191fc468ccf04e.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:39:06+08:00"
+            },
+            {
+              "name": "c7645cb46e6a1116e94d77ac3cd508593c26dce4efd0e39db1b33ac08f9dc1b6.json",
+              "path": "out/vsigns/c7645cb46e6a1116e94d77ac3cd508593c26dce4efd0e39db1b33ac08f9dc1b6.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3759,
+              "mtime": "2026-12-22T20:57:47+08:00"
+            },
+            {
+              "name": "d1e99c4f1d4c4959091c1e32d24b3a66092e96849e4d707dad41df034de53264.json",
+              "path": "out/vsigns/d1e99c4f1d4c4959091c1e32d24b3a66092e96849e4d707dad41df034de53264.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:16:48+08:00"
+            },
+            {
+              "name": "e01cb51ce0081e13cb246031099a76ae229e6f0202ca5293d7986321018bb08b.json",
+              "path": "out/vsigns/e01cb51ce0081e13cb246031099a76ae229e6f0202ca5293d7986321018bb08b.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3768,
+              "mtime": "2026-12-22T19:04:01+08:00"
+            },
+            {
+              "name": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963.json",
+              "path": "out/vsigns/e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3961,
+              "mtime": "2026-12-22T19:15:02+08:00"
+            },
+            {
+              "name": "e32abdf86f5501ac30e987b5c5c1662c5ab9c34d338ada0fc2f06d3e6a24e5d4.json",
+              "path": "out/vsigns/e32abdf86f5501ac30e987b5c5c1662c5ab9c34d338ada0fc2f06d3e6a24e5d4.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:13:40+08:00"
+            },
+            {
+              "name": "ec72a1a264e11ba6a363e55aed35c838ac8d41b987ad19096dcd25868f774404.json",
+              "path": "out/vsigns/ec72a1a264e11ba6a363e55aed35c838ac8d41b987ad19096dcd25868f774404.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3760,
+              "mtime": "2026-12-22T21:06:21+08:00"
+            },
+            {
+              "name": "ede28f1814500b368a46a700c459f8f4140f8c7dba822176da5e58bdaf86ed14.json",
+              "path": "out/vsigns/ede28f1814500b368a46a700c459f8f4140f8c7dba822176da5e58bdaf86ed14.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:21:29+08:00"
+            },
+            {
+              "name": "ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.json",
+              "path": "out/vsigns/ef9cd99f4c4cc3c59c53ab9d28de9317f06db9dff0b19af6460df07db9f7f779.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3510,
+              "mtime": "2026-12-22T23:59:31+08:00"
+            },
+            {
+              "name": "f482fec44d8ba3774d7c237b9cd42784a578f225b1d5bdc8476bff5d24fa3b9d.json",
+              "path": "out/vsigns/f482fec44d8ba3774d7c237b9cd42784a578f225b1d5bdc8476bff5d24fa3b9d.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:18:51+08:00"
+            },
+            {
+              "name": "fd88c7fce32451f2ff66ec8c62d908c47dc055441d3521fcdb3355e957f2a76e.json",
+              "path": "out/vsigns/fd88c7fce32451f2ff66ec8c62d908c47dc055441d3521fcdb3355e957f2a76e.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3764,
+              "mtime": "2026-12-22T19:18:49+08:00"
+            },
+            {
+              "name": "issued.json",
+              "path": "out/vsigns/issued.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 13986,
+              "mtime": "2026-12-22T23:59:31+08:00"
+            }
+          ],
+          "total": 33,
+          "returned": 33,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 33,
+          "returned": 33,
+          "truncated": false
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.search 成功；第 2 条 fs.list 成功：33。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 8,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.search 成功；第 2 条 fs.list 成功：33。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 7,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              7,
+              8
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000685"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000005.md",
+          "readonly_facts": "手稿 manuscripts/F/f-proof-000005.md；正文 sha=e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3（## 命题 + ## 证明 共 4 步）。## 依赖 段两行均在：stmt:000003 用于第 1、2、3 步；stmt:000049 用于第 2、3、4 步。verify.cited_surface 实读：surface_n=2、not_in_ledger=[]、problems=[]。台账实读：stmt:000003 kind=concept/status=active/label=digraph/stmt「有向图；本文只考虑不含自环和平行弧的有向图。」/grade=not_applicable；stmt:000049 kind=concept/status=active/label=orientations of graphs/stmt「给图的每条边指定方向所得到的定向。」/grade=not_applicable。正文引用位置：步1→stmt:000003；步2→stmt:000003、stmt:000049；步3→stmt:000003、stmt:000049；步4→stmt:000049。依赖段与正文所引一致。上一轮 u-000014 的 finding「依赖面为空、缺 stmt:000003 与 stmt:000049 依赖登记行」与以上实读不符。",
+          "why": "按现行正文与实读重判这一份（未在册，只给 proof_manuscript）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "reused_verdict",
+          "statement_id": "",
+          "verification_id": "u-000014",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "detail": "第1步已以 stmt:000003 为约定依据，第2、3、4步又实际使用 stmt:000049 的定向概念；但依赖面显示这一份证明没有登记任何被引 stmt 依赖。应在依赖表补上实际用到的 stmt:000003 与 stmt:000049（若二者已在册且已签，补登记行；若未在册或未签，则不能如此作为依据引用）。",
+              "kind": "缺必要概念依赖",
+              "level": "error",
+              "step": 1
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3",
+          "proof_chars": 1612,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "reason": "复用上一次判词：这一次没有新输入 ⇒ 不写新行",
+            "already_judged": true,
+            "reused_from": "verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl#u-000014"
+          },
+          "ledger": "verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl",
+          "reason": "already_judged",
+          "detail": "同一份正文（sha e5c3a2645b15…）上一次已在 `verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl#u-000014` 判过「有毛病」，findings 共 1 条（指纹 9d7ddd6d5d58…）⇒ 这一次没有新输入，复用那一份判词。这一趟不起模型调用、不落新台账行；要翻案：改正文（sha 变了就不短接）或调用方显式 `force_recheck=True`；上一次是「没查成」时也照旧真判。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "advisory_kind": "",
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "basis": [
+              "\"verdict\": \"有毛病\", \"defect_step\": 1",
+              "正文在第1步起实际引用 stmt:000003 并在第2—4步引用 stmt:000049，但依赖面读数为空，缺这两个必要概念/定义的依赖登记行。",
+              "第1步已以 stmt:000003 为约定依据，第2、3、4步又实际使用 stmt:000049 的定向概念；但依赖面显示这一份证明没有登记任何被引 stmt 依赖。"
+            ],
+            "checked": true,
+            "cost": {
+              "call_index": 245,
+              "charged": true,
+              "ledger": "002623",
+              "ledger_reason": "charged",
+              "prompt_sha256": "cf5a13d9bb0a7f36680c8c83664459b46eeb2a0e9587ddad1bb5eae54b6cc2ab",
+              "tokens": 3075,
+              "usd": 0.000971
+            },
+            "defect_scope": "proof",
+            "defect_step": 1,
+            "defect_step_basis": "",
+            "fault_cause": "",
+            "fault_kind": "contract",
+            "material": {
+              "ledger_row": {
+                "defect_step": 1,
+                "verdict": "有毛病"
+              },
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"按 stmt:000003 的约定，本文所论有向图不含自环，也不含平行弧\", \"why\": \"正文在第1步起实际引用 stmt:000003 并在第2—4步引用 stmt:000049，但依赖面读数为空，缺这两个必要概念/定义的依赖登记行。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"缺必要概念依赖\", \"detail\": \"第1步已以 stmt:000003 为约定依据，第2、3、4步又实际使用 stmt:000049 的定向概念；但依赖面显示这一份证明没有登记任何被引 stmt 依赖。应在依赖表补上实际用到的 stmt:000003 与 stmt:000049（若二者已在册且已签，补登记行；若未在册或未签，则不能如此作为依据引用）。\"}], \"citation_checks\": []}"
+            },
+            "proof_no": 1,
+            "reason": "V 明确指出第1步起实际引用了 stmt:000003 与 stmt:000049，但依赖面没有登记任何被引 stmt 依赖，属于指出的缺陷。",
+            "refused": "",
+            "report_gap": "",
+            "source": "secretary:v_reply_defect",
+            "statement_id": "",
+            "unwired": false,
+            "verdict": "有毛病"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48256,
+        "prompt_cache_miss_tokens": 4804,
+        "tokens_in": 53060,
+        "tokens_out": 8403,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000685"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000005.md",
+          "defect_scope": "proof",
+          "readonly_facts": "手稿 manuscripts/F/f-proof-000005.md；正文 sha=e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3（## 证明 4 步）。实读：verify.cited_surface → surface_n=2、not_in_ledger=[]、problems=[]：stmt:000003（label=digraph, kind=concept, status=active，stmt「有向图；本文只考虑不含自环和平行弧的有向图。」）与 stmt:000049（label=orientations of graphs, kind=concept, status=active，stmt「给图的每条边指定方向所得到的定向。」）。## 依赖 表两行均在：stmt:000003（第 1、2、3 步）、stmt:000049（第 2、3、4 步）。上一轮 u-000014 的 finding「依赖面读数为空」与上述实读不符。"
+        },
+        "why": "在上一轮同 sha 被 already_judged 短接后，按现行正文与实读重判这一份并给出 defect_scope=proof 的归类"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "reused_verdict",
+          "statement_id": "",
+          "verification_id": "u-000014",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "detail": "第1步已以 stmt:000003 为约定依据，第2、3、4步又实际使用 stmt:000049 的定向概念；但依赖面显示这一份证明没有登记任何被引 stmt 依赖。应在依赖表补上实际用到的 stmt:000003 与 stmt:000049（若二者已在册且已签，补登记行；若未在册或未签，则不能如此作为依据引用）。",
+              "kind": "缺必要概念依赖",
+              "level": "error",
+              "step": 1
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3",
+          "proof_chars": 1612,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "reason": "复用上一次判词：这一次没有新输入 ⇒ 不写新行",
+            "already_judged": true,
+            "reused_from": "verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl#u-000014"
+          },
+          "ledger": "verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl",
+          "reason": "already_judged",
+          "detail": "同一份正文（sha e5c3a2645b15…）上一次已在 `verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl#u-000014` 判过「有毛病」，findings 共 1 条（指纹 9d7ddd6d5d58…）⇒ 这一次没有新输入，复用那一份判词。这一趟不起模型调用、不落新台账行；要翻案：改正文（sha 变了就不短接）或调用方显式 `force_recheck=True`；上一次是「没查成」时也照旧真判。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "advisory_kind": "",
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "basis": [
+              "\"verdict\": \"有毛病\", \"defect_step\": 1",
+              "正文在第1步起实际引用 stmt:000003 并在第2—4步引用 stmt:000049，但依赖面读数为空，缺这两个必要概念/定义的依赖登记行。",
+              "第1步已以 stmt:000003 为约定依据，第2、3、4步又实际使用 stmt:000049 的定向概念；但依赖面显示这一份证明没有登记任何被引 stmt 依赖。"
+            ],
+            "checked": true,
+            "cost": {
+              "call_index": 245,
+              "charged": true,
+              "ledger": "002623",
+              "ledger_reason": "charged",
+              "prompt_sha256": "cf5a13d9bb0a7f36680c8c83664459b46eeb2a0e9587ddad1bb5eae54b6cc2ab",
+              "tokens": 3075,
+              "usd": 0.000971
+            },
+            "defect_scope": "proof",
+            "defect_step": 1,
+            "defect_step_basis": "",
+            "fault_cause": "",
+            "fault_kind": "contract",
+            "material": {
+              "ledger_row": {
+                "defect_step": 1,
+                "verdict": "有毛病"
+              },
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"按 stmt:000003 的约定，本文所论有向图不含自环，也不含平行弧\", \"why\": \"正文在第1步起实际引用 stmt:000003 并在第2—4步引用 stmt:000049，但依赖面读数为空，缺这两个必要概念/定义的依赖登记行。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"缺必要概念依赖\", \"detail\": \"第1步已以 stmt:000003 为约定依据，第2、3、4步又实际使用 stmt:000049 的定向概念；但依赖面显示这一份证明没有登记任何被引 stmt 依赖。应在依赖表补上实际用到的 stmt:000003 与 stmt:000049（若二者已在册且已签，补登记行；若未在册或未签，则不能如此作为依据引用）。\"}], \"citation_checks\": []}"
+            },
+            "proof_no": 1,
+            "reason": "V 明确指出第1步起实际引用了 stmt:000003 与 stmt:000049，但依赖面没有登记任何被引 stmt 依赖，属于指出的缺陷。",
+            "refused": "",
+            "report_gap": "",
+            "source": "secretary:v_reply_defect",
+            "statement_id": "",
+            "unwired": false,
+            "verdict": "有毛病"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 52224,
+        "prompt_cache_miss_tokens": 3699,
+        "tokens_in": 55923,
+        "tokens_out": 2348,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000685"
+    },
+    {
+      "index": 11,
+      "shape": "final",
+      "payload": {
+        "final": "结论：同一份正文（sha e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3）的重送被闸短接，两次都没有真正进入重新判定，也没有签。\n\n**被哪条闸短接**\n两次 `verify.verify_proof`（第一次不给 defect_scope；第二次给 defect_scope=\"proof\" 作为撤回信号）返回都是同一档：`kind=reused_verdict` / `reason=already_judged` / `review_write.written=false`，复用 `verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl#u-000014` 那份「有毛病」（findings 1 条，指纹 9d7ddd6d5d58…）。闸的提示写明翻案只有两条路：改正文（sha 变了就不短接），或调用方显式 `force_recheck=True` —— 后者不在我 verify_proof 的参数表里（我这一侧的参数只有 defect_scope / proof_manuscript / proof_text / readonly_facts / statement_id），所以我这边翻不了案。\n\n**闸之外的结构性事实**：该 sha 上已经出现过 fault，框架对同一份正文在发签之前不发签（streak 归零、打回）。所以即便这一份重判成 clean，也必须换 sha 才会走到签发。这一趟 `data.sign_issuance.checked=false`、`signed_bit3=false`，没有签。\n\n**我对正文的实读（供 F 修稿时用，不等于台账判词）**\n- 被引面实读：`verify.cited_surface` → surface_n=2、not_in_ledger=[]、problems=[]；稿的 `## 依赖` 两行都在：stmt:000003（第 1、2、3 步）、stmt:000049（第 2、3、4 步）。`table.search`/`table.get` 确认二者 kind=concept、status=active（grade=not_applicable，概念条目不参与等级链）⇒ **u-000014 那条「依赖面读数为空、应补登记 stmt:000003 与 stmt:000049」的 finding 与实读不符，站不住**。\n- 逐步重读第 1–4 步（前提/计算/逻辑/强度/台账一致/依赖面六条角度）：第 2 步有限情形（含 V=∅ 时 n=0、双射空集）与无限情形（显式引良序定理）各自给了线性序；σ 与 A 的构造经「G 简单 ⇒ 端点不等 ⇒ 线性序下恰有一个较小者」成立；无自环与「任意两不同顶点间至多一条弧」逐条对应，并单独交代了 E=∅；第 3 步由 A′ 反推 E′={{u,v}:(u,v)∈A′}，无自环与至多一条弧两条前提正好锁住「E′ 无重边、D′ 是 G′ 的定向」，唯一性由 E′ 被 A′ 唯一决定给出；第 4 步关于不依赖线性序与不循环的论证引用 stmt:000049 的定向定义，用法与原文一致（未强于原文）。沿这六条角度我这一遍没有找到要指到步号的缺陷。\n\n**要 F 做什么**：这条 sha 已锁死，改依赖表不会改变 sha（依赖表不在 `## 证明` 正文里？若改了 `## 证明` 正文即可换 sha）。可走的只有两条：① 让 F 按修好的正文出一版新稿（sha 变）再送；② 由调用方带 `force_recheck=True` 重发这一次送审。u-000014 那条 finding 本身不该作为修稿依据。",
+        "evidence": [
+          "manuscripts/F/f-proof-000005.md",
+          "verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl#u-000014",
+          "stmt:000003",
+          "stmt:000049"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 55168,
+        "prompt_cache_miss_tokens": 3296,
+        "tokens_in": 58464,
+        "tokens_out": 2711,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000685"
+    }
+  ],
+  "final": "结论：同一份正文（sha e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3）的重送被闸短接，两次都没有真正进入重新判定，也没有签。\n\n**被哪条闸短接**\n两次 `verify.verify_proof`（第一次不给 defect_scope；第二次给 defect_scope=\"proof\" 作为撤回信号）返回都是同一档：`kind=reused_verdict` / `reason=already_judged` / `review_write.written=false`，复用 `verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl#u-000014` 那份「有毛病」（findings 1 条，指纹 9d7ddd6d5d58…）。闸的提示写明翻案只有两条路：改正文（sha 变了就不短接），或调用方显式 `force_recheck=True` —— 后者不在我 verify_proof 的参数表里（我这一侧的参数只有 defect_scope / proof_manuscript / proof_text / readonly_facts / statement_id），所以我这边翻不了案。\n\n**闸之外的结构性事实**：该 sha 上已经出现过 fault，框架对同一份正文在发签之前不发签（streak 归零、打回）。所以即便这一份重判成 clean，也必须换 sha 才会走到签发。这一趟 `data.sign_issuance.checked=false`、`signed_bit3=false`，没有签。\n\n**我对正文的实读（供 F 修稿时用，不等于台账判词）**\n- 被引面实读：`verify.cited_surface` → surface_n=2、not_in_ledger=[]、problems=[]；稿的 `## 依赖` 两行都在：stmt:000003（第 1、2、3 步）、stmt:000049（第 2、3、4 步）。`table.search`/`table.get` 确认二者 kind=concept、status=active（grade=not_applicable，概念条目不参与等级链）⇒ **u-000014 那条「依赖面读数为空、应补登记 stmt:000003 与 stmt:000049」的 finding 与实读不符，站不住**。\n- 逐步重读第 1–4 步（前提/计算/逻辑/强度/台账一致/依赖面六条角度）：第 2 步有限情形（含 V=∅ 时 n=0、双射空集）与无限情形（显式引良序定理）各自给了线性序；σ 与 A 的构造经「G 简单 ⇒ 端点不等 ⇒ 线性序下恰有一个较小者」成立；无自环与「任意两不同顶点间至多一条弧」逐条对应，并单独交代了 E=∅；第 3 步由 A′ 反推 E′={{u,v}:(u,v)∈A′}，无自环与至多一条弧两条前提正好锁住「E′ 无重边、D′ 是 G′ 的定向」，唯一性由 E′ 被 A′ 唯一决定给出；第 4 步关于不依赖线性序与不循环的论证引用 stmt:000049 的定向定义，用法与原文一致（未强于原文）。沿这六条角度我这一遍没有找到要指到步号的缺陷。\n\n**要 F 做什么**：这条 sha 已锁死，改依赖表不会改变 sha（依赖表不在 `## 证明` 正文里？若改了 `## 证明` 正文即可换 sha）。可走的只有两条：① 让 F 按修好的正文出一版新稿（sha 变）再送；② 由调用方带 `force_recheck=True` 重发这一次送审。u-000014 那条 finding 本身不该作为修稿依据。",
+  "evidence": [
+    "manuscripts/F/f-proof-000005.md",
+    "verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl#u-000014",
+    "stmt:000003",
+    "stmt:000049"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 12,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 19,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 8,
+    "tokens_in": 388259,
+    "tokens_out": 37826,
+    "usd": 0.027724,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 8,
+    "no_request_calls": 0,
+    "hit": 361984,
+    "miss": 26275,
+    "unknown_calls": 0,
+    "tokens_in": 388259,
+    "hit_rate": 0.9323,
+    "mismatched_calls": 0,
+    "saved_usd": 0.053209,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 171.375,
+  "end_ts": "2026-12-23T00:01:50+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 361984 / 未命中 26275 token，命中率 93.2%（8 次调用）；按 modelcost 口径估算可省 约 0.053209 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000692（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "结论：同一份正文（sha e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3）的重送被闸短接，两次都没有真正进入重新判定，也没有签。\n\n**被哪条闸短接**\n两次 `verify.verify_proof`（第一次不给 defect_scope；第二次给 defect_scope=\"proof\" 作为撤回信号）返回都是同一档：`kind=reused_verdict` / `reason=already_judged` / `review_write.written=false`，复用 `verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl#u-000014` 那份「有毛病」（findings 1 条，指纹 9d7ddd6d5d58…）。闸的提示写明翻案只有两条路：改正文（sha 变了就不短接），或调用方显式 `force_recheck=True` —— 后者不在我 verify_proof 的参数表里（我这一侧的参数只有 defect_scope / proof_manuscript / proof_text / readonly_facts / statement_id），所以我这边翻不了案。\n\n**闸之外的结构性事实**：该 sha 上已经出现过 fault，框架对同一份正文在发签之前不发签（streak 归零、打回）。所以即便这一份重判成 clean，也必须换 sha 才会走到签发。这一趟 `data.sign_issuance.checked=false`、`signed_bit3=false`，没有签。\n\n**我对正文的实读（供 F 修稿时用，不等于台账判词）**\n- 被引面实读：`verify.cited_surface` → surface_n=2、not_in_ledger=[]、problems=[]；稿的 `## 依赖` 两行都在：stmt:000003（第 1、2、3 步）、stmt:000049（第 2、3、4 步）。`table.search`/`table.get` 确认二者 kind=concept、status=active（grade=not_applicable，概念条目不参与等级链）⇒ **u-000014 那条「依赖面读数为空、应补登记 stmt:000003 与 stmt:000049」的 finding 与实读不符，站不住**。\n- 逐步重读第 1–4 步（前提/计算/逻辑/强度/台账一致/依赖面六条角度）：第 2 步有限情形（含 V=∅ 时 n=0、双射空集）与无限情形（显式引良序定理）各自给了线性序；σ 与 A 的构造经「G 简单 ⇒ 端点不等 ⇒ 线性序下恰有一个较小者」成立；无自环与「任意两不同顶点间至多一条弧」逐条对应，并单独交代了 E=∅；第 3 步由 A′ 反推 E′={{u,v}:(u,v)∈A′}，无自环与至多一条弧两条前提正好锁住「E′ 无重边、D′ 是 G′ 的定向」，唯一性由 E′ 被 A′ 唯一决定给出；第 4 步关于不依赖线性序与不循环的论证引用 stmt:000049 的定向定义，用法与原文一致（未强于原文）。沿这六条角度我这一遍没有找到要指到步号的缺陷。\n\n**要 F 做什么**：这条 sha 已锁死，改依赖表不会改变 sha（依赖表不在 `## 证明` 正文里？若改了 `## 证明` 正文即可换 sha）。可走的只有两条：① 让 F 按修好的正文出一版新稿（sha 变）再送；② 由调用方带 `force_recheck=True` 重发这一次送审。u-000014 那条 finding 本身不该作为修稿依据。",
+    "evidence": [
+      "manuscripts/F/f-proof-000005.md",
+      "verifications/pending/e5c3a2645b1567f159e67ad770523610e634b10bd5a0a99cc976b7d55fdca6e3.jsonl#u-000014",
+      "stmt:000003",
+      "stmt:000049"
+    ]
+  },
+  "task_id": "t-000685"
+}

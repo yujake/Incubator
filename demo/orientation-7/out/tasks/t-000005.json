@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T15:12:49+08:00",
+ "at": "2026-12-22T21:27:08+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 4400,
+ "payload_bytes": 1666,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,10 +15,10 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本轮（监控回合）状态：论文包已成形并送到 H，H 第 1 轮审校返回 5 条 open findings（2 warning + 3 info），documents 000000 现为 in_review，尚未 accepted。要收口还差一轮修订 + 重编 + H 复审。\\n\\n已完成并核过的读数：\\n- documents：doc_id=000000，kind=paper，status=in_review，review_rounds=1，claims=12，markdown_path=manuscripts/G/000000.md，content_sha256=df7b178c81e6de9bc67d079c7c71d8d657c25b2c458e8fec40343987276294e6。claims 覆盖的 stmt：000000、000020、000013、000001、000023、000012、000025、000027、000016、000017、000024、000026（含 stmt:000027 这一格；每条 evidence_kind=proof_review 且带独立 disclaimer「逐行审阅过的证明，未经机器检查」）。\\n- 正文：out/package/main.tex，sha256=4f39a198065470a5569b9d74e2b6be73325862749ff398dea1b27f705048e163；另有片段 out/package/sec3b.tex（弱侧 §3.4/§3.5、Discussion+四极值汇总表 tab:summary、References 8 条 \\\\bibitem、ledger 附录注释）。\\n- 编译：doc.paper_compile 成功，out/package/COMPILE-RECEIPT.json 的 tex_sha256 与盘上 main.tex 的 sha 完全一致，pages=15，pdf_bytes=330071，pdf_fresh=true，\\n  problems 只剩 3 处 underfull（读数，无 overfull；正文段 overfull>20pt 为 0）。\\n- MAPPING：out/package/MAPPING.json / MAPPING.md / mapping-appendix.tex，doc.write_mapping state=pass，12 行与 12 个定理类环境逐一对上，ledger_id 形如 stmt:000000#p11 与 proof_no 一致，每行带 citation_loc_reason；warning 只有 lean_on_but_no_artifact（本文不用形式化）；顺序轴 checked=False（台账无 C 的 proof_chain 报告，如实记）。\\n- H 审校：t-000036 完成，审的就是上面那个 sha（与回执 tex_sha256 同）；review.scan 七类 checked=true、findings=0，statement_envs=12 / proof_envs=12 / mapping_rows=12，cites 8⊆8 bibitem。\\n\\n需要下一趟（被重新派活后）做的 5 条修订（对应 review_findings 000000–000004，全部 open）：\\n1. 000000（warning）sec3b.tex:127–130 的 % 注释里带 13 个 stmt:/lit: 编号，而 sec3b 由 main.tex:283 \\\\input 落在 \\\\appendix(main.tex:285) 之前 ⇒ 按审稿清单 B① 字面不为 0。改法：把标识符清单只留在 main.tex 附录，sec3b.tex 里那几行注释删掉（注意反真空门 body_citations_missing：若删注释后 fs.edit/f s.write 被拒，改法是把注释里的编号搬进 main.tex 附录后再动 sec3b，或把 sec3b 内容并入 main.tex）。\\n2. 000001（warning）§2 括注「(Some of the underlying statements write K_n for this set; we use F_n throughout.)」是过程词泄漏 ⇒ 删掉这句括注（记号统一用 F_n 已全篇做到）。\\n3. 000002（info）引言第 2 条 bullet 以「For 3|n」起头、句尾却说「and it is vo",
- "payload_sha256": "db0bc3b0b8c3dd7f4c89c7770822b0492e5b476526fce7efd6080d85f4ec4ad4",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本趟无指定动作，按职责自判做状态机收口与名册清理。① 三条研究问题全部 answered：q:000000（上界强连通变体）、q:000001（下界反例）、q:000002（上界 (W) 版，本趟经 consider→set_status researching→research→set_status answered 收口，依据与 q:000000 同源：stmt:000066 ＋ stmt:000064，两份 V 签成立）。② 读回 research.poll_waiting：r-000007/r-000011/r-000012 全部 done/all_rejected，三条 answered 行的 waiting_request_ids 仍非空（r-000007,11,12 已终局；r-000013 是 consider 的机械副产物）；无合法写口可清（table.update 在 research_questions 上受控拒 research_questions_are_proposed_by_action），已如实写进 RESEARCH.md「未解问题」。③ 板项 t-000606/t-000609/t-000610 已 ack（already_done）；A 转交的 t-000557/t-000601 不在我可见面（hidden_by_scope）。④ 更新 manuscripts/D/RESEARCH.md（q:000002 收口、读数缺口、P2 假设必要性观察）并 own.write_report 渲染 manuscripts/D/d-research-000001.md。⑤ 名册：E1 已退役；A1 退役被拒——t-000011 名下还有 2 条未消板项（t-000602、t-000605，其中 block 行需主控唤醒），故 A1 仍在册（静默）。本趟没有新派 F 的方向（阈值 n/2 已由 V 签命题收口）；下一趟可做的方向见 RESEARCH.md「下一步」第 3 条（减弱 stmt:000065 的『连通无桥』假设）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\D-20261222-212708-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 20, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "6358d097b1e0be635dd01d35a0859c45cf399e8d86101a5afeb293d4a175db0f",
  "readings": {},
- "role": "G",
+ "role": "D",
  "status": "done",
  "task_id": "t-000005"
 }

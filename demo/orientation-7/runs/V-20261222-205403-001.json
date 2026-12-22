@@ -1,0 +1,960 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审 manuscripts/B/b-proof-000042.md（stmt 000042，概念「vertex-disjoint triangles」的良定义证明；现行正文 sha c7645cb46e6a1116e94d77ac3cd508593c26dce4efd0e39db1b33ac08f9dc1b6）。这一版已按你上一轮判词 v-000002 的两条 error 改过：(1) 「一族顶点不相交的三角形」的定义改为「由至少两个三角形（3 顶点完全子图）组成的集合」，与 `## 命题` 的「两个或多个」一致；(2) 量词域明确为「一切有限简单图 G」，非空（K₆ 上即有这样的族），并说明无三角形的有限图不存在这样的族。请对现行正文给两态判词（成立 / 有毛病）与逐条 findings（含 defect_step 与 level）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000042.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：顶点不相交的三角形。；顶点集互不相交的两个或多个三角形。\n\n- 标签：vertex-disjoint triangles\n- 稿族：b-proof\n- 产出者：t-000492\n- 正文sha：c7645cb46e6a1116e94d77ac3cd508593c26dce4efd0e39db1b33ac08f9dc1b6\n- 命题指纹：3924934253d21cbb964cd24931fa4bd0005e5bf3d042c7121793917de5036153\n- 登记时间：2026-12-22T20:50:50+08:00\n- 版本：2026-12-22T20:50:50+08:00@c7645cb46e6a1116e94d77ac3cd508593c26dce4efd0e39db1b33ac08f9dc1b6\n\n## 命题\n\n顶点不相交的三角形。；顶点集互不相交的两个或多个三角形。\n\n## 证明\n\n**存在。** 定义式：设 G 为有限简单图。G 中一族顶点不相交的三角形，指由至少两个三角形（3 顶点完全子图）组成的集合，使其中任意两个三角形的顶点集互不相交。这样的族不是每个有限简单图都有：无三角形的有限图（如无边图）就不存在这样的族；K₆ 上任取两个顶点集不交的三角形（把 6 个顶点分成两个 3 元集、各取为三角形）即给出一个实例。\n\n**与选择无关。** 「顶点集互不相交」只看各三角形顶点集之间的交是否为空，与顶点标号、列举次序无关。\n\n**范围与类型。** G 取遍有限简单图（顶点集有限，不要求非空）；每个三角形是 G 的 3 顶点完全子图，族的基数至少为 2；量词域是「一切有限简单图 G」，非空（K₆ 上即有这样的族）。\n\n**无循环。** 只用到「triangle」「顶点集不交」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000042.md",
+          "encoding": "utf-8",
+          "bytes_read": 1782,
+          "total_bytes": 1782,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 30,
+          "total_lines": 30,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 30 行",
+          "file_chars": 892,
+          "shown_chars": 892,
+          "line_range": [
+            1,
+            30
+          ],
+          "sha256": "a8c5fbc946dce6cd45a50087910aac4bbb06a61634b64ee5fd75a310cf8656d7"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1364,
+        "tokens_in": 39124,
+        "tokens_out": 97,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000512"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000042.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000042.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000512"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000042"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 2,
+          "items": [
+            {
+              "at": "2026-12-22T19:17:03+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "步骤1原句“对一般有限图 G，这类族取自 V(G) 幂集的有限组合，非空”不成立：V(G) 幂集的有限组合非空只说明候选集合存在，不能推出其中有两个顶点集互不相交的三角形。对任意一般有限图 G 该族可为空，例如无三角形的有限图；K₆ 中的构造只能证明该概念有实例，不能推广到每个一般有限图。",
+                  "kind": "错误的存在性推广",
+                  "level": "error",
+                  "step": 1
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000042.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000042.md",
+              "object_sha256": "f08922d03f905092a2c86e1ee7297ed47f1e7c2665f21708305dc4668814a8bd",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 212,
+              "proof_sha256": "2506012b72b345b73fb2d2eac46e407fcb6b115d89a64f26f61b33edfc328b1d",
+              "quote": "对一般有限图 G，这类族取自 V(G) 幂集的有限组合，非空。",
+              "review_call": "6346ea1e779a",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000055",
+              "reviewer_task_id": "t-000055",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "回复明确指到步骤1把“候选组合非空”误推成“任意一般有限图都存在两个顶点集互不相交的三角形族”，并给出无三角形有限图作为反例，属于证明链上的实质错误。",
+                "report_gap": ""
+              },
+              "statement_id": "000042",
+              "stmt_id": "000042",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V2",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "对一般有限图 G，这类族取自 V(G) 幂集的有限组合，非空。",
+                    "why": "这是被指出的原句，问题在于把候选组合非空写成所需三角形族对一般有限图非空。"
+                  },
+                  {
+                    "quote": "V(G) 幂集的有限组合非空只说明候选集合存在，不能推出其中有两个顶点集互不相交的三角形。",
+                    "why": "说明错误在于把候选集合存在误当成目标三角形族存在。"
+                  },
+                  {
+                    "quote": "对任意一般有限图 G 该族可为空，例如无三角形的有限图；K₆ 中的构造只能证明该概念有实例，不能推广到每个一般有限图。",
+                    "why": "给出反例范围，并限定 K₆ 构造只能作为实例说明。"
+                  }
+                ],
+                "text": "第1步：审阅意见指向步骤1的存在性表述。问题：原表述把“候选组合非空”误当成“满足顶点集互不相交的两个或多个三角形的族对一般有限图非空”，这个推广不成立；候选组合非空只说明候选集合存在，不能保证其中有两个顶点集互不相交的三角形，一般有限图（如无三角形的有限图）上该族可以为空。下一步：收回对每个一般有限图非空的断言；K₆ 中的构造只能说明该概念有实例，不能作为推广到所有一般有限图的依据。"
+              },
+              "why": "步骤1把候选组合非空误说成满足“顶点集互不相交的两个或多个三角形”的族对一般有限图非空；无边图等一般有限图没有三角形，反例成立。"
+            },
+            {
+              "at": "2026-12-22T19:36:38+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "命题写的是“两个或多个”（至少 2 个），本步却把“一族”定义为“若干三角形”并以空族作为总是存在的例子，随后也只说明不保证有“非空”族，未区分 1 个与至少 2 个。证明所定义的谓词比命题更弱，缺陷落在命题与定义的对象/基数限制不一致：需统一为同一基数条件，或明确命题所称对象的准确含义。",
+                  "kind": "命题与证明对象不一致",
+                  "level": "error",
+                  "step": 1
+                },
+                {
+                  "detail": "“量词域有限非空”未点明是哪个量词域；若指所定义的族本身，则与第 1 步明确容许空族相矛盾；若指 G 的顶点集，则前述只假定 G 为有限简单图，并未保证顶点集非空。需明确量词域并说明空族时全称量词如何取值。",
+                  "kind": "量词域陈述不清且自相矛盾",
+                  "level": "error",
+                  "step": 3
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000042.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000042.md",
+              "object_sha256": "0117555480148c58625c9e40d37763c4002f3ae710adf2b0de6490c01b27a1c0",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 279,
+              "proof_sha256": "bfe75b31abe85b3801204f34948f2f56644a376aaa360bac9829c46b7e3efe17",
+              "quote": "这类族总是存在（空族即是一例；K₆ 上取两个顶点不交的三角形给出非空实例）",
+              "review_call": "505af6698957",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000213",
+              "reviewer_task_id": "t-000213",
+              "round": 2,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 指出命题要求“两个或多个”而证明把对象放宽为可含空族的“若干”，并指出“量词域有限非空”未点明且与空族容许相冲突，属于证明链与命题定义不一致的实质缺陷。",
+                "report_gap": ""
+              },
+              "statement_id": "000042",
+              "stmt_id": "000042",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 2,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000002",
+              "verifier": "agent-V-V9",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "命题写的是“两个或多个”（至少 2 个），本步却把“一族”定义为“若干三角形”并以空族作为总是存在的例子，随后也只说明不保证有“非空”族，未区分 1 个与至少 2 个。",
+                    "why": "第 1 步的命题与证明对象不一致：命题要求至少两个，而定义和例子允许空族，且未区分 1 个与至少 2 个；证明所用谓词弱于命题，需统一基数条件或明确对象含义。"
+                  },
+                  {
+                    "quote": "“量词域有限非空”未点明是哪个量词域；若指所定义的族本身，则与第 1 步明确容许空族相矛盾；若指 G 的顶点集，则前述只假定 G 为有限简单图，并未保证顶点集非空。",
+                    "why": "第 3 步的量词域陈述不清：未说明指哪个量词域；若指族本身则与第 1 步允许空族矛盾，若指顶点集则前文未保证其非空；还需说明空族时全称量词取值。"
+                  }
+                ],
+                "text": "审阅意见认为存在缺陷，主要指向第 1 步，另在第 3 步有一项相关问题。\n1. 第 1 步：命题给出的基数条件是至少两个，而该步对“一族”的定义和举例允许空族，后续也只说明不保证“非空”族，未把 1 个与至少 2 个区分开；因此证明中定义的谓词弱于命题。下一步需把命题与定义所采用的对象及基数条件统一，或者明确命题所指对象的准确含义。\n2. 第 3 步：“量词域有限非空”没有说明指哪个量词域；若指所定义的族本身，会与第 1 步允许空族相冲突；若指 G 的顶点集，前文只假定 G 是有限简单图，没有保证顶点集非空。下一步需点明量词域，并交代空族时全称量词如何取值。"
+              },
+              "why": "命题要求“两个或多个”，而证明把对象放宽为可含空族的“若干”，且“量词域有限非空”与空族允许及未声明图非空相冲突，故定义对象和范围未对齐。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 2 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 2
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 2162,
+        "tokens_in": 40434,
+        "tokens_out": 2534,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000512"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000042"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000042",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "vertex-disjoint triangles",
+          "statement_text": "顶点不相交的三角形。；顶点集互不相交的两个或多个三角形。",
+          "statement_full": "顶点不相交的三角形。；顶点集互不相交的两个或多个三角形。",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 7,
+            "end": 7,
+            "label": "p. 7"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "two vertex-disjoint triangles"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000042.md"
+          },
+          "manuscript_sha256": {
+            "1": "a8c5fbc946dce6cd45a50087910aac4bbb06a61634b64ee5fd75a310cf8656d7"
+          },
+          "manuscript_id": "000042",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000042",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：2；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 3,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：2；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 2,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              2,
+              3
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000512"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000042",
+          "defect_scope": "proof",
+          "proof_manuscript": "manuscripts/B/b-proof-000042.md"
+        },
+        "why": "按现行正文 sha c7645cb4… 整体重读 b-proof-000042.md（stmt 000042）：核上一轮 v-000002 两条 error 是否改到位，并沿六条角度逐条过。"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "",
+          "statement_id": "000042",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "secretary_unjudged：这一转秘书问不出来（没查成，不是判定）",
+          "detail": "V 的审阅这一转做完了、台账那一行也落了，但秘书的语义判定没查成（没查成（judge_bad_json）：模型返回的不是一个 JSON 对象（解析报错：ExtractionError: 无法把 LLM 返回解析为 JSON 对象: Expecting ',' delimiter: line 9 column 15 (char 238)）；原文前 200 字：{\n  \"decision\": \"没问题\",\n  \"reason\": \"该回复逐项覆盖存在性、选择无关性、范围与类型、无循环及借用关系，并明确「未）⇒ 这一签不发，这一趟到此为止。处置：核对 V 的秘书装配与模型缝（`secretary.for_role_wired(\"V\", ...)`），判定接上之后重签。这一档不是「有毛病」——不许按缺陷打回 F。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": false,
+            "answer": "没查成",
+            "axis": "",
+            "unwired": false,
+            "reason": "没查成（judge_bad_json）：模型返回的不是一个 JSON 对象（解析报错：ExtractionError: 无法把 LLM 返回解析为 JSON 对象: Expecting ',' delimiter: line 9 column 15 (char 238)）；原文前 200 字：{\n  \"decision\": \"没问题\",\n  \"reason\": \"该回复逐项覆盖存在性、选择无关性、范围与类型、无循环及借用关系，并明确「未",
+            "basis": [],
+            "refused": "",
+            "cost": {
+              "ledger": "001619",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 1573,
+              "prompt_sha256": "5176927d1997a10327dec3bdba7daa90009aab6c36252e344ea4a91941330af7",
+              "tokens": 2300,
+              "usd": 0.00055
+            },
+            "verdict": "成立",
+            "defect_step": null,
+            "fault_kind": "",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000042",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"四件均覆盖：存在性给出无三角形图反例与 K₆ 实例，与选择无关说明了只看顶点集交空，范围与类型明确为有限简单图且族基数至少为 2，无循环且只借用先行概念；未找到要改处。\", \"findings\": [], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "成立",
+                "defect_step": null
+              }
+            },
+            "defect_scope": ""
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "holding",
+            "fault_kind": "",
+            "reason": "这一转秘书没判成（checked=False）⇒ 不发签；这是框架失败（没查成），既不是「有毛病」，也不是「没问题」：没查成（judge_bad_json）：模型返回的不是一个 JSON 对象（解析报错：ExtractionError: 无法把 LLM 返回解析为 JSON 对象: Expecting ',' delimiter: line 9 column 15 (char 238)）；原文前 200 字：{\n  \"decision\": \"没问题\",\n  \"reason\": \"该回复逐项覆盖存在性、选择无关性、",
+            "basis": [
+              "秘书判定 checked=False axis=（没有轴）",
+              "continuous=0/2",
+              "row=v-000003"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "holding",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000042",
+              "proof_no": 1,
+              "sha": "c7645cb46e6a1116e94d77ac3cd508593c26dce4efd0e39db1b33ac08f9dc1b6",
+              "verification_id": "v-000003",
+              "verdict": "成立",
+              "round": 3,
+              "unresolved_errors": 0,
+              "rows": 3,
+              "proof_rows": 3,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-22T19:17:03+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "2506012b72b345b73fb2d2eac46e407fcb6b115d89a64f26f61b33edfc328b1d",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "步骤1把候选组合非空误说成满足“顶点集互不相交的两个或多个三角形”的族对一般有限图非空；无边图等一般有限图没有三角形，反例成立。"
+                },
+                {
+                  "verification_id": "v-000002",
+                  "verdict": "有毛病",
+                  "round": 2,
+                  "at": "2026-12-22T19:36:38+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "bfe75b31abe85b3801204f34948f2f56644a376aaa360bac9829c46b7e3efe17",
+                  "signed_bit3": false,
+                  "unresolved_errors": 2,
+                  "why": "命题要求“两个或多个”，而证明把对象放宽为可含空族的“若干”，且“量词域有限非空”与空族允许及未声明图非空相冲突，故定义对象和范围未对齐。"
+                }
+              ],
+              "superseded_total": 2,
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000042.jsonl",
+              "why": "000042#p1 的现行正文（sha c7645cb46e6a…）最近一签是 v-000003（V 写下的陈述：'成立' —— 复核过、这一签不发）；秘书没判成（checked=False：没查成，不是有毛病）；这一行没有秘书轴（老行 / 没判过）⇒ 不算票、不签发",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "",
+              "secretary_fault": false,
+              "secretary_judged": false,
+              "secretary_unjudged": true
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000042"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "",
+              "fault_kind": "",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "成立",
+              "verification_id": "v-000003",
+              "review_call": "cdb84b34875f",
+              "terminal": "unjudged"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000042",
+            "manuscript_id": "000042",
+            "row_manuscript_id": "000042",
+            "matched_by": "manuscript_id",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "稿号 000042 == stmt:000042 行上的 `manuscript_id` ⇒ 这是这一条命题的稿"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "这一次送审自己带 `defect_scope=proof`：V 说缺陷不在命题层 ⇒ 上一次的命题层归类（v-000002）算撤回（出路 (ii)）；这一趟照常判",
+            "statement_id": "000042",
+            "rows": 2,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {
+              "verification_id": "v-000002",
+              "at": "2026-12-22T19:36:38+08:00",
+              "defect_step": 1,
+              "proof_sha256": "bfe75b31abe85b3801204f34948f2f56644a376aaa360bac9829c46b7e3efe17",
+              "detail": "V 指出命题要求“两个或多个”而证明把对象放宽为可含空族的“若干”，并指出“量词域有限非空”未点明且与空族容许相冲突，属于证明链与命题定义不一致的实质缺陷。"
+            },
+            "retraction": {
+              "source": "this_submission",
+              "verification_id": "",
+              "at": "",
+              "axis": "fault",
+              "defect_scope": "proof"
+            },
+            "amend": {}
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39680,
+        "prompt_cache_miss_tokens": 4599,
+        "tokens_in": 44279,
+        "tokens_out": 2944,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000512"
+    },
+    {
+      "index": 5,
+      "shape": "final",
+      "payload": {
+        "final": "判词：成立（零 finding）。被审正文：manuscripts/B/b-proof-000042.md，stmt 000042，正文 sha c7645cb46e6a1116e94d77ac3cd508593c26dce4efd0e39db1b33ac08f9dc1b6（已落台账 v-000003，findings=[], defect_step=null, unresolved_errors=0）。\n\n上一轮 v-000002 的两条 error 已逐条核到改到位：(1) 「存在」段现在把「一族顶点不相交的三角形」定义成「由至少两个三角形（3 顶点完全子图）组成的集合，使任意两个的顶点集互不相交」，与 `## 命题` 的「两个或多个」一致，不再容许空族或单个三角形充当例子；(2) 量词域已写明为「一切有限简单图 G」，并点出该域非空（K₆ 上把 6 个顶点分成两个 3 元集各取成三角形即得实例），同时说明无三角形的有限图（如无边图）不存在这样的族 —— 不再把候选组合非空误当成目标族对每个有限简单图非空。\n\n六条角度逐条过：① 前提：G 为有限简单图、顶点集有限而不要求非空，写出的条件与实际用到的一致，无偷偷多用的假设；三角形＝3 顶点完全子图，族基数≥2，无隐藏前提。② 计算：K₆ 的构造（两个 3 元集各为 K₃，顶点集不交）正确；无边图无 K₃，反例成立。③ 逻辑：「与选择无关」只依赖顶点集之交是否为空，不含标号或列举次序；量词域已明，无循环（未引任何在册命题，verify.cited_surface 现读 surface_n=0、not_in_ledger=[]，`## 依赖` 空表是合法声明）。④ 强度：命题只是概念条（kind=concept，非断言句），证明没有超出它宣称更多，也没有把「不是每个图都有」写成「每个图都有」。⑤ 台账一致：正文所定义的对象与 statements.statement_full「顶点不相交的三角形。；顶点集互不相交的两个或多个三角形。」字面一致。⑥ 依赖面：无 stmt: 引用，无需核查被引命题的等级或用法；只用到「triangle」「顶点集互不相交」等先行概念，无被引面缺口。\n\n需向调用方如实说明的一点（不是缺陷、也不是「没问题」的替代）：verify_proof 这一转的台账行 v-000003 已按「成立」落定，但秘书的语义判定没查成（secretary_unjudged / judge_bad_json，秘书模型返回的 JSON 解析失败）⇒ 签按框架规矩没有发出（sign_issuance: decision=不签发, issued=false, streak 0/2）。这是框架侧没查成（三态之一），不是这份正文有毛病，不许按缺陷打回作者；处置在框架侧（核对 V 的秘书装配与模型缝，判定接上后重签），不在我这一侧，我这一侧不改判。",
+        "evidence": [
+          "v-000003",
+          "v-000002",
+          "v-000001",
+          "stmt:000042",
+          "manuscripts/B/b-proof-000042.md"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43520,
+        "prompt_cache_miss_tokens": 4062,
+        "tokens_in": 47582,
+        "tokens_out": 3066,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000512"
+    }
+  ],
+  "final": "判词：成立（零 finding）。被审正文：manuscripts/B/b-proof-000042.md，stmt 000042，正文 sha c7645cb46e6a1116e94d77ac3cd508593c26dce4efd0e39db1b33ac08f9dc1b6（已落台账 v-000003，findings=[], defect_step=null, unresolved_errors=0）。\n\n上一轮 v-000002 的两条 error 已逐条核到改到位：(1) 「存在」段现在把「一族顶点不相交的三角形」定义成「由至少两个三角形（3 顶点完全子图）组成的集合，使任意两个的顶点集互不相交」，与 `## 命题` 的「两个或多个」一致，不再容许空族或单个三角形充当例子；(2) 量词域已写明为「一切有限简单图 G」，并点出该域非空（K₆ 上把 6 个顶点分成两个 3 元集各取成三角形即得实例），同时说明无三角形的有限图（如无边图）不存在这样的族 —— 不再把候选组合非空误当成目标族对每个有限简单图非空。\n\n六条角度逐条过：① 前提：G 为有限简单图、顶点集有限而不要求非空，写出的条件与实际用到的一致，无偷偷多用的假设；三角形＝3 顶点完全子图，族基数≥2，无隐藏前提。② 计算：K₆ 的构造（两个 3 元集各为 K₃，顶点集不交）正确；无边图无 K₃，反例成立。③ 逻辑：「与选择无关」只依赖顶点集之交是否为空，不含标号或列举次序；量词域已明，无循环（未引任何在册命题，verify.cited_surface 现读 surface_n=0、not_in_ledger=[]，`## 依赖` 空表是合法声明）。④ 强度：命题只是概念条（kind=concept，非断言句），证明没有超出它宣称更多，也没有把「不是每个图都有」写成「每个图都有」。⑤ 台账一致：正文所定义的对象与 statements.statement_full「顶点不相交的三角形。；顶点集互不相交的两个或多个三角形。」字面一致。⑥ 依赖面：无 stmt: 引用，无需核查被引命题的等级或用法；只用到「triangle」「顶点集互不相交」等先行概念，无被引面缺口。\n\n需向调用方如实说明的一点（不是缺陷、也不是「没问题」的替代）：verify_proof 这一转的台账行 v-000003 已按「成立」落定，但秘书的语义判定没查成（secretary_unjudged / judge_bad_json，秘书模型返回的 JSON 解析失败）⇒ 签按框架规矩没有发出（sign_issuance: decision=不签发, issued=false, streak 0/2）。这是框架侧没查成（三态之一），不是这份正文有毛病，不许按缺陷打回作者；处置在框架侧（核对 V 的秘书装配与模型缝，判定接上后重签），不在我这一侧，我这一侧不改判。",
+  "evidence": [
+    "v-000003",
+    "v-000002",
+    "v-000001",
+    "stmt:000042",
+    "manuscripts/B/b-proof-000042.md"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 6,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 9,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 4,
+    "tokens_in": 171419,
+    "tokens_out": 8641,
+    "usd": 0.00749,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 4,
+    "no_request_calls": 0,
+    "hit": 159232,
+    "miss": 12187,
+    "unknown_calls": 0,
+    "tokens_in": 171419,
+    "hit_rate": 0.9289,
+    "mismatched_calls": 0,
+    "saved_usd": 0.023407,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 141.828,
+  "end_ts": "2026-12-22T20:53:46+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 159232 / 未命中 12187 token，命中率 92.9%（4 次调用）；按 modelcost 口径估算可省 约 0.023407 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000527（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "判词：成立（零 finding）。被审正文：manuscripts/B/b-proof-000042.md，stmt 000042，正文 sha c7645cb46e6a1116e94d77ac3cd508593c26dce4efd0e39db1b33ac08f9dc1b6（已落台账 v-000003，findings=[], defect_step=null, unresolved_errors=0）。\n\n上一轮 v-000002 的两条 error 已逐条核到改到位：(1) 「存在」段现在把「一族顶点不相交的三角形」定义成「由至少两个三角形（3 顶点完全子图）组成的集合，使任意两个的顶点集互不相交」，与 `## 命题` 的「两个或多个」一致，不再容许空族或单个三角形充当例子；(2) 量词域已写明为「一切有限简单图 G」，并点出该域非空（K₆ 上把 6 个顶点分成两个 3 元集各取成三角形即得实例），同时说明无三角形的有限图（如无边图）不存在这样的族 —— 不再把候选组合非空误当成目标族对每个有限简单图非空。\n\n六条角度逐条过：① 前提：G 为有限简单图、顶点集有限而不要求非空，写出的条件与实际用到的一致，无偷偷多用的假设；三角形＝3 顶点完全子图，族基数≥2，无隐藏前提。② 计算：K₆ 的构造（两个 3 元集各为 K₃，顶点集不交）正确；无边图无 K₃，反例成立。③ 逻辑：「与选择无关」只依赖顶点集之交是否为空，不含标号或列举次序；量词域已明，无循环（未引任何在册命题，verify.cited_surface 现读 surface_n=0、not_in_ledger=[]，`## 依赖` 空表是合法声明）。④ 强度：命题只是概念条（kind=concept，非断言句），证明没有超出它宣称更多，也没有把「不是每个图都有」写成「每个图都有」。⑤ 台账一致：正文所定义的对象与 statements.statement_full「顶点不相交的三角形。；顶点集互不相交的两个或多个三角形。」字面一致。⑥ 依赖面：无 stmt: 引用，无需核查被引命题的等级或用法；只用到「triangle」「顶点集互不相交」等先行概念，无被引面缺口。\n\n需向调用方如实说明的一点（不是缺陷、也不是「没问题」的替代）：verify_proof 这一转的台账行 v-000003 已按「成立」落定，但秘书的语义判定没查成（secretary_unjudged / judge_bad_json，秘书模型返回的 JSON 解析失败）⇒ 签按框架规矩没有发出（sign_issuance: decision=不签发, issued=false, streak 0/2）。这是框架侧没查成（三态之一），不是这份正文有毛病，不许按缺陷打回作者；处置在框架侧（核对 V 的秘书装配与模型缝，判定接上后重签），不在我这一侧，我这一侧不改判。",
+    "evidence": [
+      "v-000003",
+      "v-000002",
+      "v-000001",
+      "stmt:000042",
+      "manuscripts/B/b-proof-000042.md"
+    ]
+  },
+  "task_id": "t-000512"
+}

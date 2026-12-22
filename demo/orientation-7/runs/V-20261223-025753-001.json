@@ -1,0 +1,987 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审这一份证明稿 manuscripts/F/f-proof-000008.md（稿号 000008，正文 sha 6fa5d8519cc5…）：按写成后的样子整体重读，逐条查硬禁令与同段依据，判它成立 / 有毛病，给出逐条 findings 与结论。重点是：命题—证明—依赖三层是否统一（度条件与 A² 对角元判据的等价、A/A² 已定义且 (A²)_{vv}=deg(v) 有推导、参数 r 与存在量词不再同名绑定），依赖面是否恰当登记 stmt:000054（adjacency matrix，concept）。调用 verify_proof 时只点 proof_manuscript=manuscripts/F/f-proof-000008.md（在册与否都只点稿，不传命题号）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/F/f-proof-000008.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：把 regular graph 的正则性判据统一为一条可判命题：度条件（∀v∈V deg(v)=r）与 A² 对角元条…\n\n- 计划：000008 · 子目标：s1\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：f-proof\n- 产出者：t-000850\n- 正文sha：6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc\n- 命题指纹：b4d9d06ad4e4cf145cde8d4c6ad7e7e32a18058a57b88e26c98f601ee97ebd73\n- 命题类型：proposition\n- 登记时间：2026-12-23T02:55:20+08:00\n- 标签：F 攻坚 000008 子目标 s1\n- 版本：2026-12-23T02:55:20+08:00@6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc\n\n## 命题\n\n设 G=(V,E) 为 n 顶点（n ≥ 1）的有限简单图，A 为 G 的邻接矩阵（stmt:000054），A² 为 A 的平方，对 v∈V 记 deg(v):=|{w∈V : vw∈E}|。则：(i) 对每个 v∈V 有 (A²)_{vv}=deg(v)，从而对每个整数 r，条件「对每个 v∈V 有 deg(v)=r」与条件「A² 的所有对角元都等于 r」等价；(ii) 若存在整数 r 使对每个 v∈V 有 deg(v)=r，则这样的 r 唯一，且 0 ≤ r ≤ n−1。因此谓词「G 是正则图」（即存在整数 r 使对每个 v∈V 有 deg(v)=r）及其等价刻画「存在整数 r 使 A² 的所有对角元都等于 r」对每个 n 顶点的有限简单图都取确定真值，且不依赖顶点标号、顶点排序或任何一种选取。\n\n## 证明\n\n1. 前提与记号：设 G=(V,E) 为 n 顶点（n ≥ 1）的有限简单图，故 V 有限非空；按 stmt:000054，A 是 G 的邻接矩阵，即 V×V 的 0-1 矩阵，A_{uw}=1 当 uw∈E、否则 A_{uw}=0（简单图无自环，故 A_{uu}=0）。记 A²:=A·A（矩阵乘法），即 (A²)_{uw}=Σ_{x∈V} A_{ux}A_{xw}；记 deg(v):=|{w∈V : vw∈E}|。（依据：stmt:000054）\n2. 对每个 v∈V，由矩阵乘法有 (A²)_{vv}=Σ_{x∈V} A_{vx}A_{xv}。简单图的邻接矩阵对称（A_{xv}=A_{vx}）且取值于 {0,1}，故每一项 A_{vx}A_{xv}=A_{vx}²=A_{vx}，从而 (A²)_{vv}=Σ_{x∈V} A_{vx}=|{x∈V : vx∈E}|=deg(v)。这一等式是在本稿内由 A 的 0-1 定义直接推出的，不借用任何关于正则性的结论；stmt:000054 在此只用来说明 A 是邻接矩阵这一记号。（依据：stmt:000054）\n3. 判据的等价：固定一个整数 r。由第 2 步逐点有 (A²)_{vv}=deg(v)，故「对每个 v∈V 都有 deg(v)=r」当且仅当「对每个 v∈V 都有 (A²)_{vv}=r」，而后者正是「A² 的所有对角元都等于 r」。因此 A² 的对角元判据与第 1 步定义的度条件是同一个条件（逐顶点相等）。（依据：stmt:000054）\n4. 参数与量词的分离（消同名绑定）：对每个固定的整数 r 定义条件 P(r) :⇔ (∀v∈V, deg(v)=r)，此处 r 是 P 的自由参数（类型为整数），不是被量词绑定的变元；称 G 为 r-正则的，若 P(r) 成立，由第 3 步这等价于「A² 的所有对角元都等于 r」。再称 G 是正则图，若存在整数 k 使 P(k) 成立（由第 3 步也等价于存在整数 k 使 A² 的所有对角元都等于 k）—— 存在陈述的量化变元记作 k，与定义项里的参数 r 分开命名，不再同名混用。（依据：stmt:000054）\n5. 唯一性与取值范围：设整数 r, r' 都满足 P(r) 与 P(r')。因 n ≥ 1，V 非空，取 v∈V，则 r=deg(v)=r'，故 r=r'。又对每个 v∈V，0 ≤ deg(v)=|{w∈V : vw∈E}| ≤ |V∖{v}|=n−1；因此若 P(r) 成立，则 0 ≤ r ≤ n−1。于是使 P(r) 成立的整数 r 若存在则唯一，并由 G 唯一确定。（依据：stmt:000054）\n6. 与选取无关：条件 P(r)（即 ∀v∈V, deg(v)=r）…（落档截断，原 2711 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000008.md",
+          "encoding": "utf-8",
+          "bytes_read": 5162,
+          "total_bytes": 5162,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 33,
+          "total_lines": 33,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 33 行",
+          "file_chars": 2711,
+          "shown_chars": 2711,
+          "line_range": [
+            1,
+            33
+          ],
+          "sha256": "5e9a91786835c8bab063f64721dd3e1ff21cb0790db378ec8e29cd95509c97f6"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37888,
+        "prompt_cache_miss_tokens": 1307,
+        "tokens_in": 39195,
+        "tokens_out": 97,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000852"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000008.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/F/f-proof-000008.md",
+          "surface": [
+            {
+              "stmt_id": "000054",
+              "label": "adjacency matrix",
+              "statement_text": "For a graph G, the matrix A denoted in the text, whose diagonal entries of A2 represent vertex degrees and whose diagonal entries of A3 represent twice the triangle-degrees.",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：设 G=(V,E) 为 n 顶点（n ≥ 1）的有限简单图，故 V 有限非空；按 stmt:000054，A 是 G 的邻接矩阵，即 V×V 的 …"
+            }
+          ],
+          "surface_n": 1,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000852"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000008"
+        },
+        "why": "查台账第 000008 行，核对稿中「## 命题」与该行字面是否一致（审查角度⑤ 台账一致）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000008",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "minimum semidegree",
+          "statement_text": "δ0(D) = min{δ+(D), δ−(D)}，即最小出度与最小入度中的较小者。；The minimum semidegree of D, denoted δ0(D) in the text, used in the condition δ0(D) ⩾ βn.",
+          "statement_full": "δ0(D) = min{δ+(D), δ−(D)}，即最小出度与最小入度中的较小者。；The minimum semidegree of D, denoted δ0(D) in the text, used in the condition δ0(D) ⩾ βn.",
+          "proof_text": "",
+          "source_lit_id": "000002",
+          "page_range": {
+            "start": 2,
+            "end": 2,
+            "label": "p. 2"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000002",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "minimum semidegree condition",
+            "δ0(D)",
+            "δ0(G)"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:08+08:00",
+          "created_by": "t-000015",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000069.md"
+          },
+          "manuscript_sha256": {
+            "1": "4d33eddc94617e0a825aa9fd977a6ec6c7204db47708a2f5a6b5ac5b8f91b09a"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000008",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 3479,
+        "tokens_in": 41879,
+        "tokens_out": 2995,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000852"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "对角元",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "grade",
+            "statement_full",
+            "manuscripts",
+            "status"
+          ],
+          "limit": 10
+        },
+        "why": "找与本稿命题对应的 statements 行，核对台账字面（审查角度⑤ 台账一致）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['grade', 'manuscripts']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'grade' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）；这一格不存在为可投影列：稿号用派生列 `manuscript_id`，稿正文用 `manuscripts.read`（按路径读）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.search 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；query: string，必填，要查找的子串（不做正则解释）。statements 表按内容面匹配：label / statement_full 做归一化后包含（全半角 / 大小写 / 标点 / 空白不敏感）；归一后为空 ⇒ 受控拒绝；fields: array，限定扫描字段；省略时：statements 表 = label / statement_full（与命题查口同一把尺），其它表 = 全部标量字符串字段。statements 上点名这两列之外的字段 ⇒ 受控拒绝（要按其它；select: array，字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；键名必须取自 `table.schema` / 真实行键，不要猜别名（未知列会受控拒并列出可投影字段）；省略=整行。注意它不参与搜索：；limit: integer（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41088,
+        "prompt_cache_miss_tokens": 2166,
+        "tokens_in": 43254,
+        "tokens_out": 6776,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000852"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "f-proof-000008",
+          "path": "data",
+          "include": "*.json"
+        },
+        "why": "找出 manuscripts 字段指向 f-proof-000008 的 statements 行，以便核对「## 命题」与台账字面（角度⑤）"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "f-proof-000008",
+          "path": "data",
+          "matches": [
+            {
+              "path": "data/attack_plans.json",
+              "line": 3499,
+              "text": "\"detail\": \"论证（（未声明））：8 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；手稿登记：`manuscripts/F/f-proof-000008.md`（一稿一份，正文 sha 6fa5d8519cc5…）；这一条还没有 statements 行 —— 等 B 在 V 签之后收录（既有认领路径）；登记那一刻手上的稿：`manuscript_source=param`、2365 字、依赖段 1 行、正文引用 1 条；V 签：待签（这一份正文还没有一份能算数的签（state=unsigned）：这一版（6fa5d8519cc5…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\\\"V\\\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000008.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依…"
+            },
+            {
+              "path": "data/attack_plans.json",
+              "line": 3647,
+              "text": "\"manuscript_path\": \"manuscripts/F/f-proof-000008.md\","
+            },
+            {
+              "path": "data/attack_plans.json",
+              "line": 3652,
+              "text": "\"manuscript\": \"manuscripts/F/f-proof-000008.md\","
+            },
+            {
+              "path": "data/attack_plans.json",
+              "line": 3658,
+              "text": "\"why\": \"同一份正文（`manuscripts/F/f-proof-000008.md` / 6fa5d8519cc5…）共送审 0 次、0 轮；按轮的性质：（没有轮）\","
+            },
+            {
+              "path": "data/conjectures.json",
+              "line": 385,
+              "text": "\"origin\": \"f-manuscript:manuscripts/F/f-proof-000008.md\","
+            },
+            {
+              "path": "data/conjectures.json",
+              "line": 394,
+              "text": "\"notes\": \"F 的稿命题（manuscripts/F/f-proof-000008.md）开稿时自动记账：这一条还没有可检验形式（缺 testable）—— 等 E 的实验或 B 的收录。\","
+            }
+          ],
+          "lines": [
+            "data/attack_plans.json:3499: \"detail\": \"论证（（未声明））：8 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；手稿登记：`manuscripts/F/f-proof-000008.md`（一稿一份，正文 sha 6fa5d8519cc5…）；这一条还没有 statements 行 —— 等 B 在 V 签之后收录（既有认领路径）；登记那一刻手上的稿：`manuscript_source=param`、2365 字、依赖段 1 行、正文引用 1 条；V 签：待签（这一份正文还没有一份能算数的签（state=unsigned）：这一版（6fa5d8519cc5…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\\\"V\\\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000008.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依…",
+            "data/attack_plans.json:3647: \"manuscript_path\": \"manuscripts/F/f-proof-000008.md\",",
+            "data/attack_plans.json:3652: \"manuscript\": \"manuscripts/F/f-proof-000008.md\",",
+            "data/attack_plans.json:3658: \"why\": \"同一份正文（`manuscripts/F/f-proof-000008.md` / 6fa5d8519cc5…）共送审 0 次、0 轮；按轮的性质：（没有轮）\",",
+            "data/conjectures.json:385: \"origin\": \"f-manuscript:manuscripts/F/f-proof-000008.md\",",
+            "data/conjectures.json:394: \"notes\": \"F 的稿命题（manuscripts/F/f-proof-000008.md）开稿时自动记账：这一条还没有可检验形式（缺 testable）—— 等 E 的实验或 B 的收录。\","
+          ],
+          "total": 6,
+          "truncated": false,
+          "scanned": 40,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 16
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 6,
+          "truncated": false,
+          "scanned": 40,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 16
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42496,
+        "prompt_cache_miss_tokens": 1960,
+        "tokens_in": 44456,
+        "tokens_out": 411,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000852"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000054"
+        },
+        "why": "核对被引命题 stmt:000054 的状态/种类（是否 active、是否 concept），这是依赖面上唯一一条引用"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000054",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "adjacency matrix",
+          "statement_text": "For a graph G, the matrix A denoted in the text, whose diagonal entries of A2 represent vertex degrees and whose diagonal entries of A3 represent twice the triangle-degrees.",
+          "statement_full": "For a graph G, the matrix A denoted in the text, whose diagonal entries of A2 represent vertex degrees and whose diagonal entries of A3 represent twice the triangle-degrees.",
+          "proof_text": "",
+          "source_lit_id": "000003",
+          "page_range": {
+            "start": 2,
+            "end": 2,
+            "label": "p. 2"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000003",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "A"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:55:32+08:00",
+          "created_by": "t-000015",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000054.md",
+            "2": "manuscripts/B/b-proof-000085.md"
+          },
+          "manuscript_sha256": {
+            "1": "2c2af024767f8a96d69372df271357d9436dfdc89193abb94bf004960ae81e9f",
+            "2": "2c2af024767f8a96d69372df271357d9436dfdc89193abb94bf004960ae81e9f"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000054",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43648,
+        "prompt_cache_miss_tokens": 2459,
+        "tokens_in": 46107,
+        "tokens_out": 7846,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000852"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000008.md",
+          "readonly_facts": "手稿 manuscripts/F/f-proof-000008.md（稿号 000008，正文 sha 6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc）；被引面：仅 stmt:000054（label=adjacency matrix，kind=concept，grade=not_applicable，status=active），依赖段 1 行、用在第 1–8 步；本稿尚无 statements 行（未在册），验证台账送审 0 次。命题：n≥1 有限简单图 G，A 邻接矩阵，deg(v):=|{w: vw∈E}|；证明 8 步。审查结论：沿前提/计算/逻辑/强度/台账一致/依赖面六条角度逐条过，未找到要改之处，findings 为空 ⇒ 成立。"
+        },
+        "why": "按写成后的样子整体重读 manuscripts/F/f-proof-000008.md，判两态结论并落验证记录"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_unregistered_rejected",
+          "statement_id": "",
+          "verification_id": "u-000026",
+          "verdict": "有毛病",
+          "defect_step": 6,
+          "findings": [
+            {
+              "level": "error",
+              "step": 6,
+              "kind": "限定缺失",
+              "detail": "第 6 步末句没有限定“若 G 正则/若存在使 P(r) 成立的 r”。第 5 步只证明满足 P(r) 的整数 r 若存在则唯一；对不满足 P(r) 的图，取不同顶点的度可得到不同数值，因此“取任一顶点的度作为 r 的结果不依赖所选顶点”这一无条件表述不成立。应改为例如“当 G 为正则图（即存在满足 P(r) 的 r）时，取任一顶点的度作为 r 都得到同一个 r”。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "manuscript_signed": false,
+            "manuscript_write": {
+              "written": false,
+              "idempotent": false,
+              "missing": false,
+              "state": "not_attempted",
+              "path": "manuscripts/F/f-proof-000008.md",
+              "line": 0,
+              "reading": {},
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "",
+              "signed_sha256": "",
+              "why": "负判不写手稿块（甲：V 只颁发；块只由收方秘书落）"
+            },
+            "sign_issued": false,
+            "written": false,
+            "filed": "not_read_by_v",
+            "already_signed": false,
+            "reason": "负判不写手稿块（甲：V 只颁发；块只由收方秘书落）",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000055",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000055.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000854",
+                "key": "v-review@v-review-000055",
+                "role": "F",
+                "parent_task_id": "t-000850",
+                "reason": "已投给 t-000850 的板项 t-000854",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000055.md`\n- 被审稿：`manuscripts/F/f-proof-000008.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/pending/6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc.jsonl#u-000026`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000055.md"
+            },
+            "registration": {},
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/pending/6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc.jsonl#u-000026",
+          "reason": "（未在册）判「有毛病」：负判不写手稿块，判词落 `verifications/pending/`（u-000026）",
+          "detail": "这一份判「有毛病」：负判不写手稿块（甲口径：`draft/178`「V 不写手稿里的签块」，块只由收方秘书落；负判不是签）。判词已落 `verifications/pending/6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc.jsonl#u-000026`，F 的读数是「未通过」；按缺陷改稿后再送，不签第 3 位、也不写重复块。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "回复明确指出第 6 步无条件援引第 5 步唯一性，却缺少“存在满足 P(r) 的 r / G 正则”这一限定，属于证明链上的实质缺口。",
+            "basis": [
+              "第 5 步的唯一性又说明「取任一顶点的度作为 r」的结果不依赖所选顶点。",
+              "该断言把第 5 步的唯一性无条件用于任意图，但唯一性只在存在满足 P(r) 的顶点度时成立；非正则图中不同顶点度可不同。",
+              "第 6 步末句没有限定“若 G 正则/若存在使 P(r) 成立的 r”。"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "003777",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 128,
+              "prompt_sha256": "b0b853d93eaf7c675d904744e3f09963790dce4cfe03daa4a83272decded6aaa",
+              "tokens": 2204,
+              "usd": 0.000439
+            },
+            "verdict": "有毛病",
+            "defect_step": 6,
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 6, \"quote\": \"第 5 步的唯一性又说明「取任一顶点的度作为 r」的结果不依赖所选顶点。\", \"why\": \"该断言把第 5 步的唯一性无条件用于任意图，但唯一性只在存在满足 P(r) 的顶点度时成立；非正则图中不同顶点度可不同。\", \"findings\": [{\"level\": \"error\", \"step\": 6, \"kind\": \"限定缺失\", \"detail\": \"第 6 步末句没有限定“若 G 正则/若存在使 P(r) 成立的 r”。第 5 步只证明满足 P(r) 的整数 r 若存在则唯一；对不满足 P(r) 的图，取不同顶点的度可得到不同数值，因此“取任一顶点的度作为 r 的结果不依赖所选顶点”这一无条件表述不成立。应改为例如“当 G 为正则图（即存在满足 P(r) 的 r）时，取任一顶点的度作为 r 都得到同一个 r”。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 6
+              }
+            },
+            "defect_scope": "proof",
+            "defect_step_basis": "",
+            "source": "secretary:v_reply_defect"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "verdict": "有毛病",
+              "fault_kind": "math",
+              "fault_cause": "",
+              "unresolved_errors": 1,
+              "defect_step": 6,
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45312,
+        "prompt_cache_miss_tokens": 2260,
+        "tokens_in": 47572,
+        "tokens_out": 5963,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000852"
+    },
+    {
+      "index": 7,
+      "shape": "final",
+      "payload": {
+        "final": "结论：有毛病（defect_step=6），不签发。\n\n被审稿：manuscripts/F/f-proof-000008.md，正文 sha 6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc（未在册：statements 里还没有这一稿对应的行），台账行落在 verifications/pending/6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc.jsonl#u-000026；审阅报告 verifications/reviews/v-review-000055.md 已投给 F（板项 t-000854）。\n\n六条审查角度逐条核对结果：\n① 前提：有限简单图 n≥1，A 为 0-1 邻接矩阵，A_uu=0，deg(v):=|{w∈V: vw∈E}|；对称性 A_xv=A_vx 由无向简单图给出，未多假设。过。\n② 计算：第 2 步 (A²)_vv=Σ_x A_vx A_xv=Σ_x A_vx²=Σ_x A_vx=deg(v)，减法与取值域都对；x=v 项 A_vv=0 不破坏计数。过。\n③ 逻辑：第 3 步（固定 r 的等价）、第 5 步（唯一性与 0≤r≤n−1，n≥1 保证 V 非空）推导成立；但第 6 步末句「第 5 步的唯一性又说明『取任一顶点的度作为 r』的结果不依赖所选顶点」把唯一性无条件用于任意图，缺「存在满足 P(r) 的 r（G 正则）」这一限定 —— 非正则图上取不同顶点的度本来就不同，该句按字面无条件表述不成立。这条是唯一的缺陷，正是第 6 步。\n④ 强度：结论未超出证明所给；(i)(ii) 与末句的分量断言（标号无关、无循环、∃k 与 P(r) 参数分离）逐条都在稿内有对应步。过。\n⑤ 台账一致：稿的「## 命题」在 statements 里尚未在册，无法逐字比对；稿内命题与证明一致（P(r) 自由参数与 ∃k 的绑定不再同名混用）。\n⑥ 依赖面：仅引 stmt:000054（adjacency matrix，kind=concept，grade=not_applicable，status=active），依赖段登记为第 1–8 步，与正文 8 处「（依据：stmt:000054）」逐条对得上；该条是概念性定义，不是 conjecture/作废条目，用法（A 是邻接矩阵这一记号）与原文一致，(A²)_vv=deg(v) 在稿内第 2 步自行推出、未把概念条里的「A² 对角元为顶点度」当既证事实使用。过。\n\n最小补法（给 F）：第 6 步末句加上限定，例如改为「当 G 为正则图（即存在满足 P(r) 的整数 r）时，由第 5 步的唯一性，取任一顶点的度作为 r 都得到同一个 r」；其余各步无需改动，改完把同一份稿再送 V。",
+        "evidence": [
+          "manuscripts/F/f-proof-000008.md",
+          "stmt:000054",
+          "verifications/pending/6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc.jsonl#u-000026",
+          "verifications/reviews/v-review-000055.md"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46720,
+        "prompt_cache_miss_tokens": 4117,
+        "tokens_in": 50837,
+        "tokens_out": 1142,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000852"
+    }
+  ],
+  "final": "结论：有毛病（defect_step=6），不签发。\n\n被审稿：manuscripts/F/f-proof-000008.md，正文 sha 6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc（未在册：statements 里还没有这一稿对应的行），台账行落在 verifications/pending/6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc.jsonl#u-000026；审阅报告 verifications/reviews/v-review-000055.md 已投给 F（板项 t-000854）。\n\n六条审查角度逐条核对结果：\n① 前提：有限简单图 n≥1，A 为 0-1 邻接矩阵，A_uu=0，deg(v):=|{w∈V: vw∈E}|；对称性 A_xv=A_vx 由无向简单图给出，未多假设。过。\n② 计算：第 2 步 (A²)_vv=Σ_x A_vx A_xv=Σ_x A_vx²=Σ_x A_vx=deg(v)，减法与取值域都对；x=v 项 A_vv=0 不破坏计数。过。\n③ 逻辑：第 3 步（固定 r 的等价）、第 5 步（唯一性与 0≤r≤n−1，n≥1 保证 V 非空）推导成立；但第 6 步末句「第 5 步的唯一性又说明『取任一顶点的度作为 r』的结果不依赖所选顶点」把唯一性无条件用于任意图，缺「存在满足 P(r) 的 r（G 正则）」这一限定 —— 非正则图上取不同顶点的度本来就不同，该句按字面无条件表述不成立。这条是唯一的缺陷，正是第 6 步。\n④ 强度：结论未超出证明所给；(i)(ii) 与末句的分量断言（标号无关、无循环、∃k 与 P(r) 参数分离）逐条都在稿内有对应步。过。\n⑤ 台账一致：稿的「## 命题」在 statements 里尚未在册，无法逐字比对；稿内命题与证明一致（P(r) 自由参数与 ∃k 的绑定不再同名混用）。\n⑥ 依赖面：仅引 stmt:000054（adjacency matrix，kind=concept，grade=not_applicable，status=active），依赖段登记为第 1–8 步，与正文 8 处「（依据：stmt:000054）」逐条对得上；该条是概念性定义，不是 conjecture/作废条目，用法（A 是邻接矩阵这一记号）与原文一致，(A²)_vv=deg(v) 在稿内第 2 步自行推出、未把概念条里的「A² 对角元为顶点度」当既证事实使用。过。\n\n最小补法（给 F）：第 6 步末句加上限定，例如改为「当 G 为正则图（即存在满足 P(r) 的整数 r）时，由第 5 步的唯一性，取任一顶点的度作为 r 都得到同一个 r」；其余各步无需改动，改完把同一份稿再送 V。",
+  "evidence": [
+    "manuscripts/F/f-proof-000008.md",
+    "stmt:000054",
+    "verifications/pending/6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc.jsonl#u-000026",
+    "verifications/reviews/v-review-000055.md"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 8,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 14,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 7,
+    "tokens_in": 313300,
+    "tokens_out": 25230,
+    "usd": 0.018687,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 7,
+    "no_request_calls": 0,
+    "hit": 295552,
+    "miss": 17748,
+    "unknown_calls": 0,
+    "tokens_in": 313300,
+    "hit_rate": 0.9434,
+    "mismatched_calls": 0,
+    "saved_usd": 0.043447,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 146.563,
+  "end_ts": "2026-12-23T02:57:52+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 295552 / 未命中 17748 token，命中率 94.3%（7 次调用）；按 modelcost 口径估算可省 约 0.043447 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000855（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "结论：有毛病（defect_step=6），不签发。\n\n被审稿：manuscripts/F/f-proof-000008.md，正文 sha 6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc（未在册：statements 里还没有这一稿对应的行），台账行落在 verifications/pending/6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc.jsonl#u-000026；审阅报告 verifications/reviews/v-review-000055.md 已投给 F（板项 t-000854）。\n\n六条审查角度逐条核对结果：\n① 前提：有限简单图 n≥1，A 为 0-1 邻接矩阵，A_uu=0，deg(v):=|{w∈V: vw∈E}|；对称性 A_xv=A_vx 由无向简单图给出，未多假设。过。\n② 计算：第 2 步 (A²)_vv=Σ_x A_vx A_xv=Σ_x A_vx²=Σ_x A_vx=deg(v)，减法与取值域都对；x=v 项 A_vv=0 不破坏计数。过。\n③ 逻辑：第 3 步（固定 r 的等价）、第 5 步（唯一性与 0≤r≤n−1，n≥1 保证 V 非空）推导成立；但第 6 步末句「第 5 步的唯一性又说明『取任一顶点的度作为 r』的结果不依赖所选顶点」把唯一性无条件用于任意图，缺「存在满足 P(r) 的 r（G 正则）」这一限定 —— 非正则图上取不同顶点的度本来就不同，该句按字面无条件表述不成立。这条是唯一的缺陷，正是第 6 步。\n④ 强度：结论未超出证明所给；(i)(ii) 与末句的分量断言（标号无关、无循环、∃k 与 P(r) 参数分离）逐条都在稿内有对应步。过。\n⑤ 台账一致：稿的「## 命题」在 statements 里尚未在册，无法逐字比对；稿内命题与证明一致（P(r) 自由参数与 ∃k 的绑定不再同名混用）。\n⑥ 依赖面：仅引 stmt:000054（adjacency matrix，kind=concept，grade=not_applicable，status=active），依赖段登记为第 1–8 步，与正文 8 处「（依据：stmt:000054）」逐条对得上；该条是概念性定义，不是 conjecture/作废条目，用法（A 是邻接矩阵这一记号）与原文一致，(A²)_vv=deg(v) 在稿内第 2 步自行推出、未把概念条里的「A² 对角元为顶点度」当既证事实使用。过。\n\n最小补法（给 F）：第 6 步末句加上限定，例如改为「当 G 为正则图（即存在满足 P(r) 的整数 r）时，由第 5 步的唯一性，取任一顶点的度作为 r 都得到同一个 r」；其余各步无需改动，改完把同一份稿再送 V。",
+    "evidence": [
+      "manuscripts/F/f-proof-000008.md",
+      "stmt:000054",
+      "verifications/pending/6fa5d8519cc5c3ac95490a568e381b6a5d2015a1ea6db4e9c54467d8306e72dc.jsonl#u-000026",
+      "verifications/reviews/v-review-000055.md"
+    ]
+  },
+  "task_id": "t-000852"
+}

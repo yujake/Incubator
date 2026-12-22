@@ -1,8 +1,33 @@
-# h1-12-7-counterexample-graph
-# 脚本 code/exp/e_h1.py  sha256=7a3445a67d585797a8842ab2005de5ff1205de242e1ef16ea88c57d475681536
-# exit_code=0  runtime=0.312s
-# claim: 设 G 为 H1(12,7) 构造图：V={v}∪N∪R，|N|=7 且 G[N]=C_7，|R|=4 独立集，v 与 N 全连、N 与 R 完全二部、v 不邻 R；则 G 是简单、连通、无桥、7-正则且无 K_3-因子的图。
+# e-atlas-n7-ws
+# 脚本 code/exp/exp-000001.py  sha256=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396
+# exit_code=0  runtime=1.391s
+# claim: 设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）当且仅当 G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向当且仅当 G 的每个顶点都属于某个三角形。
 ----- stdout -----
-PROGRESS: {"stage": "h1_checks", "sec": 0.001, "ok": true}
-REPRO_RESULT: {"result": "supports", "bound": {"n": 12, "k": 7, "N": 7, "R": 4, "edges": 42, "triangles": 35, "k3_factors": 0}, "strategy": "exact single-graph verification: adjacency built from the H1 construction; simplicity/degrees by direct check; connected by BFS; bridges by Tarjan lowlink cross-checked by deleting each edge; K_3-factor by complete exact-cover backtracking over all triangles; global triangle orientation by the K_3-factor reduction", "scaling": [{"stage": "h1_checks", "sec": 0.001}], "observations": {"graph": "H1(12,7): V = {v} u N u R with v=0, N=1..7 (C_7: 1-2-3-4-5-6-7-1), R=8..11 independent; v~N complete, N-R complete bipartite, v not adjacent to R", "adjacency": {"0": [1, 2, 3, 4, 5, 6, 7], "1": [0, 2, 7, 8, 9, 10, 11], "2": [0, 1, 3, 8, 9, 10, 11], "3": [0, 2, 4, 8, 9, 10, 11], "4": [0, 3, 5, 8, 9, 10, 11], "5": [0, 4, 6, 8, 9, 10, 11], "6": [0, 5, 7, 8, 9, 10, 11], "7": [0, 1, 6, 8, 9, 10, 11], "8": [1, 2, 3, 4, 5, 6, 7], "9": [1, 2, 3, 4, 5, 6, 7], "10": [1, 2, 3, 4, 5, 6, 7], "11": [1, 2, 3, 4, 5, 6, 7]}, "checks": {"simple": true, "connected": true, "bridgeless_tarjan_bridges": 0, "bridgeless_bruteforce": true, "bridgeless_bruteforce_failing_edge": null, "degrees": [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], "regular_7": true, "n_edges": 42, "num_triangles": 35, "num_k3_factors": 0}, "global_triangle_orientation": {"exists": false, "method": "a global triangle orientation (every vertex in exactly one directed 3-cycle) induces a partition of V into the vertex sets of directed triangles, i.e. a K_3-factor; the complete exact-cover search finds 0 K_3-factors, hence no global triangle orientation"}, "obstruction": "in any K_3-factor, v is covered by a triangle {v,a,b} with ab in E(N); each of the |R|=4 vertices r is covered by a triangle {x,y,r} with x,y in N; each such triangle uses 2 vertices of N, so 2|R| = 8 <= |N|-2 = 5 is required and impossible (equivalently k = 7 < 2n/3 = 8)", "lib": {"path": "code/exp/h2lib.py", "sha256": "276dc4785c66462e387c9afbd1805bd878a856287c0123cca8c5ff5cfcdc6e92"}}}
+candidate connected bridgeless graphs (n=4..7): 576
+PROGRESS: {"n": 4, "checked": 3, "elapsed_sec": 0.1}
+PROGRESS: {"n": 5, "checked": 11, "elapsed_sec": 0.11}
+PROGRESS: {"n": 6, "checked": 60, "elapsed_sec": 0.14}
+PROGRESS: {"n": 7, "checked": 502, "elapsed_sec": 0.29}
+== T1: connected bridgeless k-regular graphs, by (n,k) ==
+{"a": 0, "a_status": {"no_vertex_no_triangle": 1}, "b": 0, "b_status": {"no_vertex_no_triangle": 1}, "c": 0, "fails_a": [], "fails_b": [], "k": 2, "n": 4, "nn": 1}
+{"a": 1, "a_status": {"yes_witness": 1}, "b": 1, "b_status": {"yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 3, "n": 4, "nn": 1}
+{"a": 0, "a_status": {"no_vertex_no_triangle": 1}, "b": 0, "b_status": {"no_vertex_no_triangle": 1}, "c": 0, "fails_a": [], "fails_b": [], "k": 2, "n": 5, "nn": 1}
+{"a": 1, "a_status": {"yes_witness": 1}, "b": 1, "b_status": {"yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 4, "n": 5, "nn": 1}
+{"a": 0, "a_status": {"no_vertex_no_triangle": 1}, "b": 0, "b_status": {"no_vertex_no_triangle": 1}, "c": 0, "fails_a": [], "fails_b": [], "k": 2, "n": 6, "nn": 1}
+{"a": 1, "a_status": {"no_vertex_no_triangle": 1, "yes_witness": 1}, "b": 1, "b_status": {"no_vertex_no_triangle": 1, "yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 3, "n": 6, "nn": 2}
+{"a": 1, "a_status": {"yes_witness": 1}, "b": 1, "b_status": {"yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 4, "n": 6, "nn": 1}
+{"a": 1, "a_status": {"yes_witness": 1}, "b": 1, "b_status": {"yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 5, "n": 6, "nn": 1}
+{"a": 0, "a_status": {"no_vertex_no_triangle": 1}, "b": 0, "b_status": {"no_vertex_no_triangle": 1}, "c": 0, "fails_a": [], "fails_b": [], "k": 2, "n": 7, "nn": 1}
+{"a": 2, "a_status": {"yes_witness": 2}, "b": 2, "b_status": {"yes_witness": 2}, "c": 2, "fails_a": [], "fails_b": [], "k": 4, "n": 7, "nn": 2}
+{"a": 1, "a_status": {"yes_witness": 1}, "b": 1, "b_status": {"yes_witness": 1}, "c": 1, "fails_a": [], "fails_b": [], "k": 6, "n": 7, "nn": 1}
+== T2: all connected bridgeless graphs, by n ==
+{"a": 2, "b": 2, "c": 2, "ce_a": [], "ce_b": [], "n": 4, "nn": 3, "undetermined": 0}
+{"a": 7, "b": 7, "c": 7, "ce_a": [], "ce_b": [], "n": 5, "nn": 11, "undetermined": 0}
+{"a": 36, "b": 36, "c": 36, "ce_a": [], "ce_b": [], "n": 6, "nn": 60, "undetermined": 0}
+{"a": 282, "b": 282, "c": 282, "ce_a": [], "ce_b": [], "n": 7, "nn": 502, "undetermined": 0}
+counterexample c_true_a_false: 0
+counterexample c_true_b_false: 0
+undetermined: 0
+REPRO_RESULT: {"result": "supports", "bound": "n<=7 全部连通无桥简单图 576 个 (graph_atlas_g 完备)", "strategy": "graph_atlas_g + witness DFS(MRV) + strong completion + exact verify", "scaling": {"checked": 576, "elapsed_sec": 0.29, "by_n": {"4": 3, "5": 11, "6": 60, "7": 502}}, "t1": {"4,2": {"n": 4, "k": 2, "nn": 1, "c": 0, "a": 0, "b": 0, "fails_a": [], "fails_b": [], "a_status": {"no_vertex_no_triangle": 1}, "b_status": {"no_vertex_no_triangle": 1}}, "4,3": {"n": 4, "k": 3, "nn": 1, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1}, "b_status": {"yes_witness": 1}}, "5,2": {"n": 5, "k": 2, "nn": 1, "c": 0, "a": 0, "b": 0, "fails_a": [], "fails_b": [], "a_status": {"no_vertex_no_triangle": 1}, "b_status": {"no_vertex_no_triangle": 1}}, "5,4": {"n": 5, "k": 4, "nn": 1, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1}, "b_status": {"yes_witness": 1}}, "6,2": {"n": 6, "k": 2, "nn": 1, "c": 0, "a": 0, "b": 0, "fails_a": [], "fails_b": [], "a_status": {"no_vertex_no_triangle": 1}, "b_status": {"no_vertex_no_triangle": 1}}, "6,3": {"n": 6, "k": 3, "nn": 2, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1, "no_vertex_no_triangle": 1}, "b_status": {"yes_witness": 1, "no_vertex_no_triangle": 1}}, "6,4": {"n": 6, "k": 4, "nn": 1, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1}, "b_status": {"yes_witness": 1}}, "6,5": {"n": 6, "k": 5, "nn": 1, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1}, "b_status": {"yes_witness": 1}}, "7,2": {"n": 7, "k": 2, "nn": 1, "c": 0, "a": 0, "b": 0, "fails_a": [], "fails_b": [], "a_status": {"no_vertex_no_triangle": 1}, "b_status": {"no_vertex_no_triangle": 1}}, "7,4": {"n": 7, "k": 4, "nn": 2, "c": 2, "a": 2, "b": 2, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 2}, "b_status": {"yes_witness": 2}}, "7,6": {"n": 7, "k": 6, "nn": 1, "c": 1, "a": 1, "b": 1, "fails_a": [], "fails_b": [], "a_status": {"yes_witness": 1}, "b_status": {"yes_witness": 1}}}, "t2": {"4": {"n": 4, "nn": 3, "c": 2, "a": 2, "b": 2, "ce_a": [], "ce_b": [], "undetermined": 0}, "5": {"n": 5, "nn": 11, "c": 7, "a": 7, "b": 7, "ce_a": [], "ce_b": [], "undetermined": 0}, "6": {"n": 6, "nn": 60, "c": 36, "a": 36, "b": 36, "ce_a": [], "ce_b": [], "undetermined": 0}, "7": {"n": 7, "nn": 502, "c": 282, "a": 282, "b": 282, "ce_a": [], "ce_b": [], "undetermined": 0}}, "counterexamples_c_true_a_false": [], "counterexamples_c_true_b_false": [], "undetermined": []}
+total_elapsed_sec: 0.29
 ----- stderr -----

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T01:26:42+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3556,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"V 对 exp:000006 的穷举证据进行会审：**没查成（checked=false，reason=missing_material）**，verifications/ 下没有留下 object_sha256=b56a7607… 的判词（缺材料时台账不写行）。\\n\\n调用：verify_proof(proof_manuscript=\\\"manuscripts/E/e-proof-000001.md\\\", readonly_facts=…)，返回 checked=false、reason=\\\"missing_material\\\"、missing=[\\\"②③ 的落盘读数\\\"]、verdict=\\\"\\\"、verification_id=\\\"\\\"；detail 原话：「穷举型证据会审缺材料（②③ 的落盘读数）⇒ 这一格没查成：既不判「成立」（缺材料不许判成立）、也不判「有毛病」（没有找到缺陷，不许按缺陷打回 F），台账里不留行。补上缺的那几块之后重新送审」。\\n\\n七项 checks 原话：\\n1 程序地址存在且可读 ok=true ——「程序 code/exp/exp-000001.py（14058 字符，含本地依赖 0 份）在盘上、可读」\\n2 报告落盘且三块齐 ok=false ——「盘上那份读数的字节数变了（行上记 6782，现在 6692）：它不是 E 签名时那一份了；盘上那份读数的 sha256 与行上记的不一致：E 签名之后它被改过（行上 e51da325767c…，现在 b56a76071b60…）」\\n3 搜索空间数字与代码里的循环/参数一致 ok=false ——「这些数在代码里没有着落：['1253', '000005']」\\n4 对称性/剪枝 ok=true；5 边界是否覆盖 ok=true；6 结论是穷尽而不是抽样 ok=true；7 形式化那一格 ok=true（numeric_program，code/exp/exp-000001.py）\\n\\n两条失败的定位：\\n(2) 台账上记录的仍是旧 sha：ARTIFACTS.jsonl:108 依旧是 {\\\"at\\\":\\\"2026-12-22T19:47:05+08:00\\\",\\\"bytes\\\":6782,\\\"path\\\":\\\"out/experiments/000006/exhaustion.md\\\",\\\"sha256\\\":\\\"e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\\\"}，而盘上现行字节是 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975 / 6692 字节：报告改过之后没有重新 land 进台账。\\n(3) 那两串数字并不来自现行 exhaustion.md（现行稿已删掉 1253、⑥ 也没有 v-000005 字样），而来自手稿 manuscripts/E/e-proof-000001.md（sha 9403fc48…，与 experiments.manuscript_sha256 一致）：其头部 搜索空间 JSON 的 search_algorithm 仍写 \\\"full scan of graph_atlas_g (1253 graphs)…\\\"、① 仍写「graph_atlas_g 完备，1253 个」、⑥ 仍写「（与 V 的 v-000005 警告一致）」。手稿没有随报告重新生成。\\n\\n代码侧本身对得上：code/exp/exp-000001.py 可读、sha 0a7566b3…与报告和 experiments.code_hash 一致；decide() 默认 node_budget=30000 / max_solutions=30 / strong_tries=4；main() 过滤 n<4 或 n>7、nx.is_connected、bridgeless(n,edges)，576 与 by_n 3/11/60/502 由代码现算并印在 out/exp-logs/exp-000001.log 首行、四条 PROGRESS、REPRO_RESULT.scaling.by_n 与 T2 的 nn 四处一致（旧的第 3 项「数字无着落」在现行报告上已消失）。\\n\\n要补齐的两块（补齐后重新送审）：(1) 把现行 out/experiments/000006/exhaustion.md 重新 land，使台账记录的 sha/字节数 = b56a7607…/6692；(2) 把 manuscripts/E/e",
+ "payload_sha256": "ab3db42efa972cdc3bc80178d522acbce764cac99b8aa8c19698d48b3b63ca5d",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000799"
+}

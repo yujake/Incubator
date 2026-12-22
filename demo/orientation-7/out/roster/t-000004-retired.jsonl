@@ -1,0 +1,7 @@
+{"at": "2026-12-22T19:37:44+08:00", "branch": "waiting_no_children", "name": "E-enum-1", "owner": "t-000004", "reason": "已交差（exp:000000–000003 四条实验行落盘），本趟不再派活", "role": "E", "seq": 1, "task_id": "t-000007"}
+{"at": "2026-12-22T19:37:49+08:00", "branch": "waiting_no_children", "name": "A-lit-1", "owner": "t-000004", "reason": "已交差（三条检索式终局、lit:000002/000003 入库），不再用", "role": "A", "seq": 2, "task_id": "t-000008"}
+{"at": "2026-12-22T19:37:58+08:00", "branch": "waiting_no_children", "name": "F-thm-1", "owner": "t-000004", "reason": "已交差（三份 V 签证明稿落稿并经 B 登记为 stmt:000064/65/66），不再用", "role": "F", "seq": 3, "task_id": "t-000044"}
+{"at": "2026-12-22T19:37:59+08:00", "branch": "waiting_no_children", "name": "F-low-1", "owner": "t-000004", "reason": "已收工（done/no_result，被 conductor 叫停），不再用", "role": "F", "seq": 4, "task_id": "t-000045"}
+{"at": "2026-12-22T19:38:12+08:00", "branch": "waiting_no_children", "name": "B-reg-1", "owner": "t-000004", "reason": "已交差（exp:000000/000001 的 e-num 猜想登记），不再用", "role": "B", "seq": 5, "task_id": "t-000014"}
+{"at": "2026-12-22T19:38:16+08:00", "branch": "waiting_no_children", "name": "B-reg-2", "owner": "t-000004", "reason": "已交差（stmt:000062/000063 登记），D 已裁决按 e-num 口径放行", "role": "B", "seq": 6, "task_id": "t-000094"}
+{"at": "2026-12-22T19:38:23+08:00", "branch": "waiting_no_children", "name": "B-carry-1", "owner": "t-000004", "reason": "已交差（三份 F 证明稿登记为 stmt:000064/000065/000066），不再用", "role": "B", "seq": 7, "task_id": "t-000231"}

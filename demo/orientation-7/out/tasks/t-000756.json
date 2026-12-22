@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:55:52+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2875,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"V 复核 manuscripts/B/b-proof-000093.md（stmt:000001，正文 sha 9bf0d0ecfbd1e0543160975a8eb0c084f2fa7b644d7a3e3f9a12931fb5428885，文件 sha 1a6ba5a2375c85c8…）判「有毛病」，落 verifications/000001.jsonl#v-000010，defect_step=5，本轮不签发：这是 fault 终局，streak 归零，continuous=0/2。\\n\\n已核销上一签 v-000009 的两条 error：(a) 第 5 步对 main() 实际聚合的陈述与代码逐行相符：sols 空时不论截断与否 a 保持假，截断另记 a_status=undetermined_budget（以 undetermined 开头，计入 undetermined 栏），ce_a/ce_b 各自独立收集，即按 c and not a / c and not b，不因 undetermined 前缀排除；全局 ce_a 非空时 result='refutes'，并且在 undetermined 之前先判。(b) 第 1 步正文与 ## 依赖 已把 stmt:000002 换成 stmt:000070；verify.cited_surface 读出 000070 为 pre_theorem / active，000005、000049 为 active，三条均判 consistent。穷举七项机械检查全过：程序可读且 sha=0a7566b3… 与 code_hash 一致；out/experiments/000008/exhaustion.md 在盘，sha d7586f92… 与 experiments 行 observations.exhaustion_report 对得上；576=3+11+60+7:502 与日志 PROGRESS 一致；图册同构类零剪枝，DFS 搜索空间与全局三角定向一一对应，截断只产生 undetermined；边界 n=4..7 闭区间；exp:000008 是 method=exhaustive_search、observations.exhaustive=true、result=supports、exit_code=0、status=active。\\n\\n本轮两条要改：\\n1) 第 5 步（warning，defect_step=5）：「本次实跑日志的读数里 undetermined=0（没有任何图落入被截断或穷尽无解这两支），故 ce_a、ce_b 均为空」因果不成立——undetermined 栏只数 a_status 或 b_status 以 undetermined 开头的图；未截断而穷尽无解支记 a_status='no_exhaustive'、b_status='no'，都不以 undetermined 开头。故 undetermined=0 只排除被截断支，不能排除穷尽无解支，也不能单独推出 ce_a、ce_b 为空。改法：删去该括注的因果说法，改为直接引日志的 ce_a=ce_b=[] 一行（配合 c=a=b 与 undetermined=0）。\\n2) 第 3 步（info，defect_step=3）：「穷举报告……（design / enumeration / search_bound 三块凭据齐）」块名与台账对不上——experiments 行 observations.exhaustion_report.blocks 为 design / enumeration / environment；search_bound 是报告顶部的搜索空间 JSON，不是三块之一。改法：第三块写 environment，并另说 search_bound 在报告顶部。\\n\\n改完这两处得到新正文 sha 后重送即可（同一 sha 已有 fault 行，必须换 sha 才是新的一份）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-005551-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 20, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "d17d39dbddc658a92ce802707bff4fc3f10a058107150f0b9efe03eee787c903",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000756"
+}

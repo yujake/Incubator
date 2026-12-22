@@ -1,0 +1,1324 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 对 manuscripts/B/b-proof-000007.md 做证明级验证并给签：statement_id=000003、proof_manuscript=manuscripts/B/b-proof-000007.md。注意：stmt 000003 是「相邻问题 / 未覆盖阈值命题」的定位记录，不是文献定理；若你认为它不构成可签的证明，请如实判「有毛病」并点明理由。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000007.md"
+        },
+        "why": "读被审手稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": false,
+        "data": null,
+        "error": "文件不存在：manuscripts/B/b-proof-000007.md；建议：路径先用 `fs.list` 确认，新建请用 `fs.write`（写完再读）。这一层 `manuscripts/B` 下现在有（按修改时间从新到旧，共 2 项）：b-proof-000001.md、b-proof-000000.md；可照抄：fs.list(path=\"manuscripts/B\") 看全量，再按上面那个真实名字重交。",
+        "meta": {
+          "kind": "path_denied",
+          "tool": "fs.read",
+          "file_chars": null
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1252,
+        "tokens_in": 39012,
+        "tokens_out": 253,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000020"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000003"
+        },
+        "why": "读命题 000003 的台账行"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": null,
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000003",
+          "id_field": "stmt_id",
+          "found": false
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000020"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000007.md"
+        },
+        "why": "取这份稿的被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "proof_manuscript": "manuscripts/B/b-proof-000007.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "读不出来 'manuscripts/B/b-proof-000007.md'（FileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\Incubator\\\\projects\\\\triangle\\\\manuscripts\\\\B\\\\b-proof-000007.md'）⇒ 被引面读不出来",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 被拒：文件不存在：manuscripts/B/b-proof-000007.md；建议：路径先用 `fs.…；第 2 条 table.get 成功；第 3 条 verify.cited_surface 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 2,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 被拒：文件不存在：manuscripts/B/b-proof-000007.md；建议：路径先用 `fs.…；第 2 条 table.get 成功；第 3 条 verify.cited_surface 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              0,
+              1,
+              2
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000020"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "manuscripts/B",
+          "recursive": false
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/B",
+          "entries": [
+            {
+              "name": "b-proof-000000.md",
+              "path": "manuscripts/B/b-proof-000000.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1013,
+              "mtime": "2026-12-22T18:52:17+08:00"
+            },
+            {
+              "name": "b-proof-000001.md",
+              "path": "manuscripts/B/b-proof-000001.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1380,
+              "mtime": "2026-12-22T18:53:36+08:00"
+            }
+          ],
+          "total": 2,
+          "returned": 2,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 2,
+          "returned": 2,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38144,
+        "prompt_cache_miss_tokens": 1925,
+        "tokens_in": 40069,
+        "tokens_out": 215,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000020"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 20,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status"
+          ]
+        },
+        "why": "看 statements 表里有没有 000003 或其它在册命题号"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000000",
+              "label": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k",
+              "kind": "conjecture",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000001",
+              "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "status": "active"
+            }
+          ],
+          "total": 2,
+          "returned": 2,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 2,
+          "returned": 2,
+          "offset": 0,
+          "limit": 20,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39296,
+        "prompt_cache_miss_tokens": 1179,
+        "tokens_in": 40475,
+        "tokens_out": 171,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000020"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": ".",
+          "recursive": false,
+          "limit": 100
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": ".",
+          "entries": [
+            {
+              "name": ".agentflow-workspace",
+              "path": ".agentflow-workspace",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 123,
+              "mtime": "2026-12-22T18:38:31+08:00"
+            },
+            {
+              "name": "AGENT-PROFILES.md",
+              "path": "AGENT-PROFILES.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 45284,
+              "mtime": "2026-12-22T18:38:43+08:00"
+            },
+            {
+              "name": "ARTIFACTS.jsonl",
+              "path": "ARTIFACTS.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3070,
+              "mtime": "2026-12-22T18:51:42+08:00"
+            },
+            {
+              "name": "budget.json",
+              "path": "budget.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 248,
+              "mtime": "2026-12-22T18:38:43+08:00"
+            },
+            {
+              "name": "code",
+              "path": "code",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T18:48:53+08:00"
+            },
+            {
+              "name": "data",
+              "path": "data",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T18:53:52+08:00"
+            },
+            {
+              "name": "downloads",
+              "path": "downloads",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T18:52:21+08:00"
+            },
+            {
+              "name": "library",
+              "path": "library",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T18:52:21+08:00"
+            },
+            {
+              "name": "manuscripts",
+              "path": "manuscripts",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T18:52:17+08:00"
+            },
+            {
+              "name": "out",
+              "path": "out",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T18:49:00+08:00"
+            },
+            {
+              "name": "project.json",
+              "path": "project.json",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 200,
+              "mtime": "2026-12-22T18:38:31+08:00"
+            },
+            {
+              "name": "README.md",
+              "path": "README.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 30109,
+              "mtime": "2026-12-22T18:38:31+08:00"
+            },
+            {
+              "name": "runs",
+              "path": "runs",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T18:53:46+08:00"
+            },
+            {
+              "name": "sessions",
+              "path": "sessions",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T18:53:52+08:00"
+            },
+            {
+              "name": "TASK.txt",
+              "path": "TASK.txt",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 769,
+              "mtime": "2026-12-22T14:10:10+08:00"
+            },
+            {
+              "name": "work",
+              "path": "work",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T18:49:28+08:00"
+            }
+          ],
+          "total": 16,
+          "returned": 16,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 16,
+          "returned": 16,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39680,
+        "prompt_cache_miss_tokens": 1198,
+        "tokens_in": 40878,
+        "tokens_out": 128,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000020"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "manuscripts",
+          "recursive": true
+        },
+        "why": "看 manuscripts 下全部稿，确认 b-proof-000007 是否存在（换目录名或号）"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "manuscripts",
+          "entries": [
+            {
+              "name": "A",
+              "path": "manuscripts/A",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T18:52:21+08:00"
+            },
+            {
+              "name": "a-report-000000.md",
+              "path": "manuscripts/A/a-report-000000.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5537,
+              "mtime": "2026-12-22T18:50:49+08:00"
+            },
+            {
+              "name": "a-report-000000.submitted.md",
+              "path": "manuscripts/A/a-report-000000.submitted.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1673,
+              "mtime": "2026-12-22T18:50:25+08:00"
+            },
+            {
+              "name": "a-report-000001.md",
+              "path": "manuscripts/A/a-report-000001.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6778,
+              "mtime": "2026-12-22T18:50:41+08:00"
+            },
+            {
+              "name": "a-report-000001.submitted.md",
+              "path": "manuscripts/A/a-report-000001.submitted.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6819,
+              "mtime": "2026-12-22T18:50:41+08:00"
+            },
+            {
+              "name": "a-report-000002.md",
+              "path": "manuscripts/A/a-report-000002.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3760,
+              "mtime": "2026-12-22T18:50:49+08:00"
+            },
+            {
+              "name": "a-report-000002.submitted.md",
+              "path": "manuscripts/A/a-report-000002.submitted.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1767,
+              "mtime": "2026-12-22T18:50:29+08:00"
+            },
+            {
+              "name": "a-report-000003.md",
+              "path": "manuscripts/A/a-report-000003.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7124,
+              "mtime": "2026-12-22T18:50:43+08:00"
+            },
+            {
+              "name": "a-report-000003.submitted.md",
+              "path": "manuscripts/A/a-report-000003.submitted.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7165,
+              "mtime": "2026-12-22T18:50:43+08:00"
+            },
+            {
+              "name": "a-report-000004.md",
+              "path": "manuscripts/A/a-report-000004.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4348,
+              "mtime": "2026-12-22T18:50:44+08:00"
+            },
+            {
+              "name": "a-report-000004.submitted.md",
+              "path": "manuscripts/A/a-report-000004.submitted.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4389,
+              "mtime": "2026-12-22T18:50:44+08:00"
+            },
+            {
+              "name": "a-report-000005.md",
+              "path": "manuscripts/A/a-report-000005.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8493,
+              "mtime": "2026-12-22T18:52:18+08:00"
+            },
+            {
+              "name": "a-report-000005.submitted.md",
+              "path": "manuscripts/A/a-report-000005.submitted.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7116,
+              "mtime": "2026-12-22T18:50:46+08:00"
+            },
+            {
+              "name": "a-report-000006.md",
+              "path": "manuscripts/A/a-report-000006.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6479,
+              "mtime": "2026-12-22T18:50:47+08:00"
+            },
+            {
+              "name": "a-report-000006.submitted.md",
+              "path": "manuscripts/A/a-report-000006.submitted.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6520,
+              "mtime": "2026-12-22T18:50:47+08:00"
+            },
+            {
+              "name": "a-report-000007.md",
+              "path": "manuscripts/A/a-report-000007.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8405,
+              "mtime": "2026-12-22T18:52:21+08:00"
+            },
+            {
+              "name": "a-report-000007.submitted.md",
+              "path": "manuscripts/A/a-report-000007.submitted.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7660,
+              "mtime": "2026-12-22T18:50:49+08:00"
+            },
+            {
+              "name": "B",
+              "path": "manuscripts/B",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T18:53:36+08:00"
+            },
+            {
+              "name": "b-proof-000000.md",
+              "path": "manuscripts/B/b-proof-000000.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1013,
+              "mtime": "2026-12-22T18:52:17+08:00"
+            },
+            {
+              "name": "b-proof-000001.md",
+              "path": "manuscripts/B/b-proof-000001.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1380,
+              "mtime": "2026-12-22T18:53:36+08:00"
+            },
+            {
+              "name": "E",
+              "path": "manuscripts/E",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T18:51:42+08:00"
+            },
+            {
+              "name": "e-num-000000.md",
+              "path": "manuscripts/E/e-num-000000.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1013,
+              "mtime": "2026-12-22T18:49:00+08:00"
+            },
+            {
+              "name": "e-num-000001.md",
+              "path": "manuscripts/E/e-num-000001.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1380,
+              "mtime": "2026-12-22T18:51:42+08:00"
+            }
+          ],
+          "total": 23,
+          "returned": 23,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 23,
+          "returned": 23,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40064,
+        "prompt_cache_miss_tokens": 2027,
+        "tokens_in": 42091,
+        "tokens_out": 180,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000020"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "work",
+          "recursive": true
+        },
+        "why": "看 work 下有没有 b-proof-7 的章节稿或待转正稿"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "work",
+          "entries": [
+            {
+              "name": "D",
+              "path": "work/D",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 0,
+              "mtime": "2026-12-22T18:49:28+08:00"
+            },
+            {
+              "name": "constructions.md",
+              "path": "work/D/constructions.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2683,
+              "mtime": "2026-12-22T18:49:28+08:00"
+            },
+            {
+              "name": "handoffs.jsonl",
+              "path": "work/handoffs.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 23525,
+              "mtime": "2026-12-22T18:44:02+08:00"
+            }
+          ],
+          "total": 3,
+          "returned": 3,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 3,
+          "returned": 3,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41344,
+        "prompt_cache_miss_tokens": 2717,
+        "tokens_in": 44061,
+        "tokens_out": 344,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000020"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "000007|000003|b-proof-7|b-proof-000007",
+          "path": "work/handoffs.jsonl",
+          "limit": 30
+        },
+        "why": "查交接账本里有没有提到被审稿 b-proof-000007 / 命题 000003 的来路"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "000007|000003|b-proof-7|b-proof-000007",
+          "path": "work/handoffs.jsonl",
+          "matches": [
+            {
+              "path": "work/handoffs.jsonl",
+              "line": 1,
+              "text": "{\"body\": \"# M → A｜派活：A（派活：文献检索（英文规范术语）。问题：对 n 个顶点的简单、连通、无桥 k-正则图，是否存在 k 的阈值，使 k 高于阈值时每个这样的图都有一个定向，使每个顶点都属于某个有向 3-圈（每个顶点都是有向三角形的顶点）；猜想阈值在 k=n/2；另问若要求定向强连通（strongly connected），阈值是什么。请用多组短英文检索式分别试，例如：(a) orientation vertex directed triangle；(b) each vertex lies in a directed triangle；(c) orientation directed C3 covering vertices；(d) regular graph orientation triangles every vertex；(e) strongly connected orientation directed triangles；(f) minimum degree orientation directed triangle。逐条报告每次检索的终局（ok /…"
+            },
+            {
+              "path": "work/handoffs.jsonl",
+              "line": 4,
+              "text": "{\"body\": \"# M → D｜派活：D（派活：方向三（强连通变体）：若还要求定向是强连通定向（strongly connected），问 k 的阈值是什么（仍对 n 顶点简单连通无桥 k-正则图全体；全局三角定向定义同：每顶点属于某有向 3-圈）。任务：(1) 上界：k > n/2 时是否仍总能存在『强连通且每个顶点在有向三角中』的定向？（Robbins 定理只给无桥⇔强连通定向存在，两者同时满足需另证；可先试局部修正/合并强连通分支的论证，验证能否借此把已有全局三角定向修成强连通）；(2) 下界：构造反例确定小 k 的不可行区（注意 bridgeless 允许 cut vertex：块结构可能有图不存在强连通全局三角定向，或有但非强连通）；(3) 小 n 穷举交 E（经你的出边派 E，落 experiments 带 code_hash 与 exit_code）先定小 n 阈值，再猜结构并证。命题经 B 登记、V 签收尾，把阈值读数与命题号交回。）\\n\\n- 从：M\\n- 到：D\\n- 一句话：派活：D（派活：方向三（强连通变体）：若还要求定向是强连通定向（strongly co…"
+            }
+          ],
+          "lines": [
+            "work/handoffs.jsonl:1: {\"body\": \"# M → A｜派活：A（派活：文献检索（英文规范术语）。问题：对 n 个顶点的简单、连通、无桥 k-正则图，是否存在 k 的阈值，使 k 高于阈值时每个这样的图都有一个定向，使每个顶点都属于某个有向 3-圈（每个顶点都是有向三角形的顶点）；猜想阈值在 k=n/2；另问若要求定向强连通（strongly connected），阈值是什么。请用多组短英文检索式分别试，例如：(a) orientation vertex directed triangle；(b) each vertex lies in a directed triangle；(c) orientation directed C3 covering vertices；(d) regular graph orientation triangles every vertex；(e) strongly connected orientation directed triangles；(f) minimum degree orientation directed triangle。逐条报告每次检索的终局（ok /…",
+            "work/handoffs.jsonl:4: {\"body\": \"# M → D｜派活：D（派活：方向三（强连通变体）：若还要求定向是强连通定向（strongly connected），问 k 的阈值是什么（仍对 n 顶点简单连通无桥 k-正则图全体；全局三角定向定义同：每顶点属于某有向 3-圈）。任务：(1) 上界：k > n/2 时是否仍总能存在『强连通且每个顶点在有向三角中』的定向？（Robbins 定理只给无桥⇔强连通定向存在，两者同时满足需另证；可先试局部修正/合并强连通分支的论证，验证能否借此把已有全局三角定向修成强连通）；(2) 下界：构造反例确定小 k 的不可行区（注意 bridgeless 允许 cut vertex：块结构可能有图不存在强连通全局三角定向，或有但非强连通）；(3) 小 n 穷举交 E（经你的出边派 E，落 experiments 带 code_hash 与 exit_code）先定小 n 阈值，再猜结构并证。命题经 B 登记、V 签收尾，把阈值读数与命题号交回。）\\n\\n- 从：M\\n- 到：D\\n- 一句话：派活：D（派活：方向三（强连通变体）：若还要求定向是强连通定向（strongly co…"
+          ],
+          "total": 2,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 2,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43264,
+        "prompt_cache_miss_tokens": 1356,
+        "tokens_in": 44620,
+        "tokens_out": 835,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000020"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000003",
+          "proof_manuscript": "manuscripts/B/b-proof-000007.md"
+        },
+        "why": "对派来的那一份做正式送审，取工具自己的读数（稿与命题都不存在时它会如实拒/没查成）"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "bad_manuscript_name",
+          "statement_id": "000003",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "bad_manuscript_name",
+          "detail": "`manuscripts/B/b-proof-000007.md` 的稿号是 000007，而这一签要给 stmt:000003 ⇒ 不审、不落签：签盖的必须是这一条命题自己的那一份稿（`manuscripts/<角色>/{f,b,e}-proof-<命题号>.md`）。这一条走的是退回口径：行上没有 `manuscript_id`（`statements` 里没有 stmt:000003 这一行 ⇒ 读不出稿号（不是「行上没有这一格」））；这一条命题还没有逐路径记录（老盘 / 收录那一笔还没落路径）——收录那一笔要把它写上（B 收录时记 F 自己的稿号）",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000003"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000003",
+            "manuscript_id": "000007",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": false,
+            "problem": "`statements` 里没有 stmt:000003 这一行 ⇒ 读不出稿号（不是「行上没有这一格」）",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（`statements` 里没有 stmt:000003 这一行 ⇒ 读不出稿号（不是「行上没有这一格」））⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43776,
+        "prompt_cache_miss_tokens": 2752,
+        "tokens_in": 46528,
+        "tokens_out": 570,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000020"
+    },
+    {
+      "index": 10,
+      "shape": "final",
+      "payload": {
+        "final": "没查成（入口退回），签未颁发 —— 也不能判「成立」。查证读数如下：\n\n1) 被审手稿 manuscripts/B/b-proof-000007.md 在盘上不存在：fs.list(manuscripts/B) 只有 b-proof-000000.md（1013B）与 b-proof-000001.md（1380B）；manuscripts/ 递归列全（23 项）也只有 A 的 a-report-*、B 的两份、E 的 e-num-000000/000001，无任何 *proof-000007*。verify.cited_surface 对同一路径回 checked=false（FileNotFoundError）⇒ 被引面也读不出来。\n\n2) 命题 stmt:000003 不在 statements 表：table.get(statements, 000003) 回 meta.found=false；table.list(statements) total=2，只有 000000 与 000001（两条都是 kind=conjecture）。所以送审方说的「stmt 000003 是相邻问题/未覆盖阈值命题的定位记录」在工作区台账里没有对应行可核。\n\n3) 正式送审读数（verify.verify_proof, statement_id=000003, proof_manuscript=manuscripts/B/b-proof-000007.md）：checked=false，kind=bad_manuscript_name，verdict 为空、verification_id 为空、ledger 为空 —— 入口闸早退，**没有落验证台账那一行，也没有签发**。detail 原话：稿号 000007 与这一签要给的 stmt:000003 不匹配（签盖的必须是命题自己的稿 manuscripts/<角色>/b-proof-<命题号>.md），且 statements 里没有 stmt:000003 这一行，读不出 manuscript_id。\n\n结论（按两态口径表述）：这份送审不构成可签的证明 ⇒ 判「有毛病」（退回口径，理由面不在数学内容，而在送审对象缺失/错配）：(a) 稿文件不存在；(b) 命题未登记；(c) 稿号与命题号不一致。不存在可以「沿六条角度逐条过」的正文，任何「成立」都会是假签。\n\n给 B 的可操作改法（不涉及数学判断）：先登记 stmt 拿到真号（现表里下一个可用号是 000002 起），再把证明稿落成 manuscripts/B/b-proof-<该号>.md（稿名号 == 命题号），然后重送 verify_proof(statement_id=<该号>, proof_manuscript=manuscripts/B/b-proof-<该号>.md)。若本意是送已有材料，工作区现成的是 statements 000000/000001 与 manuscripts/B/b-proof-000000.md、b-proof-000001.md —— 请 B 明确哪一份是这一趟的送审对象，我再按那一份重审。",
+        "evidence": [
+          "stmt:000003(missing)",
+          "manuscripts/B/b-proof-000007.md(missing)",
+          "verify_proof:checked=false,kind=bad_manuscript_name",
+          "manuscripts/B/b-proof-000000.md",
+          "manuscripts/B/b-proof-000001.md",
+          "stmt:000000",
+          "stmt:000001"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "V 退回：b-proof-000007.md 不存在、stmt 000003 未登记，送审对象错配，未落台账也未签发",
+          "body": "## V 对本次送审的读数（没查成 / 入口退回）\n\n送审：statement_id=000003，proof_manuscript=manuscripts/B/b-proof-000007.md。\n\n### 查证\n- manuscripts/B 只有 b-proof-000000.md、b-proof-000001.md；manuscripts/ 递归列全 23 项，无 b-proof-000007.md ⇒ fs.read 被拒「文件不存在」，verify.cited_surface 回 checked=false（FileNotFoundError）。\n- statements 表：table.get(000003) found=false；table.list total=2，只有 000000（conjecture）与 000001（conjecture）。\n- verify.verify_proof 回 checked=false，kind=bad_manuscript_name，verdict/verification_id/ledger 全空，sign_issuance.issued=false：稿号 000007 ≠ 命题号 000003，且 statements 里没有 stmt:000003 这一行。\n\n### 判定\n没有正文可审 ⇒ 不构成可签的证明，判「有毛病」（退回口径，非数学内容判定）。未落 `verifications/000003.jsonl` 那一行（入口早退，无该行可落），未签发。\n\n### 要 B 做什么\n1. 若这一条命题尚未登记：先登记拿真号，把证明稿落成 `manuscripts/B/b-proof-<命题号>.md`（稿名号 == 命题号），再重送 verify_proof。\n2. 若本意是送已有材料：工作区现成的是 statements 000000/000001 与 manuscripts/B/b-proof-000000.md / b-proof-000001.md —— 请指明哪一份是这一趟的送审对象，我按那一份重审。\n3. 题面提醒的「stmt 000003 是相邻问题/未覆盖阈值命题的定位记录，不是文献定理」：若它确实是定位记录而非数学命题，请按定位/台账登记走，不要送 V 签证明 —— V 只对一份可逐步检查的证明正文给两态结论。",
+          "refs": [
+            "stmt:000000",
+            "stmt:000001"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000004",
+          "ok": true,
+          "id": "000004",
+          "path": "work/handoffs.jsonl#000004",
+          "to": "B",
+          "brief": "V 退回：b-proof-000007.md 不存在、stmt 000003 未登记，送审对象错配，未落台账也未签发",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "B",
+            "kind": "parent",
+            "name": "B1",
+            "task_id": "t-000012",
+            "role": "B",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 B1（t-000012）",
+            "why": "名册成员（parent）⇒ 手稿写角色 B，通知投实例 B",
+            "delivery": "roster",
+            "manuscript_to": "B",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000021",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45696,
+        "prompt_cache_miss_tokens": 2231,
+        "tokens_in": 47927,
+        "tokens_out": 3096,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000020"
+    }
+  ],
+  "final": "没查成（入口退回），签未颁发 —— 也不能判「成立」。查证读数如下：\n\n1) 被审手稿 manuscripts/B/b-proof-000007.md 在盘上不存在：fs.list(manuscripts/B) 只有 b-proof-000000.md（1013B）与 b-proof-000001.md（1380B）；manuscripts/ 递归列全（23 项）也只有 A 的 a-report-*、B 的两份、E 的 e-num-000000/000001，无任何 *proof-000007*。verify.cited_surface 对同一路径回 checked=false（FileNotFoundError）⇒ 被引面也读不出来。\n\n2) 命题 stmt:000003 不在 statements 表：table.get(statements, 000003) 回 meta.found=false；table.list(statements) total=2，只有 000000 与 000001（两条都是 kind=conjecture）。所以送审方说的「stmt 000003 是相邻问题/未覆盖阈值命题的定位记录」在工作区台账里没有对应行可核。\n\n3) 正式送审读数（verify.verify_proof, statement_id=000003, proof_manuscript=manuscripts/B/b-proof-000007.md）：checked=false，kind=bad_manuscript_name，verdict 为空、verification_id 为空、ledger 为空 —— 入口闸早退，**没有落验证台账那一行，也没有签发**。detail 原话：稿号 000007 与这一签要给的 stmt:000003 不匹配（签盖的必须是命题自己的稿 manuscripts/<角色>/b-proof-<命题号>.md），且 statements 里没有 stmt:000003 这一行，读不出 manuscript_id。\n\n结论（按两态口径表述）：这份送审不构成可签的证明 ⇒ 判「有毛病」（退回口径，理由面不在数学内容，而在送审对象缺失/错配）：(a) 稿文件不存在；(b) 命题未登记；(c) 稿号与命题号不一致。不存在可以「沿六条角度逐条过」的正文，任何「成立」都会是假签。\n\n给 B 的可操作改法（不涉及数学判断）：先登记 stmt 拿到真号（现表里下一个可用号是 000002 起），再把证明稿落成 manuscripts/B/b-proof-<该号>.md（稿名号 == 命题号），然后重送 verify_proof(statement_id=<该号>, proof_manuscript=manuscripts/B/b-proof-<该号>.md)。若本意是送已有材料，工作区现成的是 statements 000000/000001 与 manuscripts/B/b-proof-000000.md、b-proof-000001.md —— 请 B 明确哪一份是这一趟的送审对象，我再按那一份重审。",
+  "evidence": [
+    "stmt:000003(missing)",
+    "manuscripts/B/b-proof-000007.md(missing)",
+    "verify_proof:checked=false,kind=bad_manuscript_name",
+    "manuscripts/B/b-proof-000000.md",
+    "manuscripts/B/b-proof-000001.md",
+    "stmt:000000",
+    "stmt:000001"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 11,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 19,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000004"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 9,
+    "tokens_in": 385661,
+    "tokens_out": 5792,
+    "usd": 0.007077,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 9,
+    "no_request_calls": 0,
+    "hit": 369024,
+    "miss": 16637,
+    "unknown_calls": 0,
+    "tokens_in": 385661,
+    "hit_rate": 0.9569,
+    "mismatched_calls": 0,
+    "saved_usd": 0.054248,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 32.062,
+  "end_ts": "2026-12-22T18:54:18+08:00",
+  "notes": [
+    "缓存读数：命中 369024 / 未命中 16637 token，命中率 95.7%（9 次调用）；按 modelcost 口径估算可省 约 0.054248 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "没查成（入口退回），签未颁发 —— 也不能判「成立」。查证读数如下：\n\n1) 被审手稿 manuscripts/B/b-proof-000007.md 在盘上不存在：fs.list(manuscripts/B) 只有 b-proof-000000.md（1013B）与 b-proof-000001.md（1380B）；manuscripts/ 递归列全（23 项）也只有 A 的 a-report-*、B 的两份、E 的 e-num-000000/000001，无任何 *proof-000007*。verify.cited_surface 对同一路径回 checked=false（FileNotFoundError）⇒ 被引面也读不出来。\n\n2) 命题 stmt:000003 不在 statements 表：table.get(statements, 000003) 回 meta.found=false；table.list(statements) total=2，只有 000000 与 000001（两条都是 kind=conjecture）。所以送审方说的「stmt 000003 是相邻问题/未覆盖阈值命题的定位记录」在工作区台账里没有对应行可核。\n\n3) 正式送审读数（verify.verify_proof, statement_id=000003, proof_manuscript=manuscripts/B/b-proof-000007.md）：checked=false，kind=bad_manuscript_name，verdict 为空、verification_id 为空、ledger 为空 —— 入口闸早退，**没有落验证台账那一行，也没有签发**。detail 原话：稿号 000007 与这一签要给的 stmt:000003 不匹配（签盖的必须是命题自己的稿 manuscripts/<角色>/b-proof-<命题号>.md），且 statements 里没有 stmt:000003 这一行，读不出 manuscript_id。\n\n结论（按两态口径表述）：这份送审不构成可签的证明 ⇒ 判「有毛病」（退回口径，理由面不在数学内容，而在送审对象缺失/错配）：(a) 稿文件不存在；(b) 命题未登记；(c) 稿号与命题号不一致。不存在可以「沿六条角度逐条过」的正文，任何「成立」都会是假签。\n\n给 B 的可操作改法（不涉及数学判断）：先登记 stmt 拿到真号（现表里下一个可用号是 000002 起），再把证明稿落成 manuscripts/B/b-proof-<该号>.md（稿名号 == 命题号），然后重送 verify_proof(statement_id=<该号>, proof_manuscript=manuscripts/B/b-proof-<该号>.md)。若本意是送已有材料，工作区现成的是 statements 000000/000001 与 manuscripts/B/b-proof-000000.md、b-proof-000001.md —— 请 B 明确哪一份是这一趟的送审对象，我再按那一份重审。",
+    "evidence": [
+      "stmt:000003(missing)",
+      "manuscripts/B/b-proof-000007.md(missing)",
+      "verify_proof:checked=false,kind=bad_manuscript_name",
+      "manuscripts/B/b-proof-000000.md",
+      "manuscripts/B/b-proof-000001.md",
+      "stmt:000000",
+      "stmt:000001"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "V 退回：b-proof-000007.md 不存在、stmt 000003 未登记，送审对象错配，未落台账也未签发",
+      "body": "## V 对本次送审的读数（没查成 / 入口退回）\n\n送审：statement_id=000003，proof_manuscript=manuscripts/B/b-proof-000007.md。\n\n### 查证\n- manuscripts/B 只有 b-proof-000000.md、b-proof-000001.md；manuscripts/ 递归列全 23 项，无 b-proof-000007.md ⇒ fs.read 被拒「文件不存在」，verify.cited_surface 回 checked=false（FileNotFoundError）。\n- statements 表：table.get(000003) found=false；table.list total=2，只有 000000（conjecture）与 000001（conjecture）。\n- verify.verify_proof 回 checked=false，kind=bad_manuscript_name，verdict/verification_id/ledger 全空，sign_issuance.issued=false：稿号 000007 ≠ 命题号 000003，且 statements 里没有 stmt:000003 这一行。\n\n### 判定\n没有正文可审 ⇒ 不构成可签的证明，判「有毛病」（退回口径，非数学内容判定）。未落 `verifications/000003.jsonl` 那一行（入口早退，无该行可落），未签发。\n\n### 要 B 做什么\n1. 若这一条命题尚未登记：先登记拿真号，把证明稿落成 `manuscripts/B/b-proof-<命题号>.md`（稿名号 == 命题号），再重送 verify_proof。\n2. 若本意是送已有材料：工作区现成的是 statements 000000/000001 与 manuscripts/B/b-proof-000000.md / b-proof-000001.md —— 请指明哪一份是这一趟的送审对象，我按那一份重审。\n3. 题面提醒的「stmt 000003 是相邻问题/未覆盖阈值命题的定位记录，不是文献定理」：若它确实是定位记录而非数学命题，请按定位/台账登记走，不要送 V 签证明 —— V 只对一份可逐步检查的证明正文给两态结论。",
+      "refs": [
+        "stmt:000000",
+        "stmt:000001"
+      ]
+    }
+  },
+  "task_id": "t-000020"
+}

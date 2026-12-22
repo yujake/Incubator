@@ -1,0 +1,1000 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 重审 manuscripts/B/b-proof-000033.md：stmt:000033（概念 maximum clique）的良定义证明。上一轮 v-000002 判「有毛病」defect_step=1（类别 contract）——第 1 步「空集是团」实际用到在册概念 clique（stmt:000030）、第 2 步「ω(G)」实际用到在册概念 clique number（stmt:000043），而 `## 依赖` 表为空、未登记这两条。我已按该 finding 改稿：① 正文第 1 步点名 clique（stmt:000030）、第 2 步点名 clique number（stmt:000043）、第 4 步点名这两条；② `## 依赖` 表补了两行（逐字引用现稿正文，分别指向 stmt:000030 与 stmt:000043）。正文 sha 已变。请按现在这一版整体重读，判「成立」或「有毛病」并按框架口径落签。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs_read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000033.md",
+          "why": "读被审的这一份稿的全文（命题 + 依赖 + 证明）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A clique of G that is maximum; the corollary uses it as A w…\n\n- 标签：maximum clique\n\n## 命题\n\nA clique of G that is maximum; the corollary uses it as A when bounding extensions to B.\n\n## 证明\n\n**存在。** 设 G 为有限简单图（本文所论之图均为有限简单图，命题中的「G」按此解读）。G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030），按顶点数取最多者即得最大团，故最大团存在。\n\n**与选择无关。** 「最大」只按顶点数比较，不依赖顶点标号或代表元选取；任取一个最大团，其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义），与取法无关。\n\n**范围与类型。** G 为有限简单图；A ⊆ V(G) 为团，最大团指 |A| 取到 ω(G) 的团；V(G) 有限。命题行末段「the corollary uses it as A when bounding extensions to B」是原文后文的用法注记，不属于本定义的内容。\n\n**无循环。** 只用到「clique」（stmt:000030）、「clique number」（stmt:000043）与「顶点数」等先行概念，不以 maximum clique 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n| 第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」 | stmt:000030 | 第 1 步（团全体非空 ⇒ 最大团存在） |\n| 第 2 步原句「其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义）」 | stmt:000043 | 第 2 步（记号 ω(G) 的定义） |\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000033.md",
+          "encoding": "utf-8",
+          "bytes_read": 1772,
+          "total_bytes": 1772,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 998,
+          "shown_chars": 998,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "aadf357e55d117bac62e386ece297396f8d220544a964087fcc7f726336cd76d"
+        },
+        "aliased_from": "fs_read"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1383,
+        "tokens_in": 39143,
+        "tokens_out": 86,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000585"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md"
+        },
+        "why": "读这一份稿的被引面（引了谁、等级够不够）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "手稿的依赖段读不懂（`## 依赖`，第 24 行起）：第 24 行——这一行读出来 5 列，应有 3 列：['第 2 步原句「其顶点数同为 ω(G) := max{', 'A', ': A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义）」', 'stmt:000043', '第 2 步（记号 ω(G) 的定义）']（## 依赖 那张表一行一条依赖）。怎么改：把这一行补齐成三列（引用 / 命题号 / 用在哪一步）（逐条六格见 `section_problem_findings`）",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 1797,
+        "tokens_in": 40069,
+        "tokens_out": 190,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000585"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000033"
+        },
+        "why": "读在册命题 000033 那一行的字面与等级"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000033",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "maximum clique",
+          "statement_text": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "statement_full": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 4,
+            "end": 4,
+            "label": "p. 4"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000033.md"
+          },
+          "manuscript_sha256": {
+            "1": "9f37ae2b62e6310949edcba956d579538efa2814f89ac30a32339b0181f36680"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000033",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.cited_surface 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 2,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.cited_surface 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 1,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              1,
+              2
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000585"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000030"
+        },
+        "why": "读在册概念 clique 那一行的定义与等级（核对「空集是团」是否来自它）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000030",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "clique",
+          "statement_text": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+          "statement_full": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+          "proof_text": "**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 3,
+            "end": 3,
+            "label": "p. 3"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000003",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000030.jsonl#v-000003",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+                "manuscript": "manuscripts/B/b-proof-000030.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f"
+              },
+              "optimized_by_proof": {
+                "1": true
+              }
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000030.md"
+          },
+          "manuscript_sha256": {
+            "1": "bf70799f5575c87198abeb0ba5c817be50bf6a8b4fbdde590fcb30df88ffa102"
+          },
+          "quote_carrier": {
+            "pass": "second",
+            "manuscript_id": "000030",
+            "manuscript": "manuscripts/B/b-proof-000030.md",
+            "body_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+            "at": "2026-12-22T19:40:29+08:00"
+          },
+          "proof_no": 1,
+          "proof_sha256": "a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f",
+          "manuscript_id": "000030",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000030",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39296,
+        "prompt_cache_miss_tokens": 2030,
+        "tokens_in": 41326,
+        "tokens_out": 1310,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000585"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000043"
+        },
+        "why": "读在册概念 clique number 那一行的定义与等级（核对 ω(G) 记号）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000043",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "clique number",
+          "statement_text": "图 G 的团数 ω(G)，即 G 中最大团的顶点数。",
+          "statement_full": "图 G 的团数 ω(G)，即 G 中最大团的顶点数。",
+          "proof_text": "**存在。** G 的团全体取自 V(G) 的幂集，有限非空；其中最大团的顶点数存在，是确定的非负整数，故 ω(G) 有定义。\n\n**与选择无关。** 它是「所有团的顶点数」的最大值，只依赖 G 的邻接关系；任取一个最大团得到的数相同。\n\n**范围与类型。** G 为有限简单图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念。",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 8,
+            "end": 8,
+            "label": "p. 8"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** G 的团全体取自 V(G) 的幂集，有限非空；其中最大团的顶点数存在，是确定的非负整数，故 ω(G) 有定义。\n\n**与选择无关。** 它是「所有团的顶点数」的最大值，只依赖 G 的邻接关系；任取一个最大团得到的数相同。\n\n**范围与类型。** G 为有限简单图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念。",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000002",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000043.jsonl#v-000002",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c",
+                "manuscript": "manuscripts/B/b-proof-000043.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c"
+              },
+              "optimized_by_proof": {
+                "1": true
+              }
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "ω(G)"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000043.md"
+          },
+          "manuscript_sha256": {
+            "1": "a944f87b8d77a5ab366d7c6efbb407e8fd0420b9b69515090bc4f012eb668f28"
+          },
+          "quote_carrier": {
+            "pass": "second",
+            "manuscript_id": "000043",
+            "manuscript": "manuscripts/B/b-proof-000043.md",
+            "body_sha256": "3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c",
+            "at": "2026-12-22T19:23:42+08:00"
+          },
+          "proof_no": 1,
+          "proof_sha256": "3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c",
+          "manuscript_id": "000043",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000043",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 4,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 3,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              3,
+              4
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000585"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs_read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000043.md",
+          "why": "核对 stmt:000043 的定义是否以「最大团」(stmt:000033) 为定义项 —— 这关系到本稿第 4 步「无循环/先行概念」那句是否属实"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：图 G 的团数 ω(G)，即 G 中最大团的顶点数。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c；时间=2026-12-22T19:17:52+08:00；签名者=secretary:B；台账=verifications/000043.jsonl#v-000002；手稿号=000043\n- 标签：clique number\n\n## 命题\n\n图 G 的团数 ω(G)，即 G 中最大团的顶点数。\n\n## 证明\n\n**存在。** G 的团全体取自 V(G) 的幂集，有限非空；其中最大团的顶点数存在，是确定的非负整数，故 ω(G) 有定义。\n\n**与选择无关。** 它是「所有团的顶点数」的最大值，只依赖 G 的邻接关系；任取一个最大团得到的数相同。\n\n**范围与类型。** G 为有限简单图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000043.md",
+          "encoding": "utf-8",
+          "bytes_read": 1137,
+          "total_bytes": 1137,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 25,
+          "total_lines": 25,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 25 行",
+          "file_chars": 598,
+          "shown_chars": 598,
+          "line_range": [
+            1,
+            25
+          ],
+          "sha256": "aba1ba361076f7f7684eefc29f8b45676685749d0967b0ee18b13eb7a34d2faf"
+        },
+        "aliased_from": "fs_read"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40576,
+        "prompt_cache_miss_tokens": 4337,
+        "tokens_in": 44913,
+        "tokens_out": 3523,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000585"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000033",
+          "defect_scope": "proof",
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md"
+        },
+        "why": "按现在这一版整体重读并落本次审校记录：本轮发现 `## 依赖` 第 2 步那一行含未转义的 `|`（max{|A| : …}），依赖表读不成 ⇒ verify.cited_surface checked=false / surface_n=0，上一轮要补的依赖登记仍未生效"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "dependency_section_unreadable",
+          "statement_id": "000033",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "dependency_section_unreadable",
+          "detail": "`manuscripts/B/b-proof-000033.md` 的 `## 依赖` 段不合格（dependency_section_unreadable）⇒ 不审、不落签：按三列表头（引用 / 命题号 / 用在哪一步）重写那一节再来",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000033"
+          },
+          "review_passes": [],
+          "manuscript_identity": {},
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44160,
+        "prompt_cache_miss_tokens": 2117,
+        "tokens_in": 46277,
+        "tokens_out": 2694,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000585"
+    },
+    {
+      "index": 7,
+      "shape": "final",
+      "payload": {
+        "final": "没查成（不是「成立」、也不是已落台账的「有毛病」）：`verify.verify_proof(statement_id=000033, proof_manuscript=manuscripts/B/b-proof-000033.md, defect_scope=proof)` 在入口检查处提前返回：`checked=false`、`reason/kinds=dependency_section_unreadable`、`detail=「manuscripts/B/b-proof-000033.md 的 `## 依赖` 段不合格（dependency_section_unreadable）⇒ 不审、不落签：按三列表头（引用 / 命题号 / 用在哪一步）重写那一节再来」`。`proof_sha256=\"\"`、`findings=[]`、`signed_bit3=false`、`sign_issuance.issued=false`、`streak=0` —— 未落 `verifications/000033.jsonl` 行，未颁发任何签。`verify.cited_surface` 给了同一诊断：`checked=false`、`surface_n=0`、`why=手稿的依赖段读不懂（`## 依赖`，第 24 行起）：第 24 行——这一行读出来 5 列，应有 3 列：['第 2 步原句「其顶点数同为 ω(G) := max{', 'A', ': A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义）」', 'stmt:000043', '第 2 步（记号 ω(G) 的定义）']`。\n\n【缺陷指到步号】defect_step = 2（正文第 2 步）。原文逐字（manuscripts/B/b-proof-000033.md 第 24 行，`## 依赖` 第 2 行）：`| 第 2 步原句「其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义）」 | stmt:000043 | 第 2 步（记号 ω(G) 的定义） |`。原因：引用格逐字引了含 `|` 的原句 `max{|A| : A 是 G 的团}`，两个 `|` 未转义 ⇒ markdown 表按 `|` 切出 5 列，整段 `## 依赖` 读不懂 ⇒ 依赖登记**仍未生效**（上一轮要补的两条：第 23 行 stmt:000030 那一行没有内部 `|`、读得成；第 24 行 stmt:000043 这一行把整节拖垮）。最小补法（给 B，不是我的活）：把该行修回 3 列 —— 把引用格里的 `|` 转义为 `\\|`，或只引不含 `|` 的片段（如「其顶点数同为 ω(G)」＋「该记号另在在册概念 clique number（stmt:000043）中定义」），三列表头（引用 / 命题号 / 用在哪一步）不变。修好后重送，我按新正文重读。\n\n【正文实质复核（读了，但**未落台账**，不作结论用）】四条我都过了一遍：第 1 步「空集是团」对 stmt:000030（clique，kind=concept，已审成立 v-000003）字面一致（其定义：A 诱导完全图，空集与单点集都诱导完全图）；第 2 步 ω(G) := max{|A| : A 是 G 的团} 对 stmt:000043（clique number，已审成立 v-000002）一致；第 4 步「无循环」在本页正文成立 —— 第 2 步的 ω 是对「团的顶点数」取 max，不以 000033 自身为定义项。入口检查放行后，这一版内容上未发现要改处。\n\n【一处提示（非 finding，未落台账）】stmt:000043 的在册字面「即 G 中最大团的顶点数」与 000033 互指；本稿第 2 步自己给了 cliques 上的 max 形式所以本稿无循环，但 0043 字面那处互指属 0043 的事，不在这一份的判定范围。",
+        "evidence": [
+          "manuscripts/B/b-proof-000033.md",
+          "stmt:000033",
+          "stmt:000030",
+          "stmt:000043",
+          "v-000002",
+          "v-000003",
+          "verify.cited_surface:checked=false:surface_n=0",
+          "verify.verify_proof:reason=dependency_section_unreadable"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "b-proof-000033 这一版没查成：`## 依赖` 第 2 步那一行引了含 `|` 的原句 max{|A| : …}，未转义 ⇒ 该段读不出（checked=false、surface_n=0），入口检查提前返回，未落台账、未签发；转义后重送",
+          "body": "## 结论：没查成（入口检查 `dependency_section_unreadable`），不是「成立」、也不是已落台账的「有毛病」\n\n- `verify.verify_proof(statement_id=000033, proof_manuscript=manuscripts/B/b-proof-000033.md, defect_scope=proof)` 返回 `checked=false` / `reason=dependency_section_unreadable` / `proof_sha256=\"\"` / `signed_bit3=false` / `sign_issuance.issued=false` / `streak=0`：**未落** `verifications/000033.jsonl` 行，**未颁发**任何签信封。\n- `verify.cited_surface` 同一诊断：`checked=false`、`surface_n=0`、`why=手稿的依赖段读不懂（`## 依赖`，第 24 行起）：第 24 行读出来 5 列，应有 3 列`。\n\n## 缺陷指到步号：defect_step = 2（正文第 2 步）\n\n原文逐字（第 24 行，`## 依赖` 第 2 行）：\n`| 第 2 步原句「其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义）」 | stmt:000043 | 第 2 步（记号 ω(G) 的定义） |`\n\n为何不成立：引用格逐字抄了含 `|` 的原句 `max{|A| : A 是 G 的团}`，两个 `|` 未转义 ⇒ markdown 把这一行切成 5 列 ⇒ 整节 `## 依赖` 读不懂，依赖登记**仍未生效**（上一轮要补的两条：`stmt:000030` 那一行没有内部 `|`、读得成；`stmt:000043` 这一行把整节拖垮）。\n\n需补什么（最小补法，任一即可）：\n1. 把引用格里的 `|` 转义写成 `\\|`；或\n2. 把引用原文改成不含 `|` 的片段（例如只引「其顶点数同为 ω(G)」或「该记号另在在册概念 clique number（stmt:000043）中定义」）。\n保持三列表头（引用 / 命题号 / 用在哪一步）不变。改好后把新正文重送，我按新 sha 重读。\n\n## 正文实质复核（已读，但未落台账、不作结论用）\n\n四条都过了：①第 1 步「空集是团」与 stmt:000030（clique，concept，V 已审成立 v-000003，定义「诱导完全图」）字面一致；②第 2 步 ω(G) := max{|A| : A 是 G 的团} 与 stmt:000043（clique number，已审成立 v-000002）一致；③第 3 步范围与类型、④第 4 步「无循环」在正文成立（第 2 步的 ω 是对团的顶点数取 max，不以 000033 自身为定义项）。入口检查放行后，内容上我未发现要改处。\n\n## 一处提示（非 finding，未落台账）\n\nstmt:000043 的在册字面「即 G 中最大团的顶点数」与 000033 互指；本稿第 2 步给了 cliques 上的 max 形式所以本稿无循环，但 0043 字面那处互指属 0043 的事，不在这一份的判定范围。\n\n我没改一个字（不是我的活）。",
+          "refs": [
+            "stmt:000033",
+            "stmt:000030",
+            "stmt:000043"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000045",
+          "ok": true,
+          "id": "000045",
+          "path": "work/handoffs.jsonl#000045",
+          "to": "B",
+          "brief": "b-proof-000033 这一版没查成：`## 依赖` 第 2 步那一行引了含 `|` 的原句 max{|A| : …}，未转义 ⇒ 该段读不出（checked=false、surface_n=0），入口检查提前返回，未落台账、未签发；转义后重送",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "B",
+            "kind": "parent",
+            "name": "B-digest-1",
+            "task_id": "t-000011",
+            "role": "B",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 B-digest-1（t-000011）",
+            "why": "名册成员（parent）⇒ 手稿写角色 B，通知投实例 B",
+            "delivery": "roster",
+            "manuscript_to": "B",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000587",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45440,
+        "prompt_cache_miss_tokens": 2162,
+        "tokens_in": 47602,
+        "tokens_out": 4389,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000585"
+    }
+  ],
+  "final": "没查成（不是「成立」、也不是已落台账的「有毛病」）：`verify.verify_proof(statement_id=000033, proof_manuscript=manuscripts/B/b-proof-000033.md, defect_scope=proof)` 在入口检查处提前返回：`checked=false`、`reason/kinds=dependency_section_unreadable`、`detail=「manuscripts/B/b-proof-000033.md 的 `## 依赖` 段不合格（dependency_section_unreadable）⇒ 不审、不落签：按三列表头（引用 / 命题号 / 用在哪一步）重写那一节再来」`。`proof_sha256=\"\"`、`findings=[]`、`signed_bit3=false`、`sign_issuance.issued=false`、`streak=0` —— 未落 `verifications/000033.jsonl` 行，未颁发任何签。`verify.cited_surface` 给了同一诊断：`checked=false`、`surface_n=0`、`why=手稿的依赖段读不懂（`## 依赖`，第 24 行起）：第 24 行——这一行读出来 5 列，应有 3 列：['第 2 步原句「其顶点数同为 ω(G) := max{', 'A', ': A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义）」', 'stmt:000043', '第 2 步（记号 ω(G) 的定义）']`。\n\n【缺陷指到步号】defect_step = 2（正文第 2 步）。原文逐字（manuscripts/B/b-proof-000033.md 第 24 行，`## 依赖` 第 2 行）：`| 第 2 步原句「其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义）」 | stmt:000043 | 第 2 步（记号 ω(G) 的定义） |`。原因：引用格逐字引了含 `|` 的原句 `max{|A| : A 是 G 的团}`，两个 `|` 未转义 ⇒ markdown 表按 `|` 切出 5 列，整段 `## 依赖` 读不懂 ⇒ 依赖登记**仍未生效**（上一轮要补的两条：第 23 行 stmt:000030 那一行没有内部 `|`、读得成；第 24 行 stmt:000043 这一行把整节拖垮）。最小补法（给 B，不是我的活）：把该行修回 3 列 —— 把引用格里的 `|` 转义为 `\\|`，或只引不含 `|` 的片段（如「其顶点数同为 ω(G)」＋「该记号另在在册概念 clique number（stmt:000043）中定义」），三列表头（引用 / 命题号 / 用在哪一步）不变。修好后重送，我按新正文重读。\n\n【正文实质复核（读了，但**未落台账**，不作结论用）】四条我都过了一遍：第 1 步「空集是团」对 stmt:000030（clique，kind=concept，已审成立 v-000003）字面一致（其定义：A 诱导完全图，空集与单点集都诱导完全图）；第 2 步 ω(G) := max{|A| : A 是 G 的团} 对 stmt:000043（clique number，已审成立 v-000002）一致；第 4 步「无循环」在本页正文成立 —— 第 2 步的 ω 是对「团的顶点数」取 max，不以 000033 自身为定义项。入口检查放行后，这一版内容上未发现要改处。\n\n【一处提示（非 finding，未落台账）】stmt:000043 的在册字面「即 G 中最大团的顶点数」与 000033 互指；本稿第 2 步自己给了 cliques 上的 max 形式所以本稿无循环，但 0043 字面那处互指属 0043 的事，不在这一份的判定范围。",
+  "evidence": [
+    "manuscripts/B/b-proof-000033.md",
+    "stmt:000033",
+    "stmt:000030",
+    "stmt:000043",
+    "v-000002",
+    "v-000003",
+    "verify.cited_surface:checked=false:surface_n=0",
+    "verify.verify_proof:reason=dependency_section_unreadable"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 8,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 13,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000045"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 6,
+    "tokens_in": 259330,
+    "tokens_out": 12192,
+    "usd": 0.010124,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 6,
+    "no_request_calls": 0,
+    "hit": 245504,
+    "miss": 13826,
+    "unknown_calls": 0,
+    "tokens_in": 259330,
+    "hit_rate": 0.9467,
+    "mismatched_calls": 0,
+    "saved_usd": 0.036091,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 77.922,
+  "end_ts": "2026-12-22T21:10:35+08:00",
+  "notes": [
+    "缓存读数：命中 245504 / 未命中 13826 token，命中率 94.7%（6 次调用）；按 modelcost 口径估算可省 约 0.036091 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "没查成（不是「成立」、也不是已落台账的「有毛病」）：`verify.verify_proof(statement_id=000033, proof_manuscript=manuscripts/B/b-proof-000033.md, defect_scope=proof)` 在入口检查处提前返回：`checked=false`、`reason/kinds=dependency_section_unreadable`、`detail=「manuscripts/B/b-proof-000033.md 的 `## 依赖` 段不合格（dependency_section_unreadable）⇒ 不审、不落签：按三列表头（引用 / 命题号 / 用在哪一步）重写那一节再来」`。`proof_sha256=\"\"`、`findings=[]`、`signed_bit3=false`、`sign_issuance.issued=false`、`streak=0` —— 未落 `verifications/000033.jsonl` 行，未颁发任何签。`verify.cited_surface` 给了同一诊断：`checked=false`、`surface_n=0`、`why=手稿的依赖段读不懂（`## 依赖`，第 24 行起）：第 24 行——这一行读出来 5 列，应有 3 列：['第 2 步原句「其顶点数同为 ω(G) := max{', 'A', ': A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义）」', 'stmt:000043', '第 2 步（记号 ω(G) 的定义）']`。\n\n【缺陷指到步号】defect_step = 2（正文第 2 步）。原文逐字（manuscripts/B/b-proof-000033.md 第 24 行，`## 依赖` 第 2 行）：`| 第 2 步原句「其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义）」 | stmt:000043 | 第 2 步（记号 ω(G) 的定义） |`。原因：引用格逐字引了含 `|` 的原句 `max{|A| : A 是 G 的团}`，两个 `|` 未转义 ⇒ markdown 表按 `|` 切出 5 列，整段 `## 依赖` 读不懂 ⇒ 依赖登记**仍未生效**（上一轮要补的两条：第 23 行 stmt:000030 那一行没有内部 `|`、读得成；第 24 行 stmt:000043 这一行把整节拖垮）。最小补法（给 B，不是我的活）：把该行修回 3 列 —— 把引用格里的 `|` 转义为 `\\|`，或只引不含 `|` 的片段（如「其顶点数同为 ω(G)」＋「该记号另在在册概念 clique number（stmt:000043）中定义」），三列表头（引用 / 命题号 / 用在哪一步）不变。修好后重送，我按新正文重读。\n\n【正文实质复核（读了，但**未落台账**，不作结论用）】四条我都过了一遍：第 1 步「空集是团」对 stmt:000030（clique，kind=concept，已审成立 v-000003）字面一致（其定义：A 诱导完全图，空集与单点集都诱导完全图）；第 2 步 ω(G) := max{|A| : A 是 G 的团} 对 stmt:000043（clique number，已审成立 v-000002）一致；第 4 步「无循环」在本页正文成立 —— 第 2 步的 ω 是对「团的顶点数」取 max，不以 000033 自身为定义项。入口检查放行后，这一版内容上未发现要改处。\n\n【一处提示（非 finding，未落台账）】stmt:000043 的在册字面「即 G 中最大团的顶点数」与 000033 互指；本稿第 2 步自己给了 cliques 上的 max 形式所以本稿无循环，但 0043 字面那处互指属 0043 的事，不在这一份的判定范围。",
+    "evidence": [
+      "manuscripts/B/b-proof-000033.md",
+      "stmt:000033",
+      "stmt:000030",
+      "stmt:000043",
+      "v-000002",
+      "v-000003",
+      "verify.cited_surface:checked=false:surface_n=0",
+      "verify.verify_proof:reason=dependency_section_unreadable"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "b-proof-000033 这一版没查成：`## 依赖` 第 2 步那一行引了含 `|` 的原句 max{|A| : …}，未转义 ⇒ 该段读不出（checked=false、surface_n=0），入口检查提前返回，未落台账、未签发；转义后重送",
+      "body": "## 结论：没查成（入口检查 `dependency_section_unreadable`），不是「成立」、也不是已落台账的「有毛病」\n\n- `verify.verify_proof(statement_id=000033, proof_manuscript=manuscripts/B/b-proof-000033.md, defect_scope=proof)` 返回 `checked=false` / `reason=dependency_section_unreadable` / `proof_sha256=\"\"` / `signed_bit3=false` / `sign_issuance.issued=false` / `streak=0`：**未落** `verifications/000033.jsonl` 行，**未颁发**任何签信封。\n- `verify.cited_surface` 同一诊断：`checked=false`、`surface_n=0`、`why=手稿的依赖段读不懂（`## 依赖`，第 24 行起）：第 24 行读出来 5 列，应有 3 列`。\n\n## 缺陷指到步号：defect_step = 2（正文第 2 步）\n\n原文逐字（第 24 行，`## 依赖` 第 2 行）：\n`| 第 2 步原句「其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在在册概念 clique number（stmt:000043）中定义）」 | stmt:000043 | 第 2 步（记号 ω(G) 的定义） |`\n\n为何不成立：引用格逐字抄了含 `|` 的原句 `max{|A| : A 是 G 的团}`，两个 `|` 未转义 ⇒ markdown 把这一行切成 5 列 ⇒ 整节 `## 依赖` 读不懂，依赖登记**仍未生效**（上一轮要补的两条：`stmt:000030` 那一行没有内部 `|`、读得成；`stmt:000043` 这一行把整节拖垮）。\n\n需补什么（最小补法，任一即可）：\n1. 把引用格里的 `|` 转义写成 `\\|`；或\n2. 把引用原文改成不含 `|` 的片段（例如只引「其顶点数同为 ω(G)」或「该记号另在在册概念 clique number（stmt:000043）中定义」）。\n保持三列表头（引用 / 命题号 / 用在哪一步）不变。改好后把新正文重送，我按新 sha 重读。\n\n## 正文实质复核（已读，但未落台账、不作结论用）\n\n四条都过了：①第 1 步「空集是团」与 stmt:000030（clique，concept，V 已审成立 v-000003，定义「诱导完全图」）字面一致；②第 2 步 ω(G) := max{|A| : A 是 G 的团} 与 stmt:000043（clique number，已审成立 v-000002）一致；③第 3 步范围与类型、④第 4 步「无循环」在正文成立（第 2 步的 ω 是对团的顶点数取 max，不以 000033 自身为定义项）。入口检查放行后，内容上我未发现要改处。\n\n## 一处提示（非 finding，未落台账）\n\nstmt:000043 的在册字面「即 G 中最大团的顶点数」与 000033 互指；本稿第 2 步给了 cliques 上的 max 形式所以本稿无循环，但 0043 字面那处互指属 0043 的事，不在这一份的判定范围。\n\n我没改一个字（不是我的活）。",
+      "refs": [
+        "stmt:000033",
+        "stmt:000030",
+        "stmt:000043"
+      ]
+    }
+  },
+  "task_id": "t-000585"
+}

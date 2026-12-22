@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:46:09+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1327,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"主定理合成推论稿已完成并通过 V 签：manuscripts/F/f-proof-000003.md（稿号 000003，正文 sha 3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8），V 判词「成立」（零 finding，V1 / t-000300，签落 out/vsigns/3c22…json，台账 verifications/pending/3c22….jsonl#u-000009，门槛 2/2）。计划 000001（problem_key triangle-orientation-k-regular-corollary）第 1 轮已落稿；attack.status 交付读数 coverage=1/1、delivered=true、close_problems 空。依赖三条均在册且 grade=pre_theorem、status=active：stmt:000066（度数条件引理）、stmt:000064（全局三角定向刻画）、stmt:000053（概念 regular graph）；更强结论所依的 stmt:000065 同样在册可用但未进本条证明（非必需）。待办：该命题尚未在 statements 落行，需 D 携带给 B 收录（按正文 sha 认领发号）。另：我板上有 t-000285（V 指 manuscripts/B/b-proof-000044.md 第 2 步缺陷，要 F 改）——不属本次派活、且不在本轮监控回合可动范围，未处理，如实上报由 D 裁决。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\F-20261222-194608-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 15, \"stop_reason\": \"final\", \"summons\": [\"V\"]}",
+ "payload_sha256": "e48b0ce22fe7d10fb729d24715d1b30cc736614562f4331c9d50307bc36a3b1f",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000277"
+}

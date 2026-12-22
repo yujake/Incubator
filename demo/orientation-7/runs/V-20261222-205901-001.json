@@ -1,0 +1,2008 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审 manuscripts/B/b-proof-000033.md：stmt:000033（概念 maximum clique）的良定义证明。判「成立」或「有毛病」，成立即签发。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000033.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A clique of G that is maximum; the corollary uses it as A w…\n\n- 标签：maximum clique\n\n## 命题\n\nA clique of G that is maximum; the corollary uses it as A when bounding extensions to B.\n\n## 证明\n\n**存在。** 设 G 为有限简单图（本文所论之图均为有限简单图，命题中的「G」按此解读）。G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团），按顶点数取最多者即得最大团，故最大团存在。\n\n**与选择无关。** 「最大」只按顶点数比较，不依赖顶点标号或代表元选取；任取一个最大团，其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在 clique number 一条定义），与取法无关。\n\n**范围与类型。** G 为有限简单图；A ⊆ V(G) 为团，最大团指 |A| 取到 ω(G) 的团；V(G) 有限。命题行末段「the corollary uses it as A when bounding extensions to B」是原文后文的用法注记，不属于本定义的内容。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念，不以 maximum clique 自身为定义项。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000033.md",
+          "encoding": "utf-8",
+          "bytes_read": 1343,
+          "total_bytes": 1343,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 729,
+          "shown_chars": 729,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "6cdbfabffe02aa6188af812d6fa1316a19b231c075458aeec18c4b39a1a5e2d8"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1201,
+        "tokens_in": 38961,
+        "tokens_out": 126,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000517"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000033"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000033",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "maximum clique",
+          "statement_text": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "statement_full": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+          "proof_text": "",
+          "source_lit_id": "000000",
+          "page_range": {
+            "start": 4,
+            "end": 4,
+            "label": "p. 4"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000000",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:23+08:00",
+          "created_by": "t-000011",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000033.md"
+          },
+          "manuscript_sha256": {
+            "1": "9f37ae2b62e6310949edcba956d579538efa2814f89ac30a32339b0181f36680"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000033",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000517"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "clique",
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "kind",
+            "status",
+            "source_lit_id"
+          ],
+          "limit": 50
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "clique",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000030",
+              "label": "clique",
+              "statement_full": "A set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。",
+              "kind": "concept",
+              "status": "active",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000033",
+              "label": "maximum clique",
+              "statement_full": "A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.",
+              "kind": "concept",
+              "status": "active",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000037",
+              "label": "disjoint cliques",
+              "statement_full": "Disjoint subsets A, B ⊆ V(G) that are cliques; Lemmas 9 and 12 use cliques of size 2 and 3, respectively.",
+              "kind": "concept",
+              "status": "active",
+              "source_lit_id": "000000"
+            },
+            {
+              "stmt_id": "000043",
+              "label": "clique number",
+              "statement_full": "图 G 的团数 ω(G)，即 G 中最大团的顶点数。",
+              "kind": "concept",
+              "status": "active",
+              "source_lit_id": "000000"
+            }
+          ],
+          "total": 4,
+          "returned": 4
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 4,
+          "returned": 4,
+          "matched_fields": {
+            "000030": [
+              "label"
+            ],
+            "000033": [
+              "label",
+              "statement_full"
+            ],
+            "000037": [
+              "label",
+              "statement_full"
+            ],
+            "000043": [
+              "label"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "kind",
+            "status",
+            "source_lit_id"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38144,
+        "prompt_cache_miss_tokens": 2435,
+        "tokens_in": 40579,
+        "tokens_out": 2085,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000517"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md"
+        },
+        "why": "核被审稿的被引面（依赖段 + 正文 stmt: 引用）是否为空"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39808,
+        "prompt_cache_miss_tokens": 1837,
+        "tokens_in": 41645,
+        "tokens_out": 3410,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000517"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000033",
+          "limit": 20
+        },
+        "why": "查 000033 此前审过没有、结论如何"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 1,
+          "items": [
+            {
+              "at": "2026-12-22T19:12:37+08:00",
+              "citation_checks": [],
+              "defect_step": 1,
+              "findings": [
+                {
+                  "detail": "第1步用“有限非空”推出可取顶点数最多者，这要求 V(G) 有限；命题正文没有这个前提，而第3步才写“V(G) 为有限集”。缺陷在命题层：应把 G 为有限图写进命题。否则在无限图中可能没有按顶点数最大的团。",
+                  "kind": "无条件前提",
+                  "level": "error",
+                  "step": 1
+                },
+                {
+                  "detail": "第2步出现 ω(G)，但证明没有定义它，也没有登记为先行概念；接着断言“文中用到的界只依赖这个数”，未给出该界或推导。不能据此落实“与选择无关”。",
+                  "kind": "未定义记号与无依据断言",
+                  "level": "error",
+                  "step": 2
+                },
+                {
+                  "detail": "命题原句“A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.”不是完整的定义陈述：没有明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。缺陷在命题层。",
+                  "kind": "命题层表述不清",
+                  "level": "error",
+                  "step": null
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000033.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000033.md",
+              "object_sha256": "54ec97fb1a54adb601bb21fa5f1cec5eda7830d298434c8f682368ba3550d989",
+              "producer_code": "t-000011",
+              "producer_name": "B-digest-1",
+              "producer_role": "B",
+              "proof_chars": 230,
+              "proof_sha256": "182b2cd0724c94d3a34e0f37fad984a6080e24522e2e8e5dc1bed00c79f2245d",
+              "quote": "G 的团全体是 V(G) 幂集的子集，有限非空（空集是团），取顶点数最多者即得最大团，故最大团存在。",
+              "review_call": "97457a4049fc",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000054",
+              "reviewer_task_id": "t-000054",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "statement",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "回复逐条指出第1步依赖未声明的有限性前提、第2步记号未定义且断言无依据，并明确称缺陷在命题层，故属于有缺陷要指出。",
+                "report_gap": ""
+              },
+              "statement_id": "000033",
+              "stmt_id": "000033",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 3,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V1",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "第1步用“有限非空”推出可取顶点数最多者，这要求 V(G) 有限；命题正文没有这个前提，而第3步才写“V(G) 为有限集”。",
+                    "why": "说明第1步存在性论证无条件依赖 V(G) 有限，命题层缺少有限图前提。"
+                  },
+                  {
+                    "quote": "第2步出现 ω(G)，但证明没有定义它，也没有登记为先行概念；接着断言“文中用到的界只依赖这个数”，未给出该界或推导。",
+                    "why": "说明第2步使用未定义记号且断言无依据，不能据此落实与选择无关。"
+                  },
+                  {
+                    "quote": "命题原句“A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.”不是完整的定义陈述：没有明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。",
+                    "why": "说明命题层陈述不清，缺少被定义项、A/B 来源与 maximum 的比较方式。"
+                  }
+                ],
+                "text": "指到第1步：存在性论证使用了“有限非空”来取顶点数最多者，但命题正文未声明 G 为有限图；第3步只把 V(G) 为有限集写成范围，未纳入命题。下一步在命题中补入“G 为有限图”这一前提，并检查无限图中按顶点数最大的团是否可能不存在。\n指到第2步：证明中出现 ω(G)，但未定义该记号，也未登记为先行概念；随后“文中用到的界只依赖这个数”的断言没有给出该界或推导。下一步补充 ω(G) 的定义或先行概念登记，给出该界及推导，再据此落实与选择无关。\n指到命题层：命题原句不是完整定义，未明确被定义项、A/B 的来源，以及“maximum”的比较方式（证明第2步才说按顶点数）。下一步补齐被定义项、A/B 来源及比较方式，或把相关约定前移。"
+              },
+              "why": "第1步的存在性论证依赖 V(G) 有限，但命题没有声明 G 为有限图；第3步仅把 V(G) 为有限集写成范围，未纳入命题。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 1 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 4
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40832,
+        "prompt_cache_miss_tokens": 1535,
+        "tokens_in": 42367,
+        "tokens_out": 4210,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000517"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "manuscripts/B",
+          "limit": 80
+        },
+        "why": "看 B 的证明手稿清单，找同族概念定义手稿的体例对照"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/B",
+          "entries": [
+            {
+              "name": "b-proof-000000.md",
+              "path": "manuscripts/B/b-proof-000000.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4217,
+              "mtime": "2026-12-22T19:04:01+08:00"
+            },
+            {
+              "name": "b-proof-000001.md",
+              "path": "manuscripts/B/b-proof-000001.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6039,
+              "mtime": "2026-12-22T19:24:00+08:00"
+            },
+            {
+              "name": "b-proof-000002.md",
+              "path": "manuscripts/B/b-proof-000002.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1655,
+              "mtime": "2026-12-22T19:16:14+08:00"
+            },
+            {
+              "name": "b-proof-000003.md",
+              "path": "manuscripts/B/b-proof-000003.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1517,
+              "mtime": "2026-12-22T19:17:37+08:00"
+            },
+            {
+              "name": "b-proof-000004.md",
+              "path": "manuscripts/B/b-proof-000004.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1441,
+              "mtime": "2026-12-22T19:11:00+08:00"
+            },
+            {
+              "name": "b-proof-000005.md",
+              "path": "manuscripts/B/b-proof-000005.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 457,
+              "mtime": "2026-12-22T18:54:09+08:00"
+            },
+            {
+              "name": "b-proof-000006.md",
+              "path": "manuscripts/B/b-proof-000006.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 556,
+              "mtime": "2026-12-22T18:54:10+08:00"
+            },
+            {
+              "name": "b-proof-000007.md",
+              "path": "manuscripts/B/b-proof-000007.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 563,
+              "mtime": "2026-12-22T18:54:10+08:00"
+            },
+            {
+              "name": "b-proof-000008.md",
+              "path": "manuscripts/B/b-proof-000008.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 676,
+              "mtime": "2026-12-22T18:54:10+08:00"
+            },
+            {
+              "name": "b-proof-000009.md",
+              "path": "manuscripts/B/b-proof-000009.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 573,
+              "mtime": "2026-12-22T18:54:10+08:00"
+            },
+            {
+              "name": "b-proof-000010.md",
+              "path": "manuscripts/B/b-proof-000010.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 591,
+              "mtime": "2026-12-22T18:54:10+08:00"
+            },
+            {
+              "name": "b-proof-000011.md",
+              "path": "manuscripts/B/b-proof-000011.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 497,
+              "mtime": "2026-12-22T18:54:11+08:00"
+            },
+            {
+              "name": "b-proof-000012.md",
+              "path": "manuscripts/B/b-proof-000012.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 526,
+              "mtime": "2026-12-22T18:54:11+08:00"
+            },
+            {
+              "name": "b-proof-000013.md",
+              "path": "manuscripts/B/b-proof-000013.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 695,
+              "mtime": "2026-12-22T18:54:11+08:00"
+            },
+            {
+              "name": "b-proof-000014.md",
+              "path": "manuscripts/B/b-proof-000014.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 555,
+              "mtime": "2026-12-22T18:54:11+08:00"
+            },
+            {
+              "name": "b-proof-000015.md",
+              "path": "manuscripts/B/b-proof-000015.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T18:54:11+08:00"
+            },
+            {
+              "name": "b-proof-000016.md",
+              "path": "manuscripts/B/b-proof-000016.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T18:54:12+08:00"
+            },
+            {
+              "name": "b-proof-000017.md",
+              "path": "manuscripts/B/b-proof-000017.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T18:54:12+08:00"
+            },
+            {
+              "name": "b-proof-000018.md",
+              "path": "manuscripts/B/b-proof-000018.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 533,
+              "mtime": "2026-12-22T18:54:12+08:00"
+            },
+            {
+              "name": "b-proof-000019.md",
+              "path": "manuscripts/B/b-proof-000019.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 553,
+              "mtime": "2026-12-22T18:54:12+08:00"
+            },
+            {
+              "name": "b-proof-000020.md",
+              "path": "manuscripts/B/b-proof-000020.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 512,
+              "mtime": "2026-12-22T18:54:13+08:00"
+            },
+            {
+              "name": "b-proof-000021.md",
+              "path": "manuscripts/B/b-proof-000021.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1756,
+              "mtime": "2026-12-22T19:35:38+08:00"
+            },
+            {
+              "name": "b-proof-000022.md",
+              "path": "manuscripts/B/b-proof-000022.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1310,
+              "mtime": "2026-12-22T19:13:39+08:00"
+            },
+            {
+              "name": "b-proof-000023.md",
+              "path": "manuscripts/B/b-proof-000023.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2008,
+              "mtime": "2026-12-22T20:49:08+08:00"
+            },
+            {
+              "name": "b-proof-000024.md",
+              "path": "manuscripts/B/b-proof-000024.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1465,
+              "mtime": "2026-12-22T19:39:06+08:00"
+            },
+            {
+              "name": "b-proof-000025.md",
+              "path": "manuscripts/B/b-proof-000025.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1341,
+              "mtime": "2026-12-22T19:21:29+08:00"
+            },
+            {
+              "name": "b-proof-000026.md",
+              "path": "manuscripts/B/b-proof-000026.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1212,
+              "mtime": "2026-12-22T19:25:08+08:00"
+            },
+            {
+              "name": "b-proof-000027.md",
+              "path": "manuscripts/B/b-proof-000027.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1639,
+              "mtime": "2026-12-22T19:25:30+08:00"
+            },
+            {
+              "name": "b-proof-000028.md",
+              "path": "manuscripts/B/b-proof-000028.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1377,
+              "mtime": "2026-12-22T19:26:16+08:00"
+            },
+            {
+              "name": "b-proof-000029.md",
+              "path": "manuscripts/B/b-proof-000029.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1335,
+              "mtime": "2026-12-22T19:26:49+08:00"
+            },
+            {
+              "name": "b-proof-000030.md",
+              "path": "manuscripts/B/b-proof-000030.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1400,
+              "mtime": "2026-12-22T19:38:16+08:00"
+            },
+            {
+              "name": "b-proof-000031.md",
+              "path": "manuscripts/B/b-proof-000031.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1021,
+              "mtime": "2026-12-22T19:27:21+08:00"
+            },
+            {
+              "name": "b-proof-000032.md",
+              "path": "manuscripts/B/b-proof-000032.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1174,
+              "mtime": "2026-12-22T19:18:49+08:00"
+            },
+            {
+              "name": "b-proof-000033.md",
+              "path": "manuscripts/B/b-proof-000033.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1343,
+              "mtime": "2026-12-22T19:27:27+08:00"
+            },
+            {
+              "name": "b-proof-000034.md",
+              "path": "manuscripts/B/b-proof-000034.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1082,
+              "mtime": "2026-12-22T19:27:44+08:00"
+            },
+            {
+              "name": "b-proof-000035.md",
+              "path": "manuscripts/B/b-proof-000035.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1068,
+              "mtime": "2026-12-22T19:16:33+08:00"
+            },
+            {
+              "name": "b-proof-000036.md",
+              "path": "manuscripts/B/b-proof-000036.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 938,
+              "mtime": "2026-12-22T19:27:48+08:00"
+            },
+            {
+              "name": "b-proof-000037.md",
+              "path": "manuscripts/B/b-proof-000037.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1236,
+              "mtime": "2026-12-22T19:18:33+08:00"
+            },
+            {
+              "name": "b-proof-000038.md",
+              "path": "manuscripts/B/b-proof-000038.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1347,
+              "mtime": "2026-12-22T19:33:33+08:00"
+            },
+            {
+              "name": "b-proof-000039.md",
+              "path": "manuscripts/B/b-proof-000039.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1834,
+              "mtime": "2026-12-22T20:50:53+08:00"
+            },
+            {
+              "name": "b-proof-000040.md",
+              "path": "manuscripts/B/b-proof-000040.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1724,
+              "mtime": "2026-12-22T20:54:37+08:00"
+            },
+            {
+              "name": "b-proof-000041.md",
+              "path": "manuscripts/B/b-proof-000041.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1242,
+              "mtime": "2026-12-22T19:34:26+08:00"
+            },
+            {
+              "name": "b-proof-000042.md",
+              "path": "manuscripts/B/b-proof-000042.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1782,
+              "mtime": "2026-12-22T20:50:50+08:00"
+            },
+            {
+              "name": "b-proof-000043.md",
+              "path": "manuscripts/B/b-proof-000043.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1137,
+              "mtime": "2026-12-22T19:17:52+08:00"
+            },
+            {
+              "name": "b-proof-000044.md",
+              "path": "manuscripts/B/b-proof-000044.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2318,
+              "mtime": "2026-12-22T19:47:53+08:00"
+            },
+            {
+              "name": "b-proof-000045.md",
+              "path": "manuscripts/B/b-proof-000045.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1936,
+              "mtime": "2026-12-22T20:55:30+08:00"
+            },
+            {
+              "name": "b-proof-000046.md",
+              "path": "manuscripts/B/b-proof-000046.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1091,
+              "mtime": "2026-12-22T19:14:33+08:00"
+            },
+            {
+              "name": "b-proof-000047.md",
+              "path": "manuscripts/B/b-proof-000047.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1004,
+              "mtime": "2026-12-22T19:28:42+08:00"
+            },
+            {
+              "name": "b-proof-000048.md",
+              "path": "manuscripts/B/b-proof-000048.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1294,
+              "mtime": "2026-12-22T19:16:48+08:00"
+            },
+            {
+              "name": "b-proof-000049.md",
+              "path": "manuscripts/B/b-proof-000049.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1282,
+              "mtime": "2026-12-22T19:17:40+08:00"
+            },
+            {
+              "name": "b-proof-000050.md",
+              "path": "manuscripts/B/b-proof-000050.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1340,
+              "mtime": "2026-12-22T19:18:51+08:00"
+            },
+            {
+              "name": "b-proof-000051.md",
+              "path": "manuscripts/B/b-proof-000051.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 764,
+              "mtime": "2026-12-22T18:55:34+08:00"
+            },
+            {
+              "name": "b-proof-000052.md",
+              "path": "manuscripts/B/b-proof-000052.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 615,
+              "mtime": "2026-12-22T18:55:34+08:00"
+            },
+            {
+              "name": "b-proof-000053.md",
+              "path": "manuscripts/B/b-proof-000053.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 589,
+              "mtime": "2026-12-22T18:55:35+08:00"
+            },
+            {
+              "name": "b-proof-000054.md",
+              "path": "manuscripts/B/b-proof-000054.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 628,
+              "mtime": "2026-12-22T18:55:35+08:00"
+            },
+            {
+              "name": "b-proof-000055.md",
+              "path": "manuscripts/B/b-proof-000055.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 542,
+              "mtime": "2026-12-22T18:55:36+08:00"
+            },
+            {
+              "name": "b-proof-000056.md",
+              "path": "manuscripts/B/b-proof-000056.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 566,
+              "mtime": "2026-12-22T18:55:36+08:00"
+            },
+            {
+              "name": "b-proof-000057.md",
+              "path": "manuscripts/B/b-proof-000057.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 602,
+              "mtime": "2026-12-22T18:55:38+08:00"
+            },
+            {
+              "name": "b-proof-000058.md",
+              "path": "manuscripts/B/b-proof-000058.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 583,
+              "mtime": "2026-12-22T18:55:38+08:00"
+            },
+            {
+              "name": "b-proof-000059.md",
+              "path": "manuscripts/B/b-proof-000059.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 577,
+              "mtime": "2026-12-22T18:55:39+08:00"
+            },
+            {
+              "name": "b-proof-000060.md",
+              "path": "manuscripts/B/b-proof-000060.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 608,
+              "mtime": "2026-12-22T18:55:39+08:00"
+            },
+            {
+              "name": "b-proof-000061.md",
+              "path": "manuscripts/B/b-proof-000061.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 756,
+              "mtime": "2026-12-22T18:55:40+08:00"
+            },
+            {
+              "name": "b-proof-000062.md",
+              "path": "manuscripts/B/b-proof-000062.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1669,
+              "mtime": "2026-12-22T19:16:23+08:00"
+            },
+            {
+              "name": "b-proof-000063.md",
+              "path": "manuscripts/B/b-proof-000063.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3527,
+              "mtime": "2026-12-22T19:25:56+08:00"
+            },
+            {
+              "name": "b-proof-000064.md",
+              "path": "manuscripts/B/b-proof-000064.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 516,
+              "mtime": "2026-12-22T19:20:00+08:00"
+            },
+            {
+              "name": "b-proof-000065.md",
+              "path": "manuscripts/B/b-proof-000065.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 645,
+              "mtime": "2026-12-22T19:20:01+08:00"
+            },
+            {
+              "name": "b-proof-000066.md",
+              "path": "manuscripts/B/b-proof-000066.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 457,
+              "mtime": "2026-12-22T19:20:02+08:00"
+            },
+            {
+              "name": "b-proof-000067.md",
+              "path": "manuscripts/B/b-proof-000067.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 556,
+              "mtime": "2026-12-22T19:20:03+08:00"
+            },
+            {
+              "name": "b-proof-000068.md",
+              "path": "manuscripts/B/b-proof-000068.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 563,
+              "mtime": "2026-12-22T19:20:04+08:00"
+            },
+            {
+              "name": "b-proof-000069.md",
+              "path": "manuscripts/B/b-proof-000069.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 676,
+              "mtime": "2026-12-22T19:20:05+08:00"
+            },
+            {
+              "name": "b-proof-000070.md",
+              "path": "manuscripts/B/b-proof-000070.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 573,
+              "mtime": "2026-12-22T19:20:05+08:00"
+            },
+            {
+              "name": "b-proof-000071.md",
+              "path": "manuscripts/B/b-proof-000071.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 591,
+              "mtime": "2026-12-22T19:20:06+08:00"
+            },
+            {
+              "name": "b-proof-000072.md",
+              "path": "manuscripts/B/b-proof-000072.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 497,
+              "mtime": "2026-12-22T19:20:07+08:00"
+            },
+            {
+              "name": "b-proof-000073.md",
+              "path": "manuscripts/B/b-proof-000073.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 526,
+              "mtime": "2026-12-22T19:20:08+08:00"
+            },
+            {
+              "name": "b-proof-000074.md",
+              "path": "manuscripts/B/b-proof-000074.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 695,
+              "mtime": "2026-12-22T19:20:15+08:00"
+            },
+            {
+              "name": "b-proof-000075.md",
+              "path": "manuscripts/B/b-proof-000075.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 555,
+              "mtime": "2026-12-22T19:20:23+08:00"
+            },
+            {
+              "name": "b-proof-000076.md",
+              "path": "manuscripts/B/b-proof-000076.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T19:20:28+08:00"
+            },
+            {
+              "name": "b-proof-000077.md",
+              "path": "manuscripts/B/b-proof-000077.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T19:20:29+08:00"
+            },
+            {
+              "name": "b-proof-000078.md",
+              "path": "manuscripts/B/b-proof-000078.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 424,
+              "mtime": "2026-12-22T19:20:30+08:00"
+            },
+            {
+              "name": "b-proof-000079.md",
+              "path": "manuscripts/B/b-proof-000079.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 533,
+              "mtime": "2026-12-22T19:20:32+08:00"
+            }
+          ],
+          "total": 93,
+          "returned": 80,
+          "truncated": true
+        },
+        "error": "",
+        "meta": {
+          "total": 93,
+          "returned": 80,
+          "truncated": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：1；第 2 条 fs.list 成功：93。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 5,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_verifications 成功：1；第 2 条 fs.list 成功：93。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 4,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              4,
+              5
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000517"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000030.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A set of vertices that induces a complete graph.；团；正文中当 A 为…\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=a2bae3163cdccfe7cf51b5477463c36c24bfbfa370248c96046586b58997db9f；时间=2026-12-22T19:38:16+08:00；签名者=secretary:B；台账=verifications/000030.jsonl#v-000003；手稿号=000030\n- 标签：clique\n\n## 命题\n\nA set of vertices that induces a complete graph.；团；正文中当 A 为团时定义 mA,B 并使用界。\n\n## 证明\n\n**存在。** 定义式：设 G 为有限简单图，A ⊆ V(G) 称为团，当且仅当 A 的任意两个不同顶点在 G 中相邻（即 G[A] 是完全图）。空集与任一单点集都诱导完全图，故团存在（候选集合取自 V(G) 的幂集，有限且非空）。命题行末段提及的 mA,B 与「界」是原文后文的记号，不属本定义的内容。\n\n**与选择无关。** 「诱导完全图」只看 G 的邻接关系，与顶点标号、子集的列举次序无关。\n\n**范围与类型。** A ⊆ V(G)，V(G) 为有限集；量词域为幂集，非空。\n\n**无循环。** 只用到「完全图」「诱导子图」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000030.md",
+          "encoding": "utf-8",
+          "bytes_read": 1400,
+          "total_bytes": 1400,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 25,
+          "total_lines": 25,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 25 行",
+          "file_chars": 756,
+          "shown_chars": 756,
+          "line_range": [
+            1,
+            25
+          ],
+          "sha256": "75cca5f2a9ec3d2d43bbd87fef3caa5d5e6cbd37a5da31fbd571e9b79a2ef238"
+        },
+        "multi_call": {
+          "turn_index": 6,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 6
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41600,
+        "prompt_cache_miss_tokens": 5778,
+        "tokens_in": 47378,
+        "tokens_out": 4769,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000517"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000043.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：图 G 的团数 ω(G)，即 G 中最大团的顶点数。\n\n- V 签：已签=true；判词=成立；连续=2/2；正文sha=3ef3667b6cf86cb3fb5f54c753e05da145901abd862f9cd9cc6ddc8e4a36cc6c；时间=2026-12-22T19:17:52+08:00；签名者=secretary:B；台账=verifications/000043.jsonl#v-000002；手稿号=000043\n- 标签：clique number\n\n## 命题\n\n图 G 的团数 ω(G)，即 G 中最大团的顶点数。\n\n## 证明\n\n**存在。** G 的团全体取自 V(G) 的幂集，有限非空；其中最大团的顶点数存在，是确定的非负整数，故 ω(G) 有定义。\n\n**与选择无关。** 它是「所有团的顶点数」的最大值，只依赖 G 的邻接关系；任取一个最大团得到的数相同。\n\n**范围与类型。** G 为有限简单图；值域为非负整数，量词域有限非空。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000043.md",
+          "encoding": "utf-8",
+          "bytes_read": 1137,
+          "total_bytes": 1137,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 25,
+          "total_lines": 25,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 25 行",
+          "file_chars": 598,
+          "shown_chars": 598,
+          "line_range": [
+            1,
+            25
+          ],
+          "sha256": "aba1ba361076f7f7684eefc29f8b45676685749d0967b0ee18b13eb7a34d2faf"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 6,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 7,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 6,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              6,
+              7
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000517"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000033",
+          "proof_manuscript": "manuscripts/B/b-proof-000033.md",
+          "defect_scope": "proof",
+          "readonly_facts": "命题行 statements 000033：kind=concept，origin=external_lit，source_lit_id=000000，status=active，statement_full=「A clique of G that is maximum; the corollary uses it as A when bounding extensions to B.」；被审稿 manuscripts/B/b-proof-000033.md 全文 sha256=6cdbfabffe02aa6188af812d6fa1316a19b231c075458aeec18c4b39a1a5e2d8，共 24 行。verify.cited_surface 返回 surface_n=0、not_in_ledger=[]、problems=[]（## 依赖 段为空表，正文无 stmt: 引用）。verify.list_verifications(000033) 共 1 行：v-000001，有毛病，第 1 轮，正文 sha 182b2cd0…，缺陷归类 statement；本版正文已改写（引文「有限非空／取顶点数最多者」→「有限且非空／按顶点数取最多者」，并新增「本文所论之图均为有限简单图，命题中的 G 按此解读」、ω(G) := max{|A| : A 是 G 的团} 的内联定义、以及「命题行末段是原文后文的用法注记」的说明），正文 sha 已变。同族概念手稿 000030（clique）、000043（clique number）同体例、已判成立并落签（连续 2/2）。",
+          "why": "按写成后的样子整体重读 manuscripts/B/b-proof-000033.md 并落验证记录；本轮归类 defect_scope=proof（命题行是 lit:000000 的原文引用不动，所需澄清已在证明正文给出）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000033",
+          "verification_id": "v-000002",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "level": "error",
+              "step": 1,
+              "kind": "缺必要概念依赖",
+              "detail": "第1步原文「空集是团」已实际用到已签的 clique 概念（同族概念手稿 000030）；第2步「该记号另在 clique number 一条定义」又涉及 clique number（000043）。证明的 ## 依赖 段为空表，未登记这些必要概念依赖；应补入相应在册概念依赖行。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "5b042b3bcb3286b740f52f6296a088bd34c945be49f733aa999226932a28f8a8",
+          "proof_chars": 416,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "**存在。** 设 G 为有限简单图（本文所论之图均为有限简单图，命题中的「G」按此解读）。G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团），按顶点数取最多者即得最大团，故最大团存在。\n\n**与选择无关。** 「最大」只按顶点数比较，不依赖顶点标号或代表元选取；任取一个最大团，其顶点数同为 ω(G) := max{|A| : A 是 G 的团}（该记号另在 clique number 一条定义），与取法无关。\n\n**范围与类型。** G 为有限简单图；A ⊆ V(G) 为团，最大团指 |A| 取到 ω(G) 的团；V(G) 有限。命题行末段「the corollary uses it as A when bounding extensions to B」是原文后文的用法注记，不属于本定义的内容。\n\n**无循环。** 只用到「clique」「顶点数」等先行概念，不以 maximum clique 自身为定义项。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000033",
+            "proof_no": 1,
+            "proof_sha256": "5b042b3bcb3286b740f52f6296a088bd34c945be49f733aa999226932a28f8a8",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000002）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000039",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000039.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000542",
+                "key": "v-review@v-review-000039",
+                "role": "B",
+                "parent_task_id": "t-000011",
+                "reason": "已投给 t-000011 的板项 t-000542",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000039.md`\n- 被审稿：`manuscripts/B/b-proof-000033.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000033.jsonl#v-000002`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000039.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000033.jsonl#v-000002",
+          "reason": "v-000002：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "该回复指认证明第1步使用了在册概念「团」却未在「## 依赖」登记必要概念依赖，属于稿件依赖登记不合契约的缺陷，而非仅文风建议。",
+            "basis": [
+              "\"verdict\": \"有毛病\"",
+              "\"defect_step\": 1",
+              "\"第1步原文「空集是团」已实际用到已签的 clique 概念（同族概念手稿 000030）；第2步「该记号另在 clique number 一条定义」又涉及 clique number（000043）。证明的 ## 依赖 段为空表，未登记这些必要概念依赖；应补入相应在册概念依赖行。\""
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "001746",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 1692,
+              "prompt_sha256": "7e1a7be2ed88b0773336bf273d7726ae338cefa8fc00f61f46c7e02a49aeb7ae",
+              "tokens": 2242,
+              "usd": 0.000475
+            },
+            "verdict": "有毛病",
+            "defect_step": 1,
+            "fault_kind": "contract",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000033",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"空集是团\", \"why\": \"第1步已直接使用在册概念「团」，第2步又提到 clique number，但 ## 依赖 为空表，缺必要概念依赖。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"缺必要概念依赖\", \"detail\": \"第1步原文「空集是团」已实际用到已签的 clique 概念（同族概念手稿 000030）；第2步「该记号另在 clique number 一条定义」又涉及 clique number（000043）。证明的 ## 依赖 段为空表，未登记这些必要概念依赖；应补入相应在册概念依赖行。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              }
+            },
+            "defect_scope": "style",
+            "defect_step_basis": "回复明确写道「第1步原文「空集是团」已实际用到已签的 clique 概念」，故定位第1步。"
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "contract",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/2",
+              "row=v-000002"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000033",
+              "proof_no": 1,
+              "sha": "5b042b3bcb3286b740f52f6296a088bd34c945be49f733aa999226932a28f8a8",
+              "verification_id": "v-000002",
+              "verdict": "有毛病",
+              "round": 2,
+              "unresolved_errors": 1,
+              "rows": 2,
+              "proof_rows": 2,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "有毛病",
+                  "round": 1,
+                  "at": "2026-12-22T19:12:37+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "182b2cd0724c94d3a34e0f37fad984a6080e24522e2e8e5dc1bed00c79f2245d",
+                  "signed_bit3": false,
+                  "unresolved_errors": 3,
+                  "why": "第1步的存在性论证依赖 V(G) 有限，但命题没有声明 G 为有限图；第3步仅把 V(G) 为有限集写成范围，未纳入命题。"
+                }
+              ],
+              "superseded_total": 1,
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000033.jsonl",
+              "why": "000033#p1 的现行正文（sha 5b042b3bcb32…）最近一签是 v-000002：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：第1步已直接使用在册概念「团」，第2步又提到 clique number，但 ## 依赖 为空表，缺必要概念依赖。）；更早的 1 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000033"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "contract",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000002",
+              "review_call": "adb01ddd00d2",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000033",
+            "manuscript_id": "000033",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "这一次送审自己带 `defect_scope=proof`：V 说缺陷不在命题层 ⇒ 上一次的命题层归类（v-000001）算撤回（出路 (ii)）；这一趟照常判",
+            "statement_id": "000033",
+            "rows": 1,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {
+              "verification_id": "v-000001",
+              "at": "2026-12-22T19:12:37+08:00",
+              "defect_step": 1,
+              "proof_sha256": "182b2cd0724c94d3a34e0f37fad984a6080e24522e2e8e5dc1bed00c79f2245d",
+              "detail": "回复逐条指出第1步依赖未声明的有限性前提、第2步记号未定义且断言无依据，并明确称缺陷在命题层，故属于有缺陷要指出。"
+            },
+            "retraction": {
+              "source": "this_submission",
+              "verification_id": "",
+              "at": "",
+              "axis": "fault",
+              "defect_scope": "proof"
+            },
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "指到第1步：第1步正文已实际使用在册概念 clique（同族概念手稿 000030），第2步又涉及 clique number（000043）。问题：证明的「## 依赖」段为空表，这些必要概念依赖未登记。下一步：把相应在册概念依赖行补入「## 依赖」段。",
+            "findings": [
+              {
+                "quote": "空集是团",
+                "why": "第1步已实际用到一个在册概念 clique，该概念来自同族概念手稿 000030。"
+              },
+              {
+                "quote": "证明的 ## 依赖 段为空表，未登记这些必要概念依赖；应补入相应在册概念依赖行。",
+                "why": "依赖段为空，必要概念依赖没有登记，需要补入相应在册概念依赖行。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：2 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "指到第1步：第1步正文已实际使用在册概念 clique（同族概念手稿 000030），第2步又涉及 clique number（000043）。问题：证明的「## 依赖」段为空表，这些必要概念依赖未登记。下一步：把相应在册概念依赖行补入「## 依赖」段。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"空集是团\", \"why\": \"第1步已直接使用在册概念「团」，第2步又提到 clique number，但 ## 依赖 为空表，缺必要概念依赖。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"缺必要概念依赖\", \"detail\": \"第1步原文「空集是团」已实际用到已签的 clique 概念（同族概念手稿 000030）；第2步「该记号另在 clique number 一条定义」又涉及 clique number（000043）。证明的 ## 依赖 段为空表，未登记这些必要概念依赖；应补入相应在册概念依赖行。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              },
+              "label": ""
+            },
+            "statement_id": "000033",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46592,
+        "prompt_cache_miss_tokens": 3107,
+        "tokens_in": 49699,
+        "tokens_out": 11673,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000517"
+    },
+    {
+      "index": 9,
+      "shape": "final",
+      "payload": {
+        "final": "结论：有毛病（本轮不签发）。\n\n台账：verifications/000033.jsonl#v-000002（本轮，第 1 步 defect_step=1，归类 defect_scope=proof，秘书语义判为 fault）；前一轮 v-000001 针对的是旧正文 sha（182b2cd0…），与本轮所审的稿不是同一份正文。\n\n【第 1 步的 finding：缺少必要的概念依赖】\n- 第 1 步原文「空集是团」已经实际用到在册概念「clique」（stmt:000030，概念手稿 manuscripts/B/b-proof-000030.md；已有 V 签，等级为先行概念）。\n- 第 2 步原文「该记号另在 clique number 一条定义」已经在正文中公开提到 clique number（stmt:000043，概念手稿 manuscripts/B/b-proof-000043.md；已有 V 签）。\n- 但是这份稿的 `## 依赖` 段是一张空表：我调用 verify.cited_surface(manuscripts/B/b-proof-000033.md) 后返回 surface_n=0、not_in_ledger=[]，段末又自述「正文里一条 `stmt:` 引用都没有」。一条概念被正文直接使用或点名，却没有写进依赖段，这属于六条审查角度中的「依赖面」漏登，因此判「有毛病」，并指到第 1 步。\n\n【六条角度的检查记录（其余角度没有发现需要改的地方）】\n① 前提：第 1 步已经声明「设 G 为有限简单图（本文所论之图均为有限简单图，命题中的『G』按此解读）」，取最大值时要用到的有限性前提写出来了，不算偷偷多用假设。② 计算：团的全体是 V(G) 幂集的子集，幂集有限；空集是团，所以这个集合非空；从有限非空集合中按顶点数取最大值，这一步成立。③ 逻辑：先给出「存在」，再给出「与选择无关」；ω(G):=max{|A|: A 是 G 的团} 作为解释（说明性定义）就地给出，所以第 2 步不再拿未定义的记号当依据；全文不需要 maximum clique 自身来定义。④ 强度：这里只是给概念做良定义，内容没有比原文更强。⑤ 与台账一致：命题正文与 statements 表的行逐字一致，只差行末的用法注记，稿内也已经说明。\n\n【补上与重送方式（给 B）】\n1) 在 `## 依赖` 段补上两支在册概念依赖（如：stmt:000030 clique，用在第 1 步「空集是团」；stmt:000043 clique number，用在第 2 步的 ω(G) 记号）；填写内容照依赖段的三个表头字段：F 的原话、命题号、用在哪一步。\n2) 即使只改依赖段，正文 sha 也会变化，而这一份稿（正文 sha 5b042b3b…）已经出现过 fault，框架不会给这一版发签；请按修改后的新稿重新送审，我会照常按新正文复核。\n3) 如果选择不补依赖段，就要把第 2 步里面那句提到「clique number 一条定义」的内容一并从正文中删掉，让依赖面的空表成为真实声明；不过「空集是团」仍然落在 clique 上，所以更干净的做法是补依赖行。",
+        "evidence": [
+          "stmt:000033",
+          "manuscripts/B/b-proof-000033.md",
+          "verifications/000033.jsonl#v-000002",
+          "verifications/000033.jsonl#v-000001",
+          "stmt:000030",
+          "stmt:000043",
+          "manuscripts/B/b-proof-000030.md",
+          "manuscripts/B/b-proof-000043.md"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48896,
+        "prompt_cache_miss_tokens": 4981,
+        "tokens_in": 53877,
+        "tokens_out": 2313,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000517"
+    }
+  ],
+  "final": "结论：有毛病（本轮不签发）。\n\n台账：verifications/000033.jsonl#v-000002（本轮，第 1 步 defect_step=1，归类 defect_scope=proof，秘书语义判为 fault）；前一轮 v-000001 针对的是旧正文 sha（182b2cd0…），与本轮所审的稿不是同一份正文。\n\n【第 1 步的 finding：缺少必要的概念依赖】\n- 第 1 步原文「空集是团」已经实际用到在册概念「clique」（stmt:000030，概念手稿 manuscripts/B/b-proof-000030.md；已有 V 签，等级为先行概念）。\n- 第 2 步原文「该记号另在 clique number 一条定义」已经在正文中公开提到 clique number（stmt:000043，概念手稿 manuscripts/B/b-proof-000043.md；已有 V 签）。\n- 但是这份稿的 `## 依赖` 段是一张空表：我调用 verify.cited_surface(manuscripts/B/b-proof-000033.md) 后返回 surface_n=0、not_in_ledger=[]，段末又自述「正文里一条 `stmt:` 引用都没有」。一条概念被正文直接使用或点名，却没有写进依赖段，这属于六条审查角度中的「依赖面」漏登，因此判「有毛病」，并指到第 1 步。\n\n【六条角度的检查记录（其余角度没有发现需要改的地方）】\n① 前提：第 1 步已经声明「设 G 为有限简单图（本文所论之图均为有限简单图，命题中的『G』按此解读）」，取最大值时要用到的有限性前提写出来了，不算偷偷多用假设。② 计算：团的全体是 V(G) 幂集的子集，幂集有限；空集是团，所以这个集合非空；从有限非空集合中按顶点数取最大值，这一步成立。③ 逻辑：先给出「存在」，再给出「与选择无关」；ω(G):=max{|A|: A 是 G 的团} 作为解释（说明性定义）就地给出，所以第 2 步不再拿未定义的记号当依据；全文不需要 maximum clique 自身来定义。④ 强度：这里只是给概念做良定义，内容没有比原文更强。⑤ 与台账一致：命题正文与 statements 表的行逐字一致，只差行末的用法注记，稿内也已经说明。\n\n【补上与重送方式（给 B）】\n1) 在 `## 依赖` 段补上两支在册概念依赖（如：stmt:000030 clique，用在第 1 步「空集是团」；stmt:000043 clique number，用在第 2 步的 ω(G) 记号）；填写内容照依赖段的三个表头字段：F 的原话、命题号、用在哪一步。\n2) 即使只改依赖段，正文 sha 也会变化，而这一份稿（正文 sha 5b042b3b…）已经出现过 fault，框架不会给这一版发签；请按修改后的新稿重新送审，我会照常按新正文复核。\n3) 如果选择不补依赖段，就要把第 2 步里面那句提到「clique number 一条定义」的内容一并从正文中删掉，让依赖面的空表成为真实声明；不过「空集是团」仍然落在 clique 上，所以更干净的做法是补依赖行。",
+  "evidence": [
+    "stmt:000033",
+    "manuscripts/B/b-proof-000033.md",
+    "verifications/000033.jsonl#v-000002",
+    "verifications/000033.jsonl#v-000001",
+    "stmt:000030",
+    "stmt:000043",
+    "manuscripts/B/b-proof-000030.md",
+    "manuscripts/B/b-proof-000043.md"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 10,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 16,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 7,
+    "tokens_in": 314506,
+    "tokens_out": 28586,
+    "usd": 0.021165,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 7,
+    "no_request_calls": 0,
+    "hit": 293632,
+    "miss": 20874,
+    "unknown_calls": 0,
+    "tokens_in": 314506,
+    "hit_rate": 0.9336,
+    "mismatched_calls": 0,
+    "saved_usd": 0.043163,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 375.297,
+  "end_ts": "2026-12-22T20:58:54+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 293632 / 未命中 20874 token，命中率 93.4%（7 次调用）；按 modelcost 口径估算可省 约 0.043163 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000550（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "结论：有毛病（本轮不签发）。\n\n台账：verifications/000033.jsonl#v-000002（本轮，第 1 步 defect_step=1，归类 defect_scope=proof，秘书语义判为 fault）；前一轮 v-000001 针对的是旧正文 sha（182b2cd0…），与本轮所审的稿不是同一份正文。\n\n【第 1 步的 finding：缺少必要的概念依赖】\n- 第 1 步原文「空集是团」已经实际用到在册概念「clique」（stmt:000030，概念手稿 manuscripts/B/b-proof-000030.md；已有 V 签，等级为先行概念）。\n- 第 2 步原文「该记号另在 clique number 一条定义」已经在正文中公开提到 clique number（stmt:000043，概念手稿 manuscripts/B/b-proof-000043.md；已有 V 签）。\n- 但是这份稿的 `## 依赖` 段是一张空表：我调用 verify.cited_surface(manuscripts/B/b-proof-000033.md) 后返回 surface_n=0、not_in_ledger=[]，段末又自述「正文里一条 `stmt:` 引用都没有」。一条概念被正文直接使用或点名，却没有写进依赖段，这属于六条审查角度中的「依赖面」漏登，因此判「有毛病」，并指到第 1 步。\n\n【六条角度的检查记录（其余角度没有发现需要改的地方）】\n① 前提：第 1 步已经声明「设 G 为有限简单图（本文所论之图均为有限简单图，命题中的『G』按此解读）」，取最大值时要用到的有限性前提写出来了，不算偷偷多用假设。② 计算：团的全体是 V(G) 幂集的子集，幂集有限；空集是团，所以这个集合非空；从有限非空集合中按顶点数取最大值，这一步成立。③ 逻辑：先给出「存在」，再给出「与选择无关」；ω(G):=max{|A|: A 是 G 的团} 作为解释（说明性定义）就地给出，所以第 2 步不再拿未定义的记号当依据；全文不需要 maximum clique 自身来定义。④ 强度：这里只是给概念做良定义，内容没有比原文更强。⑤ 与台账一致：命题正文与 statements 表的行逐字一致，只差行末的用法注记，稿内也已经说明。\n\n【补上与重送方式（给 B）】\n1) 在 `## 依赖` 段补上两支在册概念依赖（如：stmt:000030 clique，用在第 1 步「空集是团」；stmt:000043 clique number，用在第 2 步的 ω(G) 记号）；填写内容照依赖段的三个表头字段：F 的原话、命题号、用在哪一步。\n2) 即使只改依赖段，正文 sha 也会变化，而这一份稿（正文 sha 5b042b3b…）已经出现过 fault，框架不会给这一版发签；请按修改后的新稿重新送审，我会照常按新正文复核。\n3) 如果选择不补依赖段，就要把第 2 步里面那句提到「clique number 一条定义」的内容一并从正文中删掉，让依赖面的空表成为真实声明；不过「空集是团」仍然落在 clique 上，所以更干净的做法是补依赖行。",
+    "evidence": [
+      "stmt:000033",
+      "manuscripts/B/b-proof-000033.md",
+      "verifications/000033.jsonl#v-000002",
+      "verifications/000033.jsonl#v-000001",
+      "stmt:000030",
+      "stmt:000043",
+      "manuscripts/B/b-proof-000030.md",
+      "manuscripts/B/b-proof-000043.md"
+    ]
+  },
+  "task_id": "t-000517"
+}

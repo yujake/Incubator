@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:08:37+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4567,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"D 收口三件·逐项回执（台账号 t-000465，父 t-000001）\\n\\n【(1) exp:000004 / exp:000006 自称已签（suspect_self_signed）】\\n处置走的是①——经 E 送 V 会审两份穷举报告，两份都判「有毛病」，因此都没有签；另试②（如实降档），被受控拒绝 `row_not_yours`。\\n- exp:000004：exhaustion.md 字节 sha256 = ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5；V 判 defect_step=1（第⑦构成项有问题：报告头「档位 cross_check」与 manuscripts/E/e-proof-000000.md 的「档位 proof」不一致，①–⑥ 六项通过）；verify_proof 抛框架内部错，台账行未落（手稿 000034）。该实验行归 t-000007（E-enum-1）。\\n- exp:000006：exhaustion.md sha256 = e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec；V 判 defect_step=3（数字 ['1253','000005'] 在 code/exp/exp-000001.py 找不到对应循环/参数），判词 u-000010 落在 verifications/pending/0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl（object_sha256 = 该报告 sha），并生成板项 t-000475（必须改稿重送）。该实验行归 t-000311（E1）。\\n- 未落地原因：两行仍保持 evidence_kind=proof 且无签。降档尝试已被 `row_not_yours` 拒绝（行归 t-000007 / t-000311，E1 是 t-000468），需要转办。\\n→ 需你（M）转给原属实例 t-000007 / t-000311 各自修改自己的行：若降档，改为 evidence_kind=cross_check，并在 notes 写明「未获 V 签，不构成 proof 级证据」；若要保留 proof，则必须先修掉上面两处缺陷再重送 V（判词见 verifications/pending/…，手稿 000033/000034）。\\n\\n【(2) 21 条待修义务（V 判过缺陷的 b-proof 稿）】\\n- D 侧收到的 message 型板项 t-000223 / t-000235 / t-000250 / t-000261 / t-000265（各写「要谁改：F」）已是 item_state=done / item_close=acked。\\n- 已派 F1（t-000488）核了 5 份稿（manuscripts/B/b-proof-000023/000036/000039/000040/000042.md），并给出可直接粘贴的修稿正文：work/F/fixbrief-000023-000042.md（sha 582fda064412080cbbf7df064c84832596afc691ac687358a7462a9ebe8a20fc）。F 实测无 b-proof 写口（fs 拒 reserved_framework_artifact；adopt_claim 拒 adopt_family_forbidden；F→B 拒 forbidden_edge），于是发来请代唤 m000037。\\n- 已照它请代唤，派 B1（t-000492）落入 fixbrief、改 5 份稿，并顺带查 b-proof-000001 / b-proof-000063，重送 V 拿干净成立。B1 结局 done/no_result：被 conductor 自己叫停（.agentflow-stop，reason「义务 t-000552 已凭盘上证据收口 ⇒ 旧修复/重送链停手」），我这一条代改没有拿到回执。\\n- 其间 V 侧（手稿 000039–000043）的读数：stmt:000036 的 b-proof-000036 重审被判「成立」（可收录）；b-proof-000027、b-proof-000034、stmt:000028 仍判有毛病（后两份缺陷在命题层，b-proof-000040 重送被闸挡：statement_scope_fault_un",
+ "payload_sha256": "635cf56e463fa2e76c88db5d553de3680acd604fd550d71c7412f2bf88b0e62d",
+ "readings": {},
+ "role": "D",
+ "status": "done",
+ "task_id": "t-000465"
+}

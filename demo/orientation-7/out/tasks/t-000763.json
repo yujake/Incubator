@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:57:41+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2762,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"对 manuscripts/F/f-proof-000007.md（正文 sha d22ef9ba38069806ce17be92c1b478a876f4a6d6d81ff5017b2c9f69d0766cf8）复核：**有毛病**，defect_step=5。已落台账 verifications/pending/d22ef9ba38069806ce17be92c1b478a876f4a6d6d81ff5017b2c9f69d0766cf8.jsonl#u-000023；V 审阅报告 verifications/reviews/v-review-000051.md 已由秘书投给 F（t-000732 的板项 t-000772）。\\n\\nfindings（1 条）：[warning] 第 5 步 · 表述过强（非一一对应）· 原句「此时选择空间与全局三角定向一一对应」：按本步自己给的选择空间定义（每顶点取一个含它的三角形 + 循环定向，公共边相容），一个满足 (W) 的全局定向通常可产生多个这样的逐顶点选择，而一个选择也只固定被选三角形上的边、其余边方向未定，故两者至多是「相容选择存在 ⟺ 存在 (W) 的全局三角定向」的可满足性/可扩展性等价，不是一一对应。需把该句改成较弱的存在性等价；否则「穷尽无解即不存在全局三角定向」的依据在原句下不成立。\\n\\n其余核过、没找到要改的：第 1 步已不引 stmt:000002，只引 stmt:000005 / stmt:000049（均 kind=concept、status=active、grade=not_applicable —— 概念短路不参与等级链，作术语引用可用），cited_surface checked=true、problems=[]、not_in_ledger=[]；第 6 步口径已按 code 写明（undetermined 栏只数以 undetermined 开头者、ce_a/ce_b 按 c 真且 a/b 假无条件收集不看前缀、REPRO_RESULT 次序 ce→refutes / und→inconclusive / else supports），上一签 v-review-000049 的两条缺陷（第 5 步口径矛盾、第 1 步 abandoned 依赖）均已消；穷举证据七项机械检查过：程序 code/exp/exp-000001.py（sha 0a7566b3… 与行上 code_hash 一致）在可读、out/experiments/000008/exhaustion.md 三块齐、576=3+11+60+502 与 log 首行及四条 PROGRESS 一致、图层零剪枝且 (c)(a)(b) 同构不变、边界 n∈[4,7] 闭区间取到、判定层 DFS 穷尽非抽样、类别=穷举程序；T2 读数逐 n 与明面汇总（ce_a=ce_b=空、undetermined=0、supports）和第 8 步引文逐字对得上；第 9 步由 a_status/b_status 分情况推出 (c)⟹(W)、(c)⟹(S) 与第 2 步反向合起来逻辑闭合。\\n\\n附带读数（未单列 finding，改稿时可顺手写准）：第 3 步「exhaustive 顶格布尔 true」在 data/experiments.json 里其实位于该行 observations 内部（observations.exhaustive=true），不是行顶格字段。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-005741-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 18, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "4d6d2554b03a7fcadeb852cb3bcba2707583241f91a483beed1750eba5ed3f63",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000763"
+}

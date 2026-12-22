@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "rows": [
+    {
+      "question_id": "000002",
+      "origin": "agent-D-upper",
+      "requests": [
+        {
+          "request_id": "r-000007",
+          "topic": "设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-…",
+          "mode": "topical",
+          "at": "2026-12-22T18:45:16+08:00"
+        },
+        {
+          "request_id": "r-000013",
+          "topic": "设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-…",
+          "mode": "topical",
+          "at": "2026-12-22T21:24:03+08:00"
+        }
+      ]
+    },
+    {
+      "question_id": "000001",
+      "origin": "agent-D-lower",
+      "requests": [
+        {
+          "request_id": "r-000011",
+          "topic": "对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是…",
+          "mode": "topical",
+          "at": "2026-12-22T18:48:17+08:00"
+        }
+      ]
+    },
+    {
+      "question_id": "000000",
+      "origin": "agent-D-strong",
+      "requests": [
+        {
+          "request_id": "r-000012",
+          "topic": "设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定…",
+          "mode": "topical",
+          "at": "2026-12-22T19:36:01+08:00"
+        }
+      ]
+    }
+  ]
+}

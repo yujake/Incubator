@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:19:04+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4493,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"6 份 B 号概念良定义稿已逐份整体重读并落验证记录（verify.verify_proof，一篇一签）：**1 份成立、5 份有毛病**。\\n\\n| 命题号 | 标签 | 结论 | defect_step | 台账 | 签 |\\n|---|---|---|---|---|---|\\n| 000027 | extG(A, B) | 有毛病 | 4 | verifications/000027.jsonl#v-000001 | 不签发（V 稿 v-review-000009 → t-000098） |\\n| 000028 | transitive orientation | 有毛病 | 3 | verifications/000028.jsonl#v-000001 | 不签发（v-review-000013 → t-000114） |\\n| 000029 | transitive ordering | 有毛病 | 1 | verifications/000029.jsonl#v-000001 | 不签发（v-review-000016 → t-000129） |\\n| 000030 | clique | 有毛病 | 3 | verifications/000030.jsonl#v-000001 | 不签发（v-review-000019 → t-000140） |\\n| 000031 | dG(v, W) | 有毛病 | 1 | verifications/000031.jsonl#v-000001 | 不签发（v-review-000020 → t-000150） |\\n| 000032 | neighbors of v in W | 成立 | — | verifications/000032.jsonl#v-000002 | 已签发（连续 2/2，签块落在 manuscripts/B/b-proof-000032.md） |\\n\\n**逐条的 defect_step 与要补什么**\\n\\n1. **000027（第 4 步）** —— 「无循环」只笼统列了「compatible orientations / K↻3-free orientation / greedy/extremal 之前的计数概念」，未点名任何在册 id，`## 依赖` 为空 ⇒ 先行概念未定位。补：在 `## 依赖` 登记相应在册条目（000025 compatible orientations、000022 K↻3、000026 D(G,K↻3)）并写出 `stmt:` 引用。另有命题层一处：`## 命题` 未写出 `extG(A,B) := max{…}` 等式，建议把被定义项与最大值明确连成定义式。\\n2. **000028（第 3 步）** —— 命题是含混名词短语，未说明定义标的与量词范围（是对所有 K↻3-free 定向断言还是只断言存在），K↻3 与「诱导唯一顶点排序」未定义，第 3 步「有限非空、弧集映射」不足以补足；且第 2 步只证传递定向对应的线性顺序唯一，未补「完全图的 K↻3-free 定向必为传递定向」这一桥接（第 1、2 步都没有）。补：命题层写明术语与量词范围；第 1/2 步补桥接推导，或把命题限定为传递定向。\\n3. **000029（第 1 步）** —— 「由传递定向的存在性（见 transitive orientation）」把存在性诉诸未登记、无在册 id 的前驱，`## 依赖` 零行，同段未给构造 ⇒ 「存在」一项无支撑（只读读数 `verify.cited_surface` 对该稿的 surface 为空，确认无 `stmt:` 引用）。补：登记依赖（`stmt:000028`）或在本步内给出完全图上传递定向存在性的推导。\\n4. **000030（第 3 步）** —— 命题正文引入 `mA,B` 与「界」，但不给 B 的类型/范围、`mA,B` 的定义式与值域、界所界定的对象与量词顺序；第 3 步只写了 A ⊆ V(G)、V(G) 有限、幂集量词域非空，未覆盖这些符号。补：补全 `mA,B` 定义（含 B 的范围与值域），或删去该元描述。\\n5. **000031（第 1 步）** —— `## 命题` 只有一句名词短语，未引入被定义项 `dG(v,W)`，未给 G 有限、v∈V(G)、W⊆V(G) 与 `dG(v,W):=|N(v)∩W|`，这些是第 1 步才补出来的。补：命题层写全被定义项、定义式与参数范围。\\n6. **000032（无 finding，成立）** —— 四件清点齐备：第 1 步以集合分离给出显式构造（可为空集）、",
+ "payload_sha256": "3f19ccc4af01e05933192d4c63248fd6ecb87c2191370d2cae6c19a25113a3e9",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000057"
+}

@@ -1,0 +1,24 @@
+这是 triangle 的收尾第 4 跑（紧接 close3 的异常收束）：不改数学、不改论文 main.tex/PDF/MAPPING、不重跑 E 实验、不重新打开已放弃的承重结论。先把状态说清：
+- close3 的 M 在 03:09 以「交差：无事可做且没有任何计时器」结束（exit 0），**不是正常收工**：没有跑最终 conductor.closing machine_pass；当时 B1 t-000834 已结束、B t-000860 与 D t-000848 还在册 running（可能已无进程/子循环）。
+- close3 已把 block 49→3，done 730→802；B 已补/送签若干承重概念良定义（stmt:000005、000053 等）；B 已按 no_longer_needed 放弃 4 条 statements_unsigned + 7 条低价值概念；E 已 void 000004/000006（load_bearing suspect 欠账已清；该格对论文为 not_applicable，不是 theorem pass）。
+- 当前已知 blocker（只读实测 03:11）：v_sign_obligations open_owed=2、sign_without_row=2，均为 t-000719（b-register@000006@4977…，F f-proof-000006 有成立签）与 t-000784（b-register@000007@e391…，F f-proof-000007 有成立签）。同号 statements 000006/000007 是 concept（minimum outdegree/indegree，均已 abandoned）；这两份 F 稿实际证的是 stmt:000001（4≤n≤7 刻画），而 stmt:000001 也已被 B 以 no_longer_needed 放弃。故这两条是「签了但目标命题已放弃、不再需要收录」的旧义务，不是要重做数学。
+- 待办 pending 53：selfheal:concept-proof 46、tier 3、b-register 2（即 t-000719/t-000784）、d-handoff 1、notice 1；block 3（d-handoff + clock）。running 2（t-000848 D、t-000860 B，可能为无进程残行）。
+
+【第一步：接现场】
+1. conductor.state / conductor.watch / conductor.board(limit=500) + fs.search tasks.json 核 item_state/status；看 t-000848、t-000860 是否真在飞；没有活进程的残行按工具的正路收束（stop/wake/retire_child，别猜；能停就停，不能就如实留读数）。
+2. 先跑一次 conductor.closing（会按证据 reconcile；当前 v_sign 应仍报 2+2，load_bearing 应保持不 fail）。
+
+【第二步：清掉 t-000719 / t-000784（最后 2 条 v-sign 义务）】
+- 它们是 expects=work 的 b-register 义务，M 对 parent=None 的 B 板项有处置权；用 `conductor.void_items(item_ids=["t-000719","t-000784"], why=…)`，`why` 按工具要求的 `expects=work` 三档证据格式写「不再需要」：先看工具/手册要求的形如 `[不再需要] withdrawn=<…> :: <为什么>`；理由是：同号行是已放弃 concept；被签稿所证的 stmt:000001 也已按 no_longer_needed 放弃且论文不用，F 稿不收录、义务作废。若 M 被 not_authorized，如实读 refusal，派 B 走正路（B 的 own/statement 放弃写口；不许伪造完成）；若工具提示缺证据格，照提示补足，别绕开权限。
+- 不要再去改 statements 000006/000007 或复活 stmt:000001；不要为清账把承重项放弃。
+
+【第三步：pending 46+ 按价值清账（M 教法：全量看、按贡献度/相关度分诊）】
+- board_open_count 只数台账真板项，不含合成 pending_attack/pending_search（search 上限 20）；另看 fs/tasks 交叉核。
+- 逐条看 selfheal:concept-proof 等：对论文/承重证明确实要用的概念/定义 ⇒ 派 B/V/F 收（补良定义/送签/收录）；边角、已被替代、论文未引用的旧概念 ⇒ 优先放弃：命题/概念派 B 按 no_longer_needed（已放弃的不用重复）；对应的 expects=work 板项若确实不再需要，由 M 用 `void_items` 的「不再需要」三档证据正路撤（这正是你的处置权；t-000719/784 同法）；expects=ack 直接 void_items；block 的 work 项由 reconcile/证据收，别硬撞。
+- tier 3 / b-register 2 / d-handoff 1 / notice 1：按价值收或放弃；d-handoff 若已由现有 D 稿完成，用证据收口或让 D 补；notice 可直接 ack/void。
+- 承重/论文引用项（MAPPING path_order 的 12 条 + 论文直接用的概念）不能放弃；放弃每条必须写清 basis/why。
+
+【第四步：收工（必须真 normal close，不许提前交差）】
+- **不要**在还有 blocker 或还有在飞子代理时以「无事可做/没有计时器」交差！clock.wait_any 没有计时器不等于孩子都结束；用 conductor.watch / conductor.state / conductor.board 看实际运行与 pending。
+- 清完后再 conductor.closing：必须 `can_close=true` 且 `machine_pass=true`（failed=[]）；若仍有 blocker/unsat，如实回执并继续处理，不许 pseudo-final。
+- 只有 machine_pass=true 才 final（final 文本里抄上 closing 的机器读数与 pending/block 现状）；machine_pass 不成立就不得 final。

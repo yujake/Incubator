@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:54:09+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3972,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_bearing/suspect_self_signed）**。逐格读数如下。\\n\\n**（1）load_bearing/suspect_self_signed — 未清，卡点不在研究侧**（E 两趟 t-000591 / t-000623，手稿 000047/000048/000049/000050）：\\n· exp:000004：E 把 out/experiments/000004/exhaustion.md 档位 cross_check→proof（sha ebf06e33…→47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade），与 manuscripts/E/e-proof-000000.md 稿头一致。V 会审**七项机械会审全过、findings 为空、判词「成立」**（t-000607/t-000608 各一次、t-000624 一次，回执手稿 000049），但写盘那一步 verify_proof 三次确定性复现同一框架内部错 `ValueError: negative shift count` ⇒ verifications 台账行与签信封都没落，没有盖住 47e36acb… 的签。按「别反复重试」停手，已经报了 M 侧框架缺陷（手稿 000047 也这么写：请转 M/人修后重送）。\\n· exp:000006：exhaustion.md 已由 E 改过（sha b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975，去掉程序里对不上的 1253 / 000005 等数字），但既有 e-proof 稿 manuscripts/E/e-proof-000001.md E 侧无重落动作（reserved_framework_artifact），且这两行不归本趟 E 实例 ⇒ 降档吃 row_not_yours（上一趟 D 代降同样被拒）。\\n**结论**：这一格要动只能靠框架侧修 verify_proof 写盘 bug（exp:000004）＋ 放开行归属（exp:000006），不是改稿能补的。\\n\\n**（2）dependency_face — 已清**（B t-000618）：点名的 stmt:000026 走 own.ingest_manuscript(mode=apply, target_stmt_id=000026, cells=['dependencies'], manuscript=manuscripts/B/b-proof-000026.md) ⇒ rows_written=2（dep:000023 → stmt:000049，dep:000038 同族），并顺带补齐 stmt:000033；两条「必须收录」义务已收口。\\n\\n**（3）v_sign_obligations — 部分清，根因在板项状态与读面**（B t-000619，手稿 000051）：\\n· 已清：stmt:000033（t-000065）V 重签「成立」v-000005（sha 230abbbec…）并已收录 reviewed=true；stmt:000045（t-000069）signed=true（signed_sha 4766cc63…）已 submitted / ingested_to_ledger；旁证 stmt:000035 已签已提交。\\n· 重送后仍「有毛病」：000034（t-000078）与 000027（t-000099）各自 V 判第 1 步有毛病，且稿的 ## 证明 sha 与 v-000002 逐位相同（65d0b454… / 64f9ce98…）⇒ 同一份重送必原样打回。\\n· 卡点：tasks 表对 B 只给 visible-own（hidden_by_scope 616→619），23 条不在可见面；四个样本 t-000065 / t-000069 / t-000078 / t-000099 全是 status=block / item_state=block（ended 19:50:21，detail 写「优雅停止（user）… 由框架翻的 block」，parent_task_id=t-000001），而 block 是终态、框架回「不",
+ "payload_sha256": "6e9c2fb3fa846c3f99fb40234d462579fddb415303f7bb4d40ebd4d0b61306ac",
+ "readings": {},
+ "role": "D",
+ "status": "done",
+ "task_id": "t-000589"
+}

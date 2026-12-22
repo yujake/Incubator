@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:21:10+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4035,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"【终局】11 条检索请求全部 done=true：4 条 ok（各入库 1 篇，lit:000000–000003），7 条 all_rejected。全表待裁 0：94 条候选里 4 admitted / 90 rejected、pending=0（无跨委托残留）。B 收编回执：statements 概念行 60 条、relations 关系行 61 条，4 篇 literature 行均 processed=true。\\n\\n逐条终局（请求号 · topic · outcome · 理由）：\\n- r-000001 · orientation vertex directed triangle · ok → lit:000000（Counting Graph Orientations with No Directed Triangles, 2025）\\n- r-000002 · each vertex lies in a directed triangle · all_rejected · no_fulltext=14（源侧没下到，不是不存在）\\n- r-000003 · orientation directed C3 covering vertices · all_rejected · 各源正常返回、0 条题录可登记\\n- r-000004 · regular graph orientation triangles every vertex · ok → lit:000001（Cyclic Triangle Factors in Regular Tournaments, 2019）\\n- r-000005 · strongly connected orientation directed triangles · all_rejected · no_fulltext=15\\n- r-000006 · minimum degree orientation directed triangle · all_rejected · no_fulltext=8\\n- r-000007 · 中文题面句（k-正则定向三角）· all_rejected · 0 条题录（题面式说法，本不该直接当 topic）\\n- r-000008 · orientation every vertex in a directed triangle · ok → lit:000002（On short cycles in triangle-free oriented graphs, 2017）\\n- r-000009 · strongly connected orientation directed triangles（换源同式）· all_rejected · rejected_off_topic=15\\n- r-000010 · regular graph every vertex in a triangle · ok → lit:000003（On regular triangle-distinct graphs, 2024）\\n- r-000011 · 中文题面句 · all_rejected · 0 条题录\\n\\n三档交回：\\n【推广】① lit:000002 给出最小度型推广：最小出度 ≥ 0.3465n 的 n 顶点 digraph 含 triangle（rel:000009）；triangle-free oriented graph 在最小半度阈值下每个顶点都落在 4/5/6-圈上（rel:000014–000017），另有 Caccetta–Häggkvist 猜想（rel:000004）—— 把「每个顶点落在有向 3-圈」推广成「最小度条件下每个顶点落在指定长度有向圈」。② lit:000001 是更强的因子版本：正则竞赛图中的循环三角形因子（顶点不交的有向 3-圈覆盖全部顶点），其条件是最小半度型引理 δ0(G) ⩾ (1/2−c)n（rel:000059、rel:000060）。这两条就是与本问「k>n/2 正则图、可行定向」同族的最小度/因子型已知结果。\\n【类比】lit:000000 是反面一侧的同构问题：不含任何有向三角形的定向计数与极值刻画，唯一极值图为 balanced complete bipartite（rel:000019）—— 与 H-dicoloring / oriented coloring（避免有向 3-圈）同一侧；后者本次三式（r-000009 等）未取到可入库全文。lit:000003（regular triangle-distinct g",
+ "payload_sha256": "d6fb18dcc19bce14d3c56d44a79add839559478d7335a0d5c7794b289e50bd6d",
+ "readings": {},
+ "role": "A",
+ "status": "done",
+ "task_id": "t-000179"
+}

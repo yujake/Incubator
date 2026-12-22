@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:47:20+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3072,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核结论：有毛病（不签发）。v-000009 已落 verifications/000001.jsonl；被审稿 manuscripts/B/b-proof-000093.md（文件 sha256=bd159f13b2b8dfd3acf08d5f2458219ff2aca67cebda3a5d06ce0ef5fa7de830，## 证明 sha256=ea1d33d2241e22d505feaad275e87d94bb937cc788f1946c2b23c8e2e62f946b，由工具现算）。\\n\\ndefect_step=5。findings（两处）：\\n(1)【程序行为陈述错误, level=error, step=5】第 5 步原句：「被节点预算截断时记 a_status=undetermined_budget（该状态以 undetermined 开头，计入 undetermined 栏，不计入反例列表）」。按 code/exp/exp-000001.py（sha256 0a7566b3…e396）main() 的 T2 聚合（第 368–371 行）：`if r['a_status'].startswith('undetermined') or ...: d['undetermined'] += 1` 与 `if r['c'] and not r['a']: d['ce_a'].append(r['graph6'])` 是两段各自独立执行的判断，没有「undetermined 前缀就不入 ce_a」的排除；decide() 在截断零解分支里 a 保持初值 False、a_status='undetermined_budget'，而 c 必真（无 uncovered 顶点）⇒ 这样的图既计入 undetermined 栏，也会被 append 进 ce_a（b 同理可进 ce_b），并且全局 ce_a 非空会使 result='refutes'（第 386–388 行）而不是 inconclusive。本次实跑 undetermined=0，故 T2 读数与第 7–9 步的结论未受影响，但该句对程序行为的陈述本身为假。最小补法：把那句括号改写为与代码一致，例如「该状态以 undetermined 开头，故计入 undetermined 栏；此时 a 保持假，若 (c) 真则该图同时会被收进 ce_a（b 同理进 ce_b），并使 result=refutes」，或先改程序聚合再加回这句。\\n(2)【引用核实挡下, level=error】stmt:000002（concept 依赖）在本轮 citation_gate 被判 inadmissible（该 concept 当前不在册/不是 active，不能当合法依赖）；stmt:000005、stmt:000049 判 consistent。按规则 inadmissible 不许签。\\n\\n已核对无别的 finding 的面：第 1–2 步由定义直接展开，(W)⟹(c)、(S)⟹(W)⟹(c) 成立；第 3–4 步所引 exp:000008 的四件材料（experiments 行、code/exp/exp-000001.py、out/exp-logs/exp-000008.log、out/experiments/000008/exhaustion.md 三块）已读入 readonly_facts，576 个同构类、n=4:3/5:11/6:60/7:502 与日志首行及四条 PROGRESS 一致，无剪枝、同构不变性成立；第 6–9 步对 complete_strong/verify_orientation 与 T2 读数（c=a=b=2/7/36/282，ce_a=ce_b 空，undetermined=0）的复述与日志逐字相符；上一签 v-000007 指出的「绝不记成否」已在本次第 5 步改写中消去。\\n\\n按规则：同一 sha 已落 fault，本轮即终局，不再重送；请 F（经 B 转）按上列第 (1) 条最小补法改第 5 步（并把 000002 的在册/active 状态确认后再送），改后正文 sha 会变，届时重新送审。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-004720-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 18, \"stop_reason\": \"final\", \"summons\":",
+ "payload_sha256": "8f2a9179b4af74a0c0991a24c1f1754d0ab2bf658b0209c050e029d82183ad34",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000747"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:22:35+08:00",
+ "detail": "执行完成",
+ "outcome": "no_result",
+ "payload_bytes": 821,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已上报召唤者 D（reroute）：stmt:000062（←exp:000002）、stmt:000063（←exp:000003）已按 e-num 绿色通道登记：conjecture / strong_conjecture / cross_check。收工门 b_optimization_pending 拦：两条无 V 签、optimized 未记录，要写证明→V 重签→优化线收录。e-num 口径 proof_text 须留空、E 只给数值证据，B 没有可洗的证明。请裁：派 F 起草证明，或按无签数值猜想放行。；留言 m000019 已在它下一趟的收件箱里 —— 这一趟停在交出判断的那一步之后，等它处理完再续。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261222-192235-001.json\", \"messages\": [], \"outcome\": \"no_result\", \"status\": \"done\", \"steps\": 27, \"stop_reason\": \"escalated\", \"summons\": []}",
+ "payload_sha256": "39b46c9e89261dc0fd7482cc100229aca16bfa181d3047f6a60ff3fae7e06845",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000094"
+}

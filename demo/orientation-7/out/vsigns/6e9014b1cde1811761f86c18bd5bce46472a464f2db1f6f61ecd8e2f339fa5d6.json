@@ -1,0 +1,92 @@
+{
+  "artifact_path": "manuscripts/B/b-proof-000038.md",
+  "artifact_sha": "6e9014b1cde1811761f86c18bd5bce46472a464f2db1f6f61ecd8e2f339fa5d6",
+  "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+  "at": "2026-12-22T19:33:33+08:00",
+  "count": 2,
+  "count_unit": "manuscript+proof_sha256",
+  "counted_by": "sign_counting",
+  "crossed_calls": 1,
+  "decided_by": "secretary_judge",
+  "envelope": {
+    "at": "2026-12-22T19:33:33+08:00",
+    "issued_by": "agent-V-V8",
+    "kind": "v-sign-issued",
+    "to": "secretary:B"
+  },
+  "ledger": "verifications/000038.jsonl#v-000003",
+  "legacy": false,
+  "manuscript_write": {
+    "artifact": {
+      "bytes": 1347,
+      "checked": true,
+      "path": "manuscripts/B/b-proof-000038.md",
+      "producer": "agentflow.vsigns",
+      "registered": true,
+      "sha256": "27556fe7c6a73f141db0f0ad0574ea9c7ca694f32af77db4b2d8094078761bf2",
+      "why": "签块落盘后重登记：sha256=27556fe7c6a7… bytes=1347"
+    },
+    "body_mismatch": false,
+    "body_sha256": "6e9014b1cde1811761f86c18bd5bce46472a464f2db1f6f61ecd8e2f339fa5d6",
+    "code": "",
+    "idempotent": false,
+    "line": 3,
+    "missing": false,
+    "path": "manuscripts/B/b-proof-000038.md",
+    "reading": {
+      "at": "2026-12-22T19:33:33+08:00",
+      "found": true,
+      "identity_state": "resolved",
+      "identity_why": "签块的手稿号 000038 与这一份稿相同",
+      "ledger": "verifications/000038.jsonl#v-000003",
+      "manuscript_id": "000038",
+      "manuscript_key": "000038",
+      "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=6e9014b1cde1811761f86c18bd5bce46472a464f2db1f6f61ecd8e2f339fa5d6；时间=2026-12-22T19:33:33+08:00；签名者=secretary:B；台账=verifications/000038.jsonl#v-000003；手稿号=000038",
+      "need": 2,
+      "problem": "",
+      "proof_sha256": "6e9014b1cde1811761f86c18bd5bce46472a464f2db1f6f61ecd8e2f339fa5d6",
+      "signed": true,
+      "signer": "secretary:B",
+      "statement_id": "",
+      "streak": 2,
+      "verdict": "成立"
+    },
+    "signed_sha256": "6e9014b1cde1811761f86c18bd5bce46472a464f2db1f6f61ecd8e2f339fa5d6",
+    "state": "written",
+    "why": "签块写进 `manuscripts/B/b-proof-000038.md` 第 3 行（连续 2/2）",
+    "written": true
+  },
+  "need": 2,
+  "objections": [],
+  "passes": [
+    {
+      "at": "2026-12-22T19:33:15+08:00",
+      "axis": "clean",
+      "object_path": "manuscripts/B/b-proof-000038.md",
+      "object_sha256": "10914d9a1c6ab1a6b85c428fa7ea90d15b8849dfe9f6bbd89c91d79298449847",
+      "proof_sha256": "6e9014b1cde1811761f86c18bd5bce46472a464f2db1f6f61ecd8e2f339fa5d6",
+      "review_call": "6cb9f497ce82",
+      "review_pass": 1,
+      "round": 2,
+      "verdict": "成立",
+      "verification_id": "v-000002"
+    },
+    {
+      "at": "2026-12-22T19:33:33+08:00",
+      "axis": "clean",
+      "object_path": "manuscripts/B/b-proof-000038.md",
+      "object_sha256": "10914d9a1c6ab1a6b85c428fa7ea90d15b8849dfe9f6bbd89c91d79298449847",
+      "proof_sha256": "6e9014b1cde1811761f86c18bd5bce46472a464f2db1f6f61ecd8e2f339fa5d6",
+      "review_call": "6cb9f497ce82",
+      "review_pass": 2,
+      "round": 3,
+      "verdict": "成立",
+      "verification_id": "v-000003"
+    }
+  ],
+  "schema": "vsign/1",
+  "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+  "streak": 2,
+  "verdict": "成立",
+  "written_by": "secretary:B"
+}

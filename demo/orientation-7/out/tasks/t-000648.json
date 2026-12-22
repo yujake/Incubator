@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T22:20:06+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4458,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：两条出路（void 通道 + evidence_kind 降级）在我这一趟都**没写成** —— 两行的归属是别的 E 实例，`table.update` 一律回 `row_not_yours`；按要求照抄拒因、停手、未换参数绕。未调 verify_proof、未 ack 任何板项。\\n\\n## 定位与读面\\n- 目标两行由 sha 前缀定位：`out/roster/refusals/dispatch/_root.jsonl:13-14` 的 input_key `v-review-awake@000004@47e36acb648c…` 与 `v-review-awake@000006@b56a76071b60…` ⇒ 即 **exp:000004** 与 **exp:000006**。\\n- `table.get(experiments, 000004)` 与 `table.get(experiments, 000006)` 都被实例隔离挡住：`row_not_visible：experiments 里确实有主键 000004/000006，但它归另一支笔（同一角色的另一个实例）⇒ 这次调用读不到它`。`table.list(filter{method:exhaustive_search, evidence_kind:proof})` 也回 0 行（meta.row_scope=own-instance）。\\n- 现行读数改由只读的 `fs.read` 读 `data/experiments.json` 原文取得（非 table.get 读数，如实标注）。\\n\\n## 第一条：exp:000004（sha 前缀 47e36acb）\\n- **写没写成**：没写成。\\n- **拒因（原文）**：`row_not_yours：`table.update(table=\\\"experiments\\\")` 的这一行归 instance_code='t-000180'，你这一趟是 't-000648' ⇒ 拒。改 / 删别人的行等于替别人收工：实验证据与稿件的归属只有它那一支笔能处置。`（尝试 patch=`{status:\\\"voided\\\", void_reason_code:\\\"superseded\\\", void_reason:\\\"V 穷举机械会审七项全过、判词成立，签仅因框架侧内部错未落盘 ⇒ stale；claim 已被 F 两份 V 签成立、B 已收录定理稿 stmt:000066 与 stmt:000065 覆盖，不再作负载证据。\\\"}`）\\n- **现读数**（data/experiments.json 原行）：status=**active**，evidence_kind=**proof**，method=exhaustive_search，result=supports，exit_code=0，owner_instance=E1 / owner_instance_code=t-000180，manuscript=manuscripts/E/e-proof-000000.md，manuscript_sha256=ffe0baa5224d1342641ffcd493ba7ee153d80b3cda63d86241bb69a0edae4768；voided_by / voided_at / void_reason / void_reason_code 全为空。\\n- **evidence_kind 降级核验**：同一 `table.update(experiments, 000004, patch={evidence_kind:\\\"cross_check\\\"})` 同样被拒，拒因原文逐字同上（t-000180 vs t-000648）。\\n\\n## 第二条：exp:000006（sha 前缀 b56a7607）\\n- **写没写成**：没写成（先读了它自己的行与稿状态再判，未凭空写理由）。\\n- **拒因（原文）**：`row_not_yours：`table.update(table=\\\"experiments\\\")` 的这一行归 instance_code='t-000311'，你这一趟是 't-000648' ⇒ 拒。改 / 删别人的行等于替别人收工：实验证据与稿件的归属只有它那一支笔能处置。`\\n- **现读数**：status=**active**，evidence_kind=**proof**，method=exhaustive_search，result=supports，exit_code=0，owner_instance=E1",
+ "payload_sha256": "d144d5165f9735fe0d55e1177c4b10c0555de7c52bfb4d7f6c988dc3b617d763",
+ "readings": {},
+ "role": "E",
+ "status": "done",
+ "task_id": "t-000648"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:33:17+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3406,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"V 穷举型证据会审：manuscripts/E/e-proof-000004.md（未在册，稿号 000004，正文 sha 9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3）—— 七项机械检查读数：\\n\\n① ok 程序地址存在且可读：code/exp/exp-000004.py（sha256 2c23b44cc6dc8c3a07af450968e0a1a6885d14e31849eb225e964740146b4e32，15820 字节 / 510 行），与手稿程序行、exp:000009 code_hash 一致。\\n② ok 报告三块齐：out/experiments/000009/exhaustion.md（sha256 d566279dc639798e60cf54b83166f7f60da305c63bb1ece8796a6e28b9d26dcd，3118 字节；design 592 / enumeration 532 / environment 46；missing=[]）；行内 observations.exhaustion_report 快照的 sha256 与 bytes 与盘上现稿一致（本行 000009 的目的即在此，前两次因旧快照 3358/ebf06e33 缺材料 checked=false 的卡点已消）。\\n③ ok 搜索空间数字与代码一致：代码 cases = n=3..9 全部合法 k（nk 偶、2≤k≤n−1）∪ n=10 的 k∈{6,7,8,9}；n=10 时 2k>10 ⇒ k>5 且 nk=10k 恒偶 ⇒ {6,7,8,9} 恰是 claim 空间。claim 空间（2k>n）的 (n,k) 为 (3,2),(4,3),(5,4),(6,4),(6,5),(7,4),(7,6),(8,5),(8,6),(8,7),(9,6),(9,8),(10,6),(10,7),(10,8),(10,9)，其 connected_bridgeless 逐项相加 = 46，与 k_gt_half.graphs=46 / W_true=46 / W_false=0 相符。\\n④ ok 对称性/剪枝理由成立：N(0)={1..d} 是重标号归一（不丢类）；d=min(k,n−1−k) 时取补给出 k-正则 ↔ (n−1−k)-正则的同构类双射；典范证书取全部叶子字典序最小，且 n_gen≤1500 的 case 上 pairwise 与 canonical 类数一致（日志中 \\\"agree\\\": false 检索 0 命中）；剪枝只删 dw>c−1、s 为奇、s>c(c−1) 三类必要条件的否命题（补不成 d-正则的状态），无其它剪枝。\\n⑤ ok 边界覆盖：n 上界 10 明写；n=10 只枚举 k∈{6,7,8,9} 并在边界段说明；k=n−1 时 d=0 退化为 K_n（各 n 均 iso_classes=1）；k=2 为圈；m≤16 另有 2^m 全定向交叉验证，bruteforce_checked 与 bruteforce_agree 逐项相等。\\n⑥ ok 穷尽而非抽样：逐 (n,k) 枚举全部同构类并做连通/无桥过滤，无抽样；undetermined=0（decide_W 无 node_limit 异常）；k_gt_half 46 图全 W_true，k_le_half 35 图为额外读数（不进本 claim），与手稿边界声明一致。\\n⑦ ok 类别正确：method=exhaustive_search 的穷举枚举（非 .lean 形式化、非数值程序），手稿命题类型 theorem、结论 supports（档位 proof），与穷举型证据这一档相符。\\n\\nverdict = 成立；defect_step 无（null）；findings 为空（零 finding）。核到范围：全部 7 项机械检查 + 手稿 ## 证明 / ## 依赖 两段逐字读过，被引面为空（verify.cited_surface surface_n=0，无在册引用，故引文轴/台账一致轴无对象）。\\n落档读数：verify_proof 返回 kind=proof_unregistered_signed，verification_id=u-000021（verifications/pending/9040a706….jsonl#u-000021），proof_sha256=9040a706…；签由收方秘书 secretary:E 落进稿第 3 行签块（out/vsign",
+ "payload_sha256": "2f0538decb1e19482ed362d561116d7c240717ec4bbfcc5af8f51ae215c6613a",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000726"
+}

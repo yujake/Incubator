@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T19:45:29+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3466,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：成立（findings 为空，零处要改）。\\n\\n审的对象：manuscripts/F/f-proof-000003.md（稿号 000003，命题为「n 顶点简单无向 k-正则图，n,k 为正整数且 k > n/2 ⇒ 存在定向 D 使每个顶点属于 D 的某个有向 3-圈」），正文 sha 3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8。审校记录落在 verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009（verdict=成立，defect_step 无，findings=[]）；这一档属未在册，签由框架侧按门槛落，本条已记连续 2/2 成立，稿上的签块由收方秘书 secretary:F 落。\\n\\n六条角度逐条核读：\\n① 前提：第 1 步把假设（G 为 n 顶点简单无向 k-正则、n,k 正整数、k>n/2）逐条列出；「因 n 为正整数，G 有限」自 n 直接得，「由假设 G 简单无向」是假设本身 —— 未偷偷多用假设。该步标注依据 stmt:000053（kind=concept、grade=not_applicable、label=regular graph），它只是「k-正则」这个术语的定义条目（概念不参与等级链，由设计如此），用作定义性出处，不构成「引到不干净的命题」；且第 1 步不承重。\\n② 计算：全篇无不等式、估计与常数记账，无需核算（第 2 步的 2k−n≥1 是 stmt:000066 的结论，不属本稿自算）。\\n③ 逻辑：第 4 步用的是第 3 步「当」方向（充分方向），方向正确；第 2 步给「每个顶点落在某个三角形中」，第 3 步是双向刻画，代入充分方向即得存在所需定向 D，情形划分与量词无缺口；无循环依赖（第 3 步不依赖第 2 步）。\\n④ 强度：本稿结论逐字等于「存在定向 D 使每个顶点属于 D 的某个有向 3-圈」，未比登记在册的 stmt:000064 / stmt:000066 更强；括号内「（这样的简单图存在）」是说明，不是额外断言。\\n⑤ 台账一致：被引面（verify.cited_surface checked=true，surface_n=3）三条与稿的「## 依赖」段逐条对得上，无 not_in_ledger、无 problems。\\n⑥ 依赖面：正文点名的三条（stmt:000053 / 000066 / 000064）全部写进依赖段；stmt:000066 与 stmt:000064 均 grade=pre_theorem、active，够格被引，且本稿用法与二者正文字面一致（000066(b) 的「连通、无桥、每顶点落某三角形」逐条照抄；000064 的「有向 3-圈 ⟺ 落某三角形」照抄）；未引依赖段之外的在册命题，也没有该引未引的前置。\\n\\n反驳尝试：试着把第 2 步的结论削弱成只给「无桥、连通」而不给「每点落三角形」→ 第 4 步就接不上；但本稿第 2 步原文确实写了「G 的每个顶点都落在 G 的某个三角形中」，故这一接续成立。又试第 3 步只给了「仅当」方向 → 亦不成立，因 stmt:000064 正文是「当且仅当」，第 4 步明写取充分方向。两处反驳都不成立。\\n\\n报告质量读数（不构成 finding、不挡签）：稿与本次回复未记录反例构造尝试的位置/结果（report_gap）；本稿的两条承重引用（000066、000064）均 pre_theorem 且现行有效，本次核读为逐条对照其正文，不另附引文回验记录。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261222-194529-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 8, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "8921f410cbfaa6ff3d53a529d55f7a23612ee4afe3108876dd80cc9779c1c14c",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000300"
+}

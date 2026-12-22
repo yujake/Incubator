@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T00:12:35+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1107,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已按路线 (1) 处置完毕：用 F 已获 V 签的修订稿 manuscripts/F/f-proof-000005.md 走「按手稿路径收录」正路登记了新命题行 stmt:000070（kind=proposition，origin=own_result），其 statement_full 逐字取自该稿 ## 命题（显式写「不含自环、且任意两个不同顶点之间至多一条弧」），proof_text 取自 ## 证明，proof_sha256=42a66f7746c407b5281bbb24d536f71570b25a378b1782225364c3e933013064（与该稿 V 签 u-000017 盖的正文 sha 一致，签由稿上签块认领，现算等级 pre_theorem）；依赖段两行落到 dependencies 边（stmt:000003、stmt:000049，deps_written=2）。板项 t-000702 已随收录自动收口（completed，adopted_key b-register@000070@42a66f77…）。原 concept 行 stmt:000002 未动（statement_full 在册只读，正路只能新登记改述后的命题），无需放弃。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-001235-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 22, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "d7371d5a1fc44d6e9a2ee7834388b3e8b74be74817a2ad08a814b3b330222df6",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000707"
+}

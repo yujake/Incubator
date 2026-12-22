@@ -1,0 +1,2810 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 请用 verify_proof 对一份「未在册」的穷举证明稿做机械会审（七项），给出两态结论（成立 / 有毛病）。\n\n送审参数：proof_manuscript = manuscripts/E/e-proof-000001.md（不要给 statement_id —— 这一条尚未在 B 的 statements 在册，属未在册档）。readonly_facts：实验号 exp:000006；报告 out/experiments/000006/exhaustion.md（字节 sha256 = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975）；程序 code/exp/exp-000001.py（sha256 = 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396）；搜索空间 = networkx.graph_atlas_g 中 4<=n<=7 的全部连通无桥简单图 576 个；读数落 out/exp-logs/exp-000001.log。\n\n注意：本稿上一轮（20:32）曾有一份 pending 会审行（verifications/pending/0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl，object_sha256 = 旧报告 sha e51da325…，判有毛病 defect_step=3：「搜索空间数字与代码里的循环/参数一致」）；报告此后已重写为 sha b56a7607…，请按现行报告与现行程序代码重新七项机械会审，并让新行 object_sha256 = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975。\n\n请回报：verdict、defect_step（若判有毛病逐字引用缺陷 detail）、落点路径、verification_id、object_sha256、proof_sha256。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/E/e-proof-000001.md"
+        },
+        "why": "读被审的穷举证明稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# E 的证明手稿：设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每…\n\n- 实验号：exp:000006\n- 命题：设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形\n- 命题键：e-atlas-n7-ws\n- 程序：code/exp/exp-000001.py（sha256 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396）\n- 搜索空间：{\"boundary_handling\": \"n=4 and n=7 endpoints are inside the scan (3 and 502 graphs counted in the PROGRESS lines); n<=3 outside the claim, n>=8 outside the completeness range of graph_atlas_g; disconnected or bridged graphs are outside the quantifier, not omissions\", \"by_n\": {\"4\": 3, \"5\": 11, \"6\": 60, \"7\": 502}, \"n_cases\": 576, \"n_range\": [4, 7], \"prompt_cutoffs\": {\"max_solutions\": 30, \"node_budget\": 30000, \"strong_tries\": 4}, \"search_algorithm\": \"full scan of graph_atlas_g (1253 graphs) filtered by connectivity and bridgelessness; per graph a per-vertex triangle enumeration (c), then MRV backtracking DFS over cyclic triangle orientations with node_budget=30000, max_solutions=30 (a), then randomized SCC-condensation strong completion with strong_tries=4 and exact verification verify_orientation (b)\", \"space\": \"connected bridgeless simple graphs on 4..7 vertices, one representative per isomorphism class (networkx.graph_atlas_g, complete for n<=7)\"}\n- 结论：supports（档位 proof）\n\n## 命题\n\n设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形\n\n## 证明\n\n穷举论证：① 搜索空间多大、怎么算出：图这一层 = 4≤n≤7 的全部无标号简单图（graph_atlas_g 完备，1253 个）中连通无桥者 = 576 个（n=4:3，5:11，6:60，7:502；576=3+11+60+502）。这个数由程序现算并打印：日志首行 candidate connected bridgeless graphs (n=4..7): 576，四条 PROGRESS 行（checked 3/11/60/502）逐 n 对账，REPRO_RESULT 的 scaling.by_n 与 T2 的 nn 三处一致。\n② 对称性/剪枝：图这一层不再做商 —— graph_atlas_g 每个同构类恰给一个代表，而题设三性质（连通性、无桥性、各顶点的三角形关系与 (W)/(S) 存在性）在顶点重标号下不变，故取代表不丢解；被筛掉的图（不连通或有桥）不属于命题的论域，不是漏项。单图这一层的 MRV 只决定「先展开哪个未覆盖顶点」，是搜索顺序而不是剪枝，不砍掉任何候选；全程序无对称破缺剪枝。\n③ 截断会不会漏解（如实写）：程序有三处上限 —— node_budget=30000（每图 DFS 展开结点上限）、max_solutions=30（每图最多保留 30 个覆盖解）、stron…（落档截断，原 3396 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/E/e-proof-000001.md",
+          "encoding": "utf-8",
+          "bytes_read": 5554,
+          "total_bytes": 5554,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 27,
+          "total_lines": 27,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 27 行",
+          "file_chars": 3396,
+          "shown_chars": 3396,
+          "line_range": [
+            1,
+            27
+          ],
+          "sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 2221,
+        "tokens_in": 39981,
+        "tokens_out": 275,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/experiments/000006/exhaustion.md"
+        },
+        "why": "读 E 写的穷举报告"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# exp:000006 的数值实验读数（作者：E）\n\n- 命题：设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形\n- 命题键：e-atlas-n7-ws\n- 程序：code/exp/exp-000001.py（sha256 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396）\n- 搜索空间：{\"boundary_handling\": \"n=4 and n=7 endpoints are inside the scan (3 and 502 graphs counted in the PROGRESS lines); n<=3 outside the claim, n>=8 outside the completeness range of graph_atlas_g; disconnected or bridged graphs are outside the quantifier, not omissions\", \"by_n\": {\"4\": 3, \"5\": 11, \"6\": 60, \"7\": 502}, \"n_cases\": 576, \"n_range\": [4, 7], \"prompt_cutoffs\": {\"max_solutions\": 30, \"node_budget\": 30000, \"strong_tries\": 4}, \"search_algorithm\": \"full scan of graph_atlas_g filtered by connectivity and bridgelessness; per graph a per-vertex triangle enumeration (c), then MRV backtracking DFS over cyclic triangle orientations with node_budget=30000, max_solutions=30 (a), then randomized SCC-condensation strong completion with strong_tries=4 and exact verification verify_orientation (b)\", \"space\": \"connected bridgeless simple graphs on 4..7 vertices, one representative per isomorphism class (networkx.graph_atlas_g, complete for n<=7)\"}\n- 结论：supports（档位 proof）\n- 读数落点：out/experiments/000006/exhaustion.md\n\n## 程序设计思路\n\n要判定命题（4≤n≤7 的全部简单连通无桥图上的 (W)/(S) 双向等价）。程序分两级搜：(1) 图的空间：取 networkx.graph_atlas_g()（对 n≤7 的无标号简单图完备），按连通性与无桥性（逐条边删除后从 0 号顶点 BFS，若到达顶点数不足 n 即为桥）筛出候选，按 (n, |E|, 图册序号) 排序，共 576 个，逐个处理，不抽样、不商、不做对称性破缺。(2) 单个图：先判 c（每个顶点是否落在某个三角形里——对每个顶点枚举所有含它的三角形；只要存在一个顶点没有任何含它的三角形就 c=false，此时两条左向方向的否定由平凡蕴含直接给出：顶点不在任何三角形里 ⇒ 不可能属于任何有向 3-圈 ⇒ (W)、(S) 都不成立，记 a_status=b_status=no_vertex_no_triangle）；c=true 时，用 MRV（每次挑候选项最少的未覆盖顶点）回溯 DFS 在「三角形圆周定向」的候选集里挑一组彼此边定向不冲突、覆盖全顶点的三角形集 ⇒ (W) 的构造性见证（rec['a']=True）；再对这组见证跑 complete_strong（把当前定向的 SCC 缩点后按 sink/source 补边定向，最多 strong_tries=4 次，每次随机），成功则由 verify_orientation 独立核验（逐顶点查是否落在某个有向 3-圈里 + SCC 个数是否为 1）⇒ (S) 见证（rec['b']=True）。为什么覆盖全域：结论只依赖「图册完备枚举 ＋ 见证构造/核验」，不依赖在定向空间内穷尽搜索；截断出口（undeterm…（落档截断，原 3988 字）",
+        "error": "",
+        "meta": {
+          "path": "out/experiments/000006/exhaustion.md",
+          "encoding": "utf-8",
+          "bytes_read": 6692,
+          "total_bytes": 6692,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 27,
+          "total_lines": 27,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 27 行",
+          "file_chars": 3988,
+          "shown_chars": 3988,
+          "line_range": [
+            1,
+            27
+          ],
+          "sha256": "b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000663"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py"
+        },
+        "why": "读穷举程序代码"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n# e1_atlas.py -- E: n<=7 全图册扫描 (W)/(S) 判定\n# Source: networkx.graph_atlas_g() (complete for n<=7).\n# For every connected bridgeless simple graph G on n=4..7 vertices decide:\n#   (c) every vertex lies in some triangle\n#   (a) exists a global triangle orientation (every vertex in a directed 3-cycle)\n#   (b) exists a strongly connected global triangle orientation\n# Output: T1 = connected bridgeless k-regular graphs by (n,k);\n#         T2 = all connected bridgeless graphs by n;\n#         counterexample lists.\n# Each n prints PROGRESS; last line prints REPRO_RESULT:<json>\nimport json\nimport random\nimport sys\nimport time\n\nimport networkx as nx\n\n\ndef bridgeless(n, edges):\n    adj = [[] for _ in range(n)]\n    for i, (u, v) in enumerate(edges):\n        adj[u].append((v, i))\n        adj[v].append((u, i))\n    for skip in range(len(edges)):\n        seen = [False] * n\n        seen[0] = True\n        stack = [0]\n        cnt = 1\n        while stack:\n            u = stack.pop()\n            for (w, i) in adj[u]:\n                if i == skip or seen[w]:\n                    continue\n                seen[w] = True\n                cnt += 1\n                stack.append(w)\n        if cnt != n:\n            return False\n    return True\n\n\ndef build_struct(n, edges):\n    adj = [set() for _ in range(n)]\n    for u, v in edges:\n        adj[u].add(v)\n        adj[v].add(u)\n    es = sorted(tuple(sorted(e)) for e in edges)\n    eid = {e: i for i, e in enumerate(es)}\n    return adj, es, eid\n\n\ndef vertex_candidates(n, adj, eid):\n    # per vertex v: list of (cover_mask, {edge_idx: val}) for each cyclic orientation\n    # of each triangle containing v. val=1 means min-endpoint -> max-endpoint.\n    cands = [[] for _ in range(n)]\n    for v in range(n):\n        nb = sorted(adj[v])\n        for i in range(len(nb)):\n            for j in range(i + 1, len(nb)):\n                a, b = nb[i], nb[j]\n                if b not in adj[a]:\n                    continue\n        …（落档截断，原 14058 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 411,
+          "total_lines": 411,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 411 行",
+          "file_chars": 14058,
+          "shown_chars": 14058,
+          "line_range": [
+            1,
+            411
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        },
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功；第 3 条 fs.read 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 2,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功；第 3 条 fs.read 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              0,
+              1,
+              2
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000663"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "start_line": 179
+        },
+        "why": "续读穷举程序代码（第 179 行起）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "    for _ in range(4 * m + 20):\n        arcs = []\n        for ei, val in orient.items():\n            u, v = es[ei]\n            arcs.append((u, v) if val == 1 else (v, u))\n        comp, c = scc(n, arcs)\n        if c == 1:\n            for ei in range(m):\n                if ei not in orient:\n                    orient[ei] = rng.randint(0, 1)\n            return orient\n        has_out = set()\n        has_in = set()\n        for (u, v) in arcs:\n            if comp[u] != comp[v]:\n                has_out.add(comp[u])\n                has_in.add(comp[v])\n        sinks = [x for x in range(c) if x not in has_out]\n        sources = [y for y in range(c) if y not in has_in]\n        progress = False\n        for X in sinks:\n            for ei in range(m):\n                if ei in orient:\n                    continue\n                u, v = es[ei]\n                cu, cv = comp[u], comp[v]\n                if cu == X and cv != X:\n                    orient[ei] = 1\n                    progress = True\n                    break\n                if cv == X and cu != X:\n                    orient[ei] = 0\n                    progress = True\n                    break\n            if progress:\n                break\n        if not progress:\n            for Y in sources:\n                for ei in range(m):\n                    if ei in orient:\n                        continue\n                    u, v = es[ei]\n                    cu, cv = comp[u], comp[v]\n                    if cv == Y and cu != Y:\n                        orient[ei] = 1\n                        progress = True\n                        break\n                    if cu == Y and cv != Y:\n                        orient[ei] = 0\n                        progress = True\n                        break\n                if progress:\n                    break\n        if not progress:\n            return None\n    return None\n\n\ndef verify_orientation(n, es, orient):\n    out = [set() for _ in range(n)]\n    for ei, val in orient.items():\n        u, v = es[…（落档截断，原 8586 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 179,
+          "lines_read": 233,
+          "total_lines": 411,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 179–411 行（共 411 行）",
+          "file_chars": 14058,
+          "shown_chars": 8586,
+          "line_range": [
+            179,
+            411
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39168,
+        "prompt_cache_miss_tokens": 7446,
+        "tokens_in": 46614,
+        "tokens_out": 103,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "start_line": 345
+        },
+        "why": "续读程序代码末尾（REPRO_RESULT 与判定规则那一段）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "                                'fails_a': [], 'fails_b': [], 'a_status': {}, 'b_status': {}})\n        d['nn'] += 1\n        d['c'] += int(r['c'])\n        d['a'] += int(r['a'])\n        d['b'] += int(r['b'])\n        d['a_status'][r['a_status']] = d['a_status'].get(r['a_status'], 0) + 1\n        d['b_status'][r['b_status']] = d['b_status'].get(r['b_status'], 0) + 1\n        if r['c'] and not r['a']:\n            d['fails_a'].append(r['graph6'])\n        if r['c'] and not r['b']:\n            d['fails_b'].append(r['graph6'])\n    print('== T1: connected bridgeless k-regular graphs, by (n,k) ==')\n    for key in sorted(t1, key=lambda s: (t1[s]['n'], t1[s]['k'])):\n        print(json.dumps(t1[key], ensure_ascii=False, sort_keys=True))\n\n    t2 = {}\n    for r in recs:\n        d = t2.setdefault(r['n'], {'n': r['n'], 'nn': 0, 'c': 0, 'a': 0, 'b': 0,\n                                   'ce_a': [], 'ce_b': [], 'undetermined': 0})\n        d['nn'] += 1\n        d['c'] += int(r['c'])\n        d['a'] += int(r['a'])\n        d['b'] += int(r['b'])\n        if r['a_status'].startswith('undetermined') or r['b_status'].startswith('undetermined'):\n            d['undetermined'] += 1\n        if r['c'] and not r['a']:\n            d['ce_a'].append(r['graph6'])\n        if r['c'] and not r['b']:\n            d['ce_b'].append(r['graph6'])\n    print('== T2: all connected bridgeless graphs, by n ==')\n    for n in sorted(t2):\n        print(json.dumps(t2[n], ensure_ascii=False, sort_keys=True))\n\n    ce_a = [r['graph6'] for r in recs if r['c'] and not r['a']]\n    ce_b = [r['graph6'] for r in recs if r['c'] and not r['b']]\n    und = [r['graph6'] for r in recs\n           if r['a_status'].startswith('undetermined') or r['b_status'].startswith('undetermined')]\n    print('counterexample c_true_a_false: %d' % len(ce_a))\n    print('counterexample c_true_b_false: %d' % len(ce_b))\n    print('undetermined: %d' % len(und))\n\n    if ce_a or ce_b:\n        res = 'refutes'\n    elif und:\n        res = 'inconclusive'\n    else:\n   …（落档截断，原 2829 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 345,
+          "lines_read": 67,
+          "total_lines": 411,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 345–411 行（共 411 行）",
+          "file_chars": 14058,
+          "shown_chars": 2829,
+          "line_range": [
+            345,
+            411
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45824,
+        "prompt_cache_miss_tokens": 3001,
+        "tokens_in": 48825,
+        "tokens_out": 145,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/exp-logs/exp-000001.log"
+        },
+        "why": "读穷举读数日志，核 undetermined=0、计数与 REPRO_RESULT"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# e-atlas-n7-ws\n# 脚本 code/exp/e1_atlas.py  sha256=0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396\n# exit_code=0  runtime=0.86s\n# claim: 设 G 为 4≤n≤7 顶点的简单连通无桥图。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。\n----- stdout -----\ncandidate connected bridgeless graphs (n=4..7): 576\nPROGRESS: {\"n\": 4, \"checked\": 3, \"elapsed_sec\": 0.07}\nPROGRESS: {\"n\": 5, \"checked\": 11, \"elapsed_sec\": 0.07}\nPROGRESS: {\"n\": 6, \"checked\": 60, \"elapsed_sec\": 0.09}\nPROGRESS: {\"n\": 7, \"checked\": 502, \"elapsed_sec\": 0.2}\n== T1: connected bridgeless k-regular graphs, by (n,k) ==\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 4, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 3, \"n\": 4, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 5, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 4, \"n\": 5, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": [], \"fails_b\": [], \"k\": 2, \"n\": 6, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"no_vertex_no_triangle\": 1, \"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"no_vertex_no_triangle\": 1, \"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 3, \"n\": 6, \"nn\": 2}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 4, \"n\": 6, \"nn\": 1}\n{\"a\": 1, \"a_status\": {\"yes_witness\": 1}, \"b\": 1, \"b_status\": {\"yes_witness\": 1}, \"c\": 1, \"fails_a\": [], \"fails_b\": [], \"k\": 5, \"n\": 6, \"nn\": 1}\n{\"a\": 0, \"a_status\": {\"no_vertex_no_triangle\": 1}, \"b\": 0, \"b_status\": {\"no_vertex_no_triangle\": 1}, \"c\": 0, \"fails_a\": []…（落档截断，原 5420 字）",
+        "error": "",
+        "meta": {
+          "path": "out/exp-logs/exp-000001.log",
+          "encoding": "utf-8",
+          "bytes_read": 5602,
+          "total_bytes": 5602,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 33,
+          "total_lines": 33,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 33 行",
+          "file_chars": 5420,
+          "shown_chars": 5420,
+          "line_range": [
+            1,
+            33
+          ],
+          "sha256": "87891624a78922b6bfa6a357b569088a3864ae4b25c0e4337914525618015052"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48000,
+        "prompt_cache_miss_tokens": 2343,
+        "tokens_in": 50343,
+        "tokens_out": 126,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "verifications/pending/0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl"
+        },
+        "why": "读上一轮 pending 会审行，看旧 defect_step=3 的原文与行格式（三票字段）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\"at\": \"2026-12-22T20:32:29+08:00\", \"citation_checks\": [], \"defect_step\": 3, \"findings\": [{\"detail\": \"报告/读数里的数字 ['1253', '000005'] 在程序 code/exp/exp-000001.py 里找不到对应的循环、参数或可复算的推导式 —— 搜索空间是报出来的，不是这段代码算出来的\", \"kind\": \"搜索空间数字与代码里的循环/参数一致\", \"level\": \"error\", \"step\": 3}], \"landed\": \"pending\", \"manuscript\": \"manuscripts/E/e-proof-000001.md\", \"manuscript_kind\": \"exhaustion\", \"object_path\": \"out/experiments/000006/exhaustion.md\", \"object_sha256\": \"e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"producer_code\": \"t-000468\", \"producer_name\": \"E1\", \"producer_role\": \"E\", \"proof_chars\": 1862, \"proof_sha256\": \"0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a\", \"quote\": \"搜索空间数字与代码里的循环/参数一致\", \"review_call\": \"819b5be3bc7e\", \"review_mode\": \"mechanical_single\", \"review_pass\": 1, \"reviewer_instance_code\": \"t-000473\", \"reviewer_task_id\": \"t-000473\", \"round\": 1, \"rounds_planned\": 1, \"secretary_judge\": {\"axis\": \"fault\", \"basis\": [\"exhaustion_report=有毛病\"], \"checked\": true, \"decision\": \"有毛病\", \"defect_step\": 3, \"reason\": \"第 3 项不成立：搜索空间数字与代码里的循环/参数一致\", \"source\": \"exhaustion_report\"}, \"statement_id\": \"\", \"stmt_id\": \"\", \"submission_id\": \"\", \"unresolved_errors\": 1, \"used_faces\": [], \"verdict\": \"有毛病\", \"verification_id\": \"u-000010\", \"verifier\": \"agent-V-V2\", \"why\": \"第 3 项不成立：搜索空间数字与代码里的循环/参数一致\"}\n",
+        "error": "",
+        "meta": {
+          "path": "verifications/pending/0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl",
+          "encoding": "utf-8",
+          "bytes_read": 1602,
+          "total_bytes": 1602,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 1,
+          "total_lines": 1,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "",
+          "file_chars": 1318,
+          "shown_chars": 1318,
+          "line_range": [
+            1,
+            1
+          ],
+          "sha256": "c29b3ce7fd91141f69e2e980491c3b57c5fb613ff68e908f9ed02ab75d6e0ada"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 49536,
+        "prompt_cache_miss_tokens": 3915,
+        "tokens_in": 53451,
+        "tokens_out": 6095,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "experiments",
+          "id": "000006"
+        },
+        "why": "读 exp:000006 这一行的 code_path / 搜索空间 / method 等字段，核对报告头部号码与类别格"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "experiment_id": "000006",
+          "claim": "设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形",
+          "claim_key": "e-atlas-n7-ws",
+          "method": "exhaustive_search",
+          "evidence_kind": "proof",
+          "result": "supports",
+          "negation_kind": "not_proved",
+          "code_path": "code/exp/exp-000001.py",
+          "code_hash": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+          "params": {
+            "coverage": "all connected bridgeless simple graphs, 4<=n<=7",
+            "decides": [
+              "a: exists global triangle orientation",
+              "b: exists strongly connected global triangle orientation",
+              "c: every vertex in a triangle"
+            ],
+            "n_range": [
+              4,
+              7
+            ],
+            "source": "networkx.graph_atlas_g() (complete for n<=7)",
+            "node_budget": 30000,
+            "max_solutions": 30,
+            "strong_tries": 4,
+            "rng_seed": 20261222
+          },
+          "observations": {
+            "strategy": "graph_atlas_g + witness DFS(MRV) + strong completion + exact verify",
+            "progress": [
+              {
+                "n": 4,
+                "checked": 3,
+                "elapsed_sec": 0.09
+              },
+              {
+                "n": 5,
+                "checked": 11,
+                "elapsed_sec": 0.09
+              },
+              {
+                "n": 6,
+                "checked": 60,
+                "elapsed_sec": 0.12
+              },
+              {
+                "n": 7,
+                "checked": 502,
+                "elapsed_sec": 0.26
+              }
+            ],
+            "conclusion_source": "line",
+            "toy_example": {
+              "declared": {
+                "auto": true,
+                "source": "progress[3].n",
+                "n": 7
+              },
+              "checked": true,
+              "within_limit": true,
+              "n": 7,
+              "limit": 8,
+              "executed": true,
+              "exit_code": 0,
+              "script_path": "code/exp/exp-000001.py",
+              "script_sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+              "why": "由规模自动判定：n=7 都在上限内（n ≤ 8，搜索空间 ≤ 40320，出处 progress[3].n）⇒ 这一条是玩具例子"
+            },
+            "design": "要判定命题（4≤n≤7 的全部简单连通无桥图上的 (W)/(S) 双向等价）。程序分两级搜：(1) 图的空间：取 networkx.graph_atlas_g()（对 n≤7 的无标号简单图完备，n=0..7 共 1253 个），按连通性与无桥性（逐条边删除后从 0 号顶点 BFS，若到达顶点数不足 n 即为桥）筛出候选，按 (n, |E|, 图册序号) 排序，共 576 个，逐个处理，不抽样、不商、不做对称性破缺。(2) 单个图：先判 c（每个顶点是否落在某个三角形里——对每个顶点枚举所有含它的三角形；只要存在一个顶点没有任何含它的三角形就 c=false，此时两条左向方向的否定由平凡蕴含直接给出：顶点不在任何三角形里 ⇒ 不可能属于任何有向 3-圈 ⇒ (W)、(S) 都不成立，记 a_status=b_status=no_vertex_no_triangle）；c=true 时，用 MRV（每次挑候选项最少的未覆盖顶点）回溯 DFS 在「三角形圆周定向」的候选集里挑一组彼此边定向不冲突、覆盖全顶点的三角形集 ⇒ (W) 的构造性见证（rec['a']=True）；再对这组见证跑 complete_strong（把当前定向的 SCC 缩点后按 sink/source 补边定向，最多 strong_tries=4 次，每次随机），成功则由 verify_orientation 独立核验（逐顶点查是否落在某个有向 3-圈里 + SCC 个数是否为 1）⇒ (S) 见证（rec['b']=True）。为什么覆盖全域：结论只依赖「图册完备枚举 ＋ 见证构造/核验」，不依赖在定向空间内穷尽搜索；截断出口（undetermined_budget / undetermined_no_strong_witness_in_N_sols）把未定显式记成 undetermined，见 enumeration。",
+            "enumeration": "① 搜索空间多大、怎么算出：图这一层 = 4≤n≤7 的全部无标号简单图（graph_atlas_g 完备，1253 个）中连通无桥者 = 576 个（n=4:3，5:11，6:60，7:502；576=3+11+60+502）。这个数由程序现算并打印：日志首行 candidate connected bridgeless graphs (n=4..7): 576，四条 PROGRESS 行（checked 3/11/60/502）逐 n 对账，REPRO_RESULT 的 scaling.by_n 与 T2 的 nn 三处一致。\n② 对称性/剪枝：图这一层不再做商 —— graph_atlas_g 每个同构类恰给一个代表，而题设三性质（连通性、无桥性、各顶点的三角形关系与 (W)/(S) 存在性）在顶点重标号下不变，故取代表不丢解；被筛掉的图（不连通或有桥）不属于命题的论域，不是漏项。单图这一层的 MRV 只决定「先展开哪个未覆盖顶点」，是搜索顺序而不是剪枝，不砍掉任何候选；全程序无对称破缺剪枝。\n③ 截断会不会漏解（如实写）：程序有三处上限 —— node_budget=30000（每图 DFS 展开结点上限）、max_solutions=30（每图最多保留 30 个覆盖解）、strong_tries=4（每个解最多 4 次随机补全尝试）。前两处触顶时置 state['truncated']=True，处理方式是**显式未定出口**而不是吞掉：若触顶时已有解，则 (W) 见证由构造已成立（截断只限制「再找更多解」，不影响已得见证的正确性），再用这些解求 (S) 见证；若触顶时没有解，a_status 记 'undetermined_budget'；若已有解但 30 个解、每解 4 次尝试都没补出强连通定向，b_status 记 'undetermined_no_strong_witness_in_N_sols'；两者都以 undetermined 前缀计入 undetermined 计数，而**不**计入 counterexample。总判定规则：有 counterexample ⇒ refutes；无 counterexample 但有 undetermined ⇒ inconclusive；两者皆无 ⇒ supports。故截断只会把结论降级为 inconclusive，不可能造出假 supports，也不可能把反例藏掉。\n④ 日志读数为何仍支持穷尽：out/exp-logs/exp-000001.log（exit_code=0, runtime 0.86s）给出 undetermined: 0、counterexample c_true_a_false: 0、counterexample c_true_b_false: 0，且 T2 四行 undetermined 全为 0 ⇒ 576 个图上没有一次落在未定出口：每个 c=true 的图都拿到了 (W) 见证与经 verify_orientation 核验的 (S) 见证（c/a/b 的逐 n 计数都是 2/7/36/282），每个 c=false 的图都因存在无三角形的顶点而 a=b=false；REPRO_RESULT 的 counterexamples_c_true_a_false / counterexamples_c_true_b_false / undetermined 三列表均为空。故「全部 576 图判定完毕、无悬置、无反例」这一句由 undetermined=0 与完备图册共同背书，且可由该脚本按同一 sha256 重跑复核。\n⑤ 边界处理：n 的下边界 4 与上边界 7 都在扫描内（n=4 的 3 个图与 n=7 的 502 个图都在计数里，PROGRESS 行落在每个 n 结束时）；n≤3 不在命题范围；n≥8 超出 graph_atlas_g 的完备范围（该图册对 n≤7 完备）⇒ 不在本次断言范围。\n⑥ 一处如实声明（与 V 的 v-000005 警告一致）：(W) 的见证由 DFS 内的定向一致性保证（覆盖全顶点、每个被选三角形按圆周定向），程序**没有**把 (W) 见证再送 verify_orientation 独立核验（verify_orientation 只在 (S) 分支调用）。这一处不影响上面的穷尽性结论，但转述「独立核验」时须按程序实际行为写。",
+            "exhaustive": true,
+            "search_space": "4≤n≤7 的全部无标号简单图（networkx.graph_atlas_g()，n≤7 完备，共 1253 个）中连通且无桥者，共 576 个：n=4:3，n=5:11，n=6:60，n=7:502（576=3+11+60+502；日志首行 candidate 数与四条 PROGRESS 逐 n 相符）。",
+            "exhaustion_report": {
+              "path": "out/experiments/000006/exhaustion.md",
+              "bytes": 6782,
+              "sha256": "e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec",
+              "ok": true,
+              "problems": [],
+              "blocks": {
+                "design": 809,
+                "enumeration": 1852,
+                "environment": 44
+              },
+              "missing": [],
+              "experiment_id": "000006",
+              "at": "2026-12-22T11:47:05+00:00"
+            },
+            "program": {
+              "rel": "code/exp/exp-000001.py",
+              "adopted_from": "",
+              "adopted": false
+            },
+            "e_signature": {
+              "signed_by": "",
+              "signer_required": "V",
+              "review_state": "pending_review",
+              "proof_authors": [
+                "E"
+              ],
+              "method": "exhaustive_search",
+              "evidence_kind": "proof",
+              "proof_reason": "exhaustion",
+              "script_path": "code/exp/exp-000001.py",
+              "script_sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396",
+              "design": "要判定命题（4≤n≤7 的全部简单连通无桥图上的 (W)/(S) 双向等价）。程序分两级搜：(1) 图的空间：取 networkx.graph_atlas_g()（对 n≤7 的无标号简单图完备，n=0..7 共 1253 个），按连通性与无桥性（逐条边删除后从 0 号顶点 BFS，若到达顶点数不足 n 即为桥）筛出候选，按 (n, |E|, 图册序号) 排序，共 576 个，逐个处理，不抽样、不商、不做对称性破缺。(2) 单个图：先判 c（每个顶点是否落在某个三角形里——对每个顶点枚举所有含它的三角形；只要存在一个顶点没有任何含它的三角形就 c=false，此时两条左向方向的否定由平凡蕴含直接给出：顶点不在任何三角形里 ⇒ 不可能属于任何有向 3-圈 ⇒ (W)、(S) 都不成立，记 a_status=b_status=no_vertex_no_triangle）；c=true 时，用 MRV（每次挑候选项最少的未覆盖顶点）回溯 DFS 在「三角形圆周定向」的候选集里挑一组彼此边定向不冲突、覆盖全顶点的三角形集 ⇒ (W) 的构造性见证（rec['a']=True）；再对这组见证跑 complete_strong（把当前定向的 SCC 缩点后按 sink/source 补边定向，最多 strong_tries=4 次，每次随机），成功则由 verify_orientation 独立核验（逐顶点查是否落在某个有向 3-圈里 + SCC 个数是否为 1）⇒ (S) 见证（rec['b']=True）。为什么覆盖全域：结论只依赖「图册完备枚举 ＋ 见证构造/核验」，不依赖在定向空间内穷尽搜索；截断出口（undetermined_budget / undetermined_no_strong_witness_in_N_sols）把未定显式记成 undetermined，见 enumeration。",
+              "enumeration": "① 搜索空间多大、怎么算出：图这一层 = 4≤n≤7 的全部无标号简单图（graph_atlas_g 完备，1253 个）中连通无桥者 = 576 个（n=4:3，5:11，6:60，7:502；576=3+11+60+502）。这个数由程序现算并打印：日志首行 candidate connected bridgeless graphs (n=4..7): 576，四条 PROGRESS 行（checked 3/11/60/502）逐 n 对账，REPRO_RESULT 的 scaling.by_n 与 T2 的 nn 三处一致。\n② 对称性/剪枝：图这一层不再做商 —— graph_atlas_g 每个同构类恰给一个代表，而题设三性质（连通性、无桥性、各顶点的三角形关系与 (W)/(S) 存在性）在顶点重标号下不变，故取代表不丢解；被筛掉的图（不连通或有桥）不属于命题的论域，不是漏项。单图这一层的 MRV 只决定「先展开哪个未覆盖顶点」，是搜索顺序而不是剪枝，不砍掉任何候选；全程序无对称破缺剪枝。\n③ 截断会不会漏解（如实写）：程序有三处上限 —— node_budget=30000（每图 DFS 展开结点上限）、max_solutions=30（每图最多保留 30 个覆盖解）、strong_tries=4（每个解最多 4 次随机补全尝试）。前两处触顶时置 state['truncated']=True，处理方式是**显式未定出口**而不是吞掉：若触顶时已有解，则 (W) 见证由构造已成立（截断只限制「再找更多解」，不影响已得见证的正确性），再用这些解求 (S) 见证；若触顶时没有解，a_status 记 'undetermined_budget'；若已有解但 30 个解、每解 4 次尝试都没补出强连通定向，b_status 记 'undetermined_no_strong_witness_in_N_sols'；两者都以 undetermined 前缀计入 undetermined 计数，而**不**计入 counterexample。总判定规则：有 counterexample ⇒ refutes；无 counterexample 但有 undetermined ⇒ inconclusive；两者皆无 ⇒ supports。故截断只会把结论降级为 inconclusive，不可能造出假 supports，也不可能把反例藏掉。\n④ 日志读数为何仍支持穷尽：out/exp-logs/exp-000001.log（exit_code=0, runtime 0.86s）给出 undetermined: 0、counterexample c_true_a_false: 0、counterexample c_true_b_false: 0，且 T2 四行 undetermined 全为 0 ⇒ 576 个图上没有一次落在未定出口：每个 c=true 的图都拿到了 (W) 见证与经 verify_orientation 核验的 (S) 见证（c/a/b 的逐 n 计数都是 2/7/36/282），每个 c=false 的图都因存在无三角形的顶点而 a=b=false；REPRO_RESULT 的 counterexamples_c_true_a_false / counterexamples_c_true_b_false / undetermined 三列表均为空。故「全部 576 图判定完毕、无悬置、无反例」这一句由 undetermined=0 与完备图册共同背书，且可由该脚本按同一 sha256 重跑复核。\n⑤ 边界处理：n 的下边界 4 与上边界 7 都在扫描内（n=4 的 3 个图与 n=7 的 502 个图都在计数里，PROGRESS 行落在每个 n 结束时）；n≤3 不在命题范围；n≥8 超出 graph_atlas_g 的完备范围（该图册对 n≤7 完备）⇒ 不在本次断言范围。\n⑥ 一处如实声明（与 V 的 v-000005 警告一致）：(W) 的见证由 DFS 内的定向一致性保证（覆盖全顶点、每个被选三角形按圆周定向），程序**没有**把 (W) 见证再送 verify_orientation 独立核验（verify_orientation 只在 (S) 分支调用）。这一处不影响上面的穷尽性结论，但转述「独立核验」时须按程序实际行为写。",
+              "proof_text": "穷举论证：① 搜索空间多大、怎么算出：图这一层 = 4≤n≤7 的全部无标号简单图（graph_atlas_g 完备，1253 个）中连通无桥者 = 576 个（n=4:3，5:11，6:60，7:502；576=3+11+60+502）。这个数由程序现算并打印：日志首行 candidate connected bridgeless graphs (n=4..7): 576，四条 PROGRESS 行（checked 3/11/60/502）逐 n 对账，REPRO_RESULT 的 scaling.by_n 与 T2 的 nn 三处一致。\n② 对称性/剪枝：图这一层不再做商 —— graph_atlas_g 每个同构类恰给一个代表，而题设三性质（连通性、无桥性、各顶点的三角形关系与 (W)/(S) 存在性）在顶点重标号下不变，故取代表不丢解；被筛掉的图（不连通或有桥）不属于命题的论域，不是漏项。单图这一层的 MRV 只决定「先展开哪个未覆盖顶点」，是搜索顺序而不是剪枝，不砍掉任何候选；全程序无对称破缺剪枝。\n③ 截断会不会漏解（如实写）：程序有三处上限 —— node_budget=30000（每图 DFS 展开结点上限）、max_solutions=30（每图最多保留 30 个覆盖解）、strong_tries=4（每个解最多 4 次随机补全尝试）。前两处触顶时置 state['truncated']=True，处理方式是**显式未定出口**而不是吞掉：若触顶时已有解，则 (W) 见证由构造已成立（截断只限制「再找更多解」，不影响已得见证的正确性），再用这些解求 (S) 见证；若触顶时没有解，a_status 记 'undetermined_budget'；若已有解但 30 个解、每解 4 次尝试都没补出强连通定向，b_status 记 'undetermined_no_strong_witness_in_N_sols'；两者都以 undetermined 前缀计入 undetermined 计数，而**不**计入 counterexample。总判定规则：有 counterexample ⇒ refutes；无 counterexample 但有 undetermined ⇒ inconclusive；两者皆无 ⇒ supports。故截断只会把结论降级为 inconclusive，不可能造出假 supports，也不可能把反例藏掉。\n④ 日志读数为何仍支持穷尽：out/exp-logs/exp-000001.log（exit_code=0, runtime 0.86s）给出 undetermined: 0、counterexample c_true_a_false: 0、counterexample c_true_b_false: 0，且 T2 四行 undetermined 全为 0 ⇒ 576 个图上没有一次落在未定出口：每个 c=true 的图都拿到了 (W) 见证与经 verify_orientation 核验的 (S) 见证（c/a/b 的逐 n 计数都是 2/7/36/282），每个 c=false 的图都因存在无三角形的顶点而 a=b=false；REPRO_RESULT 的 counterexamples_c_true_a_false / counterexamples_c_true_b_false / undetermined 三列表均为空。故「全部 576 图判定完毕、无悬置、无反例」这一句由 undetermined=0 与完备图册共同背书，且可由该脚本按同一 sha256 重跑复核。\n⑤ 边界处理：n 的下边界 4 与上边界 7 都在扫描内（n=4 的 3 个图与 n=7 的 502 个图都在计数里，PROGRESS 行落在每个 n 结束时）；n≤3 不在命题范围；n≥8 超出 graph_atlas_g 的完备范围（该图册对 n≤7 完备）⇒ 不在本次断言范围。\n⑥ 一处如实声明（与 V 的 v-000005 警告一致）：(W) 的见证由 DFS 内的定向一致性保证（覆盖全顶点、每个被选三角形按圆周定向），程序**没有**把 (W) 见证再送 verify_orientation 独立核验（verify_orientation 只在 (S) 分支调用）。这一处不影响上面的穷尽性结论，但转述「独立核验」时须按程序实际行为写。",
+              "search_space": {
+                "space": "connected bridgeless simple graphs on 4..7 vertices, one representative per isomorphism class (networkx.graph_atlas_g, complete for n<=7)",
+                "n_range": [
+                  4,
+                  7
+                ],
+                "n_cases": 576,
+                "by_n": {
+                  "4": 3,
+                  "5": 11,
+                  "6": 60,
+                  "7": 502
+                },
+                "search_algorithm": "full scan of graph_atlas_g (1253 graphs) filtered by connectivity and bridgelessness; per graph a per-vertex triangle enumeration (c), then MRV backtracking DFS over cyclic triangle orientations with node_budget=30000, max_solutions=30 (a), then randomized SCC-condensation strong completion with strong_tries=4 and exact verification verify_orientation (b)",
+                "prompt_cutoffs": {
+                  "node_budget": 30000,
+                  "max_solutions": 30,
+                  "strong_tries": 4
+                },
+                "boundary_handling": "n=4 and n=7 endpoints are inside the scan (3 and 502 graphs counted in the PROGRESS lines); n<=3 outside the claim, n>=8 outside the completeness range of graph_atlas_g; disconnected or bridged graphs are outside the quantifier, not omissions"
+              },
+              "bound_check": {
+                "verdict": "consistent",
+                "cases": 576,
+                "bound_cases": 4,
+                "dimensions": [
+                  "n_range"
+                ],
+                "missing": [],
+                "why": "枚举 576 例 ≥ 界 4 例（各维 n_range）⇒ 至少覆盖了声称的 B"
+              },
+              "problems": []
+            },
+            "proof_manuscript": {
+              "path": "manuscripts/E/e-proof-000001.md",
+              "bytes": 5554,
+              "sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539",
+              "ok": true,
+              "problems": [],
+              "experiment_id": "000006",
+              "manuscript_id": "000001",
+              "proof_no": 0,
+              "proof_sha256": "0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a",
+              "at": "2026-12-22T11:47:05+00:00",
+              "claim": {
+                "checked": true,
+                "state": "free",
+                "rel": "manuscripts/E/e-proof-000001.md",
+                "holder": {
+                  "owner": "agent-E-E1",
+                  "role": "E",
+                  "task_id": "t-000311",
+                  "instance_code": "t-000311",
+                  "instance": "t-000311",
+                  "roster_name": "E1",
+                  "attributed": true,
+                  "identity_conflict": "",
+                  "purpose": "",
+                  "sha256": "",
+                  "family": "",
+                  "target": "",
+                  "previous": {},
+                  "at": "2026-12-22T19:47:05+08:00"
+                },
+                "why": "",
+                "identity": {
+                  "checked": true,
+                  "role": "E",
+                  "task_id": "t-000311",
+                  "instance": "E1",
+                  "actor": "agent-E-E1",
+                  "source": "roster",
+                  "attributed": true,
+                  "conflict": "",
+                  "tasks_instance": "",
+                  "roster_name": "E1",
+                  "roster_checked": true,
+                  "roster_why": "",
+                  "instance_checked": true,
+                  "instance_code": "t-000311",
+                  "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                  "instance_name": "E1",
+                  "instance_why": "实例级绝对编码 = 名册项 'E1'（父 t-000276）的出生号 t-000311；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                }
+              }
+            }
+          },
+          "exit_code": 0,
+          "runtime_sec": 0.859,
+          "artifact_paths": [
+            "out/exp-logs/exp-000006.log"
+          ],
+          "counterexample": null,
+          "verifier_output": "",
+          "verifier_subject_key": "",
+          "certificate": {
+            "kind": "enumeration_bound",
+            "n_cases": 576,
+            "by_n": {
+              "4": 3,
+              "5": 11,
+              "6": 60,
+              "7": 502
+            },
+            "counterexamples": 0,
+            "undetermined": 0,
+            "evidence_log": "out/exp-logs/exp-000001.log"
+          },
+          "search_bound": {
+            "space": "connected bridgeless simple graphs on 4..7 vertices, one representative per isomorphism class (networkx.graph_atlas_g, complete for n<=7)",
+            "n_range": [
+              4,
+              7
+            ],
+            "n_cases": 576,
+            "by_n": {
+              "4": 3,
+              "5": 11,
+              "6": 60,
+              "7": 502
+            },
+            "search_algorithm": "full scan of graph_atlas_g (1253 graphs) filtered by connectivity and bridgelessness; per graph a per-vertex triangle enumeration (c), then MRV backtracking DFS over cyclic triangle orientations with node_budget=30000, max_solutions=30 (a), then randomized SCC-condensation strong completion with strong_tries=4 and exact verification verify_orientation (b)",
+            "prompt_cutoffs": {
+              "node_budget": 30000,
+              "max_solutions": 30,
+              "strong_tries": 4
+            },
+            "boundary_handling": "n=4 and n=7 endpoints are inside the scan (3 and 502 graphs counted in the PROGRESS lines); n<=3 outside the claim, n>=8 outside the completeness range of graph_atlas_g; disconnected or bridged graphs are outside the quantifier, not omissions"
+          },
+          "for_question_id": null,
+          "notes": "[run] exit_code=0，runtime=0.859s，脚本 code/exp/exp-000001.py（sha256 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396）",
+          "status": "active",
+          "voided_by": "",
+          "voided_at": "",
+          "void_reason": "",
+          "void_reason_note": "",
+          "void_reason_code": "",
+          "voided_code_to": "",
+          "voided_by_instance_code": "",
+          "voided_by_task": "",
+          "owner_task": "t-000311",
+          "owner_instance": "E1",
+          "owner_instance_code": "t-000311",
+          "created_at": "2026-12-22T19:47:05+08:00",
+          "created_by": "agent-E-E1",
+          "manuscript": "manuscripts/E/e-proof-000001.md",
+          "manuscript_sha256": "9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539"
+        },
+        "error": "",
+        "meta": {
+          "table": "experiments",
+          "id": "000006",
+          "id_field": "experiment_id",
+          "found": true,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 52608,
+        "prompt_cache_miss_tokens": 2458,
+        "tokens_in": 55066,
+        "tokens_out": 7291,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "verifications",
+          "recursive": true,
+          "limit": 200
+        },
+        "why": "看验证台账（含 pending 档）里已有的会审行，确认本档行的格式与历史结论"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "verifications",
+          "entries": [
+            {
+              "name": "000000.jsonl",
+              "path": "verifications/000000.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3155,
+              "mtime": "2026-12-22T19:04:40+08:00"
+            },
+            {
+              "name": "000001.jsonl",
+              "path": "verifications/000001.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 19734,
+              "mtime": "2026-12-22T19:31:26+08:00"
+            },
+            {
+              "name": "000002.jsonl",
+              "path": "verifications/000002.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3847,
+              "mtime": "2026-12-22T19:25:17+08:00"
+            },
+            {
+              "name": "000003.jsonl",
+              "path": "verifications/000003.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6985,
+              "mtime": "2026-12-22T19:17:37+08:00"
+            },
+            {
+              "name": "000021.jsonl",
+              "path": "verifications/000021.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8360,
+              "mtime": "2026-12-22T19:35:37+08:00"
+            },
+            {
+              "name": "000022.jsonl",
+              "path": "verifications/000022.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3401,
+              "mtime": "2026-12-22T19:14:41+08:00"
+            },
+            {
+              "name": "000023.jsonl",
+              "path": "verifications/000023.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9390,
+              "mtime": "2026-12-22T20:49:08+08:00"
+            },
+            {
+              "name": "000024.jsonl",
+              "path": "verifications/000024.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6182,
+              "mtime": "2026-12-22T19:39:05+08:00"
+            },
+            {
+              "name": "000025.jsonl",
+              "path": "verifications/000025.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3450,
+              "mtime": "2026-12-22T19:23:20+08:00"
+            },
+            {
+              "name": "000026.jsonl",
+              "path": "verifications/000026.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 16009,
+              "mtime": "2026-12-22T21:33:08+08:00"
+            },
+            {
+              "name": "000027.jsonl",
+              "path": "verifications/000027.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10814,
+              "mtime": "2026-12-22T20:59:55+08:00"
+            },
+            {
+              "name": "000028.jsonl",
+              "path": "verifications/000028.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9667,
+              "mtime": "2026-12-22T19:35:42+08:00"
+            },
+            {
+              "name": "000029.jsonl",
+              "path": "verifications/000029.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9776,
+              "mtime": "2026-12-22T19:37:11+08:00"
+            },
+            {
+              "name": "000030.jsonl",
+              "path": "verifications/000030.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7076,
+              "mtime": "2026-12-22T19:38:16+08:00"
+            },
+            {
+              "name": "000031.jsonl",
+              "path": "verifications/000031.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2948,
+              "mtime": "2026-12-22T19:17:59+08:00"
+            },
+            {
+              "name": "000032.jsonl",
+              "path": "verifications/000032.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3426,
+              "mtime": "2026-12-22T19:19:57+08:00"
+            },
+            {
+              "name": "000033.jsonl",
+              "path": "verifications/000033.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 15052,
+              "mtime": "2026-12-22T21:35:16+08:00"
+            },
+            {
+              "name": "000034.jsonl",
+              "path": "verifications/000034.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6029,
+              "mtime": "2026-12-22T19:32:14+08:00"
+            },
+            {
+              "name": "000035.jsonl",
+              "path": "verifications/000035.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3572,
+              "mtime": "2026-12-22T19:23:25+08:00"
+            },
+            {
+              "name": "000036.jsonl",
+              "path": "verifications/000036.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14297,
+              "mtime": "2026-12-22T21:06:20+08:00"
+            },
+            {
+              "name": "000037.jsonl",
+              "path": "verifications/000037.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3431,
+              "mtime": "2026-12-22T19:23:37+08:00"
+            },
+            {
+              "name": "000038.jsonl",
+              "path": "verifications/000038.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7365,
+              "mtime": "2026-12-22T19:37:10+08:00"
+            },
+            {
+              "name": "000039.jsonl",
+              "path": "verifications/000039.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 12809,
+              "mtime": "2026-12-22T20:50:52+08:00"
+            },
+            {
+              "name": "000040.jsonl",
+              "path": "verifications/000040.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7522,
+              "mtime": "2026-12-22T19:35:29+08:00"
+            },
+            {
+              "name": "000041.jsonl",
+              "path": "verifications/000041.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6767,
+              "mtime": "2026-12-22T19:34:25+08:00"
+            },
+            {
+              "name": "000042.jsonl",
+              "path": "verifications/000042.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 12696,
+              "mtime": "2026-12-22T20:57:37+08:00"
+            },
+            {
+              "name": "000043.jsonl",
+              "path": "verifications/000043.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3178,
+              "mtime": "2026-12-22T19:23:43+08:00"
+            },
+            {
+              "name": "000044.jsonl",
+              "path": "verifications/000044.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 15711,
+              "mtime": "2026-12-22T19:47:53+08:00"
+            },
+            {
+              "name": "000045.jsonl",
+              "path": "verifications/000045.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10882,
+              "mtime": "2026-12-22T20:55:27+08:00"
+            },
+            {
+              "name": "000046.jsonl",
+              "path": "verifications/000046.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3150,
+              "mtime": "2026-12-22T19:23:49+08:00"
+            },
+            {
+              "name": "000047.jsonl",
+              "path": "verifications/000047.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6897,
+              "mtime": "2026-12-22T20:58:28+08:00"
+            },
+            {
+              "name": "000048.jsonl",
+              "path": "verifications/000048.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3385,
+              "mtime": "2026-12-22T19:23:53+08:00"
+            },
+            {
+              "name": "000049.jsonl",
+              "path": "verifications/000049.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3197,
+              "mtime": "2026-12-22T19:23:57+08:00"
+            },
+            {
+              "name": "000050.jsonl",
+              "path": "verifications/000050.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3318,
+              "mtime": "2026-12-22T19:24:03+08:00"
+            },
+            {
+              "name": "pending",
+              "path": "verifications/pending",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T20:51:42+08:00"
+            },
+            {
+              "name": "060db83cbb545acd05fdc07d726981f8dcf38db4f08ed6bf85978b4a1ec77c0d.jsonl",
+              "path": "verifications/pending/060db83cbb545acd05fdc07d726981f8dcf38db4f08ed6bf85978b4a1ec77c0d.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4480,
+              "mtime": "2026-12-22T20:51:42+08:00"
+            },
+            {
+              "name": "0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl",
+              "path": "verifications/pending/0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1602,
+              "mtime": "2026-12-22T20:32:29+08:00"
+            },
+            {
+              "name": "13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2.jsonl",
+              "path": "verifications/pending/13f30ae34ea59c71deb25911b9a8cc2a435b3abe32bac09ae68707471879d1d2.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3841,
+              "mtime": "2026-12-22T19:13:41+08:00"
+            },
+            {
+              "name": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f.jsonl",
+              "path": "verifications/pending/2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6417,
+              "mtime": "2026-12-22T20:51:42+08:00"
+            },
+            {
+              "name": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl",
+              "path": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6238,
+              "mtime": "2026-12-22T19:48:17+08:00"
+            },
+            {
+              "name": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl",
+              "path": "verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4916,
+              "mtime": "2026-12-22T19:34:22+08:00"
+            },
+            {
+              "name": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2.jsonl",
+              "path": "verifications/pending/7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6700,
+              "mtime": "2026-12-22T19:33:57+08:00"
+            },
+            {
+              "name": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963.jsonl",
+              "path": "verifications/pending/e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6521,
+              "mtime": "2026-12-22T19:33:29+08:00"
+            },
+            {
+              "name": "reviews",
+              "path": "verifications/reviews",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 8192,
+              "mtime": "2026-12-22T21:16:40+08:00"
+            },
+            {
+              "name": "index.jsonl",
+              "path": "verifications/reviews/index.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 28383,
+              "mtime": "2026-12-22T21:16:40+08:00"
+            },
+            {
+              "name": "v-review-000001.md",
+              "path": "verifications/reviews/v-review-000001.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2398,
+              "mtime": "2026-12-22T19:08:58+08:00"
+            },
+            {
+              "name": "v-review-000002.md",
+              "path": "verifications/reviews/v-review-000002.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1984,
+              "mtime": "2026-12-22T19:12:32+08:00"
+            },
+            {
+              "name": "v-review-000003.md",
+              "path": "verifications/reviews/v-review-000003.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2430,
+              "mtime": "2026-12-22T19:12:37+08:00"
+            },
+            {
+              "name": "v-review-000004.md",
+              "path": "verifications/reviews/v-review-000004.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3339,
+              "mtime": "2026-12-22T19:13:37+08:00"
+            },
+            {
+              "name": "v-review-000005.md",
+              "path": "verifications/reviews/v-review-000005.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1691,
+              "mtime": "2026-12-22T19:13:41+08:00"
+            },
+            {
+              "name": "v-review-000006.md",
+              "path": "verifications/reviews/v-review-000006.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1999,
+              "mtime": "2026-12-22T19:13:56+08:00"
+            },
+            {
+              "name": "v-review-000007.md",
+              "path": "verifications/reviews/v-review-000007.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1991,
+              "mtime": "2026-12-22T19:13:57+08:00"
+            },
+            {
+              "name": "v-review-000008.md",
+              "path": "verifications/reviews/v-review-000008.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1993,
+              "mtime": "2026-12-22T19:15:25+08:00"
+            },
+            {
+              "name": "v-review-000009.md",
+              "path": "verifications/reviews/v-review-000009.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2432,
+              "mtime": "2026-12-22T19:15:30+08:00"
+            },
+            {
+              "name": "v-review-000010.md",
+              "path": "verifications/reviews/v-review-000010.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2172,
+              "mtime": "2026-12-22T19:15:41+08:00"
+            },
+            {
+              "name": "v-review-000011.md",
+              "path": "verifications/reviews/v-review-000011.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2885,
+              "mtime": "2026-12-22T19:15:44+08:00"
+            },
+            {
+              "name": "v-review-000012.md",
+              "path": "verifications/reviews/v-review-000012.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1987,
+              "mtime": "2026-12-22T19:16:12+08:00"
+            },
+            {
+              "name": "v-review-000013.md",
+              "path": "verifications/reviews/v-review-000013.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2274,
+              "mtime": "2026-12-22T19:16:15+08:00"
+            },
+            {
+              "name": "v-review-000014.md",
+              "path": "verifications/reviews/v-review-000014.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2243,
+              "mtime": "2026-12-22T19:16:25+08:00"
+            },
+            {
+              "name": "v-review-000015.md",
+              "path": "verifications/reviews/v-review-000015.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2063,
+              "mtime": "2026-12-22T19:16:43+08:00"
+            },
+            {
+              "name": "v-review-000016.md",
+              "path": "verifications/reviews/v-review-000016.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2225,
+              "mtime": "2026-12-22T19:16:51+08:00"
+            },
+            {
+              "name": "v-review-000017.md",
+              "path": "verifications/reviews/v-review-000017.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2148,
+              "mtime": "2026-12-22T19:17:03+08:00"
+            },
+            {
+              "name": "v-review-000018.md",
+              "path": "verifications/reviews/v-review-000018.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2040,
+              "mtime": "2026-12-22T19:17:08+08:00"
+            },
+            {
+              "name": "v-review-000019.md",
+              "path": "verifications/reviews/v-review-000019.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2128,
+              "mtime": "2026-12-22T19:17:24+08:00"
+            },
+            {
+              "name": "v-review-000020.md",
+              "path": "verifications/reviews/v-review-000020.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1923,
+              "mtime": "2026-12-22T19:17:59+08:00"
+            },
+            {
+              "name": "v-review-000021.md",
+              "path": "verifications/reviews/v-review-000021.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1987,
+              "mtime": "2026-12-22T19:18:45+08:00"
+            },
+            {
+              "name": "v-review-000022.md",
+              "path": "verifications/reviews/v-review-000022.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2433,
+              "mtime": "2026-12-22T19:19:16+08:00"
+            },
+            {
+              "name": "v-review-000023.md",
+              "path": "verifications/reviews/v-review-000023.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2095,
+              "mtime": "2026-12-22T19:19:23+08:00"
+            },
+            {
+              "name": "v-review-000024.md",
+              "path": "verifications/reviews/v-review-000024.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2879,
+              "mtime": "2026-12-22T19:22:38+08:00"
+            },
+            {
+              "name": "v-review-000025.md",
+              "path": "verifications/reviews/v-review-000025.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4269,
+              "mtime": "2026-12-22T19:22:58+08:00"
+            },
+            {
+              "name": "v-review-000026.md",
+              "path": "verifications/reviews/v-review-000026.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2546,
+              "mtime": "2026-12-22T19:25:17+08:00"
+            },
+            {
+              "name": "v-review-000027.md",
+              "path": "verifications/reviews/v-review-000027.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2213,
+              "mtime": "2026-12-22T19:31:26+08:00"
+            },
+            {
+              "name": "v-review-000028.md",
+              "path": "verifications/reviews/v-review-000028.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2068,
+              "mtime": "2026-12-22T19:32:14+08:00"
+            },
+            {
+              "name": "v-review-000029.md",
+              "path": "verifications/reviews/v-review-000029.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1840,
+              "mtime": "2026-12-22T19:32:54+08:00"
+            },
+            {
+              "name": "v-review-000030.md",
+              "path": "verifications/reviews/v-review-000030.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1891,
+              "mtime": "2026-12-22T19:34:51+08:00"
+            },
+            {
+              "name": "v-review-000031.md",
+              "path": "verifications/reviews/v-review-000031.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2437,
+              "mtime": "2026-12-22T19:35:29+08:00"
+            },
+            {
+              "name": "v-review-000032.md",
+              "path": "verifications/reviews/v-review-000032.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2674,
+              "mtime": "2026-12-22T19:35:42+08:00"
+            },
+            {
+              "name": "v-review-000033.md",
+              "path": "verifications/reviews/v-review-000033.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2761,
+              "mtime": "2026-12-22T19:36:38+08:00"
+            },
+            {
+              "name": "v-review-000034.md",
+              "path": "verifications/reviews/v-review-000034.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1924,
+              "mtime": "2026-12-22T19:36:51+08:00"
+            },
+            {
+              "name": "v-review-000035.md",
+              "path": "verifications/reviews/v-review-000035.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2633,
+              "mtime": "2026-12-22T19:37:11+08:00"
+            },
+            {
+              "name": "v-review-000036.md",
+              "path": "verifications/reviews/v-review-000036.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2387,
+              "mtime": "2026-12-22T19:38:50+08:00"
+            },
+            {
+              "name": "v-review-000037.md",
+              "path": "verifications/reviews/v-review-000037.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1960,
+              "mtime": "2026-12-22T19:45:09+08:00"
+            },
+            {
+              "name": "v-review-000038.md",
+              "path": "verifications/reviews/v-review-000038.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1905,
+              "mtime": "2026-12-22T20:35:43+08:00"
+            },
+            {
+              "name": "v-review-000039.md",
+              "path": "verifications/reviews/v-review-000039.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1847,
+              "mtime": "2026-12-22T20:58:03+08:00"
+            },
+            {
+              "name": "v-review-000040.md",
+              "path": "verifications/reviews/v-review-000040.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1831,
+              "mtime": "2026-12-22T20:59:20+08:00"
+            },
+            {
+              "name": "v-review-000041.md",
+              "path": "verifications/reviews/v-review-000041.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3175,
+              "mtime": "2026-12-22T20:59:55+08:00"
+            },
+            {
+              "name": "v-review-000042.md",
+              "path": "verifications/reviews/v-review-000042.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1867,
+              "mtime": "2026-12-22T21:04:12+08:00"
+            },
+            {
+              "name": "v-review-000043.md",
+              "path": "verifications/reviews/v-review-000043.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2270,
+              "mtime": "2026-12-22T21:16:40+08:00"
+            }
+          ],
+          "total": 88,
+          "returned": 88,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 88,
+          "returned": 88,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 54272,
+        "prompt_cache_miss_tokens": 3964,
+        "tokens_in": 58236,
+        "tokens_out": 9088,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "code/exp"
+        },
+        "why": "核对程序路径存在性，并看日志头部提到的 code/exp/e1_atlas.py 是否还在盘上"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "code/exp",
+          "entries": [
+            {
+              "name": "exp-000000.py",
+              "path": "code/exp/exp-000000.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3055,
+              "mtime": "2026-12-22T18:49:00+08:00"
+            },
+            {
+              "name": "exp-000001.py",
+              "path": "code/exp/exp-000001.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14096,
+              "mtime": "2026-12-22T18:51:42+08:00"
+            },
+            {
+              "name": "exp-000002.py",
+              "path": "code/exp/exp-000002.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 16076,
+              "mtime": "2026-12-22T19:03:57+08:00"
+            },
+            {
+              "name": "exp-000003.py",
+              "path": "code/exp/exp-000003.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8036,
+              "mtime": "2026-12-22T19:05:43+08:00"
+            },
+            {
+              "name": "exp-000004.py",
+              "path": "code/exp/exp-000004.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 15820,
+              "mtime": "2026-12-22T19:40:36+08:00"
+            },
+            {
+              "name": "exp-000005.py",
+              "path": "code/exp/exp-000005.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6401,
+              "mtime": "2026-12-22T19:46:08+08:00"
+            },
+            {
+              "name": "exp-000007.py",
+              "path": "code/exp/exp-000007.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14213,
+              "mtime": "2026-12-22T19:48:32+08:00"
+            }
+          ],
+          "total": 7,
+          "returned": 7,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 7,
+          "returned": 7,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 57472,
+        "prompt_cache_miss_tokens": 4291,
+        "tokens_in": 61763,
+        "tokens_out": 14664,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/E/e-proof-000001.md",
+          "why": "未在册穷举证明稿的七项机械会审：按现行报告 out/experiments/000006/exhaustion.md（sha b56a7607…）与现行程序 code/exp/exp-000001.py 重新会审，落新 pending 行（object_sha256=b56a7607…）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "",
+          "statement_id": "",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "missing_material",
+          "detail": "穷举型证据会审缺材料（②③ 的落盘读数）⇒ 这一格没查成：既不判「成立」（缺材料不许判成立）、也不判「有毛病」（没有找到缺陷，不许按缺陷打回 F），台账里不留行。补上缺的那几块之后重新送审（会审的七项读数在 exhaustion_review 里）。",
+          "exhaustion_review": {
+            "kind": "exhaustion",
+            "checked": false,
+            "verdict": "",
+            "defect_step": null,
+            "quote": "",
+            "why": "缺材料：②③ 的落盘读数 ⇒ 这一格没查成（不判成立、也不判有毛病；材料补齐后重送）",
+            "findings": [
+              {
+                "level": "error",
+                "step": 2,
+                "kind": "报告落盘且三块齐",
+                "detail": "②③ 的落盘读数不成立：盘上那份读数的字节数变了（行上记 6782，现在 6692）：它不是 E 签名时那一份了；盘上那份读数的 sha256 与行上记的不一致：E 签名之后它被改过（行上 e51da325767c…，现在 b56a76071b60…）"
+              },
+              {
+                "level": "error",
+                "step": 3,
+                "kind": "搜索空间数字与代码里的循环/参数一致",
+                "detail": "报告/读数里的数字 ['1253', '000005'] 在程序 code/exp/exp-000001.py 里找不到对应的循环、参数或可复算的推导式 —— 搜索空间是报出来的，不是这段代码算出来的"
+              }
+            ],
+            "checks": [
+              {
+                "name": "程序地址存在且可读",
+                "ok": true,
+                "detail": "程序 code/exp/exp-000001.py（14058 字符，含本地依赖 0 份）在盘上、可读"
+              },
+              {
+                "name": "报告落盘且三块齐",
+                "ok": false,
+                "detail": "盘上那份读数的字节数变了（行上记 6782，现在 6692）：它不是 E 签名时那一份了；盘上那份读数的 sha256 与行上记的不一致：E 签名之后它被改过（行上 e51da325767c…，现在 b56a76071b60…）"
+              },
+              {
+                "name": "搜索空间数字与代码里的循环/参数一致",
+                "ok": false,
+                "detail": "这些数在代码里没有着落：['1253', '000005']"
+              },
+              {
+                "name": "对称性/剪枝的理由成不成立",
+                "ok": true,
+                "detail": "代码与报告都提到剪枝/对称性（代码 ['seen'] / 报告 ['同构', '对称', '剪枝', '不丢解', '不丢']）"
+              },
+              {
+                "name": "边界是否覆盖",
+                "ok": true,
+                "detail": "边界的数字在报告与代码里都读得到"
+              },
+              {
+                "name": "结论是穷尽而不是抽样",
+                "ok": true,
+                "detail": "exhaustive=true，③ 写清了穷尽（['穷尽', '全部']）"
+              },
+              {
+                "name": "形式化那一格填的是不是对的东西",
+                "ok": true,
+                "detail": "形式化那一格应当是 numeric_program，填的是 code/exp/exp-000001.py"
+              }
+            ],
+            "missing": [
+              "②③ 的落盘读数"
+            ],
+            "signed_by": "V",
+            "proof_authors": [
+              "E"
+            ],
+            "program": "code/exp/exp-000001.py",
+            "program_files": [
+              "code/exp/exp-000001.py"
+            ],
+            "report_path": "out/experiments/000006/exhaustion.md",
+            "report_sha256": "b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975",
+            "report_recorded_sha256": "e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec",
+            "report_bytes": 6692,
+            "search_space": {
+              "space": "connected bridgeless simple graphs on 4..7 vertices, one representative per isomorphism class (networkx.graph_atlas_g, complete for n<=7)",
+              "n_range": [
+                4,
+                7
+              ],
+              "n_cases": 576,
+              "by_n": {
+                "4": 3,
+                "5": 11,
+                "6": 60,
+                "7": 502
+              },
+              "search_algorithm": "full scan of graph_atlas_g (1253 graphs) filtered by connectivity and bridgelessness; per graph a per-vertex triangle enumeration (c), then MRV backtracking DFS over cyclic triangle orientations with node_budget=30000, max_solutions=30 (a), then randomized SCC-condensation strong completion with strong_tries=4 and exact verification verify_orientation (b)",
+              "prompt_cutoffs": {
+                "node_budget": 30000,
+                "max_solutions": 30,
+                "strong_tries": 4
+              },
+              "boundary_handling": "n=4 and n=7 endpoints are inside the scan (3 and 502 graphs counted in the PROGRESS lines); n<=3 outside the claim, n>=8 outside the completeness range of graph_atlas_g; disconnected or bridged graphs are outside the quantifier, not omissions"
+            },
+            "problems": [
+              "②③ 的落盘读数不成立：盘上那份读数的字节数变了（行上记 6782，现在 6692）：它不是 E 签名时那一份了；盘上那份读数的 sha256 与行上记的不一致：E 签名之后它被改过（行上 e51da325767c…，现在 b56a76071b60…）",
+              "报告/读数里的数字 ['1253', '000005'] 在程序 code/exp/exp-000001.py 里找不到对应的循环、参数或可复算的推导式 —— 搜索空间是报出来的，不是这段代码算出来的"
+            ],
+            "formal_slot": {
+              "channel": "numeric",
+              "kind": "numeric_program",
+              "path": "code/exp/exp-000001.py",
+              "problems": []
+            }
+          },
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [
+            {
+              "name": "程序地址存在且可读",
+              "ok": true,
+              "detail": "程序 code/exp/exp-000001.py（14058 字符，含本地依赖 0 份）在盘上、可读"
+            },
+            {
+              "name": "报告落盘且三块齐",
+              "ok": false,
+              "detail": "盘上那份读数的字节数变了（行上记 6782，现在 6692）：它不是 E 签名时那一份了；盘上那份读数的 sha256 与行上记的不一致：E 签名之后它被改过（行上 e51da325767c…，现在 b56a76071b60…）"
+            },
+            {
+              "name": "搜索空间数字与代码里的循环/参数一致",
+              "ok": false,
+              "detail": "这些数在代码里没有着落：['1253', '000005']"
+            },
+            {
+              "name": "对称性/剪枝的理由成不成立",
+              "ok": true,
+              "detail": "代码与报告都提到剪枝/对称性（代码 ['seen'] / 报告 ['同构', '对称', '剪枝', '不丢解', '不丢']）"
+            },
+            {
+              "name": "边界是否覆盖",
+              "ok": true,
+              "detail": "边界的数字在报告与代码里都读得到"
+            },
+            {
+              "name": "结论是穷尽而不是抽样",
+              "ok": true,
+              "detail": "exhaustive=true，③ 写清了穷尽（['穷尽', '全部']）"
+            },
+            {
+              "name": "形式化那一格填的是不是对的东西",
+              "ok": true,
+              "detail": "形式化那一格应当是 numeric_program，填的是 code/exp/exp-000001.py"
+            }
+          ],
+          "missing": [
+            "②③ 的落盘读数"
+          ],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 60928,
+        "prompt_cache_miss_tokens": 2184,
+        "tokens_in": 63112,
+        "tokens_out": 12148,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "out/exp-logs",
+          "why": "核对读数日志落点：实验行 artifact_paths 写 out/exp-logs/exp-000006.log，而证书 evidence_log 与报告 ④ 引 out/exp-logs/exp-000001.log"
+        },
+        "why": "确认 E 签名后盘上读数与记录对不上这件事的具体落点"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "out/exp-logs",
+          "entries": [
+            {
+              "name": "exp-000000.log",
+              "path": "out/exp-logs/exp-000000.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1231,
+              "mtime": "2026-12-22T18:49:00+08:00"
+            },
+            {
+              "name": "exp-000001.log",
+              "path": "out/exp-logs/exp-000001.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5602,
+              "mtime": "2026-12-22T18:51:42+08:00"
+            },
+            {
+              "name": "exp-000002.log",
+              "path": "out/exp-logs/exp-000002.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7695,
+              "mtime": "2026-12-22T19:03:57+08:00"
+            },
+            {
+              "name": "exp-000003.log",
+              "path": "out/exp-logs/exp-000003.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3328,
+              "mtime": "2026-12-22T19:05:43+08:00"
+            },
+            {
+              "name": "exp-000004.log",
+              "path": "out/exp-logs/exp-000004.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11617,
+              "mtime": "2026-12-22T19:40:36+08:00"
+            },
+            {
+              "name": "exp-000005.log",
+              "path": "out/exp-logs/exp-000005.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5944,
+              "mtime": "2026-12-22T19:46:08+08:00"
+            },
+            {
+              "name": "exp-000006.log",
+              "path": "out/exp-logs/exp-000006.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5604,
+              "mtime": "2026-12-22T19:47:05+08:00"
+            },
+            {
+              "name": "exp-000007.log",
+              "path": "out/exp-logs/exp-000007.log",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10676,
+              "mtime": "2026-12-22T19:48:32+08:00"
+            }
+          ],
+          "total": 8,
+          "returned": 8,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 8,
+          "returned": 8,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 62336,
+        "prompt_cache_miss_tokens": 3797,
+        "tokens_in": 66133,
+        "tokens_out": 3219,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "e51da325",
+          "path": ".",
+          "limit": 30
+        },
+        "why": "定位旧报告 sha e51da325… 记在哪一处（工具读数 report_recorded_sha256 的来源），好点名让 E 改哪一条记录"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "e51da325",
+          "path": ".",
+          "matches": [
+            {
+              "path": "ARTIFACTS.jsonl",
+              "line": 108,
+              "text": "{\"at\": \"2026-12-22T19:47:05+08:00\", \"bytes\": 6782, \"exit_code\": null, \"family\": \"\", \"identity_conflict\": \"\", \"instance\": \"t-000311\", \"instance_code\": \"t-000311\", \"instance_why\": \"\", \"kind\": \"experiment-report\", \"kind_unknown\": false, \"note\": \"exp:000006 的 ②③ 读数（exhaustionreport.land_report）\", \"path\": \"out/experiments/000006/exhaustion.md\", \"producer\": \"E\", \"roster_name\": \"E1\", \"sha256\": \"e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"task_id\": \"t-000311\"}"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 10356,
+              "text": "{\"seq\": 10356, \"ts\": \"2026-12-22T19:47:05+08:00\", \"batch\": \"2026-12-22T19:47:05+08:00-51580-4109\", \"op\": \"upsert\", \"table\": \"experiments\", \"row\": {\"experiment_id\": \"000006\", \"claim\": \"设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形\", \"claim_key\": \"e-atlas-n7-ws\", \"method\": \"exhaustive_search\", \"evidence_kind\": \"proof\", \"result\": \"supports\", \"negation_kind\": \"not_proved\", \"code_path\": \"code/exp/exp-000001.py\", \"code_hash\": \"0a7566b3bf9e5…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 11541,
+              "text": "{\"seq\": 11541, \"ts\": \"2026-12-22T20:14:28+08:00\", \"batch\": \"2026-12-22T20:14:27+08:00-52604-280\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000461\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"穷举报告欠 V 一次会审：exp:000006 的 `out/experiments/000006/exhaustion.md`…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 11543,
+              "text": "{\"seq\": 11543, \"ts\": \"2026-12-22T20:14:28+08:00\", \"batch\": \"2026-12-22T20:14:28+08:00-52604-281\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000461\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 12080,
+              "text": "{\"seq\": 12080, \"ts\": \"2026-12-22T20:28:00+08:00\", \"batch\": \"2026-12-22T20:28:00+08:00-52604-494\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000461\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"V1\", \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 12241,
+              "text": "{\"seq\": 12241, \"ts\": \"2026-12-22T20:32:29+08:00\", \"batch\": \"2026-12-22T20:32:29+08:00-52604-555\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000475\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"E1\", \"detail\": \"E 穷举报告被判「有毛病」：exp:000006 待改后重送 （报告 sha e51da325767c…）\"…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 12243,
+              "text": "{\"seq\": 12243, \"ts\": \"2026-12-22T20:32:29+08:00\", \"batch\": \"2026-12-22T20:32:29+08:00-52604-556\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000475\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"E1\", \"detail\": \"这是一条必须改稿重送的义务，不是通知：exp:000006 的穷举报告 `out/experiments/0…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 12248,
+              "text": "{\"seq\": 12248, \"ts\": \"2026-12-22T20:32:35+08:00\", \"batch\": \"2026-12-22T20:32:35+08:00-52604-558\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000475\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"E1\", \"detail\": \"这是一条必须改稿重送的义务，不是通知：exp:000006 的穷举报告 `out/experiments/0…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 12319,
+              "text": "{\"seq\": 12319, \"ts\": \"2026-12-22T20:34:46+08:00\", \"batch\": \"2026-12-22T20:34:46+08:00-52604-586\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000477\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"clock\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"clock:tm-000255\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"时间到：对 exp:000006 的穷举证据做七项机械会审（exhaustion_report 档）并给两态结论。被审对象：out/experiments/000006/exhaustion.md，object_sha256 请用 fs.…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 12321,
+              "text": "{\"seq\": 12321, \"ts\": \"2026-12-22T20:34:46+08:00\", \"batch\": \"2026-12-22T20:34:46+08:00-52604-587\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000477\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"clock\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"clock:tm-000255\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"时间到：对 exp:000006 的穷举证据做七项机械会审（exhaustion_report 档）并给两态结论。被审对象：out/experiments/000006/exhaustion.md，object_sha256 请用 fs.…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 12323,
+              "text": "{\"seq\": 12323, \"ts\": \"2026-12-22T20:34:48+08:00\", \"batch\": \"2026-12-22T20:34:47+08:00-52604-588\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000477\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"clock\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"clock:tm-000255\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"E1\", \"detail\": \"时间到：对 exp:000006 的穷举证据做七项机械会审（exhaustion_report 档）并给两态结论。被审对象：out/experiments/000006/exhaustion.md，object_sha256 请用 f…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 12325,
+              "text": "{\"seq\": 12325, \"ts\": \"2026-12-22T20:34:48+08:00\", \"batch\": \"2026-12-22T20:34:48+08:00-52604-589\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000477\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"clock\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"clock:tm-000255\", \"status\": \"done\", \"outcome\": \"ok\", \"refusal_reason\": null, \"instance\": \"E1\", \"detail\": \"时间到：对 exp:000006 的穷举证据做七项机械会审（exhaustion_report 档）并给两态结论。被审对象：out/experiments/000006/exhaustion.md，object_sha256 请用 fs.s…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 12470,
+              "text": "{\"seq\": 12470, \"ts\": \"2026-12-22T20:36:59+08:00\", \"batch\": \"2026-12-22T20:36:58+08:00-52604-652\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000475\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000465\", \"depth\": 3, \"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"D1\", \"detail\": \"这是一条必须改稿重送的义务，不是通知：exp:000006 的穷举报告 `out/experiments/0…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 15326,
+              "text": "{\"seq\": 15326, \"ts\": \"2026-12-22T21:08:30+08:00\", \"batch\": \"2026-12-22T21:08:29+08:00-52604-1856\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000475\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"D#2\", \"detail\": \"这是一条必须改稿重送的义务，不是通知：exp:000006 的穷举报告 `out/experiments…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 15339,
+              "text": "{\"seq\": 15339, \"ts\": \"2026-12-22T21:08:37+08:00\", \"batch\": \"2026-12-22T21:08:35+08:00-52604-1862\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000584\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000465\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"D 收口三件·逐项回执（台账号 t-000465，父 t-000001）\\n\\n【(1) exp:000004 / exp:000006 自称已签（suspect_self_signed）】\\n处置走的是①——经 E 送 V 会审两份穷举报…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 15378,
+              "text": "{\"seq\": 15378, \"ts\": \"2026-12-22T21:09:08+08:00\", \"batch\": \"2026-12-22T21:09:07+08:00-52604-1878\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000584\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000465\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"D 收口三件·逐项回执（台账号 t-000465，父 t-000001）\\n\\n【(1) exp:000004 / exp:000006 自称已签（suspect_self_signed）】\\n处置走的是①——经 E 送 V 会审两份穷举报…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 15380,
+              "text": "{\"seq\": 15380, \"ts\": \"2026-12-22T21:09:08+08:00\", \"batch\": \"2026-12-22T21:09:08+08:00-52604-1879\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000584\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000465\", \"status\": \"done\", \"outcome\": \"ok\", \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"D 收口三件·逐项回执（台账号 t-000465，父 t-000001）\\n\\n【(1) exp:000004 / exp:000006 自称已签（suspect_self_signed）】\\n处置走的是①——经 E 送 V 会审两份穷举报告，两…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 16032,
+              "text": "{\"seq\": 16032, \"ts\": \"2026-12-22T21:24:13+08:00\", \"batch\": \"2026-12-22T21:24:12+08:00-52604-2147\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000611\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000591\", \"depth\": 4, \"input_key\": \"notice@V:t-000608\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"没查成（missing_material）—— 穷举证据的七项机械会审读数中，5 项通过、2 项未通过。按规则，这一档既不判「成立」，也不判「有毛病」；台账里不留记录行，也没有发签。\\n\\n调用：verify.verify_proof(pr…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 16050,
+              "text": "{\"seq\": 16050, \"ts\": \"2026-12-22T21:24:25+08:00\", \"batch\": \"2026-12-22T21:24:25+08:00-52604-2155\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000611\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000591\", \"depth\": 4, \"input_key\": \"notice@V:t-000608\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"E-pfix-1\", \"detail\": \"没查成（missing_material）—— 穷举证据的七项机械会审读数中，5 项通过、2 项未通过。按规则，这一档既不判「成立」，也不判「有毛病」；台账里不留记录行，也没有发签。\\n\\n调用：verify.verify_…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 16052,
+              "text": "{\"seq\": 16052, \"ts\": \"2026-12-22T21:24:26+08:00\", \"batch\": \"2026-12-22T21:24:25+08:00-52604-2156\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000611\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000591\", \"depth\": 4, \"input_key\": \"notice@V:t-000608\", \"status\": \"done\", \"outcome\": \"ok\", \"refusal_reason\": null, \"instance\": \"E-pfix-1\", \"detail\": \"没查成（missing_material）—— 穷举证据的七项机械会审读数中，5 项通过、2 项未通过。按规则，这一档既不判「成立」，也不判「有毛病」；台账里不留记录行，也没有发签。\\n\\n调用：verify.verify_pro…"
+            },
+            {
+              "path": "data/experiments.json",
+              "line": 1867,
+              "text": "\"sha256\": \"e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\","
+            },
+            {
+              "path": "data/tasks.json",
+              "line": 16122,
+              "text": "\"input_key\": \"v-review@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\","
+            },
+            {
+              "path": "data/tasks.json",
+              "line": 16127,
+              "text": "\"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981…"
+            },
+            {
+              "path": "data/tasks.json",
+              "line": 16773,
+              "text": "\"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\","
+            },
+            {
+              "path": "data/tasks.json",
+              "line": 16778,
+              "text": "\"detail\": \"这是一条必须改稿重送的义务，不是通知：exp:000006 的穷举报告 `out/experiments/000006/exhaustion.md`（字节 sha256=e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec）被 V 判 第 3 步有毛病（判词 u-000010 @ 2026-12-22T20:32:29+08:00）。\\n被审的载体：报告 `out/experiments/000006/exhaustion.md`；签稿 `manuscripts/E/e-proof-000001.md`。\\n证据指针：verifications/pending/0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl#u-000010；第一条 findings：报告/读数里的数字 ['1253', '000005'] 在程序 code/exp/exp-000001.py 里找不到对应的循环、参\","
+            },
+            {
+              "path": "data/tasks.json",
+              "line": 16843,
+              "text": "\"detail\": \"时间到：对 exp:000006 的穷举证据做七项机械会审（exhaustion_report 档）并给两态结论。被审对象：out/experiments/000006/exhaustion.md，object_sha256 请用 fs.stat 现取（我这一步读到 e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec，size=｜等了 6 分钟 50 秒（起于 20:27:56，到于 20:34:46）。它交的是：ok：执行完成\","
+            },
+            {
+              "path": "data/tasks.json",
+              "line": 20705,
+              "text": "\"detail\": \"D 收口三件·逐项回执（台账号 t-000465，父 t-000001）\\n\\n【(1) exp:000004 / exp:000006 自称已签（suspect_self_signed）】\\n处置走的是①——经 E 送 V 会审两份穷举报告，两份都判「有毛病」，因此都没有签；另试②（如实降档），被受控拒绝 `row_not_yours`。\\n- exp:000004：exhaustion.md 字节 sha256 = ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5；V 判 defect_step=1（第⑦构成项有问题：报告头「档位 cross_check」与 manuscripts/E/e-proof-000000.md 的「档位 proof」不一致，①–⑥ 六项通过）；verify_proof 抛框架内部错，台账行未落（手稿 000034）。该实验行归 t-000007（E-enum-1）。\\n- exp:000006：exhaustion.md sha256 = e51da32…"
+            },
+            {
+              "path": "data/tasks.json",
+              "line": 21704,
+              "text": "\"detail\": \"没查成（missing_material）—— 穷举证据的七项机械会审读数中，5 项通过、2 项未通过。按规则，这一档既不判「成立」，也不判「有毛病」；台账里不留记录行，也没有发签。\\n\\n调用：verify.verify_proof(proof_manuscript=\\\"manuscripts/E/e-proof-000001.md\\\")（不带 statement_id，带 defect_scope=\\\"proof\\\"）⇒ checked=false / reason=missing_material / verdict 为空 / sign_issuance.issued=false（提前退出）。\\n\\n七项读数：\\n① 程序地址存在且可读 — ok（code/exp/exp-000001.py，sha256 0a7566b3… 与实验行 code_hash 一致）\\n② 报告已写入磁盘且三部分齐全 — ✗\\n③ 搜索空间数字与代码一致 — ✗\\n④ 对称性/剪枝理由 — ok；⑤ 边界覆盖 — ok；⑥ 穷尽而非抽样 — ok；⑦ 形式化一格填的是 numer…"
+            },
+            {
+              "path": "data/selfheal/2026-12-22T233754_0800/s1/tasks.json",
+              "line": 16002,
+              "text": "\"input_key\": \"v-review@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\","
+            },
+            {
+              "path": "data/selfheal/2026-12-22T233754_0800/s1/tasks.json",
+              "line": 16007,
+              "text": "\"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981…"
+            }
+          ],
+          "lines": [
+            "ARTIFACTS.jsonl:108: {\"at\": \"2026-12-22T19:47:05+08:00\", \"bytes\": 6782, \"exit_code\": null, \"family\": \"\", \"identity_conflict\": \"\", \"instance\": \"t-000311\", \"instance_code\": \"t-000311\", \"instance_why\": \"\", \"kind\": \"experiment-report\", \"kind_unknown\": false, \"note\": \"exp:000006 的 ②③ 读数（exhaustionreport.land_report）\", \"path\": \"out/experiments/000006/exhaustion.md\", \"producer\": \"E\", \"roster_name\": \"E1\", \"sha256\": \"e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"task_id\": \"t-000311\"}",
+            "data/events.jsonl:10356: {\"seq\": 10356, \"ts\": \"2026-12-22T19:47:05+08:00\", \"batch\": \"2026-12-22T19:47:05+08:00-51580-4109\", \"op\": \"upsert\", \"table\": \"experiments\", \"row\": {\"experiment_id\": \"000006\", \"claim\": \"设 G 为 4≤n≤7 顶点的简单连通无桥图；则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形，(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形\", \"claim_key\": \"e-atlas-n7-ws\", \"method\": \"exhaustive_search\", \"evidence_kind\": \"proof\", \"result\": \"supports\", \"negation_kind\": \"not_proved\", \"code_path\": \"code/exp/exp-000001.py\", \"code_hash\": \"0a7566b3bf9e5…",
+            "data/events.jsonl:11541: {\"seq\": 11541, \"ts\": \"2026-12-22T20:14:28+08:00\", \"batch\": \"2026-12-22T20:14:27+08:00-52604-280\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000461\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"穷举报告欠 V 一次会审：exp:000006 的 `out/experiments/000006/exhaustion.md`…",
+            "data/events.jsonl:11543: {\"seq\": 11543, \"ts\": \"2026-12-22T20:14:28+08:00\", \"batch\": \"2026-12-22T20:14:28+08:00-52604-281\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000461\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有…",
+            "data/events.jsonl:12080: {\"seq\": 12080, \"ts\": \"2026-12-22T20:28:00+08:00\", \"batch\": \"2026-12-22T20:28:00+08:00-52604-494\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000461\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"V1\", \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还…",
+            "data/events.jsonl:12241: {\"seq\": 12241, \"ts\": \"2026-12-22T20:32:29+08:00\", \"batch\": \"2026-12-22T20:32:29+08:00-52604-555\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000475\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"E1\", \"detail\": \"E 穷举报告被判「有毛病」：exp:000006 待改后重送 （报告 sha e51da325767c…）\"…",
+            "data/events.jsonl:12243: {\"seq\": 12243, \"ts\": \"2026-12-22T20:32:29+08:00\", \"batch\": \"2026-12-22T20:32:29+08:00-52604-556\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000475\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"E1\", \"detail\": \"这是一条必须改稿重送的义务，不是通知：exp:000006 的穷举报告 `out/experiments/0…",
+            "data/events.jsonl:12248: {\"seq\": 12248, \"ts\": \"2026-12-22T20:32:35+08:00\", \"batch\": \"2026-12-22T20:32:35+08:00-52604-558\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000475\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"E1\", \"detail\": \"这是一条必须改稿重送的义务，不是通知：exp:000006 的穷举报告 `out/experiments/0…",
+            "data/events.jsonl:12319: {\"seq\": 12319, \"ts\": \"2026-12-22T20:34:46+08:00\", \"batch\": \"2026-12-22T20:34:46+08:00-52604-586\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000477\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"clock\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"clock:tm-000255\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"时间到：对 exp:000006 的穷举证据做七项机械会审（exhaustion_report 档）并给两态结论。被审对象：out/experiments/000006/exhaustion.md，object_sha256 请用 fs.…",
+            "data/events.jsonl:12321: {\"seq\": 12321, \"ts\": \"2026-12-22T20:34:46+08:00\", \"batch\": \"2026-12-22T20:34:46+08:00-52604-587\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000477\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"clock\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"clock:tm-000255\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"时间到：对 exp:000006 的穷举证据做七项机械会审（exhaustion_report 档）并给两态结论。被审对象：out/experiments/000006/exhaustion.md，object_sha256 请用 fs.…",
+            "data/events.jsonl:12323: {\"seq\": 12323, \"ts\": \"2026-12-22T20:34:48+08:00\", \"batch\": \"2026-12-22T20:34:47+08:00-52604-588\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000477\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"clock\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"clock:tm-000255\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"E1\", \"detail\": \"时间到：对 exp:000006 的穷举证据做七项机械会审（exhaustion_report 档）并给两态结论。被审对象：out/experiments/000006/exhaustion.md，object_sha256 请用 f…",
+            "data/events.jsonl:12325: {\"seq\": 12325, \"ts\": \"2026-12-22T20:34:48+08:00\", \"batch\": \"2026-12-22T20:34:48+08:00-52604-589\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000477\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"clock\", \"parent_task_id\": \"t-000468\", \"depth\": 4, \"input_key\": \"clock:tm-000255\", \"status\": \"done\", \"outcome\": \"ok\", \"refusal_reason\": null, \"instance\": \"E1\", \"detail\": \"时间到：对 exp:000006 的穷举证据做七项机械会审（exhaustion_report 档）并给两态结论。被审对象：out/experiments/000006/exhaustion.md，object_sha256 请用 fs.s…",
+            "data/events.jsonl:12470: {\"seq\": 12470, \"ts\": \"2026-12-22T20:36:59+08:00\", \"batch\": \"2026-12-22T20:36:58+08:00-52604-652\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000475\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000465\", \"depth\": 3, \"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"D1\", \"detail\": \"这是一条必须改稿重送的义务，不是通知：exp:000006 的穷举报告 `out/experiments/0…",
+            "data/events.jsonl:15326: {\"seq\": 15326, \"ts\": \"2026-12-22T21:08:30+08:00\", \"batch\": \"2026-12-22T21:08:29+08:00-52604-1856\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000475\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"D#2\", \"detail\": \"这是一条必须改稿重送的义务，不是通知：exp:000006 的穷举报告 `out/experiments…",
+            "data/events.jsonl:15339: {\"seq\": 15339, \"ts\": \"2026-12-22T21:08:37+08:00\", \"batch\": \"2026-12-22T21:08:35+08:00-52604-1862\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000584\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000465\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"D 收口三件·逐项回执（台账号 t-000465，父 t-000001）\\n\\n【(1) exp:000004 / exp:000006 自称已签（suspect_self_signed）】\\n处置走的是①——经 E 送 V 会审两份穷举报…",
+            "data/events.jsonl:15378: {\"seq\": 15378, \"ts\": \"2026-12-22T21:09:08+08:00\", \"batch\": \"2026-12-22T21:09:07+08:00-52604-1878\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000584\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000465\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"D 收口三件·逐项回执（台账号 t-000465，父 t-000001）\\n\\n【(1) exp:000004 / exp:000006 自称已签（suspect_self_signed）】\\n处置走的是①——经 E 送 V 会审两份穷举报…",
+            "data/events.jsonl:15380: {\"seq\": 15380, \"ts\": \"2026-12-22T21:09:08+08:00\", \"batch\": \"2026-12-22T21:09:08+08:00-52604-1879\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000584\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000465\", \"status\": \"done\", \"outcome\": \"ok\", \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"D 收口三件·逐项回执（台账号 t-000465，父 t-000001）\\n\\n【(1) exp:000004 / exp:000006 自称已签（suspect_self_signed）】\\n处置走的是①——经 E 送 V 会审两份穷举报告，两…",
+            "data/events.jsonl:16032: {\"seq\": 16032, \"ts\": \"2026-12-22T21:24:13+08:00\", \"batch\": \"2026-12-22T21:24:12+08:00-52604-2147\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000611\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000591\", \"depth\": 4, \"input_key\": \"notice@V:t-000608\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"没查成（missing_material）—— 穷举证据的七项机械会审读数中，5 项通过、2 项未通过。按规则，这一档既不判「成立」，也不判「有毛病」；台账里不留记录行，也没有发签。\\n\\n调用：verify.verify_proof(pr…",
+            "data/events.jsonl:16050: {\"seq\": 16050, \"ts\": \"2026-12-22T21:24:25+08:00\", \"batch\": \"2026-12-22T21:24:25+08:00-52604-2155\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000611\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000591\", \"depth\": 4, \"input_key\": \"notice@V:t-000608\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"E-pfix-1\", \"detail\": \"没查成（missing_material）—— 穷举证据的七项机械会审读数中，5 项通过、2 项未通过。按规则，这一档既不判「成立」，也不判「有毛病」；台账里不留记录行，也没有发签。\\n\\n调用：verify.verify_…",
+            "data/events.jsonl:16052: {\"seq\": 16052, \"ts\": \"2026-12-22T21:24:26+08:00\", \"batch\": \"2026-12-22T21:24:25+08:00-52604-2156\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000611\", \"role\": \"E\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": \"t-000591\", \"depth\": 4, \"input_key\": \"notice@V:t-000608\", \"status\": \"done\", \"outcome\": \"ok\", \"refusal_reason\": null, \"instance\": \"E-pfix-1\", \"detail\": \"没查成（missing_material）—— 穷举证据的七项机械会审读数中，5 项通过、2 项未通过。按规则，这一档既不判「成立」，也不判「有毛病」；台账里不留记录行，也没有发签。\\n\\n调用：verify.verify_pro…",
+            "data/experiments.json:1867: \"sha256\": \"e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\",",
+            "data/tasks.json:16122: \"input_key\": \"v-review@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\",",
+            "data/tasks.json:16127: \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981…",
+            "data/tasks.json:16773: \"input_key\": \"e-resubmit@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\",",
+            "data/tasks.json:16778: \"detail\": \"这是一条必须改稿重送的义务，不是通知：exp:000006 的穷举报告 `out/experiments/000006/exhaustion.md`（字节 sha256=e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec）被 V 判 第 3 步有毛病（判词 u-000010 @ 2026-12-22T20:32:29+08:00）。\\n被审的载体：报告 `out/experiments/000006/exhaustion.md`；签稿 `manuscripts/E/e-proof-000001.md`。\\n证据指针：verifications/pending/0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl#u-000010；第一条 findings：报告/读数里的数字 ['1253', '000005'] 在程序 code/exp/exp-000001.py 里找不到对应的循环、参\",",
+            "data/tasks.json:16843: \"detail\": \"时间到：对 exp:000006 的穷举证据做七项机械会审（exhaustion_report 档）并给两态结论。被审对象：out/experiments/000006/exhaustion.md，object_sha256 请用 fs.stat 现取（我这一步读到 e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec，size=｜等了 6 分钟 50 秒（起于 20:27:56，到于 20:34:46）。它交的是：ok：执行完成\",",
+            "data/tasks.json:20705: \"detail\": \"D 收口三件·逐项回执（台账号 t-000465，父 t-000001）\\n\\n【(1) exp:000004 / exp:000006 自称已签（suspect_self_signed）】\\n处置走的是①——经 E 送 V 会审两份穷举报告，两份都判「有毛病」，因此都没有签；另试②（如实降档），被受控拒绝 `row_not_yours`。\\n- exp:000004：exhaustion.md 字节 sha256 = ebf06e3330227b7098156f52a6e365648a5e9a00325fe2d6223bd3892ed4f1f5；V 判 defect_step=1（第⑦构成项有问题：报告头「档位 cross_check」与 manuscripts/E/e-proof-000000.md 的「档位 proof」不一致，①–⑥ 六项通过）；verify_proof 抛框架内部错，台账行未落（手稿 000034）。该实验行归 t-000007（E-enum-1）。\\n- exp:000006：exhaustion.md sha256 = e51da32…",
+            "data/tasks.json:21704: \"detail\": \"没查成（missing_material）—— 穷举证据的七项机械会审读数中，5 项通过、2 项未通过。按规则，这一档既不判「成立」，也不判「有毛病」；台账里不留记录行，也没有发签。\\n\\n调用：verify.verify_proof(proof_manuscript=\\\"manuscripts/E/e-proof-000001.md\\\")（不带 statement_id，带 defect_scope=\\\"proof\\\"）⇒ checked=false / reason=missing_material / verdict 为空 / sign_issuance.issued=false（提前退出）。\\n\\n七项读数：\\n① 程序地址存在且可读 — ok（code/exp/exp-000001.py，sha256 0a7566b3… 与实验行 code_hash 一致）\\n② 报告已写入磁盘且三部分齐全 — ✗\\n③ 搜索空间数字与代码一致 — ✗\\n④ 对称性/剪枝理由 — ok；⑤ 边界覆盖 — ok；⑥ 穷尽而非抽样 — ok；⑦ 形式化一格填的是 numer…",
+            "data/selfheal/2026-12-22T233754_0800/s1/tasks.json:16002: \"input_key\": \"v-review@000006@e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec\",",
+            "data/selfheal/2026-12-22T233754_0800/s1/tasks.json:16007: \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981f35cecbec）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 e51da325767c06393eb54add543e6444d6485bf84225d9924c1f981…"
+          ],
+          "total": 30,
+          "truncated": true,
+          "scanned": 58,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 30,
+          "truncated": true,
+          "scanned": 58,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 65280,
+        "prompt_cache_miss_tokens": 2248,
+        "tokens_in": 67528,
+        "tokens_out": 1241,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975",
+          "limit": 20
+        },
+        "why": "看现行报告 sha b56a7607 有没有在 ARTIFACTS.jsonl / 台账里被 E 重新登记过（决定 sha 对不上是「E 没重落」还是「读的是旧记录」）"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975",
+          "path": ".",
+          "matches": [
+            {
+              "path": "data/events.jsonl",
+              "line": 17286,
+              "text": "{\"seq\": 17286, \"ts\": \"2026-12-22T21:54:09+08:00\", \"batch\": \"2026-12-22T21:54:09+08:00-52604-2657\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000641\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000589\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_be…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 17299,
+              "text": "{\"seq\": 17299, \"ts\": \"2026-12-22T21:54:33+08:00\", \"batch\": \"2026-12-22T21:54:33+08:00-52604-2662\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000641\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000589\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_be…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 17301,
+              "text": "{\"seq\": 17301, \"ts\": \"2026-12-22T21:54:34+08:00\", \"batch\": \"2026-12-22T21:54:33+08:00-52604-2663\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000641\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000589\", \"status\": \"done\", \"outcome\": \"ok\", \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_beari…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 17339,
+              "text": "{\"seq\": 17339, \"ts\": \"2026-12-22T21:56:13+08:00\", \"batch\": \"2026-12-22T21:56:13+08:00-52604-2678\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000643\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"穷举报告欠 V 一次会审：exp:000006 的 `out/experiments/000006/exhaustion.md…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 17341,
+              "text": "{\"seq\": 17341, \"ts\": \"2026-12-22T21:56:13+08:00\", \"batch\": \"2026-12-22T21:56:13+08:00-52604-2679\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000643\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没…"
+            },
+            {
+              "path": "data/events.jsonl",
+              "line": 19083,
+              "text": "{\"seq\": 19083, \"ts\": \"2026-12-22T23:43:32+08:00\", \"batch\": \"2026-12-22T23:43:31+08:00-45696-295\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000643\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"V-e4\", \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md`…"
+            },
+            {
+              "path": "data/tasks.json",
+              "line": 22775,
+              "text": "\"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_bearing/suspect_self_signed）**。逐格读数如下。\\n\\n**（1）load_bearing/suspect_self_signed — 未清，卡点不在研究侧**（E 两趟 t-000591 / t-000623，手稿 000047/000048/000049/000050）：\\n· exp:000004：E 把 out/experiments/000004/exhaustion.md 档位 cross_check→proof（sha ebf06e33…→47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade），与 manuscripts/E/e-proof-000000.md 稿头一致。V 会审**七项机械会审全过、findings…"
+            },
+            {
+              "path": "data/tasks.json",
+              "line": 22832,
+              "text": "\"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\","
+            },
+            {
+              "path": "data/tasks.json",
+              "line": 22837,
+              "text": "\"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85…"
+            },
+            {
+              "path": "data/selfheal/2026-12-22T233754_0800/s1/tasks.json",
+              "line": 22655,
+              "text": "\"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_bearing/suspect_self_signed）**。逐格读数如下。\\n\\n**（1）load_bearing/suspect_self_signed — 未清，卡点不在研究侧**（E 两趟 t-000591 / t-000623，手稿 000047/000048/000049/000050）：\\n· exp:000004：E 把 out/experiments/000004/exhaustion.md 档位 cross_check→proof（sha ebf06e33…→47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade），与 manuscripts/E/e-proof-000000.md 稿头一致。V 会审**七项机械会审全过、findings…"
+            },
+            {
+              "path": "data/selfheal/2026-12-22T233754_0800/s1/tasks.json",
+              "line": 22712,
+              "text": "\"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\","
+            },
+            {
+              "path": "data/selfheal/2026-12-22T233754_0800/s1/tasks.json",
+              "line": 22717,
+              "text": "\"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85…"
+            },
+            {
+              "path": "data/selfheal/2026-12-22T233754_0800/s3/tasks.json",
+              "line": 22655,
+              "text": "\"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_bearing/suspect_self_signed）**。逐格读数如下。\\n\\n**（1）load_bearing/suspect_self_signed — 未清，卡点不在研究侧**（E 两趟 t-000591 / t-000623，手稿 000047/000048/000049/000050）：\\n· exp:000004：E 把 out/experiments/000004/exhaustion.md 档位 cross_check→proof（sha ebf06e33…→47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade），与 manuscripts/E/e-proof-000000.md 稿头一致。V 会审**七项机械会审全过、findings…"
+            },
+            {
+              "path": "data/selfheal/2026-12-22T233754_0800/s3/tasks.json",
+              "line": 22712,
+              "text": "\"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\","
+            },
+            {
+              "path": "data/selfheal/2026-12-22T233754_0800/s3/tasks.json",
+              "line": 22717,
+              "text": "\"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85…"
+            },
+            {
+              "path": "data/selfheal/2026-12-22T233754_0800/s5/tasks.json",
+              "line": 22655,
+              "text": "\"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_bearing/suspect_self_signed）**。逐格读数如下。\\n\\n**（1）load_bearing/suspect_self_signed — 未清，卡点不在研究侧**（E 两趟 t-000591 / t-000623，手稿 000047/000048/000049/000050）：\\n· exp:000004：E 把 out/experiments/000004/exhaustion.md 档位 cross_check→proof（sha ebf06e33…→47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade），与 manuscripts/E/e-proof-000000.md 稿头一致。V 会审**七项机械会审全过、findings…"
+            },
+            {
+              "path": "data/selfheal/2026-12-22T233754_0800/s5/tasks.json",
+              "line": 22712,
+              "text": "\"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\","
+            },
+            {
+              "path": "data/selfheal/2026-12-22T233754_0800/s5/tasks.json",
+              "line": 22717,
+              "text": "\"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85…"
+            },
+            {
+              "path": "notes/E-exhaustion-vsign.md",
+              "line": 1,
+              "text": "- [2026-12-22 23:46:06] 收尾清账·进度（第23步）：两份穷举稿归属/sha 已核清 —— exp:000004 ↔ manuscripts/E/e-proof-000000.md（稿 sha ffe0baa5…）、报告 out/experiments/000004/exhaustion.md 字节 sha 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade、程序 code/exp/exp-000004.py 现算 sha 2c23b44c…（与稿头一致）；exp:000006 ↔ manuscripts/E/e-proof-000001.md（稿 sha 9403fc48…）、报告 out/experiments/000006/exhaustion.md 字节 sha b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975、程序 code/exp/exp-000001.py 现算 sha 0a7566b3…（与稿…"
+            },
+            {
+              "path": "notes/E-pfix.md",
+              "line": 1,
+              "text": "- [2026-12-22 21:24:42] 第44步监控回合·现状：exp:000004 报告 out/experiments/000004/exhaustion.md 已改档位 proof（sha 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade，改前 ebf06e33…）；exp:000006 报告 out/experiments/000006/exhaustion.md 已改档位 proof 并删去 1253（3 处）与 v-000005 引用（sha b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975，改前 e51da325…）。已派 V：t-000607（recheck-exp4，仍在跑）、t-000608（recheck-exp6，done/ok）。t-000608 结果=没查成（missing_material）：七项里 5 项过、2 项未过（② 报告已写入磁盘且三部分齐全 ✗；③ 搜索空间数字与代码一致 ✗），…"
+            }
+          ],
+          "lines": [
+            "data/events.jsonl:17286: {\"seq\": 17286, \"ts\": \"2026-12-22T21:54:09+08:00\", \"batch\": \"2026-12-22T21:54:09+08:00-52604-2657\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000641\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000589\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_be…",
+            "data/events.jsonl:17299: {\"seq\": 17299, \"ts\": \"2026-12-22T21:54:33+08:00\", \"batch\": \"2026-12-22T21:54:33+08:00-52604-2662\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000641\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000589\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_be…",
+            "data/events.jsonl:17301: {\"seq\": 17301, \"ts\": \"2026-12-22T21:54:34+08:00\", \"batch\": \"2026-12-22T21:54:33+08:00-52604-2663\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000641\", \"role\": \"M\", \"action\": \"notice\", \"called_by\": \"D\", \"parent_task_id\": \"t-000001\", \"depth\": 2, \"input_key\": \"notice@D:t-000589\", \"status\": \"done\", \"outcome\": \"ok\", \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_beari…",
+            "data/events.jsonl:17339: {\"seq\": 17339, \"ts\": \"2026-12-22T21:56:13+08:00\", \"batch\": \"2026-12-22T21:56:13+08:00-52604-2678\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000643\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"穷举报告欠 V 一次会审：exp:000006 的 `out/experiments/000006/exhaustion.md…",
+            "data/events.jsonl:17341: {\"seq\": 17341, \"ts\": \"2026-12-22T21:56:13+08:00\", \"batch\": \"2026-12-22T21:56:13+08:00-52604-2679\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000643\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"\", \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没…",
+            "data/events.jsonl:19083: {\"seq\": 19083, \"ts\": \"2026-12-22T23:43:32+08:00\", \"batch\": \"2026-12-22T23:43:31+08:00-45696-295\", \"op\": \"upsert\", \"table\": \"tasks\", \"row\": {\"task_id\": \"t-000643\", \"role\": \"V\", \"action\": \"notice\", \"called_by\": \"V\", \"parent_task_id\": null, \"depth\": 1, \"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\", \"status\": \"pending\", \"outcome\": null, \"refusal_reason\": null, \"instance\": \"V-e4\", \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md`…",
+            "data/tasks.json:22775: \"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_bearing/suspect_self_signed）**。逐格读数如下。\\n\\n**（1）load_bearing/suspect_self_signed — 未清，卡点不在研究侧**（E 两趟 t-000591 / t-000623，手稿 000047/000048/000049/000050）：\\n· exp:000004：E 把 out/experiments/000004/exhaustion.md 档位 cross_check→proof（sha ebf06e33…→47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade），与 manuscripts/E/e-proof-000000.md 稿头一致。V 会审**七项机械会审全过、findings…",
+            "data/tasks.json:22832: \"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\",",
+            "data/tasks.json:22837: \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85…",
+            "data/selfheal/2026-12-22T233754_0800/s1/tasks.json:22655: \"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_bearing/suspect_self_signed）**。逐格读数如下。\\n\\n**（1）load_bearing/suspect_self_signed — 未清，卡点不在研究侧**（E 两趟 t-000591 / t-000623，手稿 000047/000048/000049/000050）：\\n· exp:000004：E 把 out/experiments/000004/exhaustion.md 档位 cross_check→proof（sha ebf06e33…→47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade），与 manuscripts/E/e-proof-000000.md 稿头一致。V 会审**七项机械会审全过、findings…",
+            "data/selfheal/2026-12-22T233754_0800/s1/tasks.json:22712: \"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\",",
+            "data/selfheal/2026-12-22T233754_0800/s1/tasks.json:22717: \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85…",
+            "data/selfheal/2026-12-22T233754_0800/s3/tasks.json:22655: \"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_bearing/suspect_self_signed）**。逐格读数如下。\\n\\n**（1）load_bearing/suspect_self_signed — 未清，卡点不在研究侧**（E 两趟 t-000591 / t-000623，手稿 000047/000048/000049/000050）：\\n· exp:000004：E 把 out/experiments/000004/exhaustion.md 档位 cross_check→proof（sha ebf06e33…→47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade），与 manuscripts/E/e-proof-000000.md 稿头一致。V 会审**七项机械会审全过、findings…",
+            "data/selfheal/2026-12-22T233754_0800/s3/tasks.json:22712: \"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\",",
+            "data/selfheal/2026-12-22T233754_0800/s3/tasks.json:22717: \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85…",
+            "data/selfheal/2026-12-22T233754_0800/s5/tasks.json:22655: \"detail\": \"本趟（t-000589，D）按性价比清收工门四格 blocker：**清 1 格（dependency_face）、部分清 1 格（v_sign_obligations 已签 2 条 + 分诊出卡点）、1 格未清且卡在框架侧（load_bearing/suspect_self_signed）**。逐格读数如下。\\n\\n**（1）load_bearing/suspect_self_signed — 未清，卡点不在研究侧**（E 两趟 t-000591 / t-000623，手稿 000047/000048/000049/000050）：\\n· exp:000004：E 把 out/experiments/000004/exhaustion.md 档位 cross_check→proof（sha ebf06e33…→47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade），与 manuscripts/E/e-proof-000000.md 稿头一致。V 会审**七项机械会审全过、findings…",
+            "data/selfheal/2026-12-22T233754_0800/s5/tasks.json:22712: \"input_key\": \"v-review@000006@b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975\",",
+            "data/selfheal/2026-12-22T233754_0800/s5/tasks.json:22717: \"detail\": \"实验 exp:000006 的穷举读数报告 `out/experiments/000006/exhaustion.md` 还没有 V 的会审签名。\\n被审的对象：`out/experiments/000006/exhaustion.md`（字节 sha256 = b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975）；E 写的 ②③ 在那份报告里，程序路径在实验行的 `code_path`。\\n怎么做：按穷举七项机械会审（程序在不在 / 报告三块齐不齐 / 搜索空间与代码对不对得上 / 剪枝与去重理由 / 边界 / 是不是真穷尽 / 形式化格），结论走 V 的台账\\n（产物是 `verifications/<命题号>.jsonl` 的那一行；命题未在册时落 `verifications/pending/<正文 sha>.jsonl`，行上 `object_sha256` 必须就是 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85…",
+            "notes/E-exhaustion-vsign.md:1: - [2026-12-22 23:46:06] 收尾清账·进度（第23步）：两份穷举稿归属/sha 已核清 —— exp:000004 ↔ manuscripts/E/e-proof-000000.md（稿 sha ffe0baa5…）、报告 out/experiments/000004/exhaustion.md 字节 sha 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade、程序 code/exp/exp-000004.py 现算 sha 2c23b44c…（与稿头一致）；exp:000006 ↔ manuscripts/E/e-proof-000001.md（稿 sha 9403fc48…）、报告 out/experiments/000006/exhaustion.md 字节 sha b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975、程序 code/exp/exp-000001.py 现算 sha 0a7566b3…（与稿…",
+            "notes/E-pfix.md:1: - [2026-12-22 21:24:42] 第44步监控回合·现状：exp:000004 报告 out/experiments/000004/exhaustion.md 已改档位 proof（sha 47e36acb648c4126d539f6609df1fa5d825cdb134e992517ea931587013f3ade，改前 ebf06e33…）；exp:000006 报告 out/experiments/000006/exhaustion.md 已改档位 proof 并删去 1253（3 处）与 v-000005 引用（sha b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975，改前 e51da325…）。已派 V：t-000607（recheck-exp4，仍在跑）、t-000608（recheck-exp6，done/ok）。t-000608 结果=没查成（missing_material）：七项里 5 项过、2 项未过（② 报告已写入磁盘且三部分齐全 ✗；③ 搜索空间数字与代码一致 ✗），…"
+          ],
+          "total": 20,
+          "truncated": true,
+          "scanned": 207,
+          "skipped": {
+            "binary": 11,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 20,
+          "truncated": true,
+          "scanned": 207,
+          "skipped": {
+            "binary": 11,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 66688,
+        "prompt_cache_miss_tokens": 4584,
+        "tokens_in": 71272,
+        "tokens_out": 1966,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    },
+    {
+      "index": 14,
+      "shape": "final",
+      "payload": {
+        "final": "【V 会审回报 · exp:000006 / manuscripts/E/e-proof-000001.md（未在册档）】\n\n■ verdict：**没查成（missing_material）—— 既不是「成立」也不是「有毛病」。** verify_proof 读数 `checked=false, reason=missing_material, missing=[\"②③ 的落盘读数\"]`（verdict 为空、defect_step=null、台账不留行）。\n- defect_step：null（未出两态结论）\n- 落点路径：无（缺材料 ⇒ 不落 `verifications/pending/…jsonl` 新行，未分配编号）\n- verification_id：\"\"（无）\n- object_sha256：b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975（把送审参数抄回；本次**未落成**任何行）\n- proof_sha256：\"\"（工具早退未算；上一轮 pending 行记的是 0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a，手稿整文件 sha 9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539）\n\n■ 七项机械检查逐项读数（含两条未过）：\n1. 程序地址存在且可读 ✓（code/exp/exp-000001.py，14058 字符，sha 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396，与送审参数一致）\n2. 报告落盘且三块齐 ✗ —— 盘上 exhaustion.md 是 b56a76071b60…（6692 字节），但记录里 E 落盘的那一份是 e51da325767c…（6782 字节，ARTIFACTS.jsonl:108，kind=experiment-report，E1/t-000311；data/events.jsonl:10356 的实验行 observations 内 enumeration 也还是旧文本，仍写「graph_atlas_g 完备，1253 个」）。即：报告在 E 签名/落盘之后又被改写过，新文本没有重新落盘登记 —— 所以这一档判成没查成，不往下进两态。\n3. 搜索空间数字与代码里的循环/参数一致 ✗ —— `这些数在代码里没有着落：['1253', '000005']`（与上一轮 u-000010 的 defect_step=3 同因）。定位：现行报告正文 ① 已删去 1253，但（a）实验行的 observations.enumeration 与稿面头部「搜索空间」那行的 search_algorithm（full scan of graph_atlas_g (1253 graphs)…）仍带 1253；（b）'000005' 来自手稿 `## 证明` ⑥ 的「与 V 的 v-000005 警告一致」，而重写后的报告 ⑥ 已把这句删掉 —— 手稿证明段与报告穷举论证段两处文字现在不一致。\n4. 对称性/剪枝理由 ✓（代码 ['seen'] / 报告 ['同构','对称','剪枝','不丢解','不丢']）\n5. 边界覆盖 ✓（4 与 7 两端在扫描内，报告与代码都可读）\n6. 穷尽而非抽样 ✓（exhaustive=true，③ 写清「穷尽/全部」）\n7. 形式化那一格 ✓（应 numeric_program，填 code/exp/exp-000001.py）\n\n■ 给 E 的最小补法（补齐后重送即可）：\n① 用现在盘上的 exhaustion.md（sha b56a76071b60…）重新落盘登记，让 ARTIFACTS.jsonl 里 exp:000006 的 experiment-report 记录 sha 变成 b56a7607…，并把 experiments 行 observations 里的 enumeration / 设计段同步成重写后的文本（否则第 2 项永远不过）；\n② 把第 3 项的两个数对齐：手稿 `## 证明` ① 的「1253 个」与 ⑥ 的「v-000005」，以及搜索空间那行的「(1253 graphs)」—— 要么删/改掉使该数在程序里可着落（代码只是 `nx.graph_atlas_g()` 全扫再筛，1253 不出现在任何循环或参数里），要么让手稿证明段与现行报告段落逐字一致；\n③ 附带两条元数据小疵（不构成判据，仅供顺手修）：日志头写 `# 脚本 code/exp/e1_atlas.py sha256=0a7566b3…` 而 code_path 是 code/exp/exp-000001.py（sha 相同，是旧脚本名残留）；实验行 artifact_paths 写 out/exp-logs/exp-000006.log（5604 字节），而 certificate.evidence_log 与报告 ④ 引的是 out/exp-logs/exp-000001.log（5602 字节，本趟读的是后者）。\n\n本次未重试同一调用（sha 不符这道闸来自 E 侧落盘记录，重试读数不会变；我对他人的产出只读，不改 ARTIFACTS/实验行）。",
+        "evidence": [
+          "exp:000006",
+          "manuscripts/E/e-proof-000001.md",
+          "out/experiments/000006/exhaustion.md",
+          "code/exp/exp-000001.py",
+          "out/exp-logs/exp-000001.log",
+          "ARTIFACTS.jsonl:108",
+          "data/events.jsonl:10356",
+          "verifications/pending/0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl",
+          "t-000643"
+        ],
+        "notify": {
+          "to": "t-000659",
+          "summary": "exp:000006 的穷举会审没查成（missing_material）：盘上报告 sha b56a7607 与 ARTIFACTS 记录 e51da325 不符，第 2、3 项不过，未落台账行",
+          "body": "## 结论：没查成（不是成立，也不是有毛病）\n\nverify_proof（未在册档，proof_manuscript=manuscripts/E/e-proof-000001.md）读数：`checked=false, reason=missing_material, missing=[\"②③ 的落盘读数\"]`。verdict 为空、defect_step=null、verification_id 空、无落点行、proof_sha256 未算。object_sha256 目标 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975 本次未落成。\n\n## 七项读数\n1 程序可读 ✓ ／ 2 报告落盘且三块齐 ✗ ／ 3 搜索空间数字与代码一致 ✗ ／ 4 剪枝对称性 ✓ ／ 5 边界 ✓ ／ 6 穷尽 ✓ ／ 7 形式化格 ✓\n\n- 第 2 项不过：盘上 exhaustion.md = b56a76071b60…（6692 字节），但 ARTIFACTS.jsonl:108 记录的是 e51da325767c…（6782 字节，E1 t-000311 落盘）；实验行 observations.enumeration 也仍是旧文本。报告改写后没有重新落盘登记。\n- 第 3 项不过：`这些数在代码里没有着落：['1253','000005']`（同 u-000010 的 defect_step=3）。1253 仍在实验行 observations 与稿面头部「搜索空间」的 search_algorithm 里；000005 来自手稿 `## 证明` ⑥「与 V 的 v-000005 警告一致」（重写后的报告 ⑥ 已删 → 稿面证明段与报告段现在不一致）。\n\n## 要 E 补的\n① 以现行 exhaustion.md（sha b56a7607…）重新落盘，让 ARTIFACTS 记录 sha 与实验行 observations 同步到新文本；\n② 把 1253 与 v-000005 两处与程序对齐（删/改，或让稿面证明段与报告段逐字一致），然后重送；\n③ 顺手：日志头脚本名 e1_atlas.py vs code_path exp-000001.py；artifact_paths 写 exp-000006.log 而 evidence_log/报告④ 引 exp-000001.log。\n\n（我对他人的产出只读，未改 ARTIFACTS 与实验行；也未重试同一调用——闸在 E 侧落盘记录上。）",
+          "refs": [
+            "exp:000006"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000062",
+          "ok": true,
+          "id": "000062",
+          "path": "work/handoffs.jsonl#000062",
+          "to": "E",
+          "brief": "exp:000006 的穷举会审没查成（missing_material）：盘上报告 sha b56a7607 与 ARTIFACTS 记录 e51da325 不符，第 2、3 项不过，未落台账行",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "t-000659",
+            "kind": "parent",
+            "name": "E1",
+            "task_id": "t-000659",
+            "role": "E",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 E1（t-000659）",
+            "why": "名册成员（parent）⇒ 手稿写角色 E，通知投实例 t-000659",
+            "delivery": "roster",
+            "manuscript_to": "E",
+            "addressed_by": "task_id"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000671",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 70400,
+        "prompt_cache_miss_tokens": 4860,
+        "tokens_in": 75260,
+        "tokens_out": 5559,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000663"
+    }
+  ],
+  "final": "【V 会审回报 · exp:000006 / manuscripts/E/e-proof-000001.md（未在册档）】\n\n■ verdict：**没查成（missing_material）—— 既不是「成立」也不是「有毛病」。** verify_proof 读数 `checked=false, reason=missing_material, missing=[\"②③ 的落盘读数\"]`（verdict 为空、defect_step=null、台账不留行）。\n- defect_step：null（未出两态结论）\n- 落点路径：无（缺材料 ⇒ 不落 `verifications/pending/…jsonl` 新行，未分配编号）\n- verification_id：\"\"（无）\n- object_sha256：b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975（把送审参数抄回；本次**未落成**任何行）\n- proof_sha256：\"\"（工具早退未算；上一轮 pending 行记的是 0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a，手稿整文件 sha 9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539）\n\n■ 七项机械检查逐项读数（含两条未过）：\n1. 程序地址存在且可读 ✓（code/exp/exp-000001.py，14058 字符，sha 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396，与送审参数一致）\n2. 报告落盘且三块齐 ✗ —— 盘上 exhaustion.md 是 b56a76071b60…（6692 字节），但记录里 E 落盘的那一份是 e51da325767c…（6782 字节，ARTIFACTS.jsonl:108，kind=experiment-report，E1/t-000311；data/events.jsonl:10356 的实验行 observations 内 enumeration 也还是旧文本，仍写「graph_atlas_g 完备，1253 个」）。即：报告在 E 签名/落盘之后又被改写过，新文本没有重新落盘登记 —— 所以这一档判成没查成，不往下进两态。\n3. 搜索空间数字与代码里的循环/参数一致 ✗ —— `这些数在代码里没有着落：['1253', '000005']`（与上一轮 u-000010 的 defect_step=3 同因）。定位：现行报告正文 ① 已删去 1253，但（a）实验行的 observations.enumeration 与稿面头部「搜索空间」那行的 search_algorithm（full scan of graph_atlas_g (1253 graphs)…）仍带 1253；（b）'000005' 来自手稿 `## 证明` ⑥ 的「与 V 的 v-000005 警告一致」，而重写后的报告 ⑥ 已把这句删掉 —— 手稿证明段与报告穷举论证段两处文字现在不一致。\n4. 对称性/剪枝理由 ✓（代码 ['seen'] / 报告 ['同构','对称','剪枝','不丢解','不丢']）\n5. 边界覆盖 ✓（4 与 7 两端在扫描内，报告与代码都可读）\n6. 穷尽而非抽样 ✓（exhaustive=true，③ 写清「穷尽/全部」）\n7. 形式化那一格 ✓（应 numeric_program，填 code/exp/exp-000001.py）\n\n■ 给 E 的最小补法（补齐后重送即可）：\n① 用现在盘上的 exhaustion.md（sha b56a76071b60…）重新落盘登记，让 ARTIFACTS.jsonl 里 exp:000006 的 experiment-report 记录 sha 变成 b56a7607…，并把 experiments 行 observations 里的 enumeration / 设计段同步成重写后的文本（否则第 2 项永远不过）；\n② 把第 3 项的两个数对齐：手稿 `## 证明` ① 的「1253 个」与 ⑥ 的「v-000005」，以及搜索空间那行的「(1253 graphs)」—— 要么删/改掉使该数在程序里可着落（代码只是 `nx.graph_atlas_g()` 全扫再筛，1253 不出现在任何循环或参数里），要么让手稿证明段与现行报告段落逐字一致；\n③ 附带两条元数据小疵（不构成判据，仅供顺手修）：日志头写 `# 脚本 code/exp/e1_atlas.py sha256=0a7566b3…` 而 code_path 是 code/exp/exp-000001.py（sha 相同，是旧脚本名残留）；实验行 artifact_paths 写 out/exp-logs/exp-000006.log（5604 字节），而 certificate.evidence_log 与报告 ④ 引的是 out/exp-logs/exp-000001.log（5602 字节，本趟读的是后者）。\n\n本次未重试同一调用（sha 不符这道闸来自 E 侧落盘记录，重试读数不会变；我对他人的产出只读，不改 ARTIFACTS/实验行）。",
+  "evidence": [
+    "exp:000006",
+    "manuscripts/E/e-proof-000001.md",
+    "out/experiments/000006/exhaustion.md",
+    "code/exp/exp-000001.py",
+    "out/exp-logs/exp-000001.log",
+    "ARTIFACTS.jsonl:108",
+    "data/events.jsonl:10356",
+    "verifications/pending/0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl",
+    "t-000643"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 15,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000642",
+    "t-000643"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 2,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 27,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000062"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p405",
+    "role": "V",
+    "prompt_sha256": "472ebd73f94b1c3ff5ce6091c4c37ae6d30534af014d03fbae76cf48c330f6ad",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 13,
+    "tokens_in": 757584,
+    "tokens_out": 61920,
+    "usd": 0.046379,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 13,
+    "no_request_calls": 0,
+    "hit": 710272,
+    "miss": 47312,
+    "unknown_calls": 0,
+    "tokens_in": 757584,
+    "hit_rate": 0.9375,
+    "mismatched_calls": 0,
+    "saved_usd": 0.10441,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 276.782,
+  "end_ts": "2026-12-22T23:48:04+08:00",
+  "notes": [
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000642 没标成 seen：t-000642 已经到过 'seen'（不许倒退或重复迁移）",
+    "工作项 t-000643 没标成 seen：t-000643 已经到过 'seen'（不许倒退或重复迁移）",
+    "缓存读数：命中 710272 / 未命中 47312 token，命中率 93.8%（13 次调用）；按 modelcost 口径估算可省 约 0.104410 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "【V 会审回报 · exp:000006 / manuscripts/E/e-proof-000001.md（未在册档）】\n\n■ verdict：**没查成（missing_material）—— 既不是「成立」也不是「有毛病」。** verify_proof 读数 `checked=false, reason=missing_material, missing=[\"②③ 的落盘读数\"]`（verdict 为空、defect_step=null、台账不留行）。\n- defect_step：null（未出两态结论）\n- 落点路径：无（缺材料 ⇒ 不落 `verifications/pending/…jsonl` 新行，未分配编号）\n- verification_id：\"\"（无）\n- object_sha256：b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975（把送审参数抄回；本次**未落成**任何行）\n- proof_sha256：\"\"（工具早退未算；上一轮 pending 行记的是 0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a，手稿整文件 sha 9403fc48b68268cfb0b228d2163171d5669adc6387c87e1397c98775aed83539）\n\n■ 七项机械检查逐项读数（含两条未过）：\n1. 程序地址存在且可读 ✓（code/exp/exp-000001.py，14058 字符，sha 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396，与送审参数一致）\n2. 报告落盘且三块齐 ✗ —— 盘上 exhaustion.md 是 b56a76071b60…（6692 字节），但记录里 E 落盘的那一份是 e51da325767c…（6782 字节，ARTIFACTS.jsonl:108，kind=experiment-report，E1/t-000311；data/events.jsonl:10356 的实验行 observations 内 enumeration 也还是旧文本，仍写「graph_atlas_g 完备，1253 个」）。即：报告在 E 签名/落盘之后又被改写过，新文本没有重新落盘登记 —— 所以这一档判成没查成，不往下进两态。\n3. 搜索空间数字与代码里的循环/参数一致 ✗ —— `这些数在代码里没有着落：['1253', '000005']`（与上一轮 u-000010 的 defect_step=3 同因）。定位：现行报告正文 ① 已删去 1253，但（a）实验行的 observations.enumeration 与稿面头部「搜索空间」那行的 search_algorithm（full scan of graph_atlas_g (1253 graphs)…）仍带 1253；（b）'000005' 来自手稿 `## 证明` ⑥ 的「与 V 的 v-000005 警告一致」，而重写后的报告 ⑥ 已把这句删掉 —— 手稿证明段与报告穷举论证段两处文字现在不一致。\n4. 对称性/剪枝理由 ✓（代码 ['seen'] / 报告 ['同构','对称','剪枝','不丢解','不丢']）\n5. 边界覆盖 ✓（4 与 7 两端在扫描内，报告与代码都可读）\n6. 穷尽而非抽样 ✓（exhaustive=true，③ 写清「穷尽/全部」）\n7. 形式化那一格 ✓（应 numeric_program，填 code/exp/exp-000001.py）\n\n■ 给 E 的最小补法（补齐后重送即可）：\n① 用现在盘上的 exhaustion.md（sha b56a76071b60…）重新落盘登记，让 ARTIFACTS.jsonl 里 exp:000006 的 experiment-report 记录 sha 变成 b56a7607…，并把 experiments 行 observations 里的 enumeration / 设计段同步成重写后的文本（否则第 2 项永远不过）；\n② 把第 3 项的两个数对齐：手稿 `## 证明` ① 的「1253 个」与 ⑥ 的「v-000005」，以及搜索空间那行的「(1253 graphs)」—— 要么删/改掉使该数在程序里可着落（代码只是 `nx.graph_atlas_g()` 全扫再筛，1253 不出现在任何循环或参数里），要么让手稿证明段与现行报告段落逐字一致；\n③ 附带两条元数据小疵（不构成判据，仅供顺手修）：日志…（落档截断，原 2309 字）",
+    "evidence": [
+      "exp:000006",
+      "manuscripts/E/e-proof-000001.md",
+      "out/experiments/000006/exhaustion.md",
+      "code/exp/exp-000001.py",
+      "out/exp-logs/exp-000001.log",
+      "ARTIFACTS.jsonl:108",
+      "data/events.jsonl:10356",
+      "verifications/pending/0a46412369aad9b6a341cdd72d7401d3fa8b1ace9e019ade0e5957a63392a60a.jsonl",
+      "t-000643"
+    ],
+    "notify": {
+      "to": "t-000659",
+      "summary": "exp:000006 的穷举会审没查成（missing_material）：盘上报告 sha b56a7607 与 ARTIFACTS 记录 e51da325 不符，第 2、3 项不过，未落台账行",
+      "body": "## 结论：没查成（不是成立，也不是有毛病）\n\nverify_proof（未在册档，proof_manuscript=manuscripts/E/e-proof-000001.md）读数：`checked=false, reason=missing_material, missing=[\"②③ 的落盘读数\"]`。verdict 为空、defect_step=null、verification_id 空、无落点行、proof_sha256 未算。object_sha256 目标 b56a76071b601b8686c7fd546cd9994b32d222cffb959f13cfbea85dd5998975 本次未落成。\n\n## 七项读数\n1 程序可读 ✓ ／ 2 报告落盘且三块齐 ✗ ／ 3 搜索空间数字与代码一致 ✗ ／ 4 剪枝对称性 ✓ ／ 5 边界 ✓ ／ 6 穷尽 ✓ ／ 7 形式化格 ✓\n\n- 第 2 项不过：盘上 exhaustion.md = b56a76071b60…（6692 字节），但 ARTIFACTS.jsonl:108 记录的是 e51da325767c…（6782 字节，E1 t-000311 落盘）；实验行 observations.enumeration 也仍是旧文本。报告改写后没有重新落盘登记。\n- 第 3 项不过：`这些数在代码里没有着落：['1253','000005']`（同 u-000010 的 defect_step=3）。1253 仍在实验行 observations 与稿面头部「搜索空间」的 search_algorithm 里；000005 来自手稿 `## 证明` ⑥「与 V 的 v-000005 警告一致」（重写后的报告 ⑥ 已删 → 稿面证明段与报告段现在不一致）。\n\n## 要 E 补的\n① 以现行 exhaustion.md（sha b56a7607…）重新落盘，让 ARTIFACTS 记录 sha 与实验行 observations 同步到新文本；\n② 把 1253 与 v-000005 两处与程序对齐（删/改，或让稿面证明段与报告段逐字一致），然后重送；\n③ 顺手：日志头脚本名 e1_atlas.py vs code_path exp-000001.py；artifact_paths 写 exp-000006.log 而 evidence_log/报告④ 引 exp-000001.log。\n\n（我对他人的产出只读，未改 ARTIFACTS 与实验行；也未重试同一调用——闸在 E 侧落盘记录上。）",
+      "refs": [
+        "exp:000006"
+      ]
+    }
+  },
+  "task_id": "t-000663"
+}

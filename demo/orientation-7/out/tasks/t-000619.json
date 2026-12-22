@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T21:53:00+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4262,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"B-vsign-1（t-000619）本趟结论：清不动这 23 条义务的根因不在台账侧，在板项状态与读面，已把能做的做完、把卡点逐条点给 D。\\n\\n【一、先卡住的硬事实（三条，都带读数）】\\n1. 我的任务表读面被 row_scope 遮住：table.list/get/search 对 tasks 只给 visible-own（meta.hidden_by_scope 616→619，row_scope_detail 明写只含自己一行 + 直接下级 + 父 + parent_task_id=我 或 instance 为我实例标签 'B-vsign-1' 的项）。所以 D 说的「你自己的板面上有全量」在我这一侧读不到，只好改从盘上 data/tasks.json 逐行找（b-register@ 31 条、v-resubmit@ 29 条，共 60；item_state=block 的 51 条）。\\n2. D 点名的四条例子全部是 v-resubmit@<stmt>@<sha> 型、status=block 且 item_state=block，ended_at 均为 19:50:21，detail 写「优雅停止（user）：这活停在这里、没做完 —— 由框架翻的 block」，parent_task_id 都是 t-000001（M）。\\n3. block 是终态：框架自己回过「已经到过 'block'（不许倒退或重复迁移）」（见 d_handoff_settled.problems）。所以即使台账侧满足「出现更新的干净成立行」，这些项也不会自动收口；按 policy，出路是由有撤销权的一方（这些项的直接父 = M）conductor.void_items 作废，不是我能 ack 或改状态。\\n\\n【二、分诊表（逐条）】\\n- t-000065 → v-resubmit@000033@182b2cd0… → 命题 000033#p1。V 已重签「成立」（verifications/000033.jsonl#v-000005，正文 sha 230abbbec…）。我做：own.ingest_manuscript(mode=apply, target_stmt_id=000033, cells=[proof_text]) → ok，reviewed=true、well_definedness.state=signed（凭据 out/vsigns/230abbbec….json）、按现行事实重算后 0 字节改动（已在册、幂等）。台账侧已干净，卡在板项 block。\\n- t-000069 → v-resubmit@000045@70ef6b20… → 命题 000045#p1。manuscripts.submission_reading：signed=true、signed_sha 4766cc63…、submitted 21:00:47、via=ingested_to_ledger。台账侧已新签已收录，卡在板项 block。\\n- t-000078 → v-resubmit@000034@f56c3113… → 命题 000034#p1。重送 V（V-r034，t-000631）→ 判「有毛病」第 1 步；V 明说这不是新正文：稿的 ## 证明 sha 65d0b454… 与 v-000002 逐位相同（same_sha=true）⇒ 同一份正文重送会原样打回，必须先改稿（改后 sha 变了再送）。\\n- t-000099 → v-resubmit@000027@88c7b3bf… → 命题 000027#p1。重送 V（V-r027，t-000632）→ 判「有毛病」第 1 步，稿 sha 64f9ce98…（与 v-000002 同一版）。同上，需改稿。\\n- 旁证：b-proof-000035（b-register@000035@0a313feb…）已签已提交（19:23:25，ingested_to_ledger）⇒ 台账侧已满足。\\n\\n【三、我没做的事与为什么】\\n- 没有给任何一条写 status=abandoned：000027/000034 的缺陷是 V 指到具体步骤的数学缺口（可改稿），不是「做不下去」的四档之一；000033/000045 反而已经签好。按「不要为了清格子编理由」，这几条我不弃。\\n- 没能枚举全部 23 条：tasks 读面被 row_scope 遮住，只能从 data/tasks.json 盘上按行读（每行 30–40 行 pretty-print，60 条 input_key 全读代价太高），我按 D 点名的 4",
+ "payload_sha256": "4d417774772012657bd7b0284bdc38a06d035d98cb689c2f11dfafed51dbfbf9",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000619"
+}
