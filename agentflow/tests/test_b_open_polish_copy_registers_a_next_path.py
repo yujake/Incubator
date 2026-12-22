@@ -246,3 +246,34 @@ def test_e_a_second_copy_gets_the_next_free_number(tmp_path: pathlib.Path) -> No
     assert dict(row.get("manuscripts") or {}) == {
         "1": REL1, "2": str(one.get("path")), "3": str(two.get("path"))}, row.get("manuscripts")
     assert MP.path_reading(st, st.root, statement_id=sid).get("count") == 3
+
+
+# ====================================================== f 副本不能当源稿再复制
+def test_f_a_prior_polish_copy_is_not_taken_as_the_source_of_a_new_copy(
+        tmp_path: pathlib.Path) -> None:
+    """2026-12-22 真机 000326×89 根因：守卫排除副本，开稿口却拿已开副本当源稿。"""
+    from agentflow import conductor as CND
+    from agentflow import schema as S
+
+    st, b, sid = _scene(tmp_path)
+    with st.tx("tasks", actor="fixture") as tx:
+        tx.upsert("tasks", S.Task(
+            task_id="t-000201", role="B", action="run", called_by="M",
+            status="running", input_key="B.run", started_at=S.now_iso(),
+            instance="B1").to_dict())
+    assert _review(st, sid, REL1, tag="t-pp-f-000001").get("checked") is True
+    with CND.calling_as("t-000201", "B", instance="B1"):
+        one = b.open_polish_copy(statement_id=sid)
+    assert one.get("ok") is True, one
+    cp = str(one.get("path") or "")
+    assert _review(st, sid, cp, tag="t-pp-f-000002").get("checked") is True
+    ing = b.ingest_manuscript(manuscript=cp, target_stmt_id=sid, mode="apply",
+                              cells=("proof_text",), path_group=2)
+    assert ing.get("ok") is True, ing
+    row = _row(st, sid)
+    assert int(row.get("proof_no") or 0) == 2, row
+    assert str((row.get("manuscripts") or {}).get("2") or "") == cp, row.get("manuscripts")
+    picked = b._polish_source(st.root, sid, {})
+    assert picked.get("found") is True, picked
+    assert str(picked.get("path") or "") != cp, (
+        "开稿口把已开的优化副本当成了源稿（会形成副本套副本）", picked)

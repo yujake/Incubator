@@ -190,6 +190,46 @@ def test_a_my_own_unoptimized_batch_refuses_and_names_my_drafts(
     assert got["run_notes"] and got["run_notes"][0] == why, got["run_notes"]
 
 
+def test_j_only_the_submitting_instance_opens_and_optimizes_its_own_draft(
+        tmp_path, monkeypatch) -> None:
+    """2026-12-22：开优化稿也按提交者 B 归属；别人的源稿不替它开（直接开也拒）。"""
+    wire_for_secretary(monkeypatch)
+    st = _ws(tmp_path)
+    _seed_task(st, "t-000001", instance="B1")
+    _seed_task(st, "t-000002", instance="B2")
+    a = _register(st, actor="agent-B-B1", body=BODY_A, prop=PROP)
+    b2 = _b(st, actor="agent-B-B2")
+    with CND.calling_as("t-000002", "B", instance="B2"):
+        got2 = b2.open_optimization_drafts()
+        direct = b2.open_polish_copy(statement_id=a["sid"])
+    assert got2.get("count") == 0 and not got2.get("opened"), got2
+    assert a["sid"] in [str(x.get("stmt_id")) for x in (got2.get("skipped_not_mine") or [])], got2
+    assert direct.get("ok") is False and direct.get("refused") == "source_not_mine", direct
+    b1 = _b(st, actor="agent-B-B1")
+    with CND.calling_as("t-000001", "B", instance="B1"):
+        got1 = b1.open_optimization_drafts()
+        again = b1.open_optimization_drafts()
+    assert got1.get("count") == 1, got1
+    assert got1["opened"][0]["stmt_id"] == a["sid"], got1["opened"][0]
+    assert again.get("count") == 0 and again.get("skipped_open"), again
+    # 承接优化义务的 B1 已收工、稿仍未洗 ⇒ 优化中回到“未优化”，B2 可接单再开。
+    with st.tx("tasks", actor="fixture") as tx:
+        trow = tx.find("tasks", task_id="t-000001")
+        trow["status"] = "done"
+        trow["outcome"] = "ok"
+        trow["detail"] = "fixture: B1 收工，稿仍未优化"
+        trow["ended_at"] = S.now_iso()
+        tx.upsert("tasks", trow)
+    cand = CL.statements_optimization_candidates(st)
+    one = next(r for r in (cand.get("rows") or []) if r.get("stmt_id") == a["sid"])
+    assert one["optimization_open"]["state"] == "unoptimized", one["optimization_open"]
+    assert one["optimization_open"]["state_label"] == "未优化", one["optimization_open"]
+    with CND.calling_as("t-000002", "B", instance="B2"):
+        got2b = b2.open_optimization_drafts()
+    assert got2b.get("count") == 1, got2b
+    assert got2b["opened"][0]["stmt_id"] == a["sid"], got2b["opened"][0]
+
+
 # ====================================================== b：别人的不拦我
 def test_b_another_instances_pending_does_not_block_me(tmp_path, monkeypatch) -> None:
     wire_for_secretary(monkeypatch)

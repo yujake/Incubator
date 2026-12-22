@@ -379,8 +379,11 @@ def test_d_the_whole_stage_two_finishes_and_the_gate_releases(tmp_path) -> None:
     assert gate0.get("code") == "b_optimization_pending", gate0
 
     cp = _open_copy(st, sid)
-    assert cp.get("ok") is True, cp
-    copy_rel = str(cp.get("path") or "")
+    assert cp.get("ok") is False and cp.get("refused") == "optimization_in_progress", cp
+    from agentflow.open_polish_read import polish_copies_of_statement
+    existing = polish_copies_of_statement(st, sid, root=st.root)
+    assert existing.get("found") is True and existing.get("path"), existing
+    copy_rel = str(existing.get("path") or "")
     landed = _b(st).land_manuscript(statement_id=sid, proof_text=BODY_WASHED)
     assert landed.get("ok") is True, landed
     # 重签（V 对洗过的正文说话）

@@ -144,6 +144,29 @@ class _OpenPolishCopy(_OpenPolishPath):
                    signed_before=(src_sign == "signed"),
                    matched_by=str(picked.get("matched_by") or ""))
 
+        # 2026-12-22：责任归提交该稿的 B 实例；已有“优化中”副本的源稿不再开第二份。
+        _src_key = str(out.get("source_manuscript_id") or "") or f"stmt:{sid}"
+        _own = self._polish_owner_reading(sid=sid, source_path=src_rel)
+        if not _own.get("checked"):
+            return self._polish_refusal(
+                out, "owner_unreadable",
+                why=("这一份源稿的提交者读不出来（%s）⇒ 不替别人开优化稿"
+                     % (_own.get("why") or "没有读数")))
+        if not _own.get("allow"):
+            return self._polish_refusal(
+                out, "source_not_mine",
+                why=("这一份源稿的提交者是 %s（实例 %s）⇒ 只有提交它的 B 实例负责优化；"
+                     "本实例 %s 不替它开优化稿"
+                     % (_own.get("owner") or "另一实例", _own.get("owner") or "?",
+                        _own.get("instance") or "?")))
+        _prog = self._polish_in_progress(sid=sid, source_key=_src_key)
+        if _prog.get("in_progress"):
+            return self._polish_refusal(
+                out, "optimization_in_progress",
+                why=("这一份源稿已在优化中（状态：优化中；已有副本 %s）⇒ 一份稿只开一份优化，"
+                     "不重复开；等这一份洗/签/收录完再继续"
+                     % "、".join(_prog.get("copies") or [])))
+
         # ---- ③ 注册成 B 号（先发号：发不出来就不该动盘） -------------------------
         try:
             mid = _MID.next_manuscript_id(root, family="b-proof")
@@ -285,6 +308,7 @@ class _OpenPolishCopy(_OpenPolishPath):
         out: dict[str, Any] = {
             "checked": False, "enabled": False, "count": 0,
             "opened": [], "refused": [], "skipped_open": [], "skipped_no_draft": [],
+            "skipped_not_mine": [],
             "by_prompt_class": {}, "why": "",
         }
         store = getattr(self, "store", None)
@@ -309,10 +333,11 @@ class _OpenPolishCopy(_OpenPolishPath):
         # 概念空白稿占住 ⇒ 每拍 open_optimization_drafts 都 opened=[]、skipped_open=20，
         # 后面 40 条概念永远轮不到（blank_count 长期停在 15→40）。先把已开的
         # 行拆出来只记账，再对「还没开」的行应用 cap。
-        already_open = [r for r in rows
-                        if (r.get("optimization_open") or {}).get("found")]
-        rows = [r for r in rows
-                if not (r.get("optimization_open") or {}).get("found")]
+        def _held(r):
+            op = r.get("optimization_open") or {}
+            return bool(op.get("found")) and str(op.get("state") or "optimizing") != "unoptimized"
+        already_open = [r for r in rows if _held(r)]
+        rows = [r for r in rows if not _held(r)]
         if cap > 0:
             rows = rows[:cap]
         for row in already_open:
@@ -333,11 +358,14 @@ class _OpenPolishCopy(_OpenPolishPath):
                     "next_step": str(row.get("next_step") or "")})
                 continue
             open_state = dict(row.get("optimization_open") or {})
-            if open_state.get("found"):
+            if open_state.get("found") and str(open_state.get("state") or "optimizing") != "unoptimized":
                 out["skipped_open"].append({
                     "stmt_id": sid, "copies": list(open_state.get("copies") or []),
                     "why": "这一条已经开过优化稿（来源记录在 tasks.artifacts）⇒ 不重复开"})
                 continue
+            _own = self._polish_owner_reading(sid=sid, source_path=str(draft.get("path") or ""), created_by=str(row.get("created_by") or ""))
+            if _own.get("checked") and not _own.get("allow"):
+                out["skipped_not_mine"].append({"stmt_id": sid, "owner": str(_own.get("owner") or ""), "why": str(_own.get("why") or "")}); continue
             got = self.open_polish_copy(statement_id=sid)
             rec = {"stmt_id": sid, "ok": bool(got.get("ok")),
                    "refused": str(got.get("refused") or ""),
@@ -395,7 +423,7 @@ class _OpenPolishCopy(_OpenPolishPath):
                           "（这一份的来历不完整）")
             return out
         rel = str(path or "").strip().replace("\\", "/")
-        token = f"mss:{mid}#kind={self.POLISH_KIND}#source={src}"
+        token = f"mss:{mid}#kind={self.POLISH_KIND}#source={src}#state=optimizing"
         sign = str(source_sign or "").strip()
         if sign:
             token += f"#source_sign={sign}"
@@ -482,6 +510,7 @@ class _OpenPolishCopy(_OpenPolishPath):
                             "这一格没查成，不是「没有原稿」"))
             return out
         entries = [dict(e) for e in (table.get("entries") or [])]
+        copies = self._polish_copy_paths()
         named = str(source_manuscript or "").strip().replace("\\", "/")
         if named:
             hit = next((e for e in entries
@@ -506,6 +535,8 @@ class _OpenPolishCopy(_OpenPolishPath):
                   if str(e.get("statement_id") or "") == sid
                   and not e.get("statement_id_from_ledger")]
         for entry in by_sid:
+            if str(entry.get("artifact_path") or "").strip().replace("\\", "/") in copies:
+                continue
             got = self._polish_source_of(root, entry, dict(out))
             if got.get("found"):
                 got.update(source_sign="signed", source_kind="signed_manuscript")
@@ -522,7 +553,7 @@ class _OpenPolishCopy(_OpenPolishPath):
         row_evidence_why = str(own.get("why") or "") or self._row_evidence_why(
             sid, row_reading)
         own_rel = str(own.get("rel") or "")
-        if own_rel:
+        if own_rel and own_rel not in copies:
             hit = next((e for e in entries
                         if str(e.get("artifact_path") or "").strip().replace("\\", "/")
                         == own_rel), None)
@@ -543,7 +574,9 @@ class _OpenPolishCopy(_OpenPolishPath):
         _sha = str(_row.get("proof_sha256") or "").strip().lower()
         if _sha:
             hit = next((e for e in entries
-                        if str(e.get("artifact_sha") or "").strip().lower() == _sha), None)
+                        if str(e.get("artifact_sha") or "").strip().lower() == _sha
+                        and str(e.get("artifact_path") or "").strip().replace("\\", "/") not in copies),
+                       None)
             if hit is not None:
                 got = self._polish_source_of(root, hit, dict(out))
                 if got.get("found"):
@@ -620,7 +653,8 @@ class _OpenPolishCopy(_OpenPolishPath):
         row = dict(got.get("row") or {}) if got.get("found") else {}
         own = self._row_source_rel(root, row)
         rel = str(own.get("rel") or "")
-        if own.get("found") and rel:
+        _copies = self._polish_copy_paths()
+        if own.get("found") and rel and rel not in _copies:
             got_file = self._polish_source_unsigned_file(str(root), rel, out)
             if not got_file.get("found"):
                 return got_file
@@ -639,7 +673,7 @@ class _OpenPolishCopy(_OpenPolishPath):
         # 系统按台账那条定义 / 概念的原文渲染一份空白 b 稿，`## 证明` 只放一句待写
         # 占位，四件要求由 `well_defined` 档提示词交给 B。定理类不进这一支
         # （`_blank_optimization_source` 的 kind 判据是唯一闸口）。
-        blank = _CL._blank_optimization_source(row)
+        blank = _CL._blank_optimization_source(row, copy_paths=_copies)
         if blank is not None:
             text = _MF.render_proof_manuscript(
                 "B", proposition=str(blank.get("proposition") or ""),

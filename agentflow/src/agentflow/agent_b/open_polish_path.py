@@ -31,6 +31,100 @@ from typing import Any
 class _OpenPolishPath:
     """`_OpenPolishCopy` 的路径登记件（读号 / 写号，成员只有这几格）。"""
 
+    def _polish_copy_paths(self) -> set[str]:
+        """已经开过的优化副本路径（复用 `open_polish_read._polish_tokens` 唯一读口）。"""
+        from ..open_polish_read import _polish_tokens
+
+        got = _polish_tokens(getattr(self, "store", None))
+        return {str(t.get("path") or "").strip().replace("\\", "/")
+                for t in (got.get("tokens") or []) if t.get("path")}
+
+    def _polish_my_identity(self) -> dict[str, str]:
+        from .. import identity as _ID
+
+        ident = _ID.resolve_identity(getattr(self, "store", None), "B",
+                                     actor=str(getattr(self, "actor", "") or ""))
+        inst = str(ident.get("instance") or "")
+        return {"instance": inst,
+                "actor": str(ident.get("actor") or "") or (
+                    f"agent-B-{inst}" if inst else "agent-B"),
+                "instance_code": str(ident.get("instance_code") or "")
+                or str(ident.get("task_id") or "")}
+
+    def _polish_owner_reading(self, *, sid: str, source_path: str = "",
+                              created_by: str = "") -> dict[str, Any]:
+        """这份源稿的提交者是不是本实例（复用 agent_loop 的既有两处痕迹）。"""
+        from .. import agent_loop as _AL
+        from .. import statementledger as _SL
+
+        me = self._polish_my_identity()
+        store = getattr(self, "store", None)
+        root = str(getattr(store, "root", "") or "")
+        if source_path:
+            who = dict(_AL.optimization_submitter(
+                root, source_path, instance=me["instance"], actor=me["actor"]) or {})
+        else:
+            if not created_by:
+                got = _SL.by_id(store, stmt_id=sid)
+                if got.get("checked") and got.get("found"):
+                    created_by = str((got.get("row") or {}).get("created_by") or "")
+            who = dict(_AL._statement_submitter(
+                created_by, instance=me["instance"], actor=me["actor"],
+                instance_code=me["instance_code"]) or {})
+        checked = bool(who.get("checked"))
+        known = bool(who.get("attribution_known"))
+        mine = bool(who.get("mine"))
+        owner_inst = str(who.get("instance") or "")
+        owner_active = False
+        if checked and owner_inst:
+            from ..open_polish_read import OPTIMIZING_TASK_STATES
+            try:
+                rows = [dict(r) for r in store.rows("tasks")]
+            except Exception:  # noqa: BLE001
+                rows = []
+            owner_active = any(
+                str(r.get("role") or "") == "B"
+                and str(r.get("instance") or "") == owner_inst
+                and str(r.get("status") or "") in OPTIMIZING_TASK_STATES
+                for r in rows)
+        return {"checked": checked, "mine": mine, "attribution_known": known,
+                "allow": bool(checked and (mine or not known or not owner_active)),
+                "instance": me["instance"], "owner": str(who.get("owner") or ""),
+                "owner_instance": owner_inst, "owner_active": owner_active,
+                "why": str(who.get("why") or "")}
+
+    def _polish_in_progress(self, *, sid: str, source_key: str) -> dict[str, Any]:
+        """这份源稿是否“优化中”：看承接优化义务的 B 任务是否还活着（直连 tasks 台账）。"""
+        from .. import closing as _CL
+        from ..open_polish_read import polish_progress
+        from .open_polish_copy import opened_polish_sources
+
+        store = getattr(self, "store", None)
+        opened = opened_polish_sources(store)
+        keys = {k for k in (str(source_key or "").strip(), f"stmt:{sid}") if k}
+        by_source = opened.get("by_source") or {}
+        hits = sorted(k for k in keys if k in by_source)
+        copies: list[str] = []
+        for k in hits:
+            for one in by_source.get(k) or []:
+                if str(one) not in copies:
+                    copies.append(str(one))
+        if not hits:
+            return {"in_progress": False, "copies": [], "keys": sorted(keys),
+                    "state": "unoptimized", "why": "没有这份源稿的优化副本记录"}
+        cand = _CL.statements_optimization_candidates(store)
+        row = next((r for r in (cand.get("rows") or [])
+                    if str(r.get("stmt_id") or "") == str(sid)), None)
+        done = row is None or str(row.get("optimized_state") or "") == "true"
+        prog = polish_progress(store, statement_id=sid, source_key=source_key,
+                               optimized=done)
+        active = bool(prog.get("checked")) and str(prog.get("state") or "") == "optimizing"
+        return {"in_progress": active, "state": str(prog.get("state") or ""),
+                "label": str(prog.get("label") or ""),
+                "copies": list(prog.get("copies") or copies), "keys": sorted(keys),
+                "active_tasks": list(prog.get("active_tasks") or []),
+                "why": str(prog.get("why") or "")}
+
     def _next_path_group(self, sid: str) -> dict[str, Any]:
         """这一条命题的「下一条证明路径」是第几号（纯读；三态；反真空的打桩点）。
 
@@ -170,4 +264,3 @@ class _OpenPolishPath:
                    why=str(landed.get("reason") or "路径没登记成（秘书那一层拒了这一笔）"),
                    taken=before)
         return out
-

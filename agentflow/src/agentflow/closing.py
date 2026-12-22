@@ -10487,6 +10487,8 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
     _tokens = _polish_tokens_reading(store)
     polish_copy_paths = {str(t.get("path") or "").strip().replace("\\", "/")
                          for t in (_tokens.get("tokens") or ()) if t.get("path")}
+    signed_paths = {k: v for k, v in signed_paths.items()
+                    if str(v or "").strip().replace("\\", "/") not in polish_copy_paths}
     for sid, row in sorted(rows.items()):
         out["scanned"] += 1
         status_now = str(row.get("status") or "")      # 审计面：原始 status 原样保留
@@ -10546,9 +10548,17 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
                         _copies.append(str(_copy))
             open_state["found"] = bool(_hits)
             open_state["copies"] = sorted(_copies)
+            from .open_polish_read import polish_progress
+            _pg = polish_progress(store, keys=_keys,
+                                  optimized=(_optimization_state_of(states) == "true"))
+            open_state["state"] = str(_pg.get("state") or "unoptimized") if open_state["found"] else "unoptimized"
+            open_state["state_label"] = str(_pg.get("label") or "未优化")
+            if open_state["found"]:
+                open_state["active_tasks"] = list(_pg.get("active_tasks") or [])
         prompt_class = _optimization_prompt_class(row)
         out["rows"].append({
             "stmt_id": sid, "kind": kind, "origin": origin,
+            "created_by": str(row.get("created_by") or ""),
             "status": status_now, "prompt_class": prompt_class,
             "optimized_state": _optimization_state_of(states),
             "draft": draft, "proofs": [no for no, _t in proofs],
