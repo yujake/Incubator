@@ -110,7 +110,7 @@ class _OpenPolishPath:
                 if str(one) not in copies:
                     copies.append(str(one))
         if not hits:
-            return {"in_progress": False, "copies": [], "keys": sorted(keys),
+            return {"checked": True, "in_progress": False, "copies": [], "keys": sorted(keys),
                     "state": "unoptimized", "why": "没有这份源稿的优化副本记录"}
         cand = _CL.statements_optimization_candidates(store)
         row = next((r for r in (cand.get("rows") or [])
@@ -119,7 +119,8 @@ class _OpenPolishPath:
         prog = polish_progress(store, statement_id=sid, source_key=source_key,
                                optimized=done)
         active = bool(prog.get("checked")) and str(prog.get("state") or "") == "optimizing"
-        return {"in_progress": active, "state": str(prog.get("state") or ""),
+        return {"checked": bool(prog.get("checked")), "in_progress": active,
+                "state": str(prog.get("state") or ""),
                 "label": str(prog.get("label") or ""),
                 "copies": list(prog.get("copies") or copies), "keys": sorted(keys),
                 "active_tasks": list(prog.get("active_tasks") or []),

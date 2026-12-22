@@ -160,6 +160,8 @@ class _OpenPolishCopy(_OpenPolishPath):
                      % (_own.get("owner") or "另一实例", _own.get("owner") or "?",
                         _own.get("instance") or "?")))
         _prog = self._polish_in_progress(sid=sid, source_key=_src_key)
+        if not _prog.get("checked", True):
+            return self._polish_refusal(out, "optimization_state_unreadable", why=("优化状态读不出来（%s）⇒ 不猜是否已在优化中，不重复开" % str(_prog.get("why") or "没有读数")))
         if _prog.get("in_progress"):
             return self._polish_refusal(
                 out, "optimization_in_progress",
