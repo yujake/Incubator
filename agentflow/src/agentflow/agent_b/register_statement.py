@@ -10710,8 +10710,7 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
             self._named_path_reading(_path_read, _named_no) if _named_no >= 1
             else dict(_path_read))
         # O10 根因：无显式 path_group 时用逐路径记录认出的 N 认签（不退回 canonical 1）。
-        _read_group = int(_path_read.get("path_group") or 0) if (_path_read.get("checked") and _path_read.get("same_proof")) else 0
-        _path_no = _named_no or _read_group or int(want_no or 1)
+        _path_no = _named_no or (int(_path_read.get("path_group") or 0) if (_path_read.get("checked") and _path_read.get("same_proof")) else 0) or int(want_no or 1)
 
         # ---- 1) dependencies（集合语义：追加 + 去重；永不删） --------------------
         #
