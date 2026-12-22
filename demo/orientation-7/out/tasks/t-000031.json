@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T15:06:32+08:00",
+ "at": "2026-12-22T01:59:38+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 2130,
+ "payload_bytes": 2806,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,8 +15,8 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"命题 000009 的优化副本 manuscripts/B/b-proof-000094.md 已按写成后的样子整体重读：判「成立」，findings 为空、defect_step=null。① 第一步的两向构造均闭合：完美匹配 ⇒ v 配 e₁、R 的 4 点配 e₂..e₅ 得 5 个两两不交三角形覆满 15 点；K_3-因子 ⇒ {v}∪R 是独立集故每三角形至多含其中 1 点，5 个三角形覆盖 5 个点故恰好各含 1 点，余 2 点在 N 内相邻，5 条边两两不交覆满 N 的 10 点。原稿里那句「一一对应」的过强表述已被改成「当且仅当…只是存在性等价：两个方向可以互相构造，同一个完美匹配经不同分配方式会生成多个不同的 K_3-因子，故两者并不一一对应」，与源稿 b-proof-000031.md 逐段比对，除此句外逐字相同，数学内容未变。② 第二步用分支下界 t ≥ 6−s 逐档验 Tutte 条件：s ≥ 5 时 o(N−S) ≤ 10−s ≤ s；s=0 时 10 < 6+6 故单支且偶阶，o=0=s；s=1 时 o ≤ 1；s=2 时 o ≤ 1 ≤ 2；s=3 时两个奇支（各 ≥3）会留下一支阶 1 < 3，矛盾，o ≤ 1；s=4 时 o ≤ 2 ≤ 4。全部成立。③ 被引面为空（verify.cited_surface: surface_n=0，依赖段空表为合法声明）；稿上 ## 命题 与 statements 000009 的 statement_full 逐字一致（grade=pre_theorem，kind=theorem，status=active）。落账：带 statement_id=000009 的送审被闸挡回 statement_manuscript_mismatch（该行 manuscript_id=000031 / proof_sha256=03b44e6d…，proof_routes 为空），故本次按未在册档落 verifications/pending/895e4bc3585f80278944501c1712815409b87af3193bb1bb9a765944564b3eb3.jsonl#u-000139（正文 sha 895e4bc3…，连续 3/3 成立），签块已由收方秘书 secretary:B 落进该稿；框架另开义务 t-000032 给 B：把这份稿收录进 statements 000009 那一行（否则五元位第 3 位那格不翻）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-150632-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 11, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "8d6d5783a17afbf1c2132d446dcc6c487de94d38ac2c07f15447533982e30896",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"成立（findings 为空，零 finding）。被审：manuscripts/B/b-proof-000327.md（stmt:000019 的二阶段优化副本，稿族 b-proof，被签正文 sha 0a2fc2bda5d157fdddf7e8027ff89f357433ae61442119bb885274057420a0c3），已落台账 verifications/000019.jsonl#v-000019，台账连续 2/2，框架侧 secretary_judge 判 clean、decision=签发；稿上签块与第 3 位由收方秘书落，不在我这一侧。\\n\\n六条角度逐条核过，无一要改：①前提 —— 命题的条件（G 有限简单图、n=|V|≥0、m≥0）都写在第 1 步，且在证明里被实际用到；没有偷偷多用的假设；退化档 m=0 在第 3、5、6 步分别单独覆盖（5 步给 V=∅、F 为 0 顶点空图且 F≅0·K_3；6 步由 φ 双射得 V=∅ 取空族）。②计算 —— 第 5 步「各 E(G[T_i]) 两两不交、每块 C(3,2)=3 条边、分支恰为 F[T_i]」，第 7 步 n=Σ|V_i|=3m、n=|V(F)|=|V(m·K_3)|=3m、3|n 均逐字可核。③逻辑 —— (A)⟹(B) 用 T_i:=V_i；(B)⟹(A) 用 V_i:=T_i；(B)⟹(C) 置 F=(V,∪E(G[T_i])) 并验证同构；(C)⟹(B) 用 W_i、T_i:=φ^{-1}(W_i)；方向、量词、划分穷尽性都成立，依赖无循环；第 6 步现文「因为同构 φ 保持邻接关系，由 φ(u)φ(v)∈E(m·K_3) 得 uv∈E(F)」是同构保邻接的正确用法（双向等价，φ(u)φ(v)∈E(m·K_3) ⇒ uv∈E(F) 合法），且再由 E(F)⊆E(G) 得 uv∈E(G)，链条完整。④强度 —— 结论 (1)(2) 与命题逐字一致，第 7 步覆盖三种见证、并说清 m 由 n 唯一确定；不强于原文。⑤台账一致 —— 手稿 ## 命题 与 statements 000019 的 statement_full 逐字一致（kind=proposition，grade 现算 pre_theorem）。⑥依赖面 —— 正文第 3–8 步点名的 stmt:000028 在 ## 依赖 表有行且「用在哪一步」写的是第 3、4、5、6、7、8 步，与正文一致；verify.cited_surface 读数 surface_n=1、not_in_ledger=[]、problems=[]；stmt:000028 kind=concept、grade=not_applicable，非猜想/非 assumption、无作废标记，只作 K_3-因子这一术语对象被用，用法与它的条件一致（verdict=consistent，citation_gate.ok=true）。第 2、8 步引的 lit:000002 是文献记号同义性说明（H-tiling / H-factor 取 H=K_3 即 (B) 的对象），不是 stmt 依赖面，其逐字回验归 B，不构成本证明的缺陷。\\n\\n硬禁令逐条查过：无条件前提、无孤悬步骤、「显然/易证/trivial」缝、引用不干净命题 —— 均无；命中「没记录反例尝试」不算缺陷，未据此写 finding。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\V-20261222-015938-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 11, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "5652bdf78b38a86c145f6271fb36f2e64ef0074109aceb51f964a76b425ba1f6",
  "readings": {},
  "role": "V",
  "status": "done",

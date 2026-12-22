@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T05:20:10+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1602,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"监控回合收口（第 71 步，本回合受 monitor_turn_restricted 限制，只能 final/note/summon）：论文包已落盘但【未过 H 审】，不是交付完成态。盘上：out/package/main.tex（sha256 07fcf90abfb7bd4d4a5c7d9f71a101889a6760356159156262be3360fd6f896f）+ sections/results1.tex、sections/results2.tex + main.pdf（16 页，292121 字节，exit_codes [0,0]，problems=[]，最后一次改正文后重编）；documents 000001（kind=paper，9 条 claims，status=in_review）。H（t-000257）轮次 1 裁决=不通过，review_findings 6 条 open（2 error + 4 warning），报告 out/report/000001-review.md。MAPPING.json/MAPPING.md/mapping-appendix.tex 已由 doc.write_mapping 落盘，但 state=fail，9 处问题：8 条 mapping_two_pointer_split（B 侧台账 canonical proof_sha256 与 manuscripts[1] 正文 sha 不同版、两版都签了 —— G 改不了，需 B 处置）+ 1 条 mapping_order_not_topological（stmt:000097 须排在 stmt:000013 前，我三次重排 rows 未消除，需下一趟查清 reader 是按 rows 位置还是按正文环境位置判定）。本回合没有工具面，未做任何改稿动作；下一步需被再派一趟：读 H 的 6 条 findings 逐条改 main.tex/sections/*.tex → 重编 → 重跑 write_mapping → 再送 H 复审（verify_fixes/review），H 到 accepted 才算交付。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\G-20261222-052010-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 70, \"stop_reason\": \"final\", \"summons\": [\"H\"]}",
+ "payload_sha256": "d9bb18004a307bfd4a3139d4a576a6e42821c3d2d7ec2dd171c0960eb9207c07",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000247"
+}

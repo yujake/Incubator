@@ -1,0 +1,411 @@
+# agentflow.papercompile 单次编译日志（一次编译一份；不追加、不拼接）
+# engine: pdflatex
+# tex_sha256: 7fbaa60d10d28d6d9a99a30ca052f1bf2c9c6e9c8fbfb6d484f1addf01d4596d
+===== pdflatex pass 1 =====
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(C:\CTEX\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\CTEX\MiKTeX\tex/latex/base\size11.clo))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\CTEX\MiKTeX\tex/latex/amscls\amsthm.sty)
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\CTEX\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\CTEX\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\CTEX\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\CTEX\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\CTEX\MiKTeX\tex/latex/url\url.sty)
+(C:\CTEX\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def)
+No file main.aux.
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsb.fd)
+
+LaTeX Warning: Reference `sec:discussion' on page 1 undefined on input line 41.
+
+
+
+LaTeX Warning: Citation `pseudorandom' on page 1 undefined on input line 49.
+
+
+LaTeX Warning: Citation `cyclic' on page 1 undefined on input line 51.
+
+
+LaTeX Warning: Citation `fractional' on page 1 undefined on input line 52.
+
+
+LaTeX Warning: Citation `fractional3' on page 1 undefined on input line 52.
+
+
+LaTeX Warning: Citation `nashwilliams' on page 1 undefined on input line 52.
+
+
+LaTeX Warning: Reference `thm:equivalence' on page 1 undefined on input line 61
+.
+
+
+LaTeX Warning: Reference `thm:equivalence' on page 1 undefined on input line 77
+.
+
+
+LaTeX Warning: Reference `lem:cycles-pack' on page 1 undefined on input line 78
+.
+
+[1{D:/Incubator/projects/orientation-10/.miktex/data/fonts/map/pdftex/pdftex.ma
+p{Unicode.sfd}{UGBK.sfd}}]
+
+LaTeX Warning: Reference `thm:k3factor-min-degree' on page 2 undefined on input
+ line 80.
+
+
+LaTeX Warning: Reference `lem:no-factor' on page 2 undefined on input line 81.
+
+
+LaTeX Warning: Reference `thm:strong-nondiv' on page 2 undefined on input line 
+83.
+
+
+LaTeX Warning: Reference `thm:strong-div' on page 2 undefined on input line 83.
+
+
+
+LaTeX Warning: Reference `thm:weak-threshold' on page 2 undefined on input line
+ 84.
+
+
+LaTeX Warning: Reference `thm:kmin-strong' on page 2 undefined on input line 86
+.
+
+
+LaTeX Warning: Reference `thm:kmin-weak' on page 2 undefined on input line 86.
+
+
+LaTeX Warning: Reference `prop:strong-vs-kmin' on page 2 undefined on input lin
+e 87.
+
+
+LaTeX Warning: Reference `thm:strong-vs-weak' on page 2 undefined on input line
+ 88.
+
+
+LaTeX Warning: Reference `cor:weak-vs-kmin' on page 2 undefined on input line 8
+8.
+
+
+Overfull \hbox (141.50111pt too wide) detected at line 137
+\OML/cmm/m/it/10.95 S\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 n\OT1/cmr/m/n/10.9
+5 ) = \OMS/cmsy/m/n/10.95 f\OML/cmm/m/it/10.95 k \OMS/cmsy/m/n/10.95 2 \OML/cmm
+/m/it/10.95 K[] \OT1/cmr/m/n/10.95 :  []\OMS/cmsy/m/n/10.95 g\OML/cmm/m/it/10.9
+5 ;
+[2]
+Overfull \hbox (432.0508pt too wide) detected at line 173
+\OML/cmm/m/it/10.95 K[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 n\OT1/cmr/m/n/10
+.95 ) = [][]\OML/cmm/m/it/10.95 k \OMS/cmsy/m/n/10.95 2 \OML/cmm/m/it/10.95 K[]
+ \OT1/cmr/m/n/10.95 :  [][]\OML/cmm/m/it/10.95 ;
+
+Overfull \hbox (422.2896pt too wide) detected at line 183
+\OML/cmm/m/it/10.95 K[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 n\OT1/cmr/m/n/10
+.95 ) = [][]\OML/cmm/m/it/10.95 k \OMS/cmsy/m/n/10.95 2 \OML/cmm/m/it/10.95 K[]
+ \OT1/cmr/m/n/10.95 :  [][]\OML/cmm/m/it/10.95 ;
+(sections/results1.tex [3] [4] [5] [6]
+
+LaTeX Warning: Reference `lem:no-factor' on page 7 undefined on input line 130.
+
+
+
+LaTeX Warning: Reference `lem:no-factor' on page 7 undefined on input line 130.
+
+
+[7]
+
+LaTeX Warning: Reference `thm:weak-avoid' on page 8 undefined on input line 147
+.
+
+
+LaTeX Warning: Reference `lem:no-factor' on page 8 undefined on input line 147.
+
+
+
+LaTeX Warning: Reference `lem:cycle-factor' on page 8 undefined on input line 1
+49.
+
+) (sections/results2.tex
+
+LaTeX Warning: Reference `def:T-strong' on page 8 undefined on input line 6.
+
+[8]
+
+LaTeX Warning: Reference `sec:discussion' on page 9 undefined on input line 10.
+
+
+
+LaTeX Warning: Reference `thm:equivalence' on page 9 undefined on input line 15
+.
+
+
+LaTeX Warning: Reference `def:T-strong' on page 9 undefined on input line 15.
+
+
+LaTeX Warning: Reference `thm:factor-existence' on page 9 undefined on input li
+ne 17.
+
+
+LaTeX Warning: Reference `lem:no-factor' on page 9 undefined on input line 19.
+
+
+LaTeX Warning: Reference `lem:no-factor' on page 9 undefined on input line 27.
+
+[9]
+
+LaTeX Warning: Reference `thm:equivalence' on page 10 undefined on input line 3
+1.
+
+
+LaTeX Warning: Reference `def:T-weak' on page 10 undefined on input line 37.
+
+[10]
+
+LaTeX Warning: Reference `def:Kmin-strong' on page 11 undefined on input line 8
+3.
+
+
+LaTeX Warning: Reference `def:Kmin-strong' on page 11 undefined on input line 8
+3.
+
+
+LaTeX Warning: Reference `thm:weak-avoid' on page 11 undefined on input line 85
+.
+
+
+LaTeX Warning: Reference `lem:no-factor' on page 11 undefined on input line 85.
+
+
+
+LaTeX Warning: Reference `thm:strong-nondiv' on page 11 undefined on input line
+ 85.
+
+[11]
+
+LaTeX Warning: Reference `thm:factor-existence' on page 12 undefined on input l
+ine 91.
+
+
+LaTeX Warning: Reference `thm:equivalence' on page 12 undefined on input line 9
+1.
+
+
+LaTeX Warning: Reference `sec:discussion' on page 12 undefined on input line 93
+.
+
+
+LaTeX Warning: Reference `lem:cycle-factor' on page 12 undefined on input line 
+95.
+
+[12]
+
+LaTeX Warning: Reference `thm:strong-div' on page 13 undefined on input line 12
+5.
+
+
+LaTeX Warning: Reference `thm:kmin-strong' on page 13 undefined on input line 1
+25.
+
+[13]
+
+LaTeX Warning: Reference `thm:weak-threshold' on page 14 undefined on input lin
+e 139.
+
+
+LaTeX Warning: Reference `thm:strong-nondiv' on page 14 undefined on input line
+ 139.
+
+
+LaTeX Warning: Reference `thm:strong-div' on page 14 undefined on input line 13
+9.
+
+
+LaTeX Warning: Reference `thm:weak-threshold' on page 14 undefined on input lin
+e 157.
+
+
+LaTeX Warning: Reference `thm:kmin-weak' on page 14 undefined on input line 157
+.
+
+)
+
+LaTeX Warning: Reference `thm:strong-nondiv' on page 14 undefined on input line
+ 206.
+
+
+LaTeX Warning: Reference `thm:strong-div' on page 14 undefined on input line 20
+7.
+
+
+LaTeX Warning: Reference `thm:weak-threshold' on page 14 undefined on input lin
+e 209.
+
+
+LaTeX Warning: Reference `thm:kmin-strong' on page 14 undefined on input line 2
+10.
+
+
+LaTeX Warning: Reference `thm:kmin-weak' on page 14 undefined on input line 211
+.
+
+
+LaTeX Warning: Reference `prop:strong-vs-kmin' on page 14 undefined on input li
+ne 213.
+
+
+LaTeX Warning: Reference `thm:strong-vs-weak' on page 14 undefined on input lin
+e 215.
+
+
+LaTeX Warning: Reference `cor:weak-vs-kmin' on page 14 undefined on input line 
+218.
+
+
+LaTeX Warning: Reference `thm:weak-threshold' on page 14 undefined on input lin
+e 223.
+
+[14]
+
+LaTeX Warning: Reference `thm:kmin-strong' on page 15 undefined on input line 2
+26.
+
+
+LaTeX Warning: Reference `prop:strong-vs-kmin' on page 15 undefined on input li
+ne 229.
+
+
+LaTeX Warning: Reference `cor:weak-vs-kmin' on page 15 undefined on input line 
+230.
+
+
+LaTeX Warning: Reference `sec:main' on page 15 undefined on input line 233.
+
+
+LaTeX Warning: Reference `thm:kmin-strong' on page 15 undefined on input line 2
+37.
+
+
+LaTeX Warning: Reference `cor:weak-vs-kmin' on page 15 undefined on input line 
+239.
+
+(mapping-appendix.tex) (ai-disclosure.tex [15]) [16] (main.aux)
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+ )
+(see the transcript file for additional information)<C:/CTEX/MiKTeX/fonts/type1
+/public/amsfonts/cm/cmbx10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/c
+mbx12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/CTEX/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/CTEX/MiKTeX/fonts/type1/publ
+ic/amsfonts/cm/cmmi8.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.p
+fb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/CTEX/MiKTeX/fon
+ts/type1/public/amsfonts/cm/cmr17.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfon
+ts/cm/cmr7.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/CTEX
+/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/CTEX/MiKTeX/fonts/type1/p
+ublic/amsfonts/cm/cmsy8.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmti
+10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt10.pfb><C:/CTEX/MiKTe
+X/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on main.pdf (16 pages, 292497 bytes).
+Transcript written on main.log.
+===== pdflatex pass 2 =====
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(C:\CTEX\MiKTeX\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(C:\CTEX\MiKTeX\tex/latex/base\size11.clo))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\CTEX\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\CTEX\MiKTeX\tex/latex/amscls\amsthm.sty)
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\CTEX\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\CTEX\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\CTEX\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\CTEX\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\CTEX\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\CTEX\MiKTeX\tex/latex/url\url.sty)
+(C:\CTEX\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def) (main.aux)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\CTEX\MiKTeX\tex/latex/amsfonts\umsb.fd)
+
+LaTeX Warning: Reference `lem:cycles-pack' on page 1 undefined on input line 78
+.
+
+[1{D:/Incubator/projects/orientation-10/.miktex/data/fonts/map/pdftex/pdftex.ma
+p{Unicode.sfd}{UGBK.sfd}}]
+
+LaTeX Warning: Reference `thm:k3factor-min-degree' on page 2 undefined on input
+ line 80.
+
+
+Overfull \hbox (141.50111pt too wide) detected at line 137
+\OML/cmm/m/it/10.95 S\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 n\OT1/cmr/m/n/10.9
+5 ) = \OMS/cmsy/m/n/10.95 f\OML/cmm/m/it/10.95 k \OMS/cmsy/m/n/10.95 2 \OML/cmm
+/m/it/10.95 K[] \OT1/cmr/m/n/10.95 :  []\OMS/cmsy/m/n/10.95 g\OML/cmm/m/it/10.9
+5 ;
+[2]
+Overfull \hbox (432.0508pt too wide) detected at line 173
+\OML/cmm/m/it/10.95 K[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 n\OT1/cmr/m/n/10
+.95 ) = [][]\OML/cmm/m/it/10.95 k \OMS/cmsy/m/n/10.95 2 \OML/cmm/m/it/10.95 K[]
+ \OT1/cmr/m/n/10.95 :  [][]\OML/cmm/m/it/10.95 ;
+
+Overfull \hbox (422.2896pt too wide) detected at line 183
+\OML/cmm/m/it/10.95 K[]\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 n\OT1/cmr/m/n/10
+.95 ) = [][]\OML/cmm/m/it/10.95 k \OMS/cmsy/m/n/10.95 2 \OML/cmm/m/it/10.95 K[]
+ \OT1/cmr/m/n/10.95 :  [][]\OML/cmm/m/it/10.95 ;
+(sections/results1.tex [3] [4] [5] [6] [7]) (sections/results2.tex [8] [9]
+[10] [11] [12] [13]) [14] (mapping-appendix.tex) (ai-disclosure.tex [15])
+[16] (main.aux)
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+ )
+(see the transcript file for additional information)<C:/CTEX/MiKTeX/fonts/type1
+/public/amsfonts/cm/cmbx10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/c
+mbx12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/CTEX/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/CTEX/MiKTeX/fonts/type1/publ
+ic/amsfonts/cm/cmmi8.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.p
+fb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/CTEX/MiKTeX/fon
+ts/type1/public/amsfonts/cm/cmr17.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfon
+ts/cm/cmr7.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/CTEX
+/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/CTEX/MiKTeX/fonts/type1/p
+ublic/amsfonts/cm/cmsy8.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmti
+10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt10.pfb><C:/CTEX/MiKTe
+X/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on main.pdf (16 pages, 292705 bytes).
+Transcript written on main.log.
+result: {"engine": "pdflatex", "exit_codes": [0, 0], "pages": 16, "pdf": "main.pdf", "pdf_bytes": 292705, "pdf_fresh": true, "reason": "由本次源码编出（pdflatex，16 页）", "runs": 2, "tri": "computed"}

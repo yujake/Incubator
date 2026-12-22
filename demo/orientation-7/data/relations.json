@@ -1,4 +1,3360 @@
 {
   "schema_version": 2,
-  "rows": []
+  "rows": [
+    {
+      "relation_id": "000000",
+      "concept_ids": [
+        "000065",
+        "000067"
+      ],
+      "description": "A tournament is a special oriented graph: between every pair of vertices there is exactly one edge.",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "An oriented graph in which there is exactly one edge between\nevery pair of vertices is called a tournament.",
+      "quote_normalized": "an oriented graph in which there is exactly one edge between every pair of vertices is called a tournament.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[1462:1569]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[1462:1569]",
+      "quote_call_sha256": "",
+      "statement": "A tournament is a special oriented graph: between every pair of vertices there is exactly one edge.",
+      "concept_group_key": "000065|000067",
+      "dedup_key": "000065|000067::f95c38f118d67dc1",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000001",
+      "concept_ids": [
+        "000067",
+        "000068",
+        "000069"
+      ],
+      "description": "Up to isomorphism, the two tournaments on three vertices are the cyclic triangle and the transitive triangle (TT3).",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "Up to isomorphism, there are two tournaments on 3 vertices: The directed\ncycle of length 3, which we refer to as the cyclic triangle, and the transitive tournament on\n3 vertices, which we refer to as the transitive triangle or as TT3.",
+      "quote_normalized": "up to isomorphism, there are two tournaments on 3 vertices: the directed cycle of length 3, which we refer to as the cyclic triangle, and the transitive tournament on 3 vertices, which we refer to as the transitive triangle or as tt3.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[1637:1871]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[1637:1871]",
+      "quote_call_sha256": "",
+      "statement": "Up to isomorphism, the two tournaments on three vertices are the cyclic triangle and the transitive triangle (TT3).",
+      "concept_group_key": "000067|000068|000069",
+      "dedup_key": "000067|000068|000069::09b12fdda287d8ab",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000002",
+      "concept_ids": [
+        "000066",
+        "000070"
+      ],
+      "description": "If G is an n-vertex oriented graph with minimum semidegree at least 7n/18, then G contains a perfect TT3-tiling.",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "If G is an oriented graph on n vertices and δ0(G) ≥7n/18, then G contains a perfect\nTT3-tiling.",
+      "quote_normalized": "if g is an oriented graph on n vertices and δ0(g) ≥7n/18, then g contains a perfect tt3-tiling.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[846:941]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[846:941]",
+      "quote_call_sha256": "",
+      "statement": "If G is an n-vertex oriented graph with minimum semidegree at least 7n/18, then G contains a perfect TT3-tiling.",
+      "concept_group_key": "000066|000070",
+      "dedup_key": "000066|000070::56334469b93fa0af",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000003",
+      "concept_ids": [
+        "000068",
+        "000071"
+      ],
+      "description": "α-extremality means that a large induced subgraph of size at least (2/3 − α)n contains no transitive triangle.",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "We say that an oriented graph G on n vertices is α-extremal if there\nexists W ⊆V (G) such that |W| ≥(2/3 −α)n and G[W] does not contain a transitive\ntriangle.",
+      "quote_normalized": "we say that an oriented graph g on n vertices is α-extremal if there exists w ⊆v (g) such that |w| ≥(2/3 -α)n and g[w] does not contain a transitive triangle.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[2123:2281]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[2123:2281]",
+      "quote_call_sha256": "",
+      "statement": "α-extremality means that a large induced subgraph of size at least (2/3 − α)n contains no transitive triangle.",
+      "concept_group_key": "000068|000071",
+      "dedup_key": "000068|000071::ce1bc8657287197c",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000004",
+      "concept_ids": [
+        "000066",
+        "000070",
+        "000071"
+      ],
+      "description": "Under minimum semidegree at least 7n/18, if G is α-extremal, then G has a perfect TT3-tiling.",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "If δ0(G) ≥7n/18 and G is α-extremal, then there\nexists a perfect TT3-tiling of G.",
+      "quote_normalized": "if δ0(g) ≥7n/18 and g is α-extremal, then there exists a perfect tt3-tiling of g.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[473:554]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[473:554]",
+      "quote_call_sha256": "",
+      "statement": "Under minimum semidegree at least 7n/18, if G is α-extremal, then G has a perfect TT3-tiling.",
+      "concept_group_key": "000066|000070|000071",
+      "dedup_key": "000066|000070|000071::2311fda821c445b1",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000005",
+      "concept_ids": [
+        "000066",
+        "000070"
+      ],
+      "description": "If G is an n-vertex oriented graph with minimum semidegree at least 7n/18, then it has a TT3-tiling covering all but at most 11 vertices.",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "If G is an oriented graph on n vertices and δ0(G) ≥7n/18, then there exists\na TT3-tiling of G that covers all but at most 11 vertices.",
+      "quote_normalized": "if g is an oriented graph on n vertices and δ0(g) ≥7n/18, then there exists a tt3-tiling of g that covers all but at most 11 vertices.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[849:983]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[849:983]",
+      "quote_call_sha256": "",
+      "statement": "If G is an n-vertex oriented graph with minimum semidegree at least 7n/18, then it has a TT3-tiling covering all but at most 11 vertices.",
+      "concept_group_key": "000066|000070",
+      "dedup_key": "000066|000070::eeedc35b25d48cda",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000006",
+      "concept_ids": [
+        "000065",
+        "000066",
+        "000070"
+      ],
+      "description": "The threshold is best possible: for every n divisible by 3 there is an oriented graph with every indegree and outdegree at least ceil(7n/18) minus 1 but without a perfect transitive triangle tiling.",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "This result is best possible, as, for\nevery n ∈3Z, there exists an oriented graph G on n vertices without a perfect transitive\ntriangle tiling in which every vertex has both indegree and outdegree at least ⌈7n/18⌉−1.",
+      "quote_normalized": "this result is best possible, as, for every n ∈3z, there exists an oriented graph g on n vertices without a perfect transitive triangle tiling in which every vertex has both indegree and outdegree at least ⌈7n/18⌉-1.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[545:761]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[545:761]",
+      "quote_call_sha256": "",
+      "statement": "The threshold is best possible: for every n divisible by 3 there is an oriented graph with every indegree and outdegree at least ceil(7n/18) minus 1 but without a perfect transitive triangle tiling.",
+      "concept_group_key": "000065|000066|000070",
+      "dedup_key": "000065|000066|000070::a5ec8d942b277582",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000007",
+      "concept_ids": [
+        "000065",
+        "000068"
+      ],
+      "description": "在有向图中，每条有向边 uv 至少包含在 3δ0(G)−n 个满足 w∈N−(v) 的传递三角形 uvw 中。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "Proposition 1.7. Let G be an oriented graph on n vertices. Then\n(a) every (directed) edge uv is contained in at least 3δ0(G) −n transitive triangles uvw\nsuch that w ∈N−(v);",
+      "quote_normalized": "proposition 1.7. let g be an oriented graph on n vertices. then (a) every (directed) edge uv is contained in at least 3δ0(g) -n transitive triangles uvw such that w ∈n-(v);",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[929:1101]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[929:1101]",
+      "quote_call_sha256": "",
+      "statement": "在有向图中，每条有向边 uv 至少包含在 3δ0(G)−n 个满足 w∈N−(v) 的传递三角形 uvw 中。",
+      "concept_group_key": "000065|000068",
+      "dedup_key": "000065|000068::41bf16ab2343e818",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000008",
+      "concept_ids": [
+        "000068",
+        "000072"
+      ],
+      "description": "对 3 个顶点上的每条有向路径 uvw，存在许多顶点 x，使得 G[{u,v,w,x}] 中存在包含 x 和 v 的传递三角形。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "(c) for every directed path uvw on 3 vertices, there are at least 2(3δ0(G) −n) vertices x\nsuch that there exists a transitive triangle in G[{u, v, w, x}] containing x and v.",
+      "quote_normalized": "(c) for every directed path uvw on 3 vertices, there are at least 2(3δ0(g) -n) vertices x such that there exists a transitive triangle in g[{u, v, w, x}] containing x and v.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[1211:1384]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[1211:1384]",
+      "quote_call_sha256": "",
+      "statement": "对 3 个顶点上的每条有向路径 uvw，存在许多顶点 x，使得 G[{u,v,w,x}] 中存在包含 x 和 v 的传递三角形。",
+      "concept_group_key": "000068|000072",
+      "dedup_key": "000068|000072::f1bf9047610409fb",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000009",
+      "concept_ids": [
+        "000070",
+        "000073"
+      ],
+      "description": "吸收结构的核心是：存在小顶点集 U，使对 U 外的任意小集合 W，G[U∪W] 都含有 perfect TT3-tiling。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "Roughly speaking, the\nlemma states that there exists a small vertex set U ⊆V (G) such that G[U ∪W] contains\na perfect TT3-tiling for every small W ⊆V (G) \\ U.",
+      "quote_normalized": "roughly speaking, the lemma states that there exists a small vertex set u ⊆v (g) such that g[u ∪w] contains a perfect tt3-tiling for every small w ⊆v (g) \\ u.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[1972:2130]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[1972:2130]",
+      "quote_call_sha256": "",
+      "statement": "吸收结构的核心是：存在小顶点集 U，使对 U 外的任意小集合 W，G[U∪W] 都含有 perfect TT3-tiling。",
+      "concept_group_key": "000070|000073",
+      "dedup_key": "000070|000073::5cfaa61f77c8548a",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000010",
+      "concept_ids": [
+        "000074",
+        "000075"
+      ],
+      "description": "F(H,G) 中的函数必须是从某个 H∈H 到 G 的有向图同态。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "F(H, G) to be the set\nof functions f from [r] to V (G) such that f is a directed graph homomorphism from some\nH ∈H to G.",
+      "quote_normalized": "f(h, g) to be the set of functions f from [r] to v (g) such that f is a directed graph homomorphism from some h ∈h to g.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[2449:2569]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[2449:2569]",
+      "quote_call_sha256": "",
+      "statement": "F(H,G) 中的函数必须是从某个 H∈H 到 G 的有向图同态。",
+      "concept_group_key": "000074|000075",
+      "dedup_key": "000074|000075::e77e2912d7db0730",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000011",
+      "concept_ids": [
+        "000075",
+        "000076"
+      ],
+      "description": "A′(X) 由 F(K,G) 中满足三个指定顶点像的函数组成，A(X) 是这些函数限制到 [18] 后的集合。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "For any ordered triple X = (x1, x2, x3) of vertices\nin G, let A′(X) be the set of functions f ∈F(K, G) such that f(19) = x1, f(20) = x2\nand f(21) = x3. Let A(X) be the set of functions in A′(X) restricted to [18].",
+      "quote_normalized": "for any ordered triple x = (x1, x2, x3) of vertices in g, let a′(x) be the set of functions f ∈f(k, g) such that f(19) = x1, f(20) = x2 and f(21) = x3. let a(x) be the set of functions in a′(x) restricted to [18].",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[2686:2899]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[2686:2899]",
+      "quote_call_sha256": "",
+      "statement": "A′(X) 由 F(K,G) 中满足三个指定顶点像的函数组成，A(X) 是这些函数限制到 [18] 后的集合。",
+      "concept_group_key": "000075|000076",
+      "dedup_key": "000075|000076::1f03e1a03a4793fa",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000012",
+      "concept_ids": [
+        "000068",
+        "000077"
+      ],
+      "description": "集合 T 包含从 {1,2,3} 到 V(G)、且其像诱导出传递三角形的所有函数。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 6,
+        "end": 6,
+        "label": "p. 6"
+      },
+      "quote": "T contains all functions from {1, 2, 3} to V (G) whose image induces a\ntransitive triangle.",
+      "quote_normalized": "t contains all functions from {1, 2, 3} to v (g) whose image induces a transitive triangle.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:6-6，试过 未记）；命中区间 p6:norm[446:537]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p6:norm[446:537]",
+      "quote_call_sha256": "",
+      "statement": "集合 T 包含从 {1,2,3} 到 V(G)、且其像诱导出传递三角形的所有函数。",
+      "concept_group_key": "000068|000077",
+      "dedup_key": "000068|000077::053a1a577e647179",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 6,
+        "window": "declared:6-6",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000013",
+      "concept_ids": [
+        "000078",
+        "000079"
+      ],
+      "description": "Cp(x,y) 的大小达到 (βn)3p−1 时，顶点 x 与 y 被定义为 p-linked。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 6,
+        "end": 6,
+        "label": "p. 6"
+      },
+      "quote": "we let Cp(x, y) be the set of f ∈F(Lp, G) such that\nf(1) = x and f(3p + 1) = y, and we say that x and y are p-linked if |Cp(x, y)| ≥(βn)3p−1.",
+      "quote_normalized": "we let cp(x, y) be the set of f ∈f(lp, g) such that f(1) = x and f(3p + 1) = y, and we say that x and y are p-linked if |cp(x, y)| ≥(βn)3p-1.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:6-6，试过 未记）；命中区间 p6:norm[995:1136]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p6:norm[995:1136]",
+      "quote_call_sha256": "",
+      "statement": "Cp(x,y) 的大小达到 (βn)3p−1 时，顶点 x 与 y 被定义为 p-linked。",
+      "concept_group_key": "000078|000079",
+      "dedup_key": "000078|000079::a82a994579fcf583",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 6,
+        "window": "declared:6-6",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000014",
+      "concept_ids": [
+        "000065",
+        "000076"
+      ],
+      "description": "当 n 顶点有向图满足最小度下界时，对每个有序三元组 X，|A(X)| 都有 τn18 的下界。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 6,
+        "end": 6,
+        "label": "p. 6"
+      },
+      "quote": "If G is an oriented graph on n ≥n0 vertices and δ0(G) ≥(7/18−ε)n,\nthen |A(X)| ≥τn18 for every ordered triple X = (x1, x2, x3) of vertices in G.",
+      "quote_normalized": "if g is an oriented graph on n ≥n0 vertices and δ0(g) ≥(7/18-ε)n, then |a(x)| ≥τn18 for every ordered triple x = (x1, x2, x3) of vertices in g.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:6-6，试过 未记）；命中区间 p6:norm[111:254]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p6:norm[111:254]",
+      "quote_call_sha256": "",
+      "statement": "当 n 顶点有向图满足最小度下界时，对每个有序三元组 X，|A(X)| 都有 τn18 的下界。",
+      "concept_group_key": "000065|000076",
+      "dedup_key": "000065|000076::00cd34b5a346b0ff",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 6,
+        "window": "declared:6-6",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000015",
+      "concept_ids": [
+        "000068",
+        "000080"
+      ],
+      "description": "若边 e 使得 xe 与 ye 都为传递三角形，则这些边构成 F(x,y)；当 |F(x,y)| 达到给定阈值时，x 与 y 就是 1-linked。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 7,
+        "end": 7,
+        "label": "p. 7"
+      },
+      "quote": "It will be important for us to know when two vertices are 1-linked, so we let F(x, y) be\nthe set of edges such that both xe and ye are transitive triangles, which means that every\nedge in F(x, y) corresponds to two distinct homomorphisms in C1(x, y), and\nif |F(x, y)| ≥(βn)2/2, then x and y are 1-linked.",
+      "quote_normalized": "it will be important for us to know when two vertices are 1-linked, so we let f(x, y) be the set of edges such that both xe and ye are transitive triangles, which means that every edge in f(x, y) corresponds to two distinct homomorphisms in c1(x, y), and if |f(x, y)| ≥(βn)2/2, then x and y are 1-linked.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:7-7，试过 未记）；命中区间 p7:norm[1124:1428]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p7:norm[1124:1428]",
+      "quote_call_sha256": "",
+      "statement": "若边 e 使得 xe 与 ye 都为传递三角形，则这些边构成 F(x,y)；当 |F(x,y)| 达到给定阈值时，x 与 y 就是 1-linked。",
+      "concept_group_key": "000068|000080",
+      "dedup_key": "000068|000080::c41a3a5868605fb4",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 7,
+        "window": "declared:7-7",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000016",
+      "concept_ids": [
+        "000068",
+        "000081"
+      ],
+      "description": "相应情形中出现传递三角形并得到 Γ 的规模下界，正文据此由 Claim 3 推出 x 与 y 是 2-linked。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 9,
+        "end": 9,
+        "label": "p. 9"
+      },
+      "quote": "then xac and ybc are transitive triangles, and if c ∈N−,+(x, y), then xbc and yac are transitive\ntriangles. Therefore, in any case, (a, b, c) ∈Γ, which implies |Γ| ≥(βn)3, so x and y are\n2-linked by Claim 3.",
+      "quote_normalized": "then xac and ybc are transitive triangles, and if c ∈n-,+(x, y), then xbc and yac are transitive triangles. therefore, in any case, (a, b, c) ∈γ, which implies |γ| ≥(βn)3, so x and y are 2-linked by claim 3.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:9-9，试过 未记）；命中区间 p9:norm[903:1110]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p9:norm[903:1110]",
+      "quote_call_sha256": "",
+      "statement": "相应情形中出现传递三角形并得到 Γ 的规模下界，正文据此由 Claim 3 推出 x 与 y 是 2-linked。",
+      "concept_group_key": "000068|000081",
+      "dedup_key": "000068|000081::2cbe9620871f5288",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 9,
+        "window": "declared:9-9",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000017",
+      "concept_ids": [
+        "000068",
+        "000080"
+      ],
+      "description": "当 xbc 是 transitive triangle 且 a、c 属于相应邻域的非 N0 顶点时，由 (8) 推出 c 与 a 是 1-linked。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 10,
+        "end": 10,
+        "label": "p. 10"
+      },
+      "quote": "for every such c, xbc is a\ntransitive triangle, and, since a, c ∈N+,−(x, y) \\ N0, c and a are 1-linked by (8).",
+      "quote_normalized": "for every such c, xbc is a transitive triangle, and, since a, c ∈n+,-(x, y) \\ n0, c and a are 1-linked by (8).",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:10-10，试过 未记）；命中区间 p10:norm[68:178]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p10:norm[68:178]",
+      "quote_call_sha256": "",
+      "statement": "当 xbc 是 transitive triangle 且 a、c 属于相应邻域的非 N0 顶点时，由 (8) 推出 c 与 a 是 1-linked。",
+      "concept_group_key": "000068|000080",
+      "dedup_key": "000068|000080::375e9c889a963281",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 10,
+        "window": "declared:10-10",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000018",
+      "concept_ids": [
+        "000082",
+        "000083"
+      ],
+      "description": "正文把存在顶点有序三元组 X 且满足 f∈A(X) 的映射 f∈F 称为 absorbing。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 10,
+        "end": 10,
+        "label": "p. 10"
+      },
+      "quote": "Call a map f ∈F absorbing if there exists an\nordered triple X of vertices such that f ∈A(X).",
+      "quote_normalized": "call a map f ∈f absorbing if there exists an ordered triple x of vertices such that f ∈a(x).",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:10-10，试过 未记）；命中区间 p10:norm[1170:1262]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p10:norm[1170:1262]",
+      "quote_call_sha256": "",
+      "statement": "正文把存在顶点有序三元组 X 且满足 f∈A(X) 的映射 f∈F 称为 absorbing。",
+      "concept_group_key": "000082|000083",
+      "dedup_key": "000082|000083::aa83c460f204db9e",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 10,
+        "window": "declared:10-10",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000019",
+      "concept_ids": [
+        "000082",
+        "000084",
+        "000085"
+      ],
+      "description": "删除 bad pair 和非 absorbing 的映射后，所得 U⊆U′ 由具有两两不交像的 injective homomorphisms 组成。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 10,
+        "end": 10,
+        "label": "p. 10"
+      },
+      "quote": "By deleting every bad pair from U′ and any f ∈U′ for which f is not absorbing, we get\nU ⊆U′ consisting of injective homomorphisms with pairwise disjoint images.",
+      "quote_normalized": "by deleting every bad pair from u′ and any f ∈u′ for which f is not absorbing, we get u ⊆u′ consisting of injective homomorphisms with pairwise disjoint images.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:10-10，试过 未记）；命中区间 p10:norm[1880:2040]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p10:norm[1880:2040]",
+      "quote_call_sha256": "",
+      "statement": "删除 bad pair 和非 absorbing 的映射后，所得 U⊆U′ 由具有两两不交像的 injective homomorphisms 组成。",
+      "concept_group_key": "000082|000084|000085",
+      "dedup_key": "000082|000084|000085::5d7b5ab30734f5e2",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 10,
+        "window": "declared:10-10",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000020",
+      "concept_ids": [
+        "000070",
+        "000082"
+      ],
+      "description": "当 U 只由 absorbing functions 组成时，G[U] 具有 perfect TT3-tiling，从而 |U| ∈3Z。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 10,
+        "end": 10,
+        "label": "p. 10"
+      },
+      "quote": "Since U consists only of\nabsorbing functions, G[U] has a perfect TT3-tiling, so |U| ∈3Z.",
+      "quote_normalized": "since u consists only of absorbing functions, g[u] has a perfect tt3-tiling, so |u| ∈3z.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:10-10，试过 未记）；命中区间 p10:norm[2197:2285]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p10:norm[2197:2285]",
+      "quote_call_sha256": "",
+      "statement": "当 U 只由 absorbing functions 组成时，G[U] 具有 perfect TT3-tiling，从而 |U| ∈3Z。",
+      "concept_group_key": "000070|000082",
+      "dedup_key": "000070|000082::dc8c3d28ff8cd3a3",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 10,
+        "window": "declared:10-10",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000021",
+      "concept_ids": [
+        "000065",
+        "000070",
+        "000071"
+      ],
+      "description": "在 δ0(G) ≥(7/18 −ε)n 条件下，oriented graph G 要么在除至多 14 个顶点外具有 TT3-tiling，要么是 α-extremal。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 10,
+        "end": 10,
+        "label": "p. 10"
+      },
+      "quote": "If G is an\noriented graph on n vertices such that δ0(G) ≥(7/18 −ε)n, then either G has a TT3-tiling\non all but at most 14 vertices or G is α-extremal.",
+      "quote_normalized": "if g is an oriented graph on n vertices such that δ0(g) ≥(7/18 -ε)n, then either g has a tt3-tiling on all but at most 14 vertices or g is α-extremal.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:10-10，试过 未记）；命中区间 p10:norm[2999:3149]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p10:norm[2999:3149]",
+      "quote_call_sha256": "",
+      "statement": "在 δ0(G) ≥(7/18 −ε)n 条件下，oriented graph G 要么在除至多 14 个顶点外具有 TT3-tiling，要么是 α-extremal。",
+      "concept_group_key": "000065|000070|000071",
+      "dedup_key": "000065|000070|000071::46331dc414d564ba",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 10,
+        "window": "declared:10-10",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000022",
+      "concept_ids": [
+        "000091",
+        "000092"
+      ],
+      "description": "若一个集合的任意两个部分大小之差至多为 1，则该划分称为 equitable partition。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 14,
+        "end": 14,
+        "label": "p. 14"
+      },
+      "quote": "A partition of a set is equitable if any two parts diﬀer in size by at most 1.",
+      "quote_normalized": "a partition of a set is equitable if any two parts differ in size by at most 1.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:14-14，试过 未记）；命中区间 p14:norm[273:352]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p14:norm[273:352]",
+      "quote_call_sha256": "",
+      "statement": "若一个集合的任意两个部分大小之差至多为 1，则该划分称为 equitable partition。",
+      "concept_group_key": "000091|000092",
+      "dedup_key": "000091|000092::8d0fa785b754a410",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 14,
+        "window": "declared:14-14",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000023",
+      "concept_ids": [
+        "000087",
+        "000088"
+      ],
+      "description": "对二部图的两个非空子集，用它们之间的边数除以两部分大小乘积来定义密度。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 13,
+        "end": 13,
+        "label": "p. 13"
+      },
+      "quote": "Let G be a (V1, V2)-bipartite graph. For X1 ⊆V1 and X2 ⊆V2 both non-empty, deﬁne\ndG(X1, X2) := eG(X1,X2)\n|X1||X2|\nto be the density of G.",
+      "quote_normalized": "let g be a (v1, v2)bipartite graph. for x1 ⊆v1 and x2 ⊆v2 both non-empty, define dg(x1, x2):= eg(x1,x2) |x1||x2| to be the density of g.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:13-13，试过 未记）；命中区间 p13:norm[1485:1621]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p13:norm[1485:1621]",
+      "quote_call_sha256": "",
+      "statement": "对二部图的两个非空子集，用它们之间的边数除以两部分大小乘积来定义密度。",
+      "concept_group_key": "000087|000088",
+      "dedup_key": "000087|000088::ab33212013935234",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 13,
+        "window": "declared:13-13",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000024",
+      "concept_ids": [
+        "000088",
+        "000089"
+      ],
+      "description": "当足够大的顶点子类之间的密度始终落在 (1−ε)d 与 (1+ε)d 之间时，图称为 (d, ε)-regular。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 13,
+        "end": 13,
+        "label": "p. 13"
+      },
+      "quote": "For constants 0 < ε, d < 1, we say that G is\n(d, ε)-regular if\n(1 −ε)d ≤dG(X1, X2) ≤(1 + ε)d\nwhenever |Xi| ≥ε|Vi| for i = 1, 2.",
+      "quote_normalized": "for constants 0 <ε, d <1, we say that g is (d, ε)regular if (1 -ε)d ≤dg(x1, x2) ≤(1 + ε)d whenever |xi| ≥ε|vi| for i = 1, 2.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:13-13，试过 未记）；命中区间 p13:norm[1622:1746]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p13:norm[1622:1746]",
+      "quote_call_sha256": "",
+      "statement": "当足够大的顶点子类之间的密度始终落在 (1−ε)d 与 (1+ε)d 之间时，图称为 (d, ε)-regular。",
+      "concept_group_key": "000088|000089",
+      "dedup_key": "000088|000089::8bce86b4fa989bd8",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 13,
+        "window": "declared:13-13",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000025",
+      "concept_ids": [
+        "000089",
+        "000090"
+      ],
+      "description": "(d, ε)-superregular 要求图先为 (d, ε)-regular，并额外满足每个顶点到另一顶点类的度约束。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 13,
+        "end": 13,
+        "label": "p. 13"
+      },
+      "quote": "We say that G is (d, ε)-superregular if G is (d, ε)-regular\nand (1 −ε)d|Vi| ≤dG(v, Vi) ≤(1 + ε)d|Vi| for every v ∈V3−i and i ∈{1, 2}.",
+      "quote_normalized": "we say that g is (d, ε)superregular if g is (d, ε)regular and (1 -ε)d|vi| ≤dg(v, vi) ≤(1 + ε)d|vi| for every v ∈v3-i and i ∈{1, 2}.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:13-13，试过 未记）；命中区间 p13:norm[1747:1878]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p13:norm[1747:1878]",
+      "quote_call_sha256": "",
+      "statement": "(d, ε)-superregular 要求图先为 (d, ε)-regular，并额外满足每个顶点到另一顶点类的度约束。",
+      "concept_group_key": "000089|000090",
+      "dedup_key": "000089|000090::86f0f6bd997a3bae",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 13,
+        "window": "declared:13-13",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000026",
+      "concept_ids": [
+        "000086",
+        "000087"
+      ],
+      "description": "若二部图两侧大小相等且两侧最小度下界 a、b 满足 a+b ≥ |X|，则该图包含完美匹配。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 13,
+        "end": 13,
+        "label": "p. 13"
+      },
+      "quote": "Let G be an (X, Y )-bipartite graph with dG(x) ≥a for every x ∈X and\ndG(y) ≥b for every y ∈Y . If |X| = |Y | and a+b ≥|X|, then G contains a perfect matching.",
+      "quote_normalized": "let g be an (x, y)bipartite graph with dg(x) ≥a for every x ∈x and dg(y) ≥b for every y ∈y. if |x| = |y | and a+b ≥|x|, then g contains a perfect matching.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:13-13，试过 未记）；命中区间 p13:norm[1035:1190]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p13:norm[1035:1190]",
+      "quote_call_sha256": "",
+      "statement": "若二部图两侧大小相等且两侧最小度下界 a、b 满足 a+b ≥ |X|，则该图包含完美匹配。",
+      "concept_group_key": "000086|000087",
+      "dedup_key": "000086|000087::3d76f8b404855fd7",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 13,
+        "window": "declared:13-13",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000027",
+      "concept_ids": [
+        "000087",
+        "000090"
+      ],
+      "description": "两侧大小相等且最小度至少为 (1−ε)n 的二部图是 (1, ε1/2)-superregular。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 13,
+        "end": 13,
+        "label": "p. 13"
+      },
+      "quote": "For any 0 < ε < 1, if G is a (V1, V2)-bipartite graph such that |V1| =\n|V2| = n and δ(G) ≥(1 −ε)n then G is (1, ε1/2)-superregular.",
+      "quote_normalized": "for any 0 <ε <1, if g is a (v1, v2)bipartite graph such that |v1| = |v2| = n and δ(g) ≥(1 -ε)n then g is (1, ε1/2)superregular.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:13-13，试过 未记）；命中区间 p13:norm[1896:2023]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p13:norm[1896:2023]",
+      "quote_call_sha256": "",
+      "statement": "两侧大小相等且最小度至少为 (1−ε)n 的二部图是 (1, ε1/2)-superregular。",
+      "concept_group_key": "000087|000090",
+      "dedup_key": "000087|000090::746c5c129b917c2c",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 13,
+        "window": "declared:13-13",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000028",
+      "concept_ids": [
+        "000088",
+        "000092"
+      ],
+      "description": "随机选取等大小划分的两侧后，子类对之间的密度以高概率接近整体的密度。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 14,
+        "end": 14,
+        "label": "p. 14"
+      },
+      "quote": "If an equitable partition {A1, A2} of A and an equitable partition {B1, B2} of B are both\nchosen uniformly at random from all such partitions, then with probability at least 1 −e−kn\nwe have\ndF(A, B) −η ≤dF(Ai, Bj) ≤dF(A, B) + η\nfor every 1 ≤i, j ≤2.",
+      "quote_normalized": "if an equitable partition {a1, a2} of a and an equitable partition {b1, b2} of b are both chosen uniformly at random from all such partitions, then with probability at least 1 -e-kn we have df(a, b) -η ≤df(ai, bj) ≤df(a, b) + η for every 1 ≤i, j ≤2.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:14-14，试过 未记）；命中区间 p14:norm[528:777]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p14:norm[528:777]",
+      "quote_call_sha256": "",
+      "statement": "随机选取等大小划分的两侧后，子类对之间的密度以高概率接近整体的密度。",
+      "concept_group_key": "000088|000092",
+      "dedup_key": "000088|000092::6165d78e60b30219",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 14,
+        "window": "declared:14-14",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000029",
+      "concept_ids": [
+        "000068",
+        "000069"
+      ],
+      "description": "若 x 的邻点 a、b、c 构成循环三角形，则连接 x 与它的三条边中至少有两条会与 x 组成传递三角形。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 14,
+        "end": 14,
+        "label": "p. 14"
+      },
+      "quote": "If abc\nis a cyclic triangle in G, then xe is a transitive triangle for at least two edges e ∈{ab, bc, ca}.",
+      "quote_normalized": "if abc is a cyclic triangle in g, then xe is a transitive triangle for at least two edges e ∈{ab, bc, ca}.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:14-14，试过 未记）；命中区间 p14:norm[1990:2096]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p14:norm[1990:2096]",
+      "quote_call_sha256": "",
+      "statement": "若 x 的邻点 a、b、c 构成循环三角形，则连接 x 与它的三条边中至少有两条会与 x 组成传递三角形。",
+      "concept_group_key": "000068|000069",
+      "dedup_key": "000068|000069::b407becade0cbe50",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 14,
+        "window": "declared:14-14",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000030",
+      "concept_ids": [
+        "000086",
+        "000090"
+      ],
+      "description": "在顶点类大小相等的 (d, ε)-superregular 二部图中随机选取完美匹配，匹配落入指定子图的边比例以高概率接近该子图的边比例。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 14,
+        "end": 14,
+        "label": "p. 14"
+      },
+      "quote": "Let G be a (d, ε)-superregular bipartite graph whose vertex classes\nboth have size n and let F be a subgraph of G with e(F) = ξe(G). Choose a perfect matching\nM uniformly at random in G. Then with probability at least 1 −e−εn we have\nξ −η ≤|M ∩E(F)|\n|M|\n≤ξ + η.",
+      "quote_normalized": "let g be a (d, ε)superregular bipartite graph whose vertex classes both have size n and let f be a subgraph of g with e(f) = ξe(g). choose a perfect matching m uniformly at random in g. then with probability at least 1 -e-εn we have ξ -η ≤|m ∩e(f)| |m| ≤ξ + η.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:14-14，试过 未记）；命中区间 p14:norm[1644:1904]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p14:norm[1644:1904]",
+      "quote_call_sha256": "",
+      "statement": "在顶点类大小相等的 (d, ε)-superregular 二部图中随机选取完美匹配，匹配落入指定子图的边比例以高概率接近该子图的边比例。",
+      "concept_group_key": "000086|000090",
+      "dedup_key": "000086|000090::72fb453ff78cbe72",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 14,
+        "window": "declared:14-14",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000031",
+      "concept_ids": [
+        "000068",
+        "000072"
+      ],
+      "description": "正文通过证明同时存在一个三顶点有向路径和一个传递三角形来推出与极大性矛盾。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 12,
+        "end": 12,
+        "label": "p. 12"
+      },
+      "quote": "We will show that there\nexists a disjoint directed path on 3 vertices and a transitive triangle in the graph induced by\n{a, b, c, d} ∪V (T), contradicting the maximality of |P|.",
+      "quote_normalized": "we will show that there exists a disjoint directed path on 3 vertices and a transitive triangle in the graph induced by {a, b, c, d} ∪v (t), contradicting the maximality of |p|.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:12-12，试过 未记）；命中区间 p12:norm[56:233]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p12:norm[56:233]",
+      "quote_call_sha256": "",
+      "statement": "正文通过证明同时存在一个三顶点有向路径和一个传递三角形来推出与极大性矛盾。",
+      "concept_group_key": "000068|000072",
+      "dedup_key": "000068|000072::90dcf2b9ca0dda30",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 12,
+        "window": "declared:12-12",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000032",
+      "concept_ids": [
+        "000070",
+        "000086"
+      ],
+      "description": "B′ 的完美匹配对应于 G 的一个完美 TT3 平铺。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 16,
+        "end": 16,
+        "label": "p. 16"
+      },
+      "quote": "This perfect matching corresponds\nto a perfect TT3-tiling of G.",
+      "quote_normalized": "this perfect matching corresponds to a perfect tt3-tiling of g.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:16-16，试过 未记）；命中区间 p16:norm[434:497]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p16:norm[434:497]",
+      "quote_call_sha256": "",
+      "statement": "B′ 的完美匹配对应于 G 的一个完美 TT3 平铺。",
+      "concept_group_key": "000070|000086",
+      "dedup_key": "000070|000086::685c14b324ce6aa9",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 16,
+        "window": "declared:16-16",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000033",
+      "concept_ids": [
+        "000068",
+        "000093"
+      ],
+      "description": "二分图 B 中，顶点 u∈U 与边 xy∈F 相邻的条件是 uxy 构成 G 中的传递三角形。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 15,
+        "end": 15,
+        "label": "p. 15"
+      },
+      "quote": "A vertex u ∈U and an edge xy ∈F form an edge in B if uxy is a\ntransitive triangle in G.",
+      "quote_normalized": "a vertex u ∈u and an edge xy ∈f form an edge in b if uxy is a transitive triangle in g.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:15-15，试过 未记）；命中区间 p15:norm[976:1063]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p15:norm[976:1063]",
+      "quote_call_sha256": "",
+      "statement": "二分图 B 中，顶点 u∈U 与边 xy∈F 相邻的条件是 uxy 构成 G 中的传递三角形。",
+      "concept_group_key": "000068|000093",
+      "dedup_key": "000068|000093::5887c6d8511c0b71",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 15,
+        "window": "declared:15-15",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000034",
+      "concept_ids": [
+        "000068",
+        "000071"
+      ],
+      "description": "α-extremal 性质保证存在一个大集合 W，使得诱导子图 G[W] 不含任何传递三角形。",
+      "lit_id": "000018",
+      "page_range": {
+        "start": 17,
+        "end": 17,
+        "label": "p. 17"
+      },
+      "quote": "Recall, since G is α-extremal there exists W ⊆V (G) such that |W| ≥(2/3 −α)n and\nG[W] does not contain any transitive triangles.",
+      "quote_normalized": "recall, since g is α-extremal there exists w ⊆v (g) such that |w| ≥(2/3 -α)n and g[w] does not contain any transitive triangles.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:17-17，试过 未记）；命中区间 p17:norm[688:816]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p17:norm[688:816]",
+      "quote_call_sha256": "",
+      "statement": "α-extremal 性质保证存在一个大集合 W，使得诱导子图 G[W] 不含任何传递三角形。",
+      "concept_group_key": "000068|000071",
+      "dedup_key": "000068|000071::deab4588e4e8632b",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:26:53+08:00",
+      "merged_at": "2026-12-22T02:26:53+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 17,
+        "window": "declared:17-17",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000035",
+      "concept_ids": [
+        "000099",
+        "000102"
+      ],
+      "description": "A triangle decomposition of a graph is defined as a partition of its edges into triangles.",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 1,
+        "end": 1,
+        "label": "p. 1"
+      },
+      "quote": "A triangle decomposition of a graph is a partition of its edges into triangles.",
+      "quote_normalized": "a triangle decomposition of a graph is a partition of its edges into triangles.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:1-1，试过 未记）；命中区间 p1:norm[231:310]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p1:norm[231:310]",
+      "quote_call_sha256": "",
+      "statement": "A triangle decomposition of a graph is defined as a partition of its edges into triangles.",
+      "concept_group_key": "000099|000102",
+      "dedup_key": "000099|000102::cc8f77c3bf9b4f13",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 1,
+        "window": "declared:1-1",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000036",
+      "concept_ids": [
+        "000099",
+        "000101",
+        "000103"
+      ],
+      "description": "A fractional triangle decomposition assigns non-negative weights to triangles so that the triangles containing any edge have total weight one.",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 1,
+        "end": 1,
+        "label": "p. 1"
+      },
+      "quote": "A fractional triangle decomposition of a graph is an assignment of a non-negative\nweight to each of its triangles such that the sum of the weights of the triangles\ncontaining any given edge is one.",
+      "quote_normalized": "a fractional triangle decomposition of a graph is an assignment of a non-negative weight to each of its triangles such that the sum of the weights of the triangles containing any given edge is one.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:1-1，试过 未记）；命中区间 p1:norm[311:508]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p1:norm[311:508]",
+      "quote_call_sha256": "",
+      "statement": "A fractional triangle decomposition assigns non-negative weights to triangles so that the triangles containing any edge have total weight one.",
+      "concept_group_key": "000099|000101|000103",
+      "dedup_key": "000099|000101|000103::63c3016c7fac9da8",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 1,
+        "window": "declared:1-1",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000037",
+      "concept_ids": [
+        "000104",
+        "000105"
+      ],
+      "description": "Every H-decomposable graph is H-divisible, but the converse does not hold.",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "It is easy to see that\nevery H-decomposable graph is H-divisible, but the converse is not true.",
+      "quote_normalized": "it is easy to see that every h-decomposable graph is h-divisible, but the converse is not true.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[787:882]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[787:882]",
+      "quote_call_sha256": "",
+      "statement": "Every H-decomposable graph is H-divisible, but the converse does not hold.",
+      "concept_group_key": "000104|000105",
+      "dedup_key": "000104|000105::8f40af74cc971a98",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000038",
+      "concept_ids": [
+        "000105",
+        "000108"
+      ],
+      "description": "A graph can be fractionally H-decomposable without being H-divisible.",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "A graph can be fractionally H-decomposable without being H-\ndivisible.",
+      "quote_normalized": "a graph can be fractionally h-decomposable without being hdivisible.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[2094:2162]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[2094:2162]",
+      "quote_call_sha256": "",
+      "statement": "A graph can be fractionally H-decomposable without being H-divisible.",
+      "concept_group_key": "000105|000108",
+      "dedup_key": "000105|000108::17705d55041adcd0",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000039",
+      "concept_ids": [
+        "000106",
+        "000107"
+      ],
+      "description": "Kirkman proved that every complete graph that is K3-divisible is K3-decomposable.",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "Kirkman [6]\nproved that every K3-divisible complete graph is K3-decomposable.",
+      "quote_normalized": "kirkman [6] proved that every k3-divisible complete graph is k3-decomposable.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[883:960]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[883:960]",
+      "quote_call_sha256": "",
+      "statement": "Kirkman proved that every complete graph that is K3-divisible is K3-decomposable.",
+      "concept_group_key": "000106|000107",
+      "dedup_key": "000106|000107::65b02c457949045c",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000040",
+      "concept_ids": [
+        "000099",
+        "000100",
+        "000103"
+      ],
+      "description": "Garaschuk showed that a graph with minimum degree at least 0.956n admits a fractional triangle decomposition.",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "Theorem 4 (Garaschuk [3]). Let G be a graph with n vertices and minimum degree at\nleast 0.956n. The graph G admits a fractional triangle decomposition.",
+      "quote_normalized": "theorem 4 (garaschuk [3]). let g be a graph with n vertices and minimum degree at least 0.956n. the graph g admits a fractional triangle decomposition.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[0:151]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[0:151]",
+      "quote_call_sha256": "",
+      "statement": "Garaschuk showed that a graph with minimum degree at least 0.956n admits a fractional triangle decomposition.",
+      "concept_group_key": "000099|000100|000103",
+      "dedup_key": "000099|000100|000103::02183db97d02d2ca",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000041",
+      "concept_ids": [
+        "000099",
+        "000100",
+        "000103"
+      ],
+      "description": "Every sufficiently large graph with minimum degree at least (9/10 + ε)n admits a fractional triangle decomposition.",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "Theorem 5. Let ǫ > 0. There exists an n0 such that every graph with n ≥n0 vertices\nand minimum degree at least ( 9\n10 + ǫ)n admits a fractional triangle decomposition.",
+      "quote_normalized": "theorem 5. let ǫ> 0. there exists an n0 such that every graph with n ≥n0 vertices and minimum degree at least (9 10 + ǫ)n admits a fractional triangle decomposition.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[216:381]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[216:381]",
+      "quote_call_sha256": "",
+      "statement": "Every sufficiently large graph with minimum degree at least (9/10 + ε)n admits a fractional triangle decomposition.",
+      "concept_group_key": "000099|000100|000103",
+      "dedup_key": "000099|000100|000103::b95c662b0cafcae9",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000042",
+      "concept_ids": [
+        "000100",
+        "000106",
+        "000107"
+      ],
+      "description": "Every sufficiently large K3-divisible graph with minimum degree at least (9/10 + ε)n is K3-decomposable.",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "Theorem 7. Let ǫ > 0. There exists an n0 such that every K3-divisible graph on n ≥n0\nvertices with minimum degree at least ( 9\n10 + ǫ)n is K3-decomposable.",
+      "quote_normalized": "theorem 7. let ǫ> 0. there exists an n0 such that every k3-divisible graph on n ≥n0 vertices with minimum degree at least (9 10 + ǫ)n is k3-decomposable.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[838:991]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[838:991]",
+      "quote_call_sha256": "",
+      "statement": "Every sufficiently large K3-divisible graph with minimum degree at least (9/10 + ε)n is K3-decomposable.",
+      "concept_group_key": "000100|000106|000107",
+      "dedup_key": "000100|000106|000107::685fbba19a6f0805",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000043",
+      "concept_ids": [
+        "000109",
+        "000110"
+      ],
+      "description": "A rooted K4 consists of a copy of K4 together with a chosen pair of non-adjacent edges.",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "Given H a copy of K4 in G, and two non-adjacent edges e1 and e2 in H, let\nus call (H, {e1, e2}) a rooted K4 of G.",
+      "quote_normalized": "given h a copy of k4 in g, and two non-adjacent edges e1 and e2 in h, let us call (h, {e1, e2}) a rooted k4 of g.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[1943:2056]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[1943:2056]",
+      "quote_call_sha256": "",
+      "statement": "A rooted K4 consists of a copy of K4 together with a chosen pair of non-adjacent edges.",
+      "concept_group_key": "000109|000110",
+      "dedup_key": "000109|000110::82cc4cd4d19d0dfa",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000044",
+      "concept_ids": [
+        "000110",
+        "000111"
+      ],
+      "description": "辅助图bG的顶点对应G的边；bG中的两个顶点若在rooted K4中构成一对，则相邻。",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "The vertices of bG are the edges of G. Two vertices in bG are adjacent if\nthey form a pair in a rooted K4",
+      "quote_normalized": "the vertices of bg are the edges of g. two vertices in bg are adjacent if they form a pair in a rooted k4",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[287:392]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[287:392]",
+      "quote_call_sha256": "",
+      "statement": "辅助图bG的顶点对应G的边；bG中的两个顶点若在rooted K4中构成一对，则相邻。",
+      "concept_group_key": "000110|000111",
+      "dedup_key": "000110|000111::fbc3dd2980b1e2dd",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000045",
+      "concept_ids": [
+        "000111",
+        "000112",
+        "000113"
+      ],
+      "description": "辅助图bG还含有两个额外顶点，分别称为supersource和supersink。",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "Moreover bG has two additional vertices,\nwhich we will call the supersource and the supersink.",
+      "quote_normalized": "moreover bg has two additional vertices, which we will call the supersource and the supersink.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[498:592]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[498:592]",
+      "quote_call_sha256": "",
+      "statement": "辅助图bG还含有两个额外顶点，分别称为supersource和supersink。",
+      "concept_group_key": "000111|000112|000113",
+      "dedup_key": "000111|000112|000113::251491521cd3026e",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000046",
+      "concept_ids": [
+        "000111",
+        "000112",
+        "000113"
+      ],
+      "description": "根据Tew∆与1的大小关系，对应于边e的bG顶点分别连接到supersource或supersink，并具有相应的边容量。",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "If Tew∆> 1, then the vertex of bG corresponding to e is\njoined to the supersource and the capacity of the corresponding edge of bG is Tew∆−1.\nLikewise, if Tew∆< 1, then the vertex of bG corresponding to e is joined to the supersink\nand the capacity of the corresponding edge is 1−Tew∆.",
+      "quote_normalized": "if tew∆> 1, then the vertex of bg corresponding to e is joined to the supersource and the capacity of the corresponding edge of bg is tew∆-1. likewise, if tew∆<1, then the vertex of bg corresponding to e is joined to the supersink and the capacity of the corresponding edge is 1-tew∆.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[657:941]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[657:941]",
+      "quote_call_sha256": "",
+      "statement": "根据Tew∆与1的大小关系，对应于边e的bG顶点分别连接到supersource或supersink，并具有相应的边容量。",
+      "concept_group_key": "000111|000112|000113",
+      "dedup_key": "000111|000112|000113::417ed6b0c363455a",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000047",
+      "concept_ids": [
+        "000111",
+        "000112",
+        "000113",
+        "000115"
+      ],
+      "description": "作者将证明辅助图bG中存在一条从supersource到supersink、值为M的流。",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "We will show that bG has a ﬂow of value M from the supersource to the supersink.",
+      "quote_normalized": "we will show that bg has a flow of value m from the supersource to the supersink.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[1111:1192]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[1111:1192]",
+      "quote_call_sha256": "",
+      "statement": "作者将证明辅助图bG中存在一条从supersource到supersink、值为M的流。",
+      "concept_group_key": "000111|000112|000113|000115",
+      "dedup_key": "000111|000112|000113|000115::1813f5f27dafcb5f",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000048",
+      "concept_ids": [
+        "000111",
+        "000112",
+        "000113",
+        "000114",
+        "000115"
+      ],
+      "description": "若bG不存在值为M的流，则存在分离supersource和supersink、且容量和小于M的vertex cut。",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "If bG does not have a ﬂow of value M, then it has a vertex cut (A0, B0) such that the\nsupersource is contained in A0, the supersink in B0 and the sum of the capacities of the\nedges from A0 to B0 is less than M.",
+      "quote_normalized": "if bg does not have a flow of value m, then it has a vertex cut (a0, b0) such that the supersource is contained in a0, the supersink in b0 and the sum of the capacities of the edges from a0 to b0 is less than m.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[1193:1404]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[1193:1404]",
+      "quote_call_sha256": "",
+      "statement": "若bG不存在值为M的流，则存在分离supersource和supersink、且容量和小于M的vertex cut。",
+      "concept_group_key": "000111|000112|000113|000114|000115",
+      "dedup_key": "000111|000112|000113|000114|000115::b65e9027e5e00947",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000049",
+      "concept_ids": [
+        "000116",
+        "000119"
+      ],
+      "description": "bG中存在值为M的流，使得三角形权重可以被重新分配，从而使三角形构成G的fractional decomposition。",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 6,
+        "end": 6,
+        "label": "p. 6"
+      },
+      "quote": "Since there exists a ﬂow of value M in bG, the weights of the triangles can\nbe redistributed in a way that the triangles form a fractional decomposition of G.",
+      "quote_normalized": "since there exists a flow of value m in bg, the weights of the triangles can be redistributed in a way that the triangles form a fractional decomposition of g.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:6-6，试过 未记）；命中区间 p6:norm[1062:1221]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p6:norm[1062:1221]",
+      "quote_call_sha256": "",
+      "statement": "bG中存在值为M的流，使得三角形权重可以被重新分配，从而使三角形构成G的fractional decomposition。",
+      "concept_group_key": "000116|000119",
+      "dedup_key": "000116|000119::518fd5d6c609d352",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:37+08:00",
+      "merged_at": "2026-12-22T02:59:37+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 6,
+        "window": "declared:6-6",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000050",
+      "concept_ids": [
+        "000100",
+        "000117"
+      ],
+      "description": "主定理证明：对任意ǫ>0，阶数足够大且最小度至少为(9/10+ǫ)n的图都是fractionally triangle decomposable。",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 6,
+        "end": 6,
+        "label": "p. 6"
+      },
+      "quote": "In this paper we proved that for all ǫ > 0, there exists a constant n0 such that every\ngraph on n ≥n0 vertices with minimum degree at least\n\n9\n10 + ǫ\n\nn is fractionally triangle\ndecomposable.",
+      "quote_normalized": "in this paper we proved that for all ǫ> 0, there exists a constant n0 such that every graph on n ≥n0 vertices with minimum degree at least 9 10 + ǫ n is fractionally triangle decomposable.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:6-6，试过 未记）；命中区间 p6:norm[1273:1461]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p6:norm[1273:1461]",
+      "quote_call_sha256": "",
+      "statement": "主定理证明：对任意ǫ>0，阶数足够大且最小度至少为(9/10+ǫ)n的图都是fractionally triangle decomposable。",
+      "concept_group_key": "000100|000117",
+      "dedup_key": "000100|000117::f0de09081a474ec6",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:38+08:00",
+      "merged_at": "2026-12-22T02:59:38+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 6,
+        "window": "declared:6-6",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000051",
+      "concept_ids": [
+        "000100",
+        "000107",
+        "000118"
+      ],
+      "description": "上述结论 implies：阶数足够大、最小度至少为(9/10+ǫ)n的triangle divisible graph是triangle decomposable。",
+      "lit_id": "000020",
+      "page_range": {
+        "start": 6,
+        "end": 6,
+        "label": "p. 6"
+      },
+      "quote": "This implies that for all ǫ > 0, there exists a constant n0 such that every\ntriangle divisible graph on n ≥n0 vertices with minimum degree at least\n\n9\n10 + ǫ\n\nn is\ntriangle decomposable.",
+      "quote_normalized": "this implies that for all ǫ> 0, there exists a constant n0 such that every triangle divisible graph on n ≥n0 vertices with minimum degree at least 9 10 + ǫ n is triangle decomposable.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:6-6，试过 未记）；命中区间 p6:norm[1462:1645]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p6:norm[1462:1645]",
+      "quote_call_sha256": "",
+      "statement": "上述结论 implies：阶数足够大、最小度至少为(9/10+ǫ)n的triangle divisible graph是triangle decomposable。",
+      "concept_group_key": "000100|000107|000118",
+      "dedup_key": "000100|000107|000118::5e4f33da168422c1",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T02:59:38+08:00",
+      "merged_at": "2026-12-22T02:59:38+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 6,
+        "window": "declared:6-6",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000052",
+      "concept_ids": [
+        "000120",
+        "000121"
+      ],
+      "description": "存在 F-分解必然要求图是 F-divisible，但 F-divisible 并不保证存在 F-分解。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 1,
+        "end": 1,
+        "label": "p. 1"
+      },
+      "quote": "Although every graph with an F-decomposition\nmust be F-divisible, not every F-divisible graph admits an F-decomposition.",
+      "quote_normalized": "although every graph with an f-decomposition must be f-divisible, not every f-divisible graph admits an f-decomposition.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:1-1，试过 未记）；命中区间 p1:norm[1633:1753]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p1:norm[1633:1753]",
+      "quote_call_sha256": "",
+      "statement": "存在 F-分解必然要求图是 F-divisible，但 F-divisible 并不保证存在 F-分解。",
+      "concept_group_key": "000120|000121",
+      "dedup_key": "000120|000121::63d2760eee4fdefa",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 1,
+        "window": "declared:1-1",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000053",
+      "concept_ids": [
+        "000120",
+        "000121"
+      ],
+      "description": "Wilson 证明：对任意 F，足够大的 F-divisible 完全图都存在 F-分解。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 1,
+        "end": 1,
+        "label": "p. 1"
+      },
+      "quote": "showing that for every graph F, every suﬃciently large F-divisible complete graph admits\nan F-decomposition.",
+      "quote_normalized": "showing that for every graph f, every sufficiently large f-divisible complete graph admits an f-decomposition.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:1-1，试过 未记）；命中区间 p1:norm[1929:2039]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p1:norm[1929:2039]",
+      "quote_call_sha256": "",
+      "statement": "Wilson 证明：对任意 F，足够大的 F-divisible 完全图都存在 F-分解。",
+      "concept_group_key": "000120|000121",
+      "dedup_key": "000120|000121::268f12770438431a",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 1,
+        "window": "declared:1-1",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "weak_only",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述；但有 1 条弱线索（否定词出现与否不一致），它们**不构成矛盾判定**，只作为线索交给 C/D 继续查（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": [
+          {
+            "relation_id": "000052",
+            "strength": "weak",
+            "signals": [
+              "否定标记出现与否不一致（000052 neg=True / 000053 neg=False）—— **这只是线索，不是对立主张**"
+            ],
+            "strong_signals": [],
+            "weak_signals": [
+              "否定标记出现与否不一致（000052 neg=True / 000053 neg=False）—— **这只是线索，不是对立主张**"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "relation_id": "000054",
+      "concept_ids": [
+        "000102",
+        "000124"
+      ],
+      "description": "Nash-Williams Conjecture 关注的是三角形分解问题。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "Perhaps the most famous conjecture in this minimum degree\nsetting is the Nash-Williams Conjecture from 1970 which focuses on triangle decompositions\nas follows:",
+      "quote_normalized": "perhaps the most famous conjecture in this minimum degree setting is the nash-williams conjecture from 1970 which focuses on triangle decompositions as follows:",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[457:617]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[457:617]",
+      "quote_call_sha256": "",
+      "statement": "Nash-Williams Conjecture 关注的是三角形分解问题。",
+      "concept_group_key": "000102|000124",
+      "dedup_key": "000102|000124::307bb7883f7b6776",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000055",
+      "concept_ids": [
+        "000120",
+        "000122"
+      ],
+      "description": "突破性结果表明 F-分解的存在性与分式 F-分解的存在性相关。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 2,
+        "end": 2,
+        "label": "p. 2"
+      },
+      "quote": "show that the existence of F-decompositions is related to the\nexistence of fractional F-decompositions as follows.",
+      "quote_normalized": "show that the existence of f-decompositions is related to the existence of fractional f-decompositions as follows.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:2-2，试过 未记）；命中区间 p2:norm[1835:1949]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p2:norm[1835:1949]",
+      "quote_call_sha256": "",
+      "statement": "突破性结果表明 F-分解的存在性与分式 F-分解的存在性相关。",
+      "concept_group_key": "000120|000122",
+      "dedup_key": "000120|000122::128a83421aea31b6",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 2,
+        "window": "declared:2-2",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000056",
+      "concept_ids": [
+        "000123",
+        "000124"
+      ],
+      "description": "在 K3 情形证明分式分解阈值不超过 3/4，就会渐近证明 Nash-Williams Conjecture。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "Showing that δ∗\nK3 ≤3/4 would prove\nthe Nash-Williams Conjecture asymptotically.",
+      "quote_normalized": "showing that δ∗ k3 ≤3/4 would prove the nash-williams conjecture asymptotically.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[484:564]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[484:564]",
+      "quote_call_sha256": "",
+      "statement": "在 K3 情形证明分式分解阈值不超过 3/4，就会渐近证明 Nash-Williams Conjecture。",
+      "concept_group_key": "000123|000124",
+      "dedup_key": "000123|000124::613a442898039078",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000057",
+      "concept_ids": [
+        "000123",
+        "000125"
+      ],
+      "description": "确定分式 K_r-分解阈值已成为确定 K_r-分解阈值的关键。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "Thus determining δ∗\nKr is now the key to\ndetermining δKr.",
+      "quote_normalized": "thus determining δ∗ kr is now the key to determining δkr.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[303:360]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[303:360]",
+      "quote_call_sha256": "",
+      "statement": "确定分式 K_r-分解阈值已成为确定 K_r-分解阈值的关键。",
+      "concept_group_key": "000123|000125",
+      "dedup_key": "000123|000125::89bd757a9177f1ae",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000058",
+      "concept_ids": [
+        "000100",
+        "000103"
+      ],
+      "description": "该定理给出一个最小度阈值，达到该阈值即保证存在分式 K3-分解。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 3,
+        "end": 3,
+        "label": "p. 3"
+      },
+      "quote": "Theorem 1.4. Let G be a graph on n vertices with minimum degree δ(G) ≥\n\n7+\n√\n21\n14\n\nn,\nthen G admits a fractional K3-decomposition.",
+      "quote_normalized": "theorem 1.4. let g be a graph on n vertices with minimum degree δ(g) ≥ 7+ √ 21 14 n, then g admits a fractional k3-decomposition.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:3-3，试过 未记）；命中区间 p3:norm[2253:2382]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p3:norm[2253:2382]",
+      "quote_call_sha256": "",
+      "statement": "该定理给出一个最小度阈值，达到该阈值即保证存在分式 K3-分解。",
+      "concept_group_key": "000100|000103",
+      "dedup_key": "000100|000103::b57e0730fe407a0f",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 3,
+        "window": "declared:3-3",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000059",
+      "concept_ids": [
+        "000100",
+        "000102",
+        "000126"
+      ],
+      "description": "在给定最小度阈值下，足够大的 K3-divisible graph admits a K3-decomposition。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "Corollary 1.5. Let ε > 0. Let G be a K3-divisible graph with n vertices and minimum\ndegree δ(G) ≥\n\n7+\n√\n21\n14\n+ ε\n\nn. If n is suﬃciently large, then G admits a K3-decomposition.",
+      "quote_normalized": "corollary 1.5. let ε> 0. let g be a k3-divisible graph with n vertices and minimum degree δ(g) ≥ 7+ √ 21 14 + ε n. if n is sufficiently large, then g admits a k3-decomposition.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[0:176]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[0:176]",
+      "quote_call_sha256": "",
+      "statement": "在给定最小度阈值下，足够大的 K3-divisible graph admits a K3-decomposition。",
+      "concept_group_key": "000100|000102|000126",
+      "dedup_key": "000100|000102|000126::31076eed306b2ccd",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000060",
+      "concept_ids": [
+        "000100",
+        "000120",
+        "000127"
+      ],
+      "description": "当 F 的色数为 3 时，满足给定最小度阈值的足够大 F-divisible graph admits an F-decomposition。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "Corollary 1.6. Let ε > 0. Let F be a graph with chromatic number χ(F) = 3, then any suf-\nﬁciently large, F-divisible graph G on n vertices with minimum degree δ(G) ≥\n\n7+\n√\n21\n14\n+ ε\n\nn\nadmits an F-decomposition.",
+      "quote_normalized": "corollary 1.6. let ε> 0. let f be a graph with chromatic number χ(f) = 3, then any sufficiently large, f-divisible graph g on n vertices with minimum degree δ(g) ≥ 7+ √ 21 14 + ε n admits an f-decomposition.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[259:466]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[259:466]",
+      "quote_call_sha256": "",
+      "statement": "当 F 的色数为 3 时，满足给定最小度阈值的足够大 F-divisible graph admits an F-decomposition。",
+      "concept_group_key": "000100|000120|000127",
+      "dedup_key": "000100|000120|000127::2a0b1e5951c06a57",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000061",
+      "concept_ids": [
+        "000103",
+        "000128"
+      ],
+      "description": "fractional triangle decomposition 是对每个三角形赋予非负权重、并使每条边上权重和为 1 的 triangle weighting。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 5,
+        "end": 5,
+        "label": "p. 5"
+      },
+      "quote": "Recall that a fractional triangle decomposition is an assignment of non-negative weights to\neach triangle in a graph such that the sum of the weights along each edge is precisely 1.",
+      "quote_normalized": "recall that a fractional triangle decomposition is an assignment of non-negative weights to each triangle in a graph such that the sum of the weights along each edge is precisely 1.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:5-5，试过 未记）；命中区间 p5:norm[13:194]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p5:norm[13:194]",
+      "quote_call_sha256": "",
+      "statement": "fractional triangle decomposition 是对每个三角形赋予非负权重、并使每条边上权重和为 1 的 triangle weighting。",
+      "concept_group_key": "000103|000128",
+      "dedup_key": "000103|000128::259378221aa10fc0",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 5,
+        "window": "declared:5-5",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000062",
+      "concept_ids": [
+        "000103",
+        "000128"
+      ],
+      "description": "当 wG 非负时，该三角形权重函数构成 G 的分数三角形分解。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 9,
+        "end": 9,
+        "label": "p. 9"
+      },
+      "quote": "Hence wG is a fractional triangle decomposition provided that wG is non-negative.",
+      "quote_normalized": "hence wg is a fractional triangle decomposition provided that wg is non-negative.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:9-9，试过 未记）；命中区间 p9:norm[294:375]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p9:norm[294:375]",
+      "quote_call_sha256": "",
+      "statement": "当 wG 非负时，该三角形权重函数构成 G 的分数三角形分解。",
+      "concept_group_key": "000103|000128",
+      "dedup_key": "000103|000128::702ac4a601a073ce",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 9,
+        "window": "declared:9-9",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 1 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 1,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000063",
+      "concept_ids": [
+        "000124",
+        "000128"
+      ],
+      "description": "作者认为按定义使用的权重函数 wG 无法渐近证明 Nash-Williams 猜想。",
+      "lit_id": "000021",
+      "page_range": {
+        "start": 28,
+        "end": 28,
+        "label": "p. 28"
+      },
+      "quote": "Nevertheless, we do not believe that our weight function wG as deﬁned would prove the\nNash-Williams Conjecture asymptotically",
+      "quote_normalized": "nevertheless, we do not believe that our weight function wg as defined would prove the nash-williams conjecture asymptotically",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:28-28，试过 未记）；命中区间 p28:norm[1003:1129]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p28:norm[1003:1129]",
+      "quote_call_sha256": "",
+      "statement": "作者认为按定义使用的权重函数 wG 无法渐近证明 Nash-Williams 猜想。",
+      "concept_group_key": "000124|000128",
+      "dedup_key": "000124|000128::aa6e8289ec565954",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:05:31+08:00",
+      "merged_at": "2026-12-22T03:05:31+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 28,
+        "window": "declared:28-28",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000064",
+      "concept_ids": [
+        "000120",
+        "000121"
+      ],
+      "description": "The existence of an F-decomposition requires edge-count divisibility and vertex-degree divisibility; graphs satisfying these two conditions are called F-divisible.",
+      "lit_id": "000022",
+      "page_range": {
+        "start": 1,
+        "end": 1,
+        "label": "p. 1"
+      },
+      "quote": "For G to admit an F-decomposition, it is necessary that |E(G)| be divisible by |E(F)|. Moreover,\nthe degree of every vertex in G must be divisible by gcd{deg(x) : x ∈V (F)}. A graph G satisfying\nthese two conditions is said to be F-divisible.",
+      "quote_normalized": "for g to admit an f-decomposition, it is necessary that |e(g)| be divisible by |e(f)|. moreover, the degree of every vertex in g must be divisible by gcd{deg(x): x ∈v (f)}. a graph g satisfying these two conditions is said to be f-divisible.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:1-1，试过 未记）；命中区间 p1:norm[942:1183]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p1:norm[942:1183]",
+      "quote_call_sha256": "",
+      "statement": "The existence of an F-decomposition requires edge-count divisibility and vertex-degree divisibility; graphs satisfying these two conditions are called F-divisible.",
+      "concept_group_key": "000120|000121",
+      "dedup_key": "000120|000121::42aac3b7d6b41328",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:10:26+08:00",
+      "merged_at": "2026-12-22T03:10:26+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 1,
+        "window": "declared:1-1",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "weak_only",
+        "conflicts_with": [],
+        "reason": "在 2 条同概念组的已有关系里未发现与草稿**明确对立**的表述；但有 1 条弱线索（否定词出现与否不一致），它们**不构成矛盾判定**，只作为线索交给 C/D 继续查（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 2,
+        "hits": [],
+        "weak_signals": [
+          {
+            "relation_id": "000052",
+            "strength": "weak",
+            "signals": [
+              "否定标记出现与否不一致（000052 neg=True / 000064 neg=False）—— **这只是线索，不是对立主张**"
+            ],
+            "strong_signals": [],
+            "weak_signals": [
+              "否定标记出现与否不一致（000052 neg=True / 000064 neg=False）—— **这只是线索，不是对立主张**"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "relation_id": "000065",
+      "concept_ids": [
+        "000121",
+        "000122"
+      ],
+      "description": "Unlike an exact F-decomposition, a fractional F-decomposition does not require F-divisibility.",
+      "lit_id": "000022",
+      "page_range": {
+        "start": 1,
+        "end": 1,
+        "label": "p. 1"
+      },
+      "quote": "Note that F-divisibility is no longer needed",
+      "quote_normalized": "note that f-divisibility is no longer needed",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:1-1，试过 未记）；命中区间 p1:norm[2255:2299]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p1:norm[2255:2299]",
+      "quote_call_sha256": "",
+      "statement": "Unlike an exact F-decomposition, a fractional F-decomposition does not require F-divisibility.",
+      "concept_group_key": "000121|000122",
+      "dedup_key": "000121|000122::63aeb452fff175de",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:10:26+08:00",
+      "merged_at": "2026-12-22T03:10:26+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 1,
+        "window": "declared:1-1",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000066",
+      "concept_ids": [
+        "000102",
+        "000106"
+      ],
+      "description": "Every sufficiently large K3-divisible graph with sufficiently high minimum degree admits a K3-decomposition.",
+      "lit_id": "000022",
+      "page_range": {
+        "start": 1,
+        "end": 1,
+        "label": "p. 1"
+      },
+      "quote": "Every K3-divisible graph G on n ≥n0(ǫ) vertices\nwith δ(G) ≥( 9\n10 + ǫ)n has a K3-decomposition.",
+      "quote_normalized": "every k3-divisible graph g on n ≥n0(ǫ) vertices with δ(g) ≥(9 10 + ǫ)n has a k3-decomposition.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:1-1，试过 未记）；命中区间 p1:norm[1495:1589]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p1:norm[1495:1589]",
+      "quote_call_sha256": "",
+      "statement": "Every sufficiently large K3-divisible graph with sufficiently high minimum degree admits a K3-decomposition.",
+      "concept_group_key": "000102|000106",
+      "dedup_key": "000102|000106::c876c8853a52a7ea",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:10:26+08:00",
+      "merged_at": "2026-12-22T03:10:26+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 1,
+        "window": "declared:1-1",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000067",
+      "concept_ids": [
+        "000103",
+        "000128"
+      ],
+      "description": "分数 K3 分解可由包含矩阵 WG 与非负向量 z 的线性方程 WGz = 1 刻画。",
+      "lit_id": "000022",
+      "page_range": {
+        "start": 4,
+        "end": 4,
+        "label": "p. 4"
+      },
+      "quote": "A fractional K3-decomposition of G is equivalent to a solution z ≥0, by which we mean that z is\nentrywise nonnegative, to the system\n(2.1)\nWGz = 1,\nwhere 1 is the vector of all ones in Ω(G).",
+      "quote_normalized": "a fractional k3-decomposition of g is equivalent to a solution z ≥0, by which we mean that z is entrywise nonnegative, to the system (2.1) wgz = 1, where 1 is the vector of all ones in ω(g).",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:4-4，试过 未记）；命中区间 p4:norm[370:560]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p4:norm[370:560]",
+      "quote_call_sha256": "",
+      "statement": "分数 K3 分解可由包含矩阵 WG 与非负向量 z 的线性方程 WGz = 1 刻画。",
+      "concept_group_key": "000103|000128",
+      "dedup_key": "000103|000128::98dc62c4e0564665",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:10:26+08:00",
+      "merged_at": "2026-12-22T03:10:26+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 4,
+        "window": "declared:4-4",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 2 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 2,
+        "hits": [],
+        "weak_signals": []
+      }
+    },
+    {
+      "relation_id": "000068",
+      "concept_ids": [
+        "000100",
+        "000116"
+      ],
+      "description": "多数 fractional decomposition 工作把结果表述为 minimum (vertex or co-) degree 条件。",
+      "lit_id": "000022",
+      "page_range": {
+        "start": 17,
+        "end": 17,
+        "label": "p. 17"
+      },
+      "quote": "One interesting feature common to most work on fractional decomposition is that results are stated\nin terms of minimum (vertex or co-) degree.",
+      "quote_normalized": "one interesting feature common to most work on fractional decomposition is that results are stated in terms of minimum (vertex or co-) degree.",
+      "quote_verified": true,
+      "quote_mode": "verbatim",
+      "quote_reason": "逐字命中（substring_match，窗口 declared:17-17，试过 未记）；命中区间 p17:norm[2293:2435]（页号从 1 起；起止是该页归一化文本的字符偏移，含头不含尾，归一化函数 textutil.normalize_for_quote）；没有模型调用（逐字档是纯文本比对）⇒ quote_call_sha256 留空",
+      "quote_span": "p17:norm[2293:2435]",
+      "quote_call_sha256": "",
+      "statement": "多数 fractional decomposition 工作把结果表述为 minimum (vertex or co-) degree 条件。",
+      "concept_group_key": "000100|000116",
+      "dedup_key": "000100|000116::76661a7469d24f6f",
+      "status": "active",
+      "duplicate_of": null,
+      "created_at": "2026-12-22T03:10:26+08:00",
+      "merged_at": "2026-12-22T03:10:26+08:00",
+      "supporting_lit_ids": [],
+      "_quote_check": {
+        "verified": true,
+        "matched_page": 17,
+        "window": "declared:17-17",
+        "reason": "substring_match",
+        "tried": []
+      },
+      "_conflict_check": {
+        "checked": true,
+        "conflict": false,
+        "strength": "none",
+        "conflicts_with": [],
+        "reason": "在 0 条同概念组的已有关系里未发现与草稿**明确对立**的表述（注意：只做了字面判据，不代表语义上一定相容）",
+        "method": "literal",
+        "scope": "same_concept_group",
+        "compared": 0,
+        "hits": [],
+        "weak_signals": []
+      }
+    }
+  ]
 }

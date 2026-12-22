@@ -1,0 +1,1671 @@
+{
+  "role": "A",
+  "task": "A.run_once：这次没有带参数（调用方只要求你按职责做这件事）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "lit.stage_list",
+        "args": {
+          "request_id": "*",
+          "status": "pending"
+        },
+        "why": "看全表还剩几条待裁，决定这一趟收什么口"
+      },
+      "result": {
+        "tool": "lit.stage_list",
+        "ok": true,
+        "data": {
+          "request_id": "*",
+          "current_request_id": "r-000006",
+          "batch": null,
+          "status": "rejected",
+          "count": 0,
+          "counts": {
+            "pending": 0,
+            "withdrawn": 0,
+            "rejected": 29,
+            "qualified": 0,
+            "admitted": 5,
+            "cleared": 0
+          },
+          "duplicate_rows": 18,
+          "duplicate_groups": [
+            {
+              "key": "doi:10.1016/j.disc.2016.05.012",
+              "slots": [
+                "000000",
+                "000013"
+              ]
+            },
+            {
+              "key": "doi:10.1145/3564246.3585240",
+              "slots": [
+                "000001",
+                "000014"
+              ]
+            },
+            {
+              "key": "doi:10.1103/physreva.99.062116",
+              "slots": [
+                "000002",
+                "000015"
+              ]
+            },
+            {
+              "key": "doi:10.1016/s0012-365x(97)81815-8",
+              "slots": [
+                "000003",
+                "000016"
+              ]
+            },
+            {
+              "key": "doi:10.1007/11618058_17",
+              "slots": [
+                "000004",
+                "000017"
+              ]
+            },
+            {
+              "key": "doi:10.1145/3717823.3718241",
+              "slots": [
+                "000005",
+                "000018"
+              ]
+            },
+            {
+              "key": "doi:10.1016/j.jctb.2023.02.004",
+              "slots": [
+                "000006",
+                "000019"
+              ]
+            },
+            {
+              "key": "doi:10.1112/blms.12237",
+              "slots": [
+                "000007",
+                "000020"
+              ]
+            },
+            {
+              "key": "doi:10.37236/7759",
+              "slots": [
+                "000008",
+                "000021"
+              ]
+            }
+          ],
+          "gaps": [],
+          "rows": [],
+          "total_all_delegations": 34,
+          "note": "默认只返回当前委托的行（`request_id` = 最近一次暂存的那次委托）；查历史请显式给 request_id（`*` = 全部）。状态四档：`pending` 待裁 / `qualified` 判收未注册（无号） / `admitted` 已注册（带 lit_id） / `rejected` 拒收；历史的 `cleared` 读成 rejected+over_cap、`withdrawn` 读成 rejected+withdrawn_by_reviewer（撤掉的槽位仍在，序号不复用）。本委托还有 0 条没判：只要还大于 0，`lit.admit_all` 就整批拒绝（`lit.admit` 逐条判收不受它拦）。判收（`lit.admit`）**不发号**：正式文献号由 `lit.admit_all` 在提交那一刻批量注册并回填，随后清表（`cleared_at` 打上、整份行归档在 data/archive/lit_candidates/archive-<request_id>.jsonl）。A 的 `done=True` 只表示「这一条检索请求跑完了」，不等于「清表」；收工闸数的是**全表**，不是当前委托、也不是那一条检索请求。**没有正文就不许判收**（业主 2026-11-20）：「通过」的每一条都必须真的读到正文。标 `readable` 之前先 `text.extract(path=<全文路径>, lit_id=\"cand:<槽位>\")` 抽出正文、再用 `fs.read` 读那份 `.txt`，`lit.admit` 才认；`content_read` 那一格是机器现算的（抽读回执 + 版本 + `fs.read` + 不只摘要），不是自报。仅题录（`metadata_only`）、抽取失败（`extract_failed`）、没下载 / 只有摘要的候选：**不许判收、不许入库** —— 只能把题录留在候选记录里并写清为什么没读到（`lit.stage_reject` + 受控理由码：没下到 / 抽不出 / 只有题录或摘要）。摘要最多用于初排与去重，它不是正文：只抽到摘要的，按 `abstract_only` 拒。全表（跨委托）没有待裁的行（34 行候选里 0 条 pending）。"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 60672,
+        "prompt_cache_miss_tokens": 1286,
+        "tokens_in": 61958,
+        "tokens_out": 332,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000278"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "search_requests",
+          "limit": 20,
+          "fields": [
+            "request_id",
+            "topic",
+            "mode",
+            "status",
+            "outcome",
+            "done",
+            "requester",
+            "result_lit_ids",
+            "created_at",
+            "last_error"
+          ]
+        },
+        "why": "看还有哪些检索委托待办"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": false,
+        "data": null,
+        "error": "search_requests 没有字段 ['created_at', 'requester', 'status']；可投影的字段：['attempts', 'claimed_by', 'closest_snippets', 'content_description', 'done', 'for_question_id', 'last_error', 'lease_until', 'located', 'located_pages', 'located_quote', 'located_reason', 'mode', 'outcome', 'priority', 'providers', 'refutation', 'refutation_reason', 'request_id', 'result_lit_ids', 'submit_note', 'submitted_by', 'submitted_instance', 'timestamp', 'topic']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'created_at' 不存在；最接近的已声明键是 'located_quote'（还有 ['located_pages', 'located']） —— 是不是想投它？；'requester' 不存在；最接近的已声明键是 'request_id'（还有 ['for_question_id']） —— 是不是想投它？；'status' 不存在，也没有相近的已声明键（把不认识的键删掉再交）",
+        "meta": {
+          "table": "search_requests",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.list 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；limit: integer，返回条数上限（1-500）；offset: integer，跳过的行数；filter: object，等值过滤：{字段: 期望值}；模糊匹配请用 table.search；fields: array，字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）（参数表是封闭集合：多传一个键会被拒）",
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 lit.stage_list 成功；第 2 条 table.list 被拒：search_requests 没有字段 ['created_at', 'requester', '…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 lit.stage_list 成功；第 2 条 table.list 被拒：search_requests 没有字段 ['created_at', 'requester', '…。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000278"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "search_requests",
+          "fields": [
+            "request_id",
+            "topic",
+            "mode",
+            "outcome",
+            "done",
+            "claimed_by",
+            "result_lit_ids",
+            "last_error",
+            "timestamp"
+          ],
+          "limit": 20
+        },
+        "why": "看还有哪些检索委托未完成（outcome 未终局或 done=false）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "search_requests",
+          "rows": [
+            {
+              "request_id": "r-000001",
+              "topic": "对一切整数 n ≥ 4，是否有 T_强(n) ≥ T_弱(n)，且等号成立当且…",
+              "mode": "topical",
+              "outcome": "all_rejected",
+              "done": true,
+              "claimed_by": null,
+              "result_lit_ids": [],
+              "last_error": "查无此文：各源都正常返回、0 条题录可登记；这一批没有可收录的（不是「下载不到」，也不是「放弃」）。",
+              "timestamp": "2026-12-22T02:15:01+08:00"
+            },
+            {
+              "request_id": "r-000002",
+              "topic": "triangle factor in regular graphs",
+              "mode": "topical",
+              "outcome": "ok",
+              "done": true,
+              "claimed_by": null,
+              "result_lit_ids": [
+                "000008",
+                "000009"
+              ],
+              "last_error": null,
+              "timestamp": "2026-12-21T18:18:12+00:00"
+            },
+            {
+              "request_id": "r-000003",
+              "topic": "triangle packings in oriented graphs",
+              "mode": "precise",
+              "outcome": "ok",
+              "done": true,
+              "claimed_by": null,
+              "result_lit_ids": [
+                "000018",
+                "000019"
+              ],
+              "last_error": null,
+              "timestamp": "2026-12-21T18:20:57+00:00"
+            },
+            {
+              "request_id": "r-000004",
+              "topic": "triangle factor regular graph",
+              "mode": "topical",
+              "outcome": "ok",
+              "done": true,
+              "claimed_by": null,
+              "result_lit_ids": [
+                "000008",
+                "000009"
+              ],
+              "last_error": null,
+              "timestamp": "2026-12-22T02:51:13+08:00"
+            },
+            {
+              "request_id": "r-000005",
+              "topic": "triangle decomposition minimum degree",
+              "mode": "topical",
+              "outcome": "ok",
+              "done": true,
+              "claimed_by": null,
+              "result_lit_ids": [
+                "000020",
+                "000021",
+                "000022"
+              ],
+              "last_error": null,
+              "timestamp": "2026-12-22T02:53:05+08:00"
+            },
+            {
+              "request_id": "r-000006",
+              "topic": "对一切整数 n ≥ 4，是否有：T_弱(n) ≥ K_min^弱(n) 在 n…",
+              "mode": "topical",
+              "outcome": "all_rejected",
+              "done": true,
+              "claimed_by": null,
+              "result_lit_ids": [],
+              "last_error": "全被拒（all_rejected）：2 条候选一条都没收录；拒收理由分布：no_fulltext=1、rejected_off_topic=1",
+              "timestamp": "2026-12-22T03:36:47+08:00"
+            }
+          ],
+          "total": 6,
+          "returned": 6,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "search_requests",
+          "total": 6,
+          "returned": 6,
+          "offset": 0,
+          "limit": 20,
+          "fields": [
+            "request_id",
+            "topic",
+            "mode",
+            "outcome",
+            "done",
+            "claimed_by",
+            "result_lit_ids",
+            "last_error",
+            "timestamp"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 60672,
+        "prompt_cache_miss_tokens": 3358,
+        "tokens_in": 64030,
+        "tokens_out": 121,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000278"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "own.run_once",
+        "args": {},
+        "why": ""
+      },
+      "result": {
+        "tool": "own.run_once",
+        "ok": true,
+        "data": "ARunResult(processed=0, registered=0, duplicated=0, downloaded=0, download_failed=0, download_suspect=0, gave_up=0, skipped_reason='no_pending_request', outcome=None, request_id=None, priority=None, priority_rank=None, submitted_by=None, queue_pending=0, skipped_lease_active=0, skipped_lease_backoff=0, providers_requested=[], role_providers=[], sources=[], cost={}, report_path='', report_admitted=0, report_not_admitted=0, report_error='', pending_total=0, pending_by_delegation=[], claimed_delegations=[], claim_note='', pending_note='全表待裁 0 条：候选已逐条判完、逐委托提交清表。', clear_stage={'checked': True, 'enabled': True, 'in_task': True, 'in_task_why': '', 'delegations': 5, 'settled': ['r-000002', 'r-000003', 'r-000004', 'r-000005', 'r-000006'], 'cleared': [], 'pending': [], 'refused': [], 'why': '全表 5 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的', 'note': '全表 5 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的'}, unprocessed_reasons={'checked': True, 'enabled': True, 'unprocessed': 0, 'written': [], 'kept': [], 'undigested': [], 'why': '`literature.processed` 全为真 ⇒ 没有要写理由的行', 'note': '`literature.processed` 全为真 ⇒ 没有要写理由的行'}, landing_refused=0, landing_refused_items=[], landing_reused=0, not_found_unregistrable=0, download_unavailable=0, entry_refused=[])",
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.run_once 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 3,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.run_once 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 3,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              3
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 62848,
+        "prompt_cache_miss_tokens": 2096,
+        "tokens_in": 64944,
+        "tokens_out": 348,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000278"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "research_questions",
+          "limit": 5,
+          "fields": [
+            "question_id",
+            "title",
+            "question",
+            "status"
+          ]
+        },
+        "why": "先读回 q:000001 的原问与术语，再决定这一趟要不要换规范术语再查一轮"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": false,
+        "data": null,
+        "error": "research_questions 没有字段 ['title']；可投影的字段：['contradiction_relation_ids', 'contradiction_request_ids', 'contradiction_rounds', 'contradiction_verdict', 'created_at', 'evidence_lit_ids', 'gap_reason', 'kind', 'notes', 'origin', 'priority', 'question', 'question_id', 'related_concept_ids', 'related_relation_ids', 'relation_chain', 'status', 'updated_at', 'waiting_request_ids']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'title' 不存在，也没有相近的已声明键（把不认识的键删掉再交）",
+        "meta": {
+          "table": "research_questions",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.list 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；limit: integer，返回条数上限（1-500）；offset: integer，跳过的行数；filter: object，等值过滤：{字段: 期望值}；模糊匹配请用 table.search；fields: array，字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 63744,
+        "prompt_cache_miss_tokens": 2212,
+        "tokens_in": 65956,
+        "tokens_out": 1096,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000278"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "research_questions",
+          "fields": [
+            "question_id",
+            "question",
+            "status",
+            "waiting_request_ids"
+          ],
+          "limit": 5
+        },
+        "why": "读回研究问题原问与术语，判断这一趟要不要再做一轮规范术语检索"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "research_questions",
+          "rows": [
+            {
+              "question_id": "000000",
+              "question": "对一切整数 n ≥ 4，是否有 T_强(n) ≥ T_弱(n)，且等号成立当且仅当 n ∈ {6, 9}？（T_强、T_弱 按 stmt:000027 / stmt:000023 / stmt:000024 的定义；n = 3 与 n ≤ 2 时二者同为取空值）",
+              "status": "answered",
+              "waiting_request_ids": [
+                "r-000001"
+              ]
+            },
+            {
+              "question_id": "000001",
+              "question": "对一切整数 n ≥ 4，是否有：T_弱(n) ≥ K_min^弱(n) 在 n ∈ {4,5,7} 时失败，等号恰在 n ∈ {6,9,11} 成立，其余 n ≥ 8 严格大于？（T_弱 按 stmt:000024，K_min^弱 按 stmt:000026；在册只有强版本的比较 stmt:000062，弱版本没有对应命题）",
+              "status": "answered",
+              "waiting_request_ids": [
+                "r-000006"
+              ]
+            },
+            {
+              "question_id": "000002",
+              "question": "对 n ∈ {1, 2}，是否有：K_n = ∅ 从而 T_强(n) 与 K_min^强(n) 同为取空值？（在册的 T_强 与 K_min^强 命题 stmt:000023 / 000025 / 000027 都只在 n ≥ 3 陈述，而 T_弱 与 K_min^弱 —— stmt:000024(3) / stmt:000026(4) —— 已明确覆盖 n ≤ 2 取空值；这是一处真实的边界覆盖缺口）",
+              "status": "open",
+              "waiting_request_ids": []
+            }
+          ],
+          "total": 3,
+          "returned": 3,
+          "limit": 5,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "research_questions",
+          "total": 3,
+          "returned": 3,
+          "offset": 0,
+          "limit": 5,
+          "fields": [
+            "question_id",
+            "question",
+            "status",
+            "waiting_request_ids"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 64768,
+        "prompt_cache_miss_tokens": 2192,
+        "tokens_in": 66960,
+        "tokens_out": 844,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000278"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "search.literature",
+        "args": {
+          "topic": "Turán-type and tiling problems in oriented graphs",
+          "description": "oriented graph triangle factor tiling Tournament-type conjectures Keevash Mycroft Lo",
+          "mode": "precise",
+          "limit": 10
+        },
+        "why": "队列已空（run_once 无待办、全表待裁 0），但上一趟留下的 precise 线索（前推引文里的 Turán-type and tiling problems in oriented graphs）还没用 provider 的 pdf_url 验过；先做一次便宜的只读探测，有可下载地址才考虑立委托"
+      },
+      "result": {
+        "tool": "search.literature",
+        "ok": true,
+        "data": {
+          "provider": "openalex",
+          "mode": "precise",
+          "topic": "Turán-type and tiling problems in oriented graphs",
+          "description": "oriented graph triangle factor tiling Tournament-type conjectures Keevash Mycroft Lo",
+          "limit": 10,
+          "count": 1,
+          "new_count": 0,
+          "existing_count": 1,
+          "unknown_count": 0,
+          "batch_duplicate_count": 0,
+          "store_checked": true,
+          "store_read_error": null,
+          "existing_table_size": 23,
+          "candidates": [
+            {
+              "title": "Turán-type and tiling problems in oriented graphs",
+              "year": 2026,
+              "doi": "10.48550/arxiv.2603.21971",
+              "type_code": "EB",
+              "authors": [
+                "Ming Chen",
+                "Wenxu Lu",
+                "Yun Wang",
+                "Zhiwei Zhang"
+              ],
+              "venue": "arXiv",
+              "language": "en",
+              "summary": "Given $a,b,c\\in\\mathbb N$, let $D_{a,b,c}$ be the tournament on $a+b+c$ vertices obtained by replacing the vertices of the directed triangle $C_3$ with transitive tournaments $TT_a$, $TT_b$, and $TT_c$, respectively. Keevash and Sudakov (2009) showed that every sufficiently large oriented graph $G$ on $n$ vertices with $δ^{0}(G)\\geqslant (1/2-o(1))n$ contains a $C_3$-tiling, equivalently a $D_{1,1,1}$-tiling, covering all but at most three vertices. We generalize this result to arbitrary blow-ups $D_{a,b,c}$. Specifically, for any fixed $a,b,c$, every sufficiently large oriented graph $G$ on $n$ vertices with $δ^{0}(G)\\geqslant (1/2-o(1))n$ contains a $D_{a,b,c}$-tiling covering all but at most $2(a+b+c)-3$ vertices. Moreover, this bound is essentially sharp. We also establish a stronger stability result: if $(a+b+c)\\mid n$, then either $G$ contains a $D_{a,b,c}$-factor, or $G$ is close to an extremal graph. Our interest in $D_{a,b,c}$ is also motivated by oriented Turán theory: a seminal theorem of Bollobás and Häggkvist (1990) shows that a tournament $T$ is Turánable (i.e., contained in every sufficiently large regular tournament) if and only if $T\\subseteq D_{s,s,s}$ for some…",
+              "pdf_url": "https://arxiv.org/pdf/2603.21971",
+              "landing_url": "https://doi.org/10.48550/arxiv.2603.21971",
+              "provider": "openalex",
+              "dedup_key": "doi:10.48550/arxiv.2603.21971",
+              "dedup_keys": [
+                "doi:10.48550/arxiv.2603.21971",
+                "title:turán type and tiling problems in oriented graphs|2026",
+                "title:turán type and tiling problems in oriented graphs|*"
+              ],
+              "existing": true,
+              "existing_lit_id": "000014",
+              "dedup_hit_key": "doi:10.48550/arxiv.2603.21971",
+              "batch_duplicate": false,
+              "is_new": false,
+              "sources": [],
+              "channel": "precise",
+              "cited_by_count": 1,
+              "topic_selfcheck": null
+            }
+          ],
+          "elapsed_s": 0.844,
+          "diagnostics": {
+            "stats": {
+              "requests": 21,
+              "items": 147,
+              "parse_errors": 0,
+              "filtered_out": 10,
+              "phrase_fallbacks": 8,
+              "phrase_fallbacks_deduped": 4,
+              "channel_errors": 0,
+              "last_resort_fetches": 0
+            },
+            "last_query_text": {
+              "precise": "oriented graph triangle factor tiling Tournament-type conjectures Keevash Mycroft Lo OR Turán-type \"and\" \"tiling\" \"problems\" \"in\" \"oriented\" \"graphs\""
+            },
+            "last_filter_notes": {
+              "keyword_hit": 1
+            },
+            "last_filtered_out": 10,
+            "last_phrase_fallbacks": {
+              "precise": {
+                "title_filter": "title.search:Turán-type \"and\" \"tiling\" \"problems\" \"in\" \"oriented\" \"graphs\"",
+                "count": 1
+              }
+            },
+            "last_channel_errors": {},
+            "last_topicality": "TopicalityReport(provider='openalex', mode='precise', state='judged', detail=(TopicalityVerdict(title='Turán-type and tiling problems in oriented graphs', filter_note='keyword_hit', verdict=True),), refusal_reason='', query_notes=('phrase_zero_recall_fallback[precise]：整串短语零召回 ⇒ 改词项检索（1 条）',))",
+            "last_query_provenance": [
+              {
+                "provider": "openalex",
+                "mode": "precise",
+                "query_text": "Turán-type and tiling problems in oriented graphs oriented graph triangle factor tiling Tournament-type conjectures Keevash Mycroft Lo",
+                "state": "applicable_as_is",
+                "dispatched": true,
+                "reason": ""
+              }
+            ]
+          },
+          "providers_requested": null,
+          "sources": [
+            {
+              "name": "openalex",
+              "status": "ok",
+              "count": 1,
+              "error_kind": "",
+              "error": "",
+              "delivered": true,
+              "refused": false
+            }
+          ],
+          "source_count": 1,
+          "source_failures": [],
+          "source_refusals": [],
+          "cost": {
+            "provider_calls": 1,
+            "elapsed_s": 0.844
+          },
+          "warnings": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 65792,
+        "prompt_cache_miss_tokens": 2290,
+        "tokens_in": 68082,
+        "tokens_out": 2382,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000278"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "literature",
+          "id": "000014"
+        },
+        "why": "上一趟留下的 precise 线索命中了已在册的 lit:000014；先看它有没有盘上全文，再决定这一趟是否收口"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "_keys": [
+            "doi:10.48550/arxiv.2603.21971",
+            "title:turán type and tiling problems in oriented graphs|2026",
+            "title:turán type and tiling problems in oriented graphs|*"
+          ],
+          "lit_id": "000014",
+          "title": "Turán-type and tiling problems in oriented graphs",
+          "type": "EB",
+          "summary": "",
+          "path": "000014/tur-n-type-and-tiling-problems-in-oriented-graphs-r-000002-slot-000006.pdf",
+          "processed": true,
+          "source_request_ids": [],
+          "dedup_key": "doi:10.48550/arxiv.2603.21971",
+          "doi": "10.48550/arxiv.2603.21971",
+          "year": 2026,
+          "authors": [],
+          "venue": null,
+          "language": null,
+          "added_at": "2026-12-19T23:01:28+08:00",
+          "download": {
+            "status": "ok",
+            "http_status": null,
+            "bytes": 601381,
+            "sha256": "12161ef99f6bb34ce06dcd4a5fdbe15d36cb5c24cd712129611338a4bf5a3d95",
+            "error": null,
+            "fulltext": "ok",
+            "note": "候选期已抽读：108310 字（指纹 1e08c412dd22）"
+          },
+          "pages": "",
+          "matched": "",
+          "claimed_by": null,
+          "lease_until": null,
+          "mine_attempts": 0,
+          "last_mine_error": null
+        },
+        "error": "",
+        "meta": {
+          "table": "literature",
+          "id": "000014",
+          "id_field": "lit_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 66816,
+        "prompt_cache_miss_tokens": 3278,
+        "tokens_in": 70094,
+        "tokens_out": 455,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000278"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "literature",
+          "fields": [
+            "lit_id",
+            "title",
+            "year",
+            "doi",
+            "download",
+            "processed"
+          ],
+          "limit": 30
+        },
+        "why": "看库里 23 行都是什么、哪些已带全文，避免重复探测、也便于如实交代这一趟的缺口"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "literature",
+          "rows": [
+            {
+              "lit_id": "000000",
+              "title": "A discrepancy version of the Hajnal–Szemerédi theorem",
+              "year": 2020,
+              "doi": "10.1017/s0963548320000516",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 234697,
+                "sha256": "dc06528e31b2cce7edbfb2ef5ebe7116ab82d7a1147af32ef70513c40c35ff4c",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：50663 字（指纹 ac6d18078e18）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000001",
+              "title": "On Directed Versions of the Hajnal–Szemerédi Theorem",
+              "year": 2015,
+              "doi": "10.1017/s0963548315000036",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 523301,
+                "sha256": "26bb5bf666b9321f16e40c8bc82471e17e0a89283b653b303a4feb248bebe9d5",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：129114 字（指纹 f79479492473）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000002",
+              "title": "On a Ramsey--Turán Variant of the Hajnal--Szemerédi Theorem",
+              "year": 2020,
+              "doi": "10.1137/18m1211970",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 194486,
+                "sha256": "ad4b14eb353b492658e91cb053aa17b3ffea1c03e69286c535760b9b6056be58",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：30698 字（指纹 e154b21c3635）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000003",
+              "title": "A shortcut to the Hajnal--Szemerédi theorem",
+              "year": 2026,
+              "doi": "10.48550/arxiv.2612.15724",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 262392,
+                "sha256": "fd55e332b95ef1101d02f2923245273389394519756819e969696d163492a2b6",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：16871 字（指纹 b2abc63cf572）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000004",
+              "title": "A Density Corrádi–Hajnal Theorem",
+              "year": 2015,
+              "doi": "10.4153/cjm-2014-030-6",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 458967,
+                "sha256": "fc9b1907efa0a0fa544141f01ff7334793ac619992393daa01d66ea4aeef4682",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：96208 字（指纹 868e304d04c4）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000005",
+              "title": "Tripartite version of the Corrádi–Hajnal theorem",
+              "year": 2002,
+              "doi": "10.1016/s0012-365x(01)00373-9",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 241964,
+                "sha256": "7181f4e0f5770b3a9297fd9120adf39afe8b0c787294ed3b6d72f5ec54ab1d7f",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：52397 字（指纹 de01b4536c6b）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000006",
+              "title": "On the Corrádi–Hajnal theorem and a question of Dirac",
+              "year": 2016,
+              "doi": "10.1016/j.jctb.2016.05.007",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 372017,
+                "sha256": "c9c9fbdeff77f984a8c67a0229beb5d3d32e3a4fa3abdb19b09ceb500146e298",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：63567 字（指纹 5feca633e149）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000007",
+              "title": "A step towards a general density Corrádi–Hajnal theorem",
+              "year": 2025,
+              "doi": "10.4153/s0008414x25000197",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 1110962,
+                "sha256": "42cde795bcffefcc9bd116f8d4bc7db343e6d09d7bc44250c8f67a12382f43c8",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：83003 字（指纹 f714c2f0e040）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000008",
+              "title": "Triangle‐factors in pseudorandom graphs",
+              "year": 2019,
+              "doi": "10.1112/blms.12237",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 180535,
+                "sha256": "54de4157401e27d9ee18421b5fca6bda834b0499438457d5381feec7c47a8aae",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：29903 字（指纹 687dfcd3f239）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000009",
+              "title": "Cyclic Triangle Factors in Regular Tournaments",
+              "year": 2019,
+              "doi": "10.37236/7759",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 362975,
+                "sha256": "c33c880c4dd7b7c48169204682609704d8599f96de44c2864b4efbf0e2ba0a55",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：49936 字（指纹 b323028e09d9）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000010",
+              "title": "TILING DIRECTED GRAPHS WITH TOURNAMENTS",
+              "year": 2018,
+              "doi": "10.1017/fms.2018.2",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 529927,
+                "sha256": "63e1d8553d7be6b77d086296f201c68d8b146dc4e1b177a6fb3144b8f8be7f86",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：121869 字（指纹 36403b59f76b）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000011",
+              "title": "Strengthening Theorems of Dirac and Erdős on Disjoint Cycles",
+              "year": 2016,
+              "doi": "10.1002/jgt.22106",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 219094,
+                "sha256": "95d5706fb5037facf0accc6f93ef48bd1ce1f6af635c9da2215c2edbf3ffbb39",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：36786 字（指纹 ce795a9692ae）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000012",
+              "title": "Sufficient conditions for the existence of specified subgraphs in graphs",
+              "year": 2017,
+              "doi": null,
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 941996,
+                "sha256": "3436466a2bfc04c568ed74bd38474b28109513cb22540a33099f1cef351d741c",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：216911 字（指纹 fc8955128579）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000013",
+              "title": "Maximal sets of triangle-factors",
+              "year": 1994,
+              "doi": null,
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 3456828,
+                "sha256": "f23ead616478846cfd1c32089578cf7c6e4dc5ba2cd8f022d2c64b896c11e5d1",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：72692 字（指纹 edb7b0ff0510）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000014",
+              "title": "Turán-type and tiling problems in oriented graphs",
+              "year": 2026,
+              "doi": "10.48550/arxiv.2603.21971",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 601381,
+                "sha256": "12161ef99f6bb34ce06dcd4a5fdbe15d36cb5c24cd712129611338a4bf5a3d95",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：108310 字（指纹 1e08c412dd22）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000015",
+              "title": "Ramsey--Turán Factors of Non-directed Oriented Cycles in Oriented Graphs",
+              "year": 2026,
+              "doi": "10.48550/arxiv.2608.08591",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 404230,
+                "sha256": "2b1c588b4beb7ce8b5a541912c8644f15f5a5f1f38171d8f6c15eb6da7ec3af2",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：41976 字（指纹 3bc0fdc63b7d）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000016",
+              "title": "Waiter–Client triangle-factor game on the edges of the complete graph",
+              "year": 2021,
+              "doi": "10.1016/j.ejc.2021.103356",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 158007,
+                "sha256": "ba4a11e7b8039fe144c5fe4f0dfa15dfb7fc9318e649df4b4e0aae40444aa5ab",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：22417 字（指纹 7d139fab35ab）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000017",
+              "title": "Corradi and Hajnal's Theorem for Sparse Random Graphs",
+              "year": 2012,
+              "doi": "10.1017/s0963548311000642",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 374477,
+                "sha256": "daec164ead01afddbc0c518ebf28ae6c320608e659e3d02a757918207b52ba17",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：89587 字（指纹 d903961255c5）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000018",
+              "title": "Transitive triangle tilings in oriented graphs",
+              "year": 2017,
+              "doi": "10.1016/j.jctb.2016.12.004",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 321365,
+                "sha256": "e22459f9c63a6024a4e08d5637edffbc425bf004706a58f5a8910711d15d40bd",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：53044 字（指纹 f2b37ec23691）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000019",
+              "title": "A note on some embedding problems for oriented graphs",
+              "year": 2011,
+              "doi": "10.1002/jgt.20586",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 124416,
+                "sha256": "e6c9c036d33c88ce693ca5b6642bb29835d1689e6fb052a5930010f670953eea",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：15201 字（指纹 93d0dcc21644）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000020",
+              "title": "Fractional Triangle Decompositions in Graphs with Large Minimum Degree",
+              "year": 2016,
+              "doi": "10.1137/15m1014310",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 117133,
+                "sha256": "7251fa6e037bcd9780c4d1b6c2e2a1fd60597a68ac8590a6c78b99088139cea8",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：16777 字（指纹 4da5d6e20a03）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000021",
+              "title": "Progress towards Nash-Williams' conjecture on triangle decompositions",
+              "year": 2020,
+              "doi": "10.1016/j.jctb.2020.09.008",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 318101,
+                "sha256": "18908f6200cc861736cfafa8a04d7187d19af149a0cdf9541715f8ddcf25a130",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：59578 字（指纹 1d98182a1690）"
+              },
+              "processed": true
+            },
+            {
+              "lit_id": "000022",
+              "title": "Fractional triangle decompositions of dense $3$-partite graphs",
+              "year": 2019,
+              "doi": "10.4310/joc.2019.v10.n2.a5",
+              "download": {
+                "status": "ok",
+                "http_status": null,
+                "bytes": 275671,
+                "sha256": "c9ed176590506ba685c3e1f8ed7a6756d46a37a66f44ee7de13a5f8ece916cdb",
+                "error": null,
+                "fulltext": "ok",
+                "note": "候选期已抽读：51719 字（指纹 1872688edb95）"
+              },
+              "processed": true
+            }
+          ],
+          "total": 23,
+          "returned": 23,
+          "limit": 30,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "literature",
+          "total": 23,
+          "returned": 23,
+          "offset": 0,
+          "limit": 30,
+          "fields": [
+            "lit_id",
+            "title",
+            "year",
+            "doi",
+            "download",
+            "processed"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 68864,
+        "prompt_cache_miss_tokens": 2104,
+        "tokens_in": 70968,
+        "tokens_out": 957,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000278"
+    },
+    {
+      "index": 9,
+      "shape": "note",
+      "payload": {
+        "text": "2026-12-22 A.run_once 收口：全表待裁 0、5 个委托（r-000002..r-000006）全部 cleared_at、6 条 search_requests 全部 done=true ⇒ own.run_once 回 processed=0, skipped_reason='no_pending_request'，这一趟没有可领的检索请求。顺手做了一次便宜的只读验证：上一趟留的 precise 线索「Turán-type and tiling problems in oriented graphs」用 search.literature(mode=precise) 探到 1 条，is_new=false，existing_lit_id=000014 —— 它已在册且 download.status=ok、fulltext=ok（601381 字节、抽读 108310 字、processed=true），所以那条线索不是缺口，无需再立委托。库里 23 行全部 processed=true、全部带盘上全文。仍打开的缺口：q:000002（n∈{1,2} 取空值的边界）无 waiting_request_ids；对 T_弱(n) ≥ K_min^弱(n) 这一路，两轮（r-000001 查无此文、r-000006 all_rejected）之后本地书架仍无直接对应的文献，下一次该换的是 walk_citations forward 的另两条线索（Lo 2026「From Finding a Spanning Subgraph H to an H-Factor」、「Anti-Directed Cycle-Factors in Oriented Graphs」），但那是新委托的活，这一趟没有委托号可用、也没被派。"
+      },
+      "result": {
+        "note_written": "D:\\Incubator\\projects\\orientation-10\\notes\\A.md",
+        "ok": true
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 69760,
+        "prompt_cache_miss_tokens": 4508,
+        "tokens_in": 74268,
+        "tokens_out": 806,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000278"
+    },
+    {
+      "index": 10,
+      "shape": "final",
+      "payload": {
+        "final": "A.run_once 这一趟无待办可领：own.run_once 返回 processed=0、skipped_reason='no_pending_request'、queue_pending=0、pending_total=0。核对读数：search_requests 全表 6 条（r-000001..r-000006）全部 done=true 且 outcome 已终局（r-000001/r-000006 = all_rejected，r-000002..r-000005 = ok，result_lit_ids 分别 000008/000009、000018/000019、000008/000009、000020/000021/000022）；lit.stage_list(request_id='*', status='pending') 计数 pending=0（admitted=5、rejected=29），run_once 的 clear_stage 显示 5 个委托（r-000002..r-000006）每一行都已 cleared_at ⇒ 收尾「待裁表清空」这一闸已过。顺手做了一次便宜的只读验证，把上一趟留的 precise 线索落地：search.literature(topic='Turán-type and tiling problems in oriented graphs', mode='precise') 回 1 条、is_new=false、existing_lit_id=000014 —— 该篇已在册，table.get 显示 download.status=ok / fulltext=ok（601381 字节、抽读 108310 字、processed=true），所以它不算缺口、不需要立新委托。库内 23 行全部 processed=true、全部带盘上全文。仍开着的缺口如实报：q:000001 已 answered（r-000006 两轮检索 all_rejected：no_fulltext=1 + rejected_off_topic=1），本地书架仍无直接对 T_弱(n) ≥ K_min^弱(n) 这一路的文献；q:000002（n∈{1,2} 取空值边界）status=open 且无 waiting_request_ids。若要我接着查，下次该走的是 walk_citations forward 的另两条线索（Lo 2026「From Finding a Spanning Subgraph H to an H-Factor」、「Anti-Directed Cycle-Factors in Oriented Graphs」）用 precise 拿 provider 的 pdf_url —— 那需要一个新的委托号，这一趟没有派给我。",
+        "evidence": [
+          "r-000001",
+          "r-000002",
+          "r-000003",
+          "r-000004",
+          "r-000005",
+          "r-000006",
+          "lit:000014",
+          "lit:000008",
+          "lit:000009",
+          "lit:000018",
+          "lit:000019",
+          "lit:000020",
+          "lit:000021",
+          "lit:000022",
+          "q:000001",
+          "q:000002"
+        ],
+        "notify": {
+          "to": "M",
+          "summary": "A.run_once 收口：无待领委托（queue_pending=0、pending_total=0、全表待裁 0）；顺手验证上趟线索已在册（lit:000014 全文 ok）",
+          "body": "## 这一趟做了什么\n\n按 A.run_once 领取待办检索请求 ⇒ **没有可领的**：回执 `processed=0, skipped_reason='no_pending_request', queue_pending=0, pending_total=0`。\n\n## 收尾三步的读数（都过）\n\n- ① `lit.stage_list(request_id=\"*\", status=\"pending\")`：**跨越委托的全表 pending = 0**（计数 admitted=5、rejected=29、pending=0；共 34 行候选）。\n- ② `search_requests` 全表 6 条，**全部 done=true、outcome 已终局**，`result_lit_ids` 逐条可在 `literature` 里读到：\n  - r-000001：all_rejected（该轮各源 0 条题录可登记）\n  - r-000002：ok → lit:000008, 000009\n  - r-000003：ok → lit:000018, 000019\n  - r-000004：ok → lit:000008, 000009\n  - r-000005：ok → lit:000020, 000021, 000022\n  - r-000006：all_rejected（no_fulltext=1 + rejected_off_topic=1）\n- ③ `run_once` 的 `clear_stage`：5 个委托（r-000002..r-000006）每一行都已打 `cleared_at`，`pending=[]`、`refused=[]` ⇒ **待裁表已清空，这一趟没有留下没收口的行**（`pending_total=0`）。\n\n## 顺手做的只读验证（没立新委托、没花检索预算）\n\n上一趟草稿本留的下一步线索用 `search.literature(topic=\"Turán-type and tiling problems in oriented graphs\", mode=\"precise\")` 探了一次：回 1 条、`is_new=false`、`existing_lit_id=000014`。`table.get(literature, 000014)` 显示 `download.status=ok`、`fulltext=ok`（601381 字节、候选期已抽读 108310 字）、`processed=true` ⇒ **这条线索不是缺口，不必为它立新委托**。\n\n另用 `table.list(literature)` 盘了一遍：库里 23 行**全部 `processed=true`、全部带盘上全文**（`download.status=ok`），没有「有元数据没全文」的待补行。\n\n## 还开着的缺口（如实报，不是我做完了）\n\n1. 对 `T_弱(n) ≥ K_min^弱(n)` 这一路，两轮检索（r-000001 无题录可登记、r-000006 all_rejected）之后**本地书架仍无直接对应文献**；q:000001 在 `research_questions` 里已是 `answered`。\n2. q:000002（n∈{1,2} 时取空值的边界覆盖缺口）`status=open`、`waiting_request_ids=[]` —— 没有委托指向它，这一趟也没有委托号可用。\n3. 下一次该换的招法（已有线索、未出手）：`walk_citations forward` 的两条条目（Lo 2026「From Finding a Spanning Subgraph H to an H-Factor」、「Anti-Directed Cycle-Factors in Oriented Graphs」）用 `search.literature(mode=precise)` 拿 provider 的 `pdf_url` 再暂存 —— 注意 walk_citations 回来的 url 不能标 `url_origin=provider`（会被 `url_origin_unverified` 整笔拒）。**这需要你给一个新的检索委托，我这趟没被派到。**\n\n## 要你做什么\n\n若要推进上面第 3 条，请给 A 派一个新的检索委托（或回执里点名 topic）；否则这一趟按「无待办」正常收口，没有遗留的待裁行。",
+          "refs": [
+            "lit:000014",
+            "lit:000008",
+            "lit:000009",
+            "lit:000018",
+            "lit:000019",
+            "lit:000020",
+            "lit:000021",
+            "lit:000022",
+            "q:000001",
+            "q:000002"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000032",
+          "ok": true,
+          "id": "000032",
+          "path": "work/handoffs.jsonl#000032",
+          "to": "M",
+          "brief": "A.run_once 收口：无待领委托（queue_pending=0、pending_total=0、全表待裁 0）；顺手验证上趟线索已在册（lit:000014 全文 ok）",
+          "addressing": {
+            "checked": true,
+            "how": "outside_roster",
+            "to": "M",
+            "kind": "",
+            "name": "",
+            "task_id": "",
+            "role": "",
+            "brief": "",
+            "candidates": [],
+            "callable": "",
+            "refused": "",
+            "error": "",
+            "why": "角色级/公告栏/频道外的收件人面（手稿台账按它建键）",
+            "delivery": "role",
+            "manuscript_to": "M"
+          },
+          "notify_channel": "role",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "m000044",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 73088,
+        "prompt_cache_miss_tokens": 2326,
+        "tokens_in": 75414,
+        "tokens_out": 1764,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000278"
+    }
+  ],
+  "final": "A.run_once 这一趟无待办可领：own.run_once 返回 processed=0、skipped_reason='no_pending_request'、queue_pending=0、pending_total=0。核对读数：search_requests 全表 6 条（r-000001..r-000006）全部 done=true 且 outcome 已终局（r-000001/r-000006 = all_rejected，r-000002..r-000005 = ok，result_lit_ids 分别 000008/000009、000018/000019、000008/000009、000020/000021/000022）；lit.stage_list(request_id='*', status='pending') 计数 pending=0（admitted=5、rejected=29），run_once 的 clear_stage 显示 5 个委托（r-000002..r-000006）每一行都已 cleared_at ⇒ 收尾「待裁表清空」这一闸已过。顺手做了一次便宜的只读验证，把上一趟留的 precise 线索落地：search.literature(topic='Turán-type and tiling problems in oriented graphs', mode='precise') 回 1 条、is_new=false、existing_lit_id=000014 —— 该篇已在册，table.get 显示 download.status=ok / fulltext=ok（601381 字节、抽读 108310 字、processed=true），所以它不算缺口、不需要立新委托。库内 23 行全部 processed=true、全部带盘上全文。仍开着的缺口如实报：q:000001 已 answered（r-000006 两轮检索 all_rejected：no_fulltext=1 + rejected_off_topic=1），本地书架仍无直接对 T_弱(n) ≥ K_min^弱(n) 这一路的文献；q:000002（n∈{1,2} 取空值边界）status=open 且无 waiting_request_ids。若要我接着查，下次该走的是 walk_citations forward 的另两条线索（Lo 2026「From Finding a Spanning Subgraph H to an H-Factor」、「Anti-Directed Cycle-Factors in Oriented Graphs」）用 precise 拿 provider 的 pdf_url —— 那需要一个新的委托号，这一趟没有派给我。",
+  "evidence": [
+    "r-000001",
+    "r-000002",
+    "r-000003",
+    "r-000004",
+    "r-000005",
+    "r-000006",
+    "lit:000014",
+    "lit:000008",
+    "lit:000009",
+    "lit:000018",
+    "lit:000019",
+    "lit:000020",
+    "lit:000021",
+    "lit:000022",
+    "q:000001",
+    "q:000002"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 11,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 20,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 1,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "A 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "A",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {
+    "checked": true,
+    "enabled": true,
+    "in_task": true,
+    "in_task_why": "",
+    "delegations": 5,
+    "settled": [
+      "r-000002",
+      "r-000003",
+      "r-000004",
+      "r-000005",
+      "r-000006"
+    ],
+    "cleared": [],
+    "pending": [],
+    "refused": [],
+    "why": "全表 5 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的",
+    "note": "全表 5 个委托都已清表（每一行都有 cleared_at），这一拍没有要提交的"
+  },
+  "unprocessed_reasons": {
+    "checked": true,
+    "enabled": true,
+    "unprocessed": 0,
+    "written": [],
+    "kept": [],
+    "undigested": [],
+    "why": "`literature.processed` 全为真 ⇒ 没有要写理由的行",
+    "note": "`literature.processed` 全为真 ⇒ 没有要写理由的行"
+  },
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000032"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p403",
+    "role": "A",
+    "prompt_sha256": "5779a8ce0ef033d34d6f02cf1b18d3da8685101ffbb0b16521169f2a331c02f9",
+    "prompt_chars": 73766,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "A_SEARCH_STYLE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 10,
+    "tokens_in": 682674,
+    "tokens_out": 9105,
+    "usd": 0.011282,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 10,
+    "no_request_calls": 0,
+    "hit": 657024,
+    "miss": 25650,
+    "unknown_calls": 0,
+    "tokens_in": 682674,
+    "hit_rate": 0.9624,
+    "mismatched_calls": 0,
+    "saved_usd": 0.096581,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 79.313,
+  "end_ts": "2026-12-22T06:43:38+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "空场第 1 拍：空场",
+    "收工时名下还有 1 条证明没有 V 的签字（读数，不拦收工；明细：000063）",
+    "缓存读数：命中 657024 / 未命中 25650 token，命中率 96.2%（10 次调用）；按 modelcost 口径估算可省 约 0.096581 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "A.run_once 这一趟无待办可领：own.run_once 返回 processed=0、skipped_reason='no_pending_request'、queue_pending=0、pending_total=0。核对读数：search_requests 全表 6 条（r-000001..r-000006）全部 done=true 且 outcome 已终局（r-000001/r-000006 = all_rejected，r-000002..r-000005 = ok，result_lit_ids 分别 000008/000009、000018/000019、000008/000009、000020/000021/000022）；lit.stage_list(request_id='*', status='pending') 计数 pending=0（admitted=5、rejected=29），run_once 的 clear_stage 显示 5 个委托（r-000002..r-000006）每一行都已 cleared_at ⇒ 收尾「待裁表清空」这一闸已过。顺手做了一次便宜的只读验证，把上一趟留的 precise 线索落地：search.literature(topic='Turán-type and tiling problems in oriented graphs', mode='precise') 回 1 条、is_new=false、existing_lit_id=000014 —— 该篇已在册，table.get 显示 download.status=ok / fulltext=ok（601381 字节、抽读 108310 字、processed=true），所以它不算缺口、不需要立新委托。库内 23 行全部 processed=true、全部带盘上全文。仍开着的缺口如实报：q:000001 已 answered（r-000006 两轮检索 all_rejected：no_fulltext=1 + rejected_off_topic=1），本地书架仍无直接对 T_弱(n) ≥ K_min^弱(n) 这一路的文献；q:000002（n∈{1,2} 取空值边界）status=open 且无 waiting_request_ids。若要我接着查，下次该走的是 walk_citations forward 的另两条线索（Lo 2026「From Finding a Spanning Subgraph H to an H-Factor」、「Anti-Directed Cycle-Factors in Oriented Graphs」）用 precise 拿 provider 的 pdf_url —— 那需要一个新的委托号，这一趟没有派给我。",
+    "evidence": [
+      "r-000001",
+      "r-000002",
+      "r-000003",
+      "r-000004",
+      "r-000005",
+      "r-000006",
+      "lit:000014",
+      "lit:000008",
+      "lit:000009",
+      "lit:000018",
+      "lit:000019",
+      "lit:000020",
+      "lit:000021",
+      "lit:000022",
+      "q:000001",
+      "q:000002"
+    ],
+    "notify": {
+      "to": "M",
+      "summary": "A.run_once 收口：无待领委托（queue_pending=0、pending_total=0、全表待裁 0）；顺手验证上趟线索已在册（lit:000014 全文 ok）",
+      "body": "## 这一趟做了什么\n\n按 A.run_once 领取待办检索请求 ⇒ **没有可领的**：回执 `processed=0, skipped_reason='no_pending_request', queue_pending=0, pending_total=0`。\n\n## 收尾三步的读数（都过）\n\n- ① `lit.stage_list(request_id=\"*\", status=\"pending\")`：**跨越委托的全表 pending = 0**（计数 admitted=5、rejected=29、pending=0；共 34 行候选）。\n- ② `search_requests` 全表 6 条，**全部 done=true、outcome 已终局**，`result_lit_ids` 逐条可在 `literature` 里读到：\n  - r-000001：all_rejected（该轮各源 0 条题录可登记）\n  - r-000002：ok → lit:000008, 000009\n  - r-000003：ok → lit:000018, 000019\n  - r-000004：ok → lit:000008, 000009\n  - r-000005：ok → lit:000020, 000021, 000022\n  - r-000006：all_rejected（no_fulltext=1 + rejected_off_topic=1）\n- ③ `run_once` 的 `clear_stage`：5 个委托（r-000002..r-000006）每一行都已打 `cleared_at`，`pending=[]`、`refused=[]` ⇒ **待裁表已清空，这一趟没有留下没收口的行**（`pending_total=0`）。\n\n## 顺手做的只读验证（没立新委托、没花检索预算）\n\n上一趟草稿本留的下一步线索用 `search.literature(topic=\"Turán-type and tiling problems in oriented graphs\", mode=\"precise\")` 探了一次：回 1 条、`is_new=false`、`existing_lit_id=000014`。`table.get(literature, 000014)` 显示 `download.status=ok`、`fulltext=ok`（601381 字节、候选期已抽读 108310 字）、`processed=true` ⇒ **这条线索不是缺口，不必为它立新委托**。\n\n另用 `table.list(literature)` 盘了一遍：库里 23 行**全部 `processed=true`、全部带盘上全文**（`download.status=ok`），没有「有元数据没全文」的待补行。\n\n## 还开着的缺口（如实报，不是我做完了）\n\n1. 对 `T_弱(n) ≥ K_min^弱(n)` 这一路，两轮检索（r-000001 无题录可登记、r-000006 all_rejected）之后**本地书架仍无直接对应文献**；q:000001 在 `research_questions` 里已是 `answered`。\n2. q:000002（n∈{1,2} 时取空值的边界覆盖缺口）`status=open`、`waiting_request_ids=[]` —— 没有委托指向它，这一趟也没有委托号可用。\n3. 下一次该换的招法（已有线索、未出手）：`walk_citations forward` 的两条条目（Lo 2026「From Finding a Spanning Subgraph H to an H-Factor」、「Anti-Directed Cycle-Factors in Oriented Graphs」）用 `search.literature(mode=precise)` 拿 provider 的 `pdf_url` 再暂存 —— 注意 walk_citations 回来的 url 不能标 `url_origin=provider`（会被 `url_origin_unverified` 整笔拒）。**这需要你给一个新的检索委托，我这趟没被派到。**\n\n## 要你做什么\n\n若要推进上面第 3 条，请给 A 派一个新的检索委托（或回执里点名 topic）；否则这一趟按「无待办」正常收口，没有遗留的待裁行。",
+      "refs": [
+        "lit:000014",
+        "lit:000008",
+        "lit:000009",
+        "lit:000018",
+        "lit:000019",
+        "lit:000020",
+        "lit:000021",
+        "lit:000022",
+        "q:000001",
+        "q:000002"
+      ]
+    }
+  },
+  "task_id": "t-000278"
+}

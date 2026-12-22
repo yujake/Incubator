@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T07:14:05+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 5123,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"两件台账侧活都办了，逐条回执如下。\\n\\n【A-1】mapping_order_not_topological（1 处）→ 已从台账侧改掉。\\n- 定位：dependencies 000047（source_stmt_id=000097、used_by=stmt:000013、path_group=1）。000097 是 thm:strong-vs-weak（定理），不是定义；而 manuscripts/F/f-proof-000005.md 第 1/16 步那句「（依据：stmt:000097）」引的是 K_3-因子的定义（=在册概念行 stmt:000028 def:k3factor）。正是这条误指边把 000025→000013→000097→000025 连成环，并让 000097（排第 24）成了 000013（排第 14）的前提。\\n- 动作：table.update(dependencies 000047) 被受控拒（direct_write_refused：换来源就是另一条边，不是改这条边）⇒ 删 dep 000047；table.create 补 dep 000048（source_stmt_id=000028、used_by=stmt:000013、kind=definition、path_group=1，quote 取 f-proof-000005.md 原句「G 的 K_3-因子指 V 的一个划分 {T_1,…,T_k}，每个 T_i 恰含 3 个顶点且 G[T_i] ≅ K_3（两两顶点不交的三角形覆盖 V）」）；回读确认 stmt:000013 的依赖边现在只剩 000048（000028 排在任何定理之前，拓扑序无碍）。\\n- 残留（稿件侧、非台账）：F 稿 f-proof-000005.md 的 `## 依赖` 表第 42 行原文仍写 stmt:000097；canonical 稿 manuscripts/B/b-proof-000123.md 的 `## 依赖` 是空表（正文无 stmt: 引用）。我不改已签的 F 稿，此条记在回执里备查。\\n\\n【A-2】mapping_two_pointer_split（8 处）→ 定位完成，但台账侧无「不回退优化」的改法，卡在这里。\\n- 8 条：stmt:000000 / 000002 / 000014 / 000013 / 000001 / 000016 / 000017 / 000027。\\n- 定位（读 runs/G-20261222-052010-001.json 里 doc.write_mapping 的 problems 原文）：判据是「行级 statements.proof_sha256」对「manuscripts[\\\"1\\\"] 那份稿的 `## 证明` 正文 sha」，例：stmt:000000 行级 proof_sha256=0fcd0e75（= canonical 第 11 份，b-proof-000095.md），manuscripts[\\\"1\\\"]=manuscripts/F/f-proof-000000.md 的 `## 证明`=ce077698；两版各自都有「成立」签（canonical signed / manuscript signed）。即这不是缺签，是「两个指针指两条不同证明路径」——那 8 条都是多路径命题，mapping 行固定取 proof_no=1。\\n- 为什么台账侧改不掉：statements 的 proof_sha256/proof_no/manuscripts 是派生列，B 的写口只有 ingest_manuscript 能改 proof_text；我 preview 过 use path1 稿 overwrite（manuscripts/B/b-proof-000029.md → stmt:000002，sha 12dec1b8，可写且已签），但那会把 canonical 正文顶回 F 原稿、把已做的优化从现行版挤进 proof_history —— 是回退，不做。\\n- 结论：**需 G 重跑 doc.write_mapping**，且重渲时「mapping 行按 canonical proof_no 取 manuscripts 指针（不是固定 proof_no=1）」/或按 problems 里点的 `doc.evidence_status` 修法办。若那样重渲，加上我已修掉的 order 那一处，**应剩 0 处**；若 G 仍按 proof_no=1 取，则这 8 处会原样回来（不是台账行能改的）。另一条路是 M 裁定「",
+ "payload_sha256": "c96c445b8db0590f9a148174e496f2d47302aeb6c9d9ca5354a4d2884aa3bd94",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000282"
+}

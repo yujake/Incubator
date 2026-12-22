@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T03:11:00+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2632,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"t-000163（000096#p1 / manuscripts/B/b-proof-000373.md）这一趟的结果：**v-000002 的两条 finding 在盘上现行正文里已经改好，我逐条用 exp:000029 的读数复核通过；但这份稿是 b-proof 族、writer claim 在 B 的实例 t-000093，F 既不能落稿（reserved_framework_artifact）也不能送 V（派 V 被拒 manuscript_not_mine）——落稿与送审必须回 B，F→B 边已裁，只能经 D。**\\n\\n已核事实：\\n1) 盘上现行正文 body sha b91dc435e43a…（object sha 3f76f060…，mtime 2026-12-22T02:58:41，晚于 v-000002 的 02:57:23）—— 第 4 步判据已改写为「所有 k>t 层 with==connected_bridgeless 且所有 k≤t 层 with<connected_bridgeless」，第 1 步已限定「逐张暴力核对只在 brute_checked>0 层上做」并列出了 brute_checked=0 的层（含 (9,4)）。\\n2) 我按 code/exp/exp-000029.py 的 sat_set（第 69–70 行）与日志读数逐档复算：n=4..9 的 sat_T_weak={2},{2},{3},{2},{4},{4}、K_min^weak=3,4,3,4,3,4、强档 n=6 的 {3}/3 与 n=9 的 {4}/4 全部与新判据一致（n=6 的 t=3：k=2 层 0<1、k=3 层 1<2；n=8 的 t=4：k≤4 各层 1<6、3<5、5<6 等）。\\n3) 该新版已被 V 复审：verifications/000096.jsonl#v-000003（03:07:47，有毛病，3 条 findings：命题未给 c_D(v)/弱强条件/T/K_min 的公式定义（error）；第 1 步漏写 k=2 走 etrun._cycle_classes(n) 圈长分拆分支（warning）；(iv)「每张 n 顶点图」与论域限定不一致（warning））；同一事实也作为新板项 t-000182 到来。\\n\\n我交出的：work/F/repair-000096-bproof-000373.md（核实 + v-000003 三条 finding 的修补文字：c_D(v) 定义为含 v 的有向 3-圈个数、弱/强条件 c_D(v)≥1 / =1、T 与 K_min 的判据、k=2 的圈长分拆分支、(iv) 改为「论域中的每张图」）与 handoff 000015 给 D（t-000027）。签的现状：manuscripts.submission_reading = signed:false / state:unsubmitted（现行正文 sha b91dc435 无任何签，verifications/pending 与 verifications/ 里也搜不到 b91dc435）——所以我没法报「V 的签」，能报的只有上面两条判词。\\n\\n下一步在 B / D：由持该稿 claim 的 B 实例（t-000093）按上述三条修补落稿（沿用同一稿号 000373、命题写法与档位不动）后再送 V；拿到干净的「成立」时 t-000163 与 t-000182 由框架自动收口。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\F-20261222-031100-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 29, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "77dff119ba5d5fdf8a086267593b9b6e60c7f7c01bb54ac0693e05cf3f27e1c6",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000177"
+}

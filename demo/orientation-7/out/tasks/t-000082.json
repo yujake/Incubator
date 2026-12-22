@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T02:14:14+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2760,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核完毕：manuscripts/B/b-proof-000328.md（stmt:000021）整体重读，判「成立」，findings 为空，defect_step=null。\\n\\n台账落点：verifications/000021.jsonl#v-000024（proof_sha256=5f0c58ca24ca95b9216c2c9f5c91d5f5bed284b02542d3181df5b010973d51b6，稿 sha256=bd427c0a642ae0f09fcab28aeb3630d8ee6baf25c0882b247025e308f36bb83d）。\\n\\n逐条核对记录（六条角度）：\\n① 前提：八对 (n,k) 逐对代入验过 n≥6、3|n、k≥2n/3（n=6: k=4,5≥4；n=9: k=6,8≥6；n=12: k=8,9,10,11≥8），无偷偷加强的条件；「连通」「无桥」未用到但正文第 5 段已说明，属更强假设，不构成漏洞（H-5 的「要么删要么说明」已满足）。\\n② 计算：k-正则 ⇒ 每顶点度数 = k ⇒ δ(G)=k ≥ 2n/3，无算术错误；nk 全为偶数，八对均存在可行图。\\n③ 逻辑：n ∈ {6,9,12} ⇒ n≥6 且 3|n（因 6=3·2, 9=3·3, 12=3·4），逐步推出，无循环依赖、无未穷尽的情形划分。\\n④ 强度：结论仅断言「G 含 K_3-因子」，与命题 000021 字面一致，未强于来源（stmt:000013 第 (1) 款对更宽的一类图成立，此处是特例，非倒用）。\\n⑤ 台账一致：table.list 取 statements 000021 的 statement_full 与稿 ## 命题 逐字一致；grade=pre_theorem。\\n⑥ 依赖面：## 依赖 段含 stmt:000013 一行，其 dep_quote 与台账 statement_text 逐字一致（verify.cited_surface 已回验）；该条 grade=pre_theorem 在门槛之上；citation_gate: ok=true，consistent（正文第 4 段的引用与命题条件/结论一致；stmt:000013 内部的 k:=n/3 与手稿的 k=度数只是符号重名，因引用只取第 (1) 款、结论与 k 无关，不构成误引）。\\n\\n与上一轮的关系：上一轮（v-000022，defect_step=1）的缺陷是「引穷举程序与报告但不在只读材料里」；本轮 ## 证明 已改写为不依赖穷举的自足论证（路线与 b-proof-000274 相同），该缺陷已不成立，非同一处缺陷的重现。\\n\\n签发读数：框架现数 streak=2 ≥ need=2，secretary_judge 判「签发、landed=true」（稿上签块与五元位第 3 位由收方秘书落，不在我手上）。\\n\\n给 B 的一条提示：out 板上新到的 t-000083 是收录义务 —— manuscripts/B/b-proof-000328.md 已有成立的 V 签（000021#p6，正文 sha 5f0c58ca…），而 statements 000021 行仍无正文／未 reviewed，需由 B 用 own.register_statement 把正文收进（或明确放弃原命题），该板项不由我消。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\V-20261222-021414-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 7, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "e8dfe0ecfefaccf3c0cb9163ea5cf8b98ead7e64f77bc578881814fecee940bc",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000082"
+}

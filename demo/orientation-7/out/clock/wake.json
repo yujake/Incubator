@@ -1,5 +1,24 @@
 {
   "schema": 1,
-  "next_seq": 70,
-  "events": []
+  "next_seq": 80,
+  "events": [
+    {
+      "wake_id": "wk-000031",
+      "task_id": "t-000057",
+      "role": "B",
+      "timer_id": "tm-000117",
+      "kind": "lifeline",
+      "reason": "收件箱里有未读的来信",
+      "purpose": "收件箱里有未读的来信",
+      "purpose_missing": false,
+      "message": "",
+      "waited_sec": 1.460672,
+      "triggered_by": "inbox",
+      "wait_for": "task:t-000057",
+      "due_at": "",
+      "fired_at": "2026-12-21T18:54:17.014361+00:00",
+      "mailbox_item_id": "",
+      "state": "pending"
+    }
+  ]
 }

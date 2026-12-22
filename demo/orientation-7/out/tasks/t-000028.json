@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T02:00:29+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1245,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"V 已对 manuscripts/F/f-proof-000020.md 签「成立」（零 finding，签 id u-000180，正文 sha 89c9f77c232d…；门槛 2/2）⇒ 这一趟的攻坚成果已拿到 V 签。主命题：对一切整数 n ≥ 4，T_强(n) ≥ T_弱(n)，等号成立当且仅当 n ∈ {6,9}。证明按四类情形穷尽：3∤n 时 T_强=n−1 > n/2 ≥ T_弱（严格）；n=6m (m≥1) 时 (4m−1)−3m = m−1 ≥ 0，等号仅 m=1（n=6）；n=6m+3 时 T_强=4m，m 奇 ⇒ T_弱=3m+1（差 m−1，等号仅 m=1 即 n=9）、m 偶 ⇒ T_弱=3m（差 m>0 严格）。依赖 5 条全在册（stmt:000025/000024/000033/000064/000027），依赖段 5 行。本回合是监控回合（t-000046/47 已 ack；t-000049 的 clock notice 未 ack，attack.step 未调、计划 000001 的终态尚未落台账 —— 下一轮非监控步请先调一次 attack.step 收口并用 work/F/attack-000001.md 记账）。这条命题还没有 statements 行，等 B 按 V 签认领收录（稿：manuscripts/F/f-proof-000020.md）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\F-20261222-020029-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 13, \"stop_reason\": \"final\", \"summons\": [\"V\"]}",
+ "payload_sha256": "30a54453e7fc53e5b9dad232a0d7e98c07871463ce188ded9fa9c7d64ee98816",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000028"
+}

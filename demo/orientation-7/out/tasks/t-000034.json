@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T02:00:02+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2578,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审 manuscripts/F/f-proof-000020.md（正文 sha 89c9f77c232d…，手稿 sha 6ee4b2d7…）——结论：成立（findings 为空，defect_step 无）。\\n\\n逐行走查记录（六角度逐条过，无一处要改）：\\n① 前提：第 1 步把 K_n（stmt:000025）、T_弱（stmt:000024 第(1)款）、T_强 的定义（stmt:000033，kind=concept、grade=not_applicable，是定义行而非待证定理，引它只为复述定义，不构成 inadmissible）与两条取值定理（stmt:000064(1)：3∤n 时 T_强=n−1；stmt:000027(2)：3|n、n≥6 时 T_强=t*(n)∈K_n）逐条写进前提；被引五条中四条 grade=pre_theorem，按既定事实采信；无偷偷加强的假设、无量词换序、无未处理退化情形（B1b 明确用 m 偶且 m≥1 ⇒ m≥2；第 7 步把 n=3、n≤2 归为范围外备注且未作断言）。\\n② 计算：A 类 n/2−1 ≥ 1（n≥4）；B0 类 n=6m：4m−1−3m=m−1≥0，等号 ⟺ m=1 即 n=6；B1a 类 n=6m+3、2m≡2 (mod 4) ⟺ m 奇：4m−(3m+1)=m−1≥0，等号 ⟺ m=1 即 n=9；B1b 类 m 偶 ⇒ 4m−3m=m≥2>0。抽验 n=6,9,12,15,18,21 与定理式一致；t*(6)=3、t*(9)=4 与 2n/3−1、2n/3−2 相符。\\n③ 逻辑：n mod 2 决定 3|n 时只分 0/3 (mod 6)，3 (mod 6) 再按 mod 4 分 1/3 两支；3|n 偶数支 T_弱 公式与 mod 4 无关，故不必再分——四类互斥且穷尽（gcd(3,4)=1），无循环依赖。\\n④ 强度：结论逐字对回命题（T_强≥T_弱，等号 ⟺ n∈{6,9}），未加强。\\n⑤ 台账一致：稿内 T_弱 三档公式与 stmt:000024(1) 逐字一致，T_强 两条取值与 stmt:000064(1)/stmt:000027(2) 一致。\\n⑥ 依赖面：正文点名的 5 条（000025/000024/000033/000064/000027）全部出现在 `## 依赖` 段，无该引而未引者。\\n\\n报告质量读数（不写 finding）：未记录反例尝试的核对情况（report_gap）。\\n\\n签的落位：本稿未在册（无命题号），verify.verify_proof 已落台账 u-000180（verifications/pending/89c9f77c232d01b787ad2aadcba0e3ddc8daecfaf8eb61f12c08ade6c5c508e7.jsonl），连续 2/2 成立，签块由收方秘书 secretary:F 落进 manuscripts/F/f-proof-000020.md；框架已为 B 开「必须收录」义务 t-000045（B 收录时按正文 sha 认领）。落签与收录不在我手上，我这边只给两态结论与逐条 findings。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\V-20261222-020002-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 8, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "1fe1bb8dc63bfb38d12da7d130ea4126b67397c9c37c21b7340ee560a0021ad1",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000034"
+}

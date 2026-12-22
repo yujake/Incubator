@@ -296,7 +296,10 @@
       "summary": "We show that if the second eigenvalue λ of a d-regular graph G on n ∈ 3 Z vertices is at most ε d 2 / ( n log n ) , for a small constant ε > 0 , then G contains a triangle-factor. The bound on λ is at most an O ( log n ) factor away from the best possible one: Krivelevich, Sudakov and Szabó, extending a construction of Alon, showed that for every function d = d ( n ) such that Ω ( n 2 / 3 ) ⩽ d ⩽ n and infinitely many n ∈ N , there exists a d-regular triangle-free graph G with Θ ( n ) vertices and λ = Ω ( d 2 / n ) .",
       "path": "000008/triangle-factors-pseudorandom-graphs.pdf",
       "processed": true,
-      "source_request_ids": [],
+      "source_request_ids": [
+        "r-000002",
+        "r-000004"
+      ],
       "dedup_key": "doi:10.1112/blms.12237",
       "doi": "10.1112/blms.12237",
       "year": 2019,
@@ -332,7 +335,10 @@
       "summary": "Both Cuckler and Yuster independently conjectured that when $n$ is an odd positive multiple of $3$ every regular tournament on $n$ vertices contains a collection of $n/3$ vertex-disjoint copies of the cyclic triangle. Soon after, Keevash \\& Sudakov proved that if $G$ is an orientation of a graph on $n$ vertices in which every vertex has both indegree and outdegree at least $(1/2 - o(1))n$, then there exists a collection of vertex-disjoint cyclic triangles that covers all but at most $3$ vertices. In this paper, we resolve the conjecture of Cuckler and Yuster for sufficiently large $n$.",
       "path": "000009/cyclic-triangle-factors-regular-tournaments.pdf",
       "processed": true,
-      "source_request_ids": [],
+      "source_request_ids": [
+        "r-000002",
+        "r-000004"
+      ],
       "dedup_key": "doi:10.37236/7759",
       "doi": "10.37236/7759",
       "year": 2019,
@@ -577,6 +583,268 @@
         "doi:10.48550/arxiv.2608.08591",
         "title:ramsey turán factors of non directed oriented cycles in oriented graphs|2026",
         "title:ramsey turán factors of non directed oriented cycles in oriented graphs|*"
+      ]
+    },
+    {
+      "lit_id": "000016",
+      "title": "Waiter–Client triangle-factor game on the edges of the complete graph",
+      "type": "J",
+      "summary": "",
+      "path": "000016/waiter-client-triangle-factor-game.pdf",
+      "processed": true,
+      "source_request_ids": [],
+      "dedup_key": "doi:10.1016/j.ejc.2021.103356",
+      "doi": "10.1016/j.ejc.2021.103356",
+      "year": 2021,
+      "authors": [],
+      "venue": null,
+      "language": null,
+      "added_at": "2026-12-21T18:33:16+08:00",
+      "download": {
+        "status": "ok",
+        "http_status": null,
+        "bytes": 158007,
+        "sha256": "ba4a11e7b8039fe144c5fe4f0dfa15dfb7fc9318e649df4b4e0aae40444aa5ab",
+        "error": null,
+        "fulltext": "ok",
+        "note": "候选期已抽读：22417 字（指纹 7d139fab35ab）"
+      },
+      "pages": "",
+      "matched": "",
+      "claimed_by": null,
+      "lease_until": null,
+      "mine_attempts": 1,
+      "last_mine_error": null,
+      "_keys": [
+        "doi:10.1016/j.ejc.2021.103356",
+        "title:waiter client triangle factor game on the edges of the complete graph|2021",
+        "title:waiter client triangle factor game on the edges of the complete graph|*"
+      ]
+    },
+    {
+      "lit_id": "000017",
+      "title": "Corradi and Hajnal's Theorem for Sparse Random Graphs",
+      "type": "J",
+      "summary": "Extends Corradi-Hajnal to sparse random graphs: min degree >= (2/3+o(1))np gives a triangle packing covering all but O(p^-2) vertices.",
+      "path": "000017/corradi-hajnal-sparse-random-graphs.pdf",
+      "processed": true,
+      "source_request_ids": [],
+      "dedup_key": "doi:10.1017/s0963548311000642",
+      "doi": "10.1017/s0963548311000642",
+      "year": 2012,
+      "authors": [],
+      "venue": null,
+      "language": null,
+      "added_at": "2026-12-21T19:33:05+08:00",
+      "download": {
+        "status": "ok",
+        "http_status": null,
+        "bytes": 374477,
+        "sha256": "daec164ead01afddbc0c518ebf28ae6c320608e659e3d02a757918207b52ba17",
+        "error": null,
+        "fulltext": "ok",
+        "note": "候选期已抽读：89587 字（指纹 d903961255c5）"
+      },
+      "pages": "",
+      "matched": "",
+      "claimed_by": null,
+      "lease_until": null,
+      "mine_attempts": 1,
+      "last_mine_error": null,
+      "_keys": [
+        "doi:10.1017/s0963548311000642",
+        "title:corradi and hajnal s theorem for sparse random graphs|2012",
+        "title:corradi and hajnal s theorem for sparse random graphs|*"
+      ]
+    },
+    {
+      "lit_id": "000018",
+      "title": "Transitive triangle tilings in oriented graphs",
+      "type": "J",
+      "summary": "",
+      "path": "000018/transitive-triangle-tilings-in-oriented-graphs.pdf",
+      "processed": true,
+      "source_request_ids": [
+        "r-000003"
+      ],
+      "dedup_key": "doi:10.1016/j.jctb.2016.12.004",
+      "doi": "10.1016/j.jctb.2016.12.004",
+      "year": 2017,
+      "authors": [],
+      "venue": null,
+      "language": null,
+      "added_at": "2026-12-22T02:22:29+08:00",
+      "download": {
+        "status": "ok",
+        "http_status": null,
+        "bytes": 321365,
+        "sha256": "e22459f9c63a6024a4e08d5637edffbc425bf004706a58f5a8910711d15d40bd",
+        "error": null,
+        "fulltext": "ok",
+        "note": "候选期已抽读：53044 字（指纹 f2b37ec23691）"
+      },
+      "pages": "",
+      "matched": "",
+      "claimed_by": null,
+      "lease_until": null,
+      "mine_attempts": 1,
+      "last_mine_error": null,
+      "_keys": [
+        "doi:10.1016/j.jctb.2016.12.004",
+        "title:transitive triangle tilings in oriented graphs|2017",
+        "title:transitive triangle tilings in oriented graphs|*"
+      ]
+    },
+    {
+      "lit_id": "000019",
+      "title": "A note on some embedding problems for oriented graphs",
+      "type": "J",
+      "summary": "We conjecture that every oriented graph G on n vertices with δ+(G), δ−(G)≥5n/12 contains the square of a Hamilton cycle. We also give a conjectural bound on the minimum semidegree which ensures a perfect packing of transitive triangles in an oriented graph. A link between Ramsey numbers and perfect packings of transitive tournaments is also considered. © 2011 Wiley Periodicals, Inc. J Graph Theory 69: 330–336, 2012",
+      "path": "000019/a-note-on-some-embedding-problems-for-oriented-graphs.pdf",
+      "processed": true,
+      "source_request_ids": [
+        "r-000003"
+      ],
+      "dedup_key": "doi:10.1002/jgt.20586",
+      "doi": "10.1002/jgt.20586",
+      "year": 2011,
+      "authors": [],
+      "venue": null,
+      "language": null,
+      "added_at": "2026-12-22T02:22:29+08:00",
+      "download": {
+        "status": "ok",
+        "http_status": null,
+        "bytes": 124416,
+        "sha256": "e6c9c036d33c88ce693ca5b6642bb29835d1689e6fb052a5930010f670953eea",
+        "error": null,
+        "fulltext": "ok",
+        "note": "候选期已抽读：15201 字（指纹 93d0dcc21644）"
+      },
+      "pages": "",
+      "matched": "",
+      "claimed_by": null,
+      "lease_until": null,
+      "mine_attempts": 1,
+      "last_mine_error": null,
+      "_keys": [
+        "doi:10.1002/jgt.20586",
+        "title:a note on some embedding problems for oriented graphs|2011",
+        "title:a note on some embedding problems for oriented graphs|*"
+      ]
+    },
+    {
+      "lit_id": "000020",
+      "title": "Fractional Triangle Decompositions in Graphs with Large Minimum Degree",
+      "type": "J",
+      "summary": "A triangle decomposition of a graph is a partition of its edges into triangles. A fractional triangle decomposition of a graph is an assignment of a nonnegative weight to each of its triangles such that the sum of the weights of the triangles containing any given edge is one. We prove that every graph on $n$ vertices with minimum degree at least $0.9n$ has a fractional triangle decomposition. This improves a result of Garaschuk that the same conclusion holds for graphs with minimum degree at least $0.956n$. Together with a recent result of Barber, Kühn, Lo, and Osthus, this implies that for all $\\epsilon > 0$, every large enough triangle divisible graph on $n$ vertices with minimum degree at least $(0.9 + \\epsilon)n$ admits a triangle decomposition.",
+      "path": "000020/fractional-triangle-decompositions-in-graphs-with-large-minimum-degree.pdf",
+      "processed": true,
+      "source_request_ids": [
+        "r-000005"
+      ],
+      "dedup_key": "doi:10.1137/15m1014310",
+      "doi": "10.1137/15m1014310",
+      "year": 2016,
+      "authors": [],
+      "venue": null,
+      "language": null,
+      "added_at": "2026-12-22T02:56:17+08:00",
+      "download": {
+        "status": "ok",
+        "http_status": null,
+        "bytes": 117133,
+        "sha256": "7251fa6e037bcd9780c4d1b6c2e2a1fd60597a68ac8590a6c78b99088139cea8",
+        "error": null,
+        "fulltext": "ok",
+        "note": "候选期已抽读：16777 字（指纹 4da5d6e20a03）"
+      },
+      "pages": "",
+      "matched": "",
+      "claimed_by": null,
+      "lease_until": null,
+      "mine_attempts": 1,
+      "last_mine_error": null,
+      "_keys": [
+        "doi:10.1137/15m1014310",
+        "title:fractional triangle decompositions in graphs with large minimum degree|2016",
+        "title:fractional triangle decompositions in graphs with large minimum degree|*"
+      ]
+    },
+    {
+      "lit_id": "000021",
+      "title": "Progress towards Nash-Williams' conjecture on triangle decompositions",
+      "type": "J",
+      "summary": "",
+      "path": "000021/progress-towards-nash-williams-conjecture-on-triangle-decompositions.pdf",
+      "processed": true,
+      "source_request_ids": [
+        "r-000005"
+      ],
+      "dedup_key": "doi:10.1016/j.jctb.2020.09.008",
+      "doi": "10.1016/j.jctb.2020.09.008",
+      "year": 2020,
+      "authors": [],
+      "venue": null,
+      "language": null,
+      "added_at": "2026-12-22T02:56:17+08:00",
+      "download": {
+        "status": "ok",
+        "http_status": null,
+        "bytes": 318101,
+        "sha256": "18908f6200cc861736cfafa8a04d7187d19af149a0cdf9541715f8ddcf25a130",
+        "error": null,
+        "fulltext": "ok",
+        "note": "候选期已抽读：59578 字（指纹 1d98182a1690）"
+      },
+      "pages": "",
+      "matched": "",
+      "claimed_by": null,
+      "lease_until": null,
+      "mine_attempts": 1,
+      "last_mine_error": null,
+      "_keys": [
+        "doi:10.1016/j.jctb.2020.09.008",
+        "title:progress towards nash williams conjecture on triangle decompositions|2020",
+        "title:progress towards nash williams conjecture on triangle decompositions|*"
+      ]
+    },
+    {
+      "lit_id": "000022",
+      "title": "Fractional triangle decompositions of dense $3$-partite graphs",
+      "type": "J",
+      "summary": "We compute a minimum degree threshold sufficient for $3$-partite graphs to admit a fractional triangle decomposition. Together with recent work of Barber, Kühn, Lo, Osthus and Taylor, this leads to bounds for exact decompositions and in particular the completion problem for sparse partial latin squares. Some extensions are considered as well.",
+      "path": "000022/fractional-triangle-decompositions-of-dense-3-partite-graphs.pdf",
+      "processed": true,
+      "source_request_ids": [
+        "r-000005"
+      ],
+      "dedup_key": "doi:10.4310/joc.2019.v10.n2.a5",
+      "doi": "10.4310/joc.2019.v10.n2.a5",
+      "year": 2019,
+      "authors": [],
+      "venue": null,
+      "language": null,
+      "added_at": "2026-12-22T02:56:18+08:00",
+      "download": {
+        "status": "ok",
+        "http_status": null,
+        "bytes": 275671,
+        "sha256": "c9ed176590506ba685c3e1f8ed7a6756d46a37a66f44ee7de13a5f8ece916cdb",
+        "error": null,
+        "fulltext": "ok",
+        "note": "候选期已抽读：51719 字（指纹 1872688edb95）"
+      },
+      "pages": "",
+      "matched": "",
+      "claimed_by": null,
+      "lease_until": null,
+      "mine_attempts": 1,
+      "last_mine_error": null,
+      "_keys": [
+        "doi:10.4310/joc.2019.v10.n2.a5",
+        "title:fractional triangle decompositions of dense 3 partite graphs|2019",
+        "title:fractional triangle decompositions of dense 3 partite graphs|*"
       ]
     }
   ]

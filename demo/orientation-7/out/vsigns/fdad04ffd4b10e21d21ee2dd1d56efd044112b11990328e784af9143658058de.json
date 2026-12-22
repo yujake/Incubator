@@ -1,0 +1,105 @@
+{
+  "artifact_path": "manuscripts/B/b-proof-000189.md",
+  "artifact_sha": "fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de",
+  "artifact_sha_rule": "`artifact_sha` = `proofregistry.proof_sha(proof_text)`，与台账行的 `proof_sha256`、连续计数的清零键同一个值；不是盘上那份 `.md` 的字节 sha",
+  "at": "2026-12-21T17:52:44+08:00",
+  "count": 2,
+  "count_unit": "manuscript+proof_sha256",
+  "counted_by": "sign_counting",
+  "crossed_calls": 1,
+  "decided_by": "secretary_judge",
+  "envelope": {
+    "at": "2026-12-21T17:52:44+08:00",
+    "issued_by": "source-workspace:orientation-9",
+    "kind": "v-sign-issued",
+    "to": "secretary:B"
+  },
+  "ledger": "verifications/pending/fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de.jsonl#u-000152",
+  "legacy": false,
+  "manuscript_write": {
+    "artifact": {
+      "bytes": 3443,
+      "checked": true,
+      "path": "manuscripts/B/b-proof-000189.md",
+      "producer": "source-workspace:orientation-9",
+      "registered": true,
+      "sha256": "022139fb8c60a506b0646f224e8bab77d1c41071d89ed9d8bbca947d77214e29",
+      "why": "签块落盘后重登记：sha256=022139fb8c60… bytes=3443"
+    },
+    "body_mismatch": false,
+    "body_sha256": "fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de",
+    "code": "",
+    "idempotent": false,
+    "line": 3,
+    "missing": false,
+    "path": "manuscripts/B/b-proof-000189.md",
+    "reading": {
+      "at": "2026-12-21T17:52:44+08:00",
+      "found": true,
+      "identity_state": "resolved",
+      "identity_why": "签块的手稿号 000189 与这一份稿相同",
+      "ledger": "verifications/pending/fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de.jsonl#u-000152",
+      "manuscript_id": "000189",
+      "manuscript_key": "000189",
+      "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de；时间=2026-12-21T17:52:44+08:00；签名者=secretary:B；台账=verifications/pending/fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de.jsonl#u-000152；手稿号=000189",
+      "need": 2,
+      "problem": "",
+      "proof_sha256": "fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de",
+      "signed": true,
+      "signer": "secretary:B",
+      "statement_id": "",
+      "streak": 2,
+      "verdict": "成立"
+    },
+    "signed_sha256": "fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de",
+    "state": "written",
+    "why": "签块写进 `manuscripts/B/b-proof-000189.md` 第 3 行（连续 2/2）",
+    "written": true
+  },
+  "need": 2,
+  "objections": [],
+  "passes": [
+    {
+      "at": "2026-12-21T17:52:23+08:00",
+      "axis": "clean",
+      "object_path": "manuscripts/B/b-proof-000189.md",
+      "object_sha256": "6c44a54b6fc0e234f3c704c19f53bec714ad69579e54691767b1784b93dd0e56",
+      "proof_sha256": "fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de",
+      "review_call": "336d88301058",
+      "review_pass": 1,
+      "round": 1,
+      "verdict": "成立",
+      "verification_id": "u-000151"
+    },
+    {
+      "at": "2026-12-21T17:52:44+08:00",
+      "axis": "clean",
+      "object_path": "manuscripts/B/b-proof-000189.md",
+      "object_sha256": "6c44a54b6fc0e234f3c704c19f53bec714ad69579e54691767b1784b93dd0e56",
+      "proof_sha256": "fdad04ffd4b10e21d21ee2dd1d56efd044112b11990328e784af9143658058de",
+      "review_call": "336d88301058",
+      "review_pass": 2,
+      "round": 2,
+      "verdict": "成立",
+      "verification_id": "u-000152"
+    }
+  ],
+  "schema": "vsign/1",
+  "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
+  "streak": 2,
+  "verdict": "成立",
+  "written_by": "secretary:B",
+  "inherit_origin": {
+    "workspace": "D:\\Incubator\\projects\\orientation-9",
+    "workspace_name": "orientation-9",
+    "at": "2026-12-22T01:38:12+08:00",
+    "at_state": "recorded",
+    "signer": {
+      "issued_by": "agent-V-V-wd-028",
+      "signed_at": "2026-12-21T17:52:44+08:00"
+    },
+    "producer": {
+      "producer": "agentflow.vsigns"
+    }
+  }
+}

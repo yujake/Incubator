@@ -1,0 +1,2647 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 请对 B 的优化稿 manuscripts/B/b-proof-000441.md 做一次 verify_proof：statement_id=000099（概念「graph」，良定义证明）。按四件（存在 / 与选择无关 / 范围与类型 / 无循环）逐件判它成立与否，给两态结论（成立 / 有毛病）并写进 verifications/000099.jsonl。这是我这一趟收工门判「30 条概念行欠优化」后走「开副本→洗→重签→优化线收录」的第一条，签只认这一份正文（正文 sha 1263d7e6eb69…）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000441.md"
+        },
+        "why": "读被审的优化稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：A graph is a pair of sets (V, E) such that elements of E ar…\n\n- 标签：graph\n\n## 命题\n\nA graph is a pair of sets (V, E) such that elements of E are unordered pairs of elements of V.\n\n## 证明\n\n第 1 件（存在）：对任意集合 V，取 E ⊆ {{u, v} : u, v ∈ V} 的任一子集（例如 E = ∅），则 (V, E) 满足定义，故对每个允许参数这个对象确实存在；特别地空图 (∅, ∅) 存在。\n\n第 2 件（与选择无关）：定义直接以集合对 (V, E) 给出，不经过代表元，也不作商构造或排序，同一对 (V, E) 恒对应同一个图，与选择无关。\n\n第 3 件（范围与类型）：V 与 E 均为集合；E 的每个元素是 V 中两个元素构成的无序对（允许 u = v 时退化为单点集，定义未排除这一情形，照常适用）；量词域为 V。\n\n第 4 件（无循环）：定义只用到「集合」与「无序对」这两项集合论基本词项，不出现被定义项「图」本身，也不借用尚未定义的记号，故无循环。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000441.md",
+          "encoding": "utf-8",
+          "bytes_read": 1283,
+          "total_bytes": 1283,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 24,
+          "total_lines": 24,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 24 行",
+          "file_chars": 651,
+          "shown_chars": 651,
+          "line_range": [
+            1,
+            24
+          ],
+          "sha256": "1263d7e6eb69d3b2f2b69aa18ca2655e1ab079506247bb99bf3a50556cc2599f"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1305,
+        "tokens_in": 39065,
+        "tokens_out": 138,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000203"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000441.md"
+        },
+        "why": "读被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000441.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000203"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000099"
+        },
+        "why": "读在册那一行：核命题字面（台账一致）与等级"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000099",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "graph",
+          "statement_text": "A graph is a pair of sets (V, E) such that elements of E are unordered pairs of elements of V.",
+          "statement_full": "A graph is a pair of sets (V, E) such that elements of E are unordered pairs of elements of V.",
+          "proof_text": "",
+          "source_lit_id": "000020",
+          "page_range": {
+            "start": 1,
+            "end": 1,
+            "label": "p. 1"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000020",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T02:59:37+08:00",
+          "created_by": "t-000157",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000400.md",
+            "2": "manuscripts/B/b-proof-000441.md"
+          },
+          "manuscript_sha256": {
+            "1": "fa3cee30cdf6c40a7a7ad6ee51155a2b59c8f81772c5772aaa8afde2064b945f",
+            "2": "fa3cee30cdf6c40a7a7ad6ee51155a2b59c8f81772c5772aaa8afde2064b945f"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000099",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 1936,
+        "tokens_in": 40208,
+        "tokens_out": 1265,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000203"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000099",
+          "limit": 10
+        },
+        "why": "先看这一条命题的验证台账历史（有没有先前的 fault / 命题层归类）"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 0,
+          "items": [],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 0 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39424,
+        "prompt_cache_miss_tokens": 2168,
+        "tokens_in": 41592,
+        "tokens_out": 6944,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000203"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000099",
+          "proof_manuscript": "manuscripts/B/b-proof-000441.md"
+        },
+        "why": "对这份概念行优化稿做四件（存在/与选择无关/范围与类型/无循环）复核并落两态结论"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "bad_manuscript_name",
+          "statement_id": "000099",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "bad_manuscript_name",
+          "detail": "`manuscripts/B/b-proof-000441.md` 的稿号是 000441，而这一签要给 stmt:000099 ⇒ 不审、不落签：签盖的必须是这一条命题自己的那一份稿（`manuscripts/<角色>/{f,b,e}-proof-<命题号>.md`）。这一条走的是退回口径：行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）；这一条命题还没有逐路径记录（老盘 / 收录那一笔还没落路径）——收录那一笔要把它写上（B 收录时记 F 自己的稿号）",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000099"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000099",
+            "manuscript_id": "000441",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40832,
+        "prompt_cache_miss_tokens": 1527,
+        "tokens_in": 42359,
+        "tokens_out": 2351,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000203"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "manuscripts/B",
+          "limit": 200
+        },
+        "why": "看 B 名下有没有这条命题自己的那一份稿（b-proof-000099.md），以及 000441 这一份的来龙去脉"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/B",
+          "entries": [
+            {
+              "name": "b-proof-000000.md",
+              "path": "manuscripts/B/b-proof-000000.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7873,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000001.md",
+              "path": "manuscripts/B/b-proof-000001.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8061,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000003.md",
+              "path": "manuscripts/B/b-proof-000003.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8560,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000004.md",
+              "path": "manuscripts/B/b-proof-000004.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3489,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000005.md",
+              "path": "manuscripts/B/b-proof-000005.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8289,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000006.md",
+              "path": "manuscripts/B/b-proof-000006.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2102,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000007.md",
+              "path": "manuscripts/B/b-proof-000007.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2861,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000008.md",
+              "path": "manuscripts/B/b-proof-000008.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3247,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000009.md",
+              "path": "manuscripts/B/b-proof-000009.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 15849,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000010.md",
+              "path": "manuscripts/B/b-proof-000010.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11129,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000012.md",
+              "path": "manuscripts/B/b-proof-000012.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6910,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000013.md",
+              "path": "manuscripts/B/b-proof-000013.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7959,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000014.md",
+              "path": "manuscripts/B/b-proof-000014.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11277,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000015.md",
+              "path": "manuscripts/B/b-proof-000015.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5417,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000016.md",
+              "path": "manuscripts/B/b-proof-000016.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7990,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000017.md",
+              "path": "manuscripts/B/b-proof-000017.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9360,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000018.md",
+              "path": "manuscripts/B/b-proof-000018.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5621,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000019.md",
+              "path": "manuscripts/B/b-proof-000019.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7923,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000020.md",
+              "path": "manuscripts/B/b-proof-000020.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7401,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000021.md",
+              "path": "manuscripts/B/b-proof-000021.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 16264,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000022.md",
+              "path": "manuscripts/B/b-proof-000022.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3040,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000023.md",
+              "path": "manuscripts/B/b-proof-000023.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 15988,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000024.md",
+              "path": "manuscripts/B/b-proof-000024.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 16030,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000025.md",
+              "path": "manuscripts/B/b-proof-000025.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7513,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000026.md",
+              "path": "manuscripts/B/b-proof-000026.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3564,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000027.md",
+              "path": "manuscripts/B/b-proof-000027.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7831,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000029.md",
+              "path": "manuscripts/B/b-proof-000029.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3745,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000030.md",
+              "path": "manuscripts/B/b-proof-000030.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3738,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000031.md",
+              "path": "manuscripts/B/b-proof-000031.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5239,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000033.md",
+              "path": "manuscripts/B/b-proof-000033.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11311,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000034.md",
+              "path": "manuscripts/B/b-proof-000034.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 16107,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000035.md",
+              "path": "manuscripts/B/b-proof-000035.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7003,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000036.md",
+              "path": "manuscripts/B/b-proof-000036.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9581,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000037.md",
+              "path": "manuscripts/B/b-proof-000037.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3485,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000039.md",
+              "path": "manuscripts/B/b-proof-000039.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 13389,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000041.md",
+              "path": "manuscripts/B/b-proof-000041.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9157,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000042.md",
+              "path": "manuscripts/B/b-proof-000042.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8222,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000043.md",
+              "path": "manuscripts/B/b-proof-000043.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4583,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000044.md",
+              "path": "manuscripts/B/b-proof-000044.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 12090,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000045.md",
+              "path": "manuscripts/B/b-proof-000045.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 13509,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000046.md",
+              "path": "manuscripts/B/b-proof-000046.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7897,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000048.md",
+              "path": "manuscripts/B/b-proof-000048.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6455,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000059.md",
+              "path": "manuscripts/B/b-proof-000059.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4490,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000062.md",
+              "path": "manuscripts/B/b-proof-000062.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4597,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000066.md",
+              "path": "manuscripts/B/b-proof-000066.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10661,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000094.md",
+              "path": "manuscripts/B/b-proof-000094.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5371,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000095.md",
+              "path": "manuscripts/B/b-proof-000095.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8291,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000096.md",
+              "path": "manuscripts/B/b-proof-000096.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 13506,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000098.md",
+              "path": "manuscripts/B/b-proof-000098.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4541,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000109.md",
+              "path": "manuscripts/B/b-proof-000109.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3793,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000117.md",
+              "path": "manuscripts/B/b-proof-000117.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11347,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000118.md",
+              "path": "manuscripts/B/b-proof-000118.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 16053,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000123.md",
+              "path": "manuscripts/B/b-proof-000123.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 12112,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000129.md",
+              "path": "manuscripts/B/b-proof-000129.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4028,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000141.md",
+              "path": "manuscripts/B/b-proof-000141.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6860,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000163.md",
+              "path": "manuscripts/B/b-proof-000163.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5461,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000164.md",
+              "path": "manuscripts/B/b-proof-000164.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7251,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000176.md",
+              "path": "manuscripts/B/b-proof-000176.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 740,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000177.md",
+              "path": "manuscripts/B/b-proof-000177.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1005,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000178.md",
+              "path": "manuscripts/B/b-proof-000178.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 962,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000179.md",
+              "path": "manuscripts/B/b-proof-000179.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 833,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000180.md",
+              "path": "manuscripts/B/b-proof-000180.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 954,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000181.md",
+              "path": "manuscripts/B/b-proof-000181.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1455,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000182.md",
+              "path": "manuscripts/B/b-proof-000182.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1349,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000183.md",
+              "path": "manuscripts/B/b-proof-000183.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1104,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000184.md",
+              "path": "manuscripts/B/b-proof-000184.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1267,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000185.md",
+              "path": "manuscripts/B/b-proof-000185.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3155,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000186.md",
+              "path": "manuscripts/B/b-proof-000186.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10932,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000187.md",
+              "path": "manuscripts/B/b-proof-000187.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3774,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000188.md",
+              "path": "manuscripts/B/b-proof-000188.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4308,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000189.md",
+              "path": "manuscripts/B/b-proof-000189.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3443,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000190.md",
+              "path": "manuscripts/B/b-proof-000190.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4849,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000191.md",
+              "path": "manuscripts/B/b-proof-000191.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5058,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000192.md",
+              "path": "manuscripts/B/b-proof-000192.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6089,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000193.md",
+              "path": "manuscripts/B/b-proof-000193.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4739,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000194.md",
+              "path": "manuscripts/B/b-proof-000194.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5314,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000274.md",
+              "path": "manuscripts/B/b-proof-000274.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2927,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000300.md",
+              "path": "manuscripts/B/b-proof-000300.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7831,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "b-proof-000301.md",
+              "path": "manuscripts/B/b-proof-000301.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8040,
+              "mtime": "2026-12-22T01:49:29+08:00"
+            },
+            {
+              "name": "b-proof-000302.md",
+              "path": "manuscripts/B/b-proof-000302.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 13189,
+              "mtime": "2026-12-22T01:49:30+08:00"
+            },
+            {
+              "name": "b-proof-000303.md",
+              "path": "manuscripts/B/b-proof-000303.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4290,
+              "mtime": "2026-12-22T01:49:32+08:00"
+            },
+            {
+              "name": "b-proof-000304.md",
+              "path": "manuscripts/B/b-proof-000304.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3542,
+              "mtime": "2026-12-22T01:49:33+08:00"
+            },
+            {
+              "name": "b-proof-000305.md",
+              "path": "manuscripts/B/b-proof-000305.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5054,
+              "mtime": "2026-12-22T01:49:35+08:00"
+            },
+            {
+              "name": "b-proof-000306.md",
+              "path": "manuscripts/B/b-proof-000306.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11096,
+              "mtime": "2026-12-22T01:49:36+08:00"
+            },
+            {
+              "name": "b-proof-000307.md",
+              "path": "manuscripts/B/b-proof-000307.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 15802,
+              "mtime": "2026-12-22T01:49:38+08:00"
+            },
+            {
+              "name": "b-proof-000308.md",
+              "path": "manuscripts/B/b-proof-000308.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11861,
+              "mtime": "2026-12-22T01:49:40+08:00"
+            },
+            {
+              "name": "b-proof-000309.md",
+              "path": "manuscripts/B/b-proof-000309.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3777,
+              "mtime": "2026-12-22T01:49:41+08:00"
+            },
+            {
+              "name": "b-proof-000310.md",
+              "path": "manuscripts/B/b-proof-000310.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6609,
+              "mtime": "2026-12-22T01:49:43+08:00"
+            },
+            {
+              "name": "b-proof-000311.md",
+              "path": "manuscripts/B/b-proof-000311.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6204,
+              "mtime": "2026-12-22T01:49:44+08:00"
+            },
+            {
+              "name": "b-proof-000312.md",
+              "path": "manuscripts/B/b-proof-000312.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9330,
+              "mtime": "2026-12-22T01:49:46+08:00"
+            },
+            {
+              "name": "b-proof-000313.md",
+              "path": "manuscripts/B/b-proof-000313.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3234,
+              "mtime": "2026-12-22T01:49:48+08:00"
+            },
+            {
+              "name": "b-proof-000314.md",
+              "path": "manuscripts/B/b-proof-000314.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7580,
+              "mtime": "2026-12-22T01:49:49+08:00"
+            },
+            {
+              "name": "b-proof-000315.md",
+              "path": "manuscripts/B/b-proof-000315.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5210,
+              "mtime": "2026-12-22T01:49:51+08:00"
+            },
+            {
+              "name": "b-proof-000316.md",
+              "path": "manuscripts/B/b-proof-000316.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3204,
+              "mtime": "2026-12-22T02:38:50+08:00"
+            },
+            {
+              "name": "b-proof-000317.md",
+              "path": "manuscripts/B/b-proof-000317.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 13857,
+              "mtime": "2026-12-22T01:49:54+08:00"
+            },
+            {
+              "name": "b-proof-000318.md",
+              "path": "manuscripts/B/b-proof-000318.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 17657,
+              "mtime": "2026-12-22T01:49:55+08:00"
+            },
+            {
+              "name": "b-proof-000319.md",
+              "path": "manuscripts/B/b-proof-000319.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9114,
+              "mtime": "2026-12-22T01:49:57+08:00"
+            },
+            {
+              "name": "b-proof-000320.md",
+              "path": "manuscripts/B/b-proof-000320.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10410,
+              "mtime": "2026-12-22T01:49:58+08:00"
+            },
+            {
+              "name": "b-proof-000321.md",
+              "path": "manuscripts/B/b-proof-000321.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2140,
+              "mtime": "2026-12-22T01:50:06+08:00"
+            },
+            {
+              "name": "b-proof-000322.md",
+              "path": "manuscripts/B/b-proof-000322.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3560,
+              "mtime": "2026-12-22T01:50:07+08:00"
+            },
+            {
+              "name": "b-proof-000323.md",
+              "path": "manuscripts/B/b-proof-000323.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5290,
+              "mtime": "2026-12-22T01:50:09+08:00"
+            },
+            {
+              "name": "b-proof-000324.md",
+              "path": "manuscripts/B/b-proof-000324.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7977,
+              "mtime": "2026-12-22T01:50:10+08:00"
+            },
+            {
+              "name": "b-proof-000325.md",
+              "path": "manuscripts/B/b-proof-000325.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14718,
+              "mtime": "2026-12-22T01:51:03+08:00"
+            },
+            {
+              "name": "b-proof-000326.md",
+              "path": "manuscripts/B/b-proof-000326.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14693,
+              "mtime": "2026-12-22T02:03:26+08:00"
+            },
+            {
+              "name": "b-proof-000327.md",
+              "path": "manuscripts/B/b-proof-000327.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7880,
+              "mtime": "2026-12-22T01:59:30+08:00"
+            },
+            {
+              "name": "b-proof-000328.md",
+              "path": "manuscripts/B/b-proof-000328.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3262,
+              "mtime": "2026-12-22T02:14:02+08:00"
+            },
+            {
+              "name": "b-proof-000329.md",
+              "path": "manuscripts/B/b-proof-000329.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7629,
+              "mtime": "2026-12-22T02:00:18+08:00"
+            },
+            {
+              "name": "b-proof-000330.md",
+              "path": "manuscripts/B/b-proof-000330.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:05:37+08:00"
+            },
+            {
+              "name": "b-proof-000331.md",
+              "path": "manuscripts/B/b-proof-000331.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7629,
+              "mtime": "2026-12-22T02:05:39+08:00"
+            },
+            {
+              "name": "b-proof-000332.md",
+              "path": "manuscripts/B/b-proof-000332.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:26:58+08:00"
+            },
+            {
+              "name": "b-proof-000333.md",
+              "path": "manuscripts/B/b-proof-000333.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7629,
+              "mtime": "2026-12-22T02:27:00+08:00"
+            },
+            {
+              "name": "b-proof-000334.md",
+              "path": "manuscripts/B/b-proof-000334.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 780,
+              "mtime": "2026-12-22T02:27:02+08:00"
+            },
+            {
+              "name": "b-proof-000335.md",
+              "path": "manuscripts/B/b-proof-000335.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 595,
+              "mtime": "2026-12-22T02:27:04+08:00"
+            },
+            {
+              "name": "b-proof-000336.md",
+              "path": "manuscripts/B/b-proof-000336.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 533,
+              "mtime": "2026-12-22T02:27:06+08:00"
+            },
+            {
+              "name": "b-proof-000337.md",
+              "path": "manuscripts/B/b-proof-000337.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1216,
+              "mtime": "2026-12-22T02:27:07+08:00"
+            },
+            {
+              "name": "b-proof-000338.md",
+              "path": "manuscripts/B/b-proof-000338.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 608,
+              "mtime": "2026-12-22T02:27:09+08:00"
+            },
+            {
+              "name": "b-proof-000339.md",
+              "path": "manuscripts/B/b-proof-000339.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1158,
+              "mtime": "2026-12-22T02:27:11+08:00"
+            },
+            {
+              "name": "b-proof-000340.md",
+              "path": "manuscripts/B/b-proof-000340.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 903,
+              "mtime": "2026-12-22T02:27:13+08:00"
+            },
+            {
+              "name": "b-proof-000341.md",
+              "path": "manuscripts/B/b-proof-000341.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 806,
+              "mtime": "2026-12-22T02:27:15+08:00"
+            },
+            {
+              "name": "b-proof-000342.md",
+              "path": "manuscripts/B/b-proof-000342.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 630,
+              "mtime": "2026-12-22T02:27:16+08:00"
+            },
+            {
+              "name": "b-proof-000343.md",
+              "path": "manuscripts/B/b-proof-000343.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 584,
+              "mtime": "2026-12-22T02:27:18+08:00"
+            },
+            {
+              "name": "b-proof-000344.md",
+              "path": "manuscripts/B/b-proof-000344.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 570,
+              "mtime": "2026-12-22T02:27:20+08:00"
+            },
+            {
+              "name": "b-proof-000345.md",
+              "path": "manuscripts/B/b-proof-000345.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 622,
+              "mtime": "2026-12-22T02:27:22+08:00"
+            },
+            {
+              "name": "b-proof-000346.md",
+              "path": "manuscripts/B/b-proof-000346.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 548,
+              "mtime": "2026-12-22T02:27:23+08:00"
+            },
+            {
+              "name": "b-proof-000347.md",
+              "path": "manuscripts/B/b-proof-000347.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 511,
+              "mtime": "2026-12-22T02:27:25+08:00"
+            },
+            {
+              "name": "b-proof-000348.md",
+              "path": "manuscripts/B/b-proof-000348.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 523,
+              "mtime": "2026-12-22T02:27:27+08:00"
+            },
+            {
+              "name": "b-proof-000349.md",
+              "path": "manuscripts/B/b-proof-000349.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 694,
+              "mtime": "2026-12-22T02:27:29+08:00"
+            },
+            {
+              "name": "b-proof-000350.md",
+              "path": "manuscripts/B/b-proof-000350.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 591,
+              "mtime": "2026-12-22T02:27:31+08:00"
+            },
+            {
+              "name": "b-proof-000351.md",
+              "path": "manuscripts/B/b-proof-000351.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 564,
+              "mtime": "2026-12-22T02:27:32+08:00"
+            },
+            {
+              "name": "b-proof-000352.md",
+              "path": "manuscripts/B/b-proof-000352.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:28:55+08:00"
+            },
+            {
+              "name": "b-proof-000353.md",
+              "path": "manuscripts/B/b-proof-000353.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7629,
+              "mtime": "2026-12-22T02:28:57+08:00"
+            },
+            {
+              "name": "b-proof-000354.md",
+              "path": "manuscripts/B/b-proof-000354.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 567,
+              "mtime": "2026-12-22T02:28:58+08:00"
+            },
+            {
+              "name": "b-proof-000355.md",
+              "path": "manuscripts/B/b-proof-000355.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 629,
+              "mtime": "2026-12-22T02:29:00+08:00"
+            },
+            {
+              "name": "b-proof-000356.md",
+              "path": "manuscripts/B/b-proof-000356.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 636,
+              "mtime": "2026-12-22T02:29:02+08:00"
+            },
+            {
+              "name": "b-proof-000357.md",
+              "path": "manuscripts/B/b-proof-000357.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 687,
+              "mtime": "2026-12-22T02:29:04+08:00"
+            },
+            {
+              "name": "b-proof-000358.md",
+              "path": "manuscripts/B/b-proof-000358.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 612,
+              "mtime": "2026-12-22T02:29:05+08:00"
+            },
+            {
+              "name": "b-proof-000359.md",
+              "path": "manuscripts/B/b-proof-000359.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 561,
+              "mtime": "2026-12-22T02:29:07+08:00"
+            },
+            {
+              "name": "b-proof-000360.md",
+              "path": "manuscripts/B/b-proof-000360.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 576,
+              "mtime": "2026-12-22T02:29:09+08:00"
+            },
+            {
+              "name": "b-proof-000361.md",
+              "path": "manuscripts/B/b-proof-000361.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 617,
+              "mtime": "2026-12-22T02:29:11+08:00"
+            },
+            {
+              "name": "b-proof-000362.md",
+              "path": "manuscripts/B/b-proof-000362.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 543,
+              "mtime": "2026-12-22T02:29:13+08:00"
+            },
+            {
+              "name": "b-proof-000363.md",
+              "path": "manuscripts/B/b-proof-000363.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 522,
+              "mtime": "2026-12-22T02:29:14+08:00"
+            },
+            {
+              "name": "b-proof-000364.md",
+              "path": "manuscripts/B/b-proof-000364.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 642,
+              "mtime": "2026-12-22T02:29:16+08:00"
+            },
+            {
+              "name": "b-proof-000365.md",
+              "path": "manuscripts/B/b-proof-000365.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 614,
+              "mtime": "2026-12-22T02:29:18+08:00"
+            },
+            {
+              "name": "b-proof-000366.md",
+              "path": "manuscripts/B/b-proof-000366.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2438,
+              "mtime": "2026-12-22T02:36:58+08:00"
+            },
+            {
+              "name": "b-proof-000367.md",
+              "path": "manuscripts/B/b-proof-000367.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:35:53+08:00"
+            },
+            {
+              "name": "b-proof-000368.md",
+              "path": "manuscripts/B/b-proof-000368.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7629,
+              "mtime": "2026-12-22T02:35:56+08:00"
+            },
+            {
+              "name": "b-proof-000369.md",
+              "path": "manuscripts/B/b-proof-000369.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3317,
+              "mtime": "2026-12-22T02:36:00+08:00"
+            },
+            {
+              "name": "b-proof-000370.md",
+              "path": "manuscripts/B/b-proof-000370.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:36:05+08:00"
+            },
+            {
+              "name": "b-proof-000371.md",
+              "path": "manuscripts/B/b-proof-000371.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7629,
+              "mtime": "2026-12-22T02:36:09+08:00"
+            },
+            {
+              "name": "b-proof-000372.md",
+              "path": "manuscripts/B/b-proof-000372.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3317,
+              "mtime": "2026-12-22T02:36:11+08:00"
+            },
+            {
+              "name": "b-proof-000373.md",
+              "path": "manuscripts/B/b-proof-000373.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6480,
+              "mtime": "2026-12-22T03:13:55+08:00"
+            },
+            {
+              "name": "b-proof-000374.md",
+              "path": "manuscripts/B/b-proof-000374.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:36:56+08:00"
+            },
+            {
+              "name": "b-proof-000375.md",
+              "path": "manuscripts/B/b-proof-000375.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7629,
+              "mtime": "2026-12-22T02:37:00+08:00"
+            },
+            {
+              "name": "b-proof-000376.md",
+              "path": "manuscripts/B/b-proof-000376.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5712,
+              "mtime": "2026-12-22T02:37:04+08:00"
+            },
+            {
+              "name": "b-proof-000377.md",
+              "path": "manuscripts/B/b-proof-000377.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:37:37+08:00"
+            },
+            {
+              "name": "b-proof-000378.md",
+              "path": "manuscripts/B/b-proof-000378.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7629,
+              "mtime": "2026-12-22T02:37:39+08:00"
+            },
+            {
+              "name": "b-proof-000379.md",
+              "path": "manuscripts/B/b-proof-000379.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3078,
+              "mtime": "2026-12-22T02:37:42+08:00"
+            },
+            {
+              "name": "b-proof-000380.md",
+              "path": "manuscripts/B/b-proof-000380.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4453,
+              "mtime": "2026-12-22T02:42:03+08:00"
+            },
+            {
+              "name": "b-proof-000381.md",
+              "path": "manuscripts/B/b-proof-000381.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:41:17+08:00"
+            },
+            {
+              "name": "b-proof-000382.md",
+              "path": "manuscripts/B/b-proof-000382.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7629,
+              "mtime": "2026-12-22T02:41:21+08:00"
+            },
+            {
+              "name": "b-proof-000383.md",
+              "path": "manuscripts/B/b-proof-000383.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:42:04+08:00"
+            },
+            {
+              "name": "b-proof-000384.md",
+              "path": "manuscripts/B/b-proof-000384.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7629,
+              "mtime": "2026-12-22T02:42:07+08:00"
+            },
+            {
+              "name": "b-proof-000385.md",
+              "path": "manuscripts/B/b-proof-000385.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:42:40+08:00"
+            },
+            {
+              "name": "b-proof-000386.md",
+              "path": "manuscripts/B/b-proof-000386.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7629,
+              "mtime": "2026-12-22T02:42:43+08:00"
+            },
+            {
+              "name": "b-proof-000387.md",
+              "path": "manuscripts/B/b-proof-000387.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4202,
+              "mtime": "2026-12-22T02:42:46+08:00"
+            },
+            {
+              "name": "b-proof-000388.md",
+              "path": "manuscripts/B/b-proof-000388.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6552,
+              "mtime": "2026-12-22T02:51:15+08:00"
+            },
+            {
+              "name": "b-proof-000389.md",
+              "path": "manuscripts/B/b-proof-000389.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5476,
+              "mtime": "2026-12-22T03:16:11+08:00"
+            },
+            {
+              "name": "b-proof-000390.md",
+              "path": "manuscripts/B/b-proof-000390.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3326,
+              "mtime": "2026-12-22T02:54:13+08:00"
+            },
+            {
+              "name": "b-proof-000391.md",
+              "path": "manuscripts/B/b-proof-000391.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:51:02+08:00"
+            },
+            {
+              "name": "b-proof-000392.md",
+              "path": "manuscripts/B/b-proof-000392.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:52:06+08:00"
+            },
+            {
+              "name": "b-proof-000393.md",
+              "path": "manuscripts/B/b-proof-000393.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6301,
+              "mtime": "2026-12-22T02:52:12+08:00"
+            },
+            {
+              "name": "b-proof-000394.md",
+              "path": "manuscripts/B/b-proof-000394.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:55:28+08:00"
+            },
+            {
+              "name": "b-proof-000395.md",
+              "path": "manuscripts/B/b-proof-000395.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:55:32+08:00"
+            },
+            {
+              "name": "b-proof-000396.md",
+              "path": "manuscripts/B/b-proof-000396.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3075,
+              "mtime": "2026-12-22T02:55:34+08:00"
+            },
+            {
+              "name": "b-proof-000397.md",
+              "path": "manuscripts/B/b-proof-000397.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3075,
+              "mtime": "2026-12-22T02:55:39+08:00"
+            },
+            {
+              "name": "b-proof-000398.md",
+              "path": "manuscripts/B/b-proof-000398.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T02:59:45+08:00"
+            },
+            {
+              "name": "b-proof-000399.md",
+              "path": "manuscripts/B/b-proof-000399.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3075,
+              "mtime": "2026-12-22T02:59:50+08:00"
+            },
+            {
+              "name": "b-proof-000400.md",
+              "path": "manuscripts/B/b-proof-000400.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 538,
+              "mtime": "2026-12-22T02:59:56+08:00"
+            },
+            {
+              "name": "b-proof-000401.md",
+              "path": "manuscripts/B/b-proof-000401.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 694,
+              "mtime": "2026-12-22T02:59:59+08:00"
+            },
+            {
+              "name": "b-proof-000402.md",
+              "path": "manuscripts/B/b-proof-000402.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 463,
+              "mtime": "2026-12-22T03:00:05+08:00"
+            },
+            {
+              "name": "b-proof-000403.md",
+              "path": "manuscripts/B/b-proof-000403.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 539,
+              "mtime": "2026-12-22T03:00:15+08:00"
+            },
+            {
+              "name": "b-proof-000404.md",
+              "path": "manuscripts/B/b-proof-000404.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 622,
+              "mtime": "2026-12-22T03:00:18+08:00"
+            },
+            {
+              "name": "b-proof-000405.md",
+              "path": "manuscripts/B/b-proof-000405.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 581,
+              "mtime": "2026-12-22T03:00:22+08:00"
+            },
+            {
+              "name": "b-proof-000406.md",
+              "path": "manuscripts/B/b-proof-000406.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 581,
+              "mtime": "2026-12-22T03:00:25+08:00"
+            },
+            {
+              "name": "b-proof-000407.md",
+              "path": "manuscripts/B/b-proof-000407.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 469,
+              "mtime": "2026-12-22T03:00:27+08:00"
+            },
+            {
+              "name": "b-proof-000408.md",
+              "path": "manuscripts/B/b-proof-000408.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 648,
+              "mtime": "2026-12-22T03:00:30+08:00"
+            },
+            {
+              "name": "b-proof-000409.md",
+              "path": "manuscripts/B/b-proof-000409.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 656,
+              "mtime": "2026-12-22T03:00:32+08:00"
+            },
+            {
+              "name": "b-proof-000410.md",
+              "path": "manuscripts/B/b-proof-000410.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 499,
+              "mtime": "2026-12-22T03:00:35+08:00"
+            },
+            {
+              "name": "b-proof-000411.md",
+              "path": "manuscripts/B/b-proof-000411.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 659,
+              "mtime": "2026-12-22T03:00:39+08:00"
+            },
+            {
+              "name": "b-proof-000412.md",
+              "path": "manuscripts/B/b-proof-000412.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 528,
+              "mtime": "2026-12-22T03:00:41+08:00"
+            },
+            {
+              "name": "b-proof-000413.md",
+              "path": "manuscripts/B/b-proof-000413.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 582,
+              "mtime": "2026-12-22T03:00:48+08:00"
+            },
+            {
+              "name": "b-proof-000414.md",
+              "path": "manuscripts/B/b-proof-000414.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 580,
+              "mtime": "2026-12-22T03:00:51+08:00"
+            },
+            {
+              "name": "b-proof-000415.md",
+              "path": "manuscripts/B/b-proof-000415.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T03:01:15+08:00"
+            },
+            {
+              "name": "b-proof-000416.md",
+              "path": "manuscripts/B/b-proof-000416.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3075,
+              "mtime": "2026-12-22T03:01:22+08:00"
+            },
+            {
+              "name": "b-proof-000417.md",
+              "path": "manuscripts/B/b-proof-000417.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 621,
+              "mtime": "2026-12-22T03:01:25+08:00"
+            },
+            {
+              "name": "b-proof-000418.md",
+              "path": "manuscripts/B/b-proof-000418.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 493,
+              "mtime": "2026-12-22T03:01:27+08:00"
+            },
+            {
+              "name": "b-proof-000419.md",
+              "path": "manuscripts/B/b-proof-000419.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 571,
+              "mtime": "2026-12-22T03:01:32+08:00"
+            },
+            {
+              "name": "b-proof-000420.md",
+              "path": "manuscripts/B/b-proof-000420.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 581,
+              "mtime": "2026-12-22T03:01:34+08:00"
+            },
+            {
+              "name": "b-proof-000421.md",
+              "path": "manuscripts/B/b-proof-000421.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 557,
+              "mtime": "2026-12-22T03:01:38+08:00"
+            },
+            {
+              "name": "b-proof-000422.md",
+              "path": "manuscripts/B/b-proof-000422.md",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14442,
+              "mtime": "2026-12-22T03:05:44+08:00"
+            }
+          ],
+          "total": 219,
+          "returned": 200,
+          "truncated": true
+        },
+        "error": "",
+        "meta": {
+          "total": 219,
+          "returned": 200,
+          "truncated": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41600,
+        "prompt_cache_miss_tokens": 2211,
+        "tokens_in": 43811,
+        "tokens_out": 2976,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000203"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "manuscripts/B/b-proof-000099.md"
+        },
+        "why": "看重送口径点名的那一份（稿名里的号 == 命题号）存不存在，及其 sha 是否等于这一份正文 1263d7e6…"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/B/b-proof-000099.md",
+          "exists": false
+        },
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000099.md",
+          "exists": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43008,
+        "prompt_cache_miss_tokens": 4196,
+        "tokens_in": 47204,
+        "tokens_out": 607,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000203"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "kind": "concept"
+          },
+          "limit": 30,
+          "fields": [
+            "stmt_id",
+            "label",
+            "manuscripts",
+            "proof_routes",
+            "status"
+          ]
+        },
+        "why": "看这一批概念行的稿名与命题号是不是普遍对不上（同一道闸会不会挡住整条优化线），好把退因一次讲清给 B"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['manuscripts']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'line_range', 'manuscript_id', 'optimized', 'origin', 'page_range', 'proof_routes', 'proof_routes_problem', 'proof_sha256', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'route', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。这一格不存在为可投影列：稿号用派生列 `manuscript_id`，稿正文用 `manuscripts.read`（按路径读）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.list 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；limit: integer，返回条数上限（1-500）；offset: integer，跳过的行数；filter: object，等值过滤：{字段: 期望值}；模糊匹配请用 table.search；fields: array，字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46336,
+        "prompt_cache_miss_tokens": 1530,
+        "tokens_in": 47866,
+        "tokens_out": 4289,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000203"
+    },
+    {
+      "index": 8,
+      "shape": "final",
+      "payload": {
+        "final": "结论：这一趟**没查成**（不是「成立」，也不是「有毛病」）。verify.verify_proof 在入口的校验处提前退出，`kind=bad_manuscript_name`：稿 `manuscripts/B/b-proof-000441.md` 的稿号是 000441，而这一签要给 stmt:000099，且 000099 那一行没有 `manuscript_id`、也没有逐路径记录（`proof_routes` 为空），于是退回老口径「稿名里的号 == 命题号」。因此 `verifications/000099.jsonl` 一行未落（verify.list_verifications(000099) 仍是 0 行），也没有签发任何签。\n\n已核事实：① 正文读全（24 行），`## 证明` 正文 sha = 1263d7e6eb69d3b2f2b69aa18ca2655e1ab079506247bb99bf3a50556cc2599f，与派活给的那一串一致；② 被引面为空（verify.cited_surface: surface_n=0，not_in_ledger 空），即四件不依赖任何在册命题，不存在「引了不够格的命题」这一档；③ `manuscripts/B/b-proof-000099.md` 不存在（fs.stat exists=false）——所以我不能换路径重送，也不会拿别的稿顶替这一份正文。\n\n就正文本身逐件读过一遍：第 1 件（存在：对任意集合 V 取 E = ∅ ⊆ {{u,v}:u,v∈V}；空图 (∅,∅)）、第 2 件（与选择无关：直接给集合对，不经代表元、不作商）、第 3 件（范围与类型：V、E 为集合，u=v 退化为单点集这一情形定义未排除、照常适用）、第 4 件（无循环：只用「集合」「无序对」，不出现被定义项）——我没有找到要改的地方；但**这不是台账上的「成立」**，它没有落进 verifications/000099.jsonl 那一行，不作数。\n\n修法（B 那一侧写，我不写别人的产出）：二选一 —— ① 把这份正文转正为 `manuscripts/B/b-proof-000099.md`（正文逐字不动，sha 保持 1263d7e6…）后重送；② 或在 000099 那一行补上 `manuscript_id=000441` / 逐路径记录（proof_routes）后，用同一路径原样重送。两者任一到位，我这边同一份正文 sha 可以立刻重判。",
+        "evidence": [
+          "stmt:000099",
+          "manuscripts/B/b-proof-000441.md",
+          "verifications/000099.jsonl"
+        ],
+        "notify": {
+          "to": "t-000157",
+          "summary": "V 复核 stmt:000099 被入口的校验阻止（bad_manuscript_name）：稿 000441 的稿号与命题号 000099 对不上，没查成、未记录、未签发；请 B 转正稿名或补 manuscript_id 后重送",
+          "body": "## 这一趟的结果：没查成（不是成立 / 不是有毛病）\n\n`verify.verify_proof(statement_id=\"000099\", proof_manuscript=\"manuscripts/B/b-proof-000441.md\")` 返回 `checked=false`，`kind=bad_manuscript_name`：\n\n> `manuscripts/B/b-proof-000441.md` 的稿号是 000441，而这一签要给 stmt:000099 ⇒ 不审、不落签：签盖的必须是这一条命题自己的那一份稿（`manuscripts/<角色>/{f,b,e}-proof-<命题号>.md`）…… 行上没有 `manuscript_id` ⇒ 退回老口径「稿名里的号 == 命题号」；这一条命题还没有逐路径记录（`proof_routes` 为空）——收录那一笔要把它写上。\n\n后果：`verifications/000099.jsonl` 一行未落；`verify.list_verifications(statement_id=\"000099\")` 仍是 total=0；这一份正文（sha 1263d7e6…）没有 clean 计数、没有签发任何签（`sign_issuance.issued=false`, `signed_bit3=false`）。\n\n## 我核过的读数\n\n- 正文读全 24 行，`## 证明` 正文 sha = `1263d7e6eb69d3b2f2b69aa18ca2655e1ab079506247bb99bf3a50556cc2599f`（与派活给的一致）；\n- `verify.cited_surface` → `surface=[]`（surface_n=0，not_in_ledger 空）：四件不引任何在册命题，无「引不够格命题」这一档；\n- `table.get(statements, 000099)`：kind=concept，grade=not_applicable（概念行），statement_full 与稿 `## 命题` 逐字一致，`source_lit_id=000020`；\n- `fs.stat(manuscripts/B/b-proof-000099.md)` → exists=false：没有可替代的规范名稿。\n\n## 请 B 做的（二选一，都是 B 那一侧写）\n\n1. 把这一份正文转正成 `manuscripts/B/b-proof-000099.md`（正文逐字不动，sha 保持 `1263d7e6eb69…`），再送审；或\n2. 在 statements 000099 那一行补上 `manuscript_id=000441` / 落逐路径记录（`proof_routes`），再用 `manuscripts/B/b-proof-000441.md` 原样重送。\n\n## 对正文本身的读感（陈述，不是台账结论）\n\n四件逐条对下来我没有找到要改的地方：①存在（任意集合 V 取 E=∅⊆{{u,v}:u,v∈V}，空图 (∅,∅) 存在）；②与选择无关（直接以集合对给出，不经代表元、不作商、不排序）；③范围与类型（V、E 为集合，u=v 退化为单点集这一情形定义未排除、稿里已点明照常适用，量词域为 V）；④无循环（只用「集合」「无序对」，不出现被定义项）。但这份读感没有落进 `verifications/000099.jsonl`，按规矩不算数、也不构成签；修法到位后我在同一份正文 sha 上重判。",
+          "refs": [
+            "stmt:000099",
+            "lit:000020"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000020",
+          "ok": true,
+          "id": "000020",
+          "path": "work/handoffs.jsonl#000020",
+          "to": "B",
+          "brief": "V 复核 stmt:000099 被入口的校验阻止（bad_manuscript_name）：稿 000441 的稿号与命题号 000099 对不上，没查成、未记录、未签发；请 B 转正稿名或补 manuscript_id 后重送",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "t-000157",
+            "kind": "parent",
+            "name": "B-lit5",
+            "task_id": "t-000157",
+            "role": "B",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 B-lit5（t-000157）",
+            "why": "名册成员（parent）⇒ 手稿写角色 B，通知投实例 t-000157",
+            "delivery": "roster",
+            "manuscript_to": "B",
+            "addressed_by": "task_id"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000205",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 47104,
+        "prompt_cache_miss_tokens": 1946,
+        "tokens_in": 49050,
+        "tokens_out": 5578,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000203"
+    }
+  ],
+  "final": "结论：这一趟**没查成**（不是「成立」，也不是「有毛病」）。verify.verify_proof 在入口的校验处提前退出，`kind=bad_manuscript_name`：稿 `manuscripts/B/b-proof-000441.md` 的稿号是 000441，而这一签要给 stmt:000099，且 000099 那一行没有 `manuscript_id`、也没有逐路径记录（`proof_routes` 为空），于是退回老口径「稿名里的号 == 命题号」。因此 `verifications/000099.jsonl` 一行未落（verify.list_verifications(000099) 仍是 0 行），也没有签发任何签。\n\n已核事实：① 正文读全（24 行），`## 证明` 正文 sha = 1263d7e6eb69d3b2f2b69aa18ca2655e1ab079506247bb99bf3a50556cc2599f，与派活给的那一串一致；② 被引面为空（verify.cited_surface: surface_n=0，not_in_ledger 空），即四件不依赖任何在册命题，不存在「引了不够格的命题」这一档；③ `manuscripts/B/b-proof-000099.md` 不存在（fs.stat exists=false）——所以我不能换路径重送，也不会拿别的稿顶替这一份正文。\n\n就正文本身逐件读过一遍：第 1 件（存在：对任意集合 V 取 E = ∅ ⊆ {{u,v}:u,v∈V}；空图 (∅,∅)）、第 2 件（与选择无关：直接给集合对，不经代表元、不作商）、第 3 件（范围与类型：V、E 为集合，u=v 退化为单点集这一情形定义未排除、照常适用）、第 4 件（无循环：只用「集合」「无序对」，不出现被定义项）——我没有找到要改的地方；但**这不是台账上的「成立」**，它没有落进 verifications/000099.jsonl 那一行，不作数。\n\n修法（B 那一侧写，我不写别人的产出）：二选一 —— ① 把这份正文转正为 `manuscripts/B/b-proof-000099.md`（正文逐字不动，sha 保持 1263d7e6…）后重送；② 或在 000099 那一行补上 `manuscript_id=000441` / 逐路径记录（proof_routes）后，用同一路径原样重送。两者任一到位，我这边同一份正文 sha 可以立刻重判。",
+  "evidence": [
+    "stmt:000099",
+    "manuscripts/B/b-proof-000441.md",
+    "verifications/000099.jsonl"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "param_error",
+  "refusal_reading": "{\"data\": null, \"error\": \"statements 没有字段 ['manuscripts']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'line_range', 'manuscript_id', 'optimized', 'origin', 'page_range', 'proof_routes', 'proof_routes_problem', 'proof_sha256', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'route', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。这一格不存在为可投影列：稿号用派生列 `manuscript_id`，稿正文用 `manuscripts.read`（按路径读）\", \"meta\": {\"kind\": \"param_error\", \"table\": \"statements\"}, \"ok\": false, \"tool\": \"table.list\"}",
+  "refusal_streak": 1,
+  "counters_reset_at": 9,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 16,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000020"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p403",
+    "role": "V",
+    "prompt_sha256": "921ef70b76d1083340193d0220027c2e0f19087c66857540a006adc19cf4a5f3",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 8,
+    "tokens_in": 351155,
+    "tokens_out": 24148,
+    "usd": 0.018015,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 8,
+    "no_request_calls": 0,
+    "hit": 334336,
+    "miss": 16819,
+    "unknown_calls": 0,
+    "tokens_in": 351155,
+    "hit_rate": 0.9521,
+    "mismatched_calls": 0,
+    "saved_usd": 0.049146,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 130.688,
+  "end_ts": "2026-12-22T03:20:17+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "收工时名下还有 1 条证明没有 V 的签字（读数，不拦收工；明细：000063）",
+    "缓存读数：命中 334336 / 未命中 16819 token，命中率 95.2%（8 次调用）；按 modelcost 口径估算可省 约 0.049146 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "结论：这一趟**没查成**（不是「成立」，也不是「有毛病」）。verify.verify_proof 在入口的校验处提前退出，`kind=bad_manuscript_name`：稿 `manuscripts/B/b-proof-000441.md` 的稿号是 000441，而这一签要给 stmt:000099，且 000099 那一行没有 `manuscript_id`、也没有逐路径记录（`proof_routes` 为空），于是退回老口径「稿名里的号 == 命题号」。因此 `verifications/000099.jsonl` 一行未落（verify.list_verifications(000099) 仍是 0 行），也没有签发任何签。\n\n已核事实：① 正文读全（24 行），`## 证明` 正文 sha = 1263d7e6eb69d3b2f2b69aa18ca2655e1ab079506247bb99bf3a50556cc2599f，与派活给的那一串一致；② 被引面为空（verify.cited_surface: surface_n=0，not_in_ledger 空），即四件不依赖任何在册命题，不存在「引了不够格的命题」这一档；③ `manuscripts/B/b-proof-000099.md` 不存在（fs.stat exists=false）——所以我不能换路径重送，也不会拿别的稿顶替这一份正文。\n\n就正文本身逐件读过一遍：第 1 件（存在：对任意集合 V 取 E = ∅ ⊆ {{u,v}:u,v∈V}；空图 (∅,∅)）、第 2 件（与选择无关：直接给集合对，不经代表元、不作商）、第 3 件（范围与类型：V、E 为集合，u=v 退化为单点集这一情形定义未排除、照常适用）、第 4 件（无循环：只用「集合」「无序对」，不出现被定义项）——我没有找到要改的地方；但**这不是台账上的「成立」**，它没有落进 verifications/000099.jsonl 那一行，不作数。\n\n修法（B 那一侧写，我不写别人的产出）：二选一 —— ① 把这份正文转正为 `manuscripts/B/b-proof-000099.md`（正文逐字不动，sha 保持 1263d7e6…）后重送；② 或在 000099 那一行补上 `manuscript_id=000441` / 逐路径记录（proof_routes）后，用同一路径原样重送。两者任一到位，我这边同一份正文 sha 可以立刻重判。",
+    "evidence": [
+      "stmt:000099",
+      "manuscripts/B/b-proof-000441.md",
+      "verifications/000099.jsonl"
+    ],
+    "notify": {
+      "to": "t-000157",
+      "summary": "V 复核 stmt:000099 被入口的校验阻止（bad_manuscript_name）：稿 000441 的稿号与命题号 000099 对不上，没查成、未记录、未签发；请 B 转正稿名或补 manuscript_id 后重送",
+      "body": "## 这一趟的结果：没查成（不是成立 / 不是有毛病）\n\n`verify.verify_proof(statement_id=\"000099\", proof_manuscript=\"manuscripts/B/b-proof-000441.md\")` 返回 `checked=false`，`kind=bad_manuscript_name`：\n\n> `manuscripts/B/b-proof-000441.md` 的稿号是 000441，而这一签要给 stmt:000099 ⇒ 不审、不落签：签盖的必须是这一条命题自己的那一份稿（`manuscripts/<角色>/{f,b,e}-proof-<命题号>.md`）…… 行上没有 `manuscript_id` ⇒ 退回老口径「稿名里的号 == 命题号」；这一条命题还没有逐路径记录（`proof_routes` 为空）——收录那一笔要把它写上。\n\n后果：`verifications/000099.jsonl` 一行未落；`verify.list_verifications(statement_id=\"000099\")` 仍是 total=0；这一份正文（sha 1263d7e6…）没有 clean 计数、没有签发任何签（`sign_issuance.issued=false`, `signed_bit3=false`）。\n\n## 我核过的读数\n\n- 正文读全 24 行，`## 证明` 正文 sha = `1263d7e6eb69d3b2f2b69aa18ca2655e1ab079506247bb99bf3a50556cc2599f`（与派活给的一致）；\n- `verify.cited_surface` → `surface=[]`（surface_n=0，not_in_ledger 空）：四件不引任何在册命题，无「引不够格命题」这一档；\n- `table.get(statements, 000099)`：kind=concept，grade=not_applicable（概念行），statement_full 与稿 `## 命题` 逐字一致，`source_lit_id=000020`；\n- `fs.stat(manuscripts/B/b-proof-000099.md)` → exists=false：没有可替代的规范名稿。\n\n## 请 B 做的（二选一，都是 B 那一侧写）\n\n1. 把这一份正文转正成 `manuscripts/B/b-proof-000099.md`（正文逐字不动，sha 保持 `1263d7e6eb69…`），再送审；或\n2. 在 statements 000099 那一行补上 `manuscript_id=000441` / 落逐路径记录（`proof_routes`），再用 `manuscripts/B/b-proof-000441.md` 原样重送。\n\n## 对正文本身的读感（陈述，不是台账结论）\n\n四件逐条对下来我没有找到要改的地方：①存在（任意集合 V 取 E=∅⊆{{u,v}:u,v∈V}，空图 (∅,∅) 存在）；②与选择无关（直接以集合对给出，不经代表元、不作商、不排序）；③范围与类型（V、E 为集合，u=v 退化为单点集这一情形定义未排除、稿里已点明照常适用，量词域为 V）；④无循环（只用「集合」「无序对」，不出现被定义项）。但这份读感没有落进 `verifications/000099.jsonl`，按规矩不算数、也不构成签；修法到位后我在同一份正文 sha 上重判。",
+      "refs": [
+        "stmt:000099",
+        "lit:000020"
+      ]
+    }
+  },
+  "task_id": "t-000203"
+}

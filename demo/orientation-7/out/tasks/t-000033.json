@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T01:58:49+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1936,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核 manuscripts/F/f-proof-000019.md（稿号 000019，正文 sha 1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed）：判「成立」，findings 为空（零 finding）。\\n\\n逐条核过：\\n- 第 1 步（T_弱 分档）与 stmt:000024 的 (1) 逐条一致（n 偶 = n/2；n≡1 (4) = (n−1)/2；n≡3 (4) = (n−3)/2），且 stmt:000024 等级 pre_theorem（可引）。\\n- 第 2 步（K_min^弱 分档）与 stmt:000026 的 (2)(3) 一致（n≥4 偶 = 3；n≥5 奇 = 4），等级 pre_theorem（可引）。\\n- 第 3 步六个有限情形逐个算：n=4 (2<3)、5 (2<4)、6 (3=3)、7 (2<4)、9 (4=4)、11 (4=4)，全对。\\n- 第 4 步 n≥8 偶：n/2≥4>3 ✓；第 5 步 n≡1 (4)、n≥13：(n−1)/2≥6>4 ✓；第 6 步 n≡3 (4)、n≥15：(n−3)/2≥6>4 ✓。\\n- 第 7 步合并覆盖无遗漏：n≥8 的偶数由第 4 步；奇数按模 4 分两支，9 与 11 由第 3 步，其余（13,17,… 与 15,19,…）由第 5、6 步。\\n- 六条角度的落点：前提（未多用假设）、计算、逻辑（情形划分穷尽、无循环）、强度（命题与两被引命题的结论一致，无加强）、台账一致、依赖面（依赖段两行，指向第 1–7 步，无该引未引）。\\n\\n工具读数：verify.verify_proof 返回 verdict=成立 / findings=[]；verification_id u-000178；台账 verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl；连续 2/2 成立，签块由收方秘书 secretary:F 落进该稿（未在册那一档）；已自动开出收录义务 t-000035 并按角色地址通知 B。\\n\\n（报告质量读数：本次未逐条记 citation_checks 明细，属 report_gap，非缺陷。）\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\V-20261222-015849-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "9d5ea225ecb513e567f75f9f60b2ce93eff9ea5b06ff5a070f6b12945a246f27",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000033"
+}

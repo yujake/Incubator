@@ -1,0 +1,24 @@
+{
+ "action": "run_once",
+ "at": "2026-12-22T06:43:38+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1952,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"A.run_once 这一趟无待办可领：own.run_once 返回 processed=0、skipped_reason='no_pending_request'、queue_pending=0、pending_total=0。核对读数：search_requests 全表 6 条（r-000001..r-000006）全部 done=true 且 outcome 已终局（r-000001/r-000006 = all_rejected，r-000002..r-000005 = ok，result_lit_ids 分别 000008/000009、000018/000019、000008/000009、000020/000021/000022）；lit.stage_list(request_id='*', status='pending') 计数 pending=0（admitted=5、rejected=29），run_once 的 clear_stage 显示 5 个委托（r-000002..r-000006）每一行都已 cleared_at ⇒ 收尾「待裁表清空」这一闸已过。顺手做了一次便宜的只读验证，把上一趟留的 precise 线索落地：search.literature(topic='Turán-type and tiling problems in oriented graphs', mode='precise') 回 1 条、is_new=false、existing_lit_id=000014 —— 该篇已在册，table.get 显示 download.status=ok / fulltext=ok（601381 字节、抽读 108310 字、processed=true），所以它不算缺口、不需要立新委托。库内 23 行全部 processed=true、全部带盘上全文。仍开着的缺口如实报：q:000001 已 answered（r-000006 两轮检索 all_rejected：no_fulltext=1 + rejected_off_topic=1），本地书架仍无直接对 T_弱(n) ≥ K_min^弱(n) 这一路的文献；q:000002（n∈{1,2} 取空值边界）status=open 且无 waiting_request_ids。若要我接着查，下次该走的是 walk_citations forward 的另两条线索（Lo 2026「From Finding a Spanning Subgraph H to an H-Factor」、「Anti-Directed Cycle-Factors in Oriented Graphs」）用 precise 拿 provider 的 pdf_url —— 那需要一个新的委托号，这一趟没有派给我。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\A-20261222-064338-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 11, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "feb25227ff55ae36e341196836e241de8c7c401668cc3e82b330beda3e7c3b51",
+ "readings": {},
+ "role": "A",
+ "status": "done",
+ "task_id": "t-000278"
+}

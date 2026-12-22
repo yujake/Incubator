@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T02:37:35+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2486,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"小 n 穷举核验完成，结果 supports（numeric 档 ⇒ cross_check / strong_conjecture，不构成证明）。有效实验两行：exp:000029（主读数，exit_code=0，runtime 13.25s，code/exp/exp-000029.py sha256 af4390bb…）与 exp:000030（补强定向精确判定，exit_code=0，4.875s，code/exp/exp-000030.py sha256 880b5e53…）；exp:000028 因同构去重缺陷（canonical 非严格不变量，类数偏大： (8,3)=12 应为 6、(9,4)=36 应为 16）已由 exp:000029 取代并 verify.void_experiment 撤销（superseded）。读数（精确回溯 iso 去重，类数已与已知值对账）：n=3 K_3={2}: C_3 weak/strong 均有；n=4: (4,2) 无、(4,3) 仅 weak；n=5: (5,2) 无、(5,4) 仅 weak；n=6: (6,3) 2 类中 1 有 weak/strong（棱柱），(6,4),(6,5) 全有；n=7: (7,4) 2/2 weak、0 strong；n=8: (8,3) 6 类中 5 连通无桥、1 有 weak、0 strong，(8,4) 6/6 全连通无桥、5 weak、0 strong，(8,5),(8,6),(8,7) weak 全有、strong 全 0；n=9: (9,4) 16 类全连通无桥、14 weak、8 strong（与 exp:000001 旧日志 8/8 一致），(9,6) 4/4、(9,8) 1/1 weak 与 strong 均有。极值核验：T_弱(3) 空值、T_弱(4)=2、T_弱(5)=2、T_弱(6)=3、T_弱(7)=2、T_弱(8)=4、T_弱(9)=4 与 stmt:000024 一致；K_min^弱(3)=2、K_min^弱(4)=3、K_min^弱(5)=4、K_min^弱(6)=3、K_min^弱(7)=4、K_min^弱(8)=3、K_min^弱(9)=4 与 stmt:000026 一致；T_强(6)=3、T_强(9)=4 与 stmt:000027 一致；K_min^强(6)=3、K_min^强(9)=4 与 stmt:000012 一致；3∤n 退化档（stmt:000023 (2)）：n=4 全空间 3^6=729 定向、n=5 全空间 3^10=59049 定向中 c_D(v)=1 ∀v 的状态数均为 0（n=3 有 2 个，与 3|n 不矛盾），且 n=4,5,7,8 枚举出的连通无桥正则图上 strong 计数全为 0 — 支持。局限如实记：weak_witness 的 DFS 对三角形覆盖是完备的（任一弱定向都对应一组相容有向三角形覆盖）；strong 在 exp:000029 里只试 part-order 交叉边定向（不完备），已由 exp:000030 对 (3,2)、(6,*)、(9,2)、(9,4) 做全 K3-因子 × 循环定向 × 全交叉边枚举（精确），(9,6)/(9,8) 因交叉边数 >12 跳过枚举但 exp:000029 已给出 strong 见证（存在侧成立）。无 refutes，无 counterexample。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\E-20261222-023735-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 49, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "b77c9908d60e408e7422dc7fc2c1b691366652f04e9192d07c894f7da8ca33d5",
+ "readings": {},
+ "role": "E",
+ "status": "done",
+ "task_id": "t-000053"
+}

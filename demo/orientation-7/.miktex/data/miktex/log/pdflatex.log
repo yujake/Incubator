@@ -1,66 +1,42 @@
-2026-12-20 15:04:13,147+0800 INFO  pdflatex - this process (33568) started by python in directory D:\Incubator\projects\orientation-7\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
-2026-12-20 15:04:13,147+0800 INFO  pdflatex - running on Windows 10.0.26300
-2026-12-20 15:04:13,165+0800 INFO  pdflatex - running One MiKTeX Utility to refresh the file name database
-2026-12-20 15:04:13,170+0800 INFO  pdflatex.core - start process: miktex --enable-installer --quiet fndb refresh
-2026-12-20 15:04:16,936+0800 INFO  pdflatex - running One MiKTeX Utility to create font map files
-2026-12-20 15:04:16,937+0800 INFO  pdflatex.core - start process: miktex --enable-installer --quiet fontmaps configure
-2026-12-20 15:04:21,257+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
-2026-12-20 15:04:21,285+0800 INFO  pdflatex - allowing known shell commands
-2026-12-20 15:04:21,321+0800 INFO  pdflatex - going to create file: pdflatex.fmt
-2026-12-20 15:04:21,321+0800 INFO  pdflatex.core - start process: miktex --enable-installer formats build pdflatex --engine pdftex
-2026-12-20 15:04:33,247+0800 INFO  pdflatex - this process (33568) finishes with exit code 0
-2026-12-20 15:04:33,258+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
-2026-12-20 15:04:33,650+0800 INFO  pdflatex - this process (38096) started by python in directory D:\Incubator\projects\orientation-7\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
-2026-12-20 15:04:33,650+0800 INFO  pdflatex - running on Windows 10.0.26300
-2026-12-20 15:04:33,652+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
-2026-12-20 15:04:33,656+0800 INFO  pdflatex - allowing known shell commands
-2026-12-20 15:04:34,403+0800 INFO  pdflatex - this process (38096) finishes with exit code 0
-2026-12-20 15:04:34,404+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
-2026-12-20 15:06:06,473+0800 INFO  pdflatex - this process (34652) started by python in directory D:\Incubator\projects\orientation-7\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
-2026-12-20 15:06:06,473+0800 INFO  pdflatex - running on Windows 10.0.26300
-2026-12-20 15:06:06,476+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
-2026-12-20 15:06:06,479+0800 INFO  pdflatex - allowing known shell commands
-2026-12-20 15:06:07,296+0800 INFO  pdflatex - this process (34652) finishes with exit code 0
-2026-12-20 15:06:07,298+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
-2026-12-20 15:06:07,748+0800 INFO  pdflatex - this process (29788) started by python in directory D:\Incubator\projects\orientation-7\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
-2026-12-20 15:06:07,748+0800 INFO  pdflatex - running on Windows 10.0.26300
-2026-12-20 15:06:07,750+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
-2026-12-20 15:06:07,753+0800 INFO  pdflatex - allowing known shell commands
-2026-12-20 15:06:08,512+0800 INFO  pdflatex - this process (29788) finishes with exit code 0
-2026-12-20 15:06:08,514+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
-2026-12-20 15:06:50,925+0800 INFO  pdflatex - this process (37568) started by python in directory D:\Incubator\projects\orientation-7\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
-2026-12-20 15:06:50,925+0800 INFO  pdflatex - running on Windows 10.0.26300
-2026-12-20 15:06:50,927+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
-2026-12-20 15:06:50,930+0800 INFO  pdflatex - allowing known shell commands
-2026-12-20 15:06:51,748+0800 INFO  pdflatex - this process (37568) finishes with exit code 0
-2026-12-20 15:06:51,749+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
-2026-12-20 15:06:52,191+0800 INFO  pdflatex - this process (33152) started by python in directory D:\Incubator\projects\orientation-7\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
-2026-12-20 15:06:52,192+0800 INFO  pdflatex - running on Windows 10.0.26300
-2026-12-20 15:06:52,193+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
-2026-12-20 15:06:52,196+0800 INFO  pdflatex - allowing known shell commands
-2026-12-20 15:06:52,943+0800 INFO  pdflatex - this process (33152) finishes with exit code 0
-2026-12-20 15:06:52,944+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
-2026-12-20 15:54:20,639+0800 INFO  pdflatex - this process (34352) started by python in directory D:\Incubator\projects\orientation-7\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
-2026-12-20 15:54:20,640+0800 INFO  pdflatex - running on Windows 10.0.26300
-2026-12-20 15:54:20,642+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
-2026-12-20 15:54:20,645+0800 INFO  pdflatex - allowing known shell commands
-2026-12-20 15:54:21,505+0800 INFO  pdflatex - this process (34352) finishes with exit code 0
-2026-12-20 15:54:21,507+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
-2026-12-20 15:54:21,889+0800 INFO  pdflatex - this process (34048) started by python in directory D:\Incubator\projects\orientation-7\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
-2026-12-20 15:54:21,890+0800 INFO  pdflatex - running on Windows 10.0.26300
-2026-12-20 15:54:21,892+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
-2026-12-20 15:54:21,895+0800 INFO  pdflatex - allowing known shell commands
-2026-12-20 15:54:22,600+0800 INFO  pdflatex - this process (34048) finishes with exit code 0
-2026-12-20 15:54:22,602+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
-2026-12-20 16:25:41,450+0800 INFO  pdflatex - this process (31208) started by python in directory D:\Incubator\projects\orientation-7\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
-2026-12-20 16:25:41,450+0800 INFO  pdflatex - running on Windows 10.0.26300
-2026-12-20 16:25:41,453+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
-2026-12-20 16:25:41,457+0800 INFO  pdflatex - allowing known shell commands
-2026-12-20 16:25:42,304+0800 INFO  pdflatex - this process (31208) finishes with exit code 0
-2026-12-20 16:25:42,306+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
-2026-12-20 16:25:42,728+0800 INFO  pdflatex - this process (36152) started by python in directory D:\Incubator\projects\orientation-7\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
-2026-12-20 16:25:42,728+0800 INFO  pdflatex - running on Windows 10.0.26300
-2026-12-20 16:25:42,731+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
-2026-12-20 16:25:42,736+0800 INFO  pdflatex - allowing known shell commands
-2026-12-20 16:25:43,560+0800 INFO  pdflatex - this process (36152) finishes with exit code 0
-2026-12-20 16:25:43,561+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
+2026-12-22 04:36:53,659+0800 INFO  pdflatex - this process (40916) started by python in directory D:\Incubator\projects\orientation-10\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
+2026-12-22 04:36:53,659+0800 INFO  pdflatex - running on Windows 10.0.26300
+2026-12-22 04:36:53,683+0800 INFO  pdflatex - running One MiKTeX Utility to refresh the file name database
+2026-12-22 04:36:53,690+0800 INFO  pdflatex.core - start process: miktex --enable-installer --quiet fndb refresh
+2026-12-22 04:36:57,875+0800 INFO  pdflatex - running One MiKTeX Utility to create font map files
+2026-12-22 04:36:57,875+0800 INFO  pdflatex.core - start process: miktex --enable-installer --quiet fontmaps configure
+2026-12-22 04:37:02,688+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
+2026-12-22 04:37:02,726+0800 INFO  pdflatex - allowing known shell commands
+2026-12-22 04:37:02,765+0800 INFO  pdflatex - going to create file: pdflatex.fmt
+2026-12-22 04:37:02,765+0800 INFO  pdflatex.core - start process: miktex --enable-installer formats build pdflatex --engine pdftex
+2026-12-22 04:37:15,638+0800 INFO  pdflatex - this process (40916) finishes with exit code 0
+2026-12-22 04:37:15,652+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
+2026-12-22 04:37:16,211+0800 INFO  pdflatex - this process (41324) started by python in directory D:\Incubator\projects\orientation-10\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
+2026-12-22 04:37:16,211+0800 INFO  pdflatex - running on Windows 10.0.26300
+2026-12-22 04:37:16,214+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
+2026-12-22 04:37:16,217+0800 INFO  pdflatex - allowing known shell commands
+2026-12-22 04:37:16,662+0800 INFO  pdflatex - this process (41324) finishes with exit code 0
+2026-12-22 04:37:16,665+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
+2026-12-22 05:09:37,954+0800 INFO  pdflatex - this process (51136) started by python in directory D:\Incubator\projects\orientation-10\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
+2026-12-22 05:09:37,954+0800 INFO  pdflatex - running on Windows 10.0.26300
+2026-12-22 05:09:37,956+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
+2026-12-22 05:09:37,960+0800 INFO  pdflatex - allowing known shell commands
+2026-12-22 05:09:38,382+0800 INFO  pdflatex - this process (51136) finishes with exit code 0
+2026-12-22 05:09:38,384+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
+2026-12-22 05:09:38,859+0800 INFO  pdflatex - this process (45324) started by python in directory D:\Incubator\projects\orientation-10\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
+2026-12-22 05:09:38,859+0800 INFO  pdflatex - running on Windows 10.0.26300
+2026-12-22 05:09:38,861+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
+2026-12-22 05:09:38,865+0800 INFO  pdflatex - allowing known shell commands
+2026-12-22 05:09:39,268+0800 INFO  pdflatex - this process (45324) finishes with exit code 0
+2026-12-22 05:09:39,270+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
+2026-12-22 06:27:46,130+0800 INFO  pdflatex - this process (49764) started by python in directory D:\Incubator\projects\orientation-10\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
+2026-12-22 06:27:46,131+0800 INFO  pdflatex - running on Windows 10.0.26300
+2026-12-22 06:27:46,132+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
+2026-12-22 06:27:46,137+0800 INFO  pdflatex - allowing known shell commands
+2026-12-22 06:27:46,571+0800 INFO  pdflatex - this process (49764) finishes with exit code 0
+2026-12-22 06:27:46,573+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.
+2026-12-22 06:27:47,034+0800 INFO  pdflatex - this process (48984) started by python in directory D:\Incubator\projects\orientation-10\out\package with command line: pdflatex -interaction=nonstopmode -halt-on-error main.tex
+2026-12-22 06:27:47,035+0800 INFO  pdflatex - running on Windows 10.0.26300
+2026-12-22 06:27:47,037+0800 INFO  pdflatex - this is MiKTeX-PDFTEX 4.26.0 (1.40.29) (MiKTeX 26.2)
+2026-12-22 06:27:47,041+0800 INFO  pdflatex - allowing known shell commands
+2026-12-22 06:27:47,450+0800 INFO  pdflatex - this process (48984) finishes with exit code 0
+2026-12-22 06:27:47,451+0800 WARN  pdflatex - minor issue: It has been a long time since a MiKTeX administrator has checked for updates.

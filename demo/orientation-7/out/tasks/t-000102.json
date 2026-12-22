@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T02:38:58+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1480,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核完成：对 manuscripts/B/b-proof-000316.md（stmt:000021，正文 sha 6667ccd2e836acab5cea6cee4d1b2b081260a84dfe9b116a2a41188f8a8d2272）整体重读后，结论为\\\"成立\\\"，findings 为空。六条角度逐条核过：① 前提 —— 命题列的八对 (n,k) 与 stmt:000013(2) 的四条前提（n≥6、3|n、d≥2n/3、nd 偶）逐条对得上，取 d:=k 明写，连通与无桥两个假设在第1步被显式声明不使用（未偷加假设、未偷偷加强）；② 计算 —— 第2步逐对核算：2n/3 = 4/6/8，八对 k = 4,5,6,8,8,9,10,11 分别 ≥ 之；nk = 24,30,54,72,96,108,120,132 全为偶；两处算术无误；③ 逻辑 —— 第3步收口方向正确（假设 ⇒ 前提 ⇒ 结论），无循环依赖；④ 强度 —— 结论逐字等于命题结论，无增强；⑤ 台账一致 —— 手稿 ## 命题 与 statements 000021 的 statement_full 一致；⑥ 依赖面 —— ## 依赖 段列 stmt:000013（grade=pre_theorem，够格被引，用法 verdict=consistent）。零 finding，故判成立。台账已落 verifications/000021.jsonl#v-000026；框架侧现数两道门均过（streak 2/2，terminal=signed，issue 已落，稿上签块由收方秘书落回）。签的落位不在我手上。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\V-20261222-023858-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 5, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "dd9487c22bd66370388f8d2b83d861fbee9b2586b145c96e2f1961e7b8b5f6c0",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000102"
+}

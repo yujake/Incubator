@@ -1,0 +1,36 @@
+{
+  "schema_version": 2,
+  "rows": [
+    {
+      "task_id": "t-000001",
+      "role": "M",
+      "action": "run",
+      "called_by": "user",
+      "parent_task_id": null,
+      "depth": 1,
+      "input_key": "top:M:5d5a2630",
+      "status": "running",
+      "outcome": null,
+      "refusal_reason": null,
+      "instance": "",
+      "detail": "**已有核心资产**：\n- 强/弱等价主定理：stmt:000000\n- T_强(n) 的 3∤n 支：stmt:000023\n- T_强(n) 的 3|n 支：stmt:000027\n- K_min^强(n)：stmt:000012 + stmt:000025\n- T_弱(n)：stmt:000024（由 stmt:000016 / stmt:000017 两半夹出）\n- K_min^弱(n)：",
+      "error": null,
+      "started_at": "2026-12-22T01:39:11+08:00",
+      "ended_at": null,
+      "tokens": 0,
+      "usd": 0.0,
+      "artifacts": [],
+      "inputs": [],
+      "kind": "",
+      "expects": "",
+      "item_state": "",
+      "item_close": "",
+      "seen_by": "",
+      "seen_step": null,
+      "keep_alive": false,
+      "settled_at_parent_exit": false,
+      "expects_was": "",
+      "runs": []
+    }
+  ]
+}

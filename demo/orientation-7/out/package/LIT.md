@@ -1,7 +1,7 @@
 # 文献清单（框架从 `literature` 台账逐行现算）
 
 > 本文件由框架在落论文包时（`doc.write_mapping`）从 `literature` 台账渲染，不要手写。
-> 共 16 行；其中落盘哈希 16 行、有 DOI 14 行。标题只说它真装的东西：有 DOI 才写「含 DOI」；落盘哈希按行给，没有的行写「没有落盘哈希」——不把空串印成「含落盘哈希」。
+> 共 23 行；其中落盘哈希 23 行、有 DOI 21 行。标题只说它真装的东西：有 DOI 才写「含 DOI」；落盘哈希按行给，没有的行写「没有落盘哈希」——不把空串印成「含落盘哈希」。
 
 - `lit:000000` A discrepancy version of the Hajnal–Szemerédi theorem（2020） · 类型：J · DOI `10.1017/s0963548320000516` · path `000000/discrepancy-version-hajnal-szemeredi.pdf` · sha256 `dc06528e31b2cce7edbfb2ef5ebe7116ab82d7a1147af32ef70513c40c35ff4c` · status `ok` · bytes 234697
 - `lit:000001` On Directed Versions of the Hajnal–Szemerédi Theorem（2015） · 类型：J · DOI `10.1017/s0963548315000036` · path `000001/directed-hajnal-szemeredi.pdf` · sha256 `26bb5bf666b9321f16e40c8bc82471e17e0a89283b653b303a4feb248bebe9d5` · status `ok` · bytes 523301
@@ -19,3 +19,10 @@
 - `lit:000013` Maximal sets of triangle-factors（1994） · 类型：J · path `000013/maximal-sets-of-triangle-factors.pdf` · sha256 `f23ead616478846cfd1c32089578cf7c6e4dc5ba2cd8f022d2c64b896c11e5d1` · status `ok` · bytes 3456828
 - `lit:000014` Turán-type and tiling problems in oriented graphs（2026） · 类型：EB · DOI `10.48550/arxiv.2603.21971` · path `000014/tur-n-type-and-tiling-problems-in-oriented-graphs-r-000002-slot-000006.pdf` · sha256 `12161ef99f6bb34ce06dcd4a5fdbe15d36cb5c24cd712129611338a4bf5a3d95` · status `ok` · bytes 601381
 - `lit:000015` Ramsey--Turán Factors of Non-directed Oriented Cycles in Oriented Graphs（2026） · 类型：EB · DOI `10.48550/arxiv.2608.08591` · path `000015/ramsey-turan-factors-non-directed-oriented-cycles.pdf` · sha256 `2b1c588b4beb7ce8b5a541912c8644f15f5a5f1f38171d8f6c15eb6da7ec3af2` · status `ok` · bytes 404230
+- `lit:000016` Waiter–Client triangle-factor game on the edges of the complete graph（2021） · 类型：J · DOI `10.1016/j.ejc.2021.103356` · path `000016/waiter-client-triangle-factor-game.pdf` · sha256 `ba4a11e7b8039fe144c5fe4f0dfa15dfb7fc9318e649df4b4e0aae40444aa5ab` · status `ok` · bytes 158007
+- `lit:000017` Corradi and Hajnal's Theorem for Sparse Random Graphs（2012） · 类型：J · DOI `10.1017/s0963548311000642` · path `000017/corradi-hajnal-sparse-random-graphs.pdf` · sha256 `daec164ead01afddbc0c518ebf28ae6c320608e659e3d02a757918207b52ba17` · status `ok` · bytes 374477
+- `lit:000018` Transitive triangle tilings in oriented graphs（2017） · 类型：J · DOI `10.1016/j.jctb.2016.12.004` · path `000018/transitive-triangle-tilings-in-oriented-graphs.pdf` · sha256 `e22459f9c63a6024a4e08d5637edffbc425bf004706a58f5a8910711d15d40bd` · status `ok` · bytes 321365
+- `lit:000019` A note on some embedding problems for oriented graphs（2011） · 类型：J · DOI `10.1002/jgt.20586` · path `000019/a-note-on-some-embedding-problems-for-oriented-graphs.pdf` · sha256 `e6c9c036d33c88ce693ca5b6642bb29835d1689e6fb052a5930010f670953eea` · status `ok` · bytes 124416
+- `lit:000020` Fractional Triangle Decompositions in Graphs with Large Minimum Degree（2016） · 类型：J · DOI `10.1137/15m1014310` · path `000020/fractional-triangle-decompositions-in-graphs-with-large-minimum-degree.pdf` · sha256 `7251fa6e037bcd9780c4d1b6c2e2a1fd60597a68ac8590a6c78b99088139cea8` · status `ok` · bytes 117133
+- `lit:000021` Progress towards Nash-Williams' conjecture on triangle decompositions（2020） · 类型：J · DOI `10.1016/j.jctb.2020.09.008` · path `000021/progress-towards-nash-williams-conjecture-on-triangle-decompositions.pdf` · sha256 `18908f6200cc861736cfafa8a04d7187d19af149a0cdf9541715f8ddcf25a130` · status `ok` · bytes 318101
+- `lit:000022` Fractional triangle decompositions of dense $3$-partite graphs（2019） · 类型：J · DOI `10.4310/joc.2019.v10.n2.a5` · path `000022/fractional-triangle-decompositions-of-dense-3-partite-graphs.pdf` · sha256 `c9ed176590506ba685c3e1f8ed7a6756d46a37a66f44ee7de13a5f8ece916cdb` · status `ok` · bytes 275671

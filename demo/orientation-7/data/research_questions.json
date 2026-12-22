@@ -1,4 +1,72 @@
 {
   "schema_version": 2,
-  "rows": []
+  "rows": [
+    {
+      "question_id": "000000",
+      "question": "对一切整数 n ≥ 4，是否有 T_强(n) ≥ T_弱(n)，且等号成立当且仅当 n ∈ {6, 9}？（T_强、T_弱 按 stmt:000027 / stmt:000023 / stmt:000024 的定义；n = 3 与 n ≤ 2 时二者同为取空值）",
+      "origin": "agent-D-extremes-gaps",
+      "related_concept_ids": [],
+      "related_relation_ids": [],
+      "status": "answered",
+      "priority": "high",
+      "evidence_lit_ids": [],
+      "waiting_request_ids": [
+        "r-000001"
+      ],
+      "gap_reason": "四种极值各自的读数已在册（stmt:000027 / 000023 / 000024），但两条阈值之间没有在册比较命题 —— 在册比较只有 stmt:000062（T_强 vs K_min^强）。由 stmt:000027 与 stmt:000024 代入可算，但未登记，属真实缺口。\n[q:000000] origin=agent-D-extremes-gaps；研究问题：对一切整数 n ≥ 4，是否有 T_强(n) ≥ T_弱(n)，且等号成立当且仅当 n ∈ {6, 9}？（T_强、T_弱 按 stmt:000027 / stmt:000023 / stmt:000024 的定义；n = 3 与 n ≤ 2 时二者同为取空值）；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 30 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'对一切整数': 0, '是否有': 0, '且等号成立当且仅当': 0, '{6': 0, '9}': 0, 'stmt': 0, '000027': 0, '000023': 0, '000024': 0, '的定义': 0, '时二者同为取空值': 0, '对一': 0, '一切': 0, '切整': 0, '整数': 0, '且等': 0, '等号': 0, '号成': 0, '成立': 0, '立当': 0, '当且': 0, '且仅': 0, '仅当': 0, '时二': 0, '二者': 0, '者同': 0, '同为': 0, '为取': 0, '取空': 0, '空值': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）",
+      "notes": "第 31 步由 D 立题：四极值覆盖盘点时发现。\n[2026-12-22T02:15:01+08:00] [submit_gap] 证据不足（触发判据 a_no_keyword_hit/b_low_degree_unverified），已向 A 提交查询请求 r-000001（topic=对一切整数 n ≥ 4，是否有 T_强(n) ≥ T_弱(n)，且等号成立当且…，mode=topical）\n[research] 置信度=low（判据：a_no_keyword_hit/b_low_degree_unverified；证据 0 条，quote_verified=True 0 条；C 查询成功 1/1；LLM=yes）\n[2026-12-22T03:36:25+08:00] 第 59 步（收口）：本问题已由 V 签证明稿回答 —— manuscripts/F/f-proof-000020.md（正文 sha 89c9f77c232d01b787ad2aadcba0e3ddc8daecfaf8eb61f12c08ade6c5c508e7，V 台账 verifications/pending/89c9f77c232d01b787ad2aadcba0e3ddc8daecfaf8eb61f12c08ade6c5c508e7.jsonl#u-000180，判词「成立」2/2）：对一切整数 n≥4，T_强(n) ≥ T_弱(n)，等号成立 ⟺ n∈{6,9}。口径说明：D.assess 的 analyze_gaps 三条判据查的是文献关系图（本库 relations 0 行）⇒ 对这类「由在册定理直接合成」的推论一律回 insufficient，那是判据口径的失效（RESEARCH.md「尝试与失败」失败 1），不是缺证据；本问题的证据是带 V 签的证明稿。据此推 answered，等待集里的 r-000001 不再需要。\n已由 V 签证明稿 manuscripts/F/f-proof-000020.md 回答（正文 sha 89c9f77c232d01b787ad2aadcba0e3ddc8daecfaf8eb61f12c08ade6c5c508e7，V 台账 u-000180 判「成立」2/2）：对一切整数 n≥4，T_强(n) ≥ T_弱(n)，等号成立 ⟺ n∈{6,9}。等待集里的 r-000001 不再需要（该检索请求源于 analyze_gaps 的文献关系图判据口径失效，非缺证据）。",
+      "created_at": "2026-12-22T01:51:47+08:00",
+      "updated_at": "2026-12-22T03:36:32+08:00",
+      "kind": "gap",
+      "contradiction_relation_ids": [],
+      "contradiction_rounds": 0,
+      "contradiction_verdict": null,
+      "contradiction_request_ids": [],
+      "relation_chain": []
+    },
+    {
+      "question_id": "000001",
+      "question": "对一切整数 n ≥ 4，是否有：T_弱(n) ≥ K_min^弱(n) 在 n ∈ {4,5,7} 时失败，等号恰在 n ∈ {6,9,11} 成立，其余 n ≥ 8 严格大于？（T_弱 按 stmt:000024，K_min^弱 按 stmt:000026；在册只有强版本的比较 stmt:000062，弱版本没有对应命题）",
+      "origin": "agent-D-extremes-gaps",
+      "related_concept_ids": [],
+      "related_relation_ids": [],
+      "status": "answered",
+      "priority": "high",
+      "evidence_lit_ids": [],
+      "waiting_request_ids": [
+        "r-000006"
+      ],
+      "gap_reason": "在册比较命题只有 stmt:000062（T_强 与 K_min^强），T_弱 与 K_min^弱 的相对位置没有任何命题覆盖；由 stmt:000024 与 stmt:000026 代入可算出，但未登记。\n[q:000001] origin=agent-D-extremes-gaps；研究问题：对一切整数 n ≥ 4，是否有：T_弱(n) ≥ K_min^弱(n) 在 n ∈ {4,5,7} 时失败，等号恰在 n ∈ {6,9,11} 成立，其余 n ≥ 8 严格大于？（T_弱 按 stmt:000024，K_min^弱 按 stmt:000026；在册只有强版本的比较 stmt:000062，弱版本没有对应命题）；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 38 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'对一切整数': 0, '是否有': 0, 'min': 0, '{4': 0, '7}': 0, '时失败': 0, '等号恰在': 0, '{6': 0, '11}': 0, '成立': 0, '其余': 0, '严格大于': 0, 'stmt': 0, '000024': 0, '000026': 0, '在册只有强版本的比较': 0, '000062': 0, '弱版本没有对应命题': 0, '对一': 0, '一切': 0, '切整': 0, '整数': 0, '在册': 0, '册只': 0, '只有': 0, '有强': 0, '强版': 0, '版本': 0, '本的': 0, '的比': 0, '比较': 0, '弱版': 0, '本没': 0, '没有': 0, '有对': 0, '对应': 0, '应命': 0, '命题': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）",
+      "notes": "第 39 步由 D 立题（四极值覆盖盘点：弱侧比较缺口）。\n[2026-12-22T03:36:38+08:00] 第 60 步（收口）：本问题已由 V 签证明稿回答 —— manuscripts/F/f-proof-000019.md（正文 sha 1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed，V 台账 verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl#u-000178，判词「成立」2/2）：n∈{4,5,7} 时 T_弱(n) < K_min^弱(n)；n∈{6,9,11} 相等；n≥8 且 n∉{9,11} 时 T_弱(n) > K_min^弱(n)。与本题面逐档一致（题面的「其余 n≥8 严格大于」即 n≥8 且 n∉{9,11}）。口径同 q:000000：analyze_gaps 查的是文献关系图，对这类合成推论一律回 insufficient，属判据口径失效，不是缺证据，因此不再向 A 提交检索请求。\n[2026-12-22T03:36:47+08:00] [submit_gap] 证据不足（触发判据 a_no_keyword_hit/b_low_degree_unverified），已向 A 提交查询请求 r-000006（topic=对一切整数 n ≥ 4，是否有：T_弱(n) ≥ K_min^弱(n) 在 n…，mode=topical）\n从 needs_evidence 回到 researching：证据已在（V 签稿 manuscripts/F/f-proof-000019.md）；r-000006 是 analyze_gaps 文献关系图判据口径失效的副作用，不构成待等证据。\n已由 V 签证明稿 manuscripts/F/f-proof-000019.md 回答（正文 sha 1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed，V 台账 u-000178 判「成立」2/2）：n∈{4,5,7} 时 T_弱(n) < K_min^弱(n)；n∈{6,9,11} 相等；其余 n≥8 严格大于。等待集里的 r-000006 不再需要（源于 analyze_gaps 文献关系图判据口径失效，非缺证据）。",
+      "created_at": "2026-12-22T01:55:31+08:00",
+      "updated_at": "2026-12-22T03:37:18+08:00",
+      "kind": "gap",
+      "contradiction_relation_ids": [],
+      "contradiction_rounds": 0,
+      "contradiction_verdict": null,
+      "contradiction_request_ids": [],
+      "relation_chain": []
+    },
+    {
+      "question_id": "000002",
+      "question": "对 n ∈ {1, 2}，是否有：K_n = ∅ 从而 T_强(n) 与 K_min^强(n) 同为取空值？（在册的 T_强 与 K_min^强 命题 stmt:000023 / 000025 / 000027 都只在 n ≥ 3 陈述，而 T_弱 与 K_min^弱 —— stmt:000024(3) / stmt:000026(4) —— 已明确覆盖 n ≤ 2 取空值；这是一处真实的边界覆盖缺口）",
+      "origin": "agent-D-extremes-gaps",
+      "related_concept_ids": [],
+      "related_relation_ids": [],
+      "status": "answered",
+      "priority": "low",
+      "evidence_lit_ids": [],
+      "waiting_request_ids": [],
+      "gap_reason": "stmt:000024(3) 与 stmt:000026(4) 覆盖了 n≤2（K_n=∅ ⇒ 取空值），但 stmt:000023/000025/000027 都从 n≥3 起陈述，边界档 n∈{1,2} 没有在册命题。",
+      "notes": "第 40 步由 D 立题（四极值覆盖盘点：边界档）。\n[2026-12-22T06:45:25+08:00] 第 15 步（收口）：n∈{1,2} 时 K_n=∅ ⇒ T_强(n) 与 K_min^强(n) 同为取空值 —— 依据为定义直接代入，不引新证明稿：① stmt:000031「可行度集」（设 n 为正整数）K_n := {k∈Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；n=1 时区间 2≤k≤0 空、n=2 时 2≤k≤1 空 ⇒ K_n=∅。② stmt:000035「K_min^强(n)」：K_min^强(n) := min{k∈K_n : (i)(ii)} 且明写「该集为 ∅ 时取空值」；K_n=∅ ⇒ 定义集为 ∅ ⇒ 取空值。③ stmt:000033「T_强(n)」：明写「若 K_n 中不存在满足 (a)(b) 的 t，则称 T_强(n) 取空值」；K_n=∅ ⇒ 不存在 t∈K_n ⇒ 取空值。口径保留（如实记）：stmt:000033 / stmt:000035 的字面开头是「设 n ≥ 3 为整数」，故 n≤2 一档是把定义原文照搬代入（与弱侧在册的 stmt:000024(3) / stmt:000026(4) 同形：那里已明写「n≤2 时 K_n=∅ ⇒ 取空值」）；这不是独立定理、无 V 签证明稿，不当作新结论行。本趟未开新方向，未向 A 提检索请求（沿用 q:000000 / q:000001 已记的口径：analyze_gaps 查文献关系图，本库 relations 0 行，对这类定义/合成推论一律回 insufficient）。\n第 18 步：证据已就位（定义直接代入：stmt:000031 K_n 定义；stmt:000035「该集为 ∅ 时取空值」；stmt:000033「K_n 中不存在满足 (a)(b) 的 t 则取空值」；n∈{1,2} 时 2≤k≤n−1 无整数解 ⇒ K_n=∅），从 open 进 researching，下一步收 answered。\n第 19 步（收口，终态）：对 n∈{1,2}，K_n=∅ ⇒ T_强(n) 与 K_min^强(n) 同为取空值。可核依据（在册定义直接代入，不引新证明稿）：① stmt:000031「可行度集」（设 n 为正整数）K_n := {k∈Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；n=1 时 2≤k≤0 为空、n=2 时 2≤k≤1 为空 ⇒ K_n=∅；② stmt:000035「K_min^强(n)」明写「该集为 ∅ 时取空值」⇒ K_min^强(n) 取空值；③ stmt:000033「T_强(n)」明写「若 K_n 中不存在满足 (a)(b) 的 t，则称 T_强(n) 取空值」⇒ K_n=∅ 时取空值。口径保留：stmt:000033 / stmt:000035 字面开头是「设 n ≥ 3 为整数」，n≤2 一档是照定义原文代入（与弱侧在册 stmt:000024(3) / stmt:000026(4)「n≤2 时 K_n=∅ ⇒ 取空值」同形）；非独立定理、无 V 签证明稿，不落新结论行。waiting_request_ids 为空，未开新方向、未提检索请求。",
+      "created_at": "2026-12-22T01:55:50+08:00",
+      "updated_at": "2026-12-22T06:45:49+08:00",
+      "kind": "gap",
+      "contradiction_relation_ids": [],
+      "contradiction_rounds": 0,
+      "contradiction_verdict": null,
+      "contradiction_request_ids": [],
+      "relation_chain": []
+    }
+  ]
 }

@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-20T15:00:31+08:00",
+ "at": "2026-12-22T03:02:32+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 2165,
+ "payload_bytes": 3717,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,10 +15,10 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核 manuscripts/B/b-proof-000022.md（命题 000021，正文 sha a44a8ca0cc83004f7802cd9c98a8f40a9439a3163cdaed51b636a4b5cf04a577）：结论 **成立**，findings 为空（零 finding），已落 verify 台账 v-000015；框架按同一正文数够门槛（3/3）后签发，`issued=true / landed=true`，签块落回该稿。\\n\\n六条角度逐条核过的记录：\\n1) 前提：八对 (n,k)={(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)} 逐对核 —— n∈{6,9,12} 故 n≥6 且 3|n；k≥2n/3 逐对成立（n=6:4,5 vs 4；n=9:6,8 vs 6；n=12:8,9,10,11 vs 8）。命题里「全部可行对」的自述也对：n=9 的 k=7 因 9·7 奇而被排除，(3,2) 与 n≥15 已明文排除。\\n2) 计算：k-正则简单图 ⇒ δ(G)=k，故 δ(G)≥2n/3，无隐含加强。\\n3) 逻辑：由 stmt:000013 第 (1) 项（δ(G)≥2n/3 ⇒ K_3-因子，前提 n≥6、3|n）代入本图 n、G，三个前提已逐条核过，量词顺序与蕴含方向无误。\\n4) 强度：结论与 stmt:000013(1) 在本图类上的特例逐字一致，未强于被引命题；命题层「连通/无桥」在证明里未被使用，稿中「关于假设的说明」段已如实交代并说明这是更窄类上的特例，不构成缺陷。\\n5) 台账一致：命题正文与 statements 行、正文 sha 与稿头一致；citation_checks 判 consistent、quote_verbatim=true。\\n6) 依赖面：`## 依赖` 表已含 stmt:000013 一行（引用原话：若 δ(G) ≥ 2n/3，则 G 含 K_3-因子…；用于第 4 段），与正文第 4 段引用一致；被引等级 pre_theorem（≥ pre_theorem，可引），被引面读数 surface_n=1、problems=[]。上一轮 v-000012 指出的唯一缺陷（依赖表空白）本版已补，其余推理未变。\\n\\n旁注（不上判词）：新到的板项 t-000027 不在我的可见面（hidden_by_scope），它是 B 侧「把正文收进 statements 并置 reviewed」的义务，不是我的。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-150031-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 5, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "1cd34821390407b1120253b4367599d705e0900fcde4f0c9fd403e20a3d0a81b",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"这一趟（无点名动作，按职责自判）做完了 B 的「必须收录」义务，并把两条挂在 B1 名下、但稿子被别的 B 实例占着的修复义务如实上报。\\n\\n【已做】t-000152（b-register@000021@794f08f8…）：用 own.ingest_manuscript(mode=apply, target_stmt_id=000021, cells=[proof_text, dependencies], conflict=overwrite, path_group=8) 收录 manuscripts/B/b-proof-000390.md。回执：ok=true，reason=「逐格回填完成」，target.before={proof_no:8, proof_text_sha256:794f08f8…}（与 V 签盖住的正文 sha 一致），evidence={proof:true, reviewed:true, grade:pre_theorem, kind:theorem}，write.cells=[dependencies]（proof_text 逐字同版 ⇒ 未改字，只有依赖面落行），diff.requested_not_filled=[]。板项 t-000152 随即由框架自动收口（item_state=done, item_close=completed, ended_at 02:55:13）。t-000153（V 的签发回执）此前已 acked/done。\\n\\n【核过、不需我动】t-000002（b-register@000010@cf3dfa84…）：回读 stmt:000019 确认 manuscript_id=000010、proof_sha256=cf3dfa84…（与稿上 V 签正文 sha 逐字相同）、proof_text 非空、grade 现算 pre_theorem（依据 verifications/000004.jsonl#v-000003）—— 收口条件在数据上已成立，板项仍是 seen，属框架自动收口待触发，我不做 ack（expects=work 不许用 ack 了事）。\\n\\n【做不了、已点名卡点】t-000160（000098#p1, manuscripts/B/b-proof-000389.md, verifications/reviews/v-review-000005.md）：缺陷是 ## 依赖 零行空表而正文引了 stmt:000000（第1、2步）、stmt:000027（第1、3步）、stmt:000025 与 stmt:000012（第3步），另有一条 info 级「第4步『只出现在』措辞过强」。我试了两次 own.land_manuscript 想把补好依赖面的正文落稿：第一次受控拒 unreadable（抄源 ## 依赖 为空且盘上找不到同正文 sha 且依赖面非空的稿），第二次受控拒 claim_not_yours —— manuscripts/B/b-proof-000389.md 已被 agent-B-B-reg-enum3（task=t-000107, at=02:58:30）占着；table.get t-000107 在我可见面之外（meta.why：存在但不可见）。⇒ 这份稿的修复归占着它的那个 B 实例。\\n\\n【同一形态】t-000161（v-review-000006，manuscripts/B/b-proof-000373.md，stmt:000096，缺陷步=4，类别 math）：该稿稿头版本已是 2026-12-22T02:58:41@b91dc435…，而被审正文 sha 是 595b08df…（审阅生成于 02:57:23）⇒ 稿在被审之后已被改写，产出者 t-000093 那一侧似已动手；我未重复动它。\\n\\n【未动的存量】我名下 t-000019…t-000025 七条 tier 义务（档位依赖集变更后重判）仍是 seen/expects=work。我查了 out/secretary/nontriviality.jsonl：stmt:000013 等已有有效读数；且按 policy「同一材料原样再交不重判」，我没有去重复 register 刷读数（本次 000021 的 ingest 回执也确实是 nontriviality_record reused=true, recorded=false）。这一批没有可由我这边确定性推进一步的入口。\\n\\n【留给上游的口径线索】V 对 000389 的 citation_level_unreadable 把「V 只读手稿",
+ "payload_sha256": "1da8f7fbe00516f10467d74582b16341a848a7456d7fe87fb044d0516702e3c8",
  "readings": {},
- "role": "V",
+ "role": "B",
  "status": "done",
  "task_id": "t-000026"
 }

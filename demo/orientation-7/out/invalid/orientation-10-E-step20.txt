@@ -1,0 +1,1 @@
+{"path": "code/exp/etlib.py", "content": "\"\"\"etlib.py -- E 的数值实验库（自足、无第三方依赖）。\n\n图表示：n 顶点简单图用 tuple[int] 表示，adj[i] 的第 j 位为 1 表示边 {i,j} 在图中。\n提供：\n  - complete / complement / is_connected / is_bridgeless / triangles

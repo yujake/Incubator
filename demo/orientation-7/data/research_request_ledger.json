@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "rows": [
+    {
+      "question_id": "000000",
+      "origin": "agent-D-extremes-gaps",
+      "requests": [
+        {
+          "request_id": "r-000001",
+          "topic": "对一切整数 n ≥ 4，是否有 T_强(n) ≥ T_弱(n)，且等号成立当且…",
+          "mode": "topical",
+          "at": "2026-12-22T02:15:01+08:00"
+        }
+      ]
+    },
+    {
+      "question_id": "000001",
+      "origin": "agent-D-extremes-gaps",
+      "requests": [
+        {
+          "request_id": "r-000006",
+          "topic": "对一切整数 n ≥ 4，是否有：T_弱(n) ≥ K_min^弱(n) 在 n…",
+          "mode": "topical",
+          "at": "2026-12-22T03:36:47+08:00"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,836 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审这一份证明稿 manuscripts/F/f-proof-000019.md（稿号 000019，正文 sha 1c63fbe474eb…）：按你工具面 verify_proof，判它成立/有毛病并给出逐条 findings。只点 proof_manuscript=manuscripts/F/f-proof-000019.md（不给命题号）。附只读读数：命题依赖 stmt:000024（T_弱(n) 显式取值，pre_theorem）与 stmt:000026（K_min^弱(n) 分情形取值，pre_theorem）；证明共 7 步，依赖段 2 行。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/F/f-proof-000019.md"
+        },
+        "why": "读被审证明稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：从 stmt:000024 与 stmt:000026 写出 n≥4 时 T_弱(n) 与 K_min^弱(n) 的显…\n\n- 计划：000000 · 子目标：s1\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：f-proof\n- 产出者：t-000029\n- 正文sha：1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed\n- 命题指纹：b94d3decd69992e1f9a5fdaee8edb4faacf07e91a7e2ec3b0cde40fde7d2847b\n- 命题类型：corollary\n- 登记时间：2026-12-22T01:57:11+08:00\n- 标签：F 攻坚 000000 子目标 s1\n- 版本：2026-12-22T01:57:11+08:00@1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed\n\n## 命题\n\n设 n ≥ 4 为整数，记 K_n = {k ∈ Z : 2 ≤ k ≤ n−1，nk 为偶数}。设 T_弱(n) 为 stmt:000024 的弱版本全称阈值（n ≥ 4 时存在且唯一），设 K_min^弱(n) 为 stmt:000026 的弱版本极小存在阈值。则：(1) 若 n ∈ {4,5,7}，则 T_弱(n) < K_min^弱(n)；(2) 若 n ∈ {6,9,11}，则 T_弱(n) = K_min^弱(n)；(3) 若 n ≥ 8 且 n ∉ {9,11}，则 T_弱(n) > K_min^弱(n)。\n\n## 证明\n\n1. 由 stmt:000024，对每个整数 n ≥ 4，T_弱(n) 存在且唯一，其取值按 n 的模 4 余数分档：n 为偶数时 T_弱(n) = n/2；n ≡ 1 (mod 4) 时 T_弱(n) = (n−1)/2；n ≡ 3 (mod 4) 时 T_弱(n) = (n−3)/2。（依据：stmt:000024）\n2. 由 stmt:000026，对每个整数 n ≥ 4：n 为偶数时 K_min^弱(n) = 3；n 为奇数（此时 n ≥ 5）时 K_min^弱(n) = 4。（依据：stmt:000026）\n3. 逐一代入第 1、2 步的取值：n=4 时 T_弱=2、K_min^弱=3，故 2<3；n=5 时 T_弱=2、K_min^弱=4，故 2<4；n=6 时 T_弱=3、K_min^弱=3，故 3=3；n=7 时 T_弱=2、K_min^弱=4，故 2<4；n=9 时 T_弱=4、K_min^弱=4，故 4=4；n=11 时 T_弱=(11−3)/2=4、K_min^弱=4，故 4=4。于是 n∈{4,5,7} 时 T_弱<K_min^弱，n∈{6,9,11} 时 T_弱=K_min^弱。（依据：stmt:000024、stmt:000026）\n4. 设 n ≥ 8 为偶数。由第 1 步 T_弱(n)=n/2，由第 2 步 K_min^弱(n)=3；由 n ≥ 8 得 n/2 ≥ 4 > 3，故 T_弱(n) > K_min^弱(n)。（依据：stmt:000024、stmt:000026）\n5. 设 n ≡ 1 (mod 4) 且 n ≥ 13。由第 1 步 T_弱(n)=(n−1)/2 ≥ 6，由第 2 步（n 为奇）K_min^弱(n)=4；故 T_弱(n) > K_min^弱(n)。（依据：stmt:000024、stmt:000026）\n6. 设 n ≡ 3 (mod 4) 且 n ≥ 15。由第 1 步 T_弱(n)=(n−3)/2 ≥ 6，由第 2 步（n 为奇）K_min^弱(n)=4；故 T_弱(n) > K_min^弱(n)。（依据：stmt:000024、stmt:000026）\n7. 合并：n ≥ 8 中，偶数由第 4 步覆盖；奇数的模 4 余数只能为 1 或 3 ⇒ 属于 n ∈ {9,13,17,…} 或 n ∈ {11,15,19,…}；其中 n=9 与 n=11 已由第 3 步判为取等，余下的分别由第 5、6 步判为严格大于。连同第 3 步的六个有限情形，命题 (1)(2)(3) 全部成立。（依据：stmt:000024、stmt:000026）\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n| 由 stmt:000024，对每个整数 n ≥ 4，T_弱(n) 存在且唯一，其取值按 n 的模 4 余数分档：n 为偶数时 T_弱(n) …（落档截断，原 2162 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000019.md",
+          "encoding": "utf-8",
+          "bytes_read": 3317,
+          "total_bytes": 3317,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 33,
+          "total_lines": 33,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 33 行",
+          "file_chars": 2162,
+          "shown_chars": 2162,
+          "line_range": [
+            1,
+            33
+          ],
+          "sha256": "fc641822f3dfebd7465d33f0f2d6f826f7ce5f8f6565280233f143655cd0d41f"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1303,
+        "tokens_in": 39063,
+        "tokens_out": 165,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000033"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000019.md"
+        },
+        "why": "读这份稿的被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/F/f-proof-000019.md",
+          "surface": [
+            {
+              "stmt_id": "000024",
+              "label": "正则图弱三角定向阈值定理",
+              "statement_text": "设 n 为正整数，K_n = {k ∈ Z : 2 ≤ k ≤ n−1，nk 为偶数}。设 G=(V,E) 为 n 顶点简单图，D 为 G 的一个定向（给每条边 {u,v} 指定 u→v 或 v→u 之一）；若三个互异顶点 a,b,c 使 D 含弧 a→b、b→c、c→a，则称它们构成 D 的一个有向 3-圈，称 a,b,c 各落在该有向 3-圈中；记 c_D(v) 为 v 所落在的有向 3-圈的个数；若 c_D(v)≥1 对每个 v∈V 成立，称 D 为 G 的弱三角定向。称 t∈K_n 满足弱版本全称阈值条件，若 (a) 对每个 k∈K_n 且 k>t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向；(b) 对每个 k∈K_n 且 k≤t，存在 n 顶点简单连通无桥 k-正则图 G，使得 G 的每个定向 D 都存在顶点 u∈V 满足 c_D(u)=0。则：(1) 若 n≥4，则 {k∈K_n : k ≤ n/2} 非空，记其最大元为 t*，则 t* 是 K_n 中唯一满足 (a)(b) 的整数，且 n 为偶数时 t* = n/2，n ≡ 1 (mod 4) 时 t* = (n−1)/2，n ≡ 3 (mod 4) 时 t* = (n−3)/2；(2) 若 n = 3，则 K_3 = {2}，K_3 中没有满足 (a)(b) 的整数，故 T_弱(3) 取空值；(3) 若……（以下截断，全文共 629 字）",
+              "grade": "pre_theorem",
+              "dep_quote": "由 stmt:000024，对每个整数 n ≥ 4，T_弱(n) 存在且唯一，其取值按 n 的模 4 余数分档：n 为偶数时 T_弱(n) = n/2；n ≡…"
+            },
+            {
+              "stmt_id": "000026",
+              "label": "K_min^弱(n) 分情形取值定理",
+              "statement_text": "设 n≥1 为整数，K_n={k∈Z: 2≤k≤n−1，nk 为偶数}。设 G=(V,E) 为 n 顶点简单图（无自环、无重边）；对 v∈V 记 N(v)={u∈V: uv∈E}、d(v)=|N(v)|，G 是 k-正则指 d(v)=k 对一切 v∈V 成立；G 连通指任意两顶点间有路径；边 e∈E 称为桥，若 G−e（删去 e、顶点集不变）不连通；G 无桥指 G 连通且不含桥。G 的定向 D 指给每条边 {u,v}∈E 恰指定 u→v 或 v→u 之一；互异顶点 a,b,c 使 D 含弧 a→b、b→c、c→a 时称它们构成 D 的一个有向 3-圈，称 a,b,c 各落在其中；若每个 v∈V 都落在 D 的某个有向 3-圈中，称 D 为 G 的弱三角定向。称 k∈K_n 满足弱版本极小存在条件，若 (i) 存在 n 顶点简单、连通、无桥的 k-正则图具有弱三角定向，且 (ii) 对每个 k′∈K_n 且 k′≥k，存在 n 顶点简单、连通、无桥的 k′-正则图具有弱三角定向；称满足该条件的最小 k∈K_n 为 K_min^弱(n)；若 K_n 中没有满足该条件的 k，则 K_min^弱(n) 取空值。则：(1) n=3 时 K_min^弱(3)=2；(2) n≥4 为偶数时 K_min^弱(n)=3；(3) n≥5 为奇数时 K_min^弱(n)=4；(4) n≤2 时 K_n=……（以下截断，全文共 617 字）",
+              "grade": "pre_theorem",
+              "dep_quote": "由 stmt:000026，对每个整数 n ≥ 4：n 为偶数时 K_min^弱(n) = 3；n 为奇数（此时 n ≥ 5）时 K_min^弱(n) = 4。"
+            }
+          ],
+          "surface_n": 2,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000033"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000024"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "grade"
+          ]
+        },
+        "why": "核对 stmt:000024 命题全文与等级（被引面原文被截断）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000024",
+              "label": "正则图弱三角定向阈值定理",
+              "statement_full": "设 n 为正整数，K_n = {k ∈ Z : 2 ≤ k ≤ n−1，nk 为偶数}。设 G=(V,E) 为 n 顶点简单图，D 为 G 的一个定向（给每条边 {u,v} 指定 u→v 或 v→u 之一）；若三个互异顶点 a,b,c 使 D 含弧 a→b、b→c、c→a，则称它们构成 D 的一个有向 3-圈，称 a,b,c 各落在该有向 3-圈中；记 c_D(v) 为 v 所落在的有向 3-圈的个数；若 c_D(v)≥1 对每个 v∈V 成立，称 D 为 G 的弱三角定向。称 t∈K_n 满足弱版本全称阈值条件，若 (a) 对每个 k∈K_n 且 k>t，每个 n 顶点简单连通无桥 k-正则图都具有弱三角定向；(b) 对每个 k∈K_n 且 k≤t，存在 n 顶点简单连通无桥 k-正则图 G，使得 G 的每个定向 D 都存在顶点 u∈V 满足 c_D(u)=0。则：(1) 若 n≥4，则 {k∈K_n : k ≤ n/2} 非空，记其最大元为 t*，则 t* 是 K_n 中唯一满足 (a)(b) 的整数，且 n 为偶数时 t* = n/2，n ≡ 1 (mod 4) 时 t* = (n−1)/2，n ≡ 3 (mod 4) 时 t* = (n−3)/2；(2) 若 n = 3，则 K_3 = {2}，K_3 中没有满足 (a)(b) 的整数，故 T_弱(3) 取空值；(3) 若 n ≤ 2，则 K_n = ∅，故 T_弱(n) 取空值。",
+              "grade": "pre_theorem"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "grade"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 4151,
+        "tokens_in": 42423,
+        "tokens_out": 3521,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000033"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000026"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "grade"
+          ]
+        },
+        "why": "核对 stmt:000026 命题全文与等级（被引面原文被截断）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000026",
+              "label": "K_min^弱(n) 分情形取值定理",
+              "statement_full": "设 n≥1 为整数，K_n={k∈Z: 2≤k≤n−1，nk 为偶数}。设 G=(V,E) 为 n 顶点简单图（无自环、无重边）；对 v∈V 记 N(v)={u∈V: uv∈E}、d(v)=|N(v)|，G 是 k-正则指 d(v)=k 对一切 v∈V 成立；G 连通指任意两顶点间有路径；边 e∈E 称为桥，若 G−e（删去 e、顶点集不变）不连通；G 无桥指 G 连通且不含桥。G 的定向 D 指给每条边 {u,v}∈E 恰指定 u→v 或 v→u 之一；互异顶点 a,b,c 使 D 含弧 a→b、b→c、c→a 时称它们构成 D 的一个有向 3-圈，称 a,b,c 各落在其中；若每个 v∈V 都落在 D 的某个有向 3-圈中，称 D 为 G 的弱三角定向。称 k∈K_n 满足弱版本极小存在条件，若 (i) 存在 n 顶点简单、连通、无桥的 k-正则图具有弱三角定向，且 (ii) 对每个 k′∈K_n 且 k′≥k，存在 n 顶点简单、连通、无桥的 k′-正则图具有弱三角定向；称满足该条件的最小 k∈K_n 为 K_min^弱(n)；若 K_n 中没有满足该条件的 k，则 K_min^弱(n) 取空值。则：(1) n=3 时 K_min^弱(3)=2；(2) n≥4 为偶数时 K_min^弱(n)=3；(3) n≥5 为奇数时 K_min^弱(n)=4；(4) n≤2 时 K_n=∅，K_min^弱(n) 取空值。",
+              "grade": "pre_theorem"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "stmt_id",
+            "label",
+            "statement_full",
+            "grade"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41600,
+        "prompt_cache_miss_tokens": 2451,
+        "tokens_in": 44051,
+        "tokens_out": 1965,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000033"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000019.md",
+          "readonly_facts": "被审稿 manuscripts/F/f-proof-000019.md 正文sha 1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed；命题为 corollary（n≥4 时 T_弱(n) 与 K_min^弱(n) 三分情形比较）；证明 7 步；依赖段 2 行，被引面：stmt:000024（grade=pre_theorem，正则图弱三角定向阈值定理，取值 n偶=n/2、n≡1(4)=(n−1)/2、n≡3(4)=(n−3)/2）与 stmt:000026（grade=pre_theorem，K_min^弱(n) 分情形取值：n≥4 偶=3、n≥5 奇=4）。逐条核对：第1、2步与两被引命题结论逐条一致（等级 pre_theorem，可引）；第3步六个有限情形 n=4,5,6,7,9,11 取值与比较逐一算过（2<3, 2<4, 3=3, 2<4, 4=4, 4=4）无误；第4步 n≥8 偶：n/2≥4>3 成立；第5步 n≡1(4) n≥13：(n−1)/2≥6>4 成立；第6步 n≡3(4) n≥15：(n−3)/2≥6>4 成立；第7步情形划分对 n≥4 穷尽且不重（{4,5,7}/{6,9,11}/{n≥8 且 n∉{9,11}}），奇数的 9、11 已由第3步取等、余下 13,17,… 归第5步、15,19,… 归第6步。六条角度（前提/计算/逻辑/强度/台账一致/依赖面）逐条过完：无漏用假设、无隐藏前提、无更强结论、依赖段两步号覆盖与实际引用一致。",
+          "why": "按工具面复核这一份证明并落两态结论"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_unregistered_signed",
+          "statement_id": "",
+          "verification_id": "u-000178",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "manuscript_signed": true,
+            "manuscript_write": {
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "state": "written",
+              "path": "manuscripts/F/f-proof-000019.md",
+              "line": 4,
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 2,
+                "need": 2,
+                "proof_sha256": "1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed",
+                "at": "2026-12-22T01:58:42+08:00",
+                "signer": "secretary:F",
+                "ledger": "verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl#u-000178",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=2/2；正文sha=1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed；时间=2026-12-22T01:58:42+08:00；签名者=secretary:F；台账=verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl#u-000178；手稿号=000019",
+                "problem": "",
+                "manuscript_id": "000019",
+                "manuscript_key": "000019",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000019 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed",
+              "signed_sha256": "1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed",
+              "why": "签由收方秘书 secretary:F 落进 `manuscripts/F/f-proof-000019.md`（连续 2/2 成立；V 只颁发，不写块）"
+            },
+            "sign_issued": true,
+            "written": false,
+            "filed": "not_read_by_v",
+            "already_signed": false,
+            "reason": "签块在 `manuscripts/F/f-proof-000019.md` 第 4 行（未在册那一档：块上命题号=未在册、手稿号=这一份稿的稿号）",
+            "v_review": {},
+            "registration": {
+              "checked": true,
+              "state": "opened",
+              "key": "b-register@000019@1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed",
+              "item_id": "t-000035",
+              "owner": "",
+              "owner_known": false,
+              "code": "",
+              "reason": "新开「必须收录」义务 t-000035（没有可判定的收件实例 ⇒ 按角色地址，由该角色的实例领取）",
+              "wake": {
+                "checked": true,
+                "state": "role_addressed",
+                "task_id": "",
+                "at": "",
+                "key": "b-awake@000019@1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed",
+                "instance": "",
+                "instance_code": "",
+                "reason": "这一条按角色地址落在板上（b-awake@000019@1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed）：盘上有 1 趟 B 的台账号，而没有点名收件实例 ⇒ 不按「唯一在飞 / 最近开始」挑一趟（该角色任一实例都能领，见 `Conductor.open_items_for`）"
+              },
+              "owner_instance": "",
+              "owner_source": "role",
+              "owner_instance_code": "",
+              "recipient_address": "",
+              "recipient_state": "unowned",
+              "owner_why": "没有可判定的收件实例 ⇒ 这一条按角色地址落在板上（不按「唯一在飞 / 最近开始」挑一趟）",
+              "problems": [],
+              "statement_id": ""
+            },
+            "signed_delivery": {
+              "checked": true,
+              "state": "dispatched",
+              "receipt": "delivered",
+              "item_id": "t-000036",
+              "key": "v-signed@ce87bbb30e39",
+              "role": "F",
+              "parent_task_id": "t-000029",
+              "reason": "已投给 t-000029 的板项 t-000036",
+              "detail_path": "V 已经把签签进稿里：`manuscripts/F/f-proof-000019.md`\n- 稿路径：`manuscripts/F/f-proof-000019.md`\n- 正文 sha256：`1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed`\n- 签 id：`out/vsigns/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.json`\n- 签于：2026-12-22T01:58:42+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:F；台账：`verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl#u-000178`\n- 门槛：2/2（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。\n",
+              "existing": false
+            }
+          },
+          "ledger": "verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl#u-000178",
+          "reason": "（未在册）签由收方秘书 secretary:F 落进 `manuscripts/F/f-proof-000019.md`（连续 2/2 成立；V 只颁发，不写块）",
+          "detail": "签块由收方秘书落进了 `manuscripts/F/f-proof-000019.md`（连续 2/2 成立；背书台账 `verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl#u-000178`）——B 收录这条命题时从稿上读到它、按正文 sha 认领；这里 `signed_bit3=False` 是诚实的：没有命题行可翻。没有命题号是这一档的常态（业主 2026-11-05：V 不假定有号，全签在稿上）。 收编义务：opened（新开「必须收录」义务 t-000035（没有可判定的收件实例 ⇒ 按角色地址，由该角色的实例领取））；已召唤/叫醒 B：role_addressed （时刻没读到）。这一条按角色地址落在板上（b-awake@000019@1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed）：盘上有 1 趟 B 的台账号，而没有点名收件实例 ⇒ 不按「唯一在飞 / 最近开始」挑一趟（该角色任一实例都能领，见 `Conductor.open_items_for`）",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "没问题",
+            "axis": "clean",
+            "unwired": false,
+            "reason": "V 回复逐条核对了第1–7步的覆盖与依据，明确未发现无依据步骤、跳步、循环或覆盖遗漏，没有指出这份证明的任何缺陷。",
+            "basis": [
+              "按正文重读：第1、2步给出所引 stmt 的取值分档，第3步逐一核对小情形，第4–6步覆盖所有 n≥8 的偶数及两类奇数，第7步合并并检查边界（9、11 已在第3步处理，其余由第5、6步覆盖）；未发现无依据步骤、跳步措辞、循环或覆盖遗漏。",
+              "\"findings\":[]",
+              "\"verdict\":\"成立\""
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000134",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 134,
+              "prompt_sha256": "996d1e1106864582d1e2344fd2a1fb99b7da11d67963413830389d68d962a272",
+              "tokens": 1972,
+              "usd": 0.000359
+            },
+            "verdict": "成立",
+            "defect_step": null,
+            "fault_kind": "",
+            "fault_cause": "report_gap",
+            "report_gap": "citation_checks 与 findings 为空，未记录引用核对明细或反例尝试位置。",
+            "advisory_kind": "",
+            "statement_id": "",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"按正文重读：第1、2步给出所引 stmt 的取值分档，第3步逐一核对小情形，第4–6步覆盖所有 n≥8 的偶数及两类奇数，第7步合并并检查边界（9、11 已在第3步处理，其余由第5、6步覆盖）；未发现无依据步骤、跳步措辞、循环或覆盖遗漏。\",\"findings\":[],\"citation_checks\":[]}",
+              "ledger_row": {
+                "verdict": "成立",
+                "defect_step": null
+              }
+            },
+            "defect_scope": "",
+            "defect_step_basis": "",
+            "source": "secretary:v_reply_defect"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "",
+              "verification_id": "u-000177",
+              "at": "2026-12-22T01:58:14+08:00",
+              "proof_sha256": "1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed",
+              "review_call": "ce87bbb30e39",
+              "review_pass": 1,
+              "object_sha256": "fc641822f3dfebd7465d33f0f2d6f826f7ce5f8f6565280233f143655cd0d41f",
+              "object_path": "manuscripts/F/f-proof-000019.md"
+            },
+            {
+              "pass": 2,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "signed",
+              "verification_id": "u-000178",
+              "at": "2026-12-22T01:58:42+08:00",
+              "proof_sha256": "1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed",
+              "review_call": "ce87bbb30e39",
+              "review_pass": 2,
+              "object_sha256": "fc641822f3dfebd7465d33f0f2d6f826f7ce5f8f6565280233f143655cd0d41f",
+              "object_path": "manuscripts/F/f-proof-000019.md"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43264,
+        "prompt_cache_miss_tokens": 2397,
+        "tokens_in": 45661,
+        "tokens_out": 6457,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000033"
+    },
+    {
+      "index": 5,
+      "shape": "final",
+      "payload": {
+        "final": "复核 manuscripts/F/f-proof-000019.md（稿号 000019，正文 sha 1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed）：判「成立」，findings 为空（零 finding）。\n\n逐条核过：\n- 第 1 步（T_弱 分档）与 stmt:000024 的 (1) 逐条一致（n 偶 = n/2；n≡1 (4) = (n−1)/2；n≡3 (4) = (n−3)/2），且 stmt:000024 等级 pre_theorem（可引）。\n- 第 2 步（K_min^弱 分档）与 stmt:000026 的 (2)(3) 一致（n≥4 偶 = 3；n≥5 奇 = 4），等级 pre_theorem（可引）。\n- 第 3 步六个有限情形逐个算：n=4 (2<3)、5 (2<4)、6 (3=3)、7 (2<4)、9 (4=4)、11 (4=4)，全对。\n- 第 4 步 n≥8 偶：n/2≥4>3 ✓；第 5 步 n≡1 (4)、n≥13：(n−1)/2≥6>4 ✓；第 6 步 n≡3 (4)、n≥15：(n−3)/2≥6>4 ✓。\n- 第 7 步合并覆盖无遗漏：n≥8 的偶数由第 4 步；奇数按模 4 分两支，9 与 11 由第 3 步，其余（13,17,… 与 15,19,…）由第 5、6 步。\n- 六条角度的落点：前提（未多用假设）、计算、逻辑（情形划分穷尽、无循环）、强度（命题与两被引命题的结论一致，无加强）、台账一致、依赖面（依赖段两行，指向第 1–7 步，无该引未引）。\n\n工具读数：verify.verify_proof 返回 verdict=成立 / findings=[]；verification_id u-000178；台账 verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl；连续 2/2 成立，签块由收方秘书 secretary:F 落进该稿（未在册那一档）；已自动开出收录义务 t-000035 并按角色地址通知 B。\n\n（报告质量读数：本次未逐条记 citation_checks 明细，属 report_gap，非缺陷。）",
+        "evidence": [
+          "u-000178",
+          "verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl",
+          "stmt:000024",
+          "stmt:000026",
+          "manuscripts/F/f-proof-000019.md",
+          "t-000035"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44800,
+        "prompt_cache_miss_tokens": 4852,
+        "tokens_in": 49652,
+        "tokens_out": 852,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000033"
+    }
+  ],
+  "final": "复核 manuscripts/F/f-proof-000019.md（稿号 000019，正文 sha 1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed）：判「成立」，findings 为空（零 finding）。\n\n逐条核过：\n- 第 1 步（T_弱 分档）与 stmt:000024 的 (1) 逐条一致（n 偶 = n/2；n≡1 (4) = (n−1)/2；n≡3 (4) = (n−3)/2），且 stmt:000024 等级 pre_theorem（可引）。\n- 第 2 步（K_min^弱 分档）与 stmt:000026 的 (2)(3) 一致（n≥4 偶 = 3；n≥5 奇 = 4），等级 pre_theorem（可引）。\n- 第 3 步六个有限情形逐个算：n=4 (2<3)、5 (2<4)、6 (3=3)、7 (2<4)、9 (4=4)、11 (4=4)，全对。\n- 第 4 步 n≥8 偶：n/2≥4>3 ✓；第 5 步 n≡1 (4)、n≥13：(n−1)/2≥6>4 ✓；第 6 步 n≡3 (4)、n≥15：(n−3)/2≥6>4 ✓。\n- 第 7 步合并覆盖无遗漏：n≥8 的偶数由第 4 步；奇数按模 4 分两支，9 与 11 由第 3 步，其余（13,17,… 与 15,19,…）由第 5、6 步。\n- 六条角度的落点：前提（未多用假设）、计算、逻辑（情形划分穷尽、无循环）、强度（命题与两被引命题的结论一致，无加强）、台账一致、依赖面（依赖段两行，指向第 1–7 步，无该引未引）。\n\n工具读数：verify.verify_proof 返回 verdict=成立 / findings=[]；verification_id u-000178；台账 verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl；连续 2/2 成立，签块由收方秘书 secretary:F 落进该稿（未在册那一档）；已自动开出收录义务 t-000035 并按角色地址通知 B。\n\n（报告质量读数：本次未逐条记 citation_checks 明细，属 report_gap，非缺陷。）",
+  "evidence": [
+    "u-000178",
+    "verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl",
+    "stmt:000024",
+    "stmt:000026",
+    "manuscripts/F/f-proof-000019.md",
+    "t-000035"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 6,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 10,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p403",
+    "role": "V",
+    "prompt_sha256": "921ef70b76d1083340193d0220027c2e0f19087c66857540a006adc19cf4a5f3",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 5,
+    "tokens_in": 220850,
+    "tokens_out": 12960,
+    "usd": 0.010666,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 5,
+    "no_request_calls": 0,
+    "hit": 205696,
+    "miss": 15154,
+    "unknown_calls": 0,
+    "tokens_in": 220850,
+    "hit_rate": 0.9314,
+    "mismatched_calls": 0,
+    "saved_usd": 0.030237,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 94.094,
+  "end_ts": "2026-12-22T01:58:49+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "收工时名下还有 1 条证明没有 V 的签字（读数，不拦收工；明细：000063）",
+    "缓存读数：命中 205696 / 未命中 15154 token，命中率 93.1%（5 次调用）；按 modelcost 口径估算可省 约 0.030237 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000037（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "复核 manuscripts/F/f-proof-000019.md（稿号 000019，正文 sha 1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed）：判「成立」，findings 为空（零 finding）。\n\n逐条核过：\n- 第 1 步（T_弱 分档）与 stmt:000024 的 (1) 逐条一致（n 偶 = n/2；n≡1 (4) = (n−1)/2；n≡3 (4) = (n−3)/2），且 stmt:000024 等级 pre_theorem（可引）。\n- 第 2 步（K_min^弱 分档）与 stmt:000026 的 (2)(3) 一致（n≥4 偶 = 3；n≥5 奇 = 4），等级 pre_theorem（可引）。\n- 第 3 步六个有限情形逐个算：n=4 (2<3)、5 (2<4)、6 (3=3)、7 (2<4)、9 (4=4)、11 (4=4)，全对。\n- 第 4 步 n≥8 偶：n/2≥4>3 ✓；第 5 步 n≡1 (4)、n≥13：(n−1)/2≥6>4 ✓；第 6 步 n≡3 (4)、n≥15：(n−3)/2≥6>4 ✓。\n- 第 7 步合并覆盖无遗漏：n≥8 的偶数由第 4 步；奇数按模 4 分两支，9 与 11 由第 3 步，其余（13,17,… 与 15,19,…）由第 5、6 步。\n- 六条角度的落点：前提（未多用假设）、计算、逻辑（情形划分穷尽、无循环）、强度（命题与两被引命题的结论一致，无加强）、台账一致、依赖面（依赖段两行，指向第 1–7 步，无该引未引）。\n\n工具读数：verify.verify_proof 返回 verdict=成立 / findings=[]；verification_id u-000178；台账 verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl；连续 2/2 成立，签块由收方秘书 secretary:F 落进该稿（未在册那一档）；已自动开出收录义务 t-000035 并按角色地址通知 B。\n\n（报告质量读数：本次未逐条记 citation_checks 明细，属 report_gap，非缺陷。）",
+    "evidence": [
+      "u-000178",
+      "verifications/pending/1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed.jsonl",
+      "stmt:000024",
+      "stmt:000026",
+      "manuscripts/F/f-proof-000019.md",
+      "t-000035"
+    ]
+  },
+  "task_id": "t-000033"
+}

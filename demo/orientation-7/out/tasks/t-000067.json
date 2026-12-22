@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T02:09:50+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3286,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审校结论：成立（有毛病 / 成立 只有两个结论，这一份取「成立」），findings 为空 —— 零 finding 才写成立。\\n\\n审的对象：manuscripts/F/f-proof-000021.md，正文 sha 6667ccd2e836acab5cea6cee4d1b2b081260a84dfe9b116a2a41188f8a8d2272（手稿文件 sha 30bc40e03f756716508198906954fdca3e1458d29a0ebe7574ec54d56ff05534）。落账：verifications/pending/6667ccd2…jsonl#u-000181。\\n\\n沿六条角度逐条核对（每条都过，没有一处要改的）：\\n① 前提：命题那一行前后一致 —— 假设齐（n 顶点、连通、无桥、k-正则简单图、(n,k) 取自所列八对），结论齐（K_3-因子 / 顶点不交三角形覆盖）。步 1 明说连通与无桥在本证明不使用（stmt:000013 第 (2) 款陈述里没有这两条）—— 这是只使用更弱条件（weaker）、不是偷偷加强条件；结论也不比原文强（stronger_than_source 不成立）。\\n② 计算：步 2 逐对复算无误 —— n∈{6,9,12} 满足 n≥6 且 3|n（6=3·2、9=3·3、12=3·4）；2n/3=4/6/8，对应 k=4,5 / 6,8 / 8,9,10,11 均 ≥ 2n/3；nk=24,30,54,72,96,108,120,132 八个数都为偶数。\\n③ 逻辑：步 2 穷尽了所列八对（与命题集合逐一无漏），步 3 以 d:=k 把命题前提逐条套回 stmt:000013 第 (2) 款的四条前提（n≥6、3|n、d≥2n/3、nd 偶数），蕴含方向与量词无问题，无循环依赖。\\n④ 强度：只用了 (2) 款，未夸大为 (1) 款（δ(G)≥2n/3 的那一支根本没用）。\\n⑤ 台账一致：命题正文与 statements 000021 的 statement_full 逐字一致；被引读到的是同一行。\\n⑥ 依赖面：被引的只有 stmt:000013 一条（verify.cited_surface：surface_n=1，grade=pre_theorem ⇒ 按既定事实采信，够格被引），依赖段把「用在哪一步」写到第 1、2、3 步，与正文一致；没有该引而没引的前置。\\n\\n有两次需要报告的读数（不是缺陷，是流程读数）：\\n- 带 statement_id=000021 的那次 verify_proof 被拒绝（受控）：statement_manuscript_mismatch —— 000021 行 manuscripts[1]=manuscripts/E/e-proof-000008.md，与这份 manuscripts/F/f-proof-000021.md 不是同一份稿，因此入口不受理、一个字节都不写。原因是这份修复稿还没被 B 收录进那一行（manuscripts[proof_no]）。\\n- 只给稿（按正文 sha）的那次已判成立，落 pending 台账 u-000181；但 sign_issuance.checked=false、issued=false（这一趟没有走到签发那一步），且秘书轴判定为「没查成」（judge_bad_json：那一问的模型返回不是合法 JSON）⇒ 依规则**这一签不签发**，也不许把它读成「已签」。\\n\\n下一步（这两件事只能由 B / F 做，不在我手上）：让 B 把 manuscripts/F/f-proof-000021.md 收录进 stmt:000021 那行的 manuscripts/ proof_no 槽位（或按该行自己记着的那份稿重送），再按同一正文 sha 送审 —— 这一份正文的成立判词已按 sha 记在 pending 台账，认领时对得上同一个 sha。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\V-20261222-020950-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "193970fc0a95e03dbf01f60a89c2567fc1ea7c62cb9fde2c0b9f3b3fb9ed0d97",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000067"
+}

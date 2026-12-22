@@ -1,0 +1,3072 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 请对 manuscripts/B/b-proof-000328.md 做一次 proof 级验证（verify_proof）：statement_id=000021，proof_manuscript=manuscripts/B/b-proof-000328.md。\n\n这是 stmt:000021 的二阶段优化副本。上一轮（verifications/000021.jsonl#v-000021，v-review-000001）判「有毛病」，缺陷在第 1 步：穷举论证只有方法陈述，没有枚举程序 / 输出 / 逐类判定记录。已按该缺陷补稿：## 证明 第 1 步补上程序路径与 sha256（code/exp/exp-000006.py，8931fc9e…）、实验 exp:000016（method=exhaustive_search，result=supports，exit_code=0，runtime=55.64s）、穷举报告 out/experiments/000016/exhaustion.md（sha256 22f71298…），并补了 8 对 (n,k) 的逐类判定记录（同构类数 / 连通无桥数 / 含 K_3-因子数）与无桥筛法、精确覆盖回溯的做法。请按写成后的样子整体重读，给两态结论。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000328.md"
+        },
+        "why": "读被审的手稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# E 的证明手稿：设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,4),(6,5),(9,6),(9,8),(…\n\n- 实验号：exp:000016\n- 命题：设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}（即 n ∈ {6,9,12} 中满足 k ≥ 2n/3 的全部可行对；(3,2) 与 n ≥ 15 的可行对不在本命题范围内）；则 G 存在 K_3-因子（顶点不交三角形覆盖全部顶点）。\n- 命题键：k3factor-threshold-sufficiency-n6n9n12\n- 程序：code/exp/exp-000006.py（sha256 8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b）\n- 命题类型：theorem\n- 搜索空间：{\"enumeration\": \"全部 n 顶点 k-正则简单图同构类，无抽样\", \"n\": [6, 9, 12], \"pairs\": [[6, 4], [6, 5], [9, 6], [9, 8], [12, 8], [12, 9], [12, 10], [12, 11]]}\n- 结论：supports（档位 proof）\n\n## 命题\n\n设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}（即 n ∈ {6,9,12} 中满足 k ≥ 2n/3 的全部可行对；(3,2) 与 n ≥ 15 的可行对不在本命题范围内）；则 G 存在 K_3-因子（顶点不交三角形覆盖全部顶点）。\n\n## 证明\n\n本证明是穷举论证，可复核的材料都在盘上。对命题所列的每一对 (n,k)，程序 code/exp/exp-000006.py（sha256 8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b）枚举全体 n 顶点 k-正则简单图的同构类，并逐类判定是否含 K_3-因子；这是逐类判定，不是抽样。该程序的一次运行记为实验 exp:000016（method=exhaustive_search，result=supports，exit_code=0，runtime=55.64s），其穷举报告落盘于 out/experiments/000016/exhaustion.md（sha256 22f71298b7d7aac481846962f0baabd21c9ad03f31d1fb7b2afb33b625190875）。\n\n穷尽性由三点支撑。第一，固定度序列 (n,k) 后，任意两个 k-正则简单图都可经有限次 2-switch 互达，故从单个循环图种子出发做 2-switch 广度优先搜索、不剪枝、只按规范形查重，即可遍历全部同构类。第二，去重所用的 canonical() 是严格的同构不变量，它同时给出不漏与不重两半。第三，取补图是 k-正则图与 (n-1-k)-正则图之间保同构的双射，故令 kk=min(k, n-1-k)，只在 kk-正则图上枚举再取补图提升，不会丢解；当 kk≤2 时正则图有闭式刻画，可直接枚举全体同构类（例如 2-正则图就是长度不小于 3 的圈的分拆）。边界：n=6,9,12；k 取到 k=n-1 的极端（补图为 0-正则的 K_n）也包含在枚举里。\n\n逐类判定记录（exp:000016 的 progress 行，pairs_run=8），每对 (n,k) 依次给「同构类数 / 连通无桥数 / 含 K_3-因子数 / 不含数」：(6,4) 1/1/1/0；(6,5) 1/1/1/0；(9,6) 4/4/4/0；(9,8) 1/1/1/0；(12,8) 94/94/94/0；(12,9) 9/9/9/0；(12,10) 1/1/1/0；(12,11) 1/1/1/0。合计 112 个同构类，连通无桥者 112 个，其中含 K_3-因子者 112 个、不含者 0 个。每张代表图先用 Tarjan low-link 筛出连通且无桥者，再对每张连通无桥代表图用精确覆盖回溯（按顶点逐个覆盖、以已覆盖集合记忆化）判定是否存在 K_3-因子。程序运行日志见 out/exp-logs/exp-000016.log。\n\n## 依赖\n\n| 引用（E 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n（这一份证明没有引用任何…（落档截断，原 2017 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000328.md",
+          "encoding": "utf-8",
+          "bytes_read": 3463,
+          "total_bytes": 3463,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 27,
+          "total_lines": 27,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 27 行",
+          "file_chars": 2017,
+          "shown_chars": 2017,
+          "line_range": [
+            1,
+            27
+          ],
+          "sha256": "d1201ed6e934127c398304a057d06c203c36e3a64f3ef2a64a392f5aa6e4c2a7"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1434,
+        "tokens_in": 39194,
+        "tokens_out": 138,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000328.md"
+        },
+        "why": "读被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000328.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000066"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/experiments/000016/exhaustion.md"
+        },
+        "why": "读穷举报告，核七项机械检查"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# exp:000016 的数值实验读数（作者：E）\n\n- 命题：设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}（即 n ∈ {6,9,12} 中满足 k ≥ 2n/3 的全部可行对；(3,2) 与 n ≥ 15 的可行对不在本命题范围内）；则 G 存在 K_3-因子（顶点不交三角形覆盖全部顶点）。\n- 命题键：k3factor-threshold-sufficiency-n6n9n12\n- 程序：code/exp/exp-000006.py（sha256 8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b）\n- 搜索空间：{\"enumeration\": \"全部 n 顶点 k-正则简单图同构类，无抽样\", \"n\": [6, 9, 12], \"pairs\": [[6, 4], [6, 5], [9, 6], [9, 8], [12, 8], [12, 9], [12, 10], [12, 11]]}\n- 结论：supports（档位 cross_check）\n- 读数落点：out/experiments/000016/exhaustion.md\n\n## 程序设计思路\n\n对每个 (n,k) 用补图对称降到 kk=min(k,n-1-k) 后取补图（k<=2 闭式：1-正则=完美匹配、2-正则=长度>=3 的圈分拆；k>=3 用 2-switch BFS：从循环图种子出发枚举全部合法 2-switch，用 canonical()（1-WL 颜色细化 + 个体化细化最小邻接编码）去重得同构类代表）。对每张代表图先筛连通且无桥（无桥用 Tarjan low-link 判），再对每张连通无桥代表图用精确覆盖回溯（按顶点逐个覆盖、memo 已覆盖集合）判定是否存在 K_3-因子。每完成一个 (n,k) 打印一行 PROGRESS，末尾一行 REPRO_RESULT。\n\n## 穷举论证\n\n搜索空间：所列 (n,k) 对下全部 n 顶点 k-正则简单图同构类（由 rtlib.regular_classes 全枚举，非抽样）。完备性依据：(i) 2-switch BFS 从单个循环图种子出发遍历全部标号实现（正则度序列的 2-switch 连通性定理），不剪枝只按规范形查重；(ii) canonical() 是严格同构不变量（1-WL 细化 + 个体化细化取最小邻接编码），故每类恰一代表、不漏不重；(iii) 补图是保同构的 k-正则 ↔ (n-1-k)-正则双射，故 kk=min(k, n-1-k) 降维不丢解；k<=2 用闭式穷举（2-正则 = 长度>=3 圈分拆全体）。边界：n=6,9,12；k 取到 k = n-1 的极端（补图度 0 的 K_n）也包含在类里。\n\n## 运行环境\n\nPython 3.11.4；exit_code=0；runtime=55.640s\n\n作者：E\n",
+        "error": "",
+        "meta": {
+          "path": "out/experiments/000016/exhaustion.md",
+          "encoding": "utf-8",
+          "bytes_read": 2269,
+          "total_bytes": 2269,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 22,
+          "total_lines": 22,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 22 行",
+          "file_chars": 1309,
+          "shown_chars": 1309,
+          "line_range": [
+            1,
+            22
+          ],
+          "sha256": "22f71298b7d7aac481846962f0baabd21c9ad03f31d1fb7b2afb33b625190875"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 2826,
+        "tokens_in": 41226,
+        "tokens_out": 2814,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000006.py",
+          "max_lines": 400
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "\"\"\"exp-000006.py -- E: threshold sufficiency: every connected bridgeless\nk-regular simple graph on n vertices with k >= 2n/3 (feasible pairs listed)\nhas a K_3-factor.\n\nClaim: let G be an n-vertex connected bridgeless k-regular simple graph,\n(n,k) in {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)};\nthen G has a K_3-factor.\n\nMethod: exhaustive over all isomorphism classes (same enumeration as\nexp-000005.py); per class exact-cover decision for K_3-factor.\n\"\"\"\nimport sys\nimport os\nimport json\nimport time\n\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport rtlib\n\n_oc = rtlib.canonical\n_ca = {}\n\n\ndef _cm(adj):\n    r = _ca.get(adj)\n    if r is None:\n        r = _oc(adj)\n        if len(_ca) > 400000:\n            _ca.clear()\n        _ca[adj] = r\n    return r\n\n\nrtlib.canonical = _cm\n\nPAIRS = [(6, 4), (6, 5), (9, 6), (9, 8), (12, 8), (12, 9), (12, 10), (12, 11)]\n\n\ndef classes(n, k):\n    kk = min(k, n - 1 - k)\n    base = rtlib.regular_classes(n, kk)\n    if k > kk:\n        return [rtlib.complement(g) for g in base]\n    return list(base)\n\n\ndef adjlist(adj):\n    n = len(adj)\n    return [[j for j in range(n) if (adj[i] >> j) & 1] for i in range(n)]\n\n\ndef main():\n    t_all = time.time()\n    recs = []\n    bad = []\n    for (n, k) in PAIRS:\n        t0 = time.time()\n        gs = classes(n, k)\n        total = len(gs)\n        cb = 0\n        ak = 0\n        for g in gs:\n            if not rtlib.is_connected(g):\n                continue\n            if not rtlib.is_bridgeless(g):\n                continue\n            cb += 1\n            a = bool(rtlib.k3_factor(g))\n            ak += int(a)\n            if not a:\n                bad.append({\"n\": n, \"k\": k, \"adjacency\": adjlist(g)})\n        rec = {\"n\": n, \"k\": k, \"total_classes\": total,\n               \"connected_bridgeless\": cb, \"has_K3_factor\": ak,\n               \"no_K3_factor\": cb - ak,\n               \"sec\": round(time.time() - t0, 2)}\n        recs.append(rec)\n        print(\"PROGRESS: \" + json.dumps(dict(rec, phase=\"p…（落档截断，原 2927 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000006.py",
+          "encoding": "utf-8",
+          "bytes_read": 2927,
+          "total_bytes": 2927,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 95,
+          "total_lines": 95,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–95 行（共 95 行）",
+          "file_chars": 2927,
+          "shown_chars": 2927,
+          "line_range": [
+            1,
+            95
+          ],
+          "sha256": "8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40448,
+        "prompt_cache_miss_tokens": 2556,
+        "tokens_in": 43004,
+        "tokens_out": 100,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/exp-logs/exp-000016.log",
+          "max_lines": 60
+        },
+        "why": "核 proof 里逐类判定记录与被引的 progress 行/REPRO_RESULT 是否与程序实际输出一致"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# k3factor-threshold-sufficiency-n6n9n12\n# 脚本 code/exp/exp-000006.py  sha256=8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b\n# exit_code=0  runtime=55.64s\n# claim: 设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}（即 n ∈ {6,9,12} 中满足 k ≥ 2n/3 的全部可行对；(3,2) 与 n ≥ 15 的可行对不在本命题范围内）；则 G 存在 K_3-因子（顶点不交三角形覆盖全部顶点）。\n----- stdout -----\nPROGRESS: {\"n\": 6, \"k\": 4, \"total_classes\": 1, \"connected_bridgeless\": 1, \"has_K3_factor\": 1, \"no_K3_factor\": 0, \"sec\": 0.0, \"phase\": \"pair_done\"}\nPROGRESS: {\"n\": 6, \"k\": 5, \"total_classes\": 1, \"connected_bridgeless\": 1, \"has_K3_factor\": 1, \"no_K3_factor\": 0, \"sec\": 0.0, \"phase\": \"pair_done\"}\nPROGRESS: {\"n\": 9, \"k\": 6, \"total_classes\": 4, \"connected_bridgeless\": 4, \"has_K3_factor\": 4, \"no_K3_factor\": 0, \"sec\": 0.0, \"phase\": \"pair_done\"}\nPROGRESS: {\"n\": 9, \"k\": 8, \"total_classes\": 1, \"connected_bridgeless\": 1, \"has_K3_factor\": 1, \"no_K3_factor\": 0, \"sec\": 0.0, \"phase\": \"pair_done\"}\nPROGRESS: {\"n\": 12, \"k\": 8, \"total_classes\": 94, \"connected_bridgeless\": 94, \"has_K3_factor\": 94, \"no_K3_factor\": 0, \"sec\": 55.44, \"phase\": \"pair_done\"}\nPROGRESS: {\"n\": 12, \"k\": 9, \"total_classes\": 9, \"connected_bridgeless\": 9, \"has_K3_factor\": 9, \"no_K3_factor\": 0, \"sec\": 0.0, \"phase\": \"pair_done\"}\nPROGRESS: {\"n\": 12, \"k\": 10, \"total_classes\": 1, \"connected_bridgeless\": 1, \"has_K3_factor\": 1, \"no_K3_factor\": 0, \"sec\": 0.0, \"phase\": \"pair_done\"}\nPROGRESS: {\"n\": 12, \"k\": 11, \"total_classes\": 1, \"connected_bridgeless\": 1, \"has_K3_factor\": 1, \"no_K3_factor\": 0, \"sec\": 0.0, \"phase\": \"pair_done\"}\nREPRO_RESULT: {\"result\": \"supports\", \"bound\": {\"n\": [6, 9, 12], \"pairs_run\": 8, \"pairs\": [[6, 4], [6, 5], [9, 6], [9, 8], [12, 8], [12, 9], [12, 10], [12, 11]]}, \"strategy\": \"iso-rejection exhaustive: complement symmetry kk=min(k,n-1-k); k<=2 closed form; k>=3 2-switch BFS + canonical(); per class exact-cover K_3-factor\", \"scaling\": [{\"n\": 6, \"k\": 4, \"classes\": 1, \"sec\": 0.0}, {\"n\": 6, \"k\": 5, \"classes\": 1, \"sec\": 0.0}, {\"n\":…（落档截断，原 3318 字）",
+        "error": "",
+        "meta": {
+          "path": "out/exp-logs/exp-000016.log",
+          "encoding": "utf-8",
+          "bytes_read": 3458,
+          "total_bytes": 3458,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 15,
+          "total_lines": 15,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–15 行（共 15 行）",
+          "file_chars": 3318,
+          "shown_chars": 3318,
+          "line_range": [
+            1,
+            15
+          ],
+          "sha256": "798c9080d6fb3ef73195af9eb4d90f8a01e9fed2d8263ad5fe16de16e14de524"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42240,
+        "prompt_cache_miss_tokens": 2195,
+        "tokens_in": 44435,
+        "tokens_out": 6400,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/rtlib.py",
+          "max_lines": 300
+        },
+        "why": "核穷尽性三点的代码依据：regular_classes 是否真做 2-switch BFS 不剪枝、canonical() 是否完整不变量、补图与闭式分支"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": false,
+        "data": null,
+        "error": "文件不存在：code/exp/rtlib.py；建议：路径先用 `fs.list` 确认，新建请用 `fs.write`（写完再读）。这一层 `code/exp` 下现在有（按修改时间从新到旧，共 25 项）：exp-000026.py、exp-000019.py、exp-000020.py、exp-000021.py、exp-000022.py、exp-000023.py、exp-000024.py、exp-000025.py、exp-000011.py、exp-000012.py、exp-000013.py、exp-000014.py…（这里只列最近改动的 12 项）；可照抄：fs.list(path=\"code/exp\") 看全量，再按上面那个真实名字重交。",
+        "meta": {
+          "kind": "path_denied",
+          "tool": "fs.read",
+          "file_chars": null
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43648,
+        "prompt_cache_miss_tokens": 3492,
+        "tokens_in": 47140,
+        "tokens_out": 8817,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "def regular_classes|def canonical|def k3_factor",
+          "path": ".",
+          "include": "*.py",
+          "limit": 40
+        },
+        "why": "定位 rtlib 模块真实路径，核 2-switch BFS / canonical() / k3_factor 的实现"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "def regular_classes|def canonical|def k3_factor",
+          "path": ".",
+          "matches": [
+            {
+              "path": "code/exp/exp-000003.py",
+              "line": 58,
+              "text": "def k3_factor(adj, tris, cap=100000):"
+            },
+            {
+              "path": "code/exp/exp-000004.py",
+              "line": 128,
+              "text": "def k3_factor(G, tris, n):"
+            },
+            {
+              "path": "code/exp/exp-000024.py",
+              "line": 6,
+              "text": "本脚本扫描 sessions/orientation-9.jsonl 与 runs/*.json 的记录，找出含 'def regular_classes'"
+            },
+            {
+              "path": "code/exp/exp-000024.py",
+              "line": 21,
+              "text": "NEEDLE = \"def regular_classes\""
+            },
+            {
+              "path": "code/exp/exp-000024.py",
+              "line": 132,
+              "text": "\"strategy\": \"recover exact source: scan session/run logs for strings containing 'def regular_classes', match sha256 against ledger-recorded rtlib sha\","
+            },
+            {
+              "path": "code/exp/exp-000025.py",
+              "line": 4,
+              "text": "找到 87 个含 'def regular_classes' 的字符串候选；但它的 candidate_summary 只列了**最短**的 40 个，"
+            },
+            {
+              "path": "code/exp/exp-000025.py",
+              "line": 29,
+              "text": "NEEDLES = (\"def regular_classes\", \"def k3_factor\", \"def circulant_seed\", \"def has_global_tri_orientation\")"
+            }
+          ],
+          "lines": [
+            "code/exp/exp-000003.py:58: def k3_factor(adj, tris, cap=100000):",
+            "code/exp/exp-000004.py:128: def k3_factor(G, tris, n):",
+            "code/exp/exp-000024.py:6: 本脚本扫描 sessions/orientation-9.jsonl 与 runs/*.json 的记录，找出含 'def regular_classes'",
+            "code/exp/exp-000024.py:21: NEEDLE = \"def regular_classes\"",
+            "code/exp/exp-000024.py:132: \"strategy\": \"recover exact source: scan session/run logs for strings containing 'def regular_classes', match sha256 against ledger-recorded rtlib sha\",",
+            "code/exp/exp-000025.py:4: 找到 87 个含 'def regular_classes' 的字符串候选；但它的 candidate_summary 只列了**最短**的 40 个，",
+            "code/exp/exp-000025.py:29: NEEDLES = (\"def regular_classes\", \"def k3_factor\", \"def circulant_seed\", \"def has_global_tri_orientation\")"
+          ],
+          "total": 7,
+          "truncated": false,
+          "scanned": 25,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 513
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 7,
+          "truncated": false,
+          "scanned": 25,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 513
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46336,
+        "prompt_cache_miss_tokens": 1808,
+        "tokens_in": 48144,
+        "tokens_out": 228,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "code/exp",
+          "limit": 60
+        },
+        "why": "确认 exp-000006.py 依赖的 rtlib.py 是否在盘上（之前 fs.search 未见其定义）"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "code/exp",
+          "entries": [
+            {
+              "name": "exp-000000.py",
+              "path": "code/exp/exp-000000.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5064,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000001.py",
+              "path": "code/exp/exp-000001.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 857,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000002.py",
+              "path": "code/exp/exp-000002.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6553,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000003.py",
+              "path": "code/exp/exp-000003.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5939,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000004.py",
+              "path": "code/exp/exp-000004.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 13114,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000005.py",
+              "path": "code/exp/exp-000005.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4187,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000006.py",
+              "path": "code/exp/exp-000006.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2927,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000007.py",
+              "path": "code/exp/exp-000007.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3474,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000008.py",
+              "path": "code/exp/exp-000008.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 218,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000009.py",
+              "path": "code/exp/exp-000009.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 222,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000010.py",
+              "path": "code/exp/exp-000010.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 240,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000011.py",
+              "path": "code/exp/exp-000011.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 235,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000012.py",
+              "path": "code/exp/exp-000012.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 676,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000013.py",
+              "path": "code/exp/exp-000013.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 226,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000014.py",
+              "path": "code/exp/exp-000014.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11280,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000017.py",
+              "path": "code/exp/exp-000017.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3601,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000018.py",
+              "path": "code/exp/exp-000018.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1304,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000019.py",
+              "path": "code/exp/exp-000019.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 959,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000020.py",
+              "path": "code/exp/exp-000020.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4235,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000021.py",
+              "path": "code/exp/exp-000021.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4890,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000022.py",
+              "path": "code/exp/exp-000022.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5351,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000023.py",
+              "path": "code/exp/exp-000023.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7718,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000024.py",
+              "path": "code/exp/exp-000024.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4850,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000025.py",
+              "path": "code/exp/exp-000025.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5234,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000026.py",
+              "path": "code/exp/exp-000026.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3610,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            }
+          ],
+          "total": 25,
+          "returned": 25,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 25,
+          "returned": 25,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 47360,
+        "prompt_cache_miss_tokens": 1744,
+        "tokens_in": 49104,
+        "tokens_out": 8266,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "experiments",
+          "id": "000016"
+        },
+        "why": "核 proof 第 1 步引的实验行（method/result/exit_code/runtime）与台账是否一致"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "experiment_id": "000016",
+          "claim": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}（即 n ∈ {6,9,12} 中满足 k ≥ 2n/3 的全部可行对；(3,2) 与 n ≥ 15 的可行对不在本命题范围内）；则 G 存在 K_3-因子（顶点不交三角形覆盖全部顶点）。",
+          "claim_key": "k3factor-threshold-sufficiency-n6n9n12",
+          "method": "exhaustive_search",
+          "evidence_kind": "proof",
+          "result": "supports",
+          "negation_kind": "not_proved",
+          "code_path": "code/exp/exp-000006.py",
+          "code_hash": "8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b",
+          "params": {},
+          "observations": {
+            "bound": {
+              "n": [
+                6,
+                9,
+                12
+              ],
+              "pairs_run": 8,
+              "pairs": [
+                [
+                  6,
+                  4
+                ],
+                [
+                  6,
+                  5
+                ],
+                [
+                  9,
+                  6
+                ],
+                [
+                  9,
+                  8
+                ],
+                [
+                  12,
+                  8
+                ],
+                [
+                  12,
+                  9
+                ],
+                [
+                  12,
+                  10
+                ],
+                [
+                  12,
+                  11
+                ]
+              ]
+            },
+            "scaling": [
+              {
+                "n": 6,
+                "k": 4,
+                "classes": 1,
+                "sec": 0.0
+              },
+              {
+                "n": 6,
+                "k": 5,
+                "classes": 1,
+                "sec": 0.0
+              },
+              {
+                "n": 9,
+                "k": 6,
+                "classes": 4,
+                "sec": 0.0
+              },
+              {
+                "n": 9,
+                "k": 8,
+                "classes": 1,
+                "sec": 0.0
+              },
+              {
+                "n": 12,
+                "k": 8,
+                "classes": 94,
+                "sec": 55.44
+              },
+              {
+                "n": 12,
+                "k": 9,
+                "classes": 9,
+                "sec": 0.0
+              },
+              {
+                "n": 12,
+                "k": 10,
+                "classes": 1,
+                "sec": 0.0
+              },
+              {
+                "n": 12,
+                "k": 11,
+                "classes": 1,
+                "sec": 0.0
+              }
+            ],
+            "strategy": "iso-rejection exhaustive: complement symmetry kk=min(k,n-1-k); k<=2 closed form; k>=3 2-switch BFS + canonical(); per class exact-cover K_3-factor",
+            "progress": [
+              {
+                "n": 6,
+                "k": 4,
+                "total_classes": 1,
+                "connected_bridgeless": 1,
+                "has_K3_factor": 1,
+                "no_K3_factor": 0,
+                "sec": 0.0,
+                "phase": "pair_done"
+              },
+              {
+                "n": 6,
+                "k": 5,
+                "total_classes": 1,
+                "connected_bridgeless": 1,
+                "has_K3_factor": 1,
+                "no_K3_factor": 0,
+                "sec": 0.0,
+                "phase": "pair_done"
+              },
+              {
+                "n": 9,
+                "k": 6,
+                "total_classes": 4,
+                "connected_bridgeless": 4,
+                "has_K3_factor": 4,
+                "no_K3_factor": 0,
+                "sec": 0.0,
+                "phase": "pair_done"
+              },
+              {
+                "n": 9,
+                "k": 8,
+                "total_classes": 1,
+                "connected_bridgeless": 1,
+                "has_K3_factor": 1,
+                "no_K3_factor": 0,
+                "sec": 0.0,
+                "phase": "pair_done"
+              },
+              {
+                "n": 12,
+                "k": 8,
+                "total_classes": 94,
+                "connected_bridgeless": 94,
+                "has_K3_factor": 94,
+                "no_K3_factor": 0,
+                "sec": 55.44,
+                "phase": "pair_done"
+              },
+              {
+                "n": 12,
+                "k": 9,
+                "total_classes": 9,
+                "connected_bridgeless": 9,
+                "has_K3_factor": 9,
+                "no_K3_factor": 0,
+                "sec": 0.0,
+                "phase": "pair_done"
+              },
+              {
+                "n": 12,
+                "k": 10,
+                "total_classes": 1,
+                "connected_bridgeless": 1,
+                "has_K3_factor": 1,
+                "no_K3_factor": 0,
+                "sec": 0.0,
+                "phase": "pair_done"
+              },
+              {
+                "n": 12,
+                "k": 11,
+                "total_classes": 1,
+                "connected_bridgeless": 1,
+                "has_K3_factor": 1,
+                "no_K3_factor": 0,
+                "sec": 0.0,
+                "phase": "pair_done"
+              }
+            ],
+            "conclusion_source": "line",
+            "toy_example": {
+              "declared": {
+                "auto": true,
+                "source": "scaling[4].n",
+                "n": 12
+              },
+              "checked": true,
+              "within_limit": false,
+              "n": 12,
+              "limit": 8,
+              "executed": true,
+              "exit_code": 0,
+              "script_path": "code/exp/exp-000006.py",
+              "script_sha256": "8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b",
+              "why": "由规模自动判定：n=12 超过玩具例子的上限 8（出处 scaling[4].n）⇒ 这一条不是玩具例子（它是一份扫描清单：读数是'扫到哪儿'，不是'这一个数人能手算出来对不上'）"
+            },
+            "design": "对每个 (n,k) 用补图对称降到 kk=min(k,n-1-k) 后取补图（k<=2 闭式：1-正则=完美匹配、2-正则=长度>=3 的圈分拆；k>=3 用 2-switch BFS：从循环图种子出发枚举全部合法 2-switch，用 canonical()（1-WL 颜色细化 + 个体化细化最小邻接编码）去重得同构类代表）。对每张代表图先筛连通且无桥（无桥用 Tarjan low-link 判），再对每张连通无桥代表图用精确覆盖回溯（按顶点逐个覆盖、memo 已覆盖集合）判定是否存在 K_3-因子。每完成一个 (n,k) 打印一行 PROGRESS，末尾一行 REPRO_RESULT。",
+            "enumeration": "搜索空间：所列 (n,k) 对下全部 n 顶点 k-正则简单图同构类（由 rtlib.regular_classes 全枚举，非抽样）。完备性依据：(i) 2-switch BFS 从单个循环图种子出发遍历全部标号实现（正则度序列的 2-switch 连通性定理），不剪枝只按规范形查重；(ii) canonical() 是严格同构不变量（1-WL 细化 + 个体化细化取最小邻接编码），故每类恰一代表、不漏不重；(iii) 补图是保同构的 k-正则 ↔ (n-1-k)-正则双射，故 kk=min(k, n-1-k) 降维不丢解；k<=2 用闭式穷举（2-正则 = 长度>=3 圈分拆全体）。边界：n=6,9,12；k 取到 k = n-1 的极端（补图度 0 的 K_n）也包含在类里。",
+            "exhaustive": true,
+            "search_space": "所有 n 顶点 k-正则简单图同构类，(n,k) ∈ {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}（由 rtlib.regular_classes 全枚举，非抽样）",
+            "statement_kind": "theorem",
+            "exhaustion_report": {
+              "path": "out/experiments/000016/exhaustion.md",
+              "bytes": 2269,
+              "sha256": "22f71298b7d7aac481846962f0baabd21c9ad03f31d1fb7b2afb33b625190875",
+              "ok": true,
+              "problems": [],
+              "blocks": {
+                "design": 298,
+                "enumeration": 345,
+                "environment": 45
+              },
+              "missing": [],
+              "experiment_id": "000016",
+              "at": "2026-12-19T13:14:14+00:00"
+            },
+            "program": {
+              "rel": "code/exp/exp-000006.py",
+              "adopted_from": "",
+              "adopted": false
+            },
+            "e_signature": {
+              "signed_by": "",
+              "signer_required": "V",
+              "review_state": "pending_review",
+              "proof_authors": [
+                "E"
+              ],
+              "method": "exhaustive_search",
+              "evidence_kind": "proof",
+              "proof_reason": "exhaustion",
+              "script_path": "code/exp/exp-000006.py",
+              "script_sha256": "8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b",
+              "design": "对每个 (n,k) 用补图对称降到 kk=min(k,n-1-k) 后取补图（k<=2 闭式：1-正则=完美匹配、2-正则=长度>=3 的圈分拆；k>=3 用 2-switch BFS：从循环图种子出发枚举全部合法 2-switch，用 canonical()（1-WL 颜色细化 + 个体化细化最小邻接编码）去重得同构类代表）。对每张代表图先筛连通且无桥（无桥用 Tarjan low-link 判），再对每张连通无桥代表图用精确覆盖回溯（按顶点逐个覆盖、memo 已覆盖集合）判定是否存在 K_3-因子。每完成一个 (n,k) 打印一行 PROGRESS，末尾一行 REPRO_RESULT。",
+              "enumeration": "搜索空间：所列 (n,k) 对下全部 n 顶点 k-正则简单图同构类（由 rtlib.regular_classes 全枚举，非抽样）。完备性依据：(i) 2-switch BFS 从单个循环图种子出发遍历全部标号实现（正则度序列的 2-switch 连通性定理），不剪枝只按规范形查重；(ii) canonical() 是严格同构不变量（1-WL 细化 + 个体化细化取最小邻接编码），故每类恰一代表、不漏不重；(iii) 补图是保同构的 k-正则 ↔ (n-1-k)-正则双射，故 kk=min(k, n-1-k) 降维不丢解；k<=2 用闭式穷举（2-正则 = 长度>=3 圈分拆全体）。边界：n=6,9,12；k 取到 k = n-1 的极端（补图度 0 的 K_n）也包含在类里。",
+              "proof_text": "穷举论证：搜索空间：所列 (n,k) 对下全部 n 顶点 k-正则简单图同构类（由 rtlib.regular_classes 全枚举，非抽样）。完备性依据：(i) 2-switch BFS 从单个循环图种子出发遍历全部标号实现（正则度序列的 2-switch 连通性定理），不剪枝只按规范形查重；(ii) canonical() 是严格同构不变量（1-WL 细化 + 个体化细化取最小邻接编码），故每类恰一代表、不漏不重；(iii) 补图是保同构的 k-正则 ↔ (n-1-k)-正则双射，故 kk=min(k, n-1-k) 降维不丢解；k<=2 用闭式穷举（2-正则 = 长度>=3 圈分拆全体）。边界：n=6,9,12；k 取到 k = n-1 的极端（补图度 0 的 K_n）也包含在类里。",
+              "search_space": {
+                "enumeration": "全部 n 顶点 k-正则简单图同构类，无抽样",
+                "n": [
+                  6,
+                  9,
+                  12
+                ],
+                "pairs": [
+                  [
+                    6,
+                    4
+                  ],
+                  [
+                    6,
+                    5
+                  ],
+                  [
+                    9,
+                    6
+                  ],
+                  [
+                    9,
+                    8
+                  ],
+                  [
+                    12,
+                    8
+                  ],
+                  [
+                    12,
+                    9
+                  ],
+                  [
+                    12,
+                    10
+                  ],
+                  [
+                    12,
+                    11
+                  ]
+                ]
+              },
+              "bound_check": {
+                "verdict": "no_bound",
+                "cases": null,
+                "bound_cases": null,
+                "dimensions": [],
+                "missing": [
+                  "n_cases",
+                  "search_bound"
+                ],
+                "why": "无从比对（缺 n_cases、search_bound）：没有 `n_cases/cases/enumerated_total/n_enumerated` 这一格；界里没有 `[lo, hi]` 形态的整数区间。这一档是'判不了'，不是'一致'，也不是'不一致'"
+              },
+              "problems": []
+            },
+            "proof_manuscript": {
+              "path": "manuscripts/E/e-proof-000008.md",
+              "bytes": 2140,
+              "sha256": "b2a8406fa6b38eaa4a7383bfdf620a6e5798083c6dc7299867184f098d9fe67e",
+              "ok": true,
+              "problems": [],
+              "experiment_id": "000016",
+              "manuscript_id": "000008",
+              "proof_no": 0,
+              "proof_sha256": "98b481674a6aefe43b924697b71bb391cdcd1dc90d42fd958d6cc974003fcfb0",
+              "at": "2026-12-19T13:14:14+00:00",
+              "claim": {
+                "checked": true,
+                "state": "free",
+                "rel": "manuscripts/E/e-proof-000008.md",
+                "holder": {
+                  "owner": "agent-E-E1",
+                  "role": "E",
+                  "task_id": "t-000082",
+                  "instance_code": "t-000082",
+                  "instance": "t-000082",
+                  "roster_name": "E1",
+                  "attributed": true,
+                  "identity_conflict": "",
+                  "purpose": "",
+                  "sha256": "",
+                  "family": "",
+                  "target": "",
+                  "previous": {},
+                  "at": "2026-12-19T21:14:14+08:00"
+                },
+                "why": "",
+                "identity": {
+                  "checked": true,
+                  "role": "E",
+                  "task_id": "t-000082",
+                  "instance": "E1",
+                  "actor": "agent-E-E1",
+                  "source": "roster",
+                  "attributed": true,
+                  "conflict": "",
+                  "tasks_instance": "",
+                  "roster_name": "E1",
+                  "roster_checked": true,
+                  "roster_why": "",
+                  "instance_checked": true,
+                  "instance_code": "t-000082",
+                  "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                  "instance_name": "E1",
+                  "instance_why": "实例级绝对编码 = 名册项 'E1'（父 t-000056）的出生号 t-000082；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                }
+              }
+            }
+          },
+          "exit_code": 0,
+          "runtime_sec": 55.64,
+          "artifact_paths": [
+            "out/exp-logs/exp-000016.log"
+          ],
+          "counterexample": null,
+          "verifier_output": "",
+          "verifier_subject_key": "",
+          "certificate": {
+            "kind": "enumeration_bound"
+          },
+          "search_bound": {
+            "enumeration": "全部 n 顶点 k-正则简单图同构类，无抽样",
+            "n": [
+              6,
+              9,
+              12
+            ],
+            "pairs": [
+              [
+                6,
+                4
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                6
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                12,
+                9
+              ],
+              [
+                12,
+                10
+              ],
+              [
+                12,
+                11
+              ]
+            ]
+          },
+          "for_question_id": null,
+          "notes": "[run] exit_code=0，runtime=55.64s，脚本 code/exp/exp-000006.py（sha256 8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b）\n[progress] 同 claim 历史 1 条（最近一条 000015：exit=1，0.2s，result=inconclusive）；界：上次 {'n': [6, 9, 12], 'pairs': [[6, 4], [6, 5], [9, 6], [9, 8], [12, 8], [12, 9], [12, 10], [12, 11]], 'enumeration': '全部 n 顶点 k-正则简单图同构类，无抽样'} → 这次 {'n': [6, 9, 12], 'pairs_run': 8, 'pairs': [[6, 4], [6, 5], [9, 6], [9, 8], [12, 8], [12, 9], [12, 10], [12, 11]]}；耗时：上次 0.2s → 这次 55.6s；策略：上次 (没记) → 这次 iso-rejection exhaustive: complement symmetry kk=min(k,n-1-k); k<=2 closed form; k>=3 2-switch BFS + canonical(); per class exact-cover K_3-factor；这次与上次不同形（有推进读数）",
+          "status": "active",
+          "voided_by": "",
+          "voided_at": "",
+          "void_reason": "",
+          "void_reason_note": "",
+          "void_reason_code": "",
+          "voided_code_to": "",
+          "voided_by_instance_code": "",
+          "voided_by_task": "",
+          "owner_task": "t-000082",
+          "owner_instance": "E1",
+          "owner_instance_code": "t-000082",
+          "created_at": "2026-12-19T21:14:14+08:00",
+          "created_by": "agent-E-E1",
+          "manuscript": "manuscripts/E/e-proof-000008.md",
+          "manuscript_sha256": "b2a8406fa6b38eaa4a7383bfdf620a6e5798083c6dc7299867184f098d9fe67e"
+        },
+        "error": "",
+        "meta": {
+          "table": "experiments",
+          "id": "000016",
+          "id_field": "experiment_id",
+          "found": true,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48256,
+        "prompt_cache_miss_tokens": 3392,
+        "tokens_in": 51648,
+        "tokens_out": 1034,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000026.py",
+          "why": "核 rtlib 源码恢复的现状（exp-000024/000025 是找 def regular_classes 的恢复脚本，000026 是最新一件）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "\"\"\"rtlib_recheck_v3.py -- E: 自检重建版 v3 rtlib.py 是否复现 exp:000001 日志的读数。\n\n核对项（全部来自 out/exp-logs/exp-000001.log 的 PROGRESS 行，total_classes / connected_bridgeless）：\n  (6,2)=2/1, (6,3)=2/2, (6,4)=1/1, (6,5)=1/1,\n  (9,2)=4/1, (9,4)=16/16, (9,6)=4/4, (9,8)=1/1, (12,2)=9/1\n以及 H2 候选图 (12,7) 的邻接表与 k3_factor / has_global_tri_orientation 读数（均 false）。\nstdout: 每对一行 PROGRESS + 末尾一行 REPRO_RESULT。\n\"\"\"\nimport sys, os, json, time, hashlib\n\nd = os.path.dirname(os.path.abspath(__file__))\nsys.path.insert(0, d)\nimport rtlib\n\nEXPECT = {(6, 2): (2, 1), (6, 3): (2, 2), (6, 4): (1, 1), (6, 5): (1, 1),\n          (9, 2): (4, 1), (9, 4): (16, 16), (9, 6): (4, 4), (9, 8): (1, 1),\n          (12, 2): (9, 1)}\n\nWANT_ADJ = [[1, 2, 3, 4, 5, 6, 7], [0, 2, 7, 8, 9, 10, 11], [0, 1, 3, 8, 9, 10, 11],\n            [0, 2, 4, 8, 9, 10, 11], [0, 3, 5, 8, 9, 10, 11], [0, 4, 6, 8, 9, 10, 11],\n            [0, 5, 7, 8, 9, 10, 11], [0, 1, 6, 8, 9, 10, 11], [1, 2, 3, 4, 5, 6, 7],\n            [1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7]]\n\n\ndef classes(n, k):\n    kk = min(k, n - 1 - k)\n    base = rtlib.regular_classes(n, kk)\n    if k > kk:\n        return [rtlib.complement(g) for g in base]\n    return list(base)\n\n\ndef adjlist(adj):\n    n = len(adj)\n    return [[j for j in range(n) if (adj[i] >> j) & 1] for i in range(n)]\n\n\ndef h2_candidate():\n    edges = []\n    for i in range(7):\n        edges.append((1 + i, 1 + (i + 1) % 7))\n        edges.append((0, 1 + i))\n        for j in range(4):\n            edges.append((1 + i, 8 + j))\n    return rtlib.adj_from_edges(12, edges)\n\n\ndef main():\n    t0 = time.time()\n    recs = []\n    ok = True\n    for (n, k) in sorted(EXPECT):\n        gs = classes(n, k)\n        cb = sum(1 for g in gs if rtlib.is_connected(g) and rtlib.is_bridgeless(g))\n        et, ec = EXPECT[(n, k)]\n        m = (len(gs) == et and cb == ec)\n        ok = ok and m\n        r = {\"n\": n, \"k\": k, \"total_classes\": len(gs), \"connected_bridgeless\": cb,\n             \"expected\": [et, ec], \"match\": m}\n      …（落档截断，原 3504 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000026.py",
+          "encoding": "utf-8",
+          "bytes_read": 3610,
+          "total_bytes": 3610,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 91,
+          "total_lines": 91,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 91 行",
+          "file_chars": 3504,
+          "shown_chars": 3504,
+          "line_range": [
+            1,
+            91
+          ],
+          "sha256": "757f1c528b66bd3d6a8e1712b7f28b754a2b791fe50a0e6e9a75c164c5307987"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 50816,
+        "prompt_cache_miss_tokens": 4934,
+        "tokens_in": 55750,
+        "tokens_out": 947,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "rtlib",
+          "limit": 60
+        },
+        "why": "核 rtlib 模块在工作区里是否有落盘的源码（exp-000006.py 的枚举核心全在它里面）"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "rtlib",
+          "path": ".",
+          "matches": [
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 12,
+              "text": "import rtlib"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 14,
+              "text": "_oc = rtlib.canonical"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 28,
+              "text": "rtlib.canonical = _cm"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 48,
+              "text": "base = rtlib.regular_classes(n, kk)"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 50,
+              "text": "graphs = [rtlib.complement(g) for g in base]"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 60,
+              "text": "if not rtlib.is_connected(g):"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 62,
+              "text": "if not rtlib.is_bridgeless(g):"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 65,
+              "text": "a = bool(rtlib.k3_factor(g))"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 66,
+              "text": "b = bool(rtlib.has_global_tri_orientation(g))"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 95,
+              "text": "return rtlib.adj_from_edges(12, edges)"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 108,
+              "text": "ca = bool(rtlib.k3_factor(cand))"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 109,
+              "text": "cb = bool(rtlib.has_global_tri_orientation(cand))"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 112,
+              "text": "'connected': bool(rtlib.is_connected(cand)),"
+            },
+            {
+              "path": "code/exp/exp-000000.py",
+              "line": 113,
+              "text": "'bridgeless': bool(rtlib.is_bridgeless(cand)),"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 4,
+              "text": "环境指纹（driver 与 rtlib 的 sha256）打印为一行 RT_ENV，供复算比对。"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 6,
+              "text": "import sys, os, json, hashlib, importlib.util"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 18,
+              "text": "lib_path = os.path.join(d, \"rtlib.py\")"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 20,
+              "text": "\"rtlib_sha256\": sha(lib_path)}), flush=True)"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 22,
+              "text": "spec = importlib.util.spec_from_file_location(\"drv\", drv_path)"
+            },
+            {
+              "path": "code/exp/exp-000001.py",
+              "line": 23,
+              "text": "drv = importlib.util.module_from_spec(spec)"
+            },
+            {
+              "path": "code/exp/exp-000005.py",
+              "line": 11,
+              "text": "rtlib.regular_classes (complement symmetry kk=min(k,n-1-k); k<=2 closed form;"
+            },
+            {
+              "path": "code/exp/exp-000005.py",
+              "line": 23,
+              "text": "import rtlib"
+            },
+            {
+              "path": "code/exp/exp-000005.py",
+              "line": 25,
+              "text": "_oc = rtlib.canonical"
+            },
+            {
+              "path": "code/exp/exp-000005.py",
+              "line": 39,
+              "text": "rtlib.canonical = _cm"
+            },
+            {
+              "path": "code/exp/exp-000005.py",
+              "line": 51,
+              "text": "base = rtlib.regular_classes(n, kk)"
+            },
+            {
+              "path": "code/exp/exp-000005.py",
+              "line": 53,
+              "text": "return [rtlib.complement(g) for g in base]"
+            },
+            {
+              "path": "code/exp/exp-000005.py",
+              "line": 75,
+              "text": "if not rtlib.is_connected(g):"
+            },
+            {
+              "path": "code/exp/exp-000005.py",
+              "line": 77,
+              "text": "if not rtlib.is_bridgeless(g):"
+            },
+            {
+              "path": "code/exp/exp-000005.py",
+              "line": 80,
+              "text": "a = bool(rtlib.k3_factor(g))"
+            },
+            {
+              "path": "code/exp/exp-000005.py",
+              "line": 81,
+              "text": "b = bool(rtlib.has_global_tri_orientation(g))"
+            },
+            {
+              "path": "code/exp/exp-000006.py",
+              "line": 18,
+              "text": "import rtlib"
+            },
+            {
+              "path": "code/exp/exp-000006.py",
+              "line": 20,
+              "text": "_oc = rtlib.canonical"
+            },
+            {
+              "path": "code/exp/exp-000006.py",
+              "line": 34,
+              "text": "rtlib.canonical = _cm"
+            },
+            {
+              "path": "code/exp/exp-000006.py",
+              "line": 41,
+              "text": "base = rtlib.regular_classes(n, kk)"
+            },
+            {
+              "path": "code/exp/exp-000006.py",
+              "line": 43,
+              "text": "return [rtlib.complement(g) for g in base]"
+            },
+            {
+              "path": "code/exp/exp-000006.py",
+              "line": 63,
+              "text": "if not rtlib.is_connected(g):"
+            },
+            {
+              "path": "code/exp/exp-000006.py",
+              "line": 65,
+              "text": "if not rtlib.is_bridgeless(g):"
+            },
+            {
+              "path": "code/exp/exp-000006.py",
+              "line": 68,
+              "text": "a = bool(rtlib.k3_factor(g))"
+            },
+            {
+              "path": "code/exp/exp-000007.py",
+              "line": 17,
+              "text": "import rtlib"
+            },
+            {
+              "path": "code/exp/exp-000007.py",
+              "line": 19,
+              "text": "_oc = rtlib.canonical"
+            },
+            {
+              "path": "code/exp/exp-000007.py",
+              "line": 33,
+              "text": "rtlib.canonical = _cm"
+            },
+            {
+              "path": "code/exp/exp-000007.py",
+              "line": 43,
+              "text": "base = rtlib.regular_classes(n, kk)"
+            },
+            {
+              "path": "code/exp/exp-000007.py",
+              "line": 45,
+              "text": "return [rtlib.complement(g) for g in base]"
+            },
+            {
+              "path": "code/exp/exp-000007.py",
+              "line": 65,
+              "text": "if not rtlib.is_connected(g):"
+            },
+            {
+              "path": "code/exp/exp-000007.py",
+              "line": 67,
+              "text": "if not rtlib.is_bridgeless(g):"
+            },
+            {
+              "path": "code/exp/exp-000007.py",
+              "line": 70,
+              "text": "a = bool(rtlib.k3_factor(g))"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 12,
+              "text": "space + canonical(), see rtlib.py).  For n=12,k=7 it also locates every"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 13,
+              "text": "connected bridgeless class with NO K_3-factor (rtlib.k3_factor) and decides the"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 32,
+              "text": "import rtlib"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 41,
+              "text": "_oc = rtlib.canonical"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 55,
+              "text": "rtlib.canonical = _canon_cached"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 109,
+              "text": "for (a, b, c) in rtlib.triangles_list(adj):"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 130,
+              "text": "for (u, v, w) in rtlib.triangles_list(adj):"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 224,
+              "text": "return [rtlib.bits(adj[i]) for i in range(n)]"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 235,
+              "text": "bases[(n, kk)] = rtlib.regular_classes(n, kk)"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 240,
+              "text": "return [rtlib.complement(g) for g in base]"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 250,
+              "text": "cb_gs = [g for g in gs if rtlib.is_connected(g) and rtlib.is_bridgeless(g)]"
+            },
+            {
+              "path": "code/exp/exp-000014.py",
+              "line": 274,
+              "text": "if not rtlib.k3_factor(g):"
+            },
+            {
+              "path": "code/exp/exp-000017.py",
+              "line": 1,
+              "text": "\"\"\"rtlib_check.py -- E: 自检重建版 rtlib.py 是否复现 exp:000001 日志里的小 (n,k) 读数。"
+            },
+            {
+              "path": "code/exp/exp-000017.py",
+              "line": 13,
+              "text": "import rtlib"
+            }
+          ],
+          "lines": [
+            "code/exp/exp-000000.py:12: import rtlib",
+            "code/exp/exp-000000.py:14: _oc = rtlib.canonical",
+            "code/exp/exp-000000.py:28: rtlib.canonical = _cm",
+            "code/exp/exp-000000.py:48: base = rtlib.regular_classes(n, kk)",
+            "code/exp/exp-000000.py:50: graphs = [rtlib.complement(g) for g in base]",
+            "code/exp/exp-000000.py:60: if not rtlib.is_connected(g):",
+            "code/exp/exp-000000.py:62: if not rtlib.is_bridgeless(g):",
+            "code/exp/exp-000000.py:65: a = bool(rtlib.k3_factor(g))",
+            "code/exp/exp-000000.py:66: b = bool(rtlib.has_global_tri_orientation(g))",
+            "code/exp/exp-000000.py:95: return rtlib.adj_from_edges(12, edges)",
+            "code/exp/exp-000000.py:108: ca = bool(rtlib.k3_factor(cand))",
+            "code/exp/exp-000000.py:109: cb = bool(rtlib.has_global_tri_orientation(cand))",
+            "code/exp/exp-000000.py:112: 'connected': bool(rtlib.is_connected(cand)),",
+            "code/exp/exp-000000.py:113: 'bridgeless': bool(rtlib.is_bridgeless(cand)),",
+            "code/exp/exp-000001.py:4: 环境指纹（driver 与 rtlib 的 sha256）打印为一行 RT_ENV，供复算比对。",
+            "code/exp/exp-000001.py:6: import sys, os, json, hashlib, importlib.util",
+            "code/exp/exp-000001.py:18: lib_path = os.path.join(d, \"rtlib.py\")",
+            "code/exp/exp-000001.py:20: \"rtlib_sha256\": sha(lib_path)}), flush=True)",
+            "code/exp/exp-000001.py:22: spec = importlib.util.spec_from_file_location(\"drv\", drv_path)",
+            "code/exp/exp-000001.py:23: drv = importlib.util.module_from_spec(spec)",
+            "code/exp/exp-000005.py:11: rtlib.regular_classes (complement symmetry kk=min(k,n-1-k); k<=2 closed form;",
+            "code/exp/exp-000005.py:23: import rtlib",
+            "code/exp/exp-000005.py:25: _oc = rtlib.canonical",
+            "code/exp/exp-000005.py:39: rtlib.canonical = _cm",
+            "code/exp/exp-000005.py:51: base = rtlib.regular_classes(n, kk)",
+            "code/exp/exp-000005.py:53: return [rtlib.complement(g) for g in base]",
+            "code/exp/exp-000005.py:75: if not rtlib.is_connected(g):",
+            "code/exp/exp-000005.py:77: if not rtlib.is_bridgeless(g):",
+            "code/exp/exp-000005.py:80: a = bool(rtlib.k3_factor(g))",
+            "code/exp/exp-000005.py:81: b = bool(rtlib.has_global_tri_orientation(g))",
+            "code/exp/exp-000006.py:18: import rtlib",
+            "code/exp/exp-000006.py:20: _oc = rtlib.canonical",
+            "code/exp/exp-000006.py:34: rtlib.canonical = _cm",
+            "code/exp/exp-000006.py:41: base = rtlib.regular_classes(n, kk)",
+            "code/exp/exp-000006.py:43: return [rtlib.complement(g) for g in base]",
+            "code/exp/exp-000006.py:63: if not rtlib.is_connected(g):",
+            "code/exp/exp-000006.py:65: if not rtlib.is_bridgeless(g):",
+            "code/exp/exp-000006.py:68: a = bool(rtlib.k3_factor(g))",
+            "code/exp/exp-000007.py:17: import rtlib",
+            "code/exp/exp-000007.py:19: _oc = rtlib.canonical",
+            "code/exp/exp-000007.py:33: rtlib.canonical = _cm",
+            "code/exp/exp-000007.py:43: base = rtlib.regular_classes(n, kk)",
+            "code/exp/exp-000007.py:45: return [rtlib.complement(g) for g in base]",
+            "code/exp/exp-000007.py:65: if not rtlib.is_connected(g):",
+            "code/exp/exp-000007.py:67: if not rtlib.is_bridgeless(g):",
+            "code/exp/exp-000007.py:70: a = bool(rtlib.k3_factor(g))",
+            "code/exp/exp-000014.py:12: space + canonical(), see rtlib.py).  For n=12,k=7 it also locates every",
+            "code/exp/exp-000014.py:13: connected bridgeless class with NO K_3-factor (rtlib.k3_factor) and decides the",
+            "code/exp/exp-000014.py:32: import rtlib",
+            "code/exp/exp-000014.py:41: _oc = rtlib.canonical",
+            "code/exp/exp-000014.py:55: rtlib.canonical = _canon_cached",
+            "code/exp/exp-000014.py:109: for (a, b, c) in rtlib.triangles_list(adj):",
+            "code/exp/exp-000014.py:130: for (u, v, w) in rtlib.triangles_list(adj):",
+            "code/exp/exp-000014.py:224: return [rtlib.bits(adj[i]) for i in range(n)]",
+            "code/exp/exp-000014.py:235: bases[(n, kk)] = rtlib.regular_classes(n, kk)",
+            "code/exp/exp-000014.py:240: return [rtlib.complement(g) for g in base]",
+            "code/exp/exp-000014.py:250: cb_gs = [g for g in gs if rtlib.is_connected(g) and rtlib.is_bridgeless(g)]",
+            "code/exp/exp-000014.py:274: if not rtlib.k3_factor(g):",
+            "code/exp/exp-000017.py:1: \"\"\"rtlib_check.py -- E: 自检重建版 rtlib.py 是否复现 exp:000001 日志里的小 (n,k) 读数。",
+            "code/exp/exp-000017.py:13: import rtlib"
+          ],
+          "total": 60,
+          "truncated": true,
+          "scanned": 22,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 60,
+          "truncated": true,
+          "scanned": 22,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "multi_call": {
+          "turn_index": 10,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 10
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 54912,
+        "prompt_cache_miss_tokens": 3341,
+        "tokens_in": 58253,
+        "tokens_out": 2838,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "experiments",
+          "id": "000026"
+        },
+        "why": "核 rtlib 重建实验的读数，确认 rtlib 源码是否已恢复落盘"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "experiment_id": "000026",
+          "claim": "设 R 为本次重建并落盘的 code/exp/rtlib.py（sha256 616e2a3bfb3704c8f84a8fce14552adeed008e69ec0a51b6e2716b27ed9d2bc6）；则 R 的 regular_classes / is_connected / is_bridgeless 在 (n,k) ∈ {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,2)} 上给出的 (总同构类数, 连通无桥类数) 与 out/exp-logs/exp-000001.log 的 PROGRESS 行逐项一致（(6,2)=(2,1),(6,3)=(2,2),(6,4)=(1,1),(6,5)=(1,1),(9,2)=(4,1),(9,4)=(16,16),(9,6)=(4,4),(9,8)=(1,1),(12,2)=(9,1)），且 H2 候选图 (12,7) 的邻接表、度数、连通性、无桥性与 k3_factor / has_global_tri_orientation 判定（均 false）亦与日志一致。",
+          "claim_key": "rtlib-v3-reconstruct-check",
+          "method": "numeric",
+          "evidence_kind": "cross_check",
+          "result": "supports",
+          "negation_kind": "not_proved",
+          "code_path": "code/exp/exp-000026.py",
+          "code_hash": "757f1c528b66bd3d6a8e1712b7f28b754a2b791fe50a0e6e9a75c164c5307987",
+          "params": {
+            "rtlib_path": "code/exp/rtlib.py",
+            "rtlib_sha256_reconstructed": "616e2a3bfb3704c8f84a8fce14552adeed008e69ec0a51b6e2716b27ed9d2bc6",
+            "ledger_prior_rtlib_sha256": {
+              "original_exp000001_log": "3b2ef2a45d15980635a6f97a59ea2d27483cbabc53489902d4d693ee3719079d",
+              "restored_v2_exp000018_20_22_23": "c11e3b9c263e457d68d0da971b5548acc2355d6ec154575173d269b98f86b30a"
+            },
+            "purpose": "自检重建版 v3 rtlib.py 是否复现 exp:000001 日志记录的读数；原版与两次重建正文均不在盘上（exp:000024/000025 已核）",
+            "recovered_verbatim": false
+          },
+          "observations": {
+            "bound": {
+              "pairs": [
+                [
+                  6,
+                  2
+                ],
+                [
+                  6,
+                  3
+                ],
+                [
+                  6,
+                  4
+                ],
+                [
+                  6,
+                  5
+                ],
+                [
+                  9,
+                  2
+                ],
+                [
+                  9,
+                  4
+                ],
+                [
+                  9,
+                  6
+                ],
+                [
+                  9,
+                  8
+                ],
+                [
+                  12,
+                  2
+                ]
+              ]
+            },
+            "scaling": [
+              {
+                "n": 6,
+                "k": 2,
+                "classes": 2
+              },
+              {
+                "n": 6,
+                "k": 3,
+                "classes": 2
+              },
+              {
+                "n": 6,
+                "k": 4,
+                "classes": 1
+              },
+              {
+                "n": 6,
+                "k": 5,
+                "classes": 1
+              },
+              {
+                "n": 9,
+                "k": 2,
+                "classes": 4
+              },
+              {
+                "n": 9,
+                "k": 4,
+                "classes": 16
+              },
+              {
+                "n": 9,
+                "k": 6,
+                "classes": 4
+              },
+              {
+                "n": 9,
+                "k": 8,
+                "classes": 1
+              },
+              {
+                "n": 12,
+                "k": 2,
+                "classes": 9
+              }
+            ],
+            "strategy": "reconstruction self-check v3: rtlib.regular_classes + is_connected/is_bridgeless vs exp:000001 log counts; H2 adjacency vs log",
+            "progress": [
+              {
+                "n": 6,
+                "k": 2,
+                "total_classes": 2,
+                "connected_bridgeless": 1,
+                "expected": [
+                  2,
+                  1
+                ],
+                "match": true
+              },
+              {
+                "n": 6,
+                "k": 3,
+                "total_classes": 2,
+                "connected_bridgeless": 2,
+                "expected": [
+                  2,
+                  2
+                ],
+                "match": true
+              },
+              {
+                "n": 6,
+                "k": 4,
+                "total_classes": 1,
+                "connected_bridgeless": 1,
+                "expected": [
+                  1,
+                  1
+                ],
+                "match": true
+              },
+              {
+                "n": 6,
+                "k": 5,
+                "total_classes": 1,
+                "connected_bridgeless": 1,
+                "expected": [
+                  1,
+                  1
+                ],
+                "match": true
+              },
+              {
+                "n": 9,
+                "k": 2,
+                "total_classes": 4,
+                "connected_bridgeless": 1,
+                "expected": [
+                  4,
+                  1
+                ],
+                "match": true
+              },
+              {
+                "n": 9,
+                "k": 4,
+                "total_classes": 16,
+                "connected_bridgeless": 16,
+                "expected": [
+                  16,
+                  16
+                ],
+                "match": true
+              },
+              {
+                "n": 9,
+                "k": 6,
+                "total_classes": 4,
+                "connected_bridgeless": 4,
+                "expected": [
+                  4,
+                  4
+                ],
+                "match": true
+              },
+              {
+                "n": 9,
+                "k": 8,
+                "total_classes": 1,
+                "connected_bridgeless": 1,
+                "expected": [
+                  1,
+                  1
+                ],
+                "match": true
+              },
+              {
+                "n": 12,
+                "k": 2,
+                "total_classes": 9,
+                "connected_bridgeless": 1,
+                "expected": [
+                  9,
+                  1
+                ],
+                "match": true
+              }
+            ],
+            "conclusion_source": "line",
+            "toy_example": {
+              "declared": {
+                "auto": true,
+                "source": "scaling[8].n",
+                "n": 12
+              },
+              "checked": true,
+              "within_limit": false,
+              "n": 12,
+              "limit": 8,
+              "executed": true,
+              "exit_code": 0,
+              "script_path": "code/exp/exp-000026.py",
+              "script_sha256": "757f1c528b66bd3d6a8e1712b7f28b754a2b791fe50a0e6e9a75c164c5307987",
+              "why": "由规模自动判定：n=12 超过玩具例子的上限 8（出处 scaling[8].n）⇒ 这一条不是玩具例子（它是一份扫描清单：读数是'扫到哪儿'，不是'这一个数人能手算出来对不上'）"
+            },
+            "program": {
+              "rel": "code/exp/exp-000026.py",
+              "adopted_from": "code/exp/rtlib_recheck_v3.py",
+              "adopted": true
+            },
+            "e_signature": {
+              "signed_by": "",
+              "signer_required": "V",
+              "review_state": "",
+              "proof_authors": [
+                "E"
+              ],
+              "method": "numeric",
+              "evidence_kind": "cross_check",
+              "proof_reason": "",
+              "script_path": "",
+              "script_sha256": "757f1c528b66bd3d6a8e1712b7f28b754a2b791fe50a0e6e9a75c164c5307987",
+              "design": "",
+              "enumeration": "",
+              "proof_text": "",
+              "search_space": {
+                "pairs": [
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    6,
+                    3
+                  ],
+                  [
+                    6,
+                    4
+                  ],
+                  [
+                    6,
+                    5
+                  ],
+                  [
+                    9,
+                    2
+                  ],
+                  [
+                    9,
+                    4
+                  ],
+                  [
+                    9,
+                    6
+                  ],
+                  [
+                    9,
+                    8
+                  ],
+                  [
+                    12,
+                    2
+                  ]
+                ]
+              },
+              "bound_check": {
+                "verdict": "no_bound",
+                "cases": null,
+                "bound_cases": null,
+                "dimensions": [],
+                "missing": [
+                  "n_cases",
+                  "search_bound"
+                ],
+                "why": "无从比对（缺 n_cases、search_bound）：没有 `n_cases/cases/enumerated_total/n_enumerated` 这一格；界里没有 `[lo, hi]` 形态的整数区间。这一档是'判不了'，不是'一致'，也不是'不一致'"
+              },
+              "problems": [
+                "没有可核的 exhaustive 标记（读到 None，出处 （三处都没有这一格））：穷举证明要的是布尔 true 本身 —— \"true\" / 1 / 缺省都算没说清，而'说不清'不许读成'说过了'",
+                "缺「程序设计」（design）：要解决什么、按什么结构搜、为什么覆盖全域 ——没有它，那份程序只是'跑过'，读的人不知道它在搜什么",
+                "缺「穷举论证」（enumeration）：搜索空间多大、怎么算出、对称性/剪枝、为什么不漏、边界怎么处理 —— 没有它，'在 B 内没有反例'与'整个论域没有反例'是两句话，而只有后者能叫证明"
+              ]
+            },
+            "numeric_manuscript": {
+              "path": "manuscripts/E/e-num-000015.md",
+              "bytes": 2365,
+              "sha256": "fcfd9263e6318b43f45a7507b7cb2efec883c8274c01c3ac7c99531c47adc940",
+              "ok": true,
+              "problems": [],
+              "experiment_id": "000026",
+              "manuscript_id": "000015",
+              "at": "2026-12-21T12:27:27+00:00",
+              "claim": {
+                "checked": true,
+                "state": "free",
+                "rel": "manuscripts/E/e-num-000015.md",
+                "holder": {
+                  "owner": "agent-E-e-rtlib",
+                  "role": "E",
+                  "task_id": "t-000284",
+                  "instance_code": "t-000284",
+                  "instance": "t-000284",
+                  "roster_name": "e-rtlib",
+                  "attributed": true,
+                  "identity_conflict": "",
+                  "purpose": "",
+                  "sha256": "",
+                  "family": "",
+                  "target": "",
+                  "previous": {},
+                  "at": "2026-12-21T20:27:27+08:00"
+                },
+                "why": "",
+                "identity": {
+                  "checked": true,
+                  "role": "E",
+                  "task_id": "t-000284",
+                  "instance": "e-rtlib",
+                  "actor": "agent-E-e-rtlib",
+                  "source": "roster",
+                  "attributed": true,
+                  "conflict": "",
+                  "tasks_instance": "e-rtlib",
+                  "roster_name": "e-rtlib",
+                  "roster_checked": true,
+                  "roster_why": "",
+                  "instance_checked": true,
+                  "instance_code": "t-000284",
+                  "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+                  "instance_name": "e-rtlib",
+                  "instance_why": "实例级绝对编码 = 名册项 'e-rtlib'（父 t-000001）的出生号 t-000284；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+                }
+              }
+            }
+          },
+          "exit_code": 0,
+          "runtime_sec": 2.125,
+          "artifact_paths": [
+            "out/exp-logs/exp-000026.log"
+          ],
+          "counterexample": null,
+          "verifier_output": "",
+          "verifier_subject_key": "",
+          "certificate": null,
+          "search_bound": {
+            "pairs": [
+              [
+                6,
+                2
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                9,
+                2
+              ],
+              [
+                9,
+                4
+              ],
+              [
+                9,
+                6
+              ],
+              [
+                9,
+                8
+              ],
+              [
+                12,
+                2
+              ]
+            ]
+          },
+          "for_question_id": null,
+          "notes": "[run] exit_code=0，runtime=2.125s，脚本 code/exp/rtlib_recheck_v3.py（sha256 757f1c528b66bd3d6a8e1712b7f28b754a2b791fe50a0e6e9a75c164c5307987）\n[program] 程序按号落盘 code/exp/exp-000026.py（源 code/exp/rtlib_recheck_v3.py；号 = exp:000026 —— 程序文件的号就是台账行号）；**源草稿已被搬走、原路径不再存在** —— 以后读 / 改这一份程序都用 code/exp/exp-000026.py",
+          "status": "active",
+          "voided_by": "",
+          "voided_at": "",
+          "void_reason": "",
+          "void_reason_note": "",
+          "void_reason_code": "",
+          "voided_code_to": "",
+          "voided_by_instance_code": "",
+          "voided_by_task": "",
+          "owner_task": "t-000284",
+          "owner_instance": "e-rtlib",
+          "owner_instance_code": "t-000284",
+          "created_at": "2026-12-21T20:27:27+08:00",
+          "created_by": "agent-E-e-rtlib",
+          "manuscript": "manuscripts/E/e-num-000015.md",
+          "manuscript_sha256": "fcfd9263e6318b43f45a7507b7cb2efec883c8274c01c3ac7c99531c47adc940"
+        },
+        "error": "",
+        "meta": {
+          "table": "experiments",
+          "id": "000026",
+          "id_field": "experiment_id",
+          "found": true,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.search 成功：60；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 10,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 11,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.search 成功：60；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 10,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              10,
+              11
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000066"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "code",
+          "recursive": true,
+          "limit": 200,
+          "why": "确认 exp-000006.py 依赖的 rtlib.py（枚举/规范化/精确覆盖核心）是否在盘上"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "code",
+          "entries": [
+            {
+              "name": "exp",
+              "path": "code/exp",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 4096,
+              "mtime": "2026-12-22T01:38:14+08:00"
+            },
+            {
+              "name": "exp-000000.py",
+              "path": "code/exp/exp-000000.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5064,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000001.py",
+              "path": "code/exp/exp-000001.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 857,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000002.py",
+              "path": "code/exp/exp-000002.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6553,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000003.py",
+              "path": "code/exp/exp-000003.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5939,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000004.py",
+              "path": "code/exp/exp-000004.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 13114,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000005.py",
+              "path": "code/exp/exp-000005.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4187,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000006.py",
+              "path": "code/exp/exp-000006.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2927,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000007.py",
+              "path": "code/exp/exp-000007.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3474,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000008.py",
+              "path": "code/exp/exp-000008.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 218,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000009.py",
+              "path": "code/exp/exp-000009.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 222,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000010.py",
+              "path": "code/exp/exp-000010.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 240,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000011.py",
+              "path": "code/exp/exp-000011.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 235,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000012.py",
+              "path": "code/exp/exp-000012.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 676,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000013.py",
+              "path": "code/exp/exp-000013.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 226,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000014.py",
+              "path": "code/exp/exp-000014.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 11280,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000017.py",
+              "path": "code/exp/exp-000017.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3601,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000018.py",
+              "path": "code/exp/exp-000018.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 1304,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000019.py",
+              "path": "code/exp/exp-000019.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 959,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000020.py",
+              "path": "code/exp/exp-000020.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4235,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000021.py",
+              "path": "code/exp/exp-000021.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4890,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000022.py",
+              "path": "code/exp/exp-000022.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5351,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000023.py",
+              "path": "code/exp/exp-000023.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7718,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000024.py",
+              "path": "code/exp/exp-000024.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4850,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000025.py",
+              "path": "code/exp/exp-000025.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5234,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            },
+            {
+              "name": "exp-000026.py",
+              "path": "code/exp/exp-000026.py",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3610,
+              "mtime": "2026-12-22T01:38:13+08:00"
+            }
+          ],
+          "total": 26,
+          "returned": 26,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 26,
+          "returned": 26,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 57472,
+        "prompt_cache_miss_tokens": 7422,
+        "tokens_in": 64894,
+        "tokens_out": 8329,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "code/exp/rtlib.py",
+          "why": "最后确认一眼：exp:000006 的枚举核心 rtlib.py 是否真不在盘上（exp:000026 曾声称重建落盘到该路径）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "code/exp/rtlib.py",
+          "exists": false
+        },
+        "error": "",
+        "meta": {
+          "path": "code/exp/rtlib.py",
+          "exists": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 64128,
+        "prompt_cache_miss_tokens": 3384,
+        "tokens_in": 67512,
+        "tokens_out": 4596,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 14,
+      "shape": "tool",
+      "payload": {
+        "name": "verify_proof",
+        "args": {
+          "statement_id": "000021",
+          "proof_manuscript": "manuscripts/B/b-proof-000328.md",
+          "defect_scope": "proof",
+          "why": "对补稿后的 manuscripts/B/b-proof-000328.md 做一次整体重读并落两态结论（穷举支）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000021",
+          "verification_id": "v-000022",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "level": "error",
+              "step": 1,
+              "kind": "穷举证据材料不可核",
+              "detail": "第1步声称 code/exp/exp-000006.py 与 out/experiments/000016/exhaustion.md 落盘并给出 sha256，但本次只读输入仅给出手稿正文，没有程序、报告或运行日志内容；因此无法核对七项中的①程序可读、②报告三块齐、③搜索空间与代码循环/参数一致、④对称性/剪枝理由、⑤边界覆盖数字、⑥结论是否确为穷尽而非抽样、⑦形式化类别填写。需让这些材料可读后才能完成会审。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "e5e641ea7ed18a3f8dcc47870301845e49579bad4c06eecfa2b353c30cff44ab",
+          "proof_chars": 1113,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "本证明是穷举论证，可复核的材料都在盘上。对命题所列的每一对 (n,k)，程序 code/exp/exp-000006.py（sha256 8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b）枚举全体 n 顶点 k-正则简单图的同构类，并逐类判定是否含 K_3-因子；这是逐类判定，不是抽样。该程序的一次运行记为实验 exp:000016（method=exhaustive_search，result=supports，exit_code=0，runtime=55.64s），其穷举报告落盘于 out/experiments/000016/exhaustion.md（sha256 22f71298b7d7aac481846962f0baabd21c9ad03f31d1fb7b2afb33b625190875）。\n\n穷尽性由三点支撑。第一，固定度序列 (n,k) 后，任意两个 k-正则简单图都可经有限次 2-switch 互达，故从单个循环图种子出发做 2-switch 广度优先搜索、不剪枝、只按规范形查重，即可遍历全部同构类。第二，去重所用的 canonical() 是严格的同构不变量，它同时给出不漏与不重两半。第三，取补图是 k-正则图与 (n-1-k)-正则图之间保同构的双射，故令 kk=min(k, n-1-k)，只在 kk-正则图上枚举再取补图提升，不会丢解；当 kk≤2 时正则图有闭式刻画，可直接枚举全体同构类（例如 2-正则图就是长度不小于 3 的圈的分拆）。边界：n=6,9,12；k 取到 k=n-1 的极端（补图为 0-正则的 K_n）也包含在枚举里。\n\n逐类判定记录（exp:000016 的 progress 行，pairs_run=8），每对 (n,k) 依次给「同构类数 / 连通无桥数 / 含 K_3-因子数 / 不含数」：(6,4) 1/1/1/0；(6,5) 1/1/1/0；(9,6) 4/4/4/0；(9,8) 1/1/1/0；(12,8) 94/94/94/0；(12,9) 9/9/9/0；(12,10) 1/1/1/0；(12,11) 1/1/1/0。合计 112 个同构类，连通无桥者 112 个，其中含 K_3-因子者 112 个、不含者 0 个。每张代表图先用 Tarjan low-link 筛出连通且无桥者，再对每张连通无桥代表图用精确覆盖回溯（按顶点逐个覆盖、以已覆盖集合记忆化）判定是否存在 K_3-因子。程序运行日志见 out/exp-logs/exp-000016.log。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000021",
+            "proof_no": 6,
+            "proof_sha256": "e5e641ea7ed18a3f8dcc47870301845e49579bad4c06eecfa2b353c30cff44ab",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000022）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000002",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000002.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000071",
+                "key": "v-review@v-review-000002",
+                "role": "B",
+                "parent_task_id": "t-000026",
+                "reason": "已投给 t-000026 的板项 t-000071",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000002.md`\n- 被审稿：`manuscripts/B/b-proof-000328.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000021.jsonl#v-000022`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000002.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000021.jsonl#v-000022",
+          "reason": "v-000022：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "回复确实指出了一个缺陷：第1步引用的穷举证据程序与报告不在只读材料中，无法核对，因而不能判定成立。",
+            "basis": [
+              "v_reply: \"why\": \"穷举型证据所需的程序与报告内容不在本次只读材料中，无法完成七项机械会审，不能判成立。\"",
+              "v_reply: \"kind\": \"穷举证据材料不可核\"，\"detail\": \"第1步声称 code/exp/exp-000006.py 与 out/experiments/000016/exhaustion.md 落盘并给出 sha256，但本次只读输入仅给出手稿正文，没有程序、报告或运行日志内容\"",
+              "v_reply: \"需让这些材料可读后才能完成会审。\"",
+              "对应 defect_kind=contract 的「引用不可核」一条（sha256 与落盘引用无法核对）"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000255",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 247,
+              "prompt_sha256": "636a9a4159ee9dc00aadce871990aa4ed7ac84bbedb6956d2d1eea4a933a73f9",
+              "tokens": 3194,
+              "usd": 0.000988
+            },
+            "verdict": "有毛病",
+            "defect_step": 1,
+            "fault_kind": "contract",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000021",
+            "proof_no": 6,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"该程序的一次运行记为实验 exp:000016（method=exhaustive_search，result=supports，exit_code=0，runtime=55.64s），其穷举报告落盘于 out/experiments/000016/exhaustion.md（sha256 22f71298b7d7aac481846962f0baabd21c9ad03f31d1fb7b2afb33b625190875）。\", \"why\": \"穷举型证据所需的程序与报告内容不在本次只读材料中，无法完成七项机械会审，不能判成立。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"穷举证据材料不可核\", \"detail\": \"第1步声称 code/exp/exp-000006.py 与 out/experiments/000016/exhaustion.md 落盘并给出 sha256，但本次只读输入仅给出手稿正文，没有程序、报告或运行日志内容；因此无法核对七项中的①程序可读、②报告三块齐、③搜索空间与代码循环/参数一致、④对称性/剪枝理由、⑤边界覆盖数字、⑥结论是否确为穷尽而非抽样、⑦形式化类别填写。需让这些材料可读后才能完成会审。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              }
+            },
+            "defect_scope": "proof",
+            "defect_step_basis": "回复原文「第1步声称……」，且 findings 中 \"step\": 1；引用的 sha256 即第1步的穷举证据落盘声明。"
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "contract",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/2",
+              "row=v-000022"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000021",
+              "proof_no": 6,
+              "sha": "e5e641ea7ed18a3f8dcc47870301845e49579bad4c06eecfa2b353c30cff44ab",
+              "verification_id": "v-000022",
+              "verdict": "有毛病",
+              "round": 22,
+              "unresolved_errors": 1,
+              "rows": 22,
+              "proof_rows": 2,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000021",
+                  "verdict": "有毛病",
+                  "round": 21,
+                  "at": "2026-12-22T02:06:27+08:00",
+                  "proof_no": 6,
+                  "proof_sha256": "2538c06c822463c81108645897e200fc627346a3c212b68935a9af18c96322a8",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "证明只有对枚举方法的陈述，没有给出任何程序、规范形实现、输出表或逐类判定记录，因而“已枚举并逐类判定”无依据，穷尽性未兑现。"
+                }
+              ],
+              "superseded_total": 1,
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000021.jsonl",
+              "why": "000021#p6 的现行正文（sha e5e641ea7ed1…）最近一签是 v-000022：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：穷举型证据所需的程序与报告内容不在本次只读材料中，无法完成七项机械会审，不能判成立。）；更早的 1 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 2,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000021"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "contract",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 2,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000022",
+              "review_call": "a3b5d8513a17",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000021",
+            "manuscript_id": "000328",
+            "row_manuscript_id": "000008",
+            "matched_by": "path_manuscript",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 6,
+            "path_group": 6,
+            "path_problem": "",
+            "why": "稿号 000328 在第 6 条逐路径记录上（`manuscripts/B/b-proof-000328.md`） ⇒ 这是 stmt:000021 的稿（行上那一格是 000008，不影响逐路径记录）"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000021",
+            "rows": 22,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "指向第 1 步。问题：第 1 步声称 code/exp/exp-000006.py 与 out/experiments/000016/exhaustion.md 已经落盘并给出 sha256，但本次只读或只读输入只提供了手稿正文，没有程序、报告或运行日志的内容；因此七项机械会审无法完成，这一步不能判为成立。下一步需要让上述材料可读，随后才能核对：①程序可读；②报告三块齐；③搜索空间与代码循环或参数一致；④对称性、剪枝理由；⑤边界覆盖数字；⑥结论是否确为穷尽而非抽样；⑦形式化类别填写。",
+            "findings": [
+              {
+                "quote": "第1步声称 code/exp/exp-000006.py 与 out/experiments/000016/exhaustion.md 落盘并给出 sha256，但本次只读输入仅给出手稿正文，没有程序、报告或运行日志内容；因此无法核对七项中的①程序可读、②报告三块齐、③搜索空间与代码循环/参数一致、④对称性/剪枝理由、⑤边界覆盖数字、⑥结论是否确为穷尽而非抽样、⑦形式化类别填写。需让这些材料可读后才能完成会审。",
+                "why": "核心问题是：穷举型证据所依赖的程序、报告和运行日志都不在本次只读输入中，因此七项机械会审无法完成，必须先让这些材料可读。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：1 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "指向第 1 步。问题：第 1 步声称 code/exp/exp-000006.py 与 out/experiments/000016/exhaustion.md 已经落盘并给出 sha256，但本次只读或只读输入只提供了手稿正文，没有程序、报告或运行日志的内容；因此七项机械会审无法完成，这一步不能判为成立。下一步需要让上述材料可读，随后才能核对：①程序可读；②报告三块齐；③搜索空间与代码循环或参数一致；④对称性、剪枝理由；⑤边界覆盖数字；⑥结论是否确为穷尽而非抽样；⑦形式化类别填写。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 1, \"quote\": \"该程序的一次运行记为实验 exp:000016（method=exhaustive_search，result=supports，exit_code=0，runtime=55.64s），其穷举报告落盘于 out/experiments/000016/exhaustion.md（sha256 22f71298b7d7aac481846962f0baabd21c9ad03f31d1fb7b2afb33b625190875）。\", \"why\": \"穷举型证据所需的程序与报告内容不在本次只读材料中，无法完成七项机械会审，不能判成立。\", \"findings\": [{\"level\": \"error\", \"step\": 1, \"kind\": \"穷举证据材料不可核\", \"detail\": \"第1步声称 code/exp/exp-000006.py 与 out/experiments/000016/exhaustion.md 落盘并给出 sha256，但本次只读输入仅给出手稿正文，没有程序、报告或运行日志内容；因此无法核对七项中的①程序可读、②报告三块齐、③搜索空间与代码循环/参数一致、④对称性/剪枝理由、⑤边界覆盖数字、⑥结论是否确为穷尽而非抽样、⑦形式化类别填写。需让这些材料可读后才能完成会审。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              },
+              "label": ""
+            },
+            "statement_id": "000021",
+            "proof_no": 6
+          }
+        },
+        "error": "",
+        "meta": {},
+        "aliased_from": "verify_proof"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 66688,
+        "prompt_cache_miss_tokens": 1545,
+        "tokens_in": 68233,
+        "tokens_out": 4154,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    },
+    {
+      "index": 15,
+      "shape": "final",
+      "payload": {
+        "final": "结论：有毛病（defect_step=1，不签发）。台账：verifications/000021.jsonl#v-000022（proof_sha256 e5e641ea7ed18a3f8dcc47870301845e49579bad4c06eecfa2b353c30cff44ab，稿 manuscripts/B/b-proof-000328.md）。\n\n已核过的（七项机械检查中过的部分）：① 程序文件 code/exp/exp-000006.py 存在且 sha256=8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b，与稿第 1 步、exhaustion.md、experiments#000016 的 code_hash 三处一致；② 报告 out/experiments/000016/exhaustion.md 落盘，sha256=22f71298b7d7aac481846962f0baabd21c9ad03f31d1fb7b2afb33b625190875 与稿一致，design/enumeration/environment 三块齐、missing=[]；③ 搜索空间与代码一致（PAIRS 的 8 对 = 稿列 8 对），out/exp-logs/exp-000016.log 的 8 行 PROGRESS 与稿第 3 段「逐类判定记录」逐项吻合（1/1/1/0、1/1/1/0、4/4/4/0、1/1/1/0、94/94/94/0、9/9/9/0、1/1/1/0、1/1/1/0，合计 112/112/112/0），experiments#000016（method=exhaustive_search、result=supports、exit_code=0、runtime=55.64s）与稿一致；⑤ 边界（n=6,9,12；k 到 n-1）在界里点了名；⑦ 命题类型/结论档位在手稿头写的是 theorem / 档位 proof。\n\n不过的那项（缺陷，第 1 步，落在「穷尽性由三点支撑」那一段的证据面）：稿第 1 步把穷尽性完全压在程序 code/exp/exp-000006.py 上，可这份 95 行的脚本自身不含任何枚举逻辑 —— 它只做 `import rtlib` 后调 rtlib.regular_classes / rtlib.canonical / rtlib.complement / rtlib.is_connected / rtlib.is_bridgeless / rtlib.k3_factor；而 code/exp/rtlib.py 不在盘上：fs.stat code/exp/rtlib.py → exists=false；fs.list code 递归 26 项全是 exp-*.py；fs.search 'def regular_classes' 在全部 25 个 .py 文件里只命中 exp-000024/exp-000025 的两处字符串字面量（是找 rtlib 源码的恢复脚本，不是实现）；experiments#000026 自己记着 rtlib_path=code/exp/rtlib.py、recovered_verbatim=false、以及「原版与两次重建正文均不在盘上」。因此稿第 2 段三条穷尽性支撑（2-switch BFS 不剪枝只按规范形查重、canonical() 是严格同构不变量、kk=min(k,n-1-k) 补图对称 + kk≤2 闭式）没有一条有可读代码支撑，程序也无法复现运行 —— 穷举证据的「穷尽而非抽样」这一项（⑥）核不成。\n\n需补什么（最小补法，给 E/B）：把 exp-000006.py 真正调用的那个 rtlib 模块按 exp:000026 记的那个 sha（616e2a3b…）落到盘上（code/exp/rtlib.py 或别的可读路径，并在稿第 1 步写出该模块的路径与 sha256），或把 regular_classes 的 2-switch BFS、canonical()、k3_factor 三段内联进一份自足的枚举脚本并重出一次日志；补齐后同一份稿可重送。另请顺手对齐一处口径：手稿头写「结论：supports（档位 proof）」，而 out/experiments/000016/exhaustion.md 头写「档位 cross_check」。",
+        "evidence": [
+          "manuscripts/B/b-proof-000328.md",
+          "out/experiments/000016/exhaustion.md",
+          "code/exp/exp-000006.py",
+          "out/exp-logs/exp-000016.log",
+          "stmt:000021",
+          "exp:000016",
+          "exp:000026",
+          "verifications/000021.jsonl#v-000022"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 67456,
+        "prompt_cache_miss_tokens": 4770,
+        "tokens_in": 72226,
+        "tokens_out": 2122,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000066"
+    }
+  ],
+  "final": "结论：有毛病（defect_step=1，不签发）。台账：verifications/000021.jsonl#v-000022（proof_sha256 e5e641ea7ed18a3f8dcc47870301845e49579bad4c06eecfa2b353c30cff44ab，稿 manuscripts/B/b-proof-000328.md）。\n\n已核过的（七项机械检查中过的部分）：① 程序文件 code/exp/exp-000006.py 存在且 sha256=8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b，与稿第 1 步、exhaustion.md、experiments#000016 的 code_hash 三处一致；② 报告 out/experiments/000016/exhaustion.md 落盘，sha256=22f71298b7d7aac481846962f0baabd21c9ad03f31d1fb7b2afb33b625190875 与稿一致，design/enumeration/environment 三块齐、missing=[]；③ 搜索空间与代码一致（PAIRS 的 8 对 = 稿列 8 对），out/exp-logs/exp-000016.log 的 8 行 PROGRESS 与稿第 3 段「逐类判定记录」逐项吻合（1/1/1/0、1/1/1/0、4/4/4/0、1/1/1/0、94/94/94/0、9/9/9/0、1/1/1/0、1/1/1/0，合计 112/112/112/0），experiments#000016（method=exhaustive_search、result=supports、exit_code=0、runtime=55.64s）与稿一致；⑤ 边界（n=6,9,12；k 到 n-1）在界里点了名；⑦ 命题类型/结论档位在手稿头写的是 theorem / 档位 proof。\n\n不过的那项（缺陷，第 1 步，落在「穷尽性由三点支撑」那一段的证据面）：稿第 1 步把穷尽性完全压在程序 code/exp/exp-000006.py 上，可这份 95 行的脚本自身不含任何枚举逻辑 —— 它只做 `import rtlib` 后调 rtlib.regular_classes / rtlib.canonical / rtlib.complement / rtlib.is_connected / rtlib.is_bridgeless / rtlib.k3_factor；而 code/exp/rtlib.py 不在盘上：fs.stat code/exp/rtlib.py → exists=false；fs.list code 递归 26 项全是 exp-*.py；fs.search 'def regular_classes' 在全部 25 个 .py 文件里只命中 exp-000024/exp-000025 的两处字符串字面量（是找 rtlib 源码的恢复脚本，不是实现）；experiments#000026 自己记着 rtlib_path=code/exp/rtlib.py、recovered_verbatim=false、以及「原版与两次重建正文均不在盘上」。因此稿第 2 段三条穷尽性支撑（2-switch BFS 不剪枝只按规范形查重、canonical() 是严格同构不变量、kk=min(k,n-1-k) 补图对称 + kk≤2 闭式）没有一条有可读代码支撑，程序也无法复现运行 —— 穷举证据的「穷尽而非抽样」这一项（⑥）核不成。\n\n需补什么（最小补法，给 E/B）：把 exp-000006.py 真正调用的那个 rtlib 模块按 exp:000026 记的那个 sha（616e2a3b…）落到盘上（code/exp/rtlib.py 或别的可读路径，并在稿第 1 步写出该模块的路径与 sha256），或把 regular_classes 的 2-switch BFS、canonical()、k3_factor 三段内联进一份自足的枚举脚本并重出一次日志；补齐后同一份稿可重送。另请顺手对齐一处口径：手稿头写「结论：supports（档位 proof）」，而 out/experiments/000016/exhaustion.md 头写「档位 cross_check」。",
+  "evidence": [
+    "manuscripts/B/b-proof-000328.md",
+    "out/experiments/000016/exhaustion.md",
+    "code/exp/exp-000006.py",
+    "out/exp-logs/exp-000016.log",
+    "stmt:000021",
+    "exp:000016",
+    "exp:000026",
+    "verifications/000021.jsonl#v-000022"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 16,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 29,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p403",
+    "role": "V",
+    "prompt_sha256": "921ef70b76d1083340193d0220027c2e0f19087c66857540a006adc19cf4a5f3",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 14,
+    "tokens_in": 750763,
+    "tokens_out": 50783,
+    "usd": 0.039314,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 14,
+    "no_request_calls": 0,
+    "hit": 705920,
+    "miss": 44843,
+    "unknown_calls": 0,
+    "tokens_in": 750763,
+    "hit_rate": 0.9403,
+    "mismatched_calls": 0,
+    "saved_usd": 0.103769,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 234.141,
+  "end_ts": "2026-12-22T02:11:07+08:00",
+  "notes": [
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000026：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "收工时名下还有 1 条证明没有 V 的签字（读数，不拦收工；明细：000063）",
+    "缓存读数：命中 705920 / 未命中 44843 token，命中率 94.0%（14 次调用）；按 modelcost 口径估算可省 约 0.103769 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000074（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "结论：有毛病（defect_step=1，不签发）。台账：verifications/000021.jsonl#v-000022（proof_sha256 e5e641ea7ed18a3f8dcc47870301845e49579bad4c06eecfa2b353c30cff44ab，稿 manuscripts/B/b-proof-000328.md）。\n\n已核过的（七项机械检查中过的部分）：① 程序文件 code/exp/exp-000006.py 存在且 sha256=8931fc9e3fa807debbd1099f91f39301d43256e07190a0577cf6ddd6659ec65b，与稿第 1 步、exhaustion.md、experiments#000016 的 code_hash 三处一致；② 报告 out/experiments/000016/exhaustion.md 落盘，sha256=22f71298b7d7aac481846962f0baabd21c9ad03f31d1fb7b2afb33b625190875 与稿一致，design/enumeration/environment 三块齐、missing=[]；③ 搜索空间与代码一致（PAIRS 的 8 对 = 稿列 8 对），out/exp-logs/exp-000016.log 的 8 行 PROGRESS 与稿第 3 段「逐类判定记录」逐项吻合（1/1/1/0、1/1/1/0、4/4/4/0、1/1/1/0、94/94/94/0、9/9/9/0、1/1/1/0、1/1/1/0，合计 112/112/112/0），experiments#000016（method=exhaustive_search、result=supports、exit_code=0、runtime=55.64s）与稿一致；⑤ 边界（n=6,9,12；k 到 n-1）在界里点了名；⑦ 命题类型/结论档位在手稿头写的是 theorem / 档位 proof。\n\n不过的那项（缺陷，第 1 步，落在「穷尽性由三点支撑」那一段的证据面）：稿第 1 步把穷尽性完全压在程序 code/exp/exp-000006.py 上，可这份 95 行的脚本自身不含任何枚举逻辑 —— 它只做 `import rtlib` 后调 rtlib.regular_classes / rtlib.canonical / rtlib.complement / rtlib.is_connected / rtlib.is_bridgeless / rtlib.k3_factor；而 code/exp/rtlib.py 不在盘上：fs.stat code/exp/rtlib.py → exists=false；fs.list code 递归 26 项全是 exp-*.py；fs.search 'def regular_classes' 在全部 25 个 .py 文件里只命中 exp-000024/exp-000025 的两处字符串字面量（是找 rtlib 源码的恢复脚本，不是实现）；experiments#000026 自己记着 rtlib_path=code/exp/rtlib.py、recovered_verbatim=false、以及「原版与两次重建正文均不在盘上」。因此稿第 2 段三条穷尽性支撑（2-switch BFS 不剪枝只按规范形查重、canonical() 是严格同构不变量、kk=min(k,n-1-k) 补图对称 + kk≤2 闭式）没有一条有可读代码支撑，程序也无法复现运行 —— 穷举证据的「穷尽而非抽样」这一项（⑥）核不成。\n\n需补什么（最小补法，给 E/B）：把 exp-000006.py 真正调用的那个 rtlib 模块按 exp:000026 记的那个 sha（616e2a3b…）落到盘上（code/exp/rtlib.py 或别的可读路径，并在稿第 1 步写出该模块的路径与 sha256），或把 regular_classes 的 2-switch BFS、canonical()、k3_factor 三段内联进一份自足的枚举脚本并重出一次日志；补齐后同一份稿可重送。另请顺手对齐一处口径：手稿头写「结论：supports（档位 proof）」，而 out/experiments/000016/exhaustion.md 头写「档位 cross_check」。",
+    "evidence": [
+      "manuscripts/B/b-proof-000328.md",
+      "out/experiments/000016/exhaustion.md",
+      "code/exp/exp-000006.py",
+      "out/exp-logs/exp-000016.log",
+      "stmt:000021",
+      "exp:000016",
+      "exp:000026",
+      "verifications/000021.jsonl#v-000022"
+    ]
+  },
+  "task_id": "t-000066"
+}

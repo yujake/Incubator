@@ -1,0 +1,2 @@
+{"at": "2026-12-22T07:58:39+08:00", "first": true, "kind": "bind", "name": "V1", "owner": "t-000291", "role": "V", "seq": 1, "task_id": "t-000295", "task_text": "审并签一份 B 号优化副本：manuscripts/B/b-proof-000541.md（stmt:000000 的 open_polish_copy 副本，正文与已签的 manuscripts/B/b-proof-000095.md 同 sha 0fcd0e757415abbd8e57c0ed73b260acd8de6d8dfba316a6cca09ec88b17765f，path_group"}
+{"at": "2026-12-22T08:46:31+08:00", "kind": "retire", "name": "V1", "owner": "t-000291", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "seq": 2, "task_id": "t-000295", "task_ids": ["t-000295"]}

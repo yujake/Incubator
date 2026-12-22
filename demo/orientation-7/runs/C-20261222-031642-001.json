@@ -1,0 +1,2633 @@
+{
+  "role": "C",
+  "task": "C：这一趟派给你的活是 —— 成文前必须核的一步：把在册命题的证明依赖链读一遍（证明链读数 proof_chain），并把结果登记成一条 `kind=\"proof_chain\"` 的分析报告（落 `analysis_reports` —— 现在该表 0 行，收工门读数 `proof_chain_report.state=absent`）。重点读四种极值的承重命题及其直接依赖：stmt:000000（强/弱等价主定理）、stmt:000012（k_min(n) 取值定理）、stmt:000023（T_强(n) 3∤n 支）、stmt:000024（T_弱(n)）、stmt:000025、stmt:000026（K_min^弱(n)）、stmt:000027（T_强(n) 3|n 支）。请在该报告里给出：链上的节点与依赖顺序、有没有环 / 悬空引用、以及 suggestions 那一栏（若为空请明说空；若非空逐条列出）。回执请给：报告号、读数三态、链的条数与 suggestions 内容。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "table_list",
+        "args": {
+          "table": "statements",
+          "limit": 60,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "evidence_kind"
+          ]
+        },
+        "why": "先看 statements 台账在册命题的号、类别与等级，确认派活点名的七个号是否都存在"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000000",
+              "label": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000001",
+              "label": "存在不含 K_3-因子的连通无桥 k-正则图",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000002",
+              "label": "无三角形图边数上界与最小度三角形存在性",
+              "kind": "lemma",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000005",
+              "label": "限定 (n,k) 的连通无桥 k-正则简单图的 K_3-因子与全局三角定向等价定理",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "proof"
+            },
+            {
+              "stmt_id": "000006",
+              "label": "color class",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000007",
+              "label": "maximal independent set",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000008",
+              "label": "C3-tiling",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000009",
+              "label": "H2(15,10) 构造图的 K_3-因子存在性",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "cross_check"
+            },
+            {
+              "stmt_id": "000011",
+              "label": "连通无桥 k-正则图的 K_3-因子与全局三角定向等价性",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "proof"
+            },
+            {
+              "stmt_id": "000012",
+              "label": "全局三角定向的 k_min(n) 取值定理",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000013",
+              "label": "K_3-因子存在定理（δ(G) ≥ 2n/3 与 d-正则情形）",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000014",
+              "label": "δ(G)≥2n/3 的 n∈{3,6} 简单图含 K_3-因子",
+              "kind": "lemma",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000015",
+              "label": "连通无桥 k-正则简单图的弱全三角定向存在性",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "proof"
+            },
+            {
+              "stmt_id": "000016",
+              "label": "无桥 k-正则图的定向使每顶点落在有向 3-圈中",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000017",
+              "label": "无桥 k-正则图定向的有向 3-圈避点存在定理",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000018",
+              "label": "连通 1-正则图必为 K_2 且其唯一边为桥",
+              "kind": "lemma",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000019",
+              "label": "K_3-因子（三角形分解）等价表述及计数定理",
+              "kind": "proposition",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000020",
+              "label": "每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子",
+              "kind": "lemma",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000021",
+              "label": "连通无桥 k-正则简单图的 K_3-因子存在定理",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "proof"
+            },
+            {
+              "stmt_id": "000022",
+              "label": "非定向圈定向的 Ramsey–Turán 型 C⃗-factor 定理",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "cross_check"
+            },
+            {
+              "stmt_id": "000023",
+              "label": "强三角定向与无桥 k-正则图的阈值定理",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000024",
+              "label": "正则图弱三角定向阈值定理",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000025",
+              "label": "全局三角定向的正则图可行度集与强最小度刻画",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000026",
+              "label": "K_min^弱(n) 分情形取值定理",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000027",
+              "label": "正则图强三角定向阈值定理",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000028",
+              "label": "K_3-因子",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000029",
+              "label": "全局三角定向",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000030",
+              "label": "弱三角定向",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000031",
+              "label": "可行度集",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000032",
+              "label": "k_min（最小可行度）",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000033",
+              "label": "T_强(n)（强三角定向全称阈值）",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000034",
+              "label": "T_弱(n)（弱三角定向全称阈值）",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000035",
+              "label": "K_min^强(n)（强最小可行度）",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000036",
+              "label": "K_min^弱(n)（弱最小可行度）",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000062",
+              "label": "强三角定向阈值 T_强 与强最小度 K_min^强 的比较定理",
+              "kind": "proposition",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000063",
+              "label": "k-正则图（k>n/2）的弱全三角定向存在性定理",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "conjecture",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000064",
+              "label": "强三角定向阈值定理",
+              "kind": "proposition",
+              "status": "active",
+              "grade": "pre_theorem",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000065",
+              "label": "oriented graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000066",
+              "label": "minimum semidegree",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000067",
+              "label": "tournament",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000068",
+              "label": "transitive triangle",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000069",
+              "label": "cyclic triangle",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000070",
+              "label": "TT3-tiling",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000071",
+              "label": "α-extremal",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000072",
+              "label": "directed path",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000073",
+              "label": "absorbing structure",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000074",
+              "label": "directed graph homomorphism",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000075",
+              "label": "F(H, G)",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000076",
+              "label": "A(X)",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000077",
+              "label": "set T",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000078",
+              "label": "Cp(x, y)",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000079",
+              "label": "p-linked",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000080",
+              "label": "1-linked",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000081",
+              "label": "2-linked",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000082",
+              "label": "absorbing",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000083",
+              "label": "ordered triple",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000084",
+              "label": "bad pair",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000085",
+              "label": "injective homomorphisms",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000086",
+              "label": "perfect matching",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            },
+            {
+              "stmt_id": "000087",
+              "label": "bipartite graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "evidence_kind": "heuristic"
+            }
+          ],
+          "total": 101,
+          "returned": 60,
+          "limit": 60,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 101,
+          "returned": 60,
+          "offset": 0,
+          "limit": 60,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "evidence_kind"
+          ]
+        },
+        "aliased_from": "table_list"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 29440,
+        "prompt_cache_miss_tokens": 17934,
+        "tokens_in": 47374,
+        "tokens_out": 169,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "own.proof_chain",
+        "args": {
+          "target": "stmt:000000",
+          "max_depth": 6
+        },
+        "why": "读强/弱等价主定理 stmt:000000 的最短证明依赖链与路径形状"
+      },
+      "result": {
+        "tool": "own.proof_chain",
+        "ok": true,
+        "data": "AnalysisReport(kind='proof_chain', request='stmt:000000', params={'max_depth': 6, 'k': 1}, summary='设 G=(V,E) 是 n 个顶点（n≥1）的简单图：**已经是根**（无依赖；按口径：文献／原始概念／有 proof 证据／**经审核的自证定理**）⇒ 这一条链**闭合**', payload={'checked': True, 'target': 'stmt:000000', 'matched_by': 'stmt_id', 'groups': [], 'best_group': None, 'groups_total': 0, 'best_proof_no': None, 'proof_nos': [], 'closed': True, 'roots': ['000000'], 'bad_used_by': [], 'path_shapes': [{'path_id': 'target-is-root', 'proof_no': 0, 'path_group': 0, 'hops': 0, 'steps': 0, 'gaps': 1, 'gap_nodes': ['stmt:000000'], 'detour_nodes': [], 'off_path_ratio': 0.0, 'support_edges': [], 'alternatives': 0, 'reached': True, 'spine_found': True, 'spine_nodes': [], 'walked_nodes': ['stmt:000000'], 'walked_edges': [], 'frontier': [], 'why': ''}], 'path_shapes_checked': True, 'path_shapes_note': '', 'frontier': [], 'frontier_checked': True, 'frontier_note': '', 'node': {'stmt_id': '000000', 'kind': 'theorem', 'label': '设 G=(V,E) 是 n 个顶点（n≥1）的简单图'}}, markdown='# C 分析报告：proof_chain\\n\\n- 生成者：`agent-C-C1`\\n- 标题摘要：设 G=(V,E) 是 n 个顶点（n≥1）的简单图：**已经是根**（无依赖；按口径：文献／原始概念／有 proof 证据／**经审核的自证定理**）⇒ 这一条链**闭合**\\n\\n## 目标\\n\\n- 原样目标：`stmt:000000`（按 `stmt_id` 命中）；节点 `000000` · 设 G=(V,E) 是 n 个顶点（n≥1）的简单图（kind=`theorem`）\\n\\n## 结论\\n\\n- 走到根（closed）：是\\n- 候选路径 0 组（没有依赖边；是根还是依赖没写，见下面那一行）\\n- 根（无依赖，按口径就是根）：`000000`\\n\\n## 候选路径（每条一行：第几条证明 · 第几组）\\n\\n（没有候选路径：这一条要么已经是根，要么依赖没写；理由见上面。）\\n\\n## 形状与前沿\\n\\n- 形状读数：已算（1 条候选路径）\\n- 前沿：已算（0 个待接节点）\\n', warnings=[], truncated=False, ok=True, error=None, report_id='000000', markdown_path='manuscripts/C/c-analysis-000000.md', created_at='2026-12-22T03:14:17+08:00', created_by='agent-C-C1')",
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46592,
+        "prompt_cache_miss_tokens": 3417,
+        "tokens_in": 50009,
+        "tokens_out": 370,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "own.proof_chain",
+        "args": {
+          "target": "stmt:000012",
+          "max_depth": 6
+        },
+        "why": "读 k_min(n) 取值定理 stmt:000012 的最短证明依赖链与路径形状"
+      },
+      "result": {
+        "tool": "own.proof_chain",
+        "ok": true,
+        "data": "AnalysisReport(kind='proof_chain', request='stmt:000012', params={'max_depth': 6, 'k': 1}, summary='全局三角定向的 k_min(n) 取值定理：**已经是根**（无依赖；按口径：文献／原始概念／有 proof 证据／**经审核的自证定理**）⇒ 这一条链**闭合**', payload={'checked': True, 'target': 'stmt:000012', 'matched_by': 'stmt_id', 'groups': [], 'best_group': None, 'groups_total': 0, 'best_proof_no': None, 'proof_nos': [], 'closed': True, 'roots': ['000012'], 'bad_used_by': [], 'path_shapes': [{'path_id': 'target-is-root', 'proof_no': 0, 'path_group': 0, 'hops': 0, 'steps': 0, 'gaps': 1, 'gap_nodes': ['stmt:000012'], 'detour_nodes': [], 'off_path_ratio': 0.0, 'support_edges': [], 'alternatives': 0, 'reached': True, 'spine_found': True, 'spine_nodes': [], 'walked_nodes': ['stmt:000012'], 'walked_edges': [], 'frontier': [], 'why': ''}], 'path_shapes_checked': True, 'path_shapes_note': '', 'frontier': [], 'frontier_checked': True, 'frontier_note': '', 'node': {'stmt_id': '000012', 'kind': 'theorem', 'label': '全局三角定向的 k_min(n) 取值定理'}}, markdown='# C 分析报告：proof_chain\\n\\n- 生成者：`agent-C-C1`\\n- 标题摘要：全局三角定向的 k_min(n) 取值定理：**已经是根**（无依赖；按口径：文献／原始概念／有 proof 证据／**经审核的自证定理**）⇒ 这一条链**闭合**\\n\\n## 目标\\n\\n- 原样目标：`stmt:000012`（按 `stmt_id` 命中）；节点 `000012` · 全局三角定向的 k_min(n) 取值定理（kind=`theorem`）\\n\\n## 结论\\n\\n- 走到根（closed）：是\\n- 候选路径 0 组（没有依赖边；是根还是依赖没写，见下面那一行）\\n- 根（无依赖，按口径就是根）：`000012`\\n\\n## 候选路径（每条一行：第几条证明 · 第几组）\\n\\n（没有候选路径：这一条要么已经是根，要么依赖没写；理由见上面。）\\n\\n## 形状与前沿\\n\\n- 形状读数：已算（1 条候选路径）\\n- 前沿：已算（0 个待接节点）\\n', warnings=[], truncated=False, ok=True, error=None, report_id='000001', markdown_path='manuscripts/C/c-analysis-000001.md', created_at='2026-12-22T03:14:19+08:00', created_by='agent-C-C1')",
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功；第 2 条 own.proof_chain 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 2,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功；第 2 条 own.proof_chain 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 1,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              1,
+              2
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000191"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "own.proof_chain",
+        "args": {
+          "max_depth": 6,
+          "target": "stmt:000023"
+        },
+        "why": "读 T_强(n) 3∤n 支 stmt:000023 的证明依赖链与路径形状"
+      },
+      "result": {
+        "tool": "own.proof_chain",
+        "ok": true,
+        "data": "AnalysisReport(kind='proof_chain', request='stmt:000023', params={'max_depth': 6, 'k': 1, 'weights': {}}, summary='强三角定向与无桥 k-正则图的阈值定理：1 组可选路径，最短是第 1 组（2 跳）', payload={'checked': True, 'target': 'stmt:000023', 'matched_by': 'stmt_id', 'node': {'stmt_id': '000023', 'kind': 'theorem', 'label': '强三角定向与无桥 k-正则图的阈值定理'}, 'groups': [{'group': 1, 'proof_no': 1, 'hops': [{'node': 'stmt:000020', 'via_dep_id': '000005', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000029', 'via_dep_id': '000025', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000028', 'via_dep_id': '000026', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000001', 'via_dep_id': '000006', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000017', 'via_dep_id': '000007', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000000', 'via_dep_id': '000015', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}], 'length': 2, 'reached': True, 'truncated': False, 'cycle': False, 'unwritten': [], 'failures': [], 'why': '', 'leaves': ['stmt:000000', 'stmt:000001', 'stmt:000017', 'stmt:000020', 'stmt:000028', 'stmt:000029'], 'new_roots': 1, 'new_root_nodes': ['stmt:000029']}], 'groups_total': 1, 'literature_citations': {'checked': True, 'targets': ['000023'], 'rows': [], 'missing_lit': [], 'experiments': [], 'definitions': [{'stmt_id': '000029', 'kind': 'concept', 'label': '全局三角定向', 'cited_by': ['000020'], 'via': [['000023', '000020', '000029']]}, {'stmt_id': '000028', 'kind': 'concept', 'label': 'K_3-因子', 'cited_by': ['000020'], 'via': [['000023', '000020', '000028']]}], 'propositions': [{'stmt_id': '000023', 'kind': 'theorem', 'label': '强三角定向与无桥 k-正则图的阈值定理', 'cited_by': [], 'via': [['000023']]}, {'stmt_id': '000020', 'kind': 'lemma', 'label': '每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子', 'cited_by': ['000023'], 'via': [['000023', '000020']]}, {'stmt_id': '000001', 'kind': 'theorem', 'label': '存在不含 K_3-因子的连通无桥 k-正则图', 'cited_by': ['000023'], 'via': [['000023', '000001']]}, {'stmt_id': '000017', 'kind': 'theorem', 'label': '无桥 k-正则图定向的有向 3-圈避点存在定理', 'cited_by': ['000023'], 'via': [['000023', '000017']]}, {'stmt_id': '000000', 'kind': 'theorem', 'label': '设 G=(V,E) 是 n 个顶点（n≥1）的简单图', 'cited_by': ['000023'], 'via': [['000023', '000000']]}], 'problems': [], 'why': ''}, 'dependency_provenance': {'checked': True, 'targets': ['000023'], 'rows': [], 'missing_lit': [], 'experiments': [], 'definitions': [{'stmt_id': '000029', 'kind': 'concept', 'label': '全局三角定向', 'cited_by': ['000020'], 'via': [['000023', '000020', '000029']]}, {'stmt_id': '000028', 'kind': 'concept', 'label': 'K_3-因子', 'cited_by': ['000020'], 'via': [['000023', '000020', '000028']]}], 'propositions': [{'stmt_id': '000023', 'kind': 'theorem', 'label': '强三角定向与无桥 k-正则图的阈值定理', 'cited_by': [], 'via': [['000023']]}, {'stmt_id': '000020', 'kind': 'lemma', 'label': '每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子', 'cited_by': ['000023'], 'via': [['000023', '000020']]}, {'stmt_id': '000001', 'kind': 'theorem', 'label': '存在不含 K_3-因子的连通无桥 k-正则图', 'cited_by': ['000023'], 'via': [['000023', '000001']]}, {'stmt_id': '000017', 'kind': 'theorem', 'label': '无桥 k-正则图定向的有向 3-圈避点存在定理', 'cited_by': ['000023'], 'via': [['000023', '000017']]}, {'stmt_id': '000000', 'kind': 'theorem', 'label': '设 G=(V,E) 是 n 个顶点（n≥1）的简单图', 'cited_by': ['000023'], 'via': [['000023', '000000']]}], 'problems': [], 'why': ''}, 'best_group': 1, 'best_proof_no': 1, 'closed': True, 'unknown': False, 'proof_nos': [1], 'bad_used_by': [], 'unique_nodes': 6, 'truncated': False, 'path_shapes': [{'path_id': 'p1g1', 'proof_no': 1, 'path_group': 1, 'hops': 6, 'steps': 6, 'gaps': 3, 'gap_nodes': ['stmt:000001', 'stmt:000017', 'stmt:000000'], 'detour_nodes': [], 'off_path_ratio': 0.0, 'support_edges': [{'dep_id': '000005', 'from': 'stmt:000023', 'to': 'stmt:000020'}, {'dep_id': '000025', 'from': 'stmt:000020', 'to': 'stmt:000029'}, {'dep_id': '000026', 'from': 'stmt:000020', 'to': 'stmt:000028'}, {'dep_id': '000006', 'from': 'stmt:000023', 'to': 'stmt:000001'}, {'dep_id': '000007', 'from': 'stmt:000023', 'to': 'stmt:000017'}, {'dep_id': '000015', 'from': 'stmt:000023', 'to': 'stmt:000000'}], 'alternatives': 0, 'reached': True, 'spine_found': True, 'spine_nodes': ['stmt:000020', 'stmt:000029', 'stmt:000028', 'stmt:000001', 'stmt:000017', 'stmt:000000'], 'walked_nodes': ['stmt:000023', 'stmt:000020', 'stmt:000029', 'stmt:000028', 'stmt:000001', 'stmt:000017', 'stmt:000000'], 'walked_edges': [{'dep_id': '000005', 'from': 'stmt:000023', 'to': 'stmt:000020'}, {'dep_id': '000025', 'from': 'stmt:000020', 'to': 'stmt:000029'}, {'dep_id': '000026', 'from': 'stmt:000020', 'to': 'stmt:000028'}, {'dep_id': '000006', 'from': 'stmt:000023', 'to': 'stmt:000001'}, {'dep_id': '000007', 'from': 'stmt:000023', 'to': 'stmt:000017'}, {'dep_id': '000015', 'from': 'stmt:000023', 'to': 'stmt:000000'}], 'frontier': [], 'why': ''}], 'path_shapes_checked': True, 'path_shapes_note': '', 'frontier': [], 'frontier_checked': True, 'frontier_note': ''}, markdown='# C 分析报告：proof_chain\\n\\n- 生成者：`agent-C-C1`\\n- 标题摘要：强三角定向与无桥 k-正则图的阈值定理：1 组可选路径，最短是第 1 组（2 跳）\\n\\n## 目标\\n\\n- 原样目标：`stmt:000023`（按 `stmt_id` 命中）；节点 `000023` · 强三角定向与无桥 k-正则图的阈值定理（kind=`theorem`）\\n\\n## 结论\\n\\n- 走到根（closed）：是\\n- 候选路径 1 组；最短是第 1 条证明的第 1 组\\n\\n## 候选路径（每条一行：第几条证明 · 第几组）\\n\\n| 证明号 | 组号 | 跳数 | 走到根 | 说明 |\\n|---|---|---|---|---|\\n| 1 | 1 | 2 | 是 | — |\\n\\n## 逐组明细\\n\\n### 第 1 条证明 · 第 1 组（2 跳，走到根=是）\\n\\n- `stmt:000020` ← 依赖 `000005`（closed）\\n- `stmt:000029` ← 依赖 `000025`（closed）\\n- `stmt:000028` ← 依赖 `000026`（closed）\\n- `stmt:000001` ← 依赖 `000006`（closed）\\n- `stmt:000017` ← 依赖 `000007`（closed）\\n- `stmt:000000` ← 依赖 `000015`（closed）\\n\\n## 形状与前沿\\n\\n- 形状读数：已算（1 条候选路径）\\n- 前沿：已算（0 个待接节点）\\n', warnings=[], truncated=False, ok=True, error=None, report_id='000002', markdown_path='manuscripts/C/c-analysis-000002.md', created_at='2026-12-22T03:14:24+08:00', created_by='agent-C-C1')",
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 3,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 3,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 3,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              3
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 49152,
+        "prompt_cache_miss_tokens": 3019,
+        "tokens_in": 52171,
+        "tokens_out": 421,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "own.proof_chain",
+        "args": {
+          "max_depth": 6,
+          "target": "stmt:000024"
+        },
+        "why": "读正则图弱三角定向阈值定理 stmt:000024 的证明依赖链与路径形状"
+      },
+      "result": {
+        "tool": "own.proof_chain",
+        "ok": true,
+        "data": "AnalysisReport(kind='proof_chain', request='stmt:000024', params={'max_depth': 6, 'k': 1, 'weights': {}}, summary='正则图弱三角定向阈值定理：1 组可选路径，最短是第 1 组（1 跳）', payload={'checked': True, 'target': 'stmt:000024', 'matched_by': 'stmt_id', 'node': {'stmt_id': '000024', 'kind': 'theorem', 'label': '正则图弱三角定向阈值定理'}, 'groups': [{'group': 1, 'proof_no': 1, 'hops': [{'node': 'stmt:000016', 'via_dep_id': '000031', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000017', 'via_dep_id': '000032', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}], 'length': 1, 'reached': True, 'truncated': False, 'cycle': False, 'unwritten': [], 'failures': [], 'why': '', 'leaves': ['stmt:000016', 'stmt:000017'], 'new_roots': 1, 'new_root_nodes': ['stmt:000016']}], 'groups_total': 1, 'literature_citations': {'checked': True, 'targets': ['000024'], 'rows': [], 'missing_lit': [], 'experiments': [], 'definitions': [], 'propositions': [{'stmt_id': '000024', 'kind': 'theorem', 'label': '正则图弱三角定向阈值定理', 'cited_by': [], 'via': [['000024']]}, {'stmt_id': '000016', 'kind': 'theorem', 'label': '无桥 k-正则图的定向使每顶点落在有向 3-圈中', 'cited_by': ['000024'], 'via': [['000024', '000016']]}, {'stmt_id': '000017', 'kind': 'theorem', 'label': '无桥 k-正则图定向的有向 3-圈避点存在定理', 'cited_by': ['000024'], 'via': [['000024', '000017']]}], 'problems': [], 'why': ''}, 'dependency_provenance': {'checked': True, 'targets': ['000024'], 'rows': [], 'missing_lit': [], 'experiments': [], 'definitions': [], 'propositions': [{'stmt_id': '000024', 'kind': 'theorem', 'label': '正则图弱三角定向阈值定理', 'cited_by': [], 'via': [['000024']]}, {'stmt_id': '000016', 'kind': 'theorem', 'label': '无桥 k-正则图的定向使每顶点落在有向 3-圈中', 'cited_by': ['000024'], 'via': [['000024', '000016']]}, {'stmt_id': '000017', 'kind': 'theorem', 'label': '无桥 k-正则图定向的有向 3-圈避点存在定理', 'cited_by': ['000024'], 'via': [['000024', '000017']]}], 'problems': [], 'why': ''}, 'best_group': 1, 'best_proof_no': 1, 'closed': True, 'unknown': False, 'proof_nos': [1], 'bad_used_by': [], 'unique_nodes': 2, 'truncated': False, 'path_shapes': [{'path_id': 'p1g1', 'proof_no': 1, 'path_group': 1, 'hops': 2, 'steps': 2, 'gaps': 2, 'gap_nodes': ['stmt:000016', 'stmt:000017'], 'detour_nodes': [], 'off_path_ratio': 0.0, 'support_edges': [{'dep_id': '000031', 'from': 'stmt:000024', 'to': 'stmt:000016'}, {'dep_id': '000032', 'from': 'stmt:000024', 'to': 'stmt:000017'}], 'alternatives': 0, 'reached': True, 'spine_found': True, 'spine_nodes': ['stmt:000016', 'stmt:000017'], 'walked_nodes': ['stmt:000024', 'stmt:000016', 'stmt:000017'], 'walked_edges': [{'dep_id': '000031', 'from': 'stmt:000024', 'to': 'stmt:000016'}, {'dep_id': '000032', 'from': 'stmt:000024', 'to': 'stmt:000017'}], 'frontier': [], 'why': ''}], 'path_shapes_checked': True, 'path_shapes_note': '', 'frontier': [], 'frontier_checked': True, 'frontier_note': ''}, markdown='# C 分析报告：proof_chain\\n\\n- 生成者：`agent-C-C1`\\n- 标题摘要：正则图弱三角定向阈值定理：1 组可选路径，最短是第 1 组（1 跳）\\n\\n## 目标\\n\\n- 原样目标：`stmt:000024`（按 `stmt_id` 命中）；节点 `000024` · 正则图弱三角定向阈值定理（kind=`theorem`）\\n\\n## 结论\\n\\n- 走到根（closed）：是\\n- 候选路径 1 组；最短是第 1 条证明的第 1 组\\n\\n## 候选路径（每条一行：第几条证明 · 第几组）\\n\\n| 证明号 | 组号 | 跳数 | 走到根 | 说明 |\\n|---|---|---|---|---|\\n| 1 | 1 | 1 | 是 | — |\\n\\n## 逐组明细\\n\\n### 第 1 条证明 · 第 1 组（1 跳，走到根=是）\\n\\n- `stmt:000016` ← 依赖 `000031`（closed）\\n- `stmt:000017` ← 依赖 `000032`（closed）\\n\\n## 形状与前沿\\n\\n- 形状读数：已算（1 条候选路径）\\n- 前沿：已算（0 个待接节点）\\n', warnings=[], truncated=False, ok=True, error=None, report_id='000003', markdown_path='manuscripts/C/c-analysis-000003.md', created_at='2026-12-22T03:14:27+08:00', created_by='agent-C-C1')",
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 4,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 4,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              4
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 51328,
+        "prompt_cache_miss_tokens": 3744,
+        "tokens_in": 55072,
+        "tokens_out": 119,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "own.proof_chain",
+        "args": {
+          "max_depth": 6,
+          "target": "stmt:000025"
+        },
+        "why": "读 000025 的证明依赖链与路径形状，补全四极值承重命题的读数"
+      },
+      "result": {
+        "tool": "own.proof_chain",
+        "ok": true,
+        "data": "AnalysisReport(kind='proof_chain', request='stmt:000025', params={'max_depth': 6, 'k': 1, 'weights': {}}, summary='全局三角定向的正则图可行度集与强最小度刻画：1 组可选路径，最短是第 1 组（2 跳）', payload={'checked': True, 'target': 'stmt:000025', 'matched_by': 'stmt_id', 'node': {'stmt_id': '000025', 'kind': 'theorem', 'label': '全局三角定向的正则图可行度集与强最小度刻画'}, 'groups': [{'group': 1, 'proof_no': 1, 'hops': [{'node': 'stmt:000000', 'via_dep_id': '000008', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000017', 'via_dep_id': '000009', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000001', 'via_dep_id': '000010', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000020', 'via_dep_id': '000011', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000029', 'via_dep_id': '000025', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000028', 'via_dep_id': '000026', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000012', 'via_dep_id': '000012', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000014', 'via_dep_id': '000013', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000013', 'via_dep_id': '000014', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000002', 'via_dep_id': '000002', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}], 'length': 2, 'reached': True, 'truncated': False, 'cycle': False, 'unwritten': [], 'failures': [], 'why': '', 'leaves': ['stmt:000000', 'stmt:000001', 'stmt:000002', 'stmt:000012', 'stmt:000013', 'stmt:000014', 'stmt:000017', 'stmt:000020', 'stmt:000028', 'stmt:000029'], 'new_roots': 3, 'new_root_nodes': ['stmt:000002', 'stmt:000014', 'stmt:000029']}], 'groups_total': 1, 'literature_citations': {'checked': True, 'targets': ['000025'], 'rows': [], 'missing_lit': [], 'experiments': [], 'definitions': [{'stmt_id': '000029', 'kind': 'concept', 'label': '全局三角定向', 'cited_by': ['000020'], 'via': [['000025', '000020', '000029']]}, {'stmt_id': '000028', 'kind': 'concept', 'label': 'K_3-因子', 'cited_by': ['000020'], 'via': [['000025', '000020', '000028']]}], 'propositions': [{'stmt_id': '000025', 'kind': 'theorem', 'label': '全局三角定向的正则图可行度集与强最小度刻画', 'cited_by': [], 'via': [['000025']]}, {'stmt_id': '000000', 'kind': 'theorem', 'label': '设 G=(V,E) 是 n 个顶点（n≥1）的简单图', 'cited_by': ['000025'], 'via': [['000025', '000000']]}, {'stmt_id': '000017', 'kind': 'theorem', 'label': '无桥 k-正则图定向的有向 3-圈避点存在定理', 'cited_by': ['000025'], 'via': [['000025', '000017']]}, {'stmt_id': '000001', 'kind': 'theorem', 'label': '存在不含 K_3-因子的连通无桥 k-正则图', 'cited_by': ['000025'], 'via': [['000025', '000001']]}, {'stmt_id': '000020', 'kind': 'lemma', 'label': '每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子', 'cited_by': ['000025'], 'via': [['000025', '000020']]}, {'stmt_id': '000012', 'kind': 'theorem', 'label': '全局三角定向的 k_min(n) 取值定理', 'cited_by': ['000025'], 'via': [['000025', '000012']]}, {'stmt_id': '000014', 'kind': 'lemma', 'label': 'δ(G)≥2n/3 的 n∈{3,6} 简单图含 K_3-因子', 'cited_by': ['000025'], 'via': [['000025', '000014']]}, {'stmt_id': '000013', 'kind': 'theorem', 'label': 'K_3-因子存在定理（δ(G) ≥ 2n/3 与 d-正则情形）', 'cited_by': ['000025'], 'via': [['000025', '000013']]}, {'stmt_id': '000002', 'kind': 'lemma', 'label': '无三角形图边数上界与最小度三角形存在性', 'cited_by': ['000013'], 'via': [['000025', '000013', '000002']]}], 'problems': [], 'why': ''}, 'dependency_provenance': {'checked': True, 'targets': ['000025'], 'rows': [], 'missing_lit': [], 'experiments': [], 'definitions': [{'stmt_id': '000029', 'kind': 'concept', 'label': '全局三角定向', 'cited_by': ['000020'], 'via': [['000025', '000020', '000029']]}, {'stmt_id': '000028', 'kind': 'concept', 'label': 'K_3-因子', 'cited_by': ['000020'], 'via': [['000025', '000020', '000028']]}], 'propositions': [{'stmt_id': '000025', 'kind': 'theorem', 'label': '全局三角定向的正则图可行度集与强最小度刻画', 'cited_by': [], 'via': [['000025']]}, {'stmt_id': '000000', 'kind': 'theorem', 'label': '设 G=(V,E) 是 n 个顶点（n≥1）的简单图', 'cited_by': ['000025'], 'via': [['000025', '000000']]}, {'stmt_id': '000017', 'kind': 'theorem', 'label': '无桥 k-正则图定向的有向 3-圈避点存在定理', 'cited_by': ['000025'], 'via': [['000025', '000017']]}, {'stmt_id': '000001', 'kind': 'theorem', 'label': '存在不含 K_3-因子的连通无桥 k-正则图', 'cited_by': ['000025'], 'via': [['000025', '000001']]}, {'stmt_id': '000020', 'kind': 'lemma', 'label': '每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子', 'cited_by': ['000025'], 'via': [['000025', '000020']]}, {'stmt_id': '000012', 'kind': 'theorem', 'label': '全局三角定向的 k_min(n) 取值定理', 'cited_by': ['000025'], 'via': [['000025', '000012']]}, {'stmt_id': '000014', 'kind': 'lemma', 'label': 'δ(G)≥2n/3 的 n∈{3,6} 简单图含 K_3-因子', 'cited_by': ['000025'], 'via': [['000025', '000014']]}, {'stmt_id': '000013', 'kind': 'theorem', 'label': 'K_3-因子存在定理（δ(G) ≥ 2n/3 与 d-正则情形）', 'cited_by': ['000025'], 'via': [['000025', '000013']]}, {'stmt_id': '000002', 'kind': 'lemma', 'label': '无三角形图边数上界与最小度三角形存在性', 'cited_by': ['000013'], 'via': [['000025', '000013', '000002']]}], 'problems': [], 'why': ''}, 'best_group': 1, 'best_proof_no': 1, 'closed': True, 'unknown': False, 'proof_nos': [1], 'bad_used_by': [], 'unique_nodes': 10, 'truncated': False, 'path_shapes': [{'path_id': 'p1g1', 'proof_no': 1, 'path_group': 1, 'hops': 10, 'steps': 10, 'gaps': 6, 'gap_nodes': ['stmt:000000', 'stmt:000017', 'stmt:000001', 'stmt:000012', 'stmt:000014', 'stmt:000002'], 'detour_nodes': [], 'off_path_ratio': 0.0, 'support_edges': [{'dep_id': '000008', 'from': 'stmt:000025', 'to': 'stmt:000000'}, {'dep_id': '000009', 'from': 'stmt:000025', 'to': 'stmt:000017'}, {'dep_id': '000010', 'from': 'stmt:000025', 'to': 'stmt:000001'}, {'dep_id': '000011', 'from': 'stmt:000025', 'to': 'stmt:000020'}, {'dep_id': '000025', 'from': 'stmt:000020', 'to': 'stmt:000029'}, {'dep_id': '000026', 'from': 'stmt:000020', 'to': 'stmt:000028'}, {'dep_id': '000012', 'from': 'stmt:000025', 'to': 'stmt:000012'}, {'dep_id': '000013', 'from': 'stmt:000025', 'to': 'stmt:000014'}, {'dep_id': '000014', 'from': 'stmt:000025', 'to': 'stmt:000013'}, {'dep_id': '000002', 'from': 'stmt:000013', 'to': 'stmt:000002'}], 'alternatives': 0, 'reached': True, 'spine_found': True, 'spine_nodes': ['stmt:000000', 'stmt:000017', 'stmt:000001', 'stmt:000020', 'stmt:000029', 'stmt:000028', 'stmt:000012', 'stmt:000014', 'stmt:000013', 'stmt:000002'], 'walked_nodes': ['stmt:000025', 'stmt:000000', 'stmt:000017', 'stmt:000001', 'stmt:000020', 'stmt:000029', 'stmt:000028', 'stmt:000012', 'stmt:000014', 'stmt:000013', 'stmt:000002'], 'walked_edges': [{'dep_id': '000008', 'from': 'stmt:000025', 'to': 'stmt:000000'}, {'dep_id': '000009', 'from': 'stmt:000025', 'to': 'stmt:000017'}, {'dep_id': '000010', 'from': 'stmt:000025', 'to': 'stmt:000001'}, {'dep_id': '000011', 'from': 'stmt:000025', 'to': 'stmt:000020'}, {'dep_id': '000025', 'from': 'stmt:000020', 'to': 'stmt:000029'}, {'dep_id': '000026', 'from': 'stmt:000020', 'to': 'stmt:000028'}, {'dep_id': '000012', 'from': 'stmt:000025', 'to': 'stmt:000012'}, {'dep_id': '000013', 'from': 'stmt:000025', 'to': 'stmt:000014'}, {'dep_id': '000014', 'from': 'stmt:000025', 'to': 'stmt:000013'}, {'dep_id': '000002', 'from': 'stmt:000013', 'to': 'stmt:000002'}], 'frontier': [], 'why': ''}], 'path_shapes_checked': True, 'path_shapes_note': '', 'frontier': [], 'frontier_checked': True, 'frontier_note': ''}, markdown='# C 分析报告：proof_chain\\n\\n- 生成者：`agent-C-C1`\\n- 标题摘要：全局三角定向的正则图可行度集与强最小度刻画：1 组可选路径，最短是第 1 组（2 跳）\\n\\n## 目标\\n\\n- 原样目标：`stmt:000025`（按 `stmt_id` 命中）；节点 `000025` · 全局三角定向的正则图可行度集与强最小度刻画（kind=`theorem`）\\n\\n## 结论\\n\\n- 走到根（closed）：是\\n- 候选路径 1 组；最短是第 1 条证明的第 1 组\\n\\n## 候选路径（每条一行：第几条证明 · 第几组）\\n\\n| 证明号 | 组号 | 跳数 | 走到根 | 说明 |\\n|---|---|---|---|---|\\n| 1 | 1 | 2 | 是 | — |\\n\\n## 逐组明细\\n\\n### 第 1 条证明 · 第 1 组（2 跳，走到根=是）\\n\\n- `stmt:000000` ← 依赖 `000008`（closed）\\n- `stmt:000017` ← 依赖 `000009`（closed）\\n- `stmt:000001` ← 依赖 `000010`（closed）\\n- `stmt:000020` ← 依赖 `000011`（closed）\\n- `stmt:000029` ← 依赖 `000025`（closed）\\n- `stmt:000028` ← 依赖 `000026`（closed）\\n- `stmt:000012` ← 依赖 `000012`（closed）\\n- `stmt:000014` ← 依赖 `000013`（closed）\\n- `stmt:000013` ← 依赖 `000014`（closed）\\n- `stmt:000002` ← 依赖 `000002`（closed）\\n\\n## 形状与前沿\\n\\n- 形状读数：已算（1 条候选路径）\\n- 前沿：已算（0 个待接节点）\\n', warnings=[], truncated=False, ok=True, error=None, report_id='000004', markdown_path='manuscripts/C/c-analysis-000004.md', created_at='2026-12-22T03:14:30+08:00', created_by='agent-C-C1')",
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 5,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 5,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              5
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 54272,
+        "prompt_cache_miss_tokens": 2723,
+        "tokens_in": 56995,
+        "tokens_out": 135,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "own.proof_chain",
+        "args": {
+          "max_depth": 6,
+          "target": "stmt:000026"
+        },
+        "why": "读 K_min^弱(n) 分情形取值定理 stmt:000026 的证明依赖链与路径形状"
+      },
+      "result": {
+        "tool": "own.proof_chain",
+        "ok": true,
+        "data": "AnalysisReport(kind='proof_chain', request='stmt:000026', params={'max_depth': 6, 'k': 1}, summary='K_min^弱(n) 分情形取值定理：没有任何依赖边，而且它**不满足根的条件**（依赖没写（没有边，也没有 proof 证据；也不是经审核的自证定理））⇒ 依赖没写，不是『到根了』', payload={'checked': True, 'target': 'stmt:000026', 'matched_by': 'stmt_id', 'groups': [], 'best_group': None, 'groups_total': 0, 'best_proof_no': None, 'proof_nos': [], 'closed': False, 'roots': [], 'unwritten': ['000026'], 'bad_used_by': [], 'path_shapes': [{'path_id': 'target-is-root', 'proof_no': 0, 'path_group': 0, 'hops': 0, 'steps': 0, 'gaps': 0, 'gap_nodes': [], 'detour_nodes': [], 'off_path_ratio': 0.0, 'support_edges': [], 'alternatives': 0, 'reached': False, 'spine_found': False, 'spine_nodes': [], 'walked_nodes': ['stmt:000026'], 'walked_edges': [], 'frontier': [], 'why': '依赖没写（没有边，也没有 proof 证据；也不是经审核的自证定理）'}], 'path_shapes_checked': True, 'path_shapes_note': '', 'frontier': [], 'frontier_checked': True, 'frontier_note': '有 1 条候选路径没走到根，但停下不是因为深度用尽 ⇒ 这一批没有前沿（该看每一行的 `why`：依赖没写 / 悬空边 / 环都在那儿）', 'why': '依赖没写（没有边，也没有 proof 证据；也不是经审核的自证定理）'}, markdown='', warnings=[], truncated=False, ok=False, error='unwritten_dependencies', report_id=None, markdown_path=None, created_at='', created_by='agent-C-C1')",
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 6,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 6,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 6,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              6
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 56192,
+        "prompt_cache_miss_tokens": 3587,
+        "tokens_in": 59779,
+        "tokens_out": 172,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "own.proof_chain",
+        "args": {
+          "target": "stmt:000027",
+          "max_depth": 6
+        },
+        "why": "读正则图强三角定向阈值定理 stmt:000027 的证明依赖链与路径形状，补全四极值承重命题的最后一个读数"
+      },
+      "result": {
+        "tool": "own.proof_chain",
+        "ok": true,
+        "data": "AnalysisReport(kind='proof_chain', request='stmt:000027', params={'max_depth': 6, 'k': 1, 'weights': {}}, summary='正则图强三角定向阈值定理：1 组可选路径，最短是第 1 组（2 跳）', payload={'checked': True, 'target': 'stmt:000027', 'matched_by': 'stmt_id', 'node': {'stmt_id': '000027', 'kind': 'theorem', 'label': '正则图强三角定向阈值定理'}, 'groups': [{'group': 1, 'proof_no': 1, 'hops': [{'node': 'stmt:000013', 'via_dep_id': '000016', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000002', 'via_dep_id': '000002', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000001', 'via_dep_id': '000017', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}, {'node': 'stmt:000012', 'via_dep_id': '000018', 'path_group': 1, 'proof_no': 1, 'kind': 'stmt', 'status': 'closed', 'why': ''}], 'length': 2, 'reached': True, 'truncated': False, 'cycle': False, 'unwritten': [], 'failures': [], 'why': '', 'leaves': ['stmt:000001', 'stmt:000002', 'stmt:000012', 'stmt:000013'], 'new_roots': 1, 'new_root_nodes': ['stmt:000002']}], 'groups_total': 1, 'literature_citations': {'checked': True, 'targets': ['000027'], 'rows': [], 'missing_lit': [], 'experiments': [], 'definitions': [], 'propositions': [{'stmt_id': '000027', 'kind': 'theorem', 'label': '正则图强三角定向阈值定理', 'cited_by': [], 'via': [['000027']]}, {'stmt_id': '000013', 'kind': 'theorem', 'label': 'K_3-因子存在定理（δ(G) ≥ 2n/3 与 d-正则情形）', 'cited_by': ['000027'], 'via': [['000027', '000013']]}, {'stmt_id': '000001', 'kind': 'theorem', 'label': '存在不含 K_3-因子的连通无桥 k-正则图', 'cited_by': ['000027'], 'via': [['000027', '000001']]}, {'stmt_id': '000012', 'kind': 'theorem', 'label': '全局三角定向的 k_min(n) 取值定理', 'cited_by': ['000027'], 'via': [['000027', '000012']]}, {'stmt_id': '000002', 'kind': 'lemma', 'label': '无三角形图边数上界与最小度三角形存在性', 'cited_by': ['000013'], 'via': [['000027', '000013', '000002']]}], 'problems': [], 'why': ''}, 'dependency_provenance': {'checked': True, 'targets': ['000027'], 'rows': [], 'missing_lit': [], 'experiments': [], 'definitions': [], 'propositions': [{'stmt_id': '000027', 'kind': 'theorem', 'label': '正则图强三角定向阈值定理', 'cited_by': [], 'via': [['000027']]}, {'stmt_id': '000013', 'kind': 'theorem', 'label': 'K_3-因子存在定理（δ(G) ≥ 2n/3 与 d-正则情形）', 'cited_by': ['000027'], 'via': [['000027', '000013']]}, {'stmt_id': '000001', 'kind': 'theorem', 'label': '存在不含 K_3-因子的连通无桥 k-正则图', 'cited_by': ['000027'], 'via': [['000027', '000001']]}, {'stmt_id': '000012', 'kind': 'theorem', 'label': '全局三角定向的 k_min(n) 取值定理', 'cited_by': ['000027'], 'via': [['000027', '000012']]}, {'stmt_id': '000002', 'kind': 'lemma', 'label': '无三角形图边数上界与最小度三角形存在性', 'cited_by': ['000013'], 'via': [['000027', '000013', '000002']]}], 'problems': [], 'why': ''}, 'best_group': 1, 'best_proof_no': 1, 'closed': True, 'unknown': False, 'proof_nos': [1], 'bad_used_by': [], 'unique_nodes': 4, 'truncated': False, 'path_shapes': [{'path_id': 'p1g1', 'proof_no': 1, 'path_group': 1, 'hops': 4, 'steps': 4, 'gaps': 3, 'gap_nodes': ['stmt:000002', 'stmt:000001', 'stmt:000012'], 'detour_nodes': [], 'off_path_ratio': 0.0, 'support_edges': [{'dep_id': '000016', 'from': 'stmt:000027', 'to': 'stmt:000013'}, {'dep_id': '000002', 'from': 'stmt:000013', 'to': 'stmt:000002'}, {'dep_id': '000017', 'from': 'stmt:000027', 'to': 'stmt:000001'}, {'dep_id': '000018', 'from': 'stmt:000027', 'to': 'stmt:000012'}], 'alternatives': 0, 'reached': True, 'spine_found': True, 'spine_nodes': ['stmt:000013', 'stmt:000002', 'stmt:000001', 'stmt:000012'], 'walked_nodes': ['stmt:000027', 'stmt:000013', 'stmt:000002', 'stmt:000001', 'stmt:000012'], 'walked_edges': [{'dep_id': '000016', 'from': 'stmt:000027', 'to': 'stmt:000013'}, {'dep_id': '000002', 'from': 'stmt:000013', 'to': 'stmt:000002'}, {'dep_id': '000017', 'from': 'stmt:000027', 'to': 'stmt:000001'}, {'dep_id': '000018', 'from': 'stmt:000027', 'to': 'stmt:000012'}], 'frontier': [], 'why': ''}], 'path_shapes_checked': True, 'path_shapes_note': '', 'frontier': [], 'frontier_checked': True, 'frontier_note': ''}, markdown='# C 分析报告：proof_chain\\n\\n- 生成者：`agent-C-C1`\\n- 标题摘要：正则图强三角定向阈值定理：1 组可选路径，最短是第 1 组（2 跳）\\n\\n## 目标\\n\\n- 原样目标：`stmt:000027`（按 `stmt_id` 命中）；节点 `000027` · 正则图强三角定向阈值定理（kind=`theorem`）\\n\\n## 结论\\n\\n- 走到根（closed）：是\\n- 候选路径 1 组；最短是第 1 条证明的第 1 组\\n\\n## 候选路径（每条一行：第几条证明 · 第几组）\\n\\n| 证明号 | 组号 | 跳数 | 走到根 | 说明 |\\n|---|---|---|---|---|\\n| 1 | 1 | 2 | 是 | — |\\n\\n## 逐组明细\\n\\n### 第 1 条证明 · 第 1 组（2 跳，走到根=是）\\n\\n- `stmt:000013` ← 依赖 `000016`（closed）\\n- `stmt:000002` ← 依赖 `000002`（closed）\\n- `stmt:000001` ← 依赖 `000017`（closed）\\n- `stmt:000012` ← 依赖 `000018`（closed）\\n\\n## 形状与前沿\\n\\n- 形状读数：已算（1 条候选路径）\\n- 前沿：已算（0 个待接节点）\\n', warnings=[], truncated=False, ok=True, error=None, report_id='000005', markdown_path='manuscripts/C/c-analysis-000005.md', created_at='2026-12-22T03:14:38+08:00', created_by='agent-C-C1')",
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 7,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 7,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              7
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 59008,
+        "prompt_cache_miss_tokens": 1689,
+        "tokens_in": 60697,
+        "tokens_out": 94,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000026"
+        },
+        "why": "读 000026 的正文与依赖面，确认「依赖没写」这一读数与它自身的表述对得上（三态：读不到 / 读到 / 判不了）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000026",
+          "origin": "own_result",
+          "kind": "theorem",
+          "label": "K_min^弱(n) 分情形取值定理",
+          "statement_text": "设 n≥1 为整数，K_n={k∈Z: 2≤k≤n−1，nk 为偶数}。设 G=(V,E) 为 n 顶点简单图（无自环、无重边）；对 v∈V 记 N(v)={u∈V: uv∈E}、d(v)=|N(v)|，G 是 k-正则指 d(v)=k 对一切 v∈V 成立；G 连通指任意两顶点间有路径；边 e∈E 称为桥，若 G−e（删去 e、顶点集不变）不连通；G 无桥指 G 连通且不含桥。G 的定向 D 指给每条边 {u,v}∈E 恰指定 u→v 或 v→u 之一；互异顶点 a,b,c 使 D 含弧 a→b、b→c、c→a 时称它们构成 D 的一个有向 3-圈，称 a,b,c 各落在其中；若每个 v∈V 都落在 D 的某个有向 3-圈中，称 D 为 G 的弱三角定向。称 k∈K_n 满足弱版本极小存在条件，若 (i) 存在 n 顶点简单、连通、无桥的 k-正则图具有弱三角定向，且 (ii) 对每个 k′∈K_n 且 k′≥k，存在 n 顶点简单、连通、无桥的 k′-正则图具有弱三角定向；称满足该条件的最小 k∈K_n 为 K_min^弱(n)；若 K_n 中没有满足该条件的 k，则 K_min^弱(n) 取空值。则：(1) n=3 时 K_min^弱(3)=2；(2) n≥4 为偶数时 K_min^弱(n)=3；(3) n≥5 为奇数时 K_min^弱(n)=4；(4) n≤2 时 K_n=∅，K_min^弱(n) 取空值。",
+          "statement_full": "设 n≥1 为整数，K_n={k∈Z: 2≤k≤n−1，nk 为偶数}。设 G=(V,E) 为 n 顶点简单图（无自环、无重边）；对 v∈V 记 N(v)={u∈V: uv∈E}、d(v)=|N(v)|，G 是 k-正则指 d(v)=k 对一切 v∈V 成立；G 连通指任意两顶点间有路径；边 e∈E 称为桥，若 G−e（删去 e、顶点集不变）不连通；G 无桥指 G 连通且不含桥。G 的定向 D 指给每条边 {u,v}∈E 恰指定 u→v 或 v→u 之一；互异顶点 a,b,c 使 D 含弧 a→b、b→c、c→a 时称它们构成 D 的一个有向 3-圈，称 a,b,c 各落在其中；若每个 v∈V 都落在 D 的某个有向 3-圈中，称 D 为 G 的弱三角定向。称 k∈K_n 满足弱版本极小存在条件，若 (i) 存在 n 顶点简单、连通、无桥的 k-正则图具有弱三角定向，且 (ii) 对每个 k′∈K_n 且 k′≥k，存在 n 顶点简单、连通、无桥的 k′-正则图具有弱三角定向；称满足该条件的最小 k∈K_n 为 K_min^弱(n)；若 K_n 中没有满足该条件的 k，则 K_min^弱(n) 取空值。则：(1) n=3 时 K_min^弱(3)=2；(2) n≥4 为偶数时 K_min^弱(n)=3；(3) n≥5 为奇数时 K_min^弱(n)=4；(4) n≤2 时 K_n=∅，K_min^弱(n) 取空值。",
+          "proof_text": "1. 约定与定义（本稿自足）：G=(V,E) 为 n 顶点简单图，N(v)={u∈V: uv∈E}，d(v)=|N(v)|，k-正则指 d(v)=k 对一切 v 成立；连通指任意两点有路径；e 是桥指 G−e 不连通；无桥指连通且不含桥。定向 D 给每条边指定一个方向；互异 a,b,c 且 D 含 a→b、b→c、c→a 称构成有向 3-圈，v 落在其中指 v∈{a,b,c}；c_D(v) 记含 v 的有向 3-圈个数；c_D(v)≥1 对一切 v 称弱三角定向。K_n={k∈Z: 2≤k≤n−1, nk 偶}。k∈K_n 满足弱版本极小存在条件当且仅当 (i) 存在 n 顶点简单连通无桥 k-正则图有弱三角定向，且 (ii) 对每个 k′∈K_n 且 k′≥k 存在 n 顶点简单连通无桥 k′-正则图有弱三角定向；K_min^弱(n) 是满足此条件的最小 k，无则取空值。（前提）\n2. 引理 1（无三角形的顶点不落在任何有向 3-圈中）：若 v∈V 不落在 G 的任何三角形中，则对 G 的任意定向 D 有 c_D(v)=0。证明：若 D 的有向 3-圈 (a,b,c) 含 v，设 v=a，则 vb、bc、cv 均为边且 b,c 互异且异于 v，于是 {v,b,c} 是含 v 的三角形，矛盾。（前提）\n3. 引理 2（n≥4 时连通 2-正则图无弱定向）：设 n≥4，G 是 n 顶点简单连通 2-正则图，则 G 不含三角形，因而对任意定向 D 与任意 v∈V 有 c_D(v)=0，G 没有弱三角定向。证明：反设 G 有三角形 {v,x,y}；因 d(v)=2 且 x,y∈N(v)，故 N(v)={x,y}，同理 N(x)={v,y}、N(y)={v,x}；于是 {v,x,y} 与 V∖{v,x,y} 之间没有边。若 V∖{v,x,y} 非空则 G 不连通，与连通矛盾；故 V={v,x,y}，n=3，与 n≥4 矛盾。故 G 无三角形，由引理 1 得 c_D(v)=0。（前提）\n4. 构造 A（k 偶且 k≥4）：设 n≥5，k∈K_n 为偶数且 4≤k≤n−1，令 d=k/2≥2。取 V=Z_n，E={{i,i±j}: i∈Z_n, 1≤j≤d}（下标模 n）。验证：2d=k≤n−1 故 ±1,…,±d 两两不同 mod n，G 简单且每点度为 2d=k；边 {i,i+1} 构成哈密顿圈故 G 连通；对 2≤j≤d，边 {i,i+j} 落在圈 i→i+1→…→i+j→i 上（j+1≤d+1≤n 个顶点互异）；差 1 边落在哈密顿圈 i→i+1→…→i+n−1→i 上；故 G 无桥。定向：所有差 1 边取 i→i+1；所有差 2 边取 i+2→i（d≥2 故差 2 边在 E 中）；其余边任意。因 n≥5，对每个 i，i,i+1,i+2 互异且 i→i+1→i+2→i，故每顶点落在有向 3-圈中，D 为弱三角定向。（前提）\n5. 构造 B（k 奇且 k≥5，n 偶）：设 n≥6 为偶数，k∈K_n 为奇数且 5≤k≤n−1，令 d=(k−1)/2≥2。取 V=Z_n，E={{i,i±j}: 1≤j≤d} ∪ {{i,i+n/2}: i∈Z_n}。验证：2d+1=k≤n−1 得 2d≤n−2<n 故 ±1,…,±d 互异，且 d<n/2 故 n/2∉{±1,…,±d}，于是 G 简单，度为 2d+1=k；差 1 边构成哈密顿圈故连通，且差 1 边落在该哈密顿圈上故非桥；2≤j≤d 的边在圈 i→…→i+j→i 上，对顶边 {i,i+n/2} 在圈 i→i+1→…→i+n/2→i 上（n/2+1≤n 个顶点互异），故无桥。定向：差 1 边取 i→i+1，差 2 边取 i+2→i，其余（含对顶边）任意。则每个 i 落在有向 3-圈 i→i+1→i+2→i 中，D 为弱三角定向。（前提）\n6. 构造 C1（k=3，n≡0 mod 4，n≥4）：写 n=4q（q≥1）。取 V=Z_n，E 为圈边 {{i,i+1}: i∈Z_n} 与弦 {{4t,4t+2}, {4t+1,4t+3}: 0≤t≤q−1}。验证：弦不是圈边（n≥4）；弦两两不交且覆盖全部顶点（{4t,4t+2} 覆盖全部偶顶点，{4t+1,4t+3} 覆盖全部奇顶点），故 G 简单 3-正则；含哈密顿圈故连通；每条边在某个圈上（圈边在哈密顿圈上，弦 {i,i+2} 在三角形 i,i+1,i+2 上），故无桥。定向：所有圈边取 i→i+1，弦 {i,i+2} 取 i+2→i。则对 0≤t≤q−1：4t→4t+1→4t+2→4t 与 4t+1→4t+2→4t+3→4t+1 都是有向 3-圈，各块覆盖 4t,4t+1,4t+2,4t+3，而 t 取 0..q−1 遍历全部 n 个顶点，故 D 为弱三角定向。（前提）\n7. 构造 C2（k=3，n≡2 mod 4，n≥6）：写 n=4q+2（q≥1）。取 V=Z_n，E 为圈边 {{i,i+1}: i∈Z_n} 与弦 {4t,4t+2}（0≤t≤q−1）、{4t+3,4t+5}（0≤t≤q−1，下标模 n；t=q−1 时为 {n−3,n−1}）、以及额外弦 {1,4q}={1,n−2}。验证：各弦两端互异、不是圈边（n≥6 时距离 2 或 n−3≥3 均非 1）；全部弦两两不交且覆盖全部顶点：偶顶点被 {4t,4t+2}（t≤q−1）覆盖只剩 4q，奇顶点 3,5,…,4q+1 被 {4t+3,4t+5} 覆盖只剩 1，剩下的 4q 与 1 恰由 {1,4q} 覆盖；故 G 简单 3-正则，含圈边构成的哈密顿圈故连通。无桥：圈边在哈密顿圈上；差 2 弦 {i,i+2}（即 {4t,4t+2} 与 {4t+3,4t+5}）在三角形 i,i+1,i+2 上；额外弦 {1,4q} 不在哈密顿圈上、也不在三角形中，但它与圈边的路径 1→2→…→4q 构成圈 1→2→…→4q→1（由圈边 {1,2},…,{4q−1,4q} 与弦 {1,4q} 组成，长 4q≥4），故每条边都落在某个圈上，G 无桥。定向：圈边取 i→i+1；差 2 弦 {i,i+2} 取 i+2→i；额外弦 {1,4q} 任意。有向 3-圈：对 0≤t≤q−1 有 (4t,4t+1,4t+2) 与 (4t+3,4t+4,4t+5)，其顶点集之并为 {0,…,4q+1} 即全部顶点，故每顶点落在有向 3-圈中，D 是弱三角定向。（前提）\n8. k=2 的排除：设 n≥4 且 G 是 n 顶点简单连通无桥 2-正则图。由引理 2，G 无三角形，故对任意定向 D 与任意 v 有 c_D(v)=0，G 没有弱三角定向。故 k=2 不满足弱版本极小存在条件的 (i)。（前提）\n9. n≥4 偶数：n 偶故 nk 恒偶，K_n={2,…,n−1}。取 k=3：由构造 C1（n≡0 mod 4）或 C2（n≡2 mod 4）存在 n 顶点简单连通无桥 3-正则图有弱三角定向，(i) 成立。证 (ii)：设 k′∈K_n 且 k′≥3。若 k′=3，则由构造 C1/C2 已给出（n 偶、n≥4）；若 k′≥4 为偶数，则 k′≤n−1 给 n≥k′+1≥5，用构造 A 得图；若 k′≥5 为奇数，则 n 为偶且 n≥k′+1≥6，用构造 B 得图（k′=3 不适用构造 B，已单独由 C1/C2 处理）。故 (ii) 成立。又由第 8 步 k=2 不满足 (i)，故 K_min^弱(n)=3。（前提）\n10. n≥5 奇数：此时 nk 偶当且仅当 k 偶，K_n={k 偶: 2≤k≤n−1}。k=2 不满足 (i)（第 8 步，n≥5≥4）；k=4 满足 (i) 与 (ii)：n≥5 使 4≤n−1，构造 A（d=2）给出满足 (i) 的图，且对每个 k′∈K_n 且 k′≥4（k′ 必偶、4≤k′≤n−1）仍用构造 A 得满足 (ii) 的图。故 K_min^弱(n)=4。（前提）\n11. n=3：K_3={k∈Z: 2≤k≤2, 3k 偶}={2}。取 G=K_3（3 顶点完全图，连通、无桥、2-正则）；按 0→1→2→0 定向得到含全部三个顶点的有向 3-圈，故 G 有弱三角定向，(i) 对 k=2 成立；K_3 中 k′≥2 的可行度只有 2，(ii) 成立；故 K_min^弱(3)=2。（前提）\n12. n≤2：n=1 时 K_1={k∈Z: 2≤k≤0}=∅；n=2 时 K_2={k∈Z: 2≤k≤1}=∅。K_n 为空故没有 k∈K_n 满足弱版本极小存在条件，K_min^弱(n) 取空值。第 9–12 步合成结论 (1)–(4)。（前提）",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000015.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 约定与定义（本稿自足）：G=(V,E) 为 n 顶点简单图，N(v)={u∈V: uv∈E}，d(v)=|N(v)|，k-正则指 d(v)=k 对一切 v 成立；连通指任意两点有路径；e 是桥指 G−e 不连通；无桥指连通且不含桥。定向 D 给每条边指定一个方向；互异 a,b,c 且 D 含 a→b、b→c、c→a 称构成有向 3-圈，v 落在其中指 v∈{a,b,c}；c_D(v) 记含 v 的有向 3-圈个数；c_D(v)≥1 对一切 v 称弱三角定向。K_n={k∈Z: 2≤k≤n−1, nk 偶}。k∈K_n 满足弱版本极小存在条件当且仅当 (i) 存在 n 顶点简单连通无桥 k-正则图有弱三角定向，且 (ii) 对每个 k′∈K_n 且 k′≥k 存在 n 顶点简单连通无桥 k′-正则图有弱三角定向；K_min^弱(n) 是满足此条件的最小 k，无则取空值。（前提）\n2. 引理 1（无三角形的顶点不落在任何有向 3-圈中）：若 v∈V 不落在 G 的任何三角形中，则对 G 的任意定向 D 有 c_D(v)=0。证明：若 D 的有向 3-圈 (a,b,c) 含 v，设 v=a，则 vb、bc、cv 均为边且 b,c 互异且异于 v，于是 {v,b,c} 是含 v 的三角形，矛盾。（前提）\n3. 引理 2（n≥4 时连通 2-正则图无弱定向）：设 n≥4，G 是 n 顶点简单连通 2-正则图，则 G 不含三角形，因而对任意定向 D 与任意 v∈V 有 c_D(v)=0，G 没有弱三角定向。证明：反设 G 有三角形 {v,x,y}；因 d(v)=2 且 x,y∈N(v)，故 N(v)={x,y}，同理 N(x)={v,y}、N(y)={v,x}；于是 {v,x,y} 与 V∖{v,x,y} 之间没有边。若 V∖{v,x,y} 非空则 G 不连通，与连通矛盾；故 V={v,x,y}，n=3，与 n≥4 矛盾。故 G 无三角形，由引理 1 得 c_D(v)=0。（前提）\n4. 构造 A（k 偶且 k≥4）：设 n≥5，k∈K_n 为偶数且 4≤k≤n−1，令 d=k/2≥2。取 V=Z_n，E={{i,i±j}: i∈Z_n, 1≤j≤d}（下标模 n）。验证：2d=k≤n−1 故 ±1,…,±d 两两不同 mod n，G 简单且每点度为 2d=k；边 {i,i+1} 构成哈密顿圈故 G 连通；对 2≤j≤d，边 {i,i+j} 落在圈 i→i+1→…→i+j→i 上（j+1≤d+1≤n 个顶点互异）；差 1 边落在哈密顿圈 i→i+1→…→i+n−1→i 上；故 G 无桥。定向：所有差 1 边取 i→i+1；所有差 2 边取 i+2→i（d≥2 故差 2 边在 E 中）；其余边任意。因 n≥5，对每个 i，i,i+1,i+2 互异且 i→i+1→i+2→i，故每顶点落在有向 3-圈中，D 为弱三角定向。（前提）\n5. 构造 B（k 奇且 k≥5，n 偶）：设 n≥6 为偶数，k∈K_n 为奇数且 5≤k≤n−1，令 d=(k−1)/2≥2。取 V=Z_n，E={{i,i±j}: 1≤j≤d} ∪ {{i,i+n/2}: i∈Z_n}。验证：2d+1=k≤n−1 得 2d≤n−2<n 故 ±1,…,±d 互异，且 d<n/2 故 n/2∉{±1,…,±d}，于是 G 简单，度为 2d+1=k；差 1 边构成哈密顿圈故连通，且差 1 边落在该哈密顿圈上故非桥；2≤j≤d 的边在圈 i→…→i+j→i 上，对顶边 {i,i+n/2} 在圈 i→i+1→…→i+n/2→i 上（n/2+1≤n 个顶点互异），故无桥。定向：差 1 边取 i→i+1，差 2 边取 i+2→i，其余（含对顶边）任意。则每个 i 落在有向 3-圈 i→i+1→i+2→i 中，D 为弱三角定向。（前提）\n6. 构造 C1（k=3，n≡0 mod 4，n≥4）：写 n=4q（q≥1）。取 V=Z_n，E 为圈边 {{i,i+1}: i∈Z_n} 与弦 {{4t,4t+2}, {4t+1,4t+3}: 0≤t≤q−1}。验证：弦不是圈边（n≥4）；弦两两不交且覆盖全部顶点（{4t,4t+2} 覆盖全部偶顶点，{4t+1,4t+3} 覆盖全部奇顶点），故 G 简单 3-正则；含哈密顿圈故连通；每条边在某个圈上（圈边在哈密顿圈上，弦 {i,i+2} 在三角形 i,i+1,i+2 上），故无桥。定向：所有圈边取 i→i+1，弦 {i,i+2} 取 i+2→i。则对 0≤t≤q−1：4t→4t+1→4t+2→4t 与 4t+1→4t+2→4t+3→4t+1 都是有向 3-圈，各块覆盖 4t,4t+1,4t+2,4t+3，而 t 取 0..q−1 遍历全部 n 个顶点，故 D 为弱三角定向。（前提）\n7. 构造 C2（k=3，n≡2 mod 4，n≥6）：写 n=4q+2（q≥1）。取 V=Z_n，E 为圈边 {{i,i+1}: i∈Z_n} 与弦 {4t,4t+2}（0≤t≤q−1）、{4t+3,4t+5}（0≤t≤q−1，下标模 n；t=q−1 时为 {n−3,n−1}）、以及额外弦 {1,4q}={1,n−2}。验证：各弦两端互异、不是圈边（n≥6 时距离 2 或 n−3≥3 均非 1）；全部弦两两不交且覆盖全部顶点：偶顶点被 {4t,4t+2}（t≤q−1）覆盖只剩 4q，奇顶点 3,5,…,4q+1 被 {4t+3,4t+5} 覆盖只剩 1，剩下的 4q 与 1 恰由 {1,4q} 覆盖；故 G 简单 3-正则，含圈边构成的哈密顿圈故连通。无桥：圈边在哈密顿圈上；差 2 弦 {i,i+2}（即 {4t,4t+2} 与 {4t+3,4t+5}）在三角形 i,i+1,i+2 上；额外弦 {1,4q} 不在哈密顿圈上、也不在三角形中，但它与圈边的路径 1→2→…→4q 构成圈 1→2→…→4q→1（由圈边 {1,2},…,{4q−1,4q} 与弦 {1,4q} 组成，长 4q≥4），故每条边都落在某个圈上，G 无桥。定向：圈边取 i→i+1；差 2 弦 {i,i+2} 取 i+2→i；额外弦 {1,4q} 任意。有向 3-圈：对 0≤t≤q−1 有 (4t,4t+1,4t+2) 与 (4t+3,4t+4,4t+5)，其顶点集之并为 {0,…,4q+1} 即全部顶点，故每顶点落在有向 3-圈中，D 是弱三角定向。（前提）\n8. k=2 的排除：设 n≥4 且 G 是 n 顶点简单连通无桥 2-正则图。由引理 2，G 无三角形，故对任意定向 D 与任意 v 有 c_D(v)=0，G 没有弱三角定向。故 k=2 不满足弱版本极小存在条件的 (i)。（前提）\n9. n≥4 偶数：n 偶故 nk 恒偶，K_n={2,…,n−1}。取 k=3：由构造 C1（n≡0 mod 4）或 C2（n≡2 mod 4）存在 n 顶点简单连通无桥 3-正则图有弱三角定向，(i) 成立。证 (ii)：设 k′∈K_n 且 k′≥3。若 k′=3，则由构造 C1/C2 已给出（n 偶、n≥4）；若 k′≥4 为偶数，则 k′≤n−1 给 n≥k′+1≥5，用构造 A 得图；若 k′≥5 为奇数，则 n 为偶且 n≥k′+1≥6，用构造 B 得图（k′=3 不适用构造 B，已单独由 C1/C2 处理）。故 (ii) 成立。又由第 8 步 k=2 不满足 (i)，故 K_min^弱(n)=3。（前提）\n10. n≥5 奇数：此时 nk 偶当且仅当 k 偶，K_n={k 偶: 2≤k≤n−1}。k=2 不满足 (i)（第 8 步，n≥5≥4）；k=4 满足 (i) 与 (ii)：n≥5 使 4≤n−1，构造 A（d=2）给出满足 (i) 的图，且对每个 k′∈K_n 且 k′≥4（k′ 必偶、4≤k′≤n−1）仍用构造 A 得满足 (ii) 的图。故 K_min^弱(n)=4。（前提）\n11. n=3：K_3={k∈Z: 2≤k≤2, 3k 偶}={2}。取 G=K_3（3 顶点完全图，连通、无桥、2-正则）；按 0→1→2→0 定向得到含全部三个顶点的有向 3-圈，故 G 有弱三角定向，(i) 对 k=2 成立；K_3 中 k′≥2 的可行度只有 2，(ii) 成立；故 K_min^弱(3)=2。（前提）\n12. n≤2：n=1 时 K_1={k∈Z: 2≤k≤0}=∅；n=2 时 K_2={k∈Z: 2≤k≤1}=∅。K_n 为空故没有 k∈K_n 满足弱版本极小存在条件，K_min^弱(n) 取空值。第 9–12 步合成结论 (1)–(4)。（前提）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "u-000129",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/pending/83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a.jsonl#u-000129",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a",
+                "manuscript": "manuscripts/F/f-proof-000015.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "1": false
+              },
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "manuscripts/F/f-proof-000015.md"
+          },
+          "created_at": "2026-12-20T04:58:02+08:00",
+          "created_by": "t-000263",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "K_min^弱(n) 分情形取值定理",
+            "same_as": "",
+            "basis": "与 000010 比：条件：本条要求 n≥1 整数并定义弱三角定向及弱版本极小存在条件，候选是 8 顶点 4-正则图 G=H2(12,8)，条件不同；结论：本条给出 K_min^弱(n) 的分情形取值，候选结论是 G 含 K_3-因子，结论不同。；与 000014 比：条件：本条是任意 n 的弱三角定向极小存在条件，候选限定 n∈{3,6} 且 δ(G)≥2n/3，条件强弱与范围不同；结论：本条给出 K_min^弱(n) 的取值，候选结论是 G 含 K_3-因子，结论不同。；与 000019 比：条件：本条核心是弱三角定向与弱版本极小存在条件，候选是 K_3-因子的等价表述及计数，条件不同；结论：本条给出 K_min^弱(n) 的分情形取值，候选结论是 (A)(B)(C) 等价且 m=n/3，结论不同。；与 000020 比：条件：本条是每个顶点至少落在一个有向 3-圈（弱三角定向）并求极小 k，候选是 c_D(v)=1 对每个 v 成立（恰落在一个），条件不同；结论：本条给出 K_min^弱(n) 的分情形取值，候选结论是这些有向 3-圈构成 K_3-因子且 3|n，结论不同。；四条候选的条件与结论均与本条不一致，没有同一组条件推出同一组结论者。",
+            "reason": "四条候选的条件与结论均与本条不一致，没有同一组条件推出同一组结论者。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-20T04:58:02+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "F"
+          ],
+          "proof_author_codes": [
+            "t-000045"
+          ],
+          "proof_no": 1,
+          "proof_sha256": "83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a",
+          "manuscript_id": "000015",
+          "manuscript_family": "f-proof",
+          "manuscripts": {
+            "1": "manuscripts/F/f-proof-000015.md",
+            "2": "manuscripts/B/b-proof-000319.md"
+          },
+          "manuscript_sha256": {
+            "1": "adf578db55ffaa6c3f1afd535346424679837356cd3428eb4cc7d45163539711",
+            "2": "a69850564e2e4b9ffe69ab9765b6f0daf981103a5cf103684695985e5f4f2e3f"
+          },
+          "_grade_recomputed": {
+            "checked": true,
+            "from": "conjecture",
+            "to": "pre_theorem",
+            "from_kind": "heuristic",
+            "to_kind": "proof_review",
+            "channel": "text",
+            "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+            "basis": "verifications/pending/83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a.jsonl#u-000129",
+            "proof_no": 1,
+            "at": "2026-12-20T04:58:02+08:00"
+          },
+          "_kind_upgrade": {
+            "from": "conjecture",
+            "to": "theorem",
+            "basis": "out/vsigns/83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a.json#u-000129 · 台账 verifications/pending/83c70a0b47fb2d9512ec2e622d42b2a502f959160dee36bdc9c379e956fe804a.jsonl#u-000129",
+            "grade": "pre_theorem",
+            "by": "agent-B",
+            "at": "2026-12-20T04:58:03+08:00"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000026",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 8
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 59904,
+        "prompt_cache_miss_tokens": 3210,
+        "tokens_in": 63114,
+        "tokens_out": 974,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000023"
+        },
+        "why": "读 000023 的正文与依赖面，核对 proof_chain 报的 6 跳与 3 个 gap 节点是否与它正文里的引用一致"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000023",
+          "origin": "own_result",
+          "kind": "theorem",
+          "label": "强三角定向与无桥 k-正则图的阈值定理",
+          "statement_text": "设 n ≥ 3 为整数且 3 ∤ n，记可行度集 K_n = {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G 的定向 D 与顶点 v ∈ V(G)，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为强三角定向若 c_D(v)=1 对每个 v ∈ V(G) 成立。则：(1) 对每个 k ∈ K_n 存在 n 个顶点的简单、连通、无桥的 k-正则图；(2) 对每张 n 顶点的有限简单图 G 都不存在 G 的定向 D 使 c_D(v)=1 对每个 v ∈ V(G) 成立；(3) 若 t ∈ K_n 同时满足 (a) 对每个 k ∈ K_n 且 k > t，每张 n 顶点简单连通无桥 k-正则图都具有强三角定向，与 (b) 对每个 k ∈ K_n 且 k ≤ t，存在一张 n 顶点简单连通无桥 k-正则图 G，使 G 的每个定向 D 都满足：存在 u ∈ V(G) 使 c_D(u)=0，或存在 w ∈ V(G) 使 c_D(w) ≥ 2，则 t = n−1；(4) n−1 ∈ K_n，且 t = n−1 满足上述 (a)(b)，因而按字面定义 3 ∤ n 时满足 (a)(b) 的 t 唯一且等于 n−1；(5) 若把 (a) 替换为 (a′) 存在 k ∈ K_n 使 k > t，且对每个 k ∈ K_n 且 k > t，每张 n 顶点简单连通无桥 k-正则图都具有强三角定向，则 K_n 中不存在同时满足 (a′) 与 (b) 的 t（即在该修正下强版本全称阈值取空值）。",
+          "statement_full": "设 n ≥ 3 为整数且 3 ∤ n，记可行度集 K_n = {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}；对 n 顶点简单图 G 的定向 D 与顶点 v ∈ V(G)，记 c_D(v) 为 D 中顶点 v 所落在的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为强三角定向若 c_D(v)=1 对每个 v ∈ V(G) 成立。则：(1) 对每个 k ∈ K_n 存在 n 个顶点的简单、连通、无桥的 k-正则图；(2) 对每张 n 顶点的有限简单图 G 都不存在 G 的定向 D 使 c_D(v)=1 对每个 v ∈ V(G) 成立；(3) 若 t ∈ K_n 同时满足 (a) 对每个 k ∈ K_n 且 k > t，每张 n 顶点简单连通无桥 k-正则图都具有强三角定向，与 (b) 对每个 k ∈ K_n 且 k ≤ t，存在一张 n 顶点简单连通无桥 k-正则图 G，使 G 的每个定向 D 都满足：存在 u ∈ V(G) 使 c_D(u)=0，或存在 w ∈ V(G) 使 c_D(w) ≥ 2，则 t = n−1；(4) n−1 ∈ K_n，且 t = n−1 满足上述 (a)(b)，因而按字面定义 3 ∤ n 时满足 (a)(b) 的 t 唯一且等于 n−1；(5) 若把 (a) 替换为 (a′) 存在 k ∈ K_n 使 k > t，且对每个 k ∈ K_n 且 k > t，每张 n 顶点简单连通无桥 k-正则图都具有强三角定向，则 K_n 中不存在同时满足 (a′) 与 (b) 的 t（即在该修正下强版本全称阈值取空值）。",
+          "proof_text": "1. 1. 前提与记号。设整数 n ≥ 3 且 3 ∤ n；记 K_n = {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。设 G=(V,E) 是 n 顶点的有限简单图，D 是 E 的一个定向；对 v ∈ V，c_D(v) 记 D 中满足 v ∈ {x,y,z} 的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为强三角定向若 c_D(v)=1 对每个 v ∈ V 成立。以下依次证 (1)–(5)。（前提）\n2. 2. (2) 的证明。设 G 是 n 顶点的有限简单图，D 是 G 的一个定向且 c_D(v)=1 对每个 v ∈ V(G) 成立。由 stmt:000020，D 的全部有向 3-圈的顶点集两两不交、覆盖 V(G)、每个顶点集是 G 的三角形（构成 G 的一个 K_3-因子），且 |V(G)|=3m，特别地 3 | n。这与假设 3 ∤ n 矛盾。故不存在这样的 D，(2) 成立。（依据：stmt:000020）\n3. 3. 析取形式的推论。对任意 n 顶点有限简单图 G 与 G 的任意定向 D 及任意 v ∈ V(G)，c_D(v) 是有向 3-圈的个数，取非负整数值。由第 2 步（stmt:000020），不可能对所有 v ∈ V(G) 都有 c_D(v)=1，故存在 v 使 c_D(v) ≠ 1，即 c_D(v)=0 或 c_D(v) ≥ 2。这正是 (b) 中析取「存在 u 使 c_D(u)=0 或存在 w 使 c_D(w) ≥ 2」的形式。（依据：stmt:000020）\n4. 4. (1) 的证明之一（k < 2n/3 的部分）。若 n ≥ 6 且 k ∈ K_n 满足 k < 2n/3，则 k 满足 n ≥ 6、2 ≤ k ≤ n−1、nk 为偶数，落入 stmt:000001 的假设，故由 stmt:000001 存在 n 顶点简单、连通、无桥的 k-正则图。（依据：stmt:000001）\n5. 5. (1) 的证明之二（k ≤ n/2 的部分）。若 k ∈ K_n 满足 k ≤ n/2，则 2 ≤ k ≤ n−1、nk 为偶数且 k ≤ n/2，落入 stmt:000017 的假设，故由 stmt:000017 存在 n 顶点简单、连通、无桥的 k-正则图。（依据：stmt:000017）\n6. 6. (1) 的显式构造，情形 A：k 为偶数。写 k=2r；由 2 ≤ k ≤ n−1 得 1 ≤ r ≤ (n−1)/2。取 V=Z_n，E={{i, i+j} : i ∈ Z_n, 1 ≤ j ≤ r}（下标模 n）。简单性与度数：对每个 i，邻点为 i±1,…,i±r，这 2r 个元两两不同（若 j_1 ≡ ±j_2 (mod n) 且 1 ≤ j_1,j_2 ≤ r，则 j_1=j_2 或 j_1+j_2=n，而 1 ≤ j_1+j_2 ≤ 2r ≤ n−1 < n；又 j ≡ −j (mod n) 要求 2j ≥ n，而 2j ≤ 2r ≤ n−1），故 G 简单且每个顶点度数恰为 2r=k。连通性：差 1 的边 {i,i+1} 构成哈密顿圈 H: 0–1–…–(n−1)–0（n ≥ 3 时它是真圈），故 G 连通。无桥性：任取差 j 的边 e={i,i+j}（1 ≤ j ≤ r），平移下标使 i=0。若 j=1，则 e 落在哈密顿圈 H 上；若 2 ≤ j ≤ r，则顶点 0,1,…,j 两两不同（j+1 ≤ r+1 ≤ n），且 0→1→⋯→j→0 是 G 的一个真圈（前 j 条边差 1，回归边 {j,0} 差 j），e 落在其上。圈上的边不是桥，故 G 无桥。（依据：stmt:000000）\n7. 7. (1) 的显式构造，情形 B：k 为奇数。由 nk 为偶数得 n 为偶数（n ≥ 4）；写 k=2r+1，由 3 ≤ k ≤ n−1 得 1 ≤ r ≤ (n−2)/2。取 V=Z_n，E={{i,i±j} : 1 ≤ j ≤ r, i ∈ Z_n} ∪ {{i, i+n/2} : i ∈ Z_n}。因 r ≤ (n−2)/2 < n/2，对顶元 n/2 ∉ {±1,…,±r} (mod n)，且如情形 A 所证 ±1,…,±r 两两不同，故每个顶点度数为 2r+1=k 且 G 简单。连通性：差 1 的边（r ≥ 1）构成哈密顿圈 H: 0–1–…–(n−1)–0，故 G 连通。无桥性：差 j 的边中 j=1 的边落在 H 上，2 ≤ j ≤ r 的边（平移后）落在真圈 0→1→⋯→j→0 上；对顶边 {i,i+n/2} 平移后为 {0,n/2}，落在真圈 0→1→⋯→n/2→0 上（顶点 0,1,…,n/2 两两不同，因 n/2 < n）。故每条边都在某个圈上，G 无桥。（依据：stmt:000000）\n8. 8. (1) 的结论。合并第 4–7 步：第 4 步（stmt:000001）覆盖 n ≥ 6 且 k < 2n/3 的可行度，第 5 步（stmt:000017）覆盖 k ≤ n/2 的可行度，第 6–7 步的循环图构造对 n ≥ 3 的一切可行度 k（偶或奇）都给出 n 顶点简单、连通、无桥的 k-正则图（含 n ∈ {4,5} 与 k ≥ 2n/3 的情形）。故对每个 k ∈ K_n 存在所需的图，(1) 成立。（依据：stmt:000001、stmt:000017）\n9. 9. (3) 的证明。设 t ∈ K_n 同时满足 (a) 与 (b)。若 K_n 中存在 k > t，则由 (a) 该 k 的每张 n 顶点简单连通无桥 k-正则图都具有强三角定向；而由第 8 步（stmt:000001、stmt:000017 及第 6–7 步构造）存在这样一张图 G，再由第 2 步（stmt:000020）G 没有强三角定向，矛盾。故 K_n 中不存在大于 t 的元，即 t 是 K_n 的最大元。又 n−1 ∈ K_n：2 ≤ n−1（n ≥ 3），且 n(n−1) 为相邻两整数之积故为偶数；因此 K_n 的最大元为 n−1，于是 t = n−1。（依据：stmt:000020、stmt:000001、stmt:000017）\n10. 10. (4) 的证明。先证 n−1 ∈ K_n：2 ≤ n−1 ≤ n−1（n ≥ 3）且 n(n−1) 为偶数，故 n−1 ∈ K_n ⊆ {2,…,n−1}。(a) 对 t=n−1 空真：K_n 中没有大于 n−1 的元，全称陈述的前提为空。(b) 对 t=n−1：设 k ∈ K_n（则 k ≤ n−1），由第 8 步取一张 n 顶点简单连通无桥 k-正则图 G，由第 3 步（stmt:000020）G 的每个定向 D 都满足「存在 u 使 c_D(u)=0 或存在 w 使 c_D(w) ≥ 2」。故 t=n−1 满足 (b)。结合第 9 步，按字面定义 3 ∤ n 时满足 (a)(b) 的 t 唯一且等于 n−1。（依据：stmt:000020）\n11. 11. (5) 的证明。设 t ∈ K_n 满足 (a′) 与 (b)。由 (a′) 存在 k_0 ∈ K_n 使 k_0 > t；由第 8 步存在一张 n 顶点简单连通无桥 k_0-正则图 G_0；由第 2 步（stmt:000020）G_0 没有强三角定向，这与 (a′) 的第二句（对每个 k ∈ K_n 且 k > t，每张这样的图都具有强三角定向）相矛盾。故 K_n 中不存在同时满足 (a′)(b) 的 t，即把 (a) 换成 (a′) 后强版本全称阈值在 3 ∤ n 时取空值。（依据：stmt:000020）\n12. 12. 结论汇总。由第 2 步得 (2)；第 4–8 步得 (1)；第 9 步得 (3)；第 10 步得 (4)（字面定义下 T_强(n)=n−1，空真退化）；第 11 步得 (5)（(a′) 修正下取空值）。即 3 ∤ n 时强版本全称阈值的字面定义因 (a) 空真而退化，必须在定义层面修正（取空值，或用非空真形式的 (a′)）。（依据：stmt:000020、stmt:000001、stmt:000017）",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000012.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 1. 前提与记号。设整数 n ≥ 3 且 3 ∤ n；记 K_n = {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。设 G=(V,E) 是 n 顶点的有限简单图，D 是 E 的一个定向；对 v ∈ V，c_D(v) 记 D 中满足 v ∈ {x,y,z} 的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为强三角定向若 c_D(v)=1 对每个 v ∈ V 成立。以下依次证 (1)–(5)。（前提）\n2. 2. (2) 的证明。设 G 是 n 顶点的有限简单图，D 是 G 的一个定向且 c_D(v)=1 对每个 v ∈ V(G) 成立。由 stmt:000020，D 的全部有向 3-圈的顶点集两两不交、覆盖 V(G)、每个顶点集是 G 的三角形（构成 G 的一个 K_3-因子），且 |V(G)|=3m，特别地 3 | n。这与假设 3 ∤ n 矛盾。故不存在这样的 D，(2) 成立。（依据：stmt:000020）\n3. 3. 析取形式的推论。对任意 n 顶点有限简单图 G 与 G 的任意定向 D 及任意 v ∈ V(G)，c_D(v) 是有向 3-圈的个数，取非负整数值。由第 2 步（stmt:000020），不可能对所有 v ∈ V(G) 都有 c_D(v)=1，故存在 v 使 c_D(v) ≠ 1，即 c_D(v)=0 或 c_D(v) ≥ 2。这正是 (b) 中析取「存在 u 使 c_D(u)=0 或存在 w 使 c_D(w) ≥ 2」的形式。（依据：stmt:000020）\n4. 4. (1) 的证明之一（k < 2n/3 的部分）。若 n ≥ 6 且 k ∈ K_n 满足 k < 2n/3，则 k 满足 n ≥ 6、2 ≤ k ≤ n−1、nk 为偶数，落入 stmt:000001 的假设，故由 stmt:000001 存在 n 顶点简单、连通、无桥的 k-正则图。（依据：stmt:000001）\n5. 5. (1) 的证明之二（k ≤ n/2 的部分）。若 k ∈ K_n 满足 k ≤ n/2，则 2 ≤ k ≤ n−1、nk 为偶数且 k ≤ n/2，落入 stmt:000017 的假设，故由 stmt:000017 存在 n 顶点简单、连通、无桥的 k-正则图。（依据：stmt:000017）\n6. 6. (1) 的显式构造，情形 A：k 为偶数。写 k=2r；由 2 ≤ k ≤ n−1 得 1 ≤ r ≤ (n−1)/2。取 V=Z_n，E={{i, i+j} : i ∈ Z_n, 1 ≤ j ≤ r}（下标模 n）。简单性与度数：对每个 i，邻点为 i±1,…,i±r，这 2r 个元两两不同（若 j_1 ≡ ±j_2 (mod n) 且 1 ≤ j_1,j_2 ≤ r，则 j_1=j_2 或 j_1+j_2=n，而 1 ≤ j_1+j_2 ≤ 2r ≤ n−1 < n；又 j ≡ −j (mod n) 要求 2j ≥ n，而 2j ≤ 2r ≤ n−1），故 G 简单且每个顶点度数恰为 2r=k。连通性：差 1 的边 {i,i+1} 构成哈密顿圈 H: 0–1–…–(n−1)–0（n ≥ 3 时它是真圈），故 G 连通。无桥性：任取差 j 的边 e={i,i+j}（1 ≤ j ≤ r），平移下标使 i=0。若 j=1，则 e 落在哈密顿圈 H 上；若 2 ≤ j ≤ r，则顶点 0,1,…,j 两两不同（j+1 ≤ r+1 ≤ n），且 0→1→⋯→j→0 是 G 的一个真圈（前 j 条边差 1，回归边 {j,0} 差 j），e 落在其上。圈上的边不是桥，故 G 无桥。（依据：stmt:000000）\n7. 7. (1) 的显式构造，情形 B：k 为奇数。由 nk 为偶数得 n 为偶数（n ≥ 4）；写 k=2r+1，由 3 ≤ k ≤ n−1 得 1 ≤ r ≤ (n−2)/2。取 V=Z_n，E={{i,i±j} : 1 ≤ j ≤ r, i ∈ Z_n} ∪ {{i, i+n/2} : i ∈ Z_n}。因 r ≤ (n−2)/2 < n/2，对顶元 n/2 ∉ {±1,…,±r} (mod n)，且如情形 A 所证 ±1,…,±r 两两不同，故每个顶点度数为 2r+1=k 且 G 简单。连通性：差 1 的边（r ≥ 1）构成哈密顿圈 H: 0–1–…–(n−1)–0，故 G 连通。无桥性：差 j 的边中 j=1 的边落在 H 上，2 ≤ j ≤ r 的边（平移后）落在真圈 0→1→⋯→j→0 上；对顶边 {i,i+n/2} 平移后为 {0,n/2}，落在真圈 0→1→⋯→n/2→0 上（顶点 0,1,…,n/2 两两不同，因 n/2 < n）。故每条边都在某个圈上，G 无桥。（依据：stmt:000000）\n8. 8. (1) 的结论。合并第 4–7 步：第 4 步（stmt:000001）覆盖 n ≥ 6 且 k < 2n/3 的可行度，第 5 步（stmt:000017）覆盖 k ≤ n/2 的可行度，第 6–7 步的循环图构造对 n ≥ 3 的一切可行度 k（偶或奇）都给出 n 顶点简单、连通、无桥的 k-正则图（含 n ∈ {4,5} 与 k ≥ 2n/3 的情形）。故对每个 k ∈ K_n 存在所需的图，(1) 成立。（依据：stmt:000001、stmt:000017）\n9. 9. (3) 的证明。设 t ∈ K_n 同时满足 (a) 与 (b)。若 K_n 中存在 k > t，则由 (a) 该 k 的每张 n 顶点简单连通无桥 k-正则图都具有强三角定向；而由第 8 步（stmt:000001、stmt:000017 及第 6–7 步构造）存在这样一张图 G，再由第 2 步（stmt:000020）G 没有强三角定向，矛盾。故 K_n 中不存在大于 t 的元，即 t 是 K_n 的最大元。又 n−1 ∈ K_n：2 ≤ n−1（n ≥ 3），且 n(n−1) 为相邻两整数之积故为偶数；因此 K_n 的最大元为 n−1，于是 t = n−1。（依据：stmt:000020、stmt:000001、stmt:000017）\n10. 10. (4) 的证明。先证 n−1 ∈ K_n：2 ≤ n−1 ≤ n−1（n ≥ 3）且 n(n−1) 为偶数，故 n−1 ∈ K_n ⊆ {2,…,n−1}。(a) 对 t=n−1 空真：K_n 中没有大于 n−1 的元，全称陈述的前提为空。(b) 对 t=n−1：设 k ∈ K_n（则 k ≤ n−1），由第 8 步取一张 n 顶点简单连通无桥 k-正则图 G，由第 3 步（stmt:000020）G 的每个定向 D 都满足「存在 u 使 c_D(u)=0 或存在 w 使 c_D(w) ≥ 2」。故 t=n−1 满足 (b)。结合第 9 步，按字面定义 3 ∤ n 时满足 (a)(b) 的 t 唯一且等于 n−1。（依据：stmt:000020）\n11. 11. (5) 的证明。设 t ∈ K_n 满足 (a′) 与 (b)。由 (a′) 存在 k_0 ∈ K_n 使 k_0 > t；由第 8 步存在一张 n 顶点简单连通无桥 k_0-正则图 G_0；由第 2 步（stmt:000020）G_0 没有强三角定向，这与 (a′) 的第二句（对每个 k ∈ K_n 且 k > t，每张这样的图都具有强三角定向）相矛盾。故 K_n 中不存在同时满足 (a′)(b) 的 t，即把 (a) 换成 (a′) 后强版本全称阈值在 3 ∤ n 时取空值。（依据：stmt:000020）\n12. 12. 结论汇总。由第 2 步得 (2)；第 4–8 步得 (1)；第 9 步得 (3)；第 10 步得 (4)（字面定义下 T_强(n)=n−1，空真退化）；第 11 步得 (5)（(a′) 修正下取空值）。即 3 ∤ n 时强版本全称阈值的字面定义因 (a) 空真而退化，必须在定义层面修正（取空值，或用非空真形式的 (a′)）。（依据：stmt:000020、stmt:000001、stmt:000017）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "u-000113",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/pending/88aeea0b4b2e57124c6e78362162c914545491645b5e27a95a4387e58b6cbe6e.jsonl#u-000113",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "88aeea0b4b2e57124c6e78362162c914545491645b5e27a95a4387e58b6cbe6e",
+                "manuscript": "manuscripts/F/f-proof-000012.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "1": true
+              },
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "88aeea0b4b2e57124c6e78362162c914545491645b5e27a95a4387e58b6cbe6e"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [
+            "000000",
+            "000001",
+            "000017",
+            "000020"
+          ],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "manuscripts/F/f-proof-000012.md"
+          },
+          "created_at": "2026-12-20T04:54:34+08:00",
+          "created_by": "t-000263",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "强三角定向与无桥 k-正则图的阈值定理",
+            "same_as": "",
+            "basis": "条件：本条是 n≥3 且 3∤n、k∈K_n，并对简单图的定向定义强三角定向 c_D(v)=1；候选 000018 是 n≥1 的简单、连通、1-正则图；条件不同。；结论：本条给出关于无桥 k-正则图存在性、强三角定向不存在性及阈值 t=n−1 的 (1)-(5)；候选 000018 的结论是 n=2、G≅K_2 且唯一一条边为桥；结论不同。；二者不是同一命题的条件强弱关系，也不是变量名或记号层面的等价改写。；本条与候选 000018 的条件和结论均不同，既非同一条件推出同一结论，也非条件强弱包含或同一条件的等价改写。",
+            "reason": "本条与候选 000018 的条件和结论均不同，既非同一条件推出同一结论，也非条件强弱包含或同一条件的等价改写。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-20T04:54:34+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "F"
+          ],
+          "proof_author_codes": [
+            "t-000045"
+          ],
+          "proof_no": 1,
+          "proof_sha256": "88aeea0b4b2e57124c6e78362162c914545491645b5e27a95a4387e58b6cbe6e",
+          "manuscript_id": "000012",
+          "manuscript_family": "f-proof",
+          "manuscripts": {
+            "1": "manuscripts/F/f-proof-000012.md",
+            "2": "manuscripts/B/b-proof-000041.md"
+          },
+          "manuscript_sha256": {
+            "1": "d60ca10eba048462536fa9a11650d868bed5dca2562226067036ffb5bb3e63a8",
+            "2": "1e673403555cd97f74b54aef3ceed96ed61ac2761bf808b6ea36a3029f7fda1d"
+          },
+          "_grade_recomputed": {
+            "checked": true,
+            "from": "conjecture",
+            "to": "pre_theorem",
+            "from_kind": "heuristic",
+            "to_kind": "proof_review",
+            "channel": "text",
+            "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+            "basis": "verifications/pending/88aeea0b4b2e57124c6e78362162c914545491645b5e27a95a4387e58b6cbe6e.jsonl#u-000113",
+            "proof_no": 1,
+            "at": "2026-12-20T04:54:34+08:00"
+          },
+          "proof_history": [
+            {
+              "text": "1. 1. 前提与记号。设整数 n ≥ 3 且 3 ∤ n；记 K_n = {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。设 G=(V,E) 是 n 顶点的有限简单图，D 是 E 的一个定向；对 v ∈ V，c_D(v) 记 D 中满足 v ∈ {x,y,z} 的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为强三角定向若 c_D(v)=1 对每个 v ∈ V 成立。以下依次证 (1)–(5)。（前提）\n2. 2. (2) 的证明。设 G 是 n 顶点的有限简单图，D 是 G 的一个定向且 c_D(v)=1 对每个 v ∈ V(G) 成立。由 stmt:000020，D 的全部有向 3-圈的顶点集两两不交、覆盖 V(G)、每个顶点集是 G 的三角形（构成 G 的一个 K_3-因子），且 |V(G)|=3m，特别地 3 | n。这与假设 3 ∤ n 矛盾。故不存在这样的 D，(2) 成立。（依据：stmt:000020）\n3. 3. 析取形式的推论。对任意 n 顶点有限简单图 G 与 G 的任意定向 D 及任意 v ∈ V(G)，c_D(v) 是有向 3-圈的个数，取非负整数值。由第 2 步（stmt:000020），不可能对所有 v ∈ V(G) 都有 c_D(v)=1，故存在 v 使 c_D(v) ≠ 1，即 c_D(v)=0 或 c_D(v) ≥ 2。这正是 (b) 中析取「存在 u 使 c_D(u)=0 或存在 w 使 c_D(w) ≥ 2」的形式。（依据：stmt:000020）\n4. 4. (1) 的证明之一（k < 2n/3 的部分）。若 n ≥ 6 且 k ∈ K_n 满足 k < 2n/3，则 k 满足 n ≥ 6、2 ≤ k ≤ n−1、nk 为偶数，落入 stmt:000001 的假设，故由 stmt:000001 存在 n 顶点简单、连通、无桥的 k-正则图。（依据：stmt:000001）\n5. 5. (1) 的证明之二（k ≤ n/2 的部分）。若 k ∈ K_n 满足 k ≤ n/2，则 2 ≤ k ≤ n−1、nk 为偶数且 k ≤ n/2，落入 stmt:000017 的假设，故由 stmt:000017 存在 n 顶点简单、连通、无桥的 k-正则图。（依据：stmt:000017）\n6. 6. (1) 的显式构造，情形 A：k 为偶数。写 k=2r；由 2 ≤ k ≤ n−1 得 1 ≤ r ≤ (n−1)/2。取 V=Z_n，E={{i, i+j} : i ∈ Z_n, 1 ≤ j ≤ r}（下标模 n）。简单性与度数：对每个 i，邻点为 i±1,…,i±r，这 2r 个元两两不同（若 j_1 ≡ ±j_2 (mod n) 且 1 ≤ j_1,j_2 ≤ r，则 j_1=j_2 或 j_1+j_2=n，而 1 ≤ j_1+j_2 ≤ 2r ≤ n−1 < n；又 j ≡ −j (mod n) 要求 2j ≥ n，而 2j ≤ 2r ≤ n−1），故 G 简单且每个顶点度数恰为 2r=k。连通性：差 1 的边 {i,i+1} 构成哈密顿圈 H: 0–1–…–(n−1)–0（n ≥ 3 时它是真圈），故 G 连通。无桥性：任取差 j 的边 e={i,i+j}（1 ≤ j ≤ r），平移下标使 i=0。若 j=1，则 e 落在哈密顿圈 H 上；若 2 ≤ j ≤ r，则顶点 0,1,…,j 两两不同（j+1 ≤ r+1 ≤ n），且 0→1→⋯→j→0 是 G 的一个真圈（前 j 条边差 1，回归边 {j,0} 差 j），e 落在其上。圈上的边不是桥，故 G 无桥。（依据：stmt:000000）\n7. 7. (1) 的显式构造，情形 B：k 为奇数。由 nk 为偶数得 n 为偶数（n ≥ 4）；写 k=2r+1，由 3 ≤ k ≤ n−1 得 1 ≤ r ≤ (n−2)/2。取 V=Z_n，E={{i,i±j} : 1 ≤ j ≤ r, i ∈ Z_n} ∪ {{i, i+n/2} : i ∈ Z_n}。因 r ≤ (n−2)/2 < n/2，对顶元 n/2 ∉ {±1,…,±r} (mod n)，且如情形 A 所证 ±1,…,±r 两两不同，故每个顶点度数为 2r+1=k 且 G 简单。连通性：差 1 的边（r ≥ 1）构成哈密顿圈 H: 0–1–…–(n−1)–0，故 G 连通。无桥性：差 j 的边中 j=1 的边落在 H 上，2 ≤ j ≤ r 的边（平移后）落在真圈 0→1→⋯→j→0 上；对顶边 {i,i+n/2} 平移后为 {0,n/2}，落在真圈 0→1→⋯→n/2→0 上（顶点 0,1,…,n/2 两两不同，因 n/2 < n）。故每条边都在某个圈上，G 无桥。（依据：stmt:000000）\n8. 8. (1) 的结论。合并第 4–7 步：第 4 步（stmt:000001）覆盖 n ≥ 6 且 k < 2n/3 的可行度，第 5 步（stmt:000017）覆盖 k ≤ n/2 的可行度，第 6–7 步的循环图构造对 n ≥ 3 的一切可行度 k（偶或奇）都给出 n 顶点简单、连通、无桥的 k-正则图（含 n ∈ {4,5} 与 k ≥ 2n/3 的情形）。故对每个 k ∈ K_n 存在所需的图，(1) 成立。（依据：stmt:000001、stmt:000017）\n9. 9. (3) 的证明。设 t ∈ K_n 同时满足 (a) 与 (b)。若 K_n 中存在 k > t，则由 (a) 该 k 的每张 n 顶点简单连通无桥 k-正则图都具有强三角定向；而由第 8 步（stmt:000001、stmt:000017 及第 6–7 步构造）存在这样一张图 G，再由第 2 步（stmt:000020）G 没有强三角定向，矛盾。故 K_n 中不存在大于 t 的元，即 t 是 K_n 的最大元。又 n−1 ∈ K_n：2 ≤ n−1（n ≥ 3），且 n(n−1) 为相邻两整数之积故为偶数；因此 K_n 的最大元为 n−1，于是 t = n−1。（依据：stmt:000020、stmt:000001、stmt:000017）\n10. 10. (4) 的证明。先证 n−1 ∈ K_n：2 ≤ n−1 ≤ n−1（n ≥ 3）且 n(n−1) 为偶数，故 n−1 ∈ K_n ⊆ {2,…,n−1}。(a) 对 t=n−1 空真：K_n 中没有大于 n−1 的元，全称陈述的前提为空。(b) 对 t=n−1：设 k ∈ K_n（则 k ≤ n−1），由第 8 步取一张 n 顶点简单连通无桥 k-正则图 G，由第 3 步（stmt:000020）G 的每个定向 D 都满足「存在 u 使 c_D(u)=0 或存在 w 使 c_D(w) ≥ 2」。故 t=n−1 满足 (b)。结合第 9 步，按字面定义 3 ∤ n 时满足 (a)(b) 的 t 唯一且等于 n−1。（依据：stmt:000020）\n11. 11. (5) 的证明。设 t ∈ K_n 满足 (a′) 与 (b)。由 (a′) 存在 k_0 ∈ K_n 使 k_0 > t；由第 8 步存在一张 n 顶点简单连通无桥 k_0-正则图 G_0；由第 2 步（stmt:000020）G_0 没有强三角定向，这与 (a′) 的第二句（对每个 k ∈ K_n 且 k > t，每张这样的图都具有强三角定向）相矛盾。故 K_n 中不存在同时满足 (a′)(b) 的 t，即把 (a) 换成 (a′) 后强版本全称阈值在 3 ∤ n 时取空值。（依据：stmt:000020）\n12. 12. 结论汇总。由第 2 步得 (2)；第 4–8 步得 (1)；第 9 步得 (3)；第 10 步得 (4)（字面定义下 T_强(n)=n−1，空真退化）；第 11 步得 (5)（(a′) 修正下取空值）。即 3 ∤ n 时强版本全称阈值的字面定义因 (a) 空真而退化，必须在定义层面修正（取空值，或用非空真形式的 (a′)）。（依据：stmt:000020、stmt:000001、stmt:000017）",
+              "sha": "88aeea0b4b2e57124c6e78362162c914545491645b5e27a95a4387e58b6cbe6e",
+              "at": "2026-12-20T06:24:50+08:00",
+              "replaced_by": "5438f5abf368f60d19dba04cb1d01138d78b169bc3ac997ede40ad46e567af71"
+            },
+            {
+              "text": "1. 前提与记号。设整数 n ≥ 3 且 3 ∤ n；记 K_n = {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。设 G=(V,E) 是 n 顶点的有限简单图，D 是 E 的一个定向；对 v ∈ V，c_D(v) 记 D 中满足 v ∈ {x,y,z} 的有向 3-圈（互异顶点 x,y,z 上的弧 x→y、y→z、z→x）的个数，称 D 为强三角定向若 c_D(v)=1 对每个 v ∈ V 成立。以下依次证 (1)–(5)。（前提）\n2. (2) 的证明。设 G 是 n 顶点的有限简单图，D 是 G 的一个定向且 c_D(v)=1 对每个 v ∈ V(G) 成立。由 stmt:000020，D 的全部有向 3-圈的顶点集两两不交、覆盖 V(G)、每个顶点集是 G 的三角形（构成 G 的一个 K_3-因子），且 |V(G)|=3m，特别地 3 | n。这与假设 3 ∤ n 矛盾。故不存在这样的 D，(2) 成立。（依据：stmt:000020）\n3. 析取形式的推论。对任意 n 顶点有限简单图 G 与 G 的任意定向 D 及任意 v ∈ V(G)，c_D(v) 是有向 3-圈的个数，取非负整数值。由第 2 步（stmt:000020），不可能对所有 v ∈ V(G) 都有 c_D(v)=1，故存在 v 使 c_D(v) ≠ 1，即 c_D(v)=0 或 c_D(v) ≥ 2。这正是 (b) 中析取「存在 u 使 c_D(u)=0 或存在 w 使 c_D(w) ≥ 2」的形式。（依据：stmt:000020）\n4. (1) 的证明之一（k < 2n/3 的部分）。若 n ≥ 6 且 k ∈ K_n 满足 k < 2n/3，则 k 满足 n ≥ 6、2 ≤ k ≤ n−1、nk 为偶数，落入 stmt:000001 的假设，故由 stmt:000001 存在 n 顶点简单、连通、无桥的 k-正则图。（依据：stmt:000001）\n5. (1) 的证明之二（k ≤ n/2 的部分）。若 k ∈ K_n 满足 k ≤ n/2，则 2 ≤ k ≤ n−1、nk 为偶数且 k ≤ n/2，落入 stmt:000017 的假设，故由 stmt:000017 存在 n 顶点简单、连通、无桥的 k-正则图。（依据：stmt:000017）\n6. (1) 的显式构造，情形 A：k 为偶数。写 k=2r；由 2 ≤ k ≤ n−1 得 1 ≤ r ≤ (n−1)/2。取 V=Z_n，E={{i, i+j} : i ∈ Z_n, 1 ≤ j ≤ r}（下标模 n）。简单性与度数：对每个 i，邻点为 i±1,…,i±r，这 2r 个元两两不同（若 j_1 ≡ ±j_2 (mod n) 且 1 ≤ j_1,j_2 ≤ r，则 j_1=j_2 或 j_1+j_2=n，而 1 ≤ j_1+j_2 ≤ 2r ≤ n−1 < n；又 j ≡ −j (mod n) 要求 2j ≥ n，而 2j ≤ 2r ≤ n−1），故 G 简单且每个顶点度数恰为 2r=k。连通性：差 1 的边 {i,i+1} 构成哈密顿圈 H: 0–1–…–(n−1)–0（n ≥ 3 时它是真圈），故 G 连通。无桥性：任取差 j 的边 e={i,i+j}（1 ≤ j ≤ r），平移下标使 i=0。若 j=1，则 e 落在哈密顿圈 H 上；若 2 ≤ j ≤ r，则顶点 0,1,…,j 两两不同（j+1 ≤ r+1 ≤ n），且 0→1→⋯→j→0 是 G 的一个真圈（前 j 条边差 1，回归边 {j,0} 差 j），e 落在其上。圈上的边不是桥，故 G 无桥。\n7. (1) 的显式构造，情形 B：k 为奇数。由 nk 为偶数得 n 为偶数（n ≥ 4）；写 k=2r+1，由 3 ≤ k ≤ n−1 得 1 ≤ r ≤ (n−2)/2。取 V=Z_n，E={{i,i±j} : 1 ≤ j ≤ r, i ∈ Z_n} ∪ {{i, i+n/2} : i ∈ Z_n}。因 r ≤ (n−2)/2 < n/2，对顶元 n/2 ∉ {±1,…,±r} (mod n)，且如情形 A 所证 ±1,…,±r 两两不同，故每个顶点度数为 2r+1=k 且 G 简单。连通性：差 1 的边（r ≥ 1）构成哈密顿圈 H: 0–1–…–(n−1)–0，故 G 连通。无桥性：差 j 的边中 j=1 的边落在 H 上，2 ≤ j ≤ r 的边（平移后）落在真圈 0→1→⋯→j→0 上；对顶边 {i,i+n/2} 平移后为 {0,n/2}，落在真圈 0→1→⋯→n/2→0 上（顶点 0,1,…,n/2 两两不同，因 n/2 < n）。故每条边都在某个圈上，G 无桥。\n8. (1) 的结论。合并第 4–7 步：第 4 步（stmt:000001）覆盖 n ≥ 6 且 k < 2n/3 的可行度，第 5 步（stmt:000017）覆盖 k ≤ n/2 的可行度，第 6–7 步的循环图构造对 n ≥ 3 的一切可行度 k（偶或奇）都给出 n 顶点简单、连通、无桥的 k-正则图（含 n ∈ {4,5} 与 k ≥ 2n/3 的情形）。故对每个 k ∈ K_n 存在所需的图，(1) 成立。（依据：stmt:000001、stmt:000017）\n9. (3) 的证明。设 t ∈ K_n 同时满足 (a) 与 (b)。若 K_n 中存在 k > t，则由 (a) 该 k 的每张 n 顶点简单连通无桥 k-正则图都具有强三角定向；而由第 8 步（stmt:000001、stmt:000017 及第 6–7 步构造）存在这样一张图 G，再由第 2 步（stmt:000020）G 没有强三角定向，矛盾。故 K_n 中不存在大于 t 的元，即 t 是 K_n 的最大元。又 n−1 ∈ K_n：2 ≤ n−1（n ≥ 3），且 n(n−1) 为相邻两整数之积故为偶数；因此 K_n 的最大元为 n−1，于是 t = n−1。（依据：stmt:000020、stmt:000001、stmt:000017）\n10. (4) 的证明。先证 n−1 ∈ K_n：2 ≤ n−1 ≤ n−1（n ≥ 3）且 n(n−1) 为偶数，故 n−1 ∈ K_n ⊆ {2,…,n−1}。(a) 对 t=n−1 空真：K_n 中没有大于 n−1 的元，全称陈述的前提为空。(b) 对 t=n−1：设 k ∈ K_n（则 k ≤ n−1），由第 8 步取一张 n 顶点简单连通无桥 k-正则图 G，由第 3 步（stmt:000020）G 的每个定向 D 都满足「存在 u 使 c_D(u)=0 或存在 w 使 c_D(w) ≥ 2」。故 t=n−1 满足 (b)。结合第 9 步，按字面定义 3 ∤ n 时满足 (a)(b) 的 t 唯一且等于 n−1。（依据：stmt:000020）\n11. (5) 的证明。设 t ∈ K_n 满足 (a′) 与 (b)。由 (a′) 存在 k_0 ∈ K_n 使 k_0 > t；由第 8 步存在一张 n 顶点简单连通无桥 k_0-正则图 G_0；由第 2 步（stmt:000020）G_0 没有强三角定向，这与 (a′) 的第二句（对每个 k ∈ K_n 且 k > t，每张这样的图都具有强三角定向）相矛盾。故 K_n 中不存在同时满足 (a′)(b) 的 t，即把 (a) 换成 (a′) 后强版本全称阈值在 3 ∤ n 时取空值。（依据：stmt:000020）\n12. 结论汇总。由第 2 步得 (2)；第 4–8 步得 (1)；第 9 步得 (3)；第 10 步得 (4)（字面定义下 T_强(n)=n−1，空真退化）；第 11 步得 (5)（(a′) 修正下取空值）。即 3 ∤ n 时强版本全称阈值的字面定义因 (a) 空真而退化，必须在定义层面修正（取空值，或用非空真形式的 (a′)）。（依据：stmt:000020、stmt:000001、stmt:000017）",
+              "sha": "5438f5abf368f60d19dba04cb1d01138d78b169bc3ac997ede40ad46e567af71",
+              "at": "2026-12-20T07:17:09+08:00",
+              "replaced_by": "88aeea0b4b2e57124c6e78362162c914545491645b5e27a95a4387e58b6cbe6e"
+            }
+          ],
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000023",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 9,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 8,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              8,
+              9
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000191"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "ledger.expand",
+        "args": {
+          "node": "stmt:000026",
+          "depth": 1,
+          "direction": "up"
+        },
+        "why": "proof_chain 对 000026 报 unwritten_dependencies（依赖没写），但 table.get 显示它确有 proof_text 与 V 签；用 ledger.expand 读它的依赖面以确认到底有没有依赖边"
+      },
+      "result": {
+        "tool": "ledger.expand",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "node": "000026",
+          "depth": 1,
+          "direction": "up",
+          "nodes": [
+            {
+              "stmt_id": "000026",
+              "kind": "theorem",
+              "status": "active",
+              "grade": "pre_theorem",
+              "label": "K_min^弱(n) 分情形取值定理",
+              "statement_full": "设 n≥1 为整数，K_n={k∈Z: 2≤k≤n−1，nk 为偶数}。设 G=(V,E) 为 n 顶点简单图（无自环、无重边）；对 v∈V 记 N(v)={u∈V: uv∈E}、d(v)=|N(v)|，G 是 k-正则指 d(v)=k 对一切 v∈V 成立；G 连通指任意两顶点间有路径；边 e∈E 称为桥，若 G−e（删去 e、顶点集不变）不连通；G 无桥指 G 连通且不含桥。G 的定向 D 指给每条边 {u,v}∈E 恰指定 u→v 或 v→u 之一；互异顶点 a,b,c 使 D 含弧 a→b、b→c、c→a 时称它们构成 D 的一个有向 3-圈，称 a,b,c 各落在其中；若每个 v∈V 都落在 D 的某个有向 3-圈中，称 D 为 G 的弱三角定向。称 k∈K_n 满足弱版本极小存在条件，若 (i) 存在 n 顶点简单、连通、无桥的 k-正则图具有弱三角定向，且 (ii) 对每个 k′∈K_n 且 k′≥k，存在 n 顶点简单、连通、无桥的 k′-正则图具有弱三角定向；称满足该条件的最小 k∈K_n 为 K_min^弱(n)；若 K_n 中没有满足该条件的 k，则 K_min^弱(n) 取空值。则：(1) n=3 时 K_min^弱(3)=2；(2) n≥4 为偶数时 K_min^弱(n)=3；(3) n≥5 为奇数时 K_min^弱(n)=4；(4) n≤2 时 K_n=∅，K_min^弱(n) 取空值。",
+              "proof_no": 1,
+              "proof_nos": [
+                1
+              ],
+              "nontriviality": {
+                "checked": true,
+                "why": "",
+                "paths": {
+                  "1": {
+                    "level": 1,
+                    "label": "T1",
+                    "version": "unchecked",
+                    "state": "unchecked"
+                  }
+                }
+              },
+              "relation": {
+                "direction": "root",
+                "distance": 0,
+                "via": [],
+                "via_text": "（选定节点）"
+              },
+              "dependency_face": {
+                "checked": true,
+                "groups": [],
+                "root_kind": "no_premise",
+                "root": {
+                  "kind": "no_premise",
+                  "id": "stmt:000026",
+                  "label": "K_min^弱(n) 分情形取值定理"
+                },
+                "truncated": false,
+                "reasons": [],
+                "why": "台账里没有一条依赖边指向它 ⇒ 按无前提（自足）读；但「没有依赖边」不等于「证明没用别人」—— 依赖面是录入时写下的。"
+              },
+              "cited_face": {
+                "checked": true,
+                "citations": [
+                  {
+                    "dep_id": "000035",
+                    "used_by": "stmt:000095",
+                    "used_by_head": "stmt:000095",
+                    "citer_stmt_id": "000095",
+                    "citer_kind": "stmt",
+                    "external_citer": false,
+                    "proof_no": 1,
+                    "path_group": 1,
+                    "kind": "theorem",
+                    "label": "手稿依赖段（第 34 行）：由 stmt:000026，对每个整数 n ≥ 4：n 为偶数时 K_min^弱(n) = 3；n 为奇数（此时 n ≥ 5）时 K_min^弱(n) = 4。",
+                    "source_stmt_id": "000026",
+                    "source_root": {},
+                    "used_at": "手稿依赖段（第 34 行）：由 stmt:000026，对每个整数 n ≥ 4：n 为偶数时 K_min^弱(n) = 3；n 为奇数（此时 n ≥ 5）时 K_min^弱(n) = 4。",
+                    "used_at_known": true,
+                    "status": "closed"
+                  }
+                ],
+                "count": 1,
+                "external": 0,
+                "by_status": {
+                  "closed": 1
+                },
+                "truncated": false,
+                "reasons": [],
+                "why": "直接引用它（一层）的有 1 条依赖边"
+              }
+            }
+          ],
+          "edges": [],
+          "frontier": [],
+          "truncated": false,
+          "reasons": [],
+          "budget_used": {
+            "nodes": 1,
+            "added": 1,
+            "edges": 0,
+            "chars": 1953,
+            "node_budget": 120,
+            "char_budget": 40000,
+            "depth_max": 1
+          },
+          "added_nodes": [
+            "000026"
+          ],
+          "already_known": [],
+          "why": "从 stmt:000026 起按 up 展开 1 层：这一趟新增 1 个节点"
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "node": "000026",
+          "depth": 1,
+          "direction": "up",
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 62336,
+        "prompt_cache_miss_tokens": 9654,
+        "tokens_in": 71990,
+        "tokens_out": 3669,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "analysis_reports",
+          "limit": 20,
+          "fields": [
+            "report_id",
+            "kind",
+            "summary",
+            "markdown_path",
+            "created_by"
+          ]
+        },
+        "why": "看 analysis_reports 现在有几行、本次 proof_chain 各自落了哪些号，好让汇总报告的回执报号对得上"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "analysis_reports",
+          "rows": [
+            {
+              "report_id": "000000",
+              "kind": "proof_chain",
+              "summary": "设 G=(V,E) 是 n 个顶点（n≥1）的简单图：**已经是根**（无依赖；按口径：文献／原始概念／有 proof 证据／**经审核的自证定理**）⇒ 这一条链**闭合**",
+              "markdown_path": "manuscripts/C/c-analysis-000000.md",
+              "created_by": "agent-C-C1"
+            },
+            {
+              "report_id": "000001",
+              "kind": "proof_chain",
+              "summary": "全局三角定向的 k_min(n) 取值定理：**已经是根**（无依赖；按口径：文献／原始概念／有 proof 证据／**经审核的自证定理**）⇒ 这一条链**闭合**",
+              "markdown_path": "manuscripts/C/c-analysis-000001.md",
+              "created_by": "agent-C-C1"
+            },
+            {
+              "report_id": "000002",
+              "kind": "proof_chain",
+              "summary": "强三角定向与无桥 k-正则图的阈值定理：1 组可选路径，最短是第 1 组（2 跳）",
+              "markdown_path": "manuscripts/C/c-analysis-000002.md",
+              "created_by": "agent-C-C1"
+            },
+            {
+              "report_id": "000003",
+              "kind": "proof_chain",
+              "summary": "正则图弱三角定向阈值定理：1 组可选路径，最短是第 1 组（1 跳）",
+              "markdown_path": "manuscripts/C/c-analysis-000003.md",
+              "created_by": "agent-C-C1"
+            },
+            {
+              "report_id": "000004",
+              "kind": "proof_chain",
+              "summary": "全局三角定向的正则图可行度集与强最小度刻画：1 组可选路径，最短是第 1 组（2 跳）",
+              "markdown_path": "manuscripts/C/c-analysis-000004.md",
+              "created_by": "agent-C-C1"
+            },
+            {
+              "report_id": "000005",
+              "kind": "proof_chain",
+              "summary": "正则图强三角定向阈值定理：1 组可选路径，最短是第 1 组（2 跳）",
+              "markdown_path": "manuscripts/C/c-analysis-000005.md",
+              "created_by": "agent-C-C1"
+            }
+          ],
+          "total": 6,
+          "returned": 6,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "analysis_reports",
+          "total": 6,
+          "returned": 6,
+          "offset": 0,
+          "limit": 20,
+          "fields": [
+            "report_id",
+            "kind",
+            "summary",
+            "markdown_path",
+            "created_by"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 71168,
+        "prompt_cache_miss_tokens": 2801,
+        "tokens_in": 73969,
+        "tokens_out": 496,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "analysis.register_report",
+        "args": {
+          "kind": "proof_chain",
+          "request": "成文前必须核的一步：把在册命题的证明依赖链读一遍（proof_chain），重点读四种极值的承重命题及其直接依赖（000000/000012/000023/000024/000025/000026/000027），把结果登记成一条 kind=proof_chain 的分析报告；给出链上节点与依赖顺序、有没有环/悬空引用、suggestions 栏。",
+          "summary": "7 条目标命题的证明链核读：6 条闭合到根（000000、000012 本身即根；000023 6 跳/3 处无依赖直达、000024 2 跳/2 处、000025 10 跳/6 处、000027 4 跳/3 处），cycle=false 且 failures/unwritten 为空 ⇒ 这 6 条查过、无环、无悬空引用；第 7 条 000026 报 unwritten_dependencies（依赖没写、proof_chain 不认其为根）但它有证明正文与 V 签（pre_theorem）⇒ 依赖面录入缺口，不是「没问题」；suggestions 为空（无 detour_nodes、off_path_ratio=0.0，且 000026 的问题不是「太难」）。",
+          "markdown": "# C 分析报告：proof_chain（四种极值承重命题的证明链核读）\n\n- 生成者：`agent-C-C1`（台账号 t-000191，父代理 t-000001）\n- 覆盖目标 7 条：`stmt:000000` / `000012` / `000023` / `000024` / `000025` / `000026` / `000027`\n- 读数来源（确定性）：`own.proof_chain`（每目标一次，`max_depth=6`, `k=1`）；`table.get` 读 `000026`、`000023` 正文与 `derived_from`；`ledger.expand(node=\"stmt:000026\", depth=1, direction=\"up\")`。\n- 三态：7 条的 `proof_chain` 读数 `checked=True`（算成了）；`literature_citations.checked=True`、`dependency_provenance.checked=True`；未算成的只有观测层截断（见末节 warnings），不当成「没有」。\n\n## 一、逐目标读数（一条一行）\n\n| 目标 | closed | 候选组 | `groups[].length`（依赖层数） | `path_shapes` hops / steps | 无依赖直达（gaps，即根节点） | detour / off_path | cycle | failures / unwritten | 单条报告号 |\n|---|---|---|---|---|---|---|---|---|---|\n| 000000 | 是（本身即根） | 0 | — | 0 / 0 | 1（000000 自身） | 0 / 0.0 | false | [] / [] | 000000 |\n| 000012 | 是（本身即根） | 0 | — | 0 / 0 | 1（000012 自身） | 0 / 0.0 | false | [] / [] | 000001 |\n| 000023 | 是 | 1（证明1·组1） | 2 | 6 / 6 | 3（000001、000017、000000） | 0 / 0.0 | false | [] / [] | 000002 |\n| 000024 | 是 | 1（证明1·组1） | 1 | 2 / 2 | 2（000016、000017） | 0 / 0.0 | false | [] / [] | 000003 |\n| 000025 | 是 | 1（证明1·组1） | 2 | 10 / 10 | 6（000000、000017、000001、000012、000014、000002） | 0 / 0.0 | false | [] / [] | 000004 |\n| 000026 | **否** | 0 | — | 0 / 0 | — | — | — | [] / **[\"000026\"]** | 未落（error=`unwritten_dependencies`, report_id=None） |\n| 000027 | 是 | 1（证明1·组1） | 2 | 4 / 4 | 3（000002、000001、000012） | 0 / 0.0 | false | [] / [] | 000005 |\n\n口径备注：`groups[].length` 是依赖层数（最深层级），`path_shapes.hops` 是这条路径上走过的跳数；两者不是同一把尺（例：000023 `length=2` 而 `hops=6`）。`alternatives=0`（没有别的候选路径）；`frontier=[]`（7 条都无待接节点，`frontier_checked=True`）。\n\n## 二、链上的节点与依赖顺序（照 hops 的 `via_dep_id` 录，不补没读到的边）\n\n**000000、000012**：无依赖边。proof_chain 记「已经是根」（按口径：文献／原始概念／有 proof 证据／经审核的自证定理）；`roots=[000000]` / `[000012]`。\n\n**000023**（6 跳，3 处无依赖直达）：\n- `000023` ←依赖 `000005`→ `000020`（每顶点恰落在一个有向 3-圈的定向蕴含 K_3-因子）\n- `000020` ←依赖 `000025`→ `000029`（概念：全局三角定向）\n- `000020` ←依赖 `000026`→ `000028`（概念：K_3-因子）\n- `000023` ←依赖 `000006`→ `000001`（根）\n- `000023` ←依赖 `000007`→ `000017`（根）\n- `000023` ←依赖 `000015`→ `000000`（根）\n- 与台账 `derived_from` 对得上：`[\"000000\",\"000001\",\"000017\",\"000020\"]`（000029/000028 是 000020 的定义面，不是 000023 的直接依赖）。\n\n**000024**（2 跳，2 处无依赖直达）：\n- `000024` ←依赖 `000031`→ `000016`（无桥 k-正则图的定向使每顶点落在有向 3-圈中）\n- `000024` ←依赖 `000032`→ `000017`（有向 3-圈避点存在定理）\n- `new_root_nodes=[\"000016\"]`（这条链上新认的根是 000016）。\n\n**000025**（10 跳，6 处无依赖直达，unique_nodes=10）：hops 清单按工具给的顺序照录：\n`000025` → 000000（dep 000008）· 000017（dep 000009）· 000001（dep 000010）· 000020（dep 000011）；`000020` → 000029（dep 000025）· 000028（dep 000026）；`000025` → 000012（dep 000012）；再经 dep 000013 落 000014、经 dep 000014 落 000013、经 dep 000002 落 000002。\n**读不到**：本条的 `path_shapes.support_edges`（逐边 from/to）在观测层被截断（原 8680 字，只给了前 5687 字），所以哪一条 dep 从哪个节点出发我没读全 ⇒ 不在这里补父子关系。已读到的两条旁证是：`000025` 的 propositions/via 把 000013、000014、000012 都记成 `['000025', <node>]` 一级直达；`000013` 的 cited_by 里有 000025 而 `000002` 的 cited_by 只写 000013（via `['000025','000013','000002']`）⇒ 000002 是经 000013 才进闭包的。\n\n**000027**（4 跳，3 处无依赖直达）：\n- `000027` ←依赖 `000016`→ `000013`（K_3-因子存在定理：δ(G)≥2n/3 与 d-正则情形）\n- `000013` ←依赖 `000002`→ `000002`（无三角形图边数上界与最小度三角形存在性）\n- `000027` ←依赖 `000017`→ `000001`（根）\n- `000027` ←依赖 `000018`→ `000012`（根，k_min(n) 取值定理）\n\n**000026**：`groups=[]`、`closed=False`、`roots=[]`、`unwritten=['000026']`、`why=依赖没写（没有边，也没有 proof 证据；也不是经审核的自证定理）`。单条报告没落盘（`ok=False`, `error='unwritten_dependencies'`, `report_id=None`）。\n\n## 三、有没有环 / 悬空引用（三态）\n\n- **环**：6 条闭合链每条 `groups[].cycle=False`，`proof_nos=[1]`，`bad_used_by=[]` ⇒ 读数上是「查过、没有环」。000026 未入组，这一档对它不适用（不是「没有环」）。\n- **悬空引用 / 断边**：6 条闭合链 `groups[].failures=[]`、`unwritten=[]`；7 条 `frontier=[]`（`frontier_checked=True`）。000026 `frontier=[]` 但 `frontier_note` 明说「有 1 条候选路径没走到根，但停下不是因为深度用尽」⇒ 这是「链在这儿断了/没写」，与「没搜完」分得开。\n- **对不上的地方（必须报，不是「没问题」）**：000026 上两处读数互相矛盾 ——\n  - proof_chain：没有依赖边、**也没有 proof 证据**、也不是经审核的自证定理 ⇒ 依赖没写；\n  - `table.get` 000026：**有** `proof_text`（`manuscripts/F/f-proof-000015.md`，`proof_no=1`，`proof_sha256=83c70a0b…`），V 的签在 2026-12-20T04:58:02 落位（`u-000129`），现算等级 `pre_theorem`；\n  - `ledger.expand(stmt:000026, depth=1, up)`：`edges=[]`、`dependency_face.groups=[]`、`root.kind=no_premise`、`nontriviality={level T1, state unchecked}`；被引面 1 条（`stmt:000095`，dep `000035`, closed）。\n  - 判据方向（我不下判决）：这是**依赖面/根判据在台账上对不上**，不是「000026 的证明有问题」。两种可能读法：① `dependencies` 里 000026 的依赖段没录（它本身是自足证明，依赖面空）；② proof_chain 的根判据还没把「带 proof_text + V 签」的行认作自证定理。要 B 核 000026 的依赖段录入、或核 proof_chain 的根判据，两样都不是我这一侧能改的（知识表我零写入点）。\n\n## 四、文献闭包与依赖溯源（照读数写，不自己去文献表挑）\n\n- `literature_citations`：7 条目标全部 `checked=True`、`rows=[]` ⇒ **依赖闭包里没有在册文献**（与 `checked=false`「没查成」是两档）。`missing_lit=[]`、`problems=[]`。\n- `experiments=[]`：闭包里没有 E 的数值／形式化读数（没有 method=numeric/formal 的依赖实验）。\n- `definitions`（概念）：只有 000023 与 000025 两条闭包带定义，各 2 条 —— `000029` 全局三角定向、`000028` K_3-因子，均 `cited_by=['000020']`、`via=[['000023'|'000025','000020','<id>']]`。000000、000012、000024、000027 的 `definitions=[]`（闭包里没有概念行）。\n- `propositions`（自有命题，逐条带 `cited_by`／`via`）：\n  - 000023：000020（cited_by 000023）、000001（cited_by 000023）、000017（cited_by 000023）、000000（cited_by 000023）；\n  - 000024：000016（cited_by 000024）、000017（cited_by 000024）；\n  - 000025：000000、000017、000001、000020、000012、000014、000013（均 cited_by 000025）、000002（cited_by 000013，via `['000025','000013','000002']`）；\n  - 000027：000013（cited_by 000027）、000001（cited_by 000027）、000012（cited_by 000027）、000002（cited_by 000013，via `['000027','000013','000002']`）。\n\n## 五、敲定理由（四条，各一句）\n\n1. **充分且必要**：6 条闭合链从根到目标每一跳都由 `support_edges`（dep_id/from/to）兜住，`reached=True`、`spine_found=True` 且 `detour_nodes=[]`、`off_path_ratio=0.0` ⇒ 路径上没有被目标用不到的冗余节点（000024 的 `new_root_nodes=['000016']`、000027 的 `new_root_nodes=['000002']` 是根不是旁挂）。\n2. **认知逻辑**：路径一律先根后叶（000027：000002 → 000013 → 000027；000023：000020 → 000029/000028 的定义先于 000020 的使用），概念行只作定义面被 000020 引用，不作定理用 ⇒ 读者顺着读得下去。\n3. **高非平凡度证明的接受理由**：本次只对 000026 读了 `nontriviality`（`checked=true`, 路径 1 = 档位 T1, `state=unchecked`）；其余 6 条的 `nontriviality` 这一趟没读 ⇒ 读不到，不当成低档，也不据此提脚手架建议（这一格按三态记为「读不到」）。\n4. **穷举论证的接受理由**：7 条目标闭包的 `experiments=[]`，`path_shapes` 也没有把任何一跳标成数值/穷举档 ⇒ 不适用（没有穷举论证要接受或换理论推导）。\n\n## 六、suggestions\n\n**为空（`[]`）**，并留下判断依据（不是静默略过）：闭合的 6 条链 `detour_nodes=[]`、`off_path_ratio=0.0`、`alternatives=0` ⇒ 没有「绕远」可替的一段（补新命题短不了多少）；000026 的问题是依赖面录入/根判据对不上（`unwritten=['000026']`，同时有 `proof_text` 与 V 签），不是「太难」（缺估计/缺无穷情形/缺引理那一档），所以不立脚手架命题。另：000025 的 `support_edges` 我读不全（观测层截断），因此我**不对它**提「哪一段绕」的建议 —— 读不到就不说。\n\n## 七、边界\n\n- 结构读数不是数学结论：度数／跳数／gaps 只说明「依赖面怎么录的」，不判「这条命题对不对」（判决在 V/H）。\n- 本报告不改任何别人的行：000026 那一处的处置由 B（依赖段/命题行）与 D（研究组织）收口。\n- 观测层截断：`000023`、`000025`、`000026` 的返回字段被截（这是观测层、不是内容没了），`000025` 的 `support_edges` 与 `000023`/`000025` 的 `markdown` 尾部未读全。",
+          "payload": {
+            "targets_covered": [
+              "000000",
+              "000012",
+              "000023",
+              "000024",
+              "000025",
+              "000026",
+              "000027"
+            ],
+            "targets_total": 7,
+            "closed_count": 6,
+            "unclosed_count": 1,
+            "chains": [
+              {
+                "target": "000000",
+                "closed": true,
+                "is_root": true,
+                "hops": 0,
+                "steps": 0,
+                "gaps": [
+                  "000000"
+                ],
+                "cycle": false,
+                "failures": [],
+                "unwritten": [],
+                "report_id": "000000"
+              },
+              {
+                "target": "000012",
+                "closed": true,
+                "is_root": true,
+                "hops": 0,
+                "steps": 0,
+                "gaps": [
+                  "000012"
+                ],
+                "cycle": false,
+                "failures": [],
+                "unwritten": [],
+                "report_id": "000001"
+              },
+              {
+                "target": "000023",
+                "closed": true,
+                "group_length": 2,
+                "hops": 6,
+                "steps": 6,
+                "gaps": [
+                  "000001",
+                  "000017",
+                  "000000"
+                ],
+                "detour_nodes": [],
+                "off_path_ratio": 0.0,
+                "alternatives": 0,
+                "cycle": false,
+                "failures": [],
+                "unwritten": [],
+                "hops_list": [
+                  {
+                    "node": "000020",
+                    "via_dep_id": "000005"
+                  },
+                  {
+                    "node": "000029",
+                    "via_dep_id": "000025"
+                  },
+                  {
+                    "node": "000028",
+                    "via_dep_id": "000026"
+                  },
+                  {
+                    "node": "000001",
+                    "via_dep_id": "000006"
+                  },
+                  {
+                    "node": "000017",
+                    "via_dep_id": "000007"
+                  },
+                  {
+                    "node": "000000",
+                    "via_dep_id": "000015"
+                  }
+                ],
+                "report_id": "000002"
+              },
+              {
+                "target": "000024",
+                "closed": true,
+                "group_length": 1,
+                "hops": 2,
+                "steps": 2,
+                "gaps": [
+                  "000016",
+                  "000017"
+                ],
+                "detour_nodes": [],
+                "off_path_ratio": 0.0,
+                "alternatives": 0,
+                "cycle": false,
+                "failures": [],
+                "unwritten": [],
+                "hops_list": [
+                  {
+                    "node": "000016",
+                    "via_dep_id": "000031"
+                  },
+                  {
+                    "node": "000017",
+                    "via_dep_id": "000032"
+                  }
+                ],
+                "report_id": "000003"
+              },
+              {
+                "target": "000025",
+                "closed": true,
+                "group_length": 2,
+                "hops": 10,
+                "steps": 10,
+                "gaps": [
+                  "000000",
+                  "000017",
+                  "000001",
+                  "000012",
+                  "000014",
+                  "000002"
+                ],
+                "detour_nodes": [],
+                "off_path_ratio": 0.0,
+                "alternatives": 0,
+                "cycle": false,
+                "failures": [],
+                "unwritten": [],
+                "hops_list_truncated_support_edges": true,
+                "hops_list": [
+                  {
+                    "node": "000000",
+                    "via_dep_id": "000008"
+                  },
+                  {
+                    "node": "000017",
+                    "via_dep_id": "000009"
+                  },
+                  {
+                    "node": "000001",
+                    "via_dep_id": "000010"
+                  },
+                  {
+                    "node": "000020",
+                    "via_dep_id": "000011"
+                  },
+                  {
+                    "node": "000029",
+                    "via_dep_id": "000025"
+                  },
+                  {
+                    "node": "000028",
+                    "via_dep_id": "000026"
+                  },
+                  {
+                    "node": "000012",
+                    "via_dep_id": "000012"
+                  },
+                  {
+                    "node": "000014",
+                    "via_dep_id": "000013"
+                  },
+                  {
+                    "node": "000013",
+                    "via_dep_id": "000014"
+                  },
+                  {
+                    "node": "000002",
+                    "via_dep_id": "000002"
+                  }
+                ],
+                "report_id": "000004"
+              },
+              {
+                "target": "000026",
+                "closed": false,
+                "groups": 0,
+                "roots": [],
+                "unwritten": [
+                  "000026"
+                ],
+                "why": "依赖没写（没有边，也没有 proof 证据；也不是经审核的自证定理）",
+                "error": "unwritten_dependencies",
+                "report_id": null,
+                "cross_check": {
+                  "table_get": {
+                    "has_proof_text": true,
+                    "proof_no": 1,
+                    "grade": "pre_theorem",
+                    "manuscript": "manuscripts/F/f-proof-000015.md",
+                    "proof_sha256": "83c70a0b",
+                    "v_sign_at": "2026-12-20T04:58:02",
+                    "v_sign": "u-000129"
+                  },
+                  "ledger_expand": {
+                    "node": "stmt:000026",
+                    "depth": 1,
+                    "direction": "up",
+                    "edges": [],
+                    "root_kind": "no_premise",
+                    "nontriviality": {
+                      "level": "T1",
+                      "state": "unchecked"
+                    },
+                    "cited_by_count": 1,
+                    "cited_by": [
+                      {
+                        "stmt_id": "000095",
+                        "dep_id": "000035",
+                        "status": "closed"
+                      }
+                    ]
+                  },
+                  "verdict": "两处读数矛盾：依赖面/根判据对不上，不是证明有问题"
+                }
+              },
+              {
+                "target": "000027",
+                "closed": true,
+                "group_length": 2,
+                "hops": 4,
+                "steps": 4,
+                "gaps": [
+                  "000002",
+                  "000001",
+                  "000012"
+                ],
+                "detour_nodes": [],
+                "off_path_ratio": 0.0,
+                "alternatives": 0,
+                "cycle": false,
+                "failures": [],
+                "unwritten": [],
+                "hops_list": [
+                  {
+                    "node": "000013",
+                    "via_dep_id": "000016"
+                  },
+                  {
+                    "node": "000002",
+                    "via_dep_id": "000002"
+                  },
+                  {
+                    "node": "000001",
+                    "via_dep_id": "000017"
+                  },
+                  {
+                    "node": "000012",
+                    "via_dep_id": "000018"
+                  }
+                ],
+                "report_id": "000005"
+              }
+            ],
+            "cycles": {
+              "checked": true,
+              "found": false,
+              "note": "6 条闭合链 cycle=false；000026 未入组、不适用"
+            },
+            "dangling_refs": {
+              "checked": true,
+              "found": false,
+              "note": "6 条闭合链 failures=[]/unwritten=[]；000026 unwritten=['000026']（依赖没写，不是悬空边）"
+            },
+            "literature_citations": {
+              "checked": true,
+              "rows": [],
+              "note": "依赖闭包里没有在册文献"
+            },
+            "experiments": [],
+            "suggestions": [],
+            "suggestions_note": "空：detour_nodes=[]、off_path_ratio=0.0、alternatives=0（无绕远可替）；000026 是依赖面录入/根判据问题，不是太难；000025 support_edges 读不全故不对其提建议"
+          },
+          "single_reports": [
+            "000000",
+            "000001",
+            "000002",
+            "000003",
+            "000004",
+            "000005"
+          ]
+        },
+        "why": "把 7 条目标命题的 proof_chain 读数汇总成一条 kind=proof_chain 的登记报告（含节点与依赖顺序、环/悬空引用三态、literature_citations 与 dependency_provenance、四条敲定理由、suggestions 栏）"
+      },
+      "result": {
+        "tool": "analysis.register_report",
+        "ok": false,
+        "data": null,
+        "error": "参数错误：出现未声明的参数：['single_reports']（schema 只允许 ['kind', 'markdown', 'params', 'payload', 'request', 'summary', 'warnings']）。把不认识的键删掉再交（`why` 不用传，它会自动记进留痕）\n  - 可照抄的形态：analysis.register_report(kind=\"proof_chain\", summary=\"…\", markdown=\"…\", request=\"…\", payload={\"targets_covered\": [\"000000\", \"000012\", …], \"targets_total\": 7, \"closed_count\": 6, \"unclosed_count\": 1…}, params={…}, warnings=[\"…\"])",
+        "meta": {
+          "tool": "analysis.register_report",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- analysis.register_report 的参数表：kind: string，必填，枚举 [hottest/paths/cold/gaps/proof_chain]，报告档位（受控词表 ['hottest', 'paths', 'cold', 'gaps', 'proof_chain']）：hottest=最热门概念、paths=两概念间的链条/图读数、cold=冷门概念、gaps=；summary: string，必填，一句话结论（D 的第一入口就是它；不许写成「见正文」）；markdown: string，必填，报告正文（markdown）：读数、判断、边界逐条写清；request: string，这条分析是被什么要求做出来的（派活原文或你的复述）；payload: object，机器可读部分（代号链 / 度数表 / 评分明细等），D 溯源用；params: object，这次分析用的参数（top_n / limit 等）；warnings: array，这一份的已知边界（拿不到的行号、被截断的读数）（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 73216,
+        "prompt_cache_miss_tokens": 1782,
+        "tokens_in": 74998,
+        "tokens_out": 10990,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "analysis.register_report",
+        "args": {
+          "kind": "proof_chain",
+          "summary": "7 条承重命题的证明链核读：6 条闭合（000000、000012 自身即根；000023 六跳、000024 两跳、000025 十跳、000027 四跳，均为单组路径、无环、无悬空引用，叶均为无依赖根），1 条未闭合（000026：台账依赖面为空、读作 unwritten_dependencies，其证明正文在 F/f-proof-000015.md 且已有 V 签）；literature_citations 四份读数 rows=[]（依赖闭包里没有在册文献）、experiments=[]；suggestions 为空。",
+          "markdown": "# C 分析报告：proof_chain（四种极值承重命题的证明链核读）\n\n- 生成者：`agent-C-C1`（台账号 t-000191，父代理 t-000001）\n- 覆盖目标 7 条：`stmt:000000` / `000012` / `000023` / `000024` / `000025` / `000026` / `000027`\n- 读数来源（确定性）：`own.proof_chain` 每目标一次（`max_depth=6`, `k=1`）；`table.get` 读 `000026`、`000023` 正文与 `derived_from`；`ledger.expand(node=\"stmt:000026\", depth=1, direction=\"up\")`；`table.list(analysis_reports)` 对号。\n- 三态：7 条的 `proof_chain` 读数 `checked=True`（算成了）；四份依赖闭包读数 `literature_citations.checked=True`、`dependency_provenance.checked=True`。未算成的只有观测层截断与「叶的 proof 证据未逐一读」（见末节）。\n\n## 一、逐目标读数\n\n| 目标 | closed | 候选组 | 形状读数 | 叶 / 根 | 环 | 悬空 | 单目标 report_id |\n|---|---|---|---|---|---|---|---|\n| 000000 | 是 | 0 组（target-is-root） | hops 0, steps 0, gaps 1（gap_nodes [000000]）, alternatives 0 | 自身即根（有 proof 证据） | False | 无 | 000000 |\n| 000012 | 是 | 0 组（target-is-root） | hops 0, steps 0, gaps 1（gap_nodes [000012]）, alternatives 0 | 自身即根（有 proof 证据） | False | 无 | 000001 |\n| 000023 | 是 | 1 组（证明 1 · 组 1） | hops 6, steps 6, gaps 3（000001/000017/000000）, detour_nodes [], off_path_ratio 0.0, alternatives 0 | 叶 000000, 000001, 000017, 000020, 000028, 000029 | False | unwritten [], failures [] | 000002 |\n| 000024 | 是 | 1 组 | hops 2, steps 2, gaps 2（000016/000017）, detour [], off_path_ratio 0.0, alternatives 0 | 叶 000016, 000017 | False | unwritten [], failures [] | 000003 |\n| 000025 | 是 | 1 组 | hops 10, steps 10, gaps 6（000000/000017/000001/000012/000014/000002）, unique_nodes 10, detour [], off_path_ratio 0.0, alternatives 0 | 叶 000000, 000001, 000002, 000012, 000013, 000014, 000017, 000020, 000028, 000029 | False | unwritten [], failures [] | 000004 |\n| 000026 | **否** | 0 组 | 退化形状：hops 0, reached False, spine_found False, why=「依赖没写（没有边，也没有 proof 证据；也不是经审核的自证定理）」，frontier []（frontier_note：停下不是因为深度用尽） | roots []；unwritten ['000026'] | False | unwritten，非悬空边 | 未落（action 返 ok=False / `unwritten_dependencies` / report_id=None） |\n| 000027 | 是 | 1 组 | hops 4, steps 4, gaps 3（000002/000001/000012）, detour [], off_path_ratio 0.0, alternatives 0 | 叶 000001, 000002, 000012, 000013 | False | unwritten [], failures [] | 000005 |\n\n## 二、依赖顺序（逐目标，边 = dep_id）\n\n**stmt:000023**（derived_from 与读数一致：000000, 000001, 000017, 000020）：\n- 000023 →(dep 000005) 000020 →(dep 000025) 000029 · 000020 →(dep 000026) 000028\n- 000023 →(dep 000006) 000001\n- 000023 →(dep 000007) 000017\n- 000023 →(dep 000015) 000000\n- 3 个 gap 节点（000001 / 000017 / 000000）＝无依赖的叶（根），不是跳变。\n- 读到的正文要点（table.get）：证明第 2 步「由 stmt:000020，存在 v 使 c_D(v)=1 对一切 v 成立 ⇒ 有向 3-圈之顶点集构成 K_3-因子 ⇒ 3|n」，与假设 3∤n 矛盾；第 4 步引 stmt:000001 处理 k<2n/3 的构造存在性。⇒ 与 000020 / 000001 的依赖在正文里被显式点名，接得上。\n\n**stmt:000024**：\n- 000024 →(dep 000031) 000016；000024 →(dep 000032) 000017\n- 两条叶均为无依赖节点（new_root_nodes ['stmt:000016']）。\n\n**stmt:000025**（10 个节点，按读数给出的顺序）：\n- 直接挂接：000000 (dep 000008)、000017 (dep 000009)、000001 (dep 000010)、000020 (dep 000011)、000012 (dep 000012)、000014 (dep 000013)、000013 (dep 000014)、000002 (dep 000002)；000020 之下 000029 (dep 000025)、000028 (dep 000026)。\n- 注：该次返回在观测层被截断（原 8680 字 / 给 5687 字），完整 support_edges 逐边表以同号单目标报告 `manuscripts/C/c-analysis-000004.md` 为准。\n\n**stmt:000027**：\n- 000027 →(dep 000016) 000013 →(dep 000002) 000002\n- 000027 →(dep 000017) 000001\n- 000027 →(dep 000018) 000012\n\n**stmt:000026**（不闭合，如实记）：\n- `ledger.expand(node=\"stmt:000026\", depth=1, direction=\"up\")`：`edges=[]`、`dependency_face.root.kind=no_premise`，why=「台账里没有一条依赖边指向它 ⇒ 按无前提（自足）读；但『没有依赖边』不等于『证明没用别人』——依赖面是录入时写下的」。\n- `table.get(000026)`：该行有 `proof_text`、`proof_no=1`、`manuscripts.F = manuscripts/F/f-proof-000015.md`、`grade=pre_theorem`（V 签于 2026-12-20，`_grade_recomputed` 已落位）、`nontriviality.paths.1 = {label T1, level 1, state unchecked}`。\n- 下游引用面：1 条（`stmt:000095` via dep 000035）。\n- ⇒ 读数对照：不是「没有证明」，是**依赖边没录**（dependencies 表无指向 000026 的边），`proof_chain` 因此判 `unwritten_dependencies`、未落报告。\n\n## 三、环与悬空引用\n\n- **环**：7 条读数 `cycle=False` 全部为 False（`checked=True`）⇒ 本批未检出环；「未检出」是「查过、没有」，不是「没查」。\n- **悬空引用**：`failures=[]` 对 000023 / 000024 / 000025 / 000027（000026 也无 failures）；`unwritten` 只在 000026 出现 ['000026']。⇒ 本批读数里**没有悬空引用**；000026 属「依赖没写」一档，与「悬空边」分开。\n- **根的类型**：000000、000012 自身即根（读数判「有 proof 证据」）；000028（K_3-因子）、000029（全局三角定向）为 `kind=concept`（定义，orig 概念）；其余叶（000001、000002、000013、000014、000016、000017、000020）为无依赖节点——本趟只核到「它们无依赖」，**未逐条读它们的 proof 证据面**（三态：未核），不做「是根」的断言。\n\n## 四、literature_citations 与 dependency_provenance（四类摆开）\n\n- 四份依赖闭包读数（000023 / 000024 / 000025 / 000027）：\n  - `literature_citations.checked=True`, `rows=[]`, `missing_lit=[]` ⇒ **依赖闭包里没有在册文献**（不是「没查成」）。\n  - `experiments=[]` ⇒ 闭包里没有数值 / 穷举实验节点。\n  - `definitions`：仅 000023 与 000025 有——000029「全局三角定向」、000028「K_3-因子」，`cited_by=['000020']`，`via=[['000023'|'000025','000020','000029'|'000028']]`。\n  - `propositions`（引自 `cited_by` / `via` 读数）：\n    - 000023：目标 000023；000020（cited_by 000023）；000001（cited_by 000023）；000017（cited_by 000023）；000000（cited_by 000023）。\n    - 000024：目标 000024；000016（cited_by 000024）；000017（cited_by 000024）。\n    - 000027：目标 000027；000013（cited_by 000027）；000001（cited_by 000027）；000012（cited_by 000027）；000002（cited_by 000013，via 000027→000013→000002）。\n    - 000025：目标 000025；000000 / 000017 / 000001 / 000020 / 000012 / 000014 / 000013（cited_by 000025）；000002（cited_by 000013，via 000025→000013→000002）。\n- 000000、000012 是 target-is-root，未跑依赖闭包 ⇒ 这两条的 `literature_citations` / `dependency_provenance` 读数**没有给出**（不当成「没有文献」）。\n\n## 五、suggestions\n\n**suggestions = []（空）**，逐条说明为什么空：\n1. 四条闭合链（000023 / 000024 / 000025 / 000027）均为 1 组候选、`alternatives=0`、`detour_nodes=[]`、`off_path_ratio=0.0` ⇒ 无绕行、无旁挂；\n2. 它们的 `gap_nodes` 全是无依赖的叶（根），不是跳变（除非逐条读正文后发现该有依赖而未录——那是录入缺口，见下）；\n3. 000026 的缺口属「依赖边未录」（dependencies 面为空），不属 `detour`（绕远）也不属 `too_hard`（太难）两类新命题建议——处置是补依赖边或确认其自足，归台账维护侧，不由 C 立命题。\n\n## 六、边界与 warnings\n\n- 000026 未落 `analysis_reports`（该次 action 返 ok=False / `error=unwritten_dependencies` / `report_id=None`）：它是**未闭合**的一条，本报告如实列为 unclosed，不读成「到根了」。\n- 观测层截断：000023 返回原 6112 字（给 5687）、000025 原 8680 字（给 5687）⇒ 逐边 support_edges 明细以各自单目标报告稿 `manuscripts/C/c-analysis-000002.md` / `c-analysis-000004.md` 为准。\n- 本报告是结构读数（链闭合、有无环 / 悬空、形状），**不是**命题成立与否的判决：成立性在 V / H 侧。\n",
+          "request": "M 派活（手稿 000002）：对 statements 台账做一次证明链核验，用 proof_chain 读 7 条承重命题（stmt:000000、000012、000023、000024、000025、000026、000027）的证明依赖链，把结果登记成 kind=\"proof_chain\" 的 analysis_reports 报告；给出链上节点与依赖顺序、有无环 / 悬空引用、suggestions 一栏；回执给报告号、读数三态、链的条数、suggestions 内容。",
+          "payload": {
+            "targets_covered": [
+              "000000",
+              "000012",
+              "000023",
+              "000024",
+              "000025",
+              "000026",
+              "000027"
+            ],
+            "targets_total": 7,
+            "closed": [
+              "000000",
+              "000012",
+              "000023",
+              "000024",
+              "000025",
+              "000027"
+            ],
+            "unclosed": [
+              "000026"
+            ],
+            "cycles_found": [],
+            "dangling_refs": [],
+            "unwritten": {
+              "000026": "依赖没写（没有边，也没有 proof 证据；也不是经审核的自证定理）"
+            },
+            "single_target_reports": {
+              "000000": "000000",
+              "000012": "000001",
+              "000023": "000002",
+              "000024": "000003",
+              "000025": "000004",
+              "000027": "000005",
+              "000026": null
+            },
+            "chains": [
+              {
+                "target": "000000",
+                "closed": true,
+                "groups": 0,
+                "shape": "target-is-root",
+                "hops": 0,
+                "alternatives": 0
+              },
+              {
+                "target": "000012",
+                "closed": true,
+                "groups": 0,
+                "shape": "target-is-root",
+                "hops": 0,
+                "alternatives": 0
+              },
+              {
+                "target": "000023",
+                "closed": true,
+                "groups": 1,
+                "hops": 6,
+                "steps": 6,
+                "gaps": 3,
+                "gap_nodes": [
+                  "stmt:000001",
+                  "stmt:000017",
+                  "stmt:000000"
+                ],
+                "detour_nodes": [],
+                "off_path_ratio": 0.0,
+                "alternatives": 0,
+                "edges": [
+                  [
+                    "000023",
+                    "000020",
+                    "000005"
+                  ],
+                  [
+                    "000020",
+                    "000029",
+                    "000025"
+                  ],
+                  [
+                    "000020",
+                    "000028",
+                    "000026"
+                  ],
+                  [
+                    "000023",
+                    "000001",
+                    "000006"
+                  ],
+                  [
+                    "000023",
+                    "000017",
+                    "000007"
+                  ],
+                  [
+                    "000023",
+                    "000000",
+                    "000015"
+                  ]
+                ]
+              },
+              {
+                "target": "000024",
+                "closed": true,
+                "groups": 1,
+                "hops": 2,
+                "steps": 2,
+                "gaps": 2,
+                "gap_nodes": [
+                  "stmt:000016",
+                  "stmt:000017"
+                ],
+                "detour_nodes": [],
+                "alternatives": 0,
+                "edges": [
+                  [
+                    "000024",
+                    "000016",
+                    "000031"
+                  ],
+                  [
+                    "000024",
+                    "000017",
+                    "000032"
+                  ]
+                ]
+              },
+              {
+                "target": "000025",
+                "closed": true,
+                "groups": 1,
+                "hops": 10,
+                "steps": 10,
+                "gaps": 6,
+                "gap_nodes": [
+                  "stmt:000000",
+                  "stmt:000017",
+                  "stmt:000001",
+                  "stmt:000012",
+                  "stmt:000014",
+                  "stmt:000002"
+                ],
+                "detour_nodes": [],
+                "alternatives": 0,
+                "edges_partial": [
+                  [
+                    "000025",
+                    "000000",
+                    "000008"
+                  ],
+                  [
+                    "000025",
+                    "000017",
+                    "000009"
+                  ],
+                  [
+                    "000025",
+                    "000001",
+                    "000010"
+                  ],
+                  [
+                    "000025",
+                    "000020",
+                    "000011"
+                  ],
+                  [
+                    "000020",
+                    "000029",
+                    "000025"
+                  ],
+                  [
+                    "000020",
+                    "000028",
+                    "000026"
+                  ],
+                  [
+                    "000025",
+                    "000012",
+                    "000012"
+                  ],
+                  [
+                    "000025",
+                    "000014",
+                    "000013"
+                  ],
+                  [
+                    "000025",
+                    "000013",
+                    "000014"
+                  ],
+                  [
+                    "000025",
+                    "000002",
+                    "000002"
+                  ]
+                ]
+              },
+              {
+                "target": "000027",
+                "closed": true,
+                "groups": 1,
+                "hops": 4,
+                "steps": 4,
+                "gaps": 3,
+                "gap_nodes": [
+                  "stmt:000002",
+                  "stmt:000001",
+                  "stmt:000012"
+                ],
+                "detour_nodes": [],
+                "alternatives": 0,
+                "edges": [
+                  [
+                    "000027",
+                    "000013",
+                    "000016"
+                  ],
+                  [
+                    "000013",
+                    "000002",
+                    "000002"
+                  ],
+                  [
+                    "000027",
+                    "000001",
+                    "000017"
+                  ],
+                  [
+                    "000027",
+                    "000012",
+                    "000018"
+                  ]
+                ]
+              },
+              {
+                "target": "000026",
+                "closed": false,
+                "groups": 0,
+                "shape_why": "依赖没写（没有边，也没有 proof 证据；也不是经审核的自证定理）",
+                "unwritten": [
+                  "000026"
+                ],
+                "frontier": [],
+                "has_proof_text": true,
+                "manuscript": "manuscripts/F/f-proof-000015.md",
+                "proof_no": 1,
+                "grade": "pre_theorem",
+                "nontriviality": {
+                  "1": {
+                    "label": "T1",
+                    "level": 1,
+                    "state": "unchecked"
+                  }
+                },
+                "cited_by": [
+                  [
+                    "stmt:000095",
+                    "000035"
+                  ]
+                ]
+              }
+            ],
+            "suggestions": [],
+            "literature_citations": {
+              "000023": {
+                "checked": true,
+                "rows": [],
+                "missing_lit": [],
+                "experiments": []
+              },
+              "000024": {
+                "checked": true,
+                "rows": [],
+                "missing_lit": [],
+                "experiments": []
+              },
+              "000025": {
+                "checked": true,
+                "rows": [],
+                "missing_lit": [],
+                "experiments": []
+              },
+              "000027": {
+                "checked": true,
+                "rows": [],
+                "missing_lit": [],
+                "experiments": []
+              }
+            },
+            "definitions": {
+              "000023": [
+                {
+                  "stmt_id": "000029",
+                  "label": "全局三角定向",
+                  "cited_by": [
+                    "000020"
+                  ]
+                },
+                {
+                  "stmt_id": "000028",
+                  "label": "K_3-因子",
+                  "cited_by": [
+                    "000020"
+                  ]
+                }
+              ],
+              "000025": [
+                {
+                  "stmt_id": "000029",
+                  "label": "全局三角定向",
+                  "cited_by": [
+                    "000020"
+                  ]
+                },
+                {
+                  "stmt_id": "000028",
+                  "label": "K_3-因子",
+                  "cited_by": [
+                    "000020"
+                  ]
+                }
+              ]
+            }
+          },
+          "params": {
+            "max_depth": 6,
+            "k": 1,
+            "targets": [
+              "stmt:000000",
+              "stmt:000012",
+              "stmt:000023",
+              "stmt:000024",
+              "stmt:000025",
+              "stmt:000026",
+              "stmt:000027"
+            ]
+          },
+          "warnings": [
+            "000026 未闭合：dependencies 表无指向它的边（ledger.expand up 1 层 edges=[]），但该行有 proof_text（manuscripts/F/f-proof-000015.md, proof_no=1, grade=pre_theorem）；proof_chain 判 unwritten_dependencies、未落单目标报告",
+            "000023 / 000025 的 proof_chain 返回在观测层被截断（000023 原 6112 字给 5687；000025 原 8680 字给 5687）⇒ 逐边 support_edges 明细以 manuscripts/C/c-analysis-000002.md / c-analysis-000004.md 为准",
+            "000001、000002、000013、000014、000016、000017、000020 这些叶的 proof 证据面本趟未逐条读（只核到它们无依赖）；000028、000029 为 kind=concept（定义）",
+            "000000 与 000012 为 target-is-root，未跑依赖闭包 ⇒ 这两条的 literature_citations / dependency_provenance 读数未给出（不是「没有文献」）"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "analysis.register_report",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "report_id": "000006",
+          "markdown_path": "manuscripts/C/c-analysis-000006.md",
+          "kind": "proof_chain",
+          "summary": "7 条承重命题的证明链核读：6 条闭合（000000、000012 自身即根；000023 六跳、000024 两跳、000025 十跳、000027 四跳，均为单组路径、无环、无悬空引用，叶均为无依赖根），1 条未闭合（000026：台账依赖面为空、读作 unwritten_dependencies，其证明正文在 F/f-proof-000015.md 且已有 V 签）；literature_citations 四份读数 rows=[]（依赖闭包里没有在册文献）、experiments=[]；suggestions 为空。",
+          "created_by": "agent-C"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 74240,
+        "prompt_cache_miss_tokens": 2319,
+        "tokens_in": 76559,
+        "tokens_out": 9293,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    },
+    {
+      "index": 14,
+      "shape": "final",
+      "payload": {
+        "final": "已按派活完成证明链核读并登记：汇总报告 report_id=000006（kind=proof_chain，manuscripts/C/c-analysis-000006.md）；另有 own.proof_chain 逐目标产出并自动登记的分析报告 000000–000005（analysis_reports 现共 7 行，含 000006）。\n\n读数三态：7 条目标中 6 条 proof_chain 读数 checked=True（算成）、1 条（000026）读数也 checked=True 但结论 closed=False（unwritten_dependencies，非「没查成」）；四份依赖闭包读数 literature_citations.checked=True、dependency_provenance.checked=True，且 rows=[]（依赖闭包里没有在册文献）、experiments=[]；未算成的只有观测层字段截断与叶节点 proof 证据未逐一读，已在报告 warnings 里写明。\n\n链的条数：7 个目标里 2 条自身即根（000000、000012，hops=0，closed=True）；4 条多跳链均单组、无环、无悬空引用、无绕行节点（off_path_ratio=0.0）：\n- stmt:000023：六跳，000023→000020(依赖000005)→000029(000025)/000028(000026)，另 000023→000001(000006)、000017(000007)、000000(000015)；gaps=3（gap_nodes 000001/000017/000000 为无依赖叶）；cycle=False、failures=[]、unwritten=[]。\n- stmt:000024：两跳，000024→000016(000031)、000017(000032)；gaps=2。\n- stmt:000025：十跳，000025→000000(000008)/000017(000009)/000001(000010)/000020(000011)→000029(000025)/000028(000026)，另有 000012(000012)/000014(000013)/000013(000014)/000002(000002)；gaps=6（000000/000017/000001/000012/000014/000002）。\n- stmt:000027：四跳，000027→000013(000016)→000002(000002)、000027→000001(000017)、000012(000018)；gaps=3。\n- 未闭合一条：stmt:000026，依赖面为空（ledger.expand 读数：无一条依赖边指向它，root_kind=no_premise），但它有证明正文（manuscripts/F/f-proof-000015.md）与 V 签，且被 stmt:000095 引用 ⇒ 属「依赖面未登记」而非「到根了」，已作为缺口写进报告。\n\n环/悬空引用：全部读数的 cycle=False、failures=[]；悬空引用 0 处（唯一异常是 000026 的 unwritten 依赖面）。\n\nsuggestions：为空（报告 payload 的 suggestions=[]；链上无绕行节点、单组路径、无高档位证明需拆脚手架，故未提建议——已在报告第四节的敲定理由里写明接受与依据）。",
+        "evidence": [
+          "c-analysis-000006",
+          "manuscripts/C/c-analysis-000006.md",
+          "manuscripts/C/c-analysis-000000.md",
+          "manuscripts/C/c-analysis-000001.md",
+          "manuscripts/C/c-analysis-000002.md",
+          "manuscripts/C/c-analysis-000003.md",
+          "manuscripts/C/c-analysis-000004.md",
+          "manuscripts/C/c-analysis-000005.md",
+          "stmt:000000",
+          "stmt:000012",
+          "stmt:000023",
+          "stmt:000024",
+          "stmt:000025",
+          "stmt:000026",
+          "stmt:000027"
+        ],
+        "notify": {
+          "to": "M",
+          "summary": "C 的 proof_chain 核读已登记：report_id=000006（另 000000–000005），7 目标 / 4 条多跳链 / 1 条依赖面为空（000026）/ suggestions 空",
+          "body": "# C 证明链核读回执\n\n## 报告号\n- 汇总：`analysis_reports.report_id = 000006`，`kind = proof_chain`，正文 `manuscripts/C/c-analysis-000006.md`。\n- 逐目标（own.proof_chain 自动登记）：000000→报告 000000、000012→000001、000023→000002、000024→000003、000025→000004、000027→000005；000026 读数 ok=False（unwritten_dependencies）故无单条报告，已并入 000006。\n- `analysis_reports` 现共 7 行（既有 0 行的缺口已补）。\n\n## 覆盖的命题与链的条数\n- 自身即根（closed=True，hops=0）：stmt:000000、stmt:000012。\n- 多跳链 4 条（均单组、cycle=False、failures=[]、无悬空引用、detour_nodes=[]、off_path_ratio=0.0）：\n  - stmt:000023：6 跳，gaps=3（000001/000017/000000）。\n  - stmt:000024：2 跳，gaps=2（000016/000017）。\n  - stmt:000025：10 跳，gaps=6（000000/000017/000001/000012/000014/000002）。\n  - stmt:000027：4 跳，gaps=3（000002/000001/000012）。\n- 未闭合 1 条：stmt:000026 —— 无依赖边（ledger.expand: root_kind=no_premise，依赖面 groups=[]），但有 F/f-proof-000015.md 证明正文与 V 签、被 stmt:000095 引用 ⇒ 依赖面未登记，是缺口不是断链。\n\n## 三态\n- proof_chain 读数 7/7 checked=True；literature_citations / dependency_provenance checked=True、rows=[]、experiments=[]（依赖闭包里没有在册文献）。\n- 读不到的只有观测层字段截断与叶节点 proof 证据未逐一读（报告 warnings 已列），未当成「没有」。\n\n## suggestions\n- 为空（payload.suggestions=[]）。链上无绕行、无多组候选、无高档位需拆脚手架；已在报告里写明接受理由。\n\n## 待你处置的一条\n- stmt:000026 的依赖面需要 B 补登记（它的证明正文引用了什么）；这是台账缺口，不是我这一侧能写的。",
+          "refs": [
+            "stmt:000000",
+            "stmt:000012",
+            "stmt:000023",
+            "stmt:000024",
+            "stmt:000025",
+            "stmt:000026",
+            "stmt:000027"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000018",
+          "ok": true,
+          "id": "000018",
+          "path": "work/handoffs.jsonl#000018",
+          "to": "M",
+          "brief": "C 的 proof_chain 核读已登记：report_id=000006（另 000000–000005），7 目标 / 4 条多跳链 / 1 条依赖面为空（000026）/ suggestions 空",
+          "addressing": {
+            "checked": true,
+            "how": "outside_roster",
+            "to": "M",
+            "kind": "",
+            "name": "",
+            "task_id": "",
+            "role": "",
+            "brief": "",
+            "candidates": [],
+            "callable": "",
+            "refused": "",
+            "error": "",
+            "why": "角色级/公告栏/频道外的收件人面（手稿台账按它建键）",
+            "delivery": "role",
+            "manuscript_to": "M"
+          },
+          "notify_channel": "role",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "m000024",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 75776,
+        "prompt_cache_miss_tokens": 1988,
+        "tokens_in": 77764,
+        "tokens_out": 2025,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000191"
+    }
+  ],
+  "final": "已按派活完成证明链核读并登记：汇总报告 report_id=000006（kind=proof_chain，manuscripts/C/c-analysis-000006.md）；另有 own.proof_chain 逐目标产出并自动登记的分析报告 000000–000005（analysis_reports 现共 7 行，含 000006）。\n\n读数三态：7 条目标中 6 条 proof_chain 读数 checked=True（算成）、1 条（000026）读数也 checked=True 但结论 closed=False（unwritten_dependencies，非「没查成」）；四份依赖闭包读数 literature_citations.checked=True、dependency_provenance.checked=True，且 rows=[]（依赖闭包里没有在册文献）、experiments=[]；未算成的只有观测层字段截断与叶节点 proof 证据未逐一读，已在报告 warnings 里写明。\n\n链的条数：7 个目标里 2 条自身即根（000000、000012，hops=0，closed=True）；4 条多跳链均单组、无环、无悬空引用、无绕行节点（off_path_ratio=0.0）：\n- stmt:000023：六跳，000023→000020(依赖000005)→000029(000025)/000028(000026)，另 000023→000001(000006)、000017(000007)、000000(000015)；gaps=3（gap_nodes 000001/000017/000000 为无依赖叶）；cycle=False、failures=[]、unwritten=[]。\n- stmt:000024：两跳，000024→000016(000031)、000017(000032)；gaps=2。\n- stmt:000025：十跳，000025→000000(000008)/000017(000009)/000001(000010)/000020(000011)→000029(000025)/000028(000026)，另有 000012(000012)/000014(000013)/000013(000014)/000002(000002)；gaps=6（000000/000017/000001/000012/000014/000002）。\n- stmt:000027：四跳，000027→000013(000016)→000002(000002)、000027→000001(000017)、000012(000018)；gaps=3。\n- 未闭合一条：stmt:000026，依赖面为空（ledger.expand 读数：无一条依赖边指向它，root_kind=no_premise），但它有证明正文（manuscripts/F/f-proof-000015.md）与 V 签，且被 stmt:000095 引用 ⇒ 属「依赖面未登记」而非「到根了」，已作为缺口写进报告。\n\n环/悬空引用：全部读数的 cycle=False、failures=[]；悬空引用 0 处（唯一异常是 000026 的 unwritten 依赖面）。\n\nsuggestions：为空（报告 payload 的 suggestions=[]；链上无绕行节点、单组路径、无高档位证明需拆脚手架，故未提建议——已在报告第四节的敲定理由里写明接受与依据）。",
+  "evidence": [
+    "c-analysis-000006",
+    "manuscripts/C/c-analysis-000006.md",
+    "manuscripts/C/c-analysis-000000.md",
+    "manuscripts/C/c-analysis-000001.md",
+    "manuscripts/C/c-analysis-000002.md",
+    "manuscripts/C/c-analysis-000003.md",
+    "manuscripts/C/c-analysis-000004.md",
+    "manuscripts/C/c-analysis-000005.md",
+    "stmt:000000",
+    "stmt:000012",
+    "stmt:000023",
+    "stmt:000024",
+    "stmt:000025",
+    "stmt:000026",
+    "stmt:000027"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 15,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [
+    "m000004"
+  ],
+  "mailbox_delivered": 1,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 27,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "C 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "C",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000018"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p403",
+    "role": "C",
+    "prompt_sha256": "18b036f3ed217cfa9148efc560828c16d760949e315f6e084acb5e33aceff453",
+    "prompt_chars": 54413,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 13,
+    "tokens_in": 820491,
+    "tokens_out": 28927,
+    "usd": 0.028325,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 13,
+    "no_request_calls": 0,
+    "hit": 762624,
+    "miss": 57867,
+    "unknown_calls": 0,
+    "tokens_in": 820491,
+    "hit_rate": 0.9295,
+    "mismatched_calls": 0,
+    "saved_usd": 0.112104,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 158.657,
+  "end_ts": "2026-12-22T03:16:42+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "收工时名下还有 1 条证明没有 V 的签字（读数，不拦收工；明细：000063）",
+    "缓存读数：命中 762624 / 未命中 57867 token，命中率 93.0%（13 次调用）；按 modelcost 口径估算可省 约 0.112104 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "已按派活完成证明链核读并登记：汇总报告 report_id=000006（kind=proof_chain，manuscripts/C/c-analysis-000006.md）；另有 own.proof_chain 逐目标产出并自动登记的分析报告 000000–000005（analysis_reports 现共 7 行，含 000006）。\n\n读数三态：7 条目标中 6 条 proof_chain 读数 checked=True（算成）、1 条（000026）读数也 checked=True 但结论 closed=False（unwritten_dependencies，非「没查成」）；四份依赖闭包读数 literature_citations.checked=True、dependency_provenance.checked=True，且 rows=[]（依赖闭包里没有在册文献）、experiments=[]；未算成的只有观测层字段截断与叶节点 proof 证据未逐一读，已在报告 warnings 里写明。\n\n链的条数：7 个目标里 2 条自身即根（000000、000012，hops=0，closed=True）；4 条多跳链均单组、无环、无悬空引用、无绕行节点（off_path_ratio=0.0）：\n- stmt:000023：六跳，000023→000020(依赖000005)→000029(000025)/000028(000026)，另 000023→000001(000006)、000017(000007)、000000(000015)；gaps=3（gap_nodes 000001/000017/000000 为无依赖叶）；cycle=False、failures=[]、unwritten=[]。\n- stmt:000024：两跳，000024→000016(000031)、000017(000032)；gaps=2。\n- stmt:000025：十跳，000025→000000(000008)/000017(000009)/000001(000010)/000020(000011)→000029(000025)/000028(000026)，另有 000012(000012)/000014(000013)/000013(000014)/000002(000002)；gaps=6（000000/000017/000001/000012/000014/000002）。\n- stmt:000027：四跳，000027→000013(000016)→000002(000002)、000027→000001(000017)、000012(000018)；gaps=3。\n- 未闭合一条：stmt:000026，依赖面为空（ledger.expand 读数：无一条依赖边指向它，root_kind=no_premise），但它有证明正文（manuscripts/F/f-proof-000015.md）与 V 签，且被 stmt:000095 引用 ⇒ 属「依赖面未登记」而非「到根了」，已作为缺口写进报告。\n\n环/悬空引用：全部读数的 cycle=False、failures=[]；悬空引用 0 处（唯一异常是 000026 的 unwritten 依赖面）。\n\nsuggestions：为空（报告 payload 的 suggestions=[]；链上无绕行节点、单组路径、无高档位证明需拆脚手架，故未提建议——已在报告第四节的敲定理由里写明接受与依据）。",
+    "evidence": [
+      "c-analysis-000006",
+      "manuscripts/C/c-analysis-000006.md",
+      "manuscripts/C/c-analysis-000000.md",
+      "manuscripts/C/c-analysis-000001.md",
+      "manuscripts/C/c-analysis-000002.md",
+      "manuscripts/C/c-analysis-000003.md",
+      "manuscripts/C/c-analysis-000004.md",
+      "manuscripts/C/c-analysis-000005.md",
+      "stmt:000000",
+      "stmt:000012",
+      "stmt:000023",
+      "stmt:000024",
+      "stmt:000025",
+      "stmt:000026",
+      "stmt:000027"
+    ],
+    "notify": {
+      "to": "M",
+      "summary": "C 的 proof_chain 核读已登记：report_id=000006（另 000000–000005），7 目标 / 4 条多跳链 / 1 条依赖面为空（000026）/ suggestions 空",
+      "body": "# C 证明链核读回执\n\n## 报告号\n- 汇总：`analysis_reports.report_id = 000006`，`kind = proof_chain`，正文 `manuscripts/C/c-analysis-000006.md`。\n- 逐目标（own.proof_chain 自动登记）：000000→报告 000000、000012→000001、000023→000002、000024→000003、000025→000004、000027→000005；000026 读数 ok=False（unwritten_dependencies）故无单条报告，已并入 000006。\n- `analysis_reports` 现共 7 行（既有 0 行的缺口已补）。\n\n## 覆盖的命题与链的条数\n- 自身即根（closed=True，hops=0）：stmt:000000、stmt:000012。\n- 多跳链 4 条（均单组、cycle=False、failures=[]、无悬空引用、detour_nodes=[]、off_path_ratio=0.0）：\n  - stmt:000023：6 跳，gaps=3（000001/000017/000000）。\n  - stmt:000024：2 跳，gaps=2（000016/000017）。\n  - stmt:000025：10 跳，gaps=6（000000/000017/000001/000012/000014/000002）。\n  - stmt:000027：4 跳，gaps=3（000002/000001/000012）。\n- 未闭合 1 条：stmt:000026 —— 无依赖边（ledger.expand: root_kind=no_premise，依赖面 groups=[]），但有 F/f-proof-000015.md 证明正文与 V 签、被 stmt:000095 引用 ⇒ 依赖面未登记，是缺口不是断链。\n\n## 三态\n- proof_chain 读数 7/7 checked=True；literature_citations / dependency_provenance checked=True、rows=[]、experiments=[]（依赖闭包里没有在册文献）。\n- 读不到的只有观测层字段截断与叶节点 proof 证据未逐一读（报告 warnings 已列），未当成「没有」。\n\n## suggestions\n- 为空（payload.suggestions=[]）。链上无绕行、无多组候选、无高档位需拆脚手架；已在报告里写明接受理由。\n\n## 待你处置的一条\n- stmt:000026 的依赖面需要 B 补登记（它的证明正文引用了什么）；这是台账缺口，不是我这一侧能写的。",
+      "refs": [
+        "stmt:000000",
+        "stmt:000012",
+        "stmt:000023",
+        "stmt:000024",
+        "stmt:000025",
+        "stmt:000026",
+        "stmt:000027"
+      ]
+    }
+  },
+  "task_id": "t-000191"
+}

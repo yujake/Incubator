@@ -1,0 +1,1112 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 请审 manuscripts/B/b-proof-000366.md 这一份稿（stmt:000083 的良定义证明：存在 / 与选择无关 / 范围与类型 / 无循环），给出两态结论并按现有流程签发或把带签块的稿交回。这份稿是 B 的优化副本（path_group=2），源稿 manuscripts/B/b-proof-000354.md 只有占位句；请审这一版正文 sha=25a9df6d9d247279bcada0415b356d4f564a1fd92b9366f568e64f9a9d148b29。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000366.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：顶点的有序三元组 X；正文在 A(X) 与 absorbing 的定义及计数中使用。\n\n- 标签：ordered triple\n\n## 命题\n\n顶点的有序三元组 X；正文在 A(X) 与 absorbing 的定义及计数中使用。\n\n## 证明\n\n良定性证明（ordered triple）。\n\n一、存在。设 G 是本文讨论的有向图，其顶点集 V(G) 有限且非空。任取 V(G) 中三个顶点 x1、x2、x3，三元组 X = (x1, x2, x3) 就是笛卡尔积 V(G)^3 的一个元素。由于 V(G)^3 是有限非空集合的笛卡尔积，它对每个允许的参数都非空，所以这里定义的对象对每个允许的参数都确实存在。\n\n二、与选择无关。本定义把 X 直接取成顶点的有序三元组本身，没有使用代表元、商构造或任意排序。因此换一种列举 V(G) 的方式并不改变 X；正文中 A(X) 与 absorbing 对 X 的使用只读取它的三个坐标 x1、x2、x3 的次序。\n\n三、范围与类型。X ∈ V(G)^3，三个坐标 x1、x2、x3 都取值于 V(G)，量词域是 V(G)^3，非空（见一）。正文在 A(X) 处用到 X 的次序：A′(X) 是满足 f(19)=x1、f(20)=x2、f(21)=x3 的 f ∈ F(K, G) 的集合，A(X) 是它在 [18] 上的限制；这里只用到有向图同态与函数集 F(H, G) 这两个先行概念。\n\n四、无循环。本定义只用到「有向图 G 的顶点集 V(G)」与「有序三元组」这两个先行概念；A(X) 与 absorbing 反过来是用 X 定义的，因此本定义不依赖被定义项自身，也不借用尚未定义的记号。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000366.md",
+          "encoding": "utf-8",
+          "bytes_read": 1781,
+          "total_bytes": 1781,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 26,
+          "total_lines": 26,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 26 行",
+          "file_chars": 845,
+          "shown_chars": 845,
+          "line_range": [
+            1,
+            26
+          ],
+          "sha256": "25a9df6d9d247279bcada0415b356d4f564a1fd92b9366f568e64f9a9d148b29"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1301,
+        "tokens_in": 39061,
+        "tokens_out": 98,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000091"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000366.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000366.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000091"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000083"
+        },
+        "why": "核台账里 stmt:000083 的命题正文与等级，做「台账一致」与「自足」两轴核对"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000083",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "ordered triple",
+          "statement_text": "顶点的有序三元组 X；正文在 A(X) 与 absorbing 的定义及计数中使用。",
+          "statement_full": "顶点的有序三元组 X；正文在 A(X) 与 absorbing 的定义及计数中使用。",
+          "proof_text": "",
+          "source_lit_id": "000018",
+          "page_range": {
+            "start": 10,
+            "end": 10,
+            "label": "p. 10"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000018",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [
+            "ordered triple X of vertices"
+          ],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T02:26:53+08:00",
+          "created_by": "t-000089",
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000354.md",
+            "2": "manuscripts/B/b-proof-000366.md"
+          },
+          "manuscript_sha256": {
+            "1": "fa956c052ee36fc11edca89161d95092cfda2d213f7e4dbf988c693f29c469fa",
+            "2": "fa956c052ee36fc11edca89161d95092cfda2d213f7e4dbf988c693f29c469fa"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000083",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 2074,
+        "tokens_in": 40346,
+        "tokens_out": 1285,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000091"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "literature",
+          "id": "000018"
+        },
+        "why": "核源文献 lit:000018（stmt:000083 的定义来源，p.10）：V(G) 是否已设有限非空、K 与 [18] 记号的出处"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "lit_id": "000018",
+          "title": "Transitive triangle tilings in oriented graphs",
+          "type": "J",
+          "summary": "",
+          "path": "000018/transitive-triangle-tilings-in-oriented-graphs.pdf",
+          "processed": true,
+          "source_request_ids": [
+            "r-000003"
+          ],
+          "dedup_key": "doi:10.1016/j.jctb.2016.12.004",
+          "doi": "10.1016/j.jctb.2016.12.004",
+          "year": 2017,
+          "authors": [],
+          "venue": null,
+          "language": null,
+          "added_at": "2026-12-22T02:22:29+08:00",
+          "download": {
+            "status": "ok",
+            "http_status": null,
+            "bytes": 321365,
+            "sha256": "e22459f9c63a6024a4e08d5637edffbc425bf004706a58f5a8910711d15d40bd",
+            "error": null,
+            "fulltext": "ok",
+            "note": "候选期已抽读：53044 字（指纹 f2b37ec23691）"
+          },
+          "pages": "",
+          "matched": "",
+          "claimed_by": null,
+          "lease_until": null,
+          "mine_attempts": 1,
+          "last_mine_error": null,
+          "_keys": [
+            "doi:10.1016/j.jctb.2016.12.004",
+            "title:transitive triangle tilings in oriented graphs|2017",
+            "title:transitive triangle tilings in oriented graphs|*"
+          ]
+        },
+        "error": "",
+        "meta": {
+          "table": "literature",
+          "id": "000018",
+          "id_field": "lit_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 39552,
+        "prompt_cache_miss_tokens": 2324,
+        "tokens_in": 41876,
+        "tokens_out": 1494,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000091"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table_search",
+        "args": {
+          "table": "statements",
+          "query": "同态",
+          "limit": 20,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "grade",
+            "statement_full"
+          ]
+        },
+        "why": "核证明第三段点名的「有向图同态与函数集 F(H, G)」这两个先行概念在册上有没有条目（依赖面角度：该引而没引）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'grade' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "aliased_from": "table_search"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41088,
+        "prompt_cache_miss_tokens": 1977,
+        "tokens_in": 43065,
+        "tokens_out": 1725,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000091"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "同态",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "同态",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000074",
+              "label": "directed graph homomorphism",
+              "kind": "concept",
+              "statement_full": "从某个有向图 H 到 G 的有向图同态，即正文中 F(H, G) 所包含的函数。"
+            },
+            {
+              "stmt_id": "000075",
+              "label": "F(H, G)",
+              "kind": "concept",
+              "statement_full": "从 [r] 到 V(G) 的函数集合，其中函数是从某个 H∈H 到 G 的有向图同态。"
+            }
+          ],
+          "total": 2,
+          "returned": 2
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 2,
+          "returned": 2,
+          "matched_fields": {
+            "000074": [
+              "statement_full"
+            ],
+            "000075": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42240,
+        "prompt_cache_miss_tokens": 1916,
+        "tokens_in": 44156,
+        "tokens_out": 2867,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000091"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "absorbing",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": "核第三段点名的 absorbing / A(X) 在册上有没有条目，判断依赖段空表是否漏引"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "absorbing",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000073",
+              "label": "absorbing structure",
+              "kind": "concept",
+              "statement_full": "指存在一个很小的顶点集 U，使得对 U 外的任意小集合 W，G[U ∪ W] 都含有 perfect TT3-tiling。"
+            },
+            {
+              "stmt_id": "000082",
+              "label": "absorbing",
+              "kind": "concept",
+              "statement_full": "映射 f∈F 若存在顶点有序三元组 X 使得 f∈A(X)，则称 f 为 absorbing。"
+            },
+            {
+              "stmt_id": "000083",
+              "label": "ordered triple",
+              "kind": "concept",
+              "statement_full": "顶点的有序三元组 X；正文在 A(X) 与 absorbing 的定义及计数中使用。"
+            },
+            {
+              "stmt_id": "000085",
+              "label": "injective homomorphisms",
+              "kind": "concept",
+              "statement_full": "删除 bad pair 和非 absorbing 元素后，所得 U⊆U′ 中的元素由 injective homomorphisms 组成，且它们的像两两不交。"
+            }
+          ],
+          "total": 4,
+          "returned": 4
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 4,
+          "returned": 4,
+          "matched_fields": {
+            "000073": [
+              "label"
+            ],
+            "000082": [
+              "label",
+              "statement_full"
+            ],
+            "000083": [
+              "statement_full"
+            ],
+            "000085": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43392,
+        "prompt_cache_miss_tokens": 1742,
+        "tokens_in": 45134,
+        "tokens_out": 5598,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000091"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "F(K",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": "核第三段点名的记号 K（F(K, G) 中的有向图）与 [18] 在册上有没有条目，以便把「该引而没引」的依赖面 finding 指实"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "F(K",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000076",
+              "label": "A(X)",
+              "kind": "concept",
+              "statement_full": "对有序三元组 X=(x1,x2,x3)，A′(X) 是满足 f(19)=x1、f(20)=x2、f(21)=x3 的 f∈F(K,G) 的集合；A(X) 是其在 [18] 上的限制集合。"
+            }
+          ],
+          "total": 1,
+          "returned": 1
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "matched_fields": {
+            "000076": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44288,
+        "prompt_cache_miss_tokens": 2143,
+        "tokens_in": 46431,
+        "tokens_out": 2449,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000091"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000083",
+          "proof_manuscript": "manuscripts/B/b-proof-000366.md",
+          "defect_scope": "proof",
+          "readonly_facts": "命题栏（逐字=statements.000083.statement_full）：「顶点的有序三元组 X；正文在 A(X) 与 absorbing 的定义及计数中使用。」（kind=concept, grade=not_applicable, source_lit=000018, p.10）。手稿 manuscripts/B/b-proof-000366.md，## 证明 sha256=25a9df6d9d247279bcada0415b356d4f564a1fd92b9366f568e64f9a9d148b29，四段（一 存在 / 二 与选择无关 / 三 范围与类型 / 四 无循环）。verify.cited_surface：surface_n=0、not_in_ledger=[]、problems=[]（稿里没有一条 stmt: 引用，## 依赖 为空表）。台账只读：stmt:000074「directed graph homomorphism」、stmt:000075「F(H, G)」、stmt:000076「A(X)」（其 statement_full 逐字含「A′(X) 是满足 f(19)=x1、f(20)=x2、f(21)=x3 的 f∈F(K,G) 的集合；A(X) 是其在 [18] 上的限制集合」）、stmt:000082「absorbing」。",
+          "why": "按写成后的样子整体重读 b-proof-000366.md（stmt:000083 的良定义证明），给两态结论并把缺陷指到步号"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "bad_manuscript_name",
+          "statement_id": "000083",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "bad_manuscript_name",
+          "detail": "`manuscripts/B/b-proof-000366.md` 的稿号是 000366，而这一签要给 stmt:000083 ⇒ 不审、不落签：签盖的必须是这一条命题自己的那一份稿（`manuscripts/<角色>/{f,b,e}-proof-<命题号>.md`）。这一条走的是退回口径：行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）；这一条命题还没有逐路径记录（老盘 / 收录那一笔还没落路径）——收录那一笔要把它写上（B 收录时记 F 自己的稿号）",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 2,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000083"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000083",
+            "manuscript_id": "000366",
+            "row_manuscript_id": "",
+            "matched_by": "statement_id",
+            "fallback": true,
+            "row_checked": true,
+            "found": true,
+            "problem": "这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "行上没有 `manuscript_id`（这一行上没有 `manuscript_id`（老盘 / 收录那一笔还没记这一格） ⇒ 退回老口径「稿名里的号 == 命题号」）⇒ 退回老口径「稿名里的号 == 命题号」"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 45568,
+        "prompt_cache_miss_tokens": 2034,
+        "tokens_in": 47602,
+        "tokens_out": 3399,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000091"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "manuscripts/B/b-proof-000083.md"
+        },
+        "why": "verify.verify_proof 因 bad_manuscript_name 退回（稿号 000366 ≠ 命题号 000083，stmt:000083 行上没有 manuscript_id ⇒ 退回老口径「稿名里的号 == 命题号」）。先查这个老口径点名的那份规范名稿在不在盘上，再决定按 detail 重来还是退回调用方。"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "manuscripts/B/b-proof-000083.md",
+          "exists": false
+        },
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000083.md",
+          "exists": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46848,
+        "prompt_cache_miss_tokens": 2496,
+        "tokens_in": 49344,
+        "tokens_out": 6200,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000091"
+    },
+    {
+      "index": 10,
+      "shape": "final",
+      "payload": {
+        "final": "两态结论：**有毛病**（defect_step=3）。\n\n审的对象：manuscripts/B/b-proof-000366.md，正文 sha=25a9df6d9d247279bcada0415b356d4f564a1fd92b9366f568e64f9a9d148b29；命题栏与台账 statements.000083 的 statement_full 逐字一致；verify.cited_surface 回 surface_n=0、not_in_ledger=[]、problems=[]（稿里确实一条 stmt: 引用都没有）。逐条 findings（每条指到段号，段号从 1 起数）：\n\n① [第 3 段 · 依赖面／该引而没引] 原句「这里只用到有向图同态与函数集 F(H, G) 这两个先行概念」。这两个先行概念在册上是 stmt:000074（directed graph homomorphism）与 stmt:000075（F(H, G)），但稿的 `## 依赖` 是空表、正文没有一条 `stmt:` 引用。同段还把 stmt:000076（A(X)）的陈述几乎逐字复述（「A′(X) 是满足 f(19)=x1、f(20)=x2、f(21)=x3 的 f ∈ F(K, G) 的集合，A(X) 是它在 [18] 上的限制」）而未给出处。需补：把 000074、000075 写进依赖段；复述 000076 处注明它是由 X 定义的被定义项（按第 4 段「A(X) 反过来是用 X 定义的」，不宜当依赖前提），或改写掉这句无出处的复述。\n\n② [第 3 段 ↔ 第 4 段 · 记号未定义／自述冲突] 第 3 段用到记号 K 与 [18] 及标号 19/20/21，本稿通篇没有定义 K，依赖段也没有出处条目；第 4 段却写「…也不借用尚未定义的记号」。需补：点名 K 的出处（在册哪一条 / 本文哪一处定义），并把第 4 段那句收窄成「除本稿点名的先行概念外不借用其他记号」。\n\n③ [第 1 段 · 措辞／量词空转] 原句「由于 V(G)^3 是有限非空集合的笛卡尔积，它对每个允许的参数都非空，所以这里定义的对象对每个允许的参数都确实存在」——「每个允许的参数」在本稿与命题里都没有定义（命题只有一句「顶点的有序三元组 X；正文在 A(X) 与 absorbing 的定义及计数中使用」，没有任何参数）。建议改成「于是 V(G)^3 非空，故这样的有序三元组 X 存在」。\n\n硬禁令逐条：无条件前提（一）—— 第 1 段自行假设「V(G) 有限且非空」，命题里未写，这是「本文讨论的有向图」的环境假设，需在依赖段或正文注明出处；无依据的步骤——未发现「显然／易证」式缝；引到不干净的命题——本稿未引任何在册命题（承上 ①）。\n\n签发状态：**未签发，也为「有毛病」**。verify.verify_proof 以 bad_manuscript_name 退回：稿号 000366 ≠ 命题号 000083，且 statements.000083 行上没有 manuscript_id、逐路径记录为空（path_count=0, path_group=0），退回老口径「稿名里的号 == 命题号」；该口径点名的规范名 manuscripts/B/b-proof-000083.md 盘上不存在（fs.stat exists=false）。我没有重试同一路径。台账这一行未落（checked=false，不是「没问题」）。需 B 侧先转正后再送：(a) 在 statements.000083 行上记上 manuscript_id / 逐路径记录（path_group=2 的 b-proof-000366.md，sha 25a9df6d…），或 (b) 把稿落到 manuscripts/B/b-proof-000083.md。",
+        "evidence": [
+          "stmt:000083",
+          "stmt:000074",
+          "stmt:000075",
+          "stmt:000076",
+          "lit:000018",
+          "manuscripts/B/b-proof-000366.md"
+        ],
+        "notify": {
+          "to": "B",
+          "summary": "V 复核 b-proof-000366.md（stmt:000083 良定义证明）：结论「有毛病」（defect_step=3，3 条 findings）；verify_proof 以 bad_manuscript_name 退回，未落台账、未签发。",
+          "body": "## 结论：有毛病（defect_step=3）\n\n对象：manuscripts/B/b-proof-000366.md，sha=25a9df6d9d247279bcada0415b356d4f564a1fd92b9366f568e64f9a9d148b29；命题栏与 statements.000083 逐字一致；verify.cited_surface：surface_n=0、not_in_ledger=[]、problems=[]。\n\n### findings\n1. **第 3 段 · 依赖面（该引而没引）**｜原句「这里只用到有向图同态与函数集 F(H, G) 这两个先行概念」。这两条在册为 stmt:000074、stmt:000075，但 `## 依赖` 是空表、正文无 `stmt:` 引用；同段还几乎逐字复述 stmt:000076（A(X)）的陈述而未给出处。补法：把 000074/000075 写进依赖段；复述 000076 处注明它是由 X 定义的项、不作前提。\n2. **第 3 段 ↔ 第 4 段 · 记号未定义／自述冲突**｜第 3 段用 K、[18]、19/20/21 而无定义与出处；第 4 段却称「不借用尚未定义的记号」。补法：点名 K 的出处，收窄第 4 段那句话。\n3. **第 1 段 · 措辞（量词空转）**｜「每个允许的参数」在本稿与命题中都没有定义。补法：改成「于是 V(G)^3 非空，故这样的 X 存在」。\n4. **第 1 段 · 前提**｜「V(G) 有限且非空」是环境假设，命题行未写，应在依赖段或正文注明出处。\n\n### 签发状态：未签发\nverify.verify_proof 退回 `bad_manuscript_name`：稿号 000366 ≠ 命题号 000083，且 statements.000083 行上没有 manuscript_id、逐路径记录为空（path_count=0 / path_group=0），退回老口径「稿名里的号 == 命题号」；该口径点名的 manuscripts/B/b-proof-000083.md 盘上不存在（fs.stat exists=false）。我没有重试同一路径，台账未留行（checked=false）。\n\n### 要 B 做\n二选一再送：(a) 在 statements.000083 行上补 manuscript_id / 逐路径记录（path_group=2 的 b-proof-000366.md，sha 25a9df6d…）；或 (b) 把稿落到 manuscripts/B/b-proof-000083.md。同时按上面 4 条补正文与依赖段。\n\n### refs\nstmt:000083 / stmt:000074 / stmt:000075 / stmt:000076 / lit:000018",
+          "refs": [
+            "stmt:000083",
+            "stmt:000074",
+            "stmt:000075",
+            "stmt:000076",
+            "lit:000018"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000005",
+          "ok": true,
+          "id": "000005",
+          "path": "work/handoffs.jsonl#000005",
+          "to": "B",
+          "brief": "V 复核 b-proof-000366.md（stmt:000083 良定义证明）：结论「有毛病」（defect_step=3，3 条 findings）；verify_proof 以 bad_manuscript_name 退回，未落台账、未签发。",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "B",
+            "kind": "parent",
+            "name": "B1",
+            "task_id": "t-000089",
+            "role": "B",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 B1（t-000089）",
+            "why": "名册成员（parent）⇒ 手稿写角色 B，通知投实例 B",
+            "delivery": "roster",
+            "manuscript_to": "B",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000095",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48512,
+        "prompt_cache_miss_tokens": 1604,
+        "tokens_in": 50116,
+        "tokens_out": 11728,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000091"
+    }
+  ],
+  "final": "两态结论：**有毛病**（defect_step=3）。\n\n审的对象：manuscripts/B/b-proof-000366.md，正文 sha=25a9df6d9d247279bcada0415b356d4f564a1fd92b9366f568e64f9a9d148b29；命题栏与台账 statements.000083 的 statement_full 逐字一致；verify.cited_surface 回 surface_n=0、not_in_ledger=[]、problems=[]（稿里确实一条 stmt: 引用都没有）。逐条 findings（每条指到段号，段号从 1 起数）：\n\n① [第 3 段 · 依赖面／该引而没引] 原句「这里只用到有向图同态与函数集 F(H, G) 这两个先行概念」。这两个先行概念在册上是 stmt:000074（directed graph homomorphism）与 stmt:000075（F(H, G)），但稿的 `## 依赖` 是空表、正文没有一条 `stmt:` 引用。同段还把 stmt:000076（A(X)）的陈述几乎逐字复述（「A′(X) 是满足 f(19)=x1、f(20)=x2、f(21)=x3 的 f ∈ F(K, G) 的集合，A(X) 是它在 [18] 上的限制」）而未给出处。需补：把 000074、000075 写进依赖段；复述 000076 处注明它是由 X 定义的被定义项（按第 4 段「A(X) 反过来是用 X 定义的」，不宜当依赖前提），或改写掉这句无出处的复述。\n\n② [第 3 段 ↔ 第 4 段 · 记号未定义／自述冲突] 第 3 段用到记号 K 与 [18] 及标号 19/20/21，本稿通篇没有定义 K，依赖段也没有出处条目；第 4 段却写「…也不借用尚未定义的记号」。需补：点名 K 的出处（在册哪一条 / 本文哪一处定义），并把第 4 段那句收窄成「除本稿点名的先行概念外不借用其他记号」。\n\n③ [第 1 段 · 措辞／量词空转] 原句「由于 V(G)^3 是有限非空集合的笛卡尔积，它对每个允许的参数都非空，所以这里定义的对象对每个允许的参数都确实存在」——「每个允许的参数」在本稿与命题里都没有定义（命题只有一句「顶点的有序三元组 X；正文在 A(X) 与 absorbing 的定义及计数中使用」，没有任何参数）。建议改成「于是 V(G)^3 非空，故这样的有序三元组 X 存在」。\n\n硬禁令逐条：无条件前提（一）—— 第 1 段自行假设「V(G) 有限且非空」，命题里未写，这是「本文讨论的有向图」的环境假设，需在依赖段或正文注明出处；无依据的步骤——未发现「显然／易证」式缝；引到不干净的命题——本稿未引任何在册命题（承上 ①）。\n\n签发状态：**未签发，也为「有毛病」**。verify.verify_proof 以 bad_manuscript_name 退回：稿号 000366 ≠ 命题号 000083，且 statements.000083 行上没有 manuscript_id、逐路径记录为空（path_count=0, path_group=0），退回老口径「稿名里的号 == 命题号」；该口径点名的规范名 manuscripts/B/b-proof-000083.md 盘上不存在（fs.stat exists=false）。我没有重试同一路径。台账这一行未落（checked=false，不是「没问题」）。需 B 侧先转正后再送：(a) 在 statements.000083 行上记上 manuscript_id / 逐路径记录（path_group=2 的 b-proof-000366.md，sha 25a9df6d…），或 (b) 把稿落到 manuscripts/B/b-proof-000083.md。",
+  "evidence": [
+    "stmt:000083",
+    "stmt:000074",
+    "stmt:000075",
+    "stmt:000076",
+    "lit:000018",
+    "manuscripts/B/b-proof-000366.md"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 11,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 20,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000005"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p403",
+    "role": "V",
+    "prompt_sha256": "921ef70b76d1083340193d0220027c2e0f19087c66857540a006adc19cf4a5f3",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 10,
+    "tokens_in": 447131,
+    "tokens_out": 36843,
+    "usd": 0.02633,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 10,
+    "no_request_calls": 0,
+    "hit": 427520,
+    "miss": 19611,
+    "unknown_calls": 0,
+    "tokens_in": 447131,
+    "hit_rate": 0.9561,
+    "mismatched_calls": 0,
+    "saved_usd": 0.062847,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 153.125,
+  "end_ts": "2026-12-22T02:35:40+08:00",
+  "notes": [
+    "收工时名下还有 1 条证明没有 V 的签字（读数，不拦收工；明细：000063）",
+    "缓存读数：命中 427520 / 未命中 19611 token，命中率 95.6%（10 次调用）；按 modelcost 口径估算可省 约 0.062847 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "两态结论：**有毛病**（defect_step=3）。\n\n审的对象：manuscripts/B/b-proof-000366.md，正文 sha=25a9df6d9d247279bcada0415b356d4f564a1fd92b9366f568e64f9a9d148b29；命题栏与台账 statements.000083 的 statement_full 逐字一致；verify.cited_surface 回 surface_n=0、not_in_ledger=[]、problems=[]（稿里确实一条 stmt: 引用都没有）。逐条 findings（每条指到段号，段号从 1 起数）：\n\n① [第 3 段 · 依赖面／该引而没引] 原句「这里只用到有向图同态与函数集 F(H, G) 这两个先行概念」。这两个先行概念在册上是 stmt:000074（directed graph homomorphism）与 stmt:000075（F(H, G)），但稿的 `## 依赖` 是空表、正文没有一条 `stmt:` 引用。同段还把 stmt:000076（A(X)）的陈述几乎逐字复述（「A′(X) 是满足 f(19)=x1、f(20)=x2、f(21)=x3 的 f ∈ F(K, G) 的集合，A(X) 是它在 [18] 上的限制」）而未给出处。需补：把 000074、000075 写进依赖段；复述 000076 处注明它是由 X 定义的被定义项（按第 4 段「A(X) 反过来是用 X 定义的」，不宜当依赖前提），或改写掉这句无出处的复述。\n\n② [第 3 段 ↔ 第 4 段 · 记号未定义／自述冲突] 第 3 段用到记号 K 与 [18] 及标号 19/20/21，本稿通篇没有定义 K，依赖段也没有出处条目；第 4 段却写「…也不借用尚未定义的记号」。需补：点名 K 的出处（在册哪一条 / 本文哪一处定义），并把第 4 段那句收窄成「除本稿点名的先行概念外不借用其他记号」。\n\n③ [第 1 段 · 措辞／量词空转] 原句「由于 V(G)^3 是有限非空集合的笛卡尔积，它对每个允许的参数都非空，所以这里定义的对象对每个允许的参数都确实存在」——「每个允许的参数」在本稿与命题里都没有定义（命题只有一句「顶点的有序三元组 X；正文在 A(X) 与 absorbing 的定义及计数中使用」，没有任何参数）。建议改成「于是 V(G)^3 非空，故这样的有序三元组 X 存在」。\n\n硬禁令逐条：无条件前提（一）—— 第 1 段自行假设「V(G) 有限且非空」，命题里未写，这是「本文讨论的有向图」的环境假设，需在依赖段或正文注明出处；无依据的步骤——未发现「显然／易证」式缝；引到不干净的命题——本稿未引任何在册命题（承上 ①）。\n\n签发状态：**未签发，也为「有毛病」**。verify.verify_proof 以 bad_manuscript_name 退回：稿号 000366 ≠ 命题号 000083，且 statements.000083 行上没有 manuscript_id、逐路径记录为空（path_count=0, path_group=0），退回老口径「稿名里的号 == 命题号」；该口径点名的规范名 manuscripts/B/b-proof-000083.md 盘上不存在（fs.stat exists=false）。我没有重试同一路径。台账这一行未落（checked=false，不是「没问题」）。需 B 侧先转正后再送：(a) 在 statements.000083 行上记上 manuscript_id / 逐路径记录（path_group=2 的 b-proof-000366.md，sha 25a9df6d…），或 (b) 把稿落到 manuscripts/B/b-proof-000083.md。",
+    "evidence": [
+      "stmt:000083",
+      "stmt:000074",
+      "stmt:000075",
+      "stmt:000076",
+      "lit:000018",
+      "manuscripts/B/b-proof-000366.md"
+    ],
+    "notify": {
+      "to": "B",
+      "summary": "V 复核 b-proof-000366.md（stmt:000083 良定义证明）：结论「有毛病」（defect_step=3，3 条 findings）；verify_proof 以 bad_manuscript_name 退回，未落台账、未签发。",
+      "body": "## 结论：有毛病（defect_step=3）\n\n对象：manuscripts/B/b-proof-000366.md，sha=25a9df6d9d247279bcada0415b356d4f564a1fd92b9366f568e64f9a9d148b29；命题栏与 statements.000083 逐字一致；verify.cited_surface：surface_n=0、not_in_ledger=[]、problems=[]。\n\n### findings\n1. **第 3 段 · 依赖面（该引而没引）**｜原句「这里只用到有向图同态与函数集 F(H, G) 这两个先行概念」。这两条在册为 stmt:000074、stmt:000075，但 `## 依赖` 是空表、正文无 `stmt:` 引用；同段还几乎逐字复述 stmt:000076（A(X)）的陈述而未给出处。补法：把 000074/000075 写进依赖段；复述 000076 处注明它是由 X 定义的项、不作前提。\n2. **第 3 段 ↔ 第 4 段 · 记号未定义／自述冲突**｜第 3 段用 K、[18]、19/20/21 而无定义与出处；第 4 段却称「不借用尚未定义的记号」。补法：点名 K 的出处，收窄第 4 段那句话。\n3. **第 1 段 · 措辞（量词空转）**｜「每个允许的参数」在本稿与命题中都没有定义。补法：改成「于是 V(G)^3 非空，故这样的 X 存在」。\n4. **第 1 段 · 前提**｜「V(G) 有限且非空」是环境假设，命题行未写，应在依赖段或正文注明出处。\n\n### 签发状态：未签发\nverify.verify_proof 退回 `bad_manuscript_name`：稿号 000366 ≠ 命题号 000083，且 statements.000083 行上没有 manuscript_id、逐路径记录为空（path_count=0 / path_group=0），退回老口径「稿名里的号 == 命题号」；该口径点名的 manuscripts/B/b-proof-000083.md 盘上不存在（fs.stat exists=false）。我没有重试同一路径，台账未留行（checked=false）。\n\n### 要 B 做\n二选一再送：(a) 在 statements.000083 行上补 manuscript_id / 逐路径记录（path_group=2 的 b-proof-000366.md，sha 25a9df6d…）；或 (b) 把稿落到 manuscripts/B/b-proof-000083.md。同时按上面 4 条补正文与依赖段。\n\n### refs\nstmt:000083 / stmt:000074 / stmt:000075 / stmt:000076 / lit:000018",
+      "refs": [
+        "stmt:000083",
+        "stmt:000074",
+        "stmt:000075",
+        "stmt:000076",
+        "lit:000018"
+      ]
+    }
+  },
+  "task_id": "t-000091"
+}

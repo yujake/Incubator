@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T08:40:26+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 5567,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本轮清 blocker 回执（v_sign_obligations / statements_unsigned×5）。结论：5 条里只清掉 1 条实质缺口（000021 的「够票未落签」已在台账翻正），000018 复核为已签已收录（幂等），000000 / 000012 / 000019 三条仍卡在 sign 闸，blocker 未清零 —— 卡点原文逐条抄在下面。\\n\\n## (1) v_sign_obligations 这一格点名的是什么\\n- 这个字符串在工作区文件里只出现在 M 的手稿/时钟状态里（fs.search 全仓 7 处），收工门的算法在框架代码里、不在工作区内 ⇒ 点名清单无法从盘上读到，我不编。\\n- 我能核的是它的候选载体：data/tasks.json 里 input_key 以 `b-register@<stmt>@<sha>` 的 36 条、`v-resubmit@000021@…` 2 条，全部 `item_state=done / status=done`（收口完了）。全表 `status=pending` 的只剩 9 条：7 条 tier@（t-000019..000025）、t-000101（E 的 manuscript-orphan）、t-000234（tier@000096）—— 没有一条是 V 签义务。\\n- 所以这一格在本拍唯一的实质内容就是那 5 条 statements_unsigned（000000、000012、000018、000019、000021）＋ 000021 的「够票未落签」。\\n\\n## (2) 这一轮实际做了什么（写面内）\\n- **stmt:000021 → 已修（够票未落签清零）**：own.ingest_manuscript(mode=apply, target_stmt_id=000021, manuscript=manuscripts/E/e-proof-000008.md, cells=[proof_text], conflict=overwrite) ⇒ ok=true，evidence.changed=[\\\"bits\\\"]，sign_claim.applied=true，pending_claim 幂等绑定在 verifications/pending/98b48167…jsonl#u-000097。回读 data/statements.json：bits.evidence.reviewed_source 由 \\\"\\\" 翻成 \\\"v\\\"，reviewed=true，grade=pre_theorem。\\n- **stmt:000018 → 已签已收录（判为无需再写）**：同一动作对 manuscripts/B/b-proof-000037.md ⇒ ok=true，evidence.changed=[]（幂等，一个字节没写），sign_claim.applied=true，签 sha 171986ff（streak 3/3、成立，verifications/000018.jsonl#v-000006）。\\n- **stmt:000000**：现行 canonical = proof_no 11、proof_sha256 0fcd0e75…、稿 manuscripts/B/b-proof-000095.md；sign 文件 out/vsigns/0fcd0e75….json 在盘（08:05:05，streak 2/2 成立，artifact_path=manuscripts/B/b-proof-000541.md，superseded_carriers 列 b-proof-000095.md）；submission_reading(b-proof-000095.md)=signed=true / submitted / via=ingested_to_ledger。**但重放收录被拒**：\\n  · ingest b-proof-000095.md ⇒ `sign_reading_unreadable`：签文件复算通过、sha 与行相同，但「签里记的稿路径是 manuscripts/F/f-proof-000000.md，本行要认的是 manuscripts/B/b-proof-000095.md ⇒ 这是同一段正文的另一份稿，这一份稿没有它自己的签（不算签；这一档不是「借光」）」\\n  · ingest b-proof-000541.md ⇒ 同一条拒信（本行要认的是 b-proof-000541.md）；显式 path_group=17 ⇒ `path_not_fo",
+ "payload_sha256": "4b81b5bde01d90d247f302dd8e680e71eeaebc59985a90b795eea6950dbd3cc6",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000304"
+}

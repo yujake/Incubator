@@ -1,1 +1,0 @@
-我下一步先运行一次只读收工门 `conductor.closing`，查看在 lead 显式处置了 5 份 withdrawn 签（sign_then_fault 归零）之后，还剩哪些 blocker（acceptance 是否已清、D1/F 是否仍在运行）。

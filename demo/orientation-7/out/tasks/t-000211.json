@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T03:23:06+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2444,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已按 V.verify_proof(statement_id=000095, proof_manuscript=manuscripts/B/b-proof-000387.md) 逐条走查这一份 B 稿（稿号 000387，正文 sha a2be786f1e5e4327807db9a5b786b347b103ae67ec7eb3d3fd5f73a3804a9ac4）：结论【成立】，findings 为空，defect_step 为空。\\n\\n逐关核对记录：\\n① 前提/定义关 —— 命题陈述自足（n≥4 整数、K_n、T_弱(n) 与 K_min^弱(n) 分别由在册命题定义）；第 1 步抄 stmt:000024 的三档取值（偶 n/2；n≡1 mod 4 时 (n−1)/2；n≡3 mod 4 时 (n−3)/2）与原文一致；第 2 步抄 stmt:000026 的分档（偶 n≥4 取 3，奇 n≥5 取 4）一致，未偷偷加条件。\\n② 计算关 —— 第 3 步六个有限情形逐个代入无误：n=4→(2,3) 2<3；n=5→(2,4) 2<4；n=6→(3,3) 等；n=7→(2,4) 2<4；n=9→(4,4) 等；n=11→(4,4) 等。第 4 步偶 n≥8：n/2≥4>3。第 5 步 n≡1 mod 4 且 n≥13：(n−1)/2≥6>4。第 6 步 n≡3 mod 4 且 n≥15：(n−3)/2≥6>4。\\n③ 逻辑/覆盖关 —— 第 7 步合并：n≥8 的偶由第 4 步覆盖；奇数的两列 {9,13,17,…} 与 {11,15,19,…} 的首项 9、11 由第 3 步取等，其余由第 5、6 步；与命题三款（{4,5,7}、{6,9,11}、n≥8 且 n∉{9,11}）逐字对上，无漏项、无重叠冲突、无循环依赖。\\n④ 强度关 —— 结论未强于所引两条命题给出的分档；无「易证/显然/trivial」这类缝。\\n⑤ 台账一致关 —— 与被审的 statements 000095 那行字面一致；无造词强于原文。\\n⑥ 依赖面关 —— 被引面 verify.cited_surface 给出恰好两条：stmt:000024、stmt:000026，grade 均为 pre_theorem（够格被引），F 的引用原话与两条命题的条件/结论一致（citation_checks 判 consistent），该引的都写进了 ## 依赖，无该引而未引。\\n\\n签的侧：verify.verify_proof 落 v-000004（verifications/000095.jsonl），review_passes 显示同一正文 sha 的第 2 次 clean 已由 framework 现数（system_count=2, need=2）→ sign_issuance decision=签发、issued=true、landed=true，签块已落回 manuscripts/B/b-proof-000387.md。发签判定与落签分属两侧这一点已如实记录，不由我代为声称。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\V-20261222-032305-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 5, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "5a3845b04d406ccd64f49971be0070db29163b867b132a94d0d5a0d927021573",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000211"
+}

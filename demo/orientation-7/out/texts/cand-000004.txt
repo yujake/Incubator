@@ -1,0 +1,561 @@
+===== page 1 =====
+Transversal Structures on Triangulations, with
+Application to Straight-Line Drawing
+´Eric Fusy
+Algorithm Project (INRIA Rocquencourt) and LIX (´Ecole Polytechnique)
+eric.fusy@inria.fr
+Abstract. We deﬁne and investigate a structure called transversal edge-
+partition related to triangulations without non empty triangles, which
+is equivalent to the regular edge labeling discovered by Kant and He.
+We study other properties of this structure and show that it gives rise
+to a new straight-line drawing algorithm for triangulations without non
+empty triangles, and more generally for 4-connected plane graphs with
+at least 4 border vertices. Taking uniformly at random such a trian-
+gulation with 4 border vertices and n vertices, the size of the grid is
+almost surely
+11
+27n × 11
+27n up to ﬂuctuations of order √n, and the half-
+perimeter is bounded by n −1. The best previously known algorithms
+for straight-line drawing of such triangulations only guaranteed a grid
+of size (⌈n/2⌉−1) × ⌊n/2⌋. Hence, in comparison, the grid-size of our
+algorithm is reduced by a factor
+5
+27, which can be explained thanks to
+a new bijection between ternary trees and triangulations of the 4-gon
+without non empty triangles.
+1
+Introduction
+A plane graph is a connected graph embedded in the plane so that edges do
+not cross each other. Many algorithms for drawing plane graphs [4, 15, 2, 10]
+endow the graph with a particular structure, from which it is possible to give
+coordinates to vertices in a natural way. For example, triangulations, i.e., plane
+graphs with only faces of degree 3, are characterized by the fact that their inner
+edges can essentially be partitioned into three spanning trees, called Schnyder
+Woods, with speciﬁc incidence relations [15]. Using these spanning trees it is
+possible to associate coordinates to each vertex by counting faces on each side of
+particular paths passing by the vertex. Placing vertices in this way and linking
+adjacent vertices by segments yields a straight-line drawing algorithm, which
+can be reﬁned to produce a drawing on a regular grid of size (n −2) × (n −2),
+see [16].
+A plane graph with an outer face of degree k and inner faces of degree 3 is
+called a triangulation of the k-gon. If the interior of any 3-cycle of edges is a
+face, the triangulation is irreducible. Observe that it implies k > 3, unless the
+graph is reduced to a unique triangle. There exist more compact straight-line
+drawing algorithms for irreducible triangulations [9, 11], the size of the grid being
+guaranteed to be (⌈n/2⌉−1) × ⌊n/2⌋in the worst case.
+P. Healy and N.S. Nikolov (Eds.): GD 2005, LNCS 3843, pp. 177–188, 2005.
+c
+⃝Springer-Verlag Berlin Heidelberg 2005
+===== page 2 =====
+178
+´E. Fusy
+In this extended abstract we concentrate on irreducible triangulations of the
+4-gon, which carry a good level of generallity. Indeed many graphs, includ-
+ing 4-connected plane graphs with at least 4 border vertices, can be triangu-
+lated (after adding 4 vertices in the outer face) into an irreducible triangula-
+tion of the 4-gon, see [1]. By investigating a bijection with ternary trees, we
+have observed that each irreducible triangulation of the 4-gon can be endowed
+with a structure, called transversal edge-partition, which can be summarized as
+follows. Calling Sb, Nr, Nb, Sr (like south-blue, north-red, north-blue, south-
+red) the 4 border vertices of T in clockwise order, the inner edges of T can
+be oriented and partitioned into two sets: red edges that “ﬂow” from Sr to
+Nr, and blue edges that “ﬂow” from Sb to Nb. For those familiar with bipo-
+lar orientations [5], i.e. acyclic orientations with two poles, the structure can
+also be seen as a transversal couple of bipolar orientations, see Section 2.3.
+As we learned after completing a ﬁrst draft of this extended abstract, Kant
+and He used an equivalent structure in [10] and derived nice algorithms of
+rectangular-dual drawing and of visibility representation. We explore the proper-
+ties of this structure and show in particular in Theorem 1 that it is of the lattice
+type.
+In Section 3, we derive from the transversal structure a straight-line drawing
+algorithm of an irreducible triangulation T of the 4-gon. Like drawing algo-
+rithms using Schnyder Woods [15, 2], it is based on face counting operations.
+The ﬁrst step is to endow T with a particular transversal edge-partition, said
+minimal, which is obtained by application of an iterative algorithm described in
+Section 2.4. Then the transversal structure is used to associate to each vertex
+v a path Pr of red edges and a path Pb of blue edges, both passing by v. The
+abscissa (resp. ordinate) of v is obtained by counting faces on each side of Pr
+(resp. Pb). Our algorithm outputs a straight line embedding on a regular grid of
+width W and height H with W + H ≤n −1 if the triangulation has n vertices.
+This algorithm can be compared to [9] and [11], which produces straight-line
+drawing on a grid of size (⌈n/2⌉−1)×⌊n/2⌋. However, algorithms of [9] and [11]
+rely on a particular order of treatment of vertices called canonical ordering, and
+a step of coordinate-shifting makes them diﬃcult to implement and to carry
+out by hand. As opposed to that, our algorithm can readily be performed on a
+piece of paper, because coordinates of vertices can be computed independently
+with simple face-counting operations. Finally, our algorithm has the nice feature
+that it respects the structure of transversal edge-partition. Indeed, Theorem 2
+ensures that red edges are geometrically oriented from Sr to Nr and blue edges
+are geometrically oriented from Sb to Nb.
+A compact version of the algorithm even ensures that, for a random triangula-
+tion with n vertices, the size of the grid is asymptotically almost surely 11
+27n× 11
+27n
+up to small ﬂuctuations, of order √n. Compared to [9] and [11], we do not im-
+prove on the size of the grid in the worst case, but improve asymptotically by a
+reduction-factor 5/27 on the width and height of the grid for a typical (random)
+object of large size, see Figure 4.2 for an example with n = 200. The reduc-
+tion factor 5/27 can be explained thanks to a new bijection between ternary
+===== page 3 =====
+Transversal Structures on Triangulations
+179
+trees and irreducible triangulations of the 4-gon. This bijection is described in
+Section 4 and relies on “closure operations”, as introduced by G. Schaeﬀer [13],
+see also [12] for a bijection with unconstrained triangulations. This bijection
+has, truth to tell, brought about our discovery of transversal edge-partitions.
+Indeed, it turns out to “transport” a so-called transversal edge-bicoloration of a
+ternary tree into the minimal transversal edge-partition of its associated triangu-
+lation, in the same way that bijection of [12] transports the structure of Schnyder
+woods. In addition, the bijection gives a combinatorial way to enumerate rooted
+4-connected triangulations, which were already counted by Tutte in [17] using
+algebraic methods.
+2
+Deﬁnition of Transversal Structures
+2.1
+Transversal Edge-Partition
+Let T be an irreducible triangulation of the 4-gon. Edges and vertices of T are
+said inner or outer whether they belong to the outer face or not. A transversal
+edge-partition of T is a partition of the inner edges of T into two sets, say in
+blue and in red edge, such that the following conditions are satisﬁed.
+– C1 (Inner vertices): In clockwise order around each inner vertex, its incident
+edges form: a non empty interval of red edges, a non empty interval of blue
+edges, a non empty interval of red edges, and a non empty interval of blue
+edges, see Figure 1a.
+– C2 (Border vertices): Writing a1, a2, a3, a4 for the border vertices of T in
+clockwise order, all inner edges incident to a1 and to a3 are of one color and
+all inner edges incident to a2 and to a4 are of the other color.
+Figure 1b gives an example of transversal edge-partition, where we use dark
+red for red edges and light blue for blue edges (the same convention will be
+used for all ﬁgures).
+Sr
+Nr
+Nb
+Sb
+b)
+a)
+c)
+d)
+Fig. 1. The structure of transversal edge-partition: local condition (a) and a complete
+example (b). In parallel, the structure of transversal couple of bipolar orientations:
+local condition (c) and a complete example (d).
+===== page 4 =====
+180
+´E. Fusy
+2.2
+Lattice Structure
+As it is the case with Schnyder Woods and bipolar orientations, the set of
+transversal edge-partitions of a ﬁxed irreducible triangulation of the 4-gon is
+a distributive lattice. In addition, the “ﬂip” operation has a nice geometric in-
+terpretation. To describe it, we have to introduce some terminology. Given T an
+irreducible triangulation of the 4-gon endowed with a transversal edge-partition
+X, we deﬁne an alternating 4-cycle as a 4-cycle C of inner edges (e1, e2, e3, e4)
+of T which are color-alternating (i.e. two adjacent edges of C have diﬀerent col-
+ors). The cycle C is called essential if its interior does not properly contain the
+interior of another alternating 4-cycle. Given a vertex v of C, we call left-edge
+(resp. right-edge) of v the edge of C starting from v and having the exterior of
+C on its left (resp. on its right). It can easily be proven that two cases can occur
+for C: either all edges interior to C and incident to a border vertex v of C have
+the color of the left-edge of v, then C is called a left alternating 4-cycle; or all
+edges interior to C and incident to a border vertex v of C have the color of the
+right-edge of v, then C is called a right alternating 4-cycle.
+Theorem 1. Let T be an irreducible triangulation of the 4-gon. Then the set
+E of transversal edge-partitions of T is a non-empty distributive lattice. Given
+X ∈E, the ﬂip operation consists in ﬁnding a right alternating 4-cycle C of X and
+then switching the colors of all edges interior to C, making C a left alternating
+4-cycle. The (unique) transversal edge-partition of T without right alternating
+4-cycle is said minimal.
+Proof. The non emptiness of E will be proven constructively in Section 2.4 by
+providing an algorithm computing the minimal transversal edge-partition of T .
+The lattice structure follows from the fact that E is in bijection with the set
+of orientations of an associated graph (called the angular graph) where each
+vertex has a ﬁxed outdegree. The set of such orientations with ﬁxed outdegree
+is well-known to be a distributive lattice, see [6, 7].
+2.3
+Transversal Couple of Bipolar Orientations
+Given a plane graph G and two vertices S (like South) and N (like North) of G
+incident to the outer face of G, a bipolar orientation of G with poles S and N
+is an acyclic orientation of the edges of G such that, for each vertex v diﬀerent
+from S and N, there exists an oriented path from S to N passing by v, see [5]
+for a detailed decription.
+Let T be an irreducible triangulation of the 4-gon. Call Nr, Nb, Sr and Sb the
+4 border vertices of T in clockwise order around the outer face of T . A transversal
+couple of bipolar orientations is an orientation and a partition of the inner edges
+of T into red and blue edges such that the following two conditions are satisﬁed
+(see Figure 1d for an example):
+– C1’ (Inner vertices): In clockwise order around each inner vertex of T , its
+incident edges form: a non empty interval of outgoing red edges, a non empty
+===== page 5 =====
+Transversal Structures on Triangulations
+181
+interval of outgoing blue edges, a non empty interval of ingoing red edges,
+and a non empty interval of ingoing blue edges, see Figure 1c.
+– C2’ (Border vertices): All inner edges incident to Nb, Nr, Sb and Sr are
+respectively ingoing blue, ingoing red, outgoing blue, and outgoing red.
+This structure is also deﬁned in [10] under the name of regular edge labeling.
+The following proposition explains the name of transversal couple of bipolar
+orientations and is also stated in [10]:
+Proposition 1. Let T be an irreducible triangulation of the 4-gon. Given a
+transversal couple of bipolar orientations of T , the (oriented) red edges induce
+a bipolar orientation of the plane graph obtained from T by removing Sb, Nb,
+and all non red edges. Similarly, the blue edges induce a bipolar orientation of
+T deprived from Sr, Nr and all non blue edges.
+Proposition 2. To each transversal couple of bipolar orientations of T corre-
+sponds a transversal edge-partition of T , obtained by removing the orientation of
+the edges (Compare Figure 1d and Figure 1b). This correspondence is a bijection.
+Proposition 2 allows us to manipulate equivalently transversal edge-partitions or
+transversal couples of bipolar orientations. The ﬁrst point of view is more con-
+venient to describe the lattice structure, the second one will be more convenient
+to describe the drawing algorithm in Section 3.
+2.4
+Algorithm Computing the Minimal Transversal Edge-Partition
+Let us now describe a simple iterative algorithm to compute transversal edge-
+partitions. Two diﬀerent algorithms computing such transversal structures were
+already presented in [10]. However we need to compute the minimal transversal
+edge-partition, to be used later in the straight-line drawing algorithm. During
+the execution, we also orient the edges, so that we compute in fact the underlying
+transversal couple of bipolar orientations. The algorithm we introduce consists
+in maintaining and iteratively shrinking a cycle C of edges of T such that, in
+particular (we do not detail all invariants here):
+– The cycle C contains the two edges (Sr, Sb) and (Sr, Nb).
+– No edge interior to C connects two vertices of C\{Sr}
+– All inner edges of T outside of C are colored and oriented such that Inner-
+vertex Condition C1’ (see Section 2) is satisﬁed for each inner vertex of T
+outside of C.
+We initialize the cycle C with vertices Sr, Sb, Nb and all interior neighbours
+of Nr, color in red all inner edges incident to Nr and orient them toward Nr, see
+Figure 2b. Observe also that vertices of C diﬀerent from Sr can be ordered from
+left to right with Sb as leftmost and Nb as rightmost vertex. For two vertices v
+and v′ of C\{Sr} with v on the left of v′, we write [v, v′] for the unique path on
+C that goes from v to v′ without passing by Sr.
+To explain how to update (shrink) C at each step, we need a few deﬁnitions. An
+internal path of C is a path P of edges interior to C and connecting two vertices
+===== page 6 =====
+182
+´E. Fusy
+v and v′ of C. We write CP for the cycle constituted by the concatenation of P
+and [v, v′]. The path P is said eligible if the following conditions are satisﬁed:
+– The paths P and [v, v′] have both at least one vertex diﬀerent from v and
+v′.
+– Each edge interior to CP connects a vertex of P\{v, v′} to a vertex of
+[v, v′]\{v, v′}. In particular, the interior of CP contains no vertex.
+– The cycle C′ obtained from C by replacing [v, v′] by P is such that no interior
+edge of C′ connects two vertices of C′\{Sr}.
+The update operation is the following: ﬁnd an eligible internal path P of C
+and write v and v′ for its extremities with v on the left of v′ (so that v and v′
+are called respectively left and right extremity of P); then, color each internal
+edge of CP in red and orient it toward [v, v′]\{v, v′}. Color all edges of [v, v′] in
+blue and orient them from v to v′; ﬁnally update C by replacing in C the path
+[v, v′] by the path P.
+It can easily be shown that the absence of non empty triangle on T ensures
+that the algorithm terminates, i.e. that at each step the cycle C has an eligible
+internal path and can be updated (shrinked). After the last update operation, C
+is empty. Using all invariants of colors and orientations of edges satisﬁed by C,
+it can be shown that the obtained orientation and coloration of inner edges of T
+is a transversal couple of bipolar orientations. Figure 2 illustrates the complete
+execution of the algorithm on an example.
+This algorithm can easily be adapted to give an algorithm, called Com-
+puteMinimal(T), which computes the transversal couple of bipolar orienta-
+tions associated (by removing orientation of edges) to the minimal transversal
+edge-partition of T , as deﬁned in Theorem 1. Observe that, at each step of the
+algorithm, eligible paths of C can be ordered from left to right, by saying that
+P1 ≥P2 if the left extremity and the right extremity of P1 are (weakly) on the
+Sr
+Nb
+Sb
+Sr
+Nr
+Nb Sr
+Nr
+Nb Sr
+Nr
+Nb
+Sr
+Nr
+Nb
+Sb
+Sb
+Sb
+Sr
+Nr
+Nb
+Sb
+Sb
+Nr
+a)
+b)
+c)
+d)
+e)
+g)
+h)
+Sr
+Nr
+Nb
+Sb
+Sr
+Nr
+Nb
+Sb
+f)
+Fig. 2. An example of execution of the algorithm computing the minimal transversal
+couple of bipolar orientations. Vertices of the rightmost eligible path are surrounded.
+===== page 7 =====
+Transversal Structures on Triangulations
+183
+left respectively of the left extremity and of the right extremity of P2. Although
+this order is only partial, it can easily be shown to admit a unique minimum,
+called rightmost eligible path of C. Algorithm ComputeMinimal(T) consists
+in choosing the rightmost eligible path at each step of the iterative algorithm
+described above, see also Figure 2, where the execution respects this choice.
+Proposition 3. Given an irreducible triangulation T of the 4-gon, Algorithm
+ComputeMinimal(T) outputs the transversal couple of bipolar orientations as-
+sociated to the minimal transversal edge-partition of T (by removing edge ori-
+entations). In addition, ComputeMinimal(T) can be implemented to run in
+linear time.
+3
+Application to Straight-Line Drawing
+We recall that a straight line drawing of a plane graph G consists in placing all
+points of G on a regular grid of size [0, W] × [0, H] and then linking each pair
+of adjacent vertices of G by a segment, with the condition that two diﬀerent
+segments can only meet at their endpoints. The integers W and H are called
+the width and the height of the grid.
+The structure of transversal edge-partition can be used to derive a simple
+algorithm, called TransversalDraw, to perform straight line drawing of an
+irreducible triangulation T of the 4-gon. First we have to give a few deﬁnitions.
+The plane graph obtained from T by removing all blue (resp. red) edges is called
+the red-map (resp. blue-map) of T and is denoted by Tr (resp. Tb). We write fr
+and fb for the number of inner faces of Tr and Tb. Given an inner vertex v of T ,
+we deﬁne the leftmost outgoing red path of v as the oriented path starting from
+v and such that each edge of the path is the leftmost outgoing red edge at its
+origin. As the orientation of red edges is bipolar, this path has no cycle and ends
+at Nr. We also deﬁne the rightmost ingoing red path of v as the path starting
+from v and such that each edge of the path is the rightmost ingoing red edge
+at its extremity. This path is also acyclic and ends at Sr. We call separating
+red path of v the concatenation of these two paths and denote it by Pr(v). The
+path Pr(v) goes from Sr to Nr passing by v, and separates inner faces of Tr into
+two sets: those on the left of Pr(v) and those on the right of Pr(v). Similarly,
+we deﬁne the leftmost outgoing blue path, the rightmost ingoing blue path, and
+write Pb(v) for their concatenation, called separating blue path of v.
+Algorithm TransversalDraw consists of the following steps, see Figure 3
+for a complete execution:
+– Perform ComputeMinimal(T) to endow T with its minimal transversal
+couple of bipolar orientations.
+– Take a regular grid of width fr and height fb.
+– Place the border vertices Sr, Sb, Nb, Nr respectively at coordinates (0, 0),
+(0, fb), (fr, 0) and (fr, fb).
+– For each inner vertex v of T , place v on the grid in the following way:
+• The abscissa of v is the number of inner faces of Tr on the left of Pr(v).
+• The ordinate of v is the number of inner faces of Tb on the right of Pb(v).
+===== page 8 =====
+184
+´E. Fusy
+A
+B
+yB= 4
+xA= 2
+b)
+c)
+d)
+e)
+f)
+a)
+Fig. 3. The execution of Algorithm TransversalDraw (a)-(e), and of Algorithm
+CompactTransversalDraw (a)-(f) on an example
+Algorithm TransversalDraw can be enhanced into an algorithm, called
+CompactTransversalDraw, giving a more compact drawing. The further
+step consists in deleting the unused abscissas and ordinates of the drawing com-
+puted by TransversalDraw. An example is given on Figure 3d, obtained from
+Figure 3c after having deleted the unused abscissa 3 and the unused ordinate 5.
+Theorem 2. Algorithm TransversalDraw and Algorithm CompactTrans
+versalDraw can be implemented to run in linear time and compute a straight
+line drawing of an irreducible triangulation T of the 4-gon such that:
+– All red edges are oriented from bottom to top and weakly oriented from left
+to right.
+– All blue edges are oriented from left to right and weakly oriented from top to
+bottom.
+– If T has n vertices, then the width W and height H of the grid of the drawing
+given by TransversalDraw(T) verify W + H = n −1.
+– Let T be taken uniformly at random among irreducible triangulations of the
+4-gon with n vertices. The width Wc and the height Hc of the grid of the
+drawing output by CompactTransversalDraw(T) are asymptotically al-
+most surely equal to 11
+27n, up to ﬂuctuations ϵWc and ϵHc of order √n.
+In fact the transversal structure used to give coordinates to vertices need not
+to be the minimal one. Using any other transversal couple of bipolar orientations,
+===== page 9 =====
+Transversal Structures on Triangulations
+185
+the three ﬁrst points of Theorem 2 remain true. However the analysis of the
+reduction-factor
+5
+27 with CompactTransversalDraw(T) crucially requires
+that the transversal structure is the minimal one, see Section 4.2.
+Corollary 1. Each 4-connected plane graph G with n vertices and at least 4
+vertices on the outer face can be embedded with a straight-line drawing on a
+regular grid W × H with W + H ≤n −1.
+4
+Bijection with Ternary Trees and Applications
+4.1
+Description of the Bijection
+A ternary tree A is a tree embedded in the plane with nodes of degree 4, called
+inner nodes and nodes of degree 1, called leaves. Edges of A connecting two
+inner nodes are called inner edges and edges incident to a leaf are called stems
+(these are “pending” edges). A ternary tree can be rooted by marking one of
+its leaves, and such rooted ternary trees correspond to the classical deﬁnition of
+ternary trees (i.e. all nodes have either 0 or 3 children).
+We describe brieﬂy the bijection (see [8, 12] for detailed descriptions of similar
+bijections), consisting of three main steps: local closure, partial closure and com-
+plete closure. Perform a counterclockwise traversal of A (imagine an ant walking
+around A with the inﬁnite face on its right). If a stem s and then two inner edges
+e1 and e2 are successively encountered during the traversal, merge the extremity
+of s with the extremity of e2, so as to close a triangular face. This operation is
+called local closure, see Figure 4b. Now we can restart a counterclockwise traver-
+sal around the new Figure F, which is identical to A, except that it contains a
+triangular face and, more important, the stem s has become an inner edge. Each
+time we ﬁnd a succession (stem, edge, edge), we perform a local closure, update
+the ﬁgure, and restart, until no local closure is possible. This greedy execution
+of local closures is called the partial closure of A, see Figure 4c. It can easily
+be shown that the ﬁgure F obtained by partial closure of A does not depend of
+the order of execution of the local closures. Finally, the last step, called com-
+plete closure (see Figure 4d), consists in drawing a 4-gon, and then merging the
+extremity of each unmatched stem with a border vertex, so as to create only
+d)
+c)
+b)
+a)
+Fig. 4. The execution of the closure on an example
+===== page 10 =====
+186
+´E. Fusy
+triangular inner faces. It can be shown that the choice of an outer 4-gon is the
+good one so that this last operation works without conﬂict.
+Observe that the edges of a ternary tree A can be bicolored in blue and
+red edges so that two successive edges incident to an inner node of A have al-
+ways diﬀerent color, see Figure 4a. This bicoloration, unique up to the choice
+of the colors, is called the transversal edge-bicoloration of A. Observe that In-
+ner Vertex Condition C1 is satisﬁed on A and remains satisﬁed throughout the
+closure.
+Theorem 3. The closure is a bijection between ternary trees with n inner nodes
+and irreducible triangulations of the 4-gon with n inner vertices.
+The closure transports the transversal edge-bicoloration of a ternary tree into
+the minimal transversal edge-partition of its image.
+Proof. Injectivity can easily be proven by uniqueness of the transversal edge-
+partition without right alternating 4-cycle. The inverse of the closure consists in
+computing the minimal transversal edge-partition of T and using the colors to
+remove some half-edges, so as to leave a ternary tree.
+An irreducible triangulation of the 4-gon is rooted by choosing one of its 4 border
+edges and orienting this edge with the inﬁnite face on its right. This well-known
+operation eliminates symmetries of the triangulation.
+Corollary 2. The closure induces a 4-to-(2n+2) correspondence between the set
+An of rooted ternary trees with n inner nodes and the set Tn of rooted irreducible
+triangulations of the 4-gon with n inner vertices.
+As an enumerative consequence, |Tn| =
+4
+2n+2|An| =
+4(3n)!
+(2n+2)!n!.
+Proof. The proof follows easily from the bijection stated in Theorem 3 and from
+the fact that a ternary tree with n inner nodes has 2n + 2 leaves and an object
+of Tn has 4 edges (the 4 border edges) to carry the root.
+4.2
+Applications
+The closure-bijection has several applications. A ﬁrst one is a linear-time al-
+gorithm to perform uniform random sampling of objects of Tn, using the fact
+that rooted ternary trees with n inner nodes can readily be uniformly sam-
+pled using parenthesis words. A thorough study of such sampling algorithms is
+given in [14]. In addition, sampled objects of Tn are naturally endowed, through
+the closure, with their minimal transversal edge-partition. Hence, we can easily
+run face-counting algorithms TransversalDraw and CompactTransver-
+salDraw on the sampled objects. Performing simulations on objects of large
+size (n ≈50000), it was observed that the size of the grid is always approxi-
+mately n
+2 × n
+2 with TransversalDraw and n
+2 (1 −α) × n
+2 (1 −α) with Com-
+pactTransversalDraw, where α ≈0.18. It turns out that the size of the grid
+can be readily analyzed thanks to our closure-bijection, in the same way that
+bijection of [12] allowed to analyze parameters of Schnyder woods in [3]. Indeed,
+===== page 11 =====
+Transversal Structures on Triangulations
+187
+Fig. 5. A random triangulation with 200 vertices embedded with Algorithms Tran-
+sversalDraw and CompactTransversalDraw
+unused abscissas and ordinates of TransversalDraw correspond to certain in-
+ner edges of the ternary tree, whose number can be proven to be asymptotically
+almost surely 5n
+27 up to ﬂuctuations of order √n.
+A second application is counting rooted 4-connected triangulations with n
+vertices, whose set is denoted by Cn. It is well known that a 4-connected trian-
+gulation is a triangulation where each 3-cycle delimits a face. Hence, the opera-
+tion of removing the root edge of an object of Cn and carrying the root on the
+counterclockwise-consecutive edge is an (injective) mapping from Cn to Tn−4.
+However, given T ∈Tn−4, the inverse edge-adding-operation can create a sepa-
+rating 3-cycle if there exists an internal path of length 2 connecting the origin of
+the root of T to the vertex diametrically opposed in the outer face of T . Objects
+of Tn−4 having no such internal path are said undecomposable and their set is
+denoted by Un−4. The above discussion ensures that they are in bijection with
+Cn. A maximal decomposition of an object T of T along the above mentioned
+interior paths of length 2 ensures that T is a sequence of objects of U. After a
+few simple manipulations and using Corollary 2, we get:
+Proposition 4. The series C(z) counting rooted 4-connected triangulations by
+their number of inner vertices has the following expression:
+C(z) =
+z(A(z) −A(z)2 + 1)
+1 + z(A(z) −A(z)2 + 1)
+where A(z) = z(1 + A(z))3 is the series counting rooted ternary trees by their
+number of inner nodes.
+Acknowledgments. I would like to thank my advisor Gilles Schaeﬀer. He has
+greatly helped me to produce this work through numerous discussions, steady
+encouragment and useful suggestions. I also thank Nicolas Bonichon for fruitful
+discussions and Thomas Pillot for very eﬃcient implementations of all algorithms
+presented in this extended abstract.
+===== page 12 =====
+188
+´E. Fusy
+References
+1. Therese C. Biedl, Goos Kant, and Michael Kaufmann. On triangulating planar
+graphs under the four-connectivity constraint. Algorithmica, 19(4):427–446, 1997.
+2. N. Bonichon, S. Felsner, and M. Mosbah. Convex drawings of 3-connected plane
+graphs. In GD ’04: Proceedings of the Symposium on Graph Drawing, pages 287–
+299. Springer-Verlag, 2004.
+3. N. Bonichon, C. Gavoille, N. Hanusse, D. Poulalhon, and G. Schaeﬀer.
+Planar
+graphs, via well-orderly maps and trees. In 30th International Workshop, Graph -
+Theoretic Concepts in Computer Science (WG), volume 3353 of Lecture Notes in
+Computer Science, pages 270–284. Springer-Verlag, 2004.
+4. H. de Fraysseix, P. Ossona de Mendez, and J. Pach.
+Representation of planar
+graphs by segments. Intuitive Geometry, 63:109–117, 1991.
+5. H. de Fraysseix, P. Ossona de Mendez, and P. Rosenstiehl. Bipolar orientations
+revisited. Discrete Appl. Math., 56(2-3):157–179, 1995.
+6. P. O. de Mendez. Orientations bipolaires. PhD thesis, Paris, 1994.
+7. Stefan Felsner. Lattice structures from planar graphs. Electronic Journal of Com-
+binatorics, (R15):24p., 2004.
+8. ´E. Fusy, D. Poulalhon, and G. Schaeﬀer. Dissections and trees, with applications
+to optimal mesh encoding and to random sampling. In 16th Annual ACM-SIAM
+Symposium on Discrete Algorithms, January 2005.
+9. X. He. Grid embedding of 4-connected plane graphs. In GD ’95: Proceedings of
+the Symposium on Graph Drawing, pages 287–299. Springer-Verlag, 1996.
+10. G. Kant and Xin He. Regular edge labeling of 4-connected plane graphs and its
+applications in graph drawing problems.
+Theoretical Computer Science, 172(1-
+2):175–193, 1997.
+11. K. Miura, S. Nakano, and T. Nishizeki. Grid drawings of four-connected plane
+graphs. Disc. Comput. Geometry, 26(2):73–87, 2001.
+12. D. Poulalhon and G. Schaeﬀer. Optimal coding and sampling of triangulations. In
+Automata, Languages and Programming. 30th International Colloquium, ICALP
+2003, Eindhoven, The Netherlands, June 30 - July 4, 2003. Proceedings, volume
+2719 of Lecture Notes in Computer Science, pages 1080–1094. Springer-Verlag,
+2003.
+13. G. Schaeﬀer. Conjugaison d’arbres et cartes combinatoires al´eatoires. PhD thesis,
+Universit´e Bordeaux I, 1998.
+14. G. Schaeﬀer. Random sampling of large planar maps and convex polyhedra. In
+Annual ACM Symposium on Theory of Computing (Atlanta, GA, 1999), pages
+760–769 (electronic). ACM, New York, 1999.
+15. W. Schnyder. Planar graphs and poset dimension. Order, 5:323–343, 1989.
+16. W. Schnyder. Embedding planar graphs on the grid. In SODA ’90: Proceedings
+of the ﬁrst annual ACM-SIAM symposium on Discrete algorithms, pages 138–148,
+1990.
+17. W. T. Tutte. A census of planar triangulation. Canad. J. Math., 14:21–38, 1962.

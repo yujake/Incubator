@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-22T08:07:45+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4857,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"G 收口：mapping_two_pointer_split ×8 已在渲染侧清零 —— doc.write_mapping 最终 problems=0（state=pass，25 行）。做法不是改 main.tex，而是把 8 条对应表行的 ledger_id 写成 `stmt:NNNNNN#p<canonical proof_no>` 且同行的 proof_no 取同一个号；台账一行未动，因此不会复现 B 那侧的 b_optimization_pending。\\n\\n== (1) doc.write_mapping 的参数面 ==\\n- 封闭参数表只有 project / rows[] / path_order / why，行级键只有 kind,label,env_no,ledger_id,proof_no,file,lean_file,lean_target,page_or_section,citation_loc,citation_loc_reason,numeric_evidence,exhaustion_note,evidence_kind,evidence_path,evidence_sha256,v_signature —— **没有 pointer / canonical 这类键**。\\n- 但 `ledger_id` 本身接受 `#pN` 后缀（『多证明带 #pN』），且 `proof_no` 必须与它一致 —— 这对组合就是「让指针取 canonical 证明」的正路。\\n\\n== 每步动作与 problems 计数 ==\\n1) doc.mapping_cells(project=\\\".\\\", statement_id=\\\"stmt:000000\\\") → problems 0（cells 走 manuscripts[1]：evidence_sha256=ce077698…，path=manuscripts/F/f-proof-000000.md）。\\n2) doc.write_mapping 基线 25 行（proof_no=1）但漏了 citation_loc_reason → problems 33 = mapping_two_pointer_split 8 + mapping_citation_loc_missing 25（后 25 是我漏参，下一步补回）。\\n3) doc.write_mapping 补回 citation_loc_reason、proof_no 基线 → problems 8 = mapping_two_pointer_split 8（与 M 的第 98 步读数一致）。\\n4) 只把 thm:equivalence 的 proof_no 改成 11、ledger_id 仍写 stmt:000000 → problems 8 = mapping_two_pointer_split 7 + mapping_unresolvable 1（后者原文：『ledger_id 写的是第 1 条证明（stmt:000000），而 proof_no 写的是 11 —— 同一件事两处不一致』）。这说明 proof_no=11 让指针改读 canonical，缺的是 ledger_id 的 #p11。\\n5) doc.mapping_cells(statement_id=\\\"stmt:000000#p11\\\") → cells 指向 canonical：evidence_sha256=0fcd0e757415…、evidence_path=manuscripts/B/b-proof-000095.md、v_signature 成立；仅 1 条 problem（同上那条 ledger_id/proof_no 不一致）。\\n6) doc.write_mapping 给 8 行全写 #pN（先用 B 报的 11/3/2/3/4/5/3/3）→ problems 5 = mapping_two_pointer_split 3（000002#p2、000014#p4、000001#p3）+ mapping_load_bearing_unsigned 1（000014#p4）+ mapping_unresolvable 1。\\n7) 从台账读 canonical proof_no（table.get）：stmt:000000→11、000001→4、000002→3、000014→2；另 5 条由第 6 步「split 消失」确认 000013→3、000016→5、000017→3、000027→3。\\n8) doc.write_map",
+ "payload_sha256": "2add06760052073d86aff5393b3f3d1dd469b9e019c7f1c02b170894c9cbaabf",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000294"
+}
