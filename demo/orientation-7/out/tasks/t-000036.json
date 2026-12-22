@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-20T15:12:33+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1675,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"只读审校完成，对象 doc:000000 / out/package/main.tex（sha256=4f39a198065470a5569b9d74e2b6be73325862749ff398dea1b27f705048e163，与派活给的 sha 一致；回执 tex_sha256 同此 sha、pages=15、pdf_bytes=330071、pdf_fresh=true，PDF 与正文同版）。机械读数：review.scan 七类 checked=true，findings=0（text_integrity 首扫因 paths 为空报「没查成」，补显式 paths 重扫 0 命中）；statement_envs=12 / proof_envs=12 / mapping_rows=12 / statement_surplus=[]；cites 8 键⊆8 bibitem，refs 20 标签 / 16 引用，inputs、duplicates、ledger_match 均 0 发现。采信读数：12 条被引 stmt 的现算 grade 全部为 pre_theorem；documents 000000 的 12 条 claims 全部 evidence_kind=proof_review 且带 disclaimer「逐行审阅过的证明，未经机器检查」；正文 main.tex:66 与 sec3b.tex:103 均写明 no machine verification is claimed，全文无 Lean/机器验证表述。裁决：error=0；落 5 条 finding（3 warning + 2 info），因 open findings 未收口，review_document 机械 verdict=accepted 但 documents.status=in_review —— 我不能在 open findings 未收口时签 accepted。三处最小修订（main.tex:110 删一句、main.tex:76 删一括注、sec3b.tex:127–130 删 4 行注释）由 G 做完并重编后我复审即可签 accepted。报告已落 out/report/000000-review.md（round 1，pass=10 fail=0 unknown=1=G11 无上一轮 hash na=4）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\H-20261220-151233-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 41, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "50c92e8367206b706561c7d67793e07278b9c4fa778c9d3074c7e338571b8d7d",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-000036"
+}

@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-22T02:41:45+08:00",
+ "at": "2026-12-20T15:58:01+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 1274,
+ "payload_bytes": 4424,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,10 +15,10 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已按只递指针的规矩把 E 的 e-num 手稿 manuscripts/E/e-num-000018.md（出处 exp:000029）登记：没有新建行 —— 秘书认定它与在册 stmt:000096 是同一条（同一 claim_key 族 small-n-thresholds-exhaustive，v3 vs 在册 v1/v2 版），走 already 路径：只更新那一行的数值证据位，在册正文一个字没改。回执要的三样：(1) stmt 号 = 000096（不是新号，new_row=false）；(2) 等级 = strong_conjecture（kind=conjecture，evidence_kind=cross_check，numeric=verified，bits.evidence.numeric 的 experiments 现为 [000028, 000029]，entries 两条各带程序 sha）；(3) 被拒原话：无 —— own.register_statement 成功，refused 为空。另：义务板项 t-000097 已随之收口（d_handoff_settled.closed=[t-000097]）；citation_fit=not_applicable（无 source_lit_id，自产/手稿侧）；命题形态闸按 e-num 绿色通道放行（producer_gate，零模型调用）。本趟未登记任何 external_lit 概念，零引用概念那一格与本趟无关。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\B-20261222-024145-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 8, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "b0f385c4dcdbca787a7b3e48110265973a4696012614f9ec2b0d3005c3e7eca3",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"documents 000000 第 2 轮复审完成：5 条 open findings 全部核为 fixed，documents.status 现为 accepted，签名钉在当前 main.tex（sha256=f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9）。\\n\\n一、逐条复核（都用同一去重键 + evidence 以「复核 fixed：」开头重新登记，verify_fixes 第 2 轮读数 resolved=5 / 仍复现=0 / still_open=[]）：\\n- 000000 fetches fixed：fs.list out/package 17 条、无 sec3b.tex；fs.search(include='*.tex', pattern='sec3b') 0 命中；review.scan inputs 档 scanned=[main.tex, mapping-appendix.tex, ai-disclosure.tex]；全正文内部编号搜索只命中 main.tex:419，而 \\\\appendix 在 413 行 —— 附录之前内部编号数 = 0（B①）。\\n- 000001 fixed：fs.search(pattern='underlying statements|mathcal K_n') 0 命中；§2 第 82 行现为 'The feasible set is $\\\\Fn=…$; it is empty for $n\\\\le 2$.'。\\n- 000002 fixed：fs.search('it is void for') 0 命中；§1 第 60 行 bullet 以 '…and $4$ for $n\\\\equiv3\\\\pmod 6$.' 收尾（3∤n 那一档仍由 Table 1 与 thm:strong-not-div / thm:upward(3) 承载）。\\n- 000003 fixed：main.tex:413 \\\\appendix → :415 '\\\\noindent\\\\textbf{Computational evidence.} None is used in this paper…' → :417 \\\\section{Ledger identifiers} → :421 \\\\input{mapping-appendix} → :422 \\\\input{ai-disclosure}；与 §4 同调，未新增实验、未设空 Appendix A。\\n- 000004 fixed：fs.search('first stated here') 0 命中；main.tex:111 现为 'This lemma records steps (1)--(3) of the proof of Theorem~\\\\ref{thm:equivalence}.'。\\n\\n二、本轮机械读数（review.scan, project=\\\".\\\"）：七类 checked=true、findings=0；facts：statement_envs=12 / proof_envs=12 / ledger_propositions=24 / ledger_theorem_kinds=22 / mapping_rows=12 / mapping_state=pass / labels=20 / duplicate_labels=0 / cite_keys=8 / bibitem_keys=8 / ref_keys=16 / files_read=3。B 组禁项另核：B② 无自审小节；B③ 过程词只命中附录里的章节标题 Ledger identifiers（417 行，在附录内）；B④ 历史列名 0 命中；B⑤ 数值证据只出现在附录短语里；C① 顺序 Abstract 33–41 → §1 42 → §2 68 → §3 86 → §4 360 → 参考文献 393 → \\\\appendix 413；C③ 各定理 proof 分 (1)(2)(3) 步；C⑤ 通篇只写 'no machine verification is claimed'，未出现「Lean 已验证」类措辞（等级 pre_theorem）。\\n\\n三、对应表逐行核：MAPPING.json 12 行，label/env_no 与正文 11 theorem + 1 lemma 一一对齐；ledger_id 全部能在 statements 表解析到（stmt:000000/000001/000012/",
+ "payload_sha256": "4ed3876b9ff4851a6dbaefbcbf6d854a54db5feeb017e10af3ab476ac55d4426",
  "readings": {},
- "role": "B",
+ "role": "H",
  "status": "done",
  "task_id": "t-000106"
 }

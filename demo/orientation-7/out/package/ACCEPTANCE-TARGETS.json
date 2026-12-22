@@ -1,19 +1,20 @@
 {
-  "schema": 1,
-  "generated_at": "2026-12-22T03:52:00+08:00",
-  "project": "orientation-10 · 四种极值（T_强(n)、T_弱(n)、K_min^强(n)、K_min^弱(n)）研究",
+  "schema_version": 1,
+  "project": "orientation-7",
+  "note": "从继承的在册 statements 重新成文四极值论文：验收目标。研究链八个环节逐环至少一行；对本工作区天然不适用的档写 na + 理由。",
   "checks": [
-    {"id": "P1", "name": "立题：research_questions 在册行数", "kind": "research_question_rows", "min": 1, "note": "D 立的三条问题（000000 T_强≥T_弱 比较；000001 T_弱 vs K_min^弱；000002 n∈{1,2} 边界档）"},
-    {"id": "P2", "name": "检索：outcome=ok 的检索委托条数", "kind": "retrieval_ok_rows", "min": 1, "note": "r-000004 / r-000005 outcome=ok（lit 000008/000009 与 000020/000021/000022）；全表待裁 0 条"},
-    {"id": "P3", "name": "算或造：五位现算到 pre_theorem 及以上的我方命题行", "kind": "reviewed_proof_rows", "min": 1, "note": "四极值承重命题有稿有签：stmt:000000 / 000012 / 000023 / 000024 / 000025 / 000026 / 000027（落地 41 条 = 有稿有签 40 + 明确放弃 1）"},
-    {"id": "P3b", "name": "数值实验：experiments 台账行", "kind": "numeric_experiment_rows", "min": 1, "note": "E 的小 n 穷举与数值核验（exp:000029、exp:000030 等 31 行）"},
-    {"id": "P4", "name": "想：在册命题行数", "kind": "statement_rows", "min": 1, "note": "statements 101 行（含概念行）"},
-    {"id": "P5", "name": "看：C 的分析报告行数", "kind": "c_analysis_runs", "min": 1, "note": "C 登记 kind=proof_chain 报告（report 000006 与 000012，覆盖 7 条承重命题；悬空引用 0）"},
-    {"id": "P6", "name": "攻：F 攻坚计划有实推进的行数", "kind": "plan_progress_rows", "min": 1, "note": "attack_plans 3 行，F 经 D 派出的多轮攻坚（t-000028 / 000029 / 000065 / 000134 / 000177 / 000200）"},
-    {"id": "P7", "name": "交：documents 手稿落盘行数", "kind": "document_rows", "min": 1, "note": "D 的研究稿（documents 已 1 行）+ G 的论文稿"},
-    {"id": "P8", "name": "闭：未闭环请求数", "kind": "unfinished_request_rows", "max": 0, "note": "search_requests 两条已终局（ok），全表待裁 0 条；无未消 gap 请求"},
-    {"id": "P9", "name": "论文对应表：MAPPING.json 已落", "kind": "paper_mapping_rows", "min": 1, "note": "G 用 doc.write_mapping 落 out/package/MAPPING.json（json/md/正文附录）"},
-    {"id": "P10", "name": "H 审校：out/report/<doc_id>-review.md 份数", "kind": "review_files", "min": 1, "note": "G 把现行 out/package/main.tex 送 H.review，报告落 out/report/<doc_id>-review.md"},
-    {"id": "P11", "name": "现行稿被审校钉住的行数", "kind": "reviewed_current_rows", "min": 1, "note": "H 的审校记录钉住现行版本（改稿后由 G 再送 H.verify_fixes / H.review）"}
+    {"id": "C1-documents", "name": "论文落一行 documents", "kind": "document_rows", "min": 1, "note": "doc:000000 kind=paper"},
+    {"id": "C2-claims", "name": "正文断言条数", "kind": "document_claim_rows", "min": 1, "note": "claims 覆盖四条核心与支撑命题（含 stmt:000027）"},
+    {"id": "C3-body", "name": "正文每节有正文", "kind": "document_body_rows", "min": 1, "note": "摘要/引言/定义/§3.1–3.5/Discussion/附录/Ledger identifiers"},
+    {"id": "C4-mapping", "name": "论文对应表", "kind": "paper_mapping_rows", "min": 1, "note": "out/package/MAPPING.json 由 doc.write_mapping 从台账现读生成"},
+    {"id": "C5-review-files", "name": "H 审校报告落盘", "kind": "review_files", "min": 1, "note": "out/report/000000-review.md"},
+    {"id": "C6-reviewed-current", "name": "现行版本被审校钉住", "kind": "reviewed_current_rows", "min": 1, "note": "H 审的是当前 out/package/main.tex 的 sha，accepted"},
+    {"id": "C7-reviewed-proofs", "name": "在册 reviewed 命题（算或造）", "kind": "reviewed_proof_rows", "min": 1, "note": "24 条非概念命题 grade=pre_theorem, bits.reviewed=true；本轮不新证"},
+    {"id": "C8-statements", "name": "在册命题（想）", "kind": "statement_rows", "min": 1, "note": "28 条 statements（24 非概念 + 4 concept）"},
+    {"id": "C9-unfinished", "name": "未闭环请求（闭）", "kind": "unfinished_request_rows", "max": 0, "note": "search_requests 队列为空"},
+    {"id": "N1-question", "name": "立题（继承）", "kind": "research_question_rows", "na": true, "note": "本工作区为干净继承：立题在继承前的工作区完成，本工作区 research_questions 表 0 行 ⇒ 本轮不新立题"},
+    {"id": "N2-retrieval", "name": "检索（继承）", "kind": "retrieval_ok_rows", "na": true, "note": "literature 16 行随工作区继承，search_requests 表 0 行 ⇒ 本轮不做检索，不适用"},
+    {"id": "N5-graph", "name": "C 关系分析（继承）", "kind": "c_analysis_runs", "na": true, "note": "analysis_reports 0 行：本轮是从在册 statements 重新成文，不新做关系分析"},
+    {"id": "N6-attack", "name": "攻坚推进（继承）", "kind": "plan_progress_rows", "na": true, "note": "attack_plans 0 行：全部证明已在册且 reviewed，本轮不新开攻坚"}
   ]
 }

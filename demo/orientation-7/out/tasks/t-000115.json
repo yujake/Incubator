@@ -1,9 +1,9 @@
 {
  "action": "",
- "at": "2026-12-22T02:49:18+08:00",
+ "at": "2026-12-20T16:05:26+08:00",
  "detail": "执行完成",
  "outcome": "ok",
- "payload_bytes": 2455,
+ "payload_bytes": 3139,
  "payload_keys": [
   "blocked_remaining",
   "final",
@@ -15,8 +15,8 @@
   "stop_reason",
   "summons"
  ],
- "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"V 复核结论：**有毛病**（defect_step = 1）。被审稿 `manuscripts/B/b-proof-000373.md`（稿号 000373，正文 sha ba9b68035d633f5ea3cbc1c7a4ca1756c2112039ee7986ab4525757204b8c9ec）对应 stmt:000096；已落台账 verifications/000096.jsonl#v-000001（verdict=有毛病 / defect_step=1 / 未签发，streak 断）。\\n\\nfinding（第 1 步，level=error，kind=依据作废/枚举完备性不成立）：第 1 步原句「再以 individualization–refinement 规范形把同构的图并成同一类，反复扩充直到闭包不再变大」并宣称「表中恰是『n 顶点 k-正则简单图的同构类』的全集」—— 但该步与全文读数所依赖的 exp:000028 在 experiments 台账里 status=voided、void_reason_code=superseded，作废原文写明：2-switch BFS 的 etsolve.canonical 去重不是严格同构不变量，类数偏大（(8,3)=12 应为 6、(9,4)=36 应为 16），读数不可用，已由 exp:000029（e-num-000018，精确回溯 iso 去重）取代。稿件全文（第一步、第二步「逐张精确计数」、第四步 sat_T_*/K_min_* 读数）引的都是 000028 的数，随后各步与第四步对回命题因此全部失去依据。最小补法：改用有效并已对账的 exp:000029 程序（code/exp/exp-000029.py，sha af4390bb…）重做同构类枚举，重报各层 with_weak/with_strong/sat_T_*/K_min_* 与 check 读数，并据此重写第 1 步与第 4 步（第 2、3 步的判定描述也需按 000029 的见证搜索实际实现重述）。\\n\\n已核过并确认无误的部分（供改稿参照）：稿件 ## 命题 与 statements 000096 statement_full 逐字一致；code/exp/exp-000028.py 在盘且 sha256 与稿件所写一致（33268382…）；work/E/exp-000028-out.json 在盘；稿件第四步列的 sat_T_弱={2},{2},{3},{2},{4}、K_min^弱=3,4,3,4,3、n=9 的 {4}/4、3|n 的 T_强/K_min^强 与 000028 输出文件里的 checks 读数一致（数值本身与 000028 吻合，问题在 000028 的枚举完备性依据已作废）。另注一笔不是本次 findings 的读数：out/experiments/exp-000028/exhaustion.md 在盘上不存在（out/experiments 只有 000000–000019 的子目录），穷举三块报告这一档材料缺。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-10\\\\runs\\\\V-20261222-024918-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 20, \"stop_reason\": \"final\", \"summons\": []}",
- "payload_sha256": "576707f57c3504ce46325c3458715d1076d58259e8e3cd47a284a5d1abd505c9",
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：有毛病（实质缺陷落在第 2 步，defect_step=2）。另有一处记录必须当场纠正。\\n\\n一、先纠正一条已落盘的错误记录\\n第 25 步我调 verify_proof 时漏传 readonly_facts，工具据此落下 u-000145（verifications/pending/7c5c58dbd3e33136896abd18bc00312ea40725e9869e4a731ff136fea6891302.jsonl），判「有毛病」但两条 finding 的理由写成「只读输入不可见实验行/报告/程序读数」—— 这不成立：本趟我实读了 code/exp/exp-000001.py、code/exp/exp-000000.py、out/experiments/000001/exhaustion.md、out/exp-logs/exp-000001.log 与 experiments:000001 那一行。第 26 步带 readonly_facts 再调被 already_judged 短接（复用 u-000145），第 29 步 force_recheck 不在 schema 允许键里被拒，同一 sha 无法改判。故这一 sha 的台账只能停在 u-000145：请把它的档（有毛病）保留，但把它的两条 finding 依据作废，改读下面的实质重审。\\n\\n二、实质重审（manuscripts/F/f-proof-000017.md，正文 sha 7c5c58db…，逐条重读）\\n① 上一轮（u-000144）指的第 4 步奇偶性：已按 finding 改对。n 奇 ⇒ n−1 偶 ⇒ k 与 n−1−k 同奇偶 ⇒ kk=min(k,n−1−k) 与 k 同奇偶；n 奇且 nk 偶 ⇒ k 偶 ⇒ kk 偶 ⇒ n·kk 偶；n 偶时自动。S={±1,…,±⌊kk/2⌋}∪{n/2} 的基数对 kk 偶/奇分别为 kk、kk，n/2 不与 ±1..±(kk−1)/2 相撞的核对也对（kk ≤ n−1）。\\n② 第 1 步的判据锚定与盘上文件对得上：code/exp/exp-000000.py 第 47–50 行 kk = min(k, n-1-k)；base = rtlib.regular_classes(n, kk)；if k > kk 取补图；PAIRS 恰为命题列的 17 对。code/exp/exp-000001.py 是薄包装，其 RT_ENV 的 driver_sha256=b926b924… 与盘上 driver 一致、code_hash 与 experiments:000001 一致。\\n③ 第 5/6 步的闭式与边界与日志一致：(12,7) total_classes=1547（(12,4) 共用 kk=4 的同一份枚举）；17 对在日志里逐对跑完，disagree=0，bound.pairs_run=17。\\n④ 未消的缺陷（判有毛病之据）· 第 2 步：exp:000001 运行时的支撑库 rtlib.py（日志 RT_ENV 记 rtlib_sha256=3b2ef2a4…）不在盘上 —— fs.stat exists=false、code/exp/ 的 22 个文件里没有、全盘 *.py 搜不到 def regular_classes / def canonical。因此第 2 步「前提一（2-switch 连通定理）」与第 3 步「前提二（canonical() 是严格同构不变量）」既无在册 id（依赖段为空、被引面 0 条）、也无同段推导或可读实现可核；第 4 步「由前提一…由前提二…」与第 7 步的穷尽性收口全压在它们上，而第 7 步结论按无条件写出、未标「在前提一、前提二下」。需补：原运行时版本的 rtlib.py（sha 3b2ef2a4…）的可读落盘，或把两条前提写成在册引用/同段可核论证，并在第 7 步写明条件性。改完 sha 变，可重新送审。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\V-20261220-160526-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 32, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "0ad21fd6c813bda5a3ba24465bac649cf2251ad4e76a6451d2c683faaf2e3150",
  "readings": {},
  "role": "V",
  "status": "done",

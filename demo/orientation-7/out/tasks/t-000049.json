@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-20T15:58:24+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4796,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"G 第 2 轮成文收口完成：5 条 open findings 全部处置，documents 000000 status=accepted，签名钉在现行 main.tex sha 上。\\n\\n【一、5 条 finding 逐条处置】（全部按 suggestion 改，无一条走「不改」路）\\n- 000000（warning，sec3b.tex:127–130 的 13 个内部编号注释块落在 \\\\appendix 之前）：处置方式被框架反真空下限（body_citations_missing：sec3b.tex 里唯一含 stmt:/lit: 的就是这 4 行注释，删掉它该文件就成零引用文件，而 MAPPING.json 已有 12 行 ⇒ 受控拒）挡住。改为等价且更干净的路：把 sec3b.tex 全文逐字并入 main.tex（\\\\subsection{ssec:weak}、thm:weak-good、thm:weak-threshold、\\\\subsection{ssec:kw}、thm:kw-min、\\\\section{Discussion}、汇总表、参考文献，逐段 fs.edit 逐字搬运，数学表述一字未改），然后删 \\\\input{sec3b}、fs.delete out/package/sec3b.tex。结果：注释块随之消失，fs.search 在 main.tex 第 1–412 行（正文）0 命中内部编号，唯一命中在 main.tex:419（\\\\appendix 在 413）；label 唯一（20 个 label 各一行，fs.search 核过），顺带也解掉了 M 转来的两条映射投诉（重复 label / mapping_orphan）。\\n- 000001（warning，main.tex:76 括注提到 'Some of the underlying statements write \\\\mathcal K_n'）：整段括注删去，第 2 节只留 'The feasible set is $\\\\Fn=\\\\{\\\\ldots\\\\}$; it is empty for $n\\\\le 2$.'；记号全篇统一 $\\\\Fn$。claims 侧已核对 documents 000000 的 12 条 claim 文本，无 \\\\mathcal K_n 同款，无需同步改。\\n- 000002（info，引言第 2 条 bullet 尾 'and it is void for $3\\\\nmid n$' 与前提 'For $3\\\\mid n$' 错位）：删去该分句（该信息在 Table~\\\\ref{tab:summary} 的 3∤n 行、§3.3 与 claim-7 都还在），bullet 现在只讲 3|n。\\n- 000003（info，附录无 'Computational evidence' 一节）：按 suggestion 第一种做法，在 \\\\appendix 之后加一行 \\\\noindent\\\\textbf{Computational evidence.} None is used in this paper…（与 §4 原句一致）；不新增实验、不设空的 Appendix A。\\n- 000004（warning，lem:cd-one 起句 'This lemma is first stated here.' 是编辑期残留）：删去该句，改写成指更早环境的一句 'This lemma records steps (1)--(3) of the proof of Theorem~\\\\ref{thm:equivalence}.'（承重环境的依据仍写明，数学表述未改）。\\n\\n【二、重编回执（现行）】out/package/COMPILE-RECEIPT.json：tex_sha256=f7defc8e4b14e6cee836c7ae5ba490a172201bd4d830296c33c87d4e2583f5d9（fs.stat 复核盘上 main.tex 同值，57977 bytes），pages=15，pdf_bytes=331722，pdf_sha256=41b2bf3bc174280495568bf55f67fa1b08c3da137d6961dfab9f0e0a5a8fe8fa，exit_codes=[0,0]，compiled_at=2026-12-20T15:54:22；仅 3 处 underfull 读数、正文段无 >20pt 的 Overfull。\\n\\n【三、MAPPING 与附录同版】按台账现读重跑 doc.write_mappi",
+ "payload_sha256": "bf136f6c77040f910cb538da1c2b55e325aa6ced41b81813150c9c38559b4150",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-000049"
+}

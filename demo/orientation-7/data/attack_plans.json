@@ -3,13 +3,13 @@
   "rows": [
     {
       "plan_id": "000000",
-      "problem": "对整数 n ≥ 4，比较 stmt:000024 给出的弱版本全称阈值 T_弱(n) 与 stmt:000026 给出的弱版本极小存在阈值 K_min^弱(n)：证明 n∈{4,5,7} 时 T_弱(n)<K_min^弱(n)；n∈{6,9,11} 时 T_弱(n)=K_min^弱(n)；n≥8 且 n∉{9,11} 时 T_弱(n)>K_min^弱(n)。",
-      "problem_key": "weak-tri-threshold-vs-kmin-comparison",
+      "problem": "修复命题 000005 的证明第 1 步记号混用（kk 与 k）：按 V 判词 v-000020，把搜索空间/分支条件一律按补图降维后的枚举度数 kk 表述（kk≥3 用 2-switch BFS + canonical() 去重；kk≤2 走闭式）；落一份 F 证明手稿 manuscripts/F/f-proof-<新稿号>.md 并送 V 重审拿干净的「成立」。",
+      "problem_key": "stmt-000005-step1-kk-notation-fix",
       "for_question_id": null,
-      "status": "attacking",
-      "rounds": 1,
+      "status": "stalled",
+      "rounds": 4,
       "budget": {
-        "max_rounds": 5,
+        "max_rounds": 4,
         "max_parallel_subgoals": 2,
         "max_persist_attempts": 3,
         "max_depth": 2
@@ -17,21 +17,21 @@
       "subgoals": [
         {
           "sid": "s1",
-          "text": "从 stmt:000024 与 stmt:000026 写出 n≥4 时 T_弱(n) 与 K_min^弱(n) 的显式取值公式（偶/≡1 mod 4/≡3 mod 4 三种），并在 n∈{4,5,6,7,9,11} 上逐项代入求值",
+          "text": "核到程序分支判据（code/exp/exp-000000.py 第 47–49 行：kk=min(k,n-1-k)；base=rtlib.regular_classes(n,kk)；k>kk 时取补图）并落 F 证明手稿 manuscripts/F/f-proof-<新稿号>.md：命题照 000005 原文，证明正文只改记号 —— 搜索空间分支条件改成 kk≥3 用 2-switch BFS + canonical() 去重、kk≤2 走度数闭式；并列的「其一，当 k≥3 时…」与「二是 k≤2 时的度数闭式」「已由 k≤2 的闭式覆盖」一并改成 kk。",
           "owner": "F",
           "status": "in_progress",
           "evidence_ids": [],
           "experiment_ids": [],
           "proof_experiment_ids": [],
           "blocked_reason": "",
-          "attempts": 1,
+          "attempts": 4,
           "negation_kind": null,
-          "testable": "每个公式与 stmt:000024、stmt:000026 原文逐字一致；六个有限情形的数值与代入结果相符（T_弱=n/2, (n−1)/2, (n−3)/2；K_min^弱=3 或 4）",
+          "testable": "attack.step 返回 manuscript_path；该稿正文含「kk ≥ 3 时用 2-switch BFS + canonical() 去重」与「kk ≤ 2 时走度数闭式」，且不再出现用原始度数 k 描述枚举分支的混用句。",
           "in_flight": false
         },
         {
           "sid": "s2",
-          "text": "证明有限情形：n∈{4,5,7} 时 T_弱(n)<K_min^弱(n)，n∈{6,9,11} 时 T_弱(n)=K_min^弱(n)",
+          "text": "送 V 重审这份 F 手稿（verify_proof：proof_manuscript 给这一份稿、不传 statement_id / proof_no），拿干净的「成立」并回报判词、v 号、台账行与改后正文 sha。",
           "owner": "F",
           "status": "todo",
           "evidence_ids": [],
@@ -40,20 +40,7 @@
           "blocked_reason": "",
           "attempts": 0,
           "negation_kind": null,
-          "testable": "六个 n 各自代入 s1 的显式公式后，不等号/等号方向成立（2<3, 2<4, 2<4 与 3=3, 4=4, 4=4）"
-        },
-        {
-          "sid": "s3",
-          "text": "证明 n≥8 且 n∉{9,11} 时 T_弱(n)>K_min^弱(n)：分偶 n≥8、n≡1 mod 4 且 n≥13、n≡3 mod 4 且 n≥15 三支给出下界并与 K_min^弱∈{3,4} 比较",
-          "owner": "F",
-          "status": "todo",
-          "evidence_ids": [],
-          "experiment_ids": [],
-          "proof_experiment_ids": [],
-          "blocked_reason": "",
-          "attempts": 0,
-          "negation_kind": null,
-          "testable": "三支分别给出 T_弱(n) ≥ 4 / ≥ 6 / ≥ 6，均严格大于对应的 K_min^弱(n)（偶 3，奇 4），且覆盖 n≥8 除 9、11 外全部 n"
+          "testable": "V 的判词为「成立」且 verifications 台账（000005.jsonl 或 pending/<正文sha>.jsonl）新增一行，其 proof_sha256 等于改后正文 sha。"
         }
       ],
       "history": [
@@ -62,26 +49,28 @@
           "sid": "s1",
           "action": "proof",
           "outcome": "progress",
-          "detail": "论证（（未声明））：7 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；手稿登记：`manuscripts/F/f-proof-000019.md`（一稿一份，正文 sha 1c63fbe474eb…）；这一条还没有 statements 行 —— 等 B 在 V 签之后收录（既有认领路径）；登记那一刻手上的稿：`manuscript_source=param`、1818 字、依赖段 2 行、正文引用 2 条；V 签：待签（这一份正文还没有一份能算数的签（state=unsigned）：这一版（1c63fbe474eb…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000019.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000000.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：mss:000019（手稿 manuscripts/F/f-proof-000019.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=弱版本全称阈值 T_弱(n) 与极小存在阈值 K_min^弱(n) 的相对位置）",
-          "evidence": [],
-          "at": "2026-12-22T01:57:11+08:00",
+          "detail": "论证（（未声明））：7 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；手稿登记：`manuscripts/F/f-proof-000017.md`（一稿一份，正文 sha 8fd08222e0db…）；在册 `stmt:000005`（档位 `proof`）；登记那一刻手上的稿：`manuscript_source=param`、1866 字、依赖段 0 行；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（8fd08222e0db…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000017.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000000.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000005（手稿 manuscripts/F/f-proof-000017.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=F 修 000005 第 1 步 kk 记号（V 判词 v-000020））",
+          "evidence": [
+            "stmt:000005"
+          ],
+          "at": "2026-12-20T15:37:14+08:00",
           "product_detail": {
             "product": "proof",
-            "label": "弱版本全称阈值 T_弱(n) 与极小存在阈值 K_min^弱(n) 的相对位置",
+            "label": "F 修 000005 第 1 步 kk 记号（V 判词 v-000020）",
             "self_assessment": {
               "comprehensive": "comprehensive",
               "enough_output": "some_output",
               "partial_output": "partial_output",
-              "next_move": "落完 manuscripts/F/f-proof-<稿号>.md 后立刻派 V 审这一份手稿（只点 manuscript_path，不给命题号）；同轮生成的文件窗口只此一份，够直接。",
-              "why": "两个在册定理给出了完整显式取值，比较是纯代入，全部情形已覆盖；尚未拿到 V 签，故 enough_output=some_output。"
+              "next_move": "把本轮落成的 F 手稿 manuscripts/F/f-proof-<新稿号>.md 立刻派 V 用 verify_proof（proof_manuscript 给这一份稿，不传 statement_id）重审，取干净「成立」；拿到后回报改前原文→改后文字、稿路径、正文 sha、V 判词与 v 号。",
+              "why": "本轮只做 v-000020 指定的一处记号修正，不重证整条命题、不重跑 E 实验；稿尚未送 V，所以 enough_output=some_output。"
             },
-            "proposition": "设 n ≥ 4 为整数，记 K_n = {k ∈ Z : 2 ≤ k ≤ n−1，nk 为偶数}。设 T_弱(n) 为 stmt:000024 的弱版本全称阈值（n ≥ 4 时存在且唯一），设 K_min^弱(n) 为 stmt:000026 的弱版本极小存在阈值。则：(1) 若 n ∈ {4,5,7}，则 T_弱(n) < K_min^弱(n)；(2) 若 n ∈ {6,9,11}，则 T_弱(n) = K_min^弱(n)；(3) 若 n ≥ 8 且 n ∉ {9,11}，则 T_弱(n) > K_min^弱(n)。",
+            "proposition": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,2),(12,3),(12,7),(12,8),(12,9),(12,10),(12,11),(15,12),(15,14)}；则 G 存在 K_3-因子 当且仅当 G 存在全局三角定向（每顶点恰在一个有向 3-圈中）。",
             "steps": [
               {
                 "n": 1,
-                "text": "由 stmt:000024，对每个整数 n ≥ 4，T_弱(n) 存在且唯一，其取值按 n 的模 4 余数分档：n 为偶数时 T_弱(n) = n/2；n ≡ 1 (mod 4) 时 T_弱(n) = (n−1)/2；n ≡ 3 (mod 4) 时 T_弱(n) = (n−3)/2。",
+                "text": "记号与搜索空间（按 V 判词 v-000020 更正记号）：设 (n,k) 取自命题所列 17 对，记 kk := min(k, n−1−k) 为补图对称降维后的枚举度数。搜索空间是所列每一对 (n,k) 的全部 k-正则简单图同构类：程序 regular_classes 对度数 kk 的正则简单图逐一枚举（非抽样），当 k > kk 时取补图得到 k-正则类（同构类数守恒）。分支判据一律按 kk 表述：kk ≥ 3 时用 2-switch BFS + canonical() 去重；kk ≤ 2 时走度数闭式（kk=0 为空图、kk=1 为完美匹配、kk=2 为长度不小于 3 的圈分拆）。程序 code/exp/exp-000000.py 的对应判据是：kk = min(k, n - 1 - k)；base = rtlib.regular_classes(n, kk)；if k > kk: 取补图。",
                 "cites": [
-                  "stmt:000024"
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
@@ -89,31 +78,25 @@
               },
               {
                 "n": 2,
-                "text": "由 stmt:000026，对每个整数 n ≥ 4：n 为偶数时 K_min^弱(n) = 3；n 为奇数（此时 n ≥ 5）时 K_min^弱(n) = 4。",
-                "cites": [
-                  "stmt:000026"
-                ],
-                "assumption": false,
-                "role": "推导步",
+                "text": "前提一（2-switch 连通定理）：任一正则度序列的全部标号实现都可以由 2-switch 互相到达。",
+                "cites": [],
+                "assumption": true,
+                "role": "前提步",
                 "problem": ""
               },
               {
                 "n": 3,
-                "text": "逐一代入第 1、2 步的取值：n=4 时 T_弱=2、K_min^弱=3，故 2<3；n=5 时 T_弱=2、K_min^弱=4，故 2<4；n=6 时 T_弱=3、K_min^弱=3，故 3=3；n=7 时 T_弱=2、K_min^弱=4，故 2<4；n=9 时 T_弱=4、K_min^弱=4，故 4=4；n=11 时 T_弱=(11−3)/2=4、K_min^弱=4，故 4=4。于是 n∈{4,5,7} 时 T_弱<K_min^弱，n∈{6,9,11} 时 T_弱=K_min^弱。",
-                "cites": [
-                  "stmt:000024",
-                  "stmt:000026"
-                ],
-                "assumption": false,
-                "role": "推导步",
+                "text": "前提二：canonical() 是严格的同构不变量：它以最小邻接编码作为代表，并在个体化细化中遍历所有着色分支。",
+                "cites": [],
+                "assumption": true,
+                "role": "前提步",
                 "problem": ""
               },
               {
                 "n": 4,
-                "text": "设 n ≥ 8 为偶数。由第 1 步 T_弱(n)=n/2，由第 2 步 K_min^弱(n)=3；由 n ≥ 8 得 n/2 ≥ 4 > 3，故 T_弱(n) > K_min^弱(n)。",
+                "text": "穷尽性（kk ≥ 3 分支）：由前提一与前提二，当 kk ≥ 3 时，程序从一个循环图种子出发，对每张代表图枚举其全部合法的 2-switch 邻图并做广度优先搜索；这一搜索遍历该 kk-正则度序列的全部标号实现，去重时每个同构类恰好得到一个代表，既不遗漏也不重复。",
                 "cites": [
-                  "stmt:000024",
-                  "stmt:000026"
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
@@ -121,10 +104,9 @@
               },
               {
                 "n": 5,
-                "text": "设 n ≡ 1 (mod 4) 且 n ≥ 13。由第 1 步 T_弱(n)=(n−1)/2 ≥ 6，由第 2 步（n 为奇）K_min^弱(n)=4；故 T_弱(n) > K_min^弱(n)。",
+                "text": "补图对称与度数闭式（kk ≤ 2）：为了压缩枚举量，只用两种不改变同构类数的手段：一是补图对称，即把度数 k 降到 kk=min(k,n−1−k)，同构类数保持不变；二是 kk ≤ 2 时的度数闭式（0-正则图为空图，1-正则图就是完美匹配，2-正则图就是长度不小于 3 的圈分拆）。",
                 "cites": [
-                  "stmt:000024",
-                  "stmt:000026"
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
@@ -132,10 +114,9 @@
               },
               {
                 "n": 6,
-                "text": "设 n ≡ 3 (mod 4) 且 n ≥ 15。由第 1 步 T_弱(n)=(n−3)/2 ≥ 6，由第 2 步（n 为奇）K_min^弱(n)=4；故 T_弱(n) > K_min^弱(n)。",
+                "text": "枚举范围与边界：枚举范围是命题列表里的 17 对 (n,k)，程序对它们逐对跑完，没有抽样；n=15 时只用到 (15,12) 与 (15,14) 两对（其补图分别为 2-正则与 0-正则，已由 kk ≤ 2 的闭式覆盖），(15,6)、(15,8) 等其它 15 顶点配对不在命题列表之内。(12,4) 之所以不单独出读数，是因为它与 (12,7) 共用同一份 4-正则补图枚举：12 顶点 4-正则简单图共有 1547 个同构类，正是 (12,7) 那一行读数的 total_classes，所以 (12,4) 的类并未漏掉，也不必补跑；不在命题列表内的 (12,5)、(12,6) 与 (15,10) 才因对应的补图类数过大而没有跑，它们并非必需的读数。",
                 "cites": [
-                  "stmt:000024",
-                  "stmt:000026"
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
@@ -143,10 +124,9 @@
               },
               {
                 "n": 7,
-                "text": "合并：n ≥ 8 中，偶数由第 4 步覆盖；奇数的模 4 余数只能为 1 或 3 ⇒ 属于 n ∈ {9,13,17,…} 或 n ∈ {11,15,19,…}；其中 n=9 与 n=11 已由第 3 步判为取等，余下的分别由第 5、6 步判为严格大于。连同第 3 步的六个有限情形，命题 (1)(2)(3) 全部成立。",
+                "text": "结论：在以上枚举与边界之内，对每张连通无桥的 k-正则代表图分别判定是否存在 K_3-因子与是否存在全局三角定向；逐一比对后可知，这两个判定在全部已枚举的类上结论一致（exp:000001 的 result 为 supports）。既然枚举穷尽所列各对 (n,k) 的全部同构类，所列各对 (n,k) 上「G 存在 K_3-因子 当且仅当 G 存在全局三角定向」成立。",
                 "cites": [
-                  "stmt:000024",
-                  "stmt:000026"
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
@@ -154,11 +134,12 @@
               }
             ],
             "problems": [],
-            "proposition_kind": "corollary"
+            "proposition_kind": "theorem"
           },
           "product": "proof",
           "strategy": "",
           "best_partial": [],
+          "statement_id": "000005",
           "v_sign": {
             "state": "waiting",
             "label": "待签",
@@ -167,7 +148,7 @@
             "ledger": "",
             "submitted": false,
             "skipped": false,
-            "why": "这一份正文还没有一份能算数的签（state=unsigned）：这一版（1c63fbe474eb…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差"
+            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（8fd08222e0db…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差"
           },
           "delivery": {
             "checked": true,
@@ -188,150 +169,64 @@
             "comprehensive": "comprehensive",
             "enough_output": "some_output",
             "partial_output": "partial_output",
-            "next_move": "落完 manuscripts/F/f-proof-<稿号>.md 后立刻派 V 审这一份手稿（只点 manuscript_path，不给命题号）；同轮生成的文件窗口只此一份，够直接。",
-            "why": "两个在册定理给出了完整显式取值，比较是纯代入，全部情形已覆盖；尚未拿到 V 签，故 enough_output=some_output。"
+            "next_move": "把本轮落成的 F 手稿 manuscripts/F/f-proof-<新稿号>.md 立刻派 V 用 verify_proof（proof_manuscript 给这一份稿，不传 statement_id）重审，取干净「成立」；拿到后回报改前原文→改后文字、稿路径、正文 sha、V 判词与 v 号。",
+            "why": "本轮只做 v-000020 指定的一处记号修正，不重证整条命题、不重跑 E 实验；稿尚未送 V，所以 enough_output=some_output。"
           },
           "report_path": "work/F/attack-000000.md",
           "proof_mode": "registered",
           "proof_registered": true,
           "proof_rewritten": false,
-          "proof_sha256": "1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed",
+          "proof_sha256": "8fd08222e0dbe734dab7fb5b9890c43d058784561c2855b87d8cd10fab46c196",
           "proof_label": "F 攻坚 000000 子目标 s1",
           "proof_section_hashes": {
-            "## 命题": "b94d3decd69992e1f9a5fdaee8edb4faacf07e91a7e2ec3b0cde40fde7d2847b",
-            "## 证明": "1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed",
-            "## 依赖": "ded2486d234188b702249739b090988115ea20988f36c7445309fc15d03d3599"
+            "## 命题": "fab0de656c18dd4b5bc182b0969169536281aeaf1d61d612a577a41bf643e20d",
+            "## 证明": "8fd08222e0dbe734dab7fb5b9890c43d058784561c2855b87d8cd10fab46c196",
+            "## 依赖": "03668cfdd030872c43a97a972ce663b3a2f11df8bf167f783501b5b8ea1eb320"
           },
           "manuscript_migrated": false,
-          "manuscript_path": "manuscripts/F/f-proof-000019.md",
-          "manuscript_id": "000019",
+          "manuscript_path": "manuscripts/F/f-proof-000017.md",
+          "manuscript_id": "000017",
           "manuscript_id_source": "given",
           "review_rounds": {
             "checked": true,
-            "manuscript": "manuscripts/F/f-proof-000019.md",
-            "proof_sha256": "1c63fbe474eb2ebf80bb5a09f6dd94813d40a4d58960072df2afe02ea98a57ed",
+            "manuscript": "manuscripts/F/f-proof-000017.md",
+            "proof_sha256": "8fd08222e0dbe734dab7fb5b9890c43d058784561c2855b87d8cd10fab46c196",
             "submissions": 0,
             "rounds": 0,
             "items": [],
             "kinds": {},
-            "why": "同一份正文（`manuscripts/F/f-proof-000019.md` / 1c63fbe474eb…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
+            "why": "同一份正文（`manuscripts/F/f-proof-000017.md` / 8fd08222e0db…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
             "legacy_rows": 0
           }
-        }
-      ],
-      "depth": 0,
-      "parent_plan_id": null,
-      "best_partial": "已进行 1 轮。子目标进展（按'离终结有多近'排序）：\n- s1（owner=F，status=in_progress）: 从 stmt:000024 与 stmt:000026 写出 n≥4 时 T_弱(n) 与 K_min^弱(n) 的显式取值公式（偶/≡1 mod 4/≡3 mod 4 三种），并在 n∈{4,5,6,7,9,11} 上逐项代入求值\n- s2（owner=F，status=todo）: 证明有限情形：n∈{4,5,7} 时 T_弱(n)<K_min^弱(n)，n∈{6,9,11} 时 T_弱(n)=K_min^弱(n)\n- s3（owner=F，status=todo）: 证明 n≥8 且 n∉{9,11} 时 T_弱(n)>K_min^弱(n)：分偶 n≥8、n≡1 mod 4 且 n≥13、n≡3 mod 4 且 n≥15 三支给出下界并与 K_min^弱∈{3,4} 比较\n**以上均为过程记录**：标了 supported_not_proved 或只有 experiment_ids 的条目都还不是证明。",
-      "created_at": "2026-12-22T01:56:55+08:00",
-      "updated_at": "2026-12-22T01:57:12+08:00",
-      "created_by": "agent-F-F-cmp-weakmin",
-      "report_path": "work/F/attack-000000.md",
-      "instance_code": "t-000029",
-      "created_by_task": "t-000029"
-    },
-    {
-      "plan_id": "000001",
-      "problem": "对一切整数 n ≥ 4，T_强(n) ≥ T_弱(n)，且等号成立当且仅当 n ∈ {6,9}（n=3 与 n≤2 二者同取空值）。读数来源：T_强 由 stmt:000027（3|n）、stmt:000023 / stmt:000064（3∤n）给出；T_弱 由 stmt:000024 给出。",
-      "problem_key": "strong-vs-weak-triangular-threshold-inequality",
-      "for_question_id": null,
-      "status": "attacking",
-      "rounds": 1,
-      "budget": {
-        "max_rounds": 6,
-        "max_parallel_subgoals": 3,
-        "max_persist_attempts": 3,
-        "max_depth": 2
-      },
-      "subgoals": [
-        {
-          "sid": "s1",
-          "text": "情形 3∤n, n≥4：由 T_强(n)=n−1（stmt:000064(1)）与 T_弱(n)≤n/2（stmt:000024(1)）证 T_强(n) > T_弱(n) 严格成立",
-          "owner": "F",
-          "status": "in_progress",
-          "evidence_ids": [],
-          "experiment_ids": [],
-          "proof_experiment_ids": [],
-          "blocked_reason": "",
-          "attempts": 1,
-          "negation_kind": null,
-          "testable": "对 n=4..60 且 3∤n 数值核对 n−1 > n/2 ≥ T_弱(n)，且证明中每一步只引在册 stmt 或显式前提",
-          "in_flight": false,
-          "tried_strategies": [
-            "套用已知定理"
-          ]
         },
         {
-          "sid": "s2",
-          "text": "情形 3|n, n≡0 mod 6：令 n=6m，证 T_强(n)=4m−1（stmt:000027(2)）、T_弱(n)=3m（stmt:000024(1)），差 = m−1 ≥ 0，等号 iff m=1 即 n=6",
-          "owner": "F",
-          "status": "todo",
-          "evidence_ids": [],
-          "experiment_ids": [],
-          "proof_experiment_ids": [],
-          "blocked_reason": "",
-          "attempts": 0,
-          "negation_kind": null,
-          "testable": "代入 n=6,12,18,... 数值差 m−1，并核 n/2∈K_n；m=1 时差为 0 其余为正"
-        },
-        {
-          "sid": "s3",
-          "text": "情形 3|n, n≡3 mod 6：令 n=6m+3 (m≥1)，证 T_强(n)=4m，按 m 的奇偶分得 T_弱(n)=3m（n≡3 mod 4）或 3m+1（n≡1 mod 4），差 ≥ 0 且等号 iff m=1 即 n=9",
-          "owner": "F",
-          "status": "todo",
-          "evidence_ids": [],
-          "experiment_ids": [],
-          "proof_experiment_ids": [],
-          "blocked_reason": "",
-          "attempts": 0,
-          "negation_kind": null,
-          "testable": "对 n=9,15,21,27,... 数值核对差与等号位置；m 偶时差 = m > 0，m 奇时差 = m−1，仅 m=1 为 0"
-        },
-        {
-          "sid": "s4",
-          "text": "合成主命题并落成手稿 manuscripts/F/f-proof-<稿号>.md（含 ## 命题 / ## 证明 / ## 依赖），派 V 审并取得「成立」签",
-          "owner": "F",
-          "status": "todo",
-          "evidence_ids": [],
-          "experiment_ids": [],
-          "proof_experiment_ids": [],
-          "blocked_reason": "",
-          "attempts": 0,
-          "negation_kind": null,
-          "testable": "F.step 返回 manuscript_path 与 v_sign；V 签结论为成立"
-        }
-      ],
-      "history": [
-        {
-          "round": 1,
+          "round": 2,
           "sid": "s1",
           "action": "proof",
           "outcome": "progress",
-          "detail": "论证（套用已知定理）：7 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；手稿登记：`manuscripts/F/f-proof-000020.md`（一稿一份，正文 sha 89c9f77c232d…）；这一条还没有 statements 行 —— 等 B 在 V 签之后收录（既有认领路径）；登记那一刻手上的稿：`manuscript_source=param`、3333 字、依赖段 5 行、正文引用 5 条；V 签：待签（这一份正文还没有一份能算数的签（state=unsigned）：这一版（89c9f77c232d…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000020.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000001.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：mss:000020（手稿 manuscripts/F/f-proof-000020.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=强/弱三角定向全称阈值比较：T_强(n) ≥ T_弱(n)，等号当且仅当 n∈{6,9}）",
-          "evidence": [],
-          "at": "2026-12-22T01:57:53+08:00",
+          "detail": "论证（（未声明））：7 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；证明重写：`manuscripts/F/f-proof-000017.md`（一稿一份，正文 sha ce4b7386f8af…）；在册 `stmt:000005`（档位 `proof`）；只换了 `## 证明` 那一节（命题正文逐字节未动、没再登记）；登记那一刻手上的稿：`manuscript_source=param`、2485 字、依赖段 0 行；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（ce4b7386f8af…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000017.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000000.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000005（手稿 manuscripts/F/f-proof-000017.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=F 修 000005 第 1 步 kk 记号＋按 V 判词补第 4/7 步）",
+          "evidence": [
+            "stmt:000005"
+          ],
+          "at": "2026-12-20T15:49:43+08:00",
           "product_detail": {
             "product": "proof",
-            "label": "强/弱三角定向全称阈值比较：T_强(n) ≥ T_弱(n)，等号当且仅当 n∈{6,9}",
-            "strategy": "套用已知定理",
-            "why_strategy": "由在册的 T_强 分情形闭式（stmt:000027、stmt:000064）与 T_弱 闭式（stmt:000024）直接做初等情形比较，不需新的数论或图论引理。",
+            "label": "F 修 000005 第 1 步 kk 记号＋按 V 判词补第 4/7 步",
+            "manuscript_id": "000017",
             "self_assessment": {
               "comprehensive": "comprehensive",
               "enough_output": "some_output",
               "partial_output": "partial_output",
-              "next_move": "本轮已把主命题的证明落成手稿；下一步派 V 审这一份稿（verify_proof，只点 proof_manuscript），按 V 的两态结论收口。",
-              "why": "证明依赖全部由在册 pre_theorem 级命题与概念支撑，四类情形穷尽且等号条件已核实；剩余工作只是 V 签。"
+              "next_move": "改稿已按 V 的两条 finding 补好（第 4 步补循环图种子存在性、第 7 步限定结论范围），下一步立刻派 V 重审同一份稿 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no）取干净「成立」",
+              "why": "上一轮 V 判「有毛病」（u-000143），本轮只动被点名的第 4、7 步，不改命题、不改 kk 记号那部分（V 已确认改净）。"
             },
-            "proposition": "设 n 为整数且 n ≥ 4。记 T_强(n) 为按 stmt:000033 的陈述定义的强三角定向全称阈值，T_弱(n) 为按 stmt:000024 的陈述定义的弱三角定向全称阈值。则对每个整数 n ≥ 4，T_强(n) 与 T_弱(n) 都有定义（取整数），且 T_强(n) ≥ T_弱(n)；其中等号成立当且仅当 n ∈ {6, 9}。",
+            "proposition": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,2),(12,3),(12,7),(12,8),(12,9),(12,10),(12,11),(15,12),(15,14)}；则 G 存在 K_3-因子 当且仅当 G 存在全局三角定向（每顶点恰在一个有向 3-圈中）。",
             "steps": [
               {
                 "n": 1,
-                "text": "记号与前提。设 n ≥ 4 为整数；按 stmt:000025 记 K_n := {k ∈ Z : 2 ≤ k ≤ n−1 且 nk 为偶数}。按 stmt:000024 第 (1) 款（n ≥ 4 时）T_弱(n) = max{k ∈ K_n : k ≤ n/2} 是 K_n 中唯一满足弱版本全称阈值条件的整数，故 T_弱(n) ≤ n/2。按 stmt:000033 的陈述，T_强(n) 在 {t ∈ K_n : t 满足条件 (a)(b)} 为单点集时取该唯一元素。关于 T_强(n) 的取值：若 3 ∤ n，由 stmt:000064 第 (1) 款得 T_强(n) = n−1；若 3 | n，则 n ≥ 4 蕴含 n ≥ 6，由 stmt:000027 第 (2) 款得 T_强(n) = t*(n) := max{k ∈ K_n : k < 2n/3}，且 n ≡ 0 (mod 6) 时 t*(n) = 2n/3 − 1，n ≡ 3 (mod 6) 时 t*(n) = 2n/3 − 2。故对每个 n ≥ 4，T_强(n) 与 T_弱(n) 都是确定存在的整数。",
+                "text": "记号与搜索空间（按 V 判词 v-000020 更正记号）：设 (n,k) 取自命题所列 17 对，记 kk := min(k, n−1−k) 为补图对称降维后的枚举度数。搜索空间是所列每一对 (n,k) 的全部 k-正则简单图同构类：程序 regular_classes 对度数 kk 的正则简单图逐一枚举（非抽样），当 k > kk 时对每个 kk-正则类取补图得到 k-正则类（同构类数守恒）。分支判据一律按 kk 表述：kk ≥ 3 时用 2-switch BFS + canonical() 去重；kk ≤ 2 时走度数闭式（kk=0 为空图、kk=1 为完美匹配、kk=2 为长度不小于 3 的圈分拆）。程序 code/exp/exp-000000.py 的对应判据是：kk = min(k, n - 1 - k)；base = rtlib.regular_classes(n, kk)；if k > kk: 取补图。",
                 "cites": [
-                  "stmt:000025",
-                  "stmt:000024",
-                  "stmt:000033",
-                  "stmt:000064",
-                  "stmt:000027"
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
@@ -339,32 +234,25 @@
               },
               {
                 "n": 2,
-                "text": "情形 A：3 ∤ n 且 n ≥ 4。由第 1 步 T_强(n) = n−1，且 T_弱(n) ≤ n/2。于是 T_强(n) − T_弱(n) ≥ (n−1) − n/2 = n/2 − 1；由 n ≥ 4 得 n/2 − 1 ≥ 1 > 0，故 T_强(n) > T_弱(n)。因此情形 A 中 T_强(n) ≥ T_弱(n) 成立且等号不成立。",
-                "cites": [
-                  "stmt:000064",
-                  "stmt:000024"
-                ],
-                "assumption": false,
-                "role": "推导步",
+                "text": "前提一（2-switch 连通定理）：任一正则度序列的全部标号实现都可以由 2-switch 互相到达。",
+                "cites": [],
+                "assumption": true,
+                "role": "前提步",
                 "problem": ""
               },
               {
                 "n": 3,
-                "text": "情形 B0：3 | n 且 n ≡ 0 (mod 6)。由 n ≥ 4 且 3 | n，可写 n = 6m，其中 m ≥ 1 为整数。n 为偶数，由 stmt:000024 第 (1) 款 T_弱(n) = n/2 = 3m；由第 1 步（stmt:000027 第 (2) 款）T_强(n) = 2n/3 − 1 = 4m − 1。差为 T_强(n) − T_弱(n) = (4m − 1) − 3m = m − 1。由 m ≥ 1 得 m − 1 ≥ 0，故 T_强(n) ≥ T_弱(n)；等号成立当且仅当 m = 1，即 n = 6。",
-                "cites": [
-                  "stmt:000024",
-                  "stmt:000027"
-                ],
-                "assumption": false,
-                "role": "推导步",
+                "text": "前提二：canonical() 是严格的同构不变量：它以最小邻接编码作为代表，并在个体化细化中遍历所有着色分支。",
+                "cites": [],
+                "assumption": true,
+                "role": "前提步",
                 "problem": ""
               },
               {
                 "n": 4,
-                "text": "情形 B1a：3 | n、n ≡ 3 (mod 6) 且 n ≡ 1 (mod 4)。写 n = 6m + 3，其中 m ≥ 1 为整数；由 6m + 3 ≡ 2m + 3 (mod 4)，n ≡ 1 (mod 4) 等价于 2m ≡ 2 (mod 4)，即 m 为奇数。由 stmt:000024 第 (1) 款（n ≡ 1 (mod 4) 档）T_弱(n) = (n−1)/2 = (6m+2)/2 = 3m + 1；由第 1 步（stmt:000027 第 (2) 款）T_强(n) = 2n/3 − 2 = (4m+2) − 2 = 4m。差为 4m − (3m + 1) = m − 1；由 m ≥ 1 得 m − 1 ≥ 0，故 T_强(n) ≥ T_弱(n)，等号成立当且仅当 m = 1，即 n = 9。",
+                "text": "循环图种子的存在与穷尽性（kk ≥ 3 分支）：由 kk=min(k,n−1−k) 得 1 ≤ kk ≤ n−1，且 n·kk 与 nk 同奇偶（n−1−k 与 k 之和为 n−1，若 n 为奇数则 kk 与 n−1−k 一奇一偶、乘积仍偶；若 n 为偶数则 n·kk 自动为偶），故 n·kk 为偶数。在顶点集 Z_n 上取连接集 S := {±1, …, ±⌊kk/2⌋}（当 kk 为奇数时再并入 n/2；此时 n 必为偶数）——对 kk 偶，|S|=kk 且 (kk/2) < n/2；对 kk 奇，|S|=(kk−1)+1=kk 且 n/2 ∉ {±1,…,±(kk−1)/2}。于是循环图 Cay(Z_n,S) 是 n 顶点的简单 kk-正则图，这说明当前 kk-正则度序列非空，且该循环图种子属于当前 kk-正则度序列。由前提一，当 kk ≥ 3 时，程序从这个循环图种子出发，对每张代表图枚举其全部合法的 2-switch 邻图并做广度优先搜索，这一搜索遍历该 kk-正则度序列的全部标号实现；由前提二，去重时每个同构类恰好得到一个代表，既不遗漏也不重复。",
                 "cites": [
-                  "stmt:000024",
-                  "stmt:000027"
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
@@ -372,10 +260,9 @@
               },
               {
                 "n": 5,
-                "text": "情形 B1b：3 | n、n ≡ 3 (mod 6) 且 n ≡ 3 (mod 4)。写 n = 6m + 3（m ≥ 1）；此时 m 为偶数，由 m ≥ 1 得 m ≥ 2。由 stmt:000024 第 (1) 款（n ≡ 3 (mod 4) 档）T_弱(n) = (n−3)/2 = 6m/2 = 3m；由第 1 步（stmt:000027 第 (2) 款）T_强(n) = 2n/3 − 2 = 4m。差为 4m − 3m = m ≥ 2 > 0，故 T_强(n) > T_弱(n)，等号不成立。",
+                "text": "补图对称与度数闭式（kk ≤ 2）：为了压缩枚举量，只用两种不改变同构类数的手段：一是补图对称，即把度数 k 降到 kk=min(k,n−1−k)，同构类数保持不变；二是 kk ≤ 2 时的度数闭式（0-正则图为空图，1-正则图就是完美匹配，2-正则图就是长度不小于 3 的圈分拆）。由闭式得到的是 kk-正则的全部同构类；当 k > kk 时再逐类取补图，得到度数为 k 的全部 k-正则同构类。闭式只承担枚举，对这些类是否满足等价式的判定仍是逐类进行的（见第 7 步）。",
                 "cites": [
-                  "stmt:000024",
-                  "stmt:000027"
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
@@ -383,10 +270,9 @@
               },
               {
                 "n": 6,
-                "text": "穷尽性与合成。n ≥ 4 的整数按 n 的剩余类分为四类：3 ∤ n（情形 A，第 2 步）；3 | n 且 n ≡ 0 (mod 6)（情形 B0，第 3 步）；3 | n、n ≡ 3 (mod 6) 再按 n mod 4 分成 n ≡ 1 (mod 4)（情形 B1a，第 4 步）与 n ≡ 3 (mod 4)（情形 B1b，第 5 步）。因 3 与 4 互素，这四类互不相交且覆盖一切整数 n ≥ 4。由第 2 步至第 5 步，所有情形均有 T_强(n) ≥ T_弱(n)；等号成立的情形恰为 n = 6（情形 B0 中 m = 1）与 n = 9（情形 B1a 中 m = 1），其余情形均为严格不等式。故对一切整数 n ≥ 4 有 T_强(n) ≥ T_弱(n)，且等号成立当且仅当 n ∈ {6, 9}。",
+                "text": "枚举范围与边界：枚举范围是命题列表里的 17 对 (n,k)，程序对它们逐对跑完，没有抽样；n=15 时只用到 (15,12) 与 (15,14) 两对（其补图分别为 2-正则与 0-正则，已由 kk ≤ 2 的闭式覆盖），(15,6)、(15,8) 等其它 15 顶点配对不在命题列表之内。(12,4) 之所以不单独出读数，是因为它与 (12,7) 共用同一份 4-正则补图枚举：12 顶点 4-正则简单图共有 1547 个同构类，正是 (12,7) 那一行读数的 total_classes，所以 (12,4) 的类并未漏掉，也不必补跑；不在命题列表内的 (12,5)、(12,6) 与 (15,10) 才因对应的补图类数过大而没有跑，它们并非必需的读数。",
                 "cites": [
-                  "stmt:000033",
-                  "stmt:000024"
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
@@ -394,11 +280,9 @@
               },
               {
                 "n": 7,
-                "text": "备注（不在本命题的断言范围内，仅供对照）：n = 3 时由 stmt:000027 第 (1) 款 K_3 = {2} 且 T_强(3) 取空值，由 stmt:000024 第 (2) 款 T_弱(3) 取空值；n ≤ 2 时由 stmt:000024 第 (3) 款 T_弱(n) 取空值，而 stmt:000033 的 T_强(n) 定义以 n ≥ 3 为前提，故 n ≤ 2 时 T_强(n) 的在册状态本稿未核到，不作断言。",
+                "text": "结论（范围与命题假设一致）：程序对枚举出的每张 k-正则代表图先按连通性与无桥性筛选（is_connected 与 is_bridgeless），只对连通无桥的代表图分别判定是否存在 K_3-因子与是否存在全局三角定向。命题的假设正是「G 是 n 顶点连通无桥 k-正则简单图」，故非连通或有桥的类不在命题范围内，其读数与结论无关。对每张连通无桥的 k-正则代表图逐一比对后可知，这两个判定在全部被筛出的类上结论一致（exp:000001 的 result 为 supports、disagree 为 0）。既然枚举穷尽所列各对 (n,k) 的全部 k-正则同构类、筛选又只滤掉不在命题假设内的图，命题所列各对 (n,k) 上「G 存在 K_3-因子 当且仅当 G 存在全局三角定向」成立。",
                 "cites": [
-                  "stmt:000027",
-                  "stmt:000024",
-                  "stmt:000033"
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
@@ -409,8 +293,9 @@
             "proposition_kind": "theorem"
           },
           "product": "proof",
-          "strategy": "套用已知定理",
+          "strategy": "",
           "best_partial": [],
+          "statement_id": "000005",
           "v_sign": {
             "state": "waiting",
             "label": "待签",
@@ -419,7 +304,7 @@
             "ledger": "",
             "submitted": false,
             "skipped": false,
-            "why": "这一份正文还没有一份能算数的签（state=unsigned）：这一版（89c9f77c232d…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差"
+            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（ce4b7386f8af…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差"
           },
           "delivery": {
             "checked": true,
@@ -440,81 +325,444 @@
             "comprehensive": "comprehensive",
             "enough_output": "some_output",
             "partial_output": "partial_output",
-            "next_move": "本轮已把主命题的证明落成手稿；下一步派 V 审这一份稿（verify_proof，只点 proof_manuscript），按 V 的两态结论收口。",
-            "why": "证明依赖全部由在册 pre_theorem 级命题与概念支撑，四类情形穷尽且等号条件已核实；剩余工作只是 V 签。"
+            "next_move": "改稿已按 V 的两条 finding 补好（第 4 步补循环图种子存在性、第 7 步限定结论范围），下一步立刻派 V 重审同一份稿 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no）取干净「成立」",
+            "why": "上一轮 V 判「有毛病」（u-000143），本轮只动被点名的第 4、7 步，不改命题、不改 kk 记号那部分（V 已确认改净）。"
           },
-          "report_path": "work/F/attack-000001.md",
-          "proof_mode": "registered",
-          "proof_registered": true,
-          "proof_rewritten": false,
-          "proof_sha256": "89c9f77c232d01b787ad2aadcba0e3ddc8daecfaf8eb61f12c08ade6c5c508e7",
-          "proof_label": "F 攻坚 000001 子目标 s1",
+          "report_path": "work/F/attack-000000.md",
+          "signed_precheck": {
+            "checked": true,
+            "state": "unsigned",
+            "verdict": "allow",
+            "manuscript_id": "000017",
+            "manuscript_path": "manuscripts/F/f-proof-000017.md",
+            "body_sha": "ce4b7386f8af314293bab000ee7756ee54c14fa6fc1249d7efcc18449d4c8119",
+            "signed_sha": "",
+            "sign_id": "",
+            "sign_at": "",
+            "submission_checked": true,
+            "submission_why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000017 的 `mss:` 记号 ⇒ 未提交（via 没有来源）",
+            "why": "这一份正文没有签（signed=False）⇒ 放行"
+          },
+          "proof_mode": "rewritten",
+          "proof_registered": false,
+          "proof_rewritten": true,
+          "proof_sha256": "ce4b7386f8af314293bab000ee7756ee54c14fa6fc1249d7efcc18449d4c8119",
+          "proof_label": "F 攻坚 000000 子目标 s1",
           "proof_section_hashes": {
-            "## 命题": "f538fcb44f58f165f87984f9dbf9955c20fa2db66cd9c0a1eb616f1329f4ed34",
-            "## 证明": "89c9f77c232d01b787ad2aadcba0e3ddc8daecfaf8eb61f12c08ade6c5c508e7",
-            "## 依赖": "abbfb089df20759cd52d97ee1bbebd254e1a6d54ddd6fb9e141c75ba7abddaf2"
+            "## 命题": "fab0de656c18dd4b5bc182b0969169536281aeaf1d61d612a577a41bf643e20d",
+            "## 证明": "ce4b7386f8af314293bab000ee7756ee54c14fa6fc1249d7efcc18449d4c8119",
+            "## 依赖": "03668cfdd030872c43a97a972ce663b3a2f11df8bf167f783501b5b8ea1eb320"
           },
           "manuscript_migrated": false,
-          "manuscript_path": "manuscripts/F/f-proof-000020.md",
-          "manuscript_id": "000020",
+          "manuscript_path": "manuscripts/F/f-proof-000017.md",
+          "manuscript_id": "000017",
           "manuscript_id_source": "given",
           "review_rounds": {
             "checked": true,
-            "manuscript": "manuscripts/F/f-proof-000020.md",
-            "proof_sha256": "89c9f77c232d01b787ad2aadcba0e3ddc8daecfaf8eb61f12c08ade6c5c508e7",
+            "manuscript": "manuscripts/F/f-proof-000017.md",
+            "proof_sha256": "ce4b7386f8af314293bab000ee7756ee54c14fa6fc1249d7efcc18449d4c8119",
             "submissions": 0,
             "rounds": 0,
             "items": [],
             "kinds": {},
-            "why": "同一份正文（`manuscripts/F/f-proof-000020.md` / 89c9f77c232d…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
+            "why": "同一份正文（`manuscripts/F/f-proof-000017.md` / ce4b7386f8af…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
             "legacy_rows": 0
           }
+        },
+        {
+          "round": 3,
+          "sid": "s1",
+          "action": "proof",
+          "outcome": "progress",
+          "detail": "论证（（未声明））：7 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；证明重写：`manuscripts/F/f-proof-000017.md`（一稿一份，正文 sha 7c5c58dbd3e3…）；在册 `stmt:000005`（档位 `proof`）；只换了 `## 证明` 那一节（命题正文逐字节未动、没再登记）；登记那一刻手上的稿：`manuscript_source=param`、2564 字、依赖段 0 行；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（7c5c58dbd3e3…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000017.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000000.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000005（手稿 manuscripts/F/f-proof-000017.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=F 修 000005 第 4 步奇偶性论证（V u-000144））",
+          "evidence": [
+            "stmt:000005"
+          ],
+          "at": "2026-12-20T15:57:07+08:00",
+          "product_detail": {
+            "product": "proof",
+            "label": "F 修 000005 第 4 步奇偶性论证（V u-000144）",
+            "manuscript_id": "000017",
+            "self_assessment": {
+              "comprehensive": "comprehensive",
+              "enough_output": "some_output",
+              "partial_output": "partial_output",
+              "next_move": "改稿已按 V 第二次判词（u-000144，defect_step=4）只改第 4 步奇偶性论证（kk 与 k 同奇偶、n·kk 偶），下一步立刻派 V 重审同一份稿 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no）取干净「成立」",
+              "why": "只动被点名的第 4 步：把「若 n 为奇数则 kk 与 n−1−k 一奇一偶」这句错话换成「n−1 偶 ⇒ k 与 n−1−k 同奇偶 ⇒ kk 与 k 同奇偶；nk 偶、n 奇 ⇒ k 偶 ⇒ kk 偶 ⇒ n·kk 偶」。第 1、5、6、7 步 V 已核通过，逐字保留。"
+            },
+            "proposition": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,2),(12,3),(12,7),(12,8),(12,9),(12,10),(12,11),(15,12),(15,14)}；则 G 存在 K_3-因子 当且仅当 G 存在全局三角定向（每顶点恰在一个有向 3-圈中）。",
+            "steps": [
+              {
+                "n": 1,
+                "text": "记号与搜索空间（按 V 判词 v-000020 更正记号）：设 (n,k) 取自命题所列 17 对，记 kk := min(k, n−1−k) 为补图对称降维后的枚举度数。搜索空间是所列每一对 (n,k) 的全部 k-正则简单图同构类：程序 regular_classes 对度数 kk 的正则简单图逐一枚举（非抽样），当 k > kk 时对每个 kk-正则类取补图得到 k-正则类（同构类数守恒）。分支判据一律按 kk 表述：kk ≥ 3 时用 2-switch BFS + canonical() 去重；kk ≤ 2 时走度数闭式（kk=0 为空图、kk=1 为完美匹配、kk=2 为长度不小于 3 的圈分拆）。程序 code/exp/exp-000000.py 的对应判据是：kk = min(k, n - 1 - k)；base = rtlib.regular_classes(n, kk)；if k > kk: 取补图。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 2,
+                "text": "前提一（2-switch 连通定理）：任一正则度序列的全部标号实现都可以由 2-switch 互相到达。",
+                "cites": [],
+                "assumption": true,
+                "role": "前提步",
+                "problem": ""
+              },
+              {
+                "n": 3,
+                "text": "前提二：canonical() 是严格的同构不变量：它以最小邻接编码作为代表，并在个体化细化中遍历所有着色分支。",
+                "cites": [],
+                "assumption": true,
+                "role": "前提步",
+                "problem": ""
+              },
+              {
+                "n": 4,
+                "text": "循环图种子的存在与穷尽性（kk ≥ 3 分支）：由 kk=min(k,n−1−k) 得 1 ≤ kk ≤ n−1。由命题假设存在 n 顶点 k-正则简单图，故 nk=2|E| 为偶数。若 n 为奇数，则 n−1 为偶数，故 k 与 n−1−k 同奇偶，从而 kk=min(k,n−1−k) 与 k 同奇偶；由 n 奇而 nk 偶得 k 偶，故 kk 偶，于是 n·kk 偶。若 n 为偶数，则 n·kk 自动为偶。故 n·kk 为偶数。在顶点集 Z_n 上取连接集 S := {±1, …, ±⌊kk/2⌋}（当 kk 为奇数时再并入 n/2；由 n·kk 偶且 kk 奇知 n 必为偶数）——对 kk 偶，|S|=kk 且 (kk/2) < n/2；对 kk 奇，|S|=(kk−1)+1=kk 且 n/2 ∉ {±1,…,±(kk−1)/2}。于是循环图 Cay(Z_n,S) 是 n 顶点的简单 kk-正则图，这说明当前 kk-正则度序列非空，且该循环图种子属于当前 kk-正则度序列。由前提一，当 kk ≥ 3 时，程序从这个循环图种子出发，对每张代表图枚举其全部合法的 2-switch 邻图并做广度优先搜索，这一搜索遍历该 kk-正则度序列的全部标号实现；由前提二，去重时每个同构类恰好得到一个代表，既不遗漏也不重复。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 5,
+                "text": "补图对称与度数闭式（kk ≤ 2）：为了压缩枚举量，只用两种不改变同构类数的手段：一是补图对称，即把度数 k 降到 kk=min(k,n−1−k)，同构类数保持不变；二是 kk ≤ 2 时的度数闭式（0-正则图为空图，1-正则图就是完美匹配，2-正则图就是长度不小于 3 的圈分拆）。由闭式得到的是 kk-正则的全部同构类；当 k > kk 时再逐类取补图，得到度数为 k 的全部 k-正则同构类。闭式只承担枚举，对这些类是否满足等价式的判定仍是逐类进行的（见第 7 步）。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 6,
+                "text": "枚举范围与边界：枚举范围是命题列表里的 17 对 (n,k)，程序对它们逐对跑完，没有抽样；n=15 时只用到 (15,12) 与 (15,14) 两对（其补图分别为 2-正则与 0-正则，已由 kk ≤ 2 的闭式覆盖），(15,6)、(15,8) 等其它 15 顶点配对不在命题列表之内。(12,4) 之所以不单独出读数，是因为它与 (12,7) 共用同一份 4-正则补图枚举：12 顶点 4-正则简单图共有 1547 个同构类，正是 (12,7) 那一行读数的 total_classes，所以 (12,4) 的类并未漏掉，也不必补跑；不在命题列表内的 (12,5)、(12,6) 与 (15,10) 才因对应的补图类数过大而没有跑，它们并非必需的读数。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 7,
+                "text": "结论（范围与命题假设一致）：程序对枚举出的每张 k-正则代表图先按连通性与无桥性筛选（is_connected 与 is_bridgeless），只对连通无桥的代表图分别判定是否存在 K_3-因子与是否存在全局三角定向。命题的假设正是「G 是 n 顶点连通无桥 k-正则简单图」，故非连通或有桥的类不在命题范围内，其读数与结论无关。对每张连通无桥的 k-正则代表图逐一比对后可知，这两个判定在全部被筛出的类上结论一致（exp:000001 的 result 为 supports、disagree 为 0）。既然枚举穷尽所列各对 (n,k) 的全部 k-正则同构类、筛选又只滤掉不在命题假设内的图，命题所列各对 (n,k) 上「G 存在 K_3-因子 当且仅当 G 存在全局三角定向」成立。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              }
+            ],
+            "problems": [],
+            "proposition_kind": "theorem"
+          },
+          "product": "proof",
+          "strategy": "",
+          "best_partial": [],
+          "statement_id": "000005",
+          "v_sign": {
+            "state": "waiting",
+            "label": "待签",
+            "delivered": false,
+            "channel": "",
+            "ledger": "",
+            "submitted": false,
+            "skipped": false,
+            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（7c5c58dbd3e3…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差"
+          },
+          "delivery": {
+            "checked": true,
+            "total": 1,
+            "signed_count": 0,
+            "pending_count": 1,
+            "unsigned_count": 0,
+            "proof_count": 0,
+            "abandoned_count": 0,
+            "unfinished_count": 1,
+            "coverage": "0/1",
+            "state": "outputs_unsigned",
+            "legal_stop": false,
+            "delivered": false
+          },
+          "delivered": false,
+          "self_assessment": {
+            "comprehensive": "comprehensive",
+            "enough_output": "some_output",
+            "partial_output": "partial_output",
+            "next_move": "改稿已按 V 第二次判词（u-000144，defect_step=4）只改第 4 步奇偶性论证（kk 与 k 同奇偶、n·kk 偶），下一步立刻派 V 重审同一份稿 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no）取干净「成立」",
+            "why": "只动被点名的第 4 步：把「若 n 为奇数则 kk 与 n−1−k 一奇一偶」这句错话换成「n−1 偶 ⇒ k 与 n−1−k 同奇偶 ⇒ kk 与 k 同奇偶；nk 偶、n 奇 ⇒ k 偶 ⇒ kk 偶 ⇒ n·kk 偶」。第 1、5、6、7 步 V 已核通过，逐字保留。"
+          },
+          "report_path": "work/F/attack-000000.md",
+          "signed_precheck": {
+            "checked": true,
+            "state": "unsigned",
+            "verdict": "allow",
+            "manuscript_id": "000017",
+            "manuscript_path": "manuscripts/F/f-proof-000017.md",
+            "body_sha": "7c5c58dbd3e33136896abd18bc00312ea40725e9869e4a731ff136fea6891302",
+            "signed_sha": "",
+            "sign_id": "",
+            "sign_at": "",
+            "submission_checked": true,
+            "submission_why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000017 的 `mss:` 记号 ⇒ 未提交（via 没有来源）",
+            "why": "这一份正文没有签（signed=False）⇒ 放行"
+          },
+          "proof_mode": "rewritten",
+          "proof_registered": false,
+          "proof_rewritten": true,
+          "proof_sha256": "7c5c58dbd3e33136896abd18bc00312ea40725e9869e4a731ff136fea6891302",
+          "proof_label": "F 攻坚 000000 子目标 s1",
+          "proof_section_hashes": {
+            "## 命题": "fab0de656c18dd4b5bc182b0969169536281aeaf1d61d612a577a41bf643e20d",
+            "## 证明": "7c5c58dbd3e33136896abd18bc00312ea40725e9869e4a731ff136fea6891302",
+            "## 依赖": "03668cfdd030872c43a97a972ce663b3a2f11df8bf167f783501b5b8ea1eb320"
+          },
+          "manuscript_migrated": false,
+          "manuscript_path": "manuscripts/F/f-proof-000017.md",
+          "manuscript_id": "000017",
+          "manuscript_id_source": "given",
+          "review_rounds": {
+            "checked": true,
+            "manuscript": "manuscripts/F/f-proof-000017.md",
+            "proof_sha256": "7c5c58dbd3e33136896abd18bc00312ea40725e9869e4a731ff136fea6891302",
+            "submissions": 0,
+            "rounds": 0,
+            "items": [],
+            "kinds": {},
+            "why": "同一份正文（`manuscripts/F/f-proof-000017.md` / 7c5c58dbd3e3…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
+            "legacy_rows": 0
+          }
+        },
+        {
+          "round": 4,
+          "sid": "s1",
+          "action": "proof",
+          "outcome": "progress",
+          "detail": "论证（（未声明））：7 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；证明重写：`manuscripts/F/f-proof-000017.md`（一稿一份，正文 sha bdf673c56e03…）；在册 `stmt:000005`（档位 `proof`）；只换了 `## 证明` 那一节（命题正文逐字节未动、没再登记）；登记那一刻手上的稿：`manuscript_source=param`、3133 字、依赖段 0 行；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（bdf673c56e03…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000017.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000000.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000005（手稿 manuscripts/F/f-proof-000017.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=F 修 000005：按 V 手稿 000010 披露 rtlib 不在盘上（第 2/3 步显式假设）＋第 7 步写成条件性）",
+          "evidence": [
+            "stmt:000005"
+          ],
+          "at": "2026-12-20T16:06:43+08:00",
+          "product_detail": {
+            "product": "proof",
+            "label": "F 修 000005：按 V 手稿 000010 披露 rtlib 不在盘上（第 2/3 步显式假设）＋第 7 步写成条件性",
+            "manuscript_id": "000017",
+            "self_assessment": {
+              "comprehensive": "comprehensive",
+              "enough_output": "some_output",
+              "partial_output": "partial_output",
+              "next_move": "改稿已按 V 手稿 000010 的实质 finding 补好（第 2、3 步披露 rtlib.py 不在本工作区盘上并写成显式假设；第 7 步结论写成条件性），下一步立刻派 V 重审同一份稿 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 proof_no / statement_id）取干净「成立」。",
+              "why": "前三次 V 判词里 v-000020 的 kk 记号缺陷已确认改净；本轮只动被点名的第 2、3、7 步，命题与第 1、4、5、6 步逐字不动。"
+            },
+            "proposition": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,2),(12,3),(12,7),(12,8),(12,9),(12,10),(12,11),(15,12),(15,14)}；则 G 存在 K_3-因子 当且仅当 G 存在全局三角定向（每顶点恰在一个有向 3-圈中）。",
+            "steps": [
+              {
+                "n": 1,
+                "text": "1. 记号与搜索空间（按 V 判词 v-000020 更正记号）：设 (n,k) 取自命题所列 17 对，记 kk := min(k, n−1−k) 为补图对称降维后的枚举度数。搜索空间是所列每一对 (n,k) 的全部 k-正则简单图同构类：程序 regular_classes 对度数 kk 的正则简单图逐一枚举（非抽样），当 k > kk 时对每个 kk-正则类取补图得到 k-正则类（同构类数守恒）。分支判据一律按 kk 表述：kk ≥ 3 时用 2-switch BFS + canonical() 去重；kk ≤ 2 时走度数闭式（kk=0 为空图、kk=1 为完美匹配、kk=2 为长度不小于 3 的圈分拆）。程序 code/exp/exp-000000.py 的对应判据是：kk = min(k, n - 1 - k)；base = rtlib.regular_classes(n, kk)；if k > kk: 取补图。（依据：exp:000001）",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 2,
+                "text": "2. 前提一（显式假设，本工作区不可核）：任一正则度序列的全部标号实现都可以由 2-switch 互相到达（2-switch 连通定理）。披露：该前提的实现位于支撑库 code/exp/rtlib.py，而该文件不在本工作区盘上（本工作区 code/exp/ 下只有 exp-*.py，对「def regular_classes」的搜索 0 命中）；exp:000001 日志 RT_ENV 记运行时的 rtlib_sha256=3b2ef2a45d15980635a6f97a59ea2d27483cbabc53489902d4d693ee3719079d，盘上没有同 sha 的文件可按。故本稿不把它当作已核事实，仅作为显式假设引入。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 2 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 3,
+                "text": "3. 前提二（显式假设，本工作区不可核）：canonical() 是严格的同构不变量：它以最小邻接编码作为代表，并在个体化细化中遍历所有着色分支。同前提一，其实现位于不在盘上的 code/exp/rtlib.py，本工作区核不到其代码，故只作为显式假设引入。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 3 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 4,
+                "text": "4. 循环图种子的存在与穷尽性（kk ≥ 3 分支，条件于前提一、二）：由 kk=min(k,n−1−k) 得 1 ≤ kk ≤ n−1。由命题假设存在 n 顶点 k-正则简单图，故 nk=2|E| 为偶数。若 n 为奇数，则 n−1 为偶数，故 k 与 n−1−k 同奇偶，从而 kk=min(k,n−1−k) 与 k 同奇偶；由 n 奇而 nk 偶得 k 偶，故 kk 偶，于是 n·kk 偶。若 n 为偶数，则 n·kk 自动为偶。故 n·kk 为偶数。在顶点集 Z_n 上取连接集 S := {±1, …, ±⌊kk/2⌋}（当 kk 为奇数时再并入 n/2；由 n·kk 偶且 kk 奇知 n 必为偶数）——对 kk 偶，|S|=kk 且 (kk/2) < n/2；对 kk 奇，|S|=(kk−1)+1=kk 且 n/2 ∉ {±1,…,±(kk−1)/2}。于是循环图 Cay(Z_n,S) 是 n 顶点的简单 kk-正则图，这说明当前 kk-正则度序列非空，且该循环图种子属于当前 kk-正则度序列。由前提一，当 kk ≥ 3 时，程序从这个循环图种子出发，对每张代表图枚举其全部合法的 2-switch 邻图并做广度优先搜索，这一搜索遍历该 kk-正则度序列的全部标号实现；由前提二，去重时每个同构类恰好得到一个代表，既不遗漏也不重复。（依据：exp:000001）",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 5,
+                "text": "5. 补图对称与度数闭式（kk ≤ 2）：为了压缩枚举量，只用两种不改变同构类数的手段：一是补图对称，即把度数 k 降到 kk=min(k,n−1−k)，同构类数保持不变；二是 kk ≤ 2 时的度数闭式（0-正则图为空图，1-正则图就是完美匹配，2-正则图就是长度不小于 3 的圈分拆）。由闭式得到的是 kk-正则的全部同构类；当 k > kk 时再逐类取补图，得到度数为 k 的全部 k-正则同构类。闭式只承担枚举，对这些类是否满足等价式的判定仍是逐类进行的（见第 7 步）。（依据：exp:000001）",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 6,
+                "text": "6. 枚举范围与边界：枚举范围是命题列表里的 17 对 (n,k)，程序对它们逐对跑完，没有抽样；n=15 时只用到 (15,12) 与 (15,14) 两对（其补图分别为 2-正则与 0-正则，已由 kk ≤ 2 的闭式覆盖），(15,6)、(15,8) 等其它 15 顶点配对不在命题列表之内。(12,4) 之所以不单独出读数，是因为它与 (12,7) 共用同一份 4-正则补图枚举：12 顶点 4-正则简单图共有 1547 个同构类，正是 (12,7) 那一行读数的 total_classes，所以 (12,4) 的类并未漏掉，也不必补跑；不在命题列表内的 (12,5)、(12,6) 与 (15,10) 才因对应的补图类数过大而没有跑，它们并非必需的读数。（依据：exp:000001）",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 7,
+                "text": "7. 结论（条件于前提一、前提二；范围与命题假设一致）：程序对枚举出的每张 k-正则代表图先按连通性与无桥性筛选（is_connected 与 is_bridgeless），只对连通无桥的代表图分别判定是否存在 K_3-因子与是否存在全局三角定向。命题的假设正是「G 是 n 顶点连通无桥 k-正则简单图」，故非连通或有桥的类不在命题范围内，其读数与结论无关。在前提一与前提二成立之下，第 4 步的穷尽性与第 5、6 步的枚举范围给出：所列各对 (n,k) 的全部 k-正则同构类都得到一个代表。对每张连通无桥的 k-正则代表图逐一比对后可知，这两个判定在全部被筛出的类上结论一致（exp:000001 的 result 为 supports、disagree 为 0；该实验行与 out/exp-logs/exp-000001.log 在盘可读）。因此：在前提一与前提二成立的条件下，命题所列各对 (n,k) 上「G 存在 K_3-因子 当且仅当 G 存在全局三角定向」成立。本稿的结论是条件性的：前提一、二未在本工作区核到实现，见第 2、3 步的披露。（依据：exp:000001）",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              }
+            ],
+            "problems": [
+              "第 2 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。",
+              "第 3 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+            ],
+            "proposition_kind": "theorem"
+          },
+          "product": "proof",
+          "strategy": "",
+          "best_partial": [],
+          "statement_id": "000005",
+          "v_sign": {
+            "state": "waiting",
+            "label": "待签",
+            "delivered": false,
+            "channel": "",
+            "ledger": "",
+            "submitted": false,
+            "skipped": false,
+            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（bdf673c56e03…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差"
+          },
+          "delivery": {
+            "checked": true,
+            "total": 1,
+            "signed_count": 0,
+            "pending_count": 1,
+            "unsigned_count": 0,
+            "proof_count": 0,
+            "abandoned_count": 0,
+            "unfinished_count": 1,
+            "coverage": "0/1",
+            "state": "outputs_unsigned",
+            "legal_stop": false,
+            "delivered": false
+          },
+          "delivered": false,
+          "self_assessment": {
+            "comprehensive": "comprehensive",
+            "enough_output": "some_output",
+            "partial_output": "partial_output",
+            "next_move": "改稿已按 V 手稿 000010 的实质 finding 补好（第 2、3 步披露 rtlib.py 不在本工作区盘上并写成显式假设；第 7 步结论写成条件性），下一步立刻派 V 重审同一份稿 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 proof_no / statement_id）取干净「成立」。",
+            "why": "前三次 V 判词里 v-000020 的 kk 记号缺陷已确认改净；本轮只动被点名的第 2、3、7 步，命题与第 1、4、5、6 步逐字不动。"
+          },
+          "report_path": "work/F/attack-000000.md",
+          "signed_precheck": {
+            "checked": true,
+            "state": "unsigned",
+            "verdict": "allow",
+            "manuscript_id": "000017",
+            "manuscript_path": "manuscripts/F/f-proof-000017.md",
+            "body_sha": "bdf673c56e034ada6a3404ccf03d2f830721dd5d0c34131dde82c6b7464ebc0b",
+            "signed_sha": "",
+            "sign_id": "",
+            "sign_at": "",
+            "submission_checked": true,
+            "submission_why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000017 的 `mss:` 记号 ⇒ 未提交（via 没有来源）",
+            "why": "这一份正文没有签（signed=False）⇒ 放行"
+          },
+          "proof_mode": "rewritten",
+          "proof_registered": false,
+          "proof_rewritten": true,
+          "proof_sha256": "bdf673c56e034ada6a3404ccf03d2f830721dd5d0c34131dde82c6b7464ebc0b",
+          "proof_label": "F 攻坚 000000 子目标 s1",
+          "proof_section_hashes": {
+            "## 命题": "fab0de656c18dd4b5bc182b0969169536281aeaf1d61d612a577a41bf643e20d",
+            "## 证明": "bdf673c56e034ada6a3404ccf03d2f830721dd5d0c34131dde82c6b7464ebc0b",
+            "## 依赖": "03668cfdd030872c43a97a972ce663b3a2f11df8bf167f783501b5b8ea1eb320"
+          },
+          "manuscript_migrated": false,
+          "manuscript_path": "manuscripts/F/f-proof-000017.md",
+          "manuscript_id": "000017",
+          "manuscript_id_source": "given",
+          "review_rounds": {
+            "checked": true,
+            "manuscript": "manuscripts/F/f-proof-000017.md",
+            "proof_sha256": "bdf673c56e034ada6a3404ccf03d2f830721dd5d0c34131dde82c6b7464ebc0b",
+            "submissions": 0,
+            "rounds": 0,
+            "items": [],
+            "kinds": {},
+            "why": "同一份正文（`manuscripts/F/f-proof-000017.md` / bdf673c56e03…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
+            "legacy_rows": 0
+          }
+        },
+        {
+          "round": 5,
+          "sid": null,
+          "action": "stop",
+          "outcome": "no_change",
+          "detail": "轮数已用尽（4/4）⇒ 停止并交出 best_partial。stalled 既不是失败也不是成功：它表示'预算内没做出来'",
+          "evidence": [],
+          "at": "2026-12-20T16:13:53+08:00"
         }
       ],
       "depth": 0,
       "parent_plan_id": null,
-      "best_partial": "已进行 1 轮。子目标进展（按'离终结有多近'排序）：\n- s1（owner=F，status=in_progress）: 情形 3∤n, n≥4：由 T_强(n)=n−1（stmt:000064(1)）与 T_弱(n)≤n/2（stmt:000024(1)）证 T_强(n) > T_弱(n) 严格成立\n- s2（owner=F，status=todo）: 情形 3|n, n≡0 mod 6：令 n=6m，证 T_强(n)=4m−1（stmt:000027(2)）、T_弱(n)=3m（stmt:000024(1)），差 = m−1 ≥ 0，等号 iff m=1 即 n=6\n- s3（owner=F，status=todo）: 情形 3|n, n≡3 mod 6：令 n=6m+3 (m≥1)，证 T_强(n)=4m，按 m 的奇偶分得 T_弱(n)=3m（n≡3 mod 4）或 3m+1（n≡1 mod 4），差 ≥ 0 且等号 iff m=1 即 n=9\n- s4（owner=F，status=todo）: 合成主命题并落成手稿 manuscripts/F/f-proof-<稿号>.md（含 ## 命题 / ## 证明 / ## 依赖），派 V 审并取得「成立」签\n**以上均为过程记录**：标了 supported_not_proved 或只有 experiment_ids 的条目都还不是证明。",
-      "created_at": "2026-12-22T01:57:14+08:00",
-      "updated_at": "2026-12-22T01:57:53+08:00",
-      "created_by": "agent-F-F-cmp-strongweak",
-      "report_path": "work/F/attack-000001.md",
-      "instance_code": "t-000028",
-      "created_by_task": "t-000028"
+      "best_partial": "[停止] 轮数已用尽（4/4）⇒ 停止并交出 best_partial。stalled 既不是失败也不是成功：它表示'预算内没做出来'\n已进行 4 轮。子目标进展（按'离终结有多近'排序）：\n- s1（owner=F，status=in_progress）: 核到程序分支判据（code/exp/exp-000000.py 第 47–49 行：kk=min(k,n-1-k)；base=rtlib.regular_classes(n,kk)；k>kk 时取补图）并落 F 证明手稿 manuscripts/F/f-proof-<新稿号>.md：命题照 000005 原文，证明正文只改记号 —— 搜索空间分支条件改成 kk≥3 用 2-switch BFS + canonical() 去重、kk≤2 走度数闭式；并列的「其一，当 k≥3 时…」与「二是 k≤2 时的度数闭式」「已由 k≤2 的闭式覆盖」一并改成 kk。\n- s2（owner=F，status=todo）: 送 V 重审这份 F 手稿（verify_proof：proof_manuscript 给这一份稿、不传 statement_id / proof_no），拿干净的「成立」并回报判词、v 号、台账行与改后正文 sha。\n**以上均为过程记录**：标了 supported_not_proved 或只有 experiment_ids 的条目都还不是证明。",
+      "created_at": "2026-12-20T15:35:56+08:00",
+      "updated_at": "2026-12-20T16:13:53+08:00",
+      "created_by": "agent-F-F1",
+      "report_path": "work/F/attack-000000.md",
+      "instance_code": "t-000076",
+      "created_by_task": "t-000076"
     },
     {
-      "plan_id": "000002",
-      "problem": "修复 stmt:000021 在册证明 manuscripts/B/b-proof-000328.md 第 1 步（V 判 v-000021「有毛病」，类别 math）：把所列八对 (n,k) 的结论归约到在册命题 stmt:000013 第 (2) 款，落成一份可复核的证明手稿并取得 V 的「成立」签。",
-      "problem_key": "k3factor-n6n9n12-stmt000021-repair",
+      "plan_id": "000001",
+      "problem": "修复命题 000005 的 F 证明稿 manuscripts/F/f-proof-000017.md 第 4 步：按 V 判词 u-000146（defect_step=4），把「程序从循环图种子出发、枚举全部合法 2-switch 邻图并做 BFS」这一程序行为列为显式假设（前提三），并把第 6/7 步的穷尽性与结论写成条件于前提一、二、三；其余步骤（含已核通过的 kk≥3 / kk≤2 记号）逐字保留，再送 V 重审拿干净的「成立」。",
+      "problem_key": "stmt-000005-step4-premise-fix",
       "for_question_id": null,
-      "status": "attacking",
-      "rounds": 1,
+      "status": "stalled",
+      "rounds": 3,
       "budget": {
-        "max_rounds": 4,
+        "max_rounds": 3,
         "max_parallel_subgoals": 2,
         "max_persist_attempts": 3,
-        "max_depth": 1
+        "max_depth": 2
       },
       "subgoals": [
         {
           "sid": "s1",
-          "text": "逐对核验所列八对 (n,k) 满足 stmt:000013 第 (2) 款的前提（n≥6、3|n、k≥2n/3、nk 为偶数）",
+          "text": "按 V 判词 u-000146 改 manuscripts/F/f-proof-000017.md（manuscript_id 000017）：第 4 步把 regular_classes 的程序行为列为显式假设（前提三），第 6/7 步写成条件于前提一、二、三；第 1 步 kk 记号与第 2/3 步披露逐字保留。",
           "owner": "F",
           "status": "in_progress",
           "evidence_ids": [],
           "experiment_ids": [],
           "proof_experiment_ids": [],
           "blocked_reason": "",
-          "attempts": 1,
+          "attempts": 3,
           "negation_kind": null,
-          "testable": "八对逐对列出 2n/3 与 k 的比较及 nk 的奇偶，八对全部满足即通过",
-          "in_flight": false,
-          "tried_strategies": [
-            "套用已知定理"
-          ]
+          "testable": "attack.step 返回 manuscript_path=manuscripts/F/f-proof-000017.md 且新正文含显式「前提三」（程序从循环图种子出发、枚举全部合法 2-switch 邻图并做 BFS）与条件性结论，第 1 步「kk ≥ 3 时用 2-switch BFS + canonical() 去重；kk ≤ 2 时走度数闭式」逐字未动。",
+          "in_flight": false
         },
         {
           "sid": "s2",
-          "text": "写出归约证明（前提 + 八对核验 + 套用 stmt:000013 第 (2) 款），落成 manuscripts/F/f-proof-<稿号>.md 并送 V 审",
+          "text": "送 V 重审这一份稿（verify_proof：proof_manuscript=manuscripts/F/f-proof-000017.md，不传 statement_id / proof_no），拿干净的「成立」并回报判词、v 号、台账行与改后正文 sha。",
           "owner": "F",
           "status": "todo",
           "evidence_ids": [],
@@ -523,7 +771,7 @@
           "blocked_reason": "",
           "attempts": 0,
           "negation_kind": null,
-          "testable": "V 对该手稿的 verify_proof 判词为「成立」"
+          "testable": "V 判词为「成立」且 verifications 台账（000005.jsonl 或 pending/<正文sha>.jsonl）新增一行，其 proof_sha256 等于改后正文 sha。"
         }
       ],
       "history": [
@@ -532,30 +780,29 @@
           "sid": "s1",
           "action": "proof",
           "outcome": "progress",
-          "detail": "论证（套用已知定理）：3 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；手稿登记：`manuscripts/F/f-proof-000021.md`（一稿一份，正文 sha 6667ccd2e836…）；在册 `stmt:000021`（档位 `proof`）；登记那一刻手上的稿：`manuscript_source=param`、1554 字、依赖段 1 行、正文引用 1 条；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（6667ccd2e836…）没有台账行，而同一条命题的 #p1 审过别的版本（3 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000021.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000002.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000021（手稿 manuscripts/F/f-proof-000021.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=stmt:000021 第 6 份稿修复：八对 (n,k) 归约到 stmt:000013 第 (2) 款）",
+          "detail": "论证（（未声明））：8 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；证明重写：`manuscripts/F/f-proof-000017.md`（一稿一份，正文 sha 0584f956024b…）；在册 `stmt:000005`（档位 `proof`）；只换了 `## 证明` 那一节（命题正文逐字节未动、没再登记）；登记那一刻手上的稿：`manuscript_source=param`、3505 字、依赖段 0 行；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（0584f956024b…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000017.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000001.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000005（手稿 manuscripts/F/f-proof-000017.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=F 修 000005：按 V u-000146 新增前提三（程序行为显式假设）＋结论条件于前提一二三）",
           "evidence": [
-            "stmt:000021"
+            "stmt:000005"
           ],
-          "at": "2026-12-22T02:08:48+08:00",
+          "at": "2026-12-20T16:15:31+08:00",
           "product_detail": {
             "product": "proof",
-            "label": "stmt:000021 第 6 份稿修复：八对 (n,k) 归约到 stmt:000013 第 (2) 款",
-            "strategy": "套用已知定理",
-            "why_strategy": "V 的 finding 指第 1 步诉诸未落盘的逐类判定；改用在册定理 stmt:000013 第 (2) 款（d-正则、d≥2n/3、nd 偶 ⇒ K_3-因子），只须逐对核验八对参数的前提，不必再依赖枚举报告。",
+            "label": "F 修 000005：按 V u-000146 新增前提三（程序行为显式假设）＋结论条件于前提一二三",
+            "manuscript_id": "000017",
             "self_assessment": {
               "comprehensive": "comprehensive",
               "enough_output": "some_output",
               "partial_output": "partial_output",
-              "next_move": "手稿落盘后即派 V 审这一份稿（verify_proof，只点 proof_manuscript），拿「成立」签后回报 D 并请 D 携带给 B 登记到 stmt:000021（proof_no 7）。",
-              "why": "V 的 finding 是第 1 步无依据；本轮把该步换成对在册命题 stmt:000013 第 (2) 款的直接归约并逐对核验八对前提，形成一份新的可复核证明稿。"
+              "next_move": "改稿已把 V 判词 u-000146（defect_step=4）点名的程序行为列为显式前提三，并把穷尽性/结论写成条件于前提一、二、三；下一步立刻派 V(v-fix-000017) 重审 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no）取干净「成立」。",
+              "why": "前四次 V 判词里 v-000020 的 kk 记号缺陷已确认改净；本轮只动被点名的第 4 步（拆成前提三 + 纯组合的种子存在性）并把结论条件性写到三个前提，命题与 kk 记号那部分逐字保留。"
             },
-            "proposition": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}（即 n ∈ {6,9,12} 中满足 k ≥ 2n/3 的全部可行对；(3,2) 与 n ≥ 15 的可行对不在本命题范围内）；则 G 存在 K_3-因子（顶点不交三角形覆盖全部顶点）。",
+            "proposition": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,2),(12,3),(12,7),(12,8),(12,9),(12,10),(12,11),(15,12),(15,14)}；则 G 存在 K_3-因子 当且仅当 G 存在全局三角定向（每顶点恰在一个有向 3-圈中）。",
             "steps": [
               {
                 "n": 1,
-                "text": "记号与所用在册结论。按 stmt:000013 第 (2) 款：设 n ≥ 6 且 3 | n，若 G 是 n 顶点的 d-正则简单图且 d ≥ 2n/3 且 nd 为偶数，则 G 含 K_3-因子（即存在 V(G) 的划分 {T_1,…,T_{n/3}} 使每个 T_i 恰含 3 个顶点且 G[T_i] ≅ K_3）。本命题的 G 是 n 顶点 k-正则简单图，故取 d := k；以下各步只需核验本命题的假设蕴含 stmt:000013 第 (2) 款的四条前提（n ≥ 6、3 | n、k ≥ 2n/3、nk 为偶数）。连通与无桥这两个假设在 stmt:000013 第 (2) 款的陈述中不出现，本证明不使用它们。",
+                "text": "记号与搜索空间（按 V 判词 v-000020 更正记号）：设 (n,k) 取自命题所列 17 对，记 kk := min(k, n−1−k) 为补图对称降维后的枚举度数。搜索空间是所列每一对 (n,k) 的全部 k-正则简单图同构类：程序 regular_classes 对度数 kk 的正则简单图逐一枚举（非抽样），当 k > kk 时对每个 kk-正则类取补图得到 k-正则类（同构类数守恒）。分支判据一律按 kk 表述：kk ≥ 3 时用 2-switch BFS + canonical() 去重；kk ≤ 2 时走度数闭式（kk=0 为空图、kk=1 为完美匹配、kk=2 为长度不小于 3 的圈分拆）。程序 code/exp/exp-000000.py 的对应判据是：kk = min(k, n - 1 - k)；base = rtlib.regular_classes(n, kk)；if k > kk: 取补图。",
                 "cites": [
-                  "stmt:000013"
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
@@ -563,32 +810,84 @@
               },
               {
                 "n": 2,
-                "text": "八对 (n,k) 的逐对核验。由本命题假设，(n,k) 取自 {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}。(i) 每一对的 n 都属于 {6,9,12}，故 n ≥ 6 且 3 | n 成立（6 = 3·2，9 = 3·3，12 = 3·4）。(ii) 逐 n 算 2n/3：n = 6 时 2n/3 = 4，两对的 k = 4 与 k = 5 都满足 k ≥ 4；n = 9 时 2n/3 = 6，两对的 k = 6 与 k = 8 都满足 k ≥ 6；n = 12 时 2n/3 = 8，四对的 k = 8、9、10、11 都满足 k ≥ 8。(iii) 逐对算 nk：6·4 = 24，6·5 = 30，9·6 = 54，9·8 = 72，12·8 = 96，12·9 = 108，12·10 = 120，12·11 = 132，八个数都是偶数。因此所列八对全部满足 stmt:000013 第 (2) 款的四条前提。",
+                "text": "前提一（显式假设，本工作区不可核）：任一正则度序列的全部标号实现都可以由 2-switch 互相到达（2-switch 连通定理）。披露：该前提的实现位于支撑库 code/exp/rtlib.py，而该文件不在本工作区盘上（本工作区 code/exp/ 下只有 exp-*.py，对「def regular_classes」的搜索 0 命中）；exp:000001 日志 RT_ENV 记运行时的 rtlib_sha256=3b2ef2a45d15980635a6f97a59ea2d27483cbabc53489902d4d693ee3719079d，盘上没有同 sha 的文件可按。故本稿不把它当作已核事实，仅作为显式假设引入。",
                 "cites": [
-                  "stmt:000013"
+                  "exp:000001"
+                ],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 2 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 3,
+                "text": "前提二（显式假设，本工作区不可核）：canonical() 是严格的同构不变量：它以最小邻接编码作为代表，并在个体化细化中遍历所有着色分支。同前提一，其实现位于不在盘上的 code/exp/rtlib.py，本工作区核不到其代码，故只作为显式假设引入。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 3 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 4,
+                "text": "前提三（显式假设，本工作区不可核；按 V 判词 u-000146 新增）：程序 regular_classes(n, kk) 的行为是 —— 当 kk ≥ 3 时，从一个属于当前 kk-正则度序列的循环图种子出发，对每张代表图枚举其全部合法的 2-switch 邻图并做广度优先搜索；当 kk ≤ 2 时以度数闭式返回全部同构类。披露：该行为由不在本工作区盘上的 code/exp/rtlib.py 实现（本工作区 code/exp/ 下只有 exp-*.py，「def regular_classes」搜索 0 命中），盘上可见的只有 code/exp/exp-000000.py 对 rtlib.regular_classes(n, kk) 的调用；exp:000001 日志 RT_ENV 记的 rtlib_sha256=3b2ef2a4… 在盘上无同 sha 文件可按。故本稿只把它作为显式假设引入，不当作已核事实；穷尽性由前提一、前提二与前提三共同给出。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 4 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 5,
+                "text": "循环图种子的存在（纯组合，不依赖程序行为）：由 kk=min(k,n−1−k) 得 1 ≤ kk ≤ n−1。由命题假设存在 n 顶点 k-正则简单图，故 nk=2|E| 为偶数。若 n 为奇数，则 n−1 为偶数，故 k 与 n−1−k 同奇偶，从而 kk=min(k,n−1−k) 与 k 同奇偶；由 n 奇而 nk 偶得 k 偶，故 kk 偶，于是 n·kk 偶。若 n 为偶数，则 n·kk 自动为偶。故 n·kk 为偶数。在顶点集 Z_n 上取连接集 S := {±1, …, ±⌊kk/2⌋}（当 kk 为奇数时再并入 n/2；由 n·kk 偶且 kk 奇知 n 必为偶数）——对 kk 偶，|S|=kk 且 (kk/2) < n/2；对 kk 奇，|S|=(kk−1)+1=kk 且 n/2 ∉ {±1,…,±(kk−1)/2}。于是循环图 Cay(Z_n,S) 是 n 顶点的简单 kk-正则图：当前 kk-正则度序列非空，且该循环图种子属于当前 kk-正则度序列。由前提一与前提三，当 kk ≥ 3 时，程序从这个循环图种子出发，对每张代表图枚举其全部合法的 2-switch 邻图并做广度优先搜索，这一搜索遍历该 kk-正则度序列的全部标号实现；由前提二，去重时每个同构类恰好得到一个代表，既不遗漏也不重复。",
+                "cites": [
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
                 "problem": ""
               },
               {
-                "n": 3,
-                "text": "收口。由本命题假设，G 是 n 顶点连通无桥 k-正则简单图且 (n,k) 在所列八对之中。由第 2 步的逐对核验，n ≥ 6、3 | n、k ≥ 2n/3 且 nk 为偶数；又 G 是 k-正则简单图，即 d := k 时 G 是 n 顶点的 d-正则简单图。于是 stmt:000013 第 (2) 款的全部前提成立，故 G 含 K_3-因子：存在 V(G) 的划分 {T_1,…,T_{n/3}} 使每个 T_i 恰含 3 个顶点且 G[T_i] ≅ K_3。命题得证。",
+                "n": 6,
+                "text": "补图对称与度数闭式（kk ≤ 2）：为了压缩枚举量，只用两种不改变同构类数的手段：一是补图对称，即把度数 k 降到 kk=min(k,n−1−k)，同构类数保持不变；二是 kk ≤ 2 时的度数闭式（0-正则图为空图，1-正则图就是完美匹配，2-正则图就是长度不小于 3 的圈分拆）。由闭式得到的是 kk-正则的全部同构类；当 k > kk 时再逐类取补图，得到度数为 k 的全部 k-正则同构类。闭式只承担枚举，对这些类是否满足等价式的判定仍是逐类进行的（见第 8 步）。",
                 "cites": [
-                  "stmt:000013"
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 7,
+                "text": "枚举范围与边界：枚举范围是命题列表里的 17 对 (n,k)，程序对它们逐对跑完，没有抽样；n=15 时只用到 (15,12) 与 (15,14) 两对（其补图分别为 2-正则与 0-正则，已由 kk ≤ 2 的闭式覆盖），(15,6)、(15,8) 等其它 15 顶点配对不在命题列表之内。(12,4) 之所以不单独出读数，是因为它与 (12,7) 共用同一份 4-正则补图枚举：12 顶点 4-正则简单图共有 1547 个同构类，正是 (12,7) 那一行读数的 total_classes，所以 (12,4) 的类并未漏掉，也不必补跑；不在命题列表内的 (12,5)、(12,6) 与 (15,10) 才因对应的补图类数过大而没有跑，它们并非必需的读数。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 8,
+                "text": "结论（条件于前提一、前提二、前提三；范围与命题假设一致）：程序对枚举出的每张 k-正则代表图先按连通性与无桥性筛选（is_connected 与 is_bridgeless），只对连通无桥的代表图分别判定是否存在 K_3-因子与是否存在全局三角定向。命题的假设正是「G 是 n 顶点连通无桥 k-正则简单图」，故非连通或有桥的类不在命题范围内，其读数与结论无关。在前提一、前提二、前提三成立之下，第 5 步的穷尽性与第 6、7 步的枚举范围给出：所列各对 (n,k) 的全部 k-正则同构类都得到一个代表。对每张连通无桥的 k-正则代表图逐一比对后可知，这两个判定在全部被筛出的类上结论一致（exp:000001 的 result 为 supports、disagree 为 0；该实验行与 out/exp-logs/exp-000001.log 在盘可读）。因此：在前提一、前提二、前提三成立的条件下，命题所列各对 (n,k) 上「G 存在 K_3-因子 当且仅当 G 存在全局三角定向」成立。本稿的结论是条件性的：前提一、二、三未在本工作区核到实现，见第 2、3、4 步的披露。",
+                "cites": [
+                  "exp:000001"
                 ],
                 "assumption": false,
                 "role": "推导步",
                 "problem": ""
               }
             ],
-            "problems": [],
+            "problems": [
+              "第 2 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。",
+              "第 3 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。",
+              "第 4 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+            ],
             "proposition_kind": "theorem"
           },
           "product": "proof",
-          "strategy": "套用已知定理",
+          "strategy": "",
           "best_partial": [],
-          "statement_id": "000021",
+          "statement_id": "000005",
           "v_sign": {
             "state": "waiting",
             "label": "待签",
@@ -597,7 +896,7 @@
             "ledger": "",
             "submitted": false,
             "skipped": false,
-            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（6667ccd2e836…）没有台账行，而同一条命题的 #p1 审过别的版本（3 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差"
+            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（0584f956024b…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差"
           },
           "delivery": {
             "checked": true,
@@ -618,46 +917,714 @@
             "comprehensive": "comprehensive",
             "enough_output": "some_output",
             "partial_output": "partial_output",
-            "next_move": "手稿落盘后即派 V 审这一份稿（verify_proof，只点 proof_manuscript），拿「成立」签后回报 D 并请 D 携带给 B 登记到 stmt:000021（proof_no 7）。",
-            "why": "V 的 finding 是第 1 步无依据；本轮把该步换成对在册命题 stmt:000013 第 (2) 款的直接归约并逐对核验八对前提，形成一份新的可复核证明稿。"
+            "next_move": "改稿已把 V 判词 u-000146（defect_step=4）点名的程序行为列为显式前提三，并把穷尽性/结论写成条件于前提一、二、三；下一步立刻派 V(v-fix-000017) 重审 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no）取干净「成立」。",
+            "why": "前四次 V 判词里 v-000020 的 kk 记号缺陷已确认改净；本轮只动被点名的第 4 步（拆成前提三 + 纯组合的种子存在性）并把结论条件性写到三个前提，命题与 kk 记号那部分逐字保留。"
           },
-          "report_path": "work/F/attack-000002.md",
-          "proof_mode": "registered",
-          "proof_registered": true,
-          "proof_rewritten": false,
-          "proof_sha256": "6667ccd2e836acab5cea6cee4d1b2b081260a84dfe9b116a2a41188f8a8d2272",
-          "proof_label": "F 攻坚 000002 子目标 s1",
+          "report_path": "work/F/attack-000001.md",
+          "signed_precheck": {
+            "checked": true,
+            "state": "unsigned",
+            "verdict": "allow",
+            "manuscript_id": "000017",
+            "manuscript_path": "manuscripts/F/f-proof-000017.md",
+            "body_sha": "0584f956024b9d6ab8c8bd14f99cfc899f912937e5d7158dd2a49773a67ece01",
+            "signed_sha": "",
+            "sign_id": "",
+            "sign_at": "",
+            "submission_checked": true,
+            "submission_why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000017 的 `mss:` 记号 ⇒ 未提交（via 没有来源）",
+            "why": "这一份正文没有签（signed=False）⇒ 放行"
+          },
+          "proof_mode": "rewritten",
+          "proof_registered": false,
+          "proof_rewritten": true,
+          "proof_sha256": "0584f956024b9d6ab8c8bd14f99cfc899f912937e5d7158dd2a49773a67ece01",
+          "proof_label": "F 攻坚 000001 子目标 s1",
           "proof_section_hashes": {
-            "## 命题": "430ca3b230752b4734ad9cb3aba1658ec1bf4d2ab85a8bc7f4859841c5ee2729",
-            "## 证明": "6667ccd2e836acab5cea6cee4d1b2b081260a84dfe9b116a2a41188f8a8d2272",
-            "## 依赖": "409d28a0a55b1fdfef22e768af67a90330b9fb37fb3bc730537f8e530f825f02"
+            "## 命题": "fab0de656c18dd4b5bc182b0969169536281aeaf1d61d612a577a41bf643e20d",
+            "## 证明": "0584f956024b9d6ab8c8bd14f99cfc899f912937e5d7158dd2a49773a67ece01",
+            "## 依赖": "03668cfdd030872c43a97a972ce663b3a2f11df8bf167f783501b5b8ea1eb320"
           },
           "manuscript_migrated": false,
-          "manuscript_path": "manuscripts/F/f-proof-000021.md",
-          "manuscript_id": "000021",
+          "manuscript_path": "manuscripts/F/f-proof-000017.md",
+          "manuscript_id": "000017",
           "manuscript_id_source": "given",
           "review_rounds": {
             "checked": true,
-            "manuscript": "manuscripts/F/f-proof-000021.md",
-            "proof_sha256": "6667ccd2e836acab5cea6cee4d1b2b081260a84dfe9b116a2a41188f8a8d2272",
+            "manuscript": "manuscripts/F/f-proof-000017.md",
+            "proof_sha256": "0584f956024b9d6ab8c8bd14f99cfc899f912937e5d7158dd2a49773a67ece01",
             "submissions": 0,
             "rounds": 0,
             "items": [],
             "kinds": {},
-            "why": "同一份正文（`manuscripts/F/f-proof-000021.md` / 6667ccd2e836…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
+            "why": "同一份正文（`manuscripts/F/f-proof-000017.md` / 0584f956024b…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
+            "legacy_rows": 0
+          }
+        },
+        {
+          "round": 2,
+          "sid": "s1",
+          "action": "proof",
+          "outcome": "progress",
+          "detail": "论证（（未声明））：8 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；证明重写：`manuscripts/F/f-proof-000017.md`（一稿一份，正文 sha ece4aab10ed0…）；在册 `stmt:000005`（档位 `proof`）；只换了 `## 证明` 那一节（命题正文逐字节未动、没再登记）；登记那一刻手上的稿：`manuscript_source=param`、3432 字、依赖段 0 行；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（ece4aab10ed0…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000017.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000001.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000005（手稿 manuscripts/F/f-proof-000017.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=F 修 000005：按 V u-000148 改第 5 步 kk 下界（0 ≤ kk ≤ n−1，kk=0 归闭式））",
+          "evidence": [
+            "stmt:000005"
+          ],
+          "at": "2026-12-20T16:21:05+08:00",
+          "product_detail": {
+            "product": "proof",
+            "label": "F 修 000005：按 V u-000148 改第 5 步 kk 下界（0 ≤ kk ≤ n−1，kk=0 归闭式）",
+            "manuscript_id": "000017",
+            "self_assessment": {
+              "comprehensive": "comprehensive",
+              "enough_output": "some_output",
+              "partial_output": "partial_output",
+              "next_move": "改稿已按 V 判词 u-000148（defect_step=5）只改第 5 步：把 kk 的下界写成 0 ≤ kk ≤ n−1，并说明 kk=0（如 (15,14)）归第 6 步度数闭式、循环图种子构造只对 kk ≥ 3 需要；第 1 步 kk 记号与第 2–4 步前提、第 6–8 步逐字保留。下一步立刻派 V(v-fix-000017) 重审 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no）取干净「成立」。",
+              "why": "V 在 u-000148 里已确认 kk/k 记号（v-000020 那条）、前提一/二/三的写法与第 6/7 步读数都通过，只点名第 5 步下界与 (15,14) 的 kk=0 用例矛盾，故只动那一处，避免引入新缺陷。"
+            },
+            "proposition": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,2),(12,3),(12,7),(12,8),(12,9),(12,10),(12,11),(15,12),(15,14)}；则 G 存在 K_3-因子 当且仅当 G 存在全局三角定向（每顶点恰在一个有向 3-圈中）。",
+            "steps": [
+              {
+                "n": 1,
+                "text": "记号与搜索空间（按 V 判词 v-000020 更正记号）：设 (n,k) 取自命题所列 17 对，记 kk := min(k, n−1−k) 为补图对称降维后的枚举度数。搜索空间是所列每一对 (n,k) 的全部 k-正则简单图同构类：程序 regular_classes 对度数 kk 的正则简单图逐一枚举（非抽样），当 k > kk 时对每个 kk-正则类取补图得到 k-正则类（同构类数守恒）。分支判据一律按 kk 表述：kk ≥ 3 时用 2-switch BFS + canonical() 去重；kk ≤ 2 时走度数闭式（kk=0 为空图、kk=1 为完美匹配、kk=2 为长度不小于 3 的圈分拆）。程序 code/exp/exp-000000.py 的对应判据是：kk = min(k, n - 1 - k)；base = rtlib.regular_classes(n, kk)；if k > kk: 取补图。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 2,
+                "text": "前提一（显式假设，本工作区不可核）：任一正则度序列的全部标号实现都可以由 2-switch 互相到达（2-switch 连通定理）。披露：该前提的实现位于支撑库 code/exp/rtlib.py，而该文件不在本工作区盘上（本工作区 code/exp/ 下只有 exp-*.py，对「def regular_classes」的搜索 0 命中）；exp:000001 日志 RT_ENV 记运行时的 rtlib_sha256=3b2ef2a45d15980635a6f97a59ea2d27483cbabc53489902d4d693ee3719079d，盘上没有同 sha 的文件可按。故本稿不把它当作已核事实，仅作为显式假设引入。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 2 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 3,
+                "text": "前提二（显式假设，本工作区不可核）：canonical() 是严格的同构不变量：它以最小邻接编码作为代表，并在个体化细化中遍历所有着色分支。同前提一，其实现位于不在盘上的 code/exp/rtlib.py，本工作区核不到其代码，故只作为显式假设引入。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 3 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 4,
+                "text": "前提三（显式假设，本工作区不可核）：程序 rtlib.regular_classes 在 kk ≥ 3 时的实现行为是：从一个 kk-正则循环图种子出发，对每张代表图枚举其全部合法的 2-switch 邻图并做广度优先搜索，并调用 canonical() 去重。盘上 code/exp/exp-000000.py 只看得到调用 rtlib.regular_classes(n, kk) 这一行，其内部实现在不在盘上的 code/exp/rtlib.py，故本稿把它列为显式假设，不当作已核事实。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 4 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 5,
+                "text": "循环图种子的存在（纯组合；只对 kk ≥ 3 的 BFS 分支需要）：由 kk=min(k,n−1−k) 得 0 ≤ kk ≤ n−1。kk=0 出现在 k=n−1 的配对（如 (6,5)、(9,8)、(12,11)、(15,14)），该情形由第 6 步的度数闭式覆盖（0-正则图只有空图一个同构类，取补图即 K_n），本步的循环图构造只对 kk ≥ 3 需要。设 kk ≥ 3。由命题假设存在 n 顶点 k-正则简单图 G，故 nk=2|E(G)| 为偶数。若 n 为奇数，则 n−1 为偶数，故 k 与 n−1−k 同奇偶，从而 kk=min(k,n−1−k) 与 k 同奇偶；由 n 奇而 nk 偶得 k 偶，故 kk 偶，于是 n·kk 偶。若 n 为偶数，则 n·kk 自动为偶。故 n·kk 为偶数。在顶点集 Z_n 上取连接集 S := {±1, …, ±⌊kk/2⌋}（当 kk 为奇数时再并入 n/2；由 n·kk 偶且 kk 奇知 n 必为偶数）——对 kk 偶，|S|=kk 且 (kk/2) < n/2；对 kk 奇，|S|=(kk−1)+1=kk 且 n/2 ∉ {±1,…,±(kk−1)/2}。于是循环图 Cay(Z_n,S) 是 n 顶点的简单 kk-正则图，这说明当前 kk-正则度序列非空，且该循环图种子属于当前 kk-正则度序列。再由前提一与前提三，当 kk ≥ 3 时，程序从这个循环图种子出发的 2-switch BFS 遍历该 kk-正则度序列的全部标号实现，并由前提二去重，每个同构类恰好得到一个代表，既不遗漏也不重复。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 6,
+                "text": "补图对称与度数闭式（kk ≤ 2，含 kk=0）：为了压缩枚举量，只用两种不改变同构类数的手段：一是补图对称，即把度数 k 降到 kk=min(k,n−1−k)，同构类数保持不变；二是 kk ≤ 2 时的度数闭式（0-正则图为空图，1-正则图就是完美匹配，2-正则图就是长度不小于 3 的圈分拆）。由闭式得到的是 kk-正则的全部同构类；当 k > kk 时再逐类取补图，得到度数为 k 的全部 k-正则同构类。闭式只承担枚举，对这些类是否满足等价式的判定仍是逐类进行的（见第 8 步）。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 7,
+                "text": "枚举范围与边界：枚举范围是命题列表里的 17 对 (n,k)，程序对它们逐对跑完，没有抽样；n=15 时只用到 (15,12) 与 (15,14) 两对（其补图分别为 2-正则与 0-正则，已由 kk ≤ 2 的闭式覆盖），(15,6)、(15,8) 等其它 15 顶点配对不在命题列表之内。(12,4) 之所以不单独出读数，是因为它与 (12,7) 共用同一份 4-正则补图枚举：12 顶点 4-正则简单图共有 1547 个同构类，正是 (12,7) 那一行读数的 total_classes，所以 (12,4) 的类并未漏掉，也不必补跑；不在命题列表内的 (12,5)、(12,6) 与 (15,10) 才因对应的补图类数过大而没有跑，它们并非必需的读数。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 8,
+                "text": "结论（条件于前提一、前提二、前提三；范围与命题假设一致）：程序对枚举出的每张 k-正则代表图先按连通性与无桥性筛选（is_connected 与 is_bridgeless），只对连通无桥的代表图分别判定是否存在 K_3-因子与是否存在全局三角定向。命题的假设正是「G 是 n 顶点连通无桥 k-正则简单图」，故非连通或有桥的类不在命题范围内，其读数与结论无关。在前提一、前提二、前提三成立之下，第 5 步的种子存在性、第 6 步的闭式枚举与第 7 步的范围给出：所列各对 (n,k) 的全部 k-正则同构类都得到一个代表。对每张连通无桥的 k-正则代表图逐一比对后可知，这两个判定在全部被筛出的类上结论一致（exp:000001 的 result 为 supports、disagree 为 0；该实验行与 out/exp-logs/exp-000001.log 在盘可读）。因此：在前提一、前提二、前提三成立的条件下，命题所列各对 (n,k) 上「G 存在 K_3-因子 当且仅当 G 存在全局三角定向」成立。本稿的结论是条件性的：前提一、二、三均未在本工作区核到实现，见第 2–4 步的披露。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              }
+            ],
+            "problems": [
+              "第 2 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。",
+              "第 3 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。",
+              "第 4 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+            ],
+            "proposition_kind": "theorem"
+          },
+          "product": "proof",
+          "strategy": "",
+          "best_partial": [],
+          "statement_id": "000005",
+          "v_sign": {
+            "state": "waiting",
+            "label": "待签",
+            "delivered": false,
+            "channel": "",
+            "ledger": "",
+            "submitted": false,
+            "skipped": false,
+            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（ece4aab10ed0…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差"
+          },
+          "delivery": {
+            "checked": true,
+            "total": 1,
+            "signed_count": 0,
+            "pending_count": 1,
+            "unsigned_count": 0,
+            "proof_count": 0,
+            "abandoned_count": 0,
+            "unfinished_count": 1,
+            "coverage": "0/1",
+            "state": "outputs_unsigned",
+            "legal_stop": false,
+            "delivered": false
+          },
+          "delivered": false,
+          "self_assessment": {
+            "comprehensive": "comprehensive",
+            "enough_output": "some_output",
+            "partial_output": "partial_output",
+            "next_move": "改稿已按 V 判词 u-000148（defect_step=5）只改第 5 步：把 kk 的下界写成 0 ≤ kk ≤ n−1，并说明 kk=0（如 (15,14)）归第 6 步度数闭式、循环图种子构造只对 kk ≥ 3 需要；第 1 步 kk 记号与第 2–4 步前提、第 6–8 步逐字保留。下一步立刻派 V(v-fix-000017) 重审 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no）取干净「成立」。",
+            "why": "V 在 u-000148 里已确认 kk/k 记号（v-000020 那条）、前提一/二/三的写法与第 6/7 步读数都通过，只点名第 5 步下界与 (15,14) 的 kk=0 用例矛盾，故只动那一处，避免引入新缺陷。"
+          },
+          "report_path": "work/F/attack-000001.md",
+          "signed_precheck": {
+            "checked": true,
+            "state": "unsigned",
+            "verdict": "allow",
+            "manuscript_id": "000017",
+            "manuscript_path": "manuscripts/F/f-proof-000017.md",
+            "body_sha": "ece4aab10ed0f7c22e90b1487796fb1e3670c97071bcd754749e7bed289f030c",
+            "signed_sha": "",
+            "sign_id": "",
+            "sign_at": "",
+            "submission_checked": true,
+            "submission_why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000017 的 `mss:` 记号 ⇒ 未提交（via 没有来源）",
+            "why": "这一份正文没有签（signed=False）⇒ 放行"
+          },
+          "proof_mode": "rewritten",
+          "proof_registered": false,
+          "proof_rewritten": true,
+          "proof_sha256": "ece4aab10ed0f7c22e90b1487796fb1e3670c97071bcd754749e7bed289f030c",
+          "proof_label": "F 攻坚 000001 子目标 s1",
+          "proof_section_hashes": {
+            "## 命题": "fab0de656c18dd4b5bc182b0969169536281aeaf1d61d612a577a41bf643e20d",
+            "## 证明": "ece4aab10ed0f7c22e90b1487796fb1e3670c97071bcd754749e7bed289f030c",
+            "## 依赖": "03668cfdd030872c43a97a972ce663b3a2f11df8bf167f783501b5b8ea1eb320"
+          },
+          "manuscript_migrated": false,
+          "manuscript_path": "manuscripts/F/f-proof-000017.md",
+          "manuscript_id": "000017",
+          "manuscript_id_source": "given",
+          "review_rounds": {
+            "checked": true,
+            "manuscript": "manuscripts/F/f-proof-000017.md",
+            "proof_sha256": "ece4aab10ed0f7c22e90b1487796fb1e3670c97071bcd754749e7bed289f030c",
+            "submissions": 0,
+            "rounds": 0,
+            "items": [],
+            "kinds": {},
+            "why": "同一份正文（`manuscripts/F/f-proof-000017.md` / ece4aab10ed0…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
+            "legacy_rows": 0
+          }
+        },
+        {
+          "round": 3,
+          "sid": "s1",
+          "action": "proof",
+          "outcome": "progress",
+          "detail": "论证（（未声明））：9 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；证明重写：`manuscripts/F/f-proof-000017.md`（一稿一份，正文 sha 9400eb411bd1…）；在册 `stmt:000005`（档位 `proof`）；只换了 `## 证明` 那一节（命题正文逐字节未动、没再登记）；登记那一刻手上的稿：`manuscript_source=param`、3815 字、依赖段 0 行；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（9400eb411bd1…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000017.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000001.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000005（手稿 manuscripts/F/f-proof-000017.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=F 修 000005：按 V u-000149 加前提四（判定程序准确性）＋结论条件于前提一至四）",
+          "evidence": [
+            "stmt:000005"
+          ],
+          "at": "2026-12-20T16:26:50+08:00",
+          "product_detail": {
+            "product": "proof",
+            "label": "F 修 000005：按 V u-000149 加前提四（判定程序准确性）＋结论条件于前提一至四",
+            "manuscript_id": "000017",
+            "self_assessment": {
+              "comprehensive": "comprehensive",
+              "enough_output": "some_output",
+              "partial_output": "partial_output",
+              "next_move": "改稿已按 V 判词 u-000149（defect_step=8）只补前提四（rtlib.k3_factor 与 rtlib.has_global_tri_orientation 分别准确判定两个性质，并披露其实现不在盘上）并把第 9 步结论写成条件于前提一至四；下一步立刻派 V(v-fix-000017) 重审 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no）取干净「成立」。",
+              "why": "V 已核通过第 1 步 kk 记号、第 2–4 步前提写法、第 5 步奇偶性与 kk 下界、第 6/7 步闭式与读数；本轮只动被点名的第 8 步（拆成前提四）并把结论条件性扩到四个前提，避免引入新缺陷。"
+            },
+            "proposition": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,2),(12,3),(12,7),(12,8),(12,9),(12,10),(12,11),(15,12),(15,14)}；则 G 存在 K_3-因子 当且仅当 G 存在全局三角定向（每顶点恰在一个有向 3-圈中）。",
+            "steps": [
+              {
+                "n": 1,
+                "text": "记号与搜索空间（按 V 判词 v-000020 更正记号）：设 (n,k) 取自命题所列 17 对，记 kk := min(k, n−1−k) 为补图对称降维后的枚举度数。搜索空间是所列每一对 (n,k) 的全部 k-正则简单图同构类：程序 regular_classes 对度数 kk 的正则简单图逐一枚举（非抽样），当 k > kk 时对每个 kk-正则类取补图得到 k-正则类（同构类数守恒）。分支判据一律按 kk 表述：kk ≥ 3 时用 2-switch BFS + canonical() 去重；kk ≤ 2 时走度数闭式（kk=0 为空图、kk=1 为完美匹配、kk=2 为长度不小于 3 的圈分拆）。程序 code/exp/exp-000000.py 的对应判据是：kk = min(k, n - 1 - k)；base = rtlib.regular_classes(n, kk)；if k > kk: 取补图。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 2,
+                "text": "前提一（显式假设，本工作区不可核）：任一正则度序列的全部标号实现都可以由 2-switch 互相到达（2-switch 连通定理）。披露：该前提的实现位于支撑库 code/exp/rtlib.py，而该文件不在本工作区盘上（本工作区 code/exp/ 下只有 exp-*.py，对「def regular_classes」的搜索 0 命中）；exp:000001 日志 RT_ENV 记运行时的 rtlib_sha256=3b2ef2a45d15980635a6f97a59ea2d27483cbabc53489902d4d693ee3719079d，盘上没有同 sha 的文件可按。故本稿不把它当作已核事实，仅作为显式假设引入。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 2 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 3,
+                "text": "前提二（显式假设，本工作区不可核）：canonical() 是严格的同构不变量：它以最小邻接编码作为代表，并在个体化细化中遍历所有着色分支。同前提一，其实现位于不在盘上的 code/exp/rtlib.py，本工作区核不到其代码，故只作为显式假设引入。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 3 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 4,
+                "text": "前提三（显式假设，本工作区不可核）：程序 rtlib.regular_classes 的实现行为 —— 当 kk ≥ 3 时，它从某个 kk-正则循环图种子出发，对每张代表图枚举其全部合法的 2-switch 邻图并做广度优先搜索，遍历该 kk-正则度序列的全部标号实现。披露：该实现位于不在本工作区盘上的 code/exp/rtlib.py（见第 2 步披露），第 1 步盘上可见的只是对 rtlib.regular_classes(n, kk) 的调用，核不到其内部循环与参数；故这一程序行为只作为显式假设引入，不由前提一推出。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 4 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 5,
+                "text": "循环图种子的存在（纯组合论证，kk ≥ 3）：由 kk=min(k,n−1−k) 得 0 ≤ kk ≤ n−1。由命题假设存在 n 顶点 k-正则简单图，故 nk=2|E| 为偶数。若 n 为奇数，则 n−1 为偶数，故 k 与 n−1−k 同奇偶，从而 kk=min(k,n−1−k) 与 k 同奇偶；由 n 奇而 nk 偶得 k 偶，故 kk 偶，于是 n·kk 偶。若 n 为偶数，则 n·kk 自动为偶。故 n·kk 为偶数。注意 kk=0 的四对（(6,5)、(9,8)、(12,11)、(15,14)）走第 6 步的度数闭式，不需要本步的循环图种子，本构造只用于 kk ≥ 3。对 kk ≥ 3，在顶点集 Z_n 上取连接集 S := {±1, …, ±⌊kk/2⌋}（当 kk 为奇数时再并入 n/2；由 n·kk 偶且 kk 奇知 n 必为偶数）—— 对 kk 偶，|S|=kk 且 (kk/2) < n/2；对 kk 奇，|S|=(kk−1)+1=kk 且 n/2 ∉ {±1,…,±(kk−1)/2}。于是循环图 Cay(Z_n,S) 是 n 顶点的简单 kk-正则图，这说明当前 kk-正则度序列非空，且该循环图种子属于当前 kk-正则度序列。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 6,
+                "text": "补图对称与度数闭式（kk ≤ 2）：为了压缩枚举量，只用两种不改变同构类数的手段：一是补图对称，即把度数 k 降到 kk=min(k,n−1−k)，同构类数保持不变；二是 kk ≤ 2 时的度数闭式（0-正则图为空图，1-正则图就是完美匹配，2-正则图就是长度不小于 3 的圈分拆）。由闭式得到的是 kk-正则的全部同构类；当 k > kk 时再逐类取补图，得到度数为 k 的全部 k-正则同构类。闭式只承担枚举，对这些类是否满足等价式的判定仍是逐类进行的（见第 9 步）。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 7,
+                "text": "枚举范围与边界：枚举范围是命题列表里的 17 对 (n,k)，程序对它们逐对跑完，没有抽样；n=15 时只用到 (15,12) 与 (15,14) 两对（其补图分别为 2-正则与 0-正则，已由 kk ≤ 2 的闭式覆盖），(15,6)、(15,8) 等其它 15 顶点配对不在命题列表之内。(12,4) 之所以不单独出读数，是因为它与 (12,7) 共用同一份 4-正则补图枚举：12 顶点 4-正则简单图共有 1547 个同构类，正是 (12,7) 那一行读数的 total_classes，所以 (12,4) 的类并未漏掉，也不必补跑；不在命题列表内的 (12,5)、(12,6) 与 (15,10) 才因对应的补图类数过大而没有跑，它们并非必需的读数。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 8,
+                "text": "前提四（显式假设，本工作区不可核）：两个判定程序分别准确判定其所测性质 —— rtlib.k3_factor(g) 为真当且仅当 g 存在 K_3-因子；rtlib.has_global_tri_orientation(g) 为真当且仅当 g 存在全局三角定向（每顶点恰在一个有向 3-圈中）。披露：二者的实现位于不在本工作区盘上的 code/exp/rtlib.py，本工作区核不到它们的代码，也没有它们的穷举会审材料；盘上可读的只有 driver code/exp/exp-000000.py 的 one(n,k) 对每张连通无桥代表图调用 rtlib.k3_factor(g) 与 rtlib.has_global_tri_orientation(g) 并统计 agree / disagree，以及 out/exp-logs/exp-000001.log 的逐对读数（17 对 disagree=0、result=supports）。故本稿只把它作为显式假设引入，不当作已核事实。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 8 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 9,
+                "text": "结论（条件于前提一、二、三、四；范围与命题假设一致）：程序对枚举出的每张 k-正则代表图先按连通性与无桥性筛选（is_connected 与 is_bridgeless），只对连通无桥的代表图判定。命题的假设正是「G 是 n 顶点连通无桥 k-正则简单图」，故非连通或有桥的类不在命题范围内，其读数与结论无关。在前提一、二、三、四成立之下：第 4 步（前提三）与第 2、3 步给出 kk ≥ 3 时每个 kk-正则同构类恰得一个代表，第 5 步保证循环图种子属于当前 kk-正则度序列（非空），第 6 步给出 kk ≤ 2 时的全部类并由补图对称得到 k > kk 的类，第 7 步界定枚举范围；于是所列各对 (n,k) 的全部 k-正则同构类都得到一个代表。由前提四，对每张连通无桥代表图的判定读数（exp:000001 的 result 为 supports、disagree 为 0；该实验行与 out/exp-logs/exp-000001.log 在盘可读）就等价于命题所说的两个性质在每一该类上同真同假。因此：在前提一、二、三、四成立的条件下，命题所列各对 (n,k) 上「G 存在 K_3-因子 当且仅当 G 存在全局三角定向」成立。本稿的结论是条件性的：前提一至四均未在本工作区核到实现，见第 2、3、4、8 步的披露。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              }
+            ],
+            "problems": [
+              "第 2 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。",
+              "第 3 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。",
+              "第 4 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。",
+              "第 8 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+            ],
+            "proposition_kind": "theorem"
+          },
+          "product": "proof",
+          "strategy": "",
+          "best_partial": [],
+          "statement_id": "000005",
+          "v_sign": {
+            "state": "waiting",
+            "label": "待签",
+            "delivered": false,
+            "channel": "",
+            "ledger": "",
+            "submitted": false,
+            "skipped": false,
+            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（9400eb411bd1…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差"
+          },
+          "delivery": {
+            "checked": true,
+            "total": 1,
+            "signed_count": 0,
+            "pending_count": 1,
+            "unsigned_count": 0,
+            "proof_count": 0,
+            "abandoned_count": 0,
+            "unfinished_count": 1,
+            "coverage": "0/1",
+            "state": "outputs_unsigned",
+            "legal_stop": false,
+            "delivered": false
+          },
+          "delivered": false,
+          "self_assessment": {
+            "comprehensive": "comprehensive",
+            "enough_output": "some_output",
+            "partial_output": "partial_output",
+            "next_move": "改稿已按 V 判词 u-000149（defect_step=8）只补前提四（rtlib.k3_factor 与 rtlib.has_global_tri_orientation 分别准确判定两个性质，并披露其实现不在盘上）并把第 9 步结论写成条件于前提一至四；下一步立刻派 V(v-fix-000017) 重审 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no）取干净「成立」。",
+            "why": "V 已核通过第 1 步 kk 记号、第 2–4 步前提写法、第 5 步奇偶性与 kk 下界、第 6/7 步闭式与读数；本轮只动被点名的第 8 步（拆成前提四）并把结论条件性扩到四个前提，避免引入新缺陷。"
+          },
+          "report_path": "work/F/attack-000001.md",
+          "signed_precheck": {
+            "checked": true,
+            "state": "unsigned",
+            "verdict": "allow",
+            "manuscript_id": "000017",
+            "manuscript_path": "manuscripts/F/f-proof-000017.md",
+            "body_sha": "9400eb411bd1cffad7bf5ff219f5be7b83505dbb6182898f0a0c6f0e4d263f51",
+            "signed_sha": "",
+            "sign_id": "",
+            "sign_at": "",
+            "submission_checked": true,
+            "submission_why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000017 的 `mss:` 记号 ⇒ 未提交（via 没有来源）",
+            "why": "这一份正文没有签（signed=False）⇒ 放行"
+          },
+          "proof_mode": "rewritten",
+          "proof_registered": false,
+          "proof_rewritten": true,
+          "proof_sha256": "9400eb411bd1cffad7bf5ff219f5be7b83505dbb6182898f0a0c6f0e4d263f51",
+          "proof_label": "F 攻坚 000001 子目标 s1",
+          "proof_section_hashes": {
+            "## 命题": "fab0de656c18dd4b5bc182b0969169536281aeaf1d61d612a577a41bf643e20d",
+            "## 证明": "9400eb411bd1cffad7bf5ff219f5be7b83505dbb6182898f0a0c6f0e4d263f51",
+            "## 依赖": "03668cfdd030872c43a97a972ce663b3a2f11df8bf167f783501b5b8ea1eb320"
+          },
+          "manuscript_migrated": false,
+          "manuscript_path": "manuscripts/F/f-proof-000017.md",
+          "manuscript_id": "000017",
+          "manuscript_id_source": "given",
+          "review_rounds": {
+            "checked": true,
+            "manuscript": "manuscripts/F/f-proof-000017.md",
+            "proof_sha256": "9400eb411bd1cffad7bf5ff219f5be7b83505dbb6182898f0a0c6f0e4d263f51",
+            "submissions": 0,
+            "rounds": 0,
+            "items": [],
+            "kinds": {},
+            "why": "同一份正文（`manuscripts/F/f-proof-000017.md` / 9400eb411bd1…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
+            "legacy_rows": 0
+          }
+        },
+        {
+          "round": 4,
+          "sid": null,
+          "action": "stop",
+          "outcome": "no_change",
+          "detail": "轮数已用尽（3/3）⇒ 停止并交出 best_partial。stalled 既不是失败也不是成功：它表示'预算内没做出来'",
+          "evidence": [],
+          "at": "2026-12-20T16:34:20+08:00"
+        }
+      ],
+      "depth": 0,
+      "parent_plan_id": null,
+      "best_partial": "[停止] 轮数已用尽（3/3）⇒ 停止并交出 best_partial。stalled 既不是失败也不是成功：它表示'预算内没做出来'\n已进行 3 轮。子目标进展（按'离终结有多近'排序）：\n- s1（owner=F，status=in_progress）: 按 V 判词 u-000146 改 manuscripts/F/f-proof-000017.md（manuscript_id 000017）：第 4 步把 regular_classes 的程序行为列为显式假设（前提三），第 6/7 步写成条件于前提一、二、三；第 1 步 kk 记号与第 2/3 步披露逐字保留。\n- s2（owner=F，status=todo）: 送 V 重审这一份稿（verify_proof：proof_manuscript=manuscripts/F/f-proof-000017.md，不传 statement_id / proof_no），拿干净的「成立」并回报判词、v 号、台账行与改后正文 sha。\n**以上均为过程记录**：标了 supported_not_proved 或只有 experiment_ids 的条目都还不是证明。",
+      "created_at": "2026-12-20T16:15:05+08:00",
+      "updated_at": "2026-12-20T16:34:20+08:00",
+      "created_by": "agent-F-F1",
+      "report_path": "work/F/attack-000001.md",
+      "instance_code": "t-000076",
+      "created_by_task": "t-000076"
+    },
+    {
+      "plan_id": "000002",
+      "problem": "按 M 的指导（板项 t-000187）：把 manuscripts/F/f-proof-000017.md 的第 2 步改写成自足表述——不引 rtlib.py、也不引任何不在盘的模块；把两条前提（2-switch 连通定理；canonical() 是严格同构不变量）直接写进证内并用初等论证给出；改完送 V 重审一轮，拿干净「成立」，拿不到就停手如实回报。",
+      "problem_key": "stmt-000005-step2-selfcontained-fix",
+      "for_question_id": null,
+      "status": "attacking",
+      "rounds": 2,
+      "budget": {
+        "max_rounds": 2,
+        "max_parallel_subgoals": 2,
+        "max_persist_attempts": 2,
+        "max_depth": 1
+      },
+      "subgoals": [
+        {
+          "sid": "s1",
+          "text": "把 manuscripts/F/f-proof-000017.md 第 2 步（及被牵动的第 3 步）改写成自足表述：给 2-switch 连通定理与 canonical 形式为严格同构不变量的初等论证，正文不再引 rtlib.py 或任何不在盘模块",
+          "owner": "F",
+          "status": "blocked",
+          "evidence_ids": [],
+          "experiment_ids": [],
+          "proof_experiment_ids": [],
+          "blocked_reason": "交进来的产物没过既有校验（2 条）：steps[2] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）；steps[3] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）",
+          "attempts": 0,
+          "negation_kind": null,
+          "testable": "attack.step 返回 manuscript_path=manuscripts/F/f-proof-000017.md，新正文 sha 与旧 sha 9400eb41 不同，且正文中不再出现「rtlib.py 不在本工作区盘上」这类披露句、含初等论证",
+          "in_flight": false
+        },
+        {
+          "sid": "s2",
+          "text": "送 V 重审这一份稿（verify_proof：proof_manuscript=manuscripts/F/f-proof-000017.md，不传 statement_id / proof_no），如实回报判词、v 号与正文 sha",
+          "owner": "F",
+          "status": "in_progress",
+          "evidence_ids": [],
+          "experiment_ids": [],
+          "proof_experiment_ids": [],
+          "blocked_reason": "",
+          "attempts": 1,
+          "negation_kind": null,
+          "testable": "verifications 台账（000005.jsonl 或 pending/<正文sha>.jsonl）新增一行，其 proof_sha256 等于改后正文 sha，判词为「成立」或「有毛病」",
+          "in_flight": false
+        }
+      ],
+      "history": [
+        {
+          "round": 1,
+          "sid": "s1",
+          "action": "no_change",
+          "outcome": "no_change",
+          "detail": "子目标 s1 的这一轮**拒收**：你用 `attack.step(product=…)` 交进来的这一份没通过**既有的产物校验**（一条闸都没有放宽）。逐条如下：\n- steps[2] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）\n- steps[3] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）\n改这几处，再把同一份交一次（这一轮**没有落稿、没有登记**，也没有花推理的那一笔）",
+          "evidence": [],
+          "at": "2026-12-20T16:52:26+08:00",
+          "refusal": {
+            "kind": "handed_product_refused",
+            "problems": [
+              "steps[2] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）",
+              "steps[3] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）"
+            ],
+            "next_step": "按上面逐条改那几步 / 那几格，再把同一份 `product` 交一次（`attack.step(plan_id=…, product=…)`）",
+            "label": "F 按 M 板项 t-000187：000017 第 2、3 步改写为自足初等论证（引理一 2-switch 连通性；引理二 极小邻接编码是完备同构不变量），不再以 rtlib.py 作依据；第 4、8 步改为程序行为假设 A、B；第 9 步条件同步"
+          },
+          "review_rounds": {
+            "checked": false,
+            "submissions": null,
+            "rounds": null,
+            "items": [],
+            "kinds": {},
+            "why": "计划台账里没有现行稿的路径/正文 sha ⇒ 读不出这是第几次送审"
+          }
+        },
+        {
+          "round": 2,
+          "sid": "s2",
+          "action": "proof",
+          "outcome": "progress",
+          "detail": "论证（（未声明））：9 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；证明重写：`manuscripts/F/f-proof-000017.md`（一稿一份，正文 sha 375b095d7cbc…）；在册 `stmt:000005`（档位 `proof`）；只换了 `## 证明` 那一节（命题正文逐字节未动、没再登记）；登记那一刻手上的稿：`manuscript_source=param`、5120 字、依赖段 0 行；V 签：待签（这一份正文还没有一份能算数的签（state=stale）：这一版（375b095d7cbc…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000017.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动） —— 交出去的是这一份；台账 `work/F/attack-000002.md`；交差（逐条）：已签 0/1（待签 1 条、未签 0 条） —— 不是「有一条签了」就算交差；还没签的成果（逐条）：stmt:000005（手稿 manuscripts/F/f-proof-000017.md）[待签（还没 V 签，不算证明）] 共 1 条；怎么办由你定（举例：换一条证明路线重做那一步、把这条命题拆成几条更弱的引理、去补原证明里缺的工具/引理、减弱自己的断言（定理→条件性结论/猜想）），并把选择与理由写进 self_assessment.next_move / why。这一轮用的是你通过 `attack.step(product=…)` 交进来的那一份（label=F 按 M 板项 t-000187：000017 第 2 步改写为自足表述（引理一 2-switch 连通定理、引理二 canonical 形完备同构不变量，均给初等论证）；第 4、8 步程序行为假设 A、B，不再以 rtlib 作依据）",
+          "evidence": [
+            "stmt:000005"
+          ],
+          "at": "2026-12-20T16:55:35+08:00",
+          "product_detail": {
+            "product": "proof",
+            "label": "F 按 M 板项 t-000187：000017 第 2 步改写为自足表述（引理一 2-switch 连通定理、引理二 canonical 形完备同构不变量，均给初等论证）；第 4、8 步程序行为假设 A、B，不再以 rtlib 作依据",
+            "manuscript_id": "000017",
+            "self_assessment": {
+              "comprehensive": "partial",
+              "enough_output": "some_output",
+              "partial_output": "partial_output",
+              "next_move": "attack.step 落稿成功后立刻派 V 审 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no），拿干净「成立」；拿不到就按 M ③ 停手并如实回报四格读数",
+              "why": "按 M 板项 t-000187 只改第 2、3 步及其牵动的第 4、8、9 步；命题与第 1、5、6、7 步逐字不动"
+            },
+            "proposition": "设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,2),(6,3),(6,4),(6,5),(9,2),(9,4),(9,6),(9,8),(12,2),(12,3),(12,7),(12,8),(12,9),(12,10),(12,11),(15,12),(15,14)}；则 G 存在 K_3-因子 当且仅当 G 存在全局三角定向（每顶点恰在一个有向 3-圈中）。",
+            "steps": [
+              {
+                "n": 1,
+                "text": "记号与搜索空间（按 V 判词 v-000020 更正记号）：设 (n,k) 取自命题所列 17 对，记 kk := min(k, n−1−k) 为补图对称降维后的枚举度数。搜索空间是所列每一对 (n,k) 的全部 k-正则简单图同构类：程序 regular_classes 对度数 kk 的正则简单图逐一枚举（非抽样），当 k > kk 时对每个 kk-正则类取补图得到 k-正则类（同构类数守恒）。分支判据一律按 kk 表述：kk ≥ 3 时用 2-switch BFS + canonical() 去重；kk ≤ 2 时走度数闭式（kk=0 为空图、kk=1 为完美匹配、kk=2 为长度不小于 3 的圈分拆）。程序 code/exp/exp-000000.py 的对应判据是：kk = min(k, n - 1 - k)；base = rtlib.regular_classes(n, kk)；if k > kk: 取补图。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 2,
+                "text": "引理一（2-switch 连通定理；本步在本稿内给出自足的初等论证，不以任何程序或未在册文献为依据）：设 d 是顶点集 V 上的度序列，G、H 是 d 的两个实现（V 上的简单图）。则 G 可经有限次 2-switch 变为 H；这里 2-switch 指取两条端点互异的边 ab、cd 换成 ac、bd（或 ad、bc），且换入的两条边不在当前图中，故中间图始终是简单图、度序列恒为 d。证明分两段。(A) 对齐引理：设 v∈V，k:=d(v)，把 V∖{v} 的顶点按度数不增排成 u_1,…,u_{n−1}（同度时按固定次序打破平局），令 T:={u_1,…,u_k}。则 G 可经有限次 2-switch 化为 G′ 使 N_{G′}(v)=T。对 |T∖N_G(v)| 归纳：若为 0，由 |N_G(v)|=k=|T| 得 N_G(v)=T；否则取 a∈T∖N_G(v) 与 b∈N_G(v)∖T（两集合等大，b 存在），由排序有 d(a)≥d(b)。断言存在 c∈N_G(a) 使 c≠b 且 c∉N_G(b)：若不然则 N_G(a)⊆N_G(b)∪{b}，故 d(b)≤d(a)=|N_G(a)|≤|N_G(b)∪{b}|≤d(b)+1；若 d(a)=d(b)+1 则 N_G(a)=N_G(b)∪{b}，与 v∈N_G(b)∖N_G(a) 矛盾；若 d(a)=d(b) 则 N_G(a) 不包含于 N_G(b)（否则由 |N_G(a)|=|N_G(b)| 得 N_G(a)=N_G(b)，同样矛盾），故 b∈N_G(a)；此时 N_G(a)∖{b}⊆N_G(b)∖{v}（因 v∉N_G(a)），两边大小同为 d(b)−1，故 N_G(a)∖{b}=N_G(b)∖{v}；又 b∈N_G(a) 即 a∈N_G(b)，且 a≠v，故 a∈N_G(b)∖{v}=N_G(a)∖{b}⊆N_G(a)，得 a∈N_G(a)，矛盾。断言成立。取该 c，对边 vb 与 ac 作 2-switch 换成 va 与 bc：va∉E(G)（因 a∉N_G(v)）、bc∉E(G)（因 c∉N_G(b)），四端点 v,b,a,c 互异，合法；它把 N(v) 中的 b 换成 a，|T∖N(v)| 减一，归纳完成。(B) 定理：对 |V| 归纳。|V|≤2 时度序列唯一决定图。设 |V|≥3，任取 v∈V；由 (A)，G 可化为 G′、H 可化为 H′ 且 N_{G′}(v)=N_{H′}(v)=T（T 由 d 与固定排序决定，两边同一）。删去 v：G′−v 与 H′−v 是 V∖{v} 上同一度序列 d′（u∈T 时 d′(u)=d(u)−1，否则 d′(u)=d(u)）的两个实现，由归纳假设可由 2-switch 互达；这些 switch 都不动 v，在 G′ 中同样合法，得 G″ 满足 G″−v=H′−v 且 N_{G″}(v)=T=N_{H′}(v)，即 G″=H′。又 2-switch 可逆（把换入的 ac、bd 换回 ab、cd 仍是 2-switch），故 H′ 可回到 H。于是 G 与 H 由 2-switch 互达。证毕。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 2 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 3,
+                "text": "引理二（canonical 形是完备同构不变量）：对 n 顶点简单图 G，令 cf(G) 为在全部双射 π: V(G)→{1,…,n} 上取邻接矩阵编码（按字典序比较的 0-1 串）的最小值。则 (i) G 与 H 同构 ⇒ cf(G)=cf(H)；(ii) cf(G)=cf(H) ⇒ G 与 H 同构。证：(i) 若 σ: V(G)→V(H) 是同构，则 π 遍历 G 的标号时 π∘σ 遍历 H 的标号，两图的编码集合相同，最小值相同。(ii) 设 cf(G)=cf(H)，取使编码达到最小值的标号 π_G（G 的）与 π_H（H 的），两条最小编码逐位相同，即两图在这两个标号下的邻接矩阵相同，于是 π_H 的逆与 π_G 的复合是 G 到 H 的同构。故 cf 相等与同构等价：cf 是完备同构不变量，对同构类恰取一个值。本稿把枚举的去重键按这个 canonical 形 cf 理解：引理二的 (i)(ii) 直接给出按 cf 去重恰使每个同构类恰被记录一次的数学后果。被调程序的源码不在本工作区盘上，本稿不拿它作依据；去重键满足 (i)(ii) 这一关于实现的要求写进第 4 步的假设 A。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 3 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 4,
+                "text": "程序行为假设 A（关于实现；所调程序源码不在本工作区盘上，核不到，故写成显式假设，不作为已核事实）：当 kk ≥ 3 时，第 1 步所调的程序以第 5 步构造的 kk-正则循环图为一个种子，对每张代表图枚举其全部合法的 2-switch 邻图作广度优先搜索，并用第 3 步的 canonical 形 cf 作去重键，输出该 kk-正则度序列每个同构类恰一个代表。其中数学的一半已由引理一、二给出（引理一：从种子出发的 2-switch 搜索覆盖全部标号实现；引理二 (i)(ii)：按 cf 去重使每个同构类恰记一次）；本步所设的只是程序确按上述方式做 BFS 并以 cf 去重这一实现事实，它不是引理一、二所能推出的。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 4 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 5,
+                "text": "循环图种子的存在（纯组合论证，kk ≥ 3）：由 kk=min(k,n−1−k) 得 0 ≤ kk ≤ n−1。由命题假设存在 n 顶点 k-正则简单图，故 nk=2|E| 为偶数。若 n 为奇数，则 n−1 为偶数，故 k 与 n−1−k 同奇偶，从而 kk=min(k,n−1−k) 与 k 同奇偶；由 n 奇而 nk 偶得 k 偶，故 kk 偶，于是 n·kk 偶。若 n 为偶数，则 n·kk 自动为偶。故 n·kk 为偶数。注意 kk=0 的四对（(6,5)、(9,8)、(12,11)、(15,14)）走第 6 步的度数闭式，不需要本步的循环图种子，本构造只用于 kk ≥ 3。对 kk ≥ 3，在顶点集 Z_n 上取连接集 S := {±1, …, ±⌊kk/2⌋}（当 kk 为奇数时再并入 n/2；由 n·kk 偶且 kk 奇知 n 必为偶数）—— 对 kk 偶，|S|=kk 且 (kk/2) < n/2；对 kk 奇，|S|=(kk−1)+1=kk 且 n/2 ∉ {±1,…,±(kk−1)/2}。于是循环图 Cay(Z_n,S) 是 n 顶点的简单 kk-正则图，这说明当前 kk-正则度序列非空，且该循环图种子属于当前 kk-正则度序列。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 6,
+                "text": "补图对称与度数闭式（kk ≤ 2）：为了压缩枚举量，只用两种不改变同构类数的手段：一是补图对称，即把度数 k 降到 kk=min(k,n−1−k)，同构类数保持不变；二是 kk ≤ 2 时的度数闭式（0-正则图为空图，1-正则图就是完美匹配，2-正则图就是长度不小于 3 的圈分拆）。由闭式得到的是 kk-正则的全部同构类；当 k > kk 时再逐类取补图，得到度数为 k 的全部 k-正则同构类。闭式只承担枚举，对这些类是否满足等价式的判定仍是逐类进行的（见第 9 步）。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 7,
+                "text": "枚举范围与边界：枚举范围是命题列表里的 17 对 (n,k)，程序对它们逐对跑完，没有抽样；n=15 时只用到 (15,12) 与 (15,14) 两对（其补图分别为 2-正则与 0-正则，已由 kk ≤ 2 的闭式覆盖），(15,6)、(15,8) 等其它 15 顶点配对不在命题列表之内。(12,4) 之所以不单独出读数，是因为它与 (12,7) 共用同一份 4-正则补图枚举：12 顶点 4-正则简单图共有 1547 个同构类，正是 (12,7) 那一行读数的 total_classes，所以 (12,4) 的类并未漏掉，也不必补跑；不在命题列表内的 (12,5)、(12,6) 与 (15,10) 才因对应的补图类数过大而没有跑，它们并非必需的读数。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              },
+              {
+                "n": 8,
+                "text": "程序行为假设 B（关于实现；所调程序源码不在本工作区盘上，核不到，故写成显式假设，不作为已核事实）：两个判定子程序分别准确判定其所测性质 —— 一个为真当且仅当该图存在 K_3-因子，另一个为真当且仅当该图存在全局三角定向（每顶点恰在一个有向 3-圈中）。本工作区盘上可读的是 driver code/exp/exp-000000.py 的 one(n,k)（对每张连通无桥代表图调用这两个判定并统计 agree / disagree）与 out/exp-logs/exp-000001.log 的逐对读数（17 对 disagree=0、result=supports）；判定的内部实现核不到，本稿不把它当作已核事实。",
+                "cites": [],
+                "assumption": true,
+                "role": "推导步（被声明成前提）",
+                "problem": "第 8 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+              },
+              {
+                "n": 9,
+                "text": "结论（条件于第 4、8 步的程序行为假设 A、B；范围与命题假设一致）：程序对枚举出的每张 k-正则代表图先按连通性与无桥性筛选（is_connected 与 is_bridgeless），只对连通无桥的代表图判定；命题的假设正是 G 是 n 顶点连通无桥 k-正则简单图，故非连通或有桥的类不在命题范围内，其读数与结论无关。在假设 A、B 成立之下：由引理一、二（第 2、3 步，已在本稿内证明）与第 4 步（假设 A），kk ≥ 3 时每个 kk-正则同构类恰得一个代表；第 5 步保证循环图种子属于当前 kk-正则度序列（非空）；第 6 步给出 kk ≤ 2 时的全部类并由补图对称得到 k > kk 的类；第 7 步界定枚举范围；于是所列各对 (n,k) 的全部 k-正则同构类都得到一个代表。由假设 B，对每张连通无桥代表图的判定读数（exp:000001 的 result=supports、disagree=0；该实验行与 out/exp-logs/exp-000001.log 在盘可读）等价于命题所说的两个性质在每一该类上同真同假。因此：在假设 A、B 成立之下，命题所列各对 (n,k) 上 G 存在 K_3-因子 当且仅当 G 存在全局三角定向 成立。本稿的结论是条件性的：两条关于程序行为的假设（第 4、8 步）未在本工作区核到实现。",
+                "cites": [
+                  "exp:000001"
+                ],
+                "assumption": false,
+                "role": "推导步",
+                "problem": ""
+              }
+            ],
+            "problems": [
+              "第 2 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。",
+              "第 3 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。",
+              "第 4 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。",
+              "第 8 步：这一步被声明成前提，但它是推导步（正文带「故」这类推导接词）—— 把要推的一步声明成前提，等于这一步没做；要么把它写出来（给出推导或 `cites`），要么它本来就只是前提。"
+            ],
+            "proposition_kind": "theorem"
+          },
+          "product": "proof",
+          "strategy": "",
+          "best_partial": [],
+          "statement_id": "000005",
+          "v_sign": {
+            "state": "waiting",
+            "label": "待签",
+            "delivered": false,
+            "channel": "",
+            "ledger": "",
+            "submitted": false,
+            "skipped": false,
+            "why": "这一份正文还没有一份能算数的签（state=stale）：这一版（375b095d7cbc…）没有台账行，而同一条命题的 #p1 审过别的版本（13 行）⇒ 签的是旧版 / 这一版待重送 ⇒ 派 V 审这一份、拿到签才算交差"
+          },
+          "delivery": {
+            "checked": true,
+            "total": 1,
+            "signed_count": 0,
+            "pending_count": 1,
+            "unsigned_count": 0,
+            "proof_count": 0,
+            "abandoned_count": 0,
+            "unfinished_count": 1,
+            "coverage": "0/1",
+            "state": "outputs_unsigned",
+            "legal_stop": false,
+            "delivered": false
+          },
+          "delivered": false,
+          "self_assessment": {
+            "comprehensive": "partial",
+            "enough_output": "some_output",
+            "partial_output": "partial_output",
+            "next_move": "attack.step 落稿成功后立刻派 V 审 manuscripts/F/f-proof-000017.md（只给 proof_manuscript，不传 statement_id / proof_no），拿干净「成立」；拿不到就按 M ③ 停手并如实回报四格读数",
+            "why": "按 M 板项 t-000187 只改第 2、3 步及其牵动的第 4、8、9 步；命题与第 1、5、6、7 步逐字不动"
+          },
+          "report_path": "work/F/attack-000002.md",
+          "signed_precheck": {
+            "checked": true,
+            "state": "unsigned",
+            "verdict": "allow",
+            "manuscript_id": "000017",
+            "manuscript_path": "manuscripts/F/f-proof-000017.md",
+            "body_sha": "375b095d7cbc3184f82aa549bf1b5a867f621b464754eb2dc31c356a9c9180ce",
+            "signed_sha": "",
+            "sign_id": "",
+            "sign_at": "",
+            "submission_checked": true,
+            "submission_why": "签状态 unsigned：`tasks.artifacts` 里没有 f-proof 稿号 000017 的 `mss:` 记号 ⇒ 未提交（via 没有来源）",
+            "why": "这一份正文没有签（signed=False）⇒ 放行"
+          },
+          "proof_mode": "rewritten",
+          "proof_registered": false,
+          "proof_rewritten": true,
+          "proof_sha256": "375b095d7cbc3184f82aa549bf1b5a867f621b464754eb2dc31c356a9c9180ce",
+          "proof_label": "F 攻坚 000002 子目标 s2",
+          "proof_section_hashes": {
+            "## 命题": "fab0de656c18dd4b5bc182b0969169536281aeaf1d61d612a577a41bf643e20d",
+            "## 证明": "375b095d7cbc3184f82aa549bf1b5a867f621b464754eb2dc31c356a9c9180ce",
+            "## 依赖": "03668cfdd030872c43a97a972ce663b3a2f11df8bf167f783501b5b8ea1eb320"
+          },
+          "manuscript_migrated": false,
+          "manuscript_path": "manuscripts/F/f-proof-000017.md",
+          "manuscript_id": "000017",
+          "manuscript_id_source": "given",
+          "review_rounds": {
+            "checked": true,
+            "manuscript": "manuscripts/F/f-proof-000017.md",
+            "proof_sha256": "375b095d7cbc3184f82aa549bf1b5a867f621b464754eb2dc31c356a9c9180ce",
+            "submissions": 0,
+            "rounds": 0,
+            "items": [],
+            "kinds": {},
+            "why": "同一份正文（`manuscripts/F/f-proof-000017.md` / 375b095d7cbc…）共送审 0 次、0 轮；按轮的性质：（没有轮）",
             "legacy_rows": 0
           }
         }
       ],
       "depth": 0,
       "parent_plan_id": null,
-      "best_partial": "已进行 1 轮。子目标进展（按'离终结有多近'排序）：\n- s1（owner=F，status=in_progress）: 逐对核验所列八对 (n,k) 满足 stmt:000013 第 (2) 款的前提（n≥6、3|n、k≥2n/3、nk 为偶数）\n- s2（owner=F，status=todo）: 写出归约证明（前提 + 八对核验 + 套用 stmt:000013 第 (2) 款），落成 manuscripts/F/f-proof-<稿号>.md 并送 V 审\n**以上均为过程记录**：标了 supported_not_proved 或只有 experiment_ids 的条目都还不是证明。",
-      "created_at": "2026-12-22T02:08:29+08:00",
-      "updated_at": "2026-12-22T02:08:48+08:00",
-      "created_by": "agent-F-F-fix-21p6",
+      "best_partial": "已进行 2 轮。子目标进展（按'离终结有多近'排序）：\n- s2（owner=F，status=in_progress）: 送 V 重审这一份稿（verify_proof：proof_manuscript=manuscripts/F/f-proof-000017.md，不传 statement_id / proof_no），如实回报判词、v 号与正文 sha\n- s1（owner=F，status=blocked）: 把 manuscripts/F/f-proof-000017.md 第 2 步（及被牵动的第 3 步）改写成自足表述：给 2-switch 连通定理与 canonical 形式为严格同构不变量的初等论证，正文不再引 rtlib.py 或任何不在盘模块；卡点：交进来的产物没过既有校验（2 条）：steps[2] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）；steps[3] 既没有给 `cites`（一个引用的 id 都没有），也没有声明成前提（`assumption: true`）—— 「每一步都要指出依据」是 I10 的最小形态（引用的 id 在不在册由框架核：查不到时这一轮会被拒收并点名那个 id）\n**以上均为过程记录**：标了 supported_not_proved 或只有 experiment_ids 的条目都还不是证明。",
+      "created_at": "2026-12-20T16:49:51+08:00",
+      "updated_at": "2026-12-20T16:55:35+08:00",
+      "created_by": "agent-F-F1",
       "report_path": "work/F/attack-000002.md",
-      "instance_code": "t-000065",
-      "created_by_task": "t-000065"
+      "instance_code": "t-000076",
+      "created_by_task": "t-000188"
     }
   ]
 }

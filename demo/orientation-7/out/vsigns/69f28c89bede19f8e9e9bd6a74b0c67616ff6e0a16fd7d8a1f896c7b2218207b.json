@@ -10,7 +10,7 @@
   "decided_by": "secretary_judge",
   "envelope": {
     "at": "2026-12-20T15:18:13+08:00",
-    "issued_by": "source-workspace:orientation-7",
+    "issued_by": "agent-V-V1",
     "kind": "v-sign-issued",
     "to": "secretary:B"
   },
@@ -21,9 +21,9 @@
       "bytes": 13506,
       "checked": true,
       "path": "manuscripts/B/b-proof-000096.md",
-      "producer": "source-workspace:orientation-7",
+      "producer": "agentflow.vsigns",
       "registered": true,
-      "sha256": "48e2673ad7ae377d2bd7fb266d5c06897a9e143ee22dbad864b6729140afd08f",
+      "sha256": "de3d482c97e191e97c223ebfbbf73c9a87d3c915ea0d0ff057049ebc720ff5a5",
       "why": "签块落盘后重登记：sha256=de3d482c97e1… bytes=13506"
     },
     "body_mismatch": false,
@@ -100,24 +100,5 @@
   "source_note": "passes 是逐转的读数（verification_id / at / proof_sha256 / why，另带 review_call 与 review_pass：同一 review_call 才是同一次送审的那几转，跨趟不拼票）；V 的回复全文不在本文件里 —— 去 verifications/<命题号>.jsonl#<verification_id> 读",
   "streak": 3,
   "verdict": "成立",
-  "written_by": "secretary:B",
-  "inherit_origin": {
-    "workspace": "D:\\Incubator\\projects\\orientation-7",
-    "workspace_name": "orientation-7",
-    "at": "2026-12-21T13:30:12+08:00",
-    "at_state": "recorded",
-    "signer": {
-      "issued_by": "agent-V-V1",
-      "signed_at": "2026-12-20T15:18:13+08:00"
-    },
-    "producer": {
-      "producer": "agentflow.vsigns"
-    },
-    "relayed": [
-      {
-        "workspace": "D:\\Incubator\\projects\\orientation-9",
-        "at": "2026-12-22T01:38:12+08:00"
-      }
-    ]
-  }
+  "written_by": "secretary:B"
 }

@@ -1,0 +1,809 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审这一份证明稿 manuscripts/B/b-proof-000022.md（命题 000021，稿号 000022，正文 sha 7cc92f3fd5cf9cda98a4a5f630407213aa09947a8ac93b7212c78f8267ac191a）：判它成立/不成立，给出逐条 findings 与结论。背景：上一版判词 v-000008/v-000009 指第 3 步把穷尽性托付给 code/exp/exp-000006.py，但其 import 的 rtlib 模块在 code/ 下不可读 ⇒ 凭据不可核。本版改走纯推导路线：由 k-正则得 δ(G)=k，八对 (n,k) 逐对核得 k ≥ 2n/3 且 n ≥ 6、3|n，代入在册命题 stmt:000013（δ(G) ≥ 2n/3 ⇒ 含 K_3-因子）即得结论，不再依赖任何程序。请按审阅清单逐条核对推导是否成立、引言与参数核对有无缺口。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000022.md"
+        },
+        "why": "读被审证明稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,4),(6,5),(9,6),(9,8),…\n\n- 标签：连通无桥 k-正则简单图的 K_3-因子存在定理\n- 稿族：b-proof\n- 产出者：t-000004\n- 正文sha：7cc92f3fd5cf9cda98a4a5f630407213aa09947a8ac93b7212c78f8267ac191a\n- 命题指纹：430ca3b230752b4734ad9cb3aba1658ec1bf4d2ab85a8bc7f4859841c5ee2729\n- 登记时间：2026-12-20T14:51:00+08:00\n- 版本：2026-12-20T14:51:26+08:00@7cc92f3fd5cf9cda98a4a5f630407213aa09947a8ac93b7212c78f8267ac191a\n\n## 命题\n\n设 G 是 n 顶点连通无桥 k-正则简单图，且 (n,k) 取自 {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}（即 n ∈ {6,9,12} 中满足 k ≥ 2n/3 的全部可行对；(3,2) 与 n ≥ 15 的可行对不在本命题范围内）；则 G 存在 K_3-因子（顶点不交三角形覆盖全部顶点）。\n\n## 证明\n\n设 G 是 n 顶点连通无桥 k-正则简单图，其中 (n,k) 属于 {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}。先核对所列八对参数满足命题 stmt:000013 的条件：这八对的 n 都属于 {6,9,12}，故 n ≥ 6 且 3 | n；同时逐对比较可知 k ≥ 2n/3 —— n=6 时 2n/3=4，相应的两对 k 为 4 与 5；n=9 时 2n/3=6，相应的两对 k 为 6 与 8；n=12 时 2n/3=8，相应的四对 k 为 8、9、10、11 —— 八对都满足 k ≥ 2n/3。\n\n由于 G 是 k-正则简单图，它的每个顶点度数都等于 k，因此最小度 δ(G) 恰等于 k；由上一段即得 δ(G) ≥ 2n/3。\n\n已登记的命题 stmt:000013 断言：设 n ≥ 6 且 3 | n，若 n 顶点有限简单图 G 满足 δ(G) ≥ 2n/3，则 G 含 K_3-因子。把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。命题得证。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（这一张表是空的，而证明正文里点了 1 条 `stmt:` 引用 ⇒ 表与正文对不上，不是「声明自足」：该补的行要补，或者正文那几处引用本身要改。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000022.md",
+          "encoding": "utf-8",
+          "bytes_read": 2038,
+          "total_bytes": 2038,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 28,
+          "total_lines": 28,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 28 行",
+          "file_chars": 1219,
+          "shown_chars": 1219,
+          "line_range": [
+            1,
+            28
+          ],
+          "sha256": "a8c2786ae835574a0f0bd32014db52a4751682fd01cdcf08ee424bbaaef721b7"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37760,
+        "prompt_cache_miss_tokens": 1429,
+        "tokens_in": 39189,
+        "tokens_out": 141,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000014"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000022.md"
+        },
+        "why": "取这一份稿的被引面"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000022.md",
+          "surface": [
+            {
+              "stmt_id": "000013",
+              "label": "K_3-因子存在定理（δ(G) ≥ 2n/3 与 d-正则情形）",
+              "statement_text": "设 n 为整数，n ≥ 6 且 3 | n，记 k := n/3。设 G 是 n 个顶点的有限简单图。则：(1) 若 δ(G) ≥ 2n/3，则 G 含 K_3-因子（即存在 V(G) 的划分 {T_1,…,T_k}，使每个 T_i 恰含 3 个顶点且 G[T_i] ≅ K_3，三顶点两两相邻）；(2) 若 G 是 d-正则简单图（每个顶点的度都等于整数 d）且 d ≥ 2n/3 且 nd 为偶数，则 G 也含 K_3-因子。",
+              "grade": "pre_theorem",
+              "dep_quote": ""
+            }
+          ],
+          "surface_n": 1,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000014"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000021",
+          "proof_manuscript": "manuscripts/B/b-proof-000022.md",
+          "defect_scope": "proof",
+          "readonly_facts": "被审稿：manuscripts/B/b-proof-000022.md（命题 000021，正文 sha 7cc92f3fd5cf9cda98a4a5f630407213aa09947a8ac93b7212c78f8267ac191a）。被引面（verify.cited_surface）：仅 stmt:000013，grade=pre_theorem（≥pre_theorem，可引），dep_quote 为空（依赖段没有该行）。\n\n【逐条核对】\n- 计算轴：八对 (n,k) 逐对核过 —— n=6: 2n/3=4，k=4,5 ≥4 ✓；n=9: 2n/3=6，k=6,8 ≥6 ✓；n=12: 2n/3=8，k=8,9,10,11 ≥8 ✓；3|6,9,12 且 n≥6 ✓。命题里「n∈{6,9,12} 中满足 k≥2n/3 的全部可行对」也自洽：(9,7) 因 9·7 为奇数不可行，故未列；所列八对均存在（K_6、K_9、K_12 的 d-正则补图等）。δ(G)=k（k-正则的定义）⇒ δ(G) ≥ 2n/3 ✓。\n- 引文轴：第 3 段对 stmt:000013 的转述与其实质一致（用的是它的 (1)：n≥6, 3|n, δ(G)≥2n/3 ⇒ K_3-因子），条件与结论未被换掉 ⇒ consistent。\n- 依赖面（angle ⑥，缺陷）：正文第 3 段实质引用了 stmt:000013（「把上面核对的 n 与 G 代入该命题」），但该稿 `## 依赖` 表空白（框架注记已点名「表与正文对不上」，cited_surface 的 dep_quote 也是空）⇒ 该引而未写进依赖段。\n- 前提轴（info）：命题假设里的「连通」「无桥」在证明中从未被用到（stmt:000013 (1) 只需 n≥6、3|n、δ≥2n/3）。按审阅清单 H-5，未用到的假设要么删、要么说明保留理由。\n- 承重步：第 3 段（结论直接由代入 stmt:000013 得到），已单独核过，代入合法。\n\n【结论】有毛病，defect_step=3（依赖段缺 stmt:000013 那一行）；另有一条 level=info 的前提建议（挂第 2 段）。因为 findings 非空，按规则判 有毛病，不发签。"
+        },
+        "why": "按写成后的样子整体重读该稿，落两态结论与逐条 findings（依赖面缺行，defect_step=3）"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000021",
+          "verification_id": "v-000011",
+          "verdict": "有毛病",
+          "defect_step": 1,
+          "findings": [
+            {
+              "level": "error",
+              "step": 3,
+              "kind": "依赖面缺失",
+              "detail": "证明第3段实质引用已登记的命题 stmt:000013（“把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。”），但该稿 `## 依赖` 表空白，未登记这一被引命题，需补上对应依赖行。"
+            },
+            {
+              "level": "info",
+              "step": 2,
+              "kind": "未用假设",
+              "detail": "命题假设中的“连通”“无桥”在证明中从未被用到；由第2段只用到 k-正则推出 δ(G)=k，再结合所列 (n,k) 得到 δ(G)≥2n/3。按 H-5，应删去未用假设，或在证明中说明保留理由。"
+            },
+            {
+              "level": "error",
+              "step": null,
+              "kind": "citation_level_unreadable",
+              "detail": "`stmt:000013`（在哪一步：证明正文（未标步号的行））· 类别：等级读不出来（判不了）（`citation_level_unreadable`） · 期望：盘上有一份这一条命题的手稿（`manuscripts/F/f-proof-<号>.md`；V 只读手稿：正文与签都在稿上） · 实得：盘上没有这一条命题的手稿（找过：（没记））⇒ 读不到它的正文，也读不到它的签 · 怎么改：先把这一条命题的证明落成一份手稿（`manuscripts/F/f-proof-<号>.md`，`## 命题` / `## 证明` / `## 依赖` 三节），再引它；V 不从台账读正文"
+            },
+            {
+              "level": "error",
+              "step": null,
+              "kind": "deps_table_disagrees_with_proof",
+              "detail": "`stmt:000013`（在哪一步：证明正文（未标步号的行））· 类别：表述错误·表与正文的引用集合不一致（`deps_table_disagrees_with_proof`） · 期望：手稿的 `## 依赖` 表里有一行 `stmt:000013`（写明它用在哪一步） · 实得：表里没有这一行 · 怎么改：把表里那一行补上（号与用在哪一步都写对）；正文是 F 的署名作品，表按它补齐 —— 两处必须说的是同一件事"
+            }
+          ],
+          "unresolved_errors": 3,
+          "proof_sha256": "7cc92f3fd5cf9cda98a4a5f630407213aa09947a8ac93b7212c78f8267ac191a",
+          "proof_chars": 475,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "设 G 是 n 顶点连通无桥 k-正则简单图，其中 (n,k) 属于 {(6,4),(6,5),(9,6),(9,8),(12,8),(12,9),(12,10),(12,11)}。先核对所列八对参数满足命题 stmt:000013 的条件：这八对的 n 都属于 {6,9,12}，故 n ≥ 6 且 3 | n；同时逐对比较可知 k ≥ 2n/3 —— n=6 时 2n/3=4，相应的两对 k 为 4 与 5；n=9 时 2n/3=6，相应的两对 k 为 6 与 8；n=12 时 2n/3=8，相应的四对 k 为 8、9、10、11 —— 八对都满足 k ≥ 2n/3。\n\n由于 G 是 k-正则简单图，它的每个顶点度数都等于 k，因此最小度 δ(G) 恰等于 k；由上一段即得 δ(G) ≥ 2n/3。\n\n已登记的命题 stmt:000013 断言：设 n ≥ 6 且 3 | n，若 n 顶点有限简单图 G 满足 δ(G) ≥ 2n/3，则 G 含 K_3-因子。把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。命题得证。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000021",
+            "proof_no": 1,
+            "proof_sha256": "7cc92f3fd5cf9cda98a4a5f630407213aa09947a8ac93b7212c78f8267ac191a",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000011）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000001",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000001.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000015",
+                "key": "v-review@v-review-000001",
+                "role": "B",
+                "parent_task_id": "t-000004",
+                "reason": "已投给 t-000004 的板项 t-000015",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000001.md`\n- 被审稿：`manuscripts/B/b-proof-000022.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000021.jsonl#v-000011`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000001.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000021.jsonl#v-000011",
+          "reason": "v-000011：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "V 判定「有毛病」并指到第3段：该段实质引用了 stmt:000013，但稿中 `## 依赖` 表空白、未登记该依赖，另有「连通」「无桥」假设在证明中未被使用，需删去或说明保留理由——这是对证明稿的实质指摘，不是「没问题」。",
+            "basis": [
+              "v_reply: \"verdict\": \"有毛病\", \"defect_step\": 3",
+              "v_reply: \"第3段实质引用了 stmt:000013，但依赖段未登记该依赖；另有连通、无桥假设在证明中未被使用，需删去或说明保留理由。\"",
+              "v_reply: \"该稿 `## 依赖` 表空白，未登记这一被引命题，需补上对应依赖行。\"",
+              "ledger_row: {\"defect_step\": 1, \"verdict\": \"有毛病\"}"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "000074",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 74,
+              "prompt_sha256": "8ab253acf5cab2bc4a295dc3233d1661a2bdfd477de858ae5b21f060cd4c7ea9",
+              "tokens": 3097,
+              "usd": 0.000958
+            },
+            "verdict": "有毛病",
+            "defect_step": 3,
+            "fault_kind": "contract",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000021",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 3, \"quote\": \"把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。\", \"why\": \"第3段实质引用了 stmt:000013，但依赖段未登记该依赖；另有连通、无桥假设在证明中未被使用，需删去或说明保留理由。\", \"findings\": [{\"level\": \"error\", \"step\": 3, \"kind\": \"依赖面缺失\", \"detail\": \"证明第3段实质引用已登记的命题 stmt:000013（“把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。”），但该稿 `## 依赖` 表空白，未登记这一被引命题，需补上对应依赖行。\"}, {\"level\": \"info\", \"step\": 2, \"kind\": \"未用假设\", \"detail\": \"命题假设中的“连通”“无桥”在证明中从未被用到；由第2段只用到 k-正则推出 δ(G)=k，再结合所列 (n,k) 得到 δ(G)≥2n/3。按 H-5，应删去未用假设，或在证明中说明保留理由。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              }
+            },
+            "defect_scope": "style",
+            "defect_step_basis": "回复明写 defect_step 3 与「证明第3段实质引用已登记的命题 stmt:000013……未登记这一被引命题」。"
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "contract",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/3",
+              "row=v-000011"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000021",
+              "proof_no": 1,
+              "sha": "7cc92f3fd5cf9cda98a4a5f630407213aa09947a8ac93b7212c78f8267ac191a",
+              "verification_id": "v-000011",
+              "verdict": "有毛病",
+              "round": 11,
+              "unresolved_errors": 3,
+              "rows": 11,
+              "proof_rows": 4,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000008",
+                  "verdict": "有毛病",
+                  "round": 8,
+                  "at": "2026-12-20T04:17:06+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "3cae4486cca585a17fe160da3de0c71b2facabbbdd90d6aab973bcb7718cd787",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第3步把穷尽性托付给该程序，但程序所 import 的 rtlib 及 regular_classes 定义在本工作区不可见，关键枚举/去重搜索无法与稿内八对参数核对，穷举型证据会审不能全过。"
+                },
+                {
+                  "verification_id": "v-000009",
+                  "verdict": "有毛病",
+                  "round": 9,
+                  "at": "2026-12-20T04:19:19+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "3cae4486cca585a17fe160da3de0c71b2facabbbdd90d6aab973bcb7718cd787",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第3步把穷尽性托付给 code/exp/exp-000006.py，而其导入的 rtlib（regular_classes/canonical 等）不在工作区可读，无法核对“无剪枝、覆盖全部同构类”。"
+                },
+                {
+                  "verification_id": "v-000010",
+                  "verdict": "成立",
+                  "round": 10,
+                  "at": "2026-12-20T09:39:09+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "3cae4486cca585a17fe160da3de0c71b2facabbbdd90d6aab973bcb7718cd787",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "沿审阅清单核对：命题所列八对参数及边界一致，2-switch 穷尽性、canonical() 的完备与单射性、补图归约和 kk≤2 的闭式枚举均无缺口，记号、条件性措辞与依赖面无需补项；穷举报告三节、程序与日志地址、搜索空间及横跨八对的 112 个同构类读数相符，结论确为穷尽而非抽样，形式化类别属穷举程序，未见需改处。"
+                }
+              ],
+              "superseded_total": 3,
+              "streak": 0,
+              "need": 3,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000021.jsonl",
+              "why": "000021#p1 的现行正文（sha 7cc92f3fd5cf…）最近一签是 v-000011：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=3；why：第3段实质引用了 stmt:000013，但依赖段未登记该依赖；另有连通、无桥假设在证明中未被使用，需删去或说明保留理由。；`stmt:000013`（在哪一步：证明正文（未标步号的行））· 类别：等级读不出来（判不了）（`citation）；更早的 3 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 3,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000021"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "fault",
+              "fault_kind": "contract",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 3,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000011",
+              "review_call": "a8b753959019",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000021",
+            "manuscript_id": "000022",
+            "row_manuscript_id": "000022",
+            "matched_by": "manuscript_id",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 2,
+            "path_group": 2,
+            "path_problem": "",
+            "why": "稿号 000022 == stmt:000021 行上的 `manuscript_id`，也在第 2 条逐路径记录上 ⇒ 这是这一条命题的稿"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000021",
+            "rows": 11,
+            "problems": [],
+            "incoming_scope": "proof",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "本轮结论为有毛病，主缺陷落在第3段，另附一条第2段的意见。\n\n一、第3段。该段的推导实际用到了已登记的命题 stmt:000013：把前面核对过的 n 与 G 代入该命题，即可得到 G 含 K_3-因子。但稿件 `## 依赖` 表是空白，这条被引命题没有登记，属于依赖面缺失（error 级）。下一步：在 `## 依赖` 表中补出对应 stmt:000013 的依赖行。\n\n二、第2段。命题假设中的“连通”“无桥”两条在整篇证明里始终未被用到；第2段只用到 k-正则（由此得 δ(G)=k），再配合所列的 (n,k) 得到 δ(G)≥2n/3。下一步：按 H-5 删去这两条未用假设，或在证明中说明保留它们的理由。\n\ncitation_checks 为空，本轮没有其它引用核对项。",
+            "findings": [
+              {
+                "quote": "证明第3段实质引用已登记的命题 stmt:000013（“把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。”），但该稿 `## 依赖` 表空白，未登记这一被引命题，需补上对应依赖行。",
+                "why": "第3段的推导依赖已登记的 stmt:000013，而稿件的依赖表为空、未登记该被引命题，属依赖面缺失（error），需补依赖行。"
+              },
+              {
+                "quote": "命题假设中的“连通”“无桥”在证明中从未被用到",
+                "why": "命题假设里的“连通”“无桥”两条在证明中没有被使用，属于未用假设（info）。"
+              },
+              {
+                "quote": "由第2段只用到 k-正则推出 δ(G)=k，再结合所列 (n,k) 得到 δ(G)≥2n/3。按 H-5，应删去未用假设，或在证明中说明保留理由。",
+                "why": "说明第2段的实际推导路径只有 k-正则到 δ(G)=k 再到 δ(G)≥2n/3，并给出按 H-5 的两种处理方式：删去未用假设或在证明中说明保留理由。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：3 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "本轮结论为有毛病，主缺陷落在第3段，另附一条第2段的意见。\n\n一、第3段。该段的推导实际用到了已登记的命题 stmt:000013：把前面核对过的 n 与 G 代入该命题，即可得到 G 含 K_3-因子。但稿件 `## 依赖` 表是空白，这条被引命题没有登记，属于依赖面缺失（error 级）。下一步：在 `## 依赖` 表中补出对应 stmt:000013 的依赖行。\n\n二、第2段。命题假设中的“连通”“无桥”两条在整篇证明里始终未被用到；第2段只用到 k-正则（由此得 δ(G)=k），再配合所列的 (n,k) 得到 δ(G)≥2n/3。下一步：按 H-5 删去这两条未用假设，或在证明中说明保留它们的理由。\n\ncitation_checks 为空，本轮没有其它引用核对项。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 3, \"quote\": \"把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。\", \"why\": \"第3段实质引用了 stmt:000013，但依赖段未登记该依赖；另有连通、无桥假设在证明中未被使用，需删去或说明保留理由。\", \"findings\": [{\"level\": \"error\", \"step\": 3, \"kind\": \"依赖面缺失\", \"detail\": \"证明第3段实质引用已登记的命题 stmt:000013（“把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。”），但该稿 `## 依赖` 表空白，未登记这一被引命题，需补上对应依赖行。\"}, {\"level\": \"info\", \"step\": 2, \"kind\": \"未用假设\", \"detail\": \"命题假设中的“连通”“无桥”在证明中从未被用到；由第2段只用到 k-正则推出 δ(G)=k，再结合所列 (n,k) 得到 δ(G)≥2n/3。按 H-5，应删去未用假设，或在证明中说明保留理由。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 1
+              },
+              "label": ""
+            },
+            "statement_id": "000021",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 2584,
+        "tokens_in": 40984,
+        "tokens_out": 5929,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000014"
+    },
+    {
+      "index": 3,
+      "shape": "final",
+      "payload": {
+        "final": "结论：有毛病（不签发）。台账已落 `verifications/000021.jsonl#v-000011`（proof_sha256 7cc92f3f…c191a，稿 manuscripts/B/b-proof-000022.md）。\n\n纯推导路线的数学部分本身站得住（八对 (n,k) 逐对核过：n∈{6,9,12} ⇒ n≥6 且 3|n；n=6 的 2n/3=4（k=4,5）、n=9 的 6（k=6,8）、n=12 的 8（k=8,9,10,11），八对皆 k≥2n/3；k-正则 ⇒ δ(G)=k；代入 stmt:000013（grade=pre_theorem，可引，条件与结论用法一致，非 stronger/weaker）即得 K_3-因子。(9,7) 因 9·7 为奇数不可行，故命题「全部可行对」的自述也无误）。但稿面有一处必须改：\n\n1. 第 3 步（error）：该段实质引用已登记命题 stmt:000013（原句「把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。」），而本稿 `## 依赖` 表是空的，未登记这一被引命题（verify.cited_surface 回的 dep_quote 为空）。按六条角度第 ⑥ 条（依赖面）判缺陷：需在 `## 依赖` 补出 stmt:000013 的依赖行；稿内自带的提示语「表与正文对不上」本身也指这一处。\n2. 第 2 步（info）：命题假设里的「连通」「无桥」两条在整篇证明中从未被用到（证明只用 k-正则得 δ(G)=k）。按 H-5：删去，或在证明中写明为何保留（例如作为本命题族后续版本的定位）。\n3. 附读数：citation_level_unreadable —— 盘上没有 `manuscripts/F/f-proof-000013.md`，V 读不到 stmt:000013 的稿面正文与签（只能凭台账读数认其 pre_theorem 等级）。这不是本份证明的推导错误，但补依赖行时顺带让 F 一侧把 000013 的稿落齐。\n\ndefect_step = 3（承重在依赖表那一条）。改完（补依赖行 + 处理未用假设）把同一份稿重送即可。",
+        "evidence": [
+          "v-000011",
+          "manuscripts/B/b-proof-000022.md",
+          "stmt:000021",
+          "stmt:000013",
+          "verifications/000021.jsonl"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40192,
+        "prompt_cache_miss_tokens": 5430,
+        "tokens_in": 45622,
+        "tokens_out": 1108,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000014"
+    }
+  ],
+  "final": "结论：有毛病（不签发）。台账已落 `verifications/000021.jsonl#v-000011`（proof_sha256 7cc92f3f…c191a，稿 manuscripts/B/b-proof-000022.md）。\n\n纯推导路线的数学部分本身站得住（八对 (n,k) 逐对核过：n∈{6,9,12} ⇒ n≥6 且 3|n；n=6 的 2n/3=4（k=4,5）、n=9 的 6（k=6,8）、n=12 的 8（k=8,9,10,11），八对皆 k≥2n/3；k-正则 ⇒ δ(G)=k；代入 stmt:000013（grade=pre_theorem，可引，条件与结论用法一致，非 stronger/weaker）即得 K_3-因子。(9,7) 因 9·7 为奇数不可行，故命题「全部可行对」的自述也无误）。但稿面有一处必须改：\n\n1. 第 3 步（error）：该段实质引用已登记命题 stmt:000013（原句「把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。」），而本稿 `## 依赖` 表是空的，未登记这一被引命题（verify.cited_surface 回的 dep_quote 为空）。按六条角度第 ⑥ 条（依赖面）判缺陷：需在 `## 依赖` 补出 stmt:000013 的依赖行；稿内自带的提示语「表与正文对不上」本身也指这一处。\n2. 第 2 步（info）：命题假设里的「连通」「无桥」两条在整篇证明中从未被用到（证明只用 k-正则得 δ(G)=k）。按 H-5：删去，或在证明中写明为何保留（例如作为本命题族后续版本的定位）。\n3. 附读数：citation_level_unreadable —— 盘上没有 `manuscripts/F/f-proof-000013.md`，V 读不到 stmt:000013 的稿面正文与签（只能凭台账读数认其 pre_theorem 等级）。这不是本份证明的推导错误，但补依赖行时顺带让 F 一侧把 000013 的稿落齐。\n\ndefect_step = 3（承重在依赖表那一条）。改完（补依赖行 + 处理未用假设）把同一份稿重送即可。",
+  "evidence": [
+    "v-000011",
+    "manuscripts/B/b-proof-000022.md",
+    "stmt:000021",
+    "stmt:000013",
+    "verifications/000021.jsonl"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 4,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 6,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p400",
+    "role": "V",
+    "prompt_sha256": "651924f4aed0dda40b1e880ececef513a989f90442888092f357a4d7a750104e",
+    "prompt_chars": 47450,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 3,
+    "tokens_in": 125795,
+    "tokens_out": 7178,
+    "usd": 0.006072,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 3,
+    "no_request_calls": 0,
+    "hit": 116352,
+    "miss": 9443,
+    "unknown_calls": 0,
+    "tokens_in": 125795,
+    "hit_rate": 0.9249,
+    "mismatched_calls": 0,
+    "saved_usd": 0.017104,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 50.516,
+  "end_ts": "2026-12-20T14:52:48+08:00",
+  "notes": [
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000004：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 116352 / 未命中 9443 token，命中率 92.5%（3 次调用）；按 modelcost 口径估算可省 约 0.017104 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000018（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "结论：有毛病（不签发）。台账已落 `verifications/000021.jsonl#v-000011`（proof_sha256 7cc92f3f…c191a，稿 manuscripts/B/b-proof-000022.md）。\n\n纯推导路线的数学部分本身站得住（八对 (n,k) 逐对核过：n∈{6,9,12} ⇒ n≥6 且 3|n；n=6 的 2n/3=4（k=4,5）、n=9 的 6（k=6,8）、n=12 的 8（k=8,9,10,11），八对皆 k≥2n/3；k-正则 ⇒ δ(G)=k；代入 stmt:000013（grade=pre_theorem，可引，条件与结论用法一致，非 stronger/weaker）即得 K_3-因子。(9,7) 因 9·7 为奇数不可行，故命题「全部可行对」的自述也无误）。但稿面有一处必须改：\n\n1. 第 3 步（error）：该段实质引用已登记命题 stmt:000013（原句「把上面核对的 n 与 G 代入该命题，即得 G 含 K_3-因子。」），而本稿 `## 依赖` 表是空的，未登记这一被引命题（verify.cited_surface 回的 dep_quote 为空）。按六条角度第 ⑥ 条（依赖面）判缺陷：需在 `## 依赖` 补出 stmt:000013 的依赖行；稿内自带的提示语「表与正文对不上」本身也指这一处。\n2. 第 2 步（info）：命题假设里的「连通」「无桥」两条在整篇证明中从未被用到（证明只用 k-正则得 δ(G)=k）。按 H-5：删去，或在证明中写明为何保留（例如作为本命题族后续版本的定位）。\n3. 附读数：citation_level_unreadable —— 盘上没有 `manuscripts/F/f-proof-000013.md`，V 读不到 stmt:000013 的稿面正文与签（只能凭台账读数认其 pre_theorem 等级）。这不是本份证明的推导错误，但补依赖行时顺带让 F 一侧把 000013 的稿落齐。\n\ndefect_step = 3（承重在依赖表那一条）。改完（补依赖行 + 处理未用假设）把同一份稿重送即可。",
+    "evidence": [
+      "v-000011",
+      "manuscripts/B/b-proof-000022.md",
+      "stmt:000021",
+      "stmt:000013",
+      "verifications/000021.jsonl"
+    ]
+  },
+  "task_id": "t-000014"
+}

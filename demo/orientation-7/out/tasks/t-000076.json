@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-20T16:35:29+08:00",
+ "detail": "执行完成",
+ "outcome": "no_result",
+ "payload_bytes": 844,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已上报召唤者 D（missing_input）：F 稿 f-proof-000017（sha 9400eb41…）的 kk 记号已按 v-000020 改净并经 V 确认；但 V 最新 u-000150（step 2）指出 code/exp/rtlib.py 不在盘上、穷举会审做不完，签不下来。计划 000000/000001 已 stalled、不能再 attack.step。请 D 定：① 补可读 rtlib.py 后我重送 V；② 转 B 修 B 稿 kk 记号；③ 放弃 000005#p1。详见手稿 000012。；留言 m000016 已在它下一趟的收件箱里 —— 这一趟停在交出判断的那一步之后，等它处理完再续。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\orientation-7\\\\runs\\\\F-20261220-163529-001.json\", \"messages\": [], \"outcome\": \"no_result\", \"status\": \"done\", \"steps\": 68, \"stop_reason\": \"escalated\", \"summons\": [\"V\", \"V\", \"V\", \"V\", \"V\", \"V\", \"V\"]}",
+ "payload_sha256": "be288d7a9adddc2e997542032cba6ddd4b1ea8645ca65101d3b67257a08f5208",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000076"
+}

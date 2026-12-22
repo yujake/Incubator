@@ -1,1 +1,0 @@
-{"at": "2026-12-22T02:37:07+08:00", "kind": "refused", "owner": "t-000089", "problem": "reuse、want_name 不能同时给：reuse 是「同一个子代理再接一件活」，new / want_name 是「新建一个同类子代理」 —— 两句话互相矛盾，秘书不替调用方猜哪一句算数", "refusal_code": "", "requested_name": "V1", "seq": 1, "task_id": "t-000099"}
