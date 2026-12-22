@@ -177,6 +177,25 @@ def _existing_board_item(conductor: Any, key: str) -> str:
     return ""
 
 
+def _child_depth(conductor: Any, parent_task_id: Any, *, fallback: Any = 1) -> int:
+    """通知类板项的深度 = 父任务 depth + 1（2026-12-22 O10 task_depth 根因）。"""
+    pid = str(parent_task_id or "").strip()
+    base = max(1, int(fallback or 1))
+    if not pid or conductor is None:
+        return base
+    try:
+        rows = conductor._tasks()
+    except Exception:  # noqa: BLE001
+        return base
+    for row in rows or ():
+        if str((row or {}).get("task_id") or "") == pid:
+            try:
+                return max(1, int((row or {}).get("depth") or 1)) + 1
+            except (TypeError, ValueError):
+                return base
+    return base
+
+
 def _wake_handover(conductor: Any, *, target: Mapping[str, Any], rel: str,
                    prev: Mapping[str, Any], reason: str) -> dict[str, Any]:
     """叫醒接盘者：同一条板项投递路（`Conductor.open_item`）。"""
@@ -191,8 +210,6 @@ def _wake_handover(conductor: Any, *, target: Mapping[str, Any], rel: str,
         out.update(checked=True, item_id=existing, why="同键的叫醒项已存在（不重开）")
         return out
     try:
-        from .notice_depth import child_depth as _child_depth
-
         out["item_id"] = str(conductor.open_item(
             kind="message", role=str(target.get("role") or ""), expects="ack",
             action="message", summary=f"收工转交稿：{rel}",

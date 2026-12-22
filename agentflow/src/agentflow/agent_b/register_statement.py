@@ -10701,7 +10701,6 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                                             "written": bool(statements_written or deps_written),
                                             "sink": "apply：按格回填（部分写如实回执）"})
 
-        #: 优化线显式点名的已存在路径号（0 = canonical / 由秘书分配）。
         _named_no = int(path_group or 0)
         #: C2 的逐路径解析（锁外只读）：退 canonical 时读数里写明理由。
         _path_read = self._proof_path_reading(
@@ -10710,13 +10709,8 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         out["path_group_reading"] = (
             self._named_path_reading(_path_read, _named_no) if _named_no >= 1
             else dict(_path_read))
-        # 2026-12-22（O10 根因）：没显式给 `path_group` 时，逐路径记录已经认出
-        # 这一份稿是第 N 条路径（如 b-proof-000326 登记在 `manuscripts[12]`）⇒
-        # 这一笔的 proof_no 必须是 N，不能退回 canonical 的 1。改前读了
-        # `_path_read` 却丢掉，认签按 #p1 的正文去读 ⇒ 第 2 条路径的签永远对不上
-        # （sign_reading_unreadable），`signed_pending_filing` 收不了口。
-        _read_group = (int(_path_read.get("path_group") or 0)
-                       if (_path_read.get("checked") and _path_read.get("same_proof")) else 0)
+        # O10 根因：无显式 path_group 时用逐路径记录认出的 N 认签（不退回 canonical 1）。
+        _read_group = int(_path_read.get("path_group") or 0) if (_path_read.get("checked") and _path_read.get("same_proof")) else 0
         _path_no = _named_no or _read_group or int(want_no or 1)
 
         # ---- 1) dependencies（集合语义：追加 + 去重；永不删） --------------------

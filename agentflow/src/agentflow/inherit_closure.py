@@ -621,7 +621,6 @@ def _build_closure(root: Path, tables: Mapping[str, list[dict]]) -> dict[str, An
         for rel in (f"verifications/pending/{sha}.jsonl", f"out/vsigns/{sha}.json"):
             if (root / rel).is_file():
                 _add(files, rel, f"签凭据 {sha[:12]}…（{why}）")
-
     for row in tables["statements"]:
         sid = str(row.get("stmt_id") or "")
         for cell, raw in _sign_cells(row):
@@ -631,15 +630,9 @@ def _build_closure(root: Path, tables: Mapping[str, list[dict]]) -> dict[str, An
             sign_ledgers[form] = sign_ledgers.get(form, 0) + 1
             why = f"statements[{sid}].{cell}"
             if form == "pending":
-                _note_sign(rel.rsplit("/", 1)[-1][:-len(".jsonl")], why)
-                continue
-            # 2026-12-22（O10 000019 `ledger_missing` 根因）：签的凭据是
-            # `verifications/<台账号>.jsonl#v-xxxx` 时，这份复核台账本身必须在拷贝集里；
-            # 改前只 `_note_sign` 收了 `out/vsigns/<sha>.json`，台账只在「文件名 == 当前
-            # stmt_id」的伴随件 c 里被带 —— 指向旧台账号（如 000004）的那一份就丢了
-            # （O7→O8/O9/O10 一路缺 `verifications/000004.jsonl`，v-000004 复算不上）。
-            if (root / rel).is_file():
-                _add(files, rel, f"签凭据复核台账（{why}）")
+                _note_sign(rel.rsplit("/", 1)[-1][:-len(".jsonl")], why); continue
+            # 2026-12-22 O10 ledger_missing 根因：statement 形签的复核台账本身也要进拷贝集。
+            if (root / rel).is_file(): _add(files, rel, f"签凭据复核台账（{why}）")
             sha, problem = _sha_from_verification(root / rel, anchor)
             if sha:
                 _note_sign(sha, why)

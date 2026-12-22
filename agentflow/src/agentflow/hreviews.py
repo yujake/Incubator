@@ -72,6 +72,25 @@ def record_round(root: Any, *, doc_id: str, round_no: int, verdict: str,
 H_REVIEW_NOTICE_PREFIX = "h-review@"
 
 
+def _child_depth(conductor: Any, parent_task_id: Any, *, fallback: Any = 1) -> int:
+    """通知类板项的深度 = 父任务 depth + 1（2026-12-22 O10 task_depth 根因）。"""
+    pid = str(parent_task_id or "").strip()
+    base = max(1, int(fallback or 1))
+    if not pid or conductor is None:
+        return base
+    try:
+        rows = conductor._tasks()
+    except Exception:  # noqa: BLE001
+        return base
+    for row in rows or ():
+        if str((row or {}).get("task_id") or "") == pid:
+            try:
+                return max(1, int((row or {}).get("depth") or 1)) + 1
+            except (TypeError, ValueError):
+                return base
+    return base
+
+
 def deliver_verdict(store: Any, *, doc_id: str, verdict: str, paper_sha256: str,
                     paper_path: str = "", round_no: int = 0,
                     report_path: str = "", findings: Sequence[str] | None = None,
@@ -144,8 +163,6 @@ def deliver_verdict(store: Any, *, doc_id: str, verdict: str, paper_sha256: str,
            "（有 open findings 时由收工门另拦）。\n")
     )
     try:
-        from .notice_depth import child_depth as _child_depth
-
         item_id = conductor.open_item(
             kind="notice", role=role or "G", expects="ack", action="notice",
             summary=f"H 的审校判词（{verdict}）：doc:{doc_id} 第 {int(round_no or 0)} 轮",

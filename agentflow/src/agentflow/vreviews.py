@@ -423,6 +423,25 @@ def _conductor_for(store: Any) -> Any:
     return cached_conductor(store)
 
 
+def _child_depth(conductor: Any, parent_task_id: Any, *, fallback: Any = 1) -> int:
+    """通知类板项的深度 = 父任务 depth + 1（2026-12-22 O10 task_depth 根因）。"""
+    pid = str(parent_task_id or "").strip()
+    base = max(1, int(fallback or 1))
+    if not pid or conductor is None:
+        return base
+    try:
+        rows = conductor._tasks()
+    except Exception:  # noqa: BLE001
+        return base
+    for row in rows or ():
+        if str((row or {}).get("task_id") or "") == pid:
+            try:
+                return max(1, int((row or {}).get("depth") or 1)) + 1
+            except (TypeError, ValueError):
+                return base
+    return base
+
+
 #: 投递结论的三态（与 `state` 的机械档分开：`state` 说"开项那一步走到了哪"，本格说
 #: "这一条通知送到了没有"）。三个取值缺一就会出现"没人投"与"投了没人读"同形：
 #: - `delivered`：收件人名下真有这一条（`existing=True` 也算 —— 它已经在板上）；
@@ -497,8 +516,6 @@ def _deliver(store: Any, root: str | Path, *, key: str, summary: str,
                        reason=f"这一条已经在板上（{have.get('task_id') or '没读到编号'}）⇒ 不重开")
             return out
     try:
-        from .notice_depth import child_depth as _child_depth
-
         item_id = conductor.open_item(
             kind="notice", role=role, expects="ack", action="notice",
             summary=summary, called_by=actor, parent_task_id=str(parent_id),
