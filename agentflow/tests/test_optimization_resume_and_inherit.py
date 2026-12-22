@@ -111,3 +111,32 @@ def test_c_inherit_resets_any_optimizing_token_to_unoptimized(tmp_path, monkeypa
                 if r["stmt_id"] == a["sid"])
     assert cand["optimization_open"]["state"] == "unoptimized", cand["optimization_open"]
     assert pathlib.Path(st.root, str(cp.get("path") or "")).is_file()
+
+
+def test_d_resume_reset_handles_multiple_tokens_in_the_same_task(tmp_path, monkeypatch):
+    """自愈 S6 复位：同一 task 多条 polish token 必须全部复位（不能后写覆盖前写）。"""
+    wire_for_secretary(monkeypatch)
+    st = T._ws(tmp_path)
+    T._seed_task(st, "t-000001", instance="B1")
+    a = T._register(st, actor="agent-B-B1", body=T.BODY_A, prop=T.PROP)
+    with CND.calling_as("t-000001", "B", instance="B1"):
+        cp = T._b(st, actor="agent-B-B1").open_polish_copy(statement_id=a["sid"])
+    assert cp.get("ok") is True, cp
+    # 同一 task 再挂一条 polish token（模拟一份稿多个副本/多源同 task）；无 roster ⇒ B 不在册。
+    with st.tx("tasks", actor="fixture") as tx:
+        row = tx.find("tasks", task_id="t-000001")
+        arts = list(row.get("artifacts") or ())
+        arts.append("mss:000099#kind=polish#source=stmt:000099#state=optimizing"
+                    "#source_sign=none#path=manuscripts/B/b-proof-000099.md"
+                    "#at=2026-12-22T18:54:10+08:00")
+        row["artifacts"] = arts
+        row["status"] = "done"; row["outcome"] = "ok"
+        row["detail"] = "fixture: 承接 B 收工"; row["ended_at"] = S.now_iso()
+        tx.upsert("tasks", row)
+    cond = conductor_for(st)
+    rec = OPR._reconcile_optimizing_on_startup(st, cond, root=str(st.root), apply=True)
+    assert rec.get("checked") is True, rec
+    assert len(rec.get("reset") or []) == 2, rec
+    toks = _tokens(st)
+    assert len(toks) == 2 and all(t.get("state") == "unoptimized" for t in toks), toks
+    assert OPR.polish_progress(st, statement_id=a["sid"]).get("state") == "unoptimized"

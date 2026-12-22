@@ -530,6 +530,10 @@ def _reconcile_optimizing_on_startup(store: Any, conductor: Any, *, root: Any = 
             out["reset"].append({"source": source, "mid": mid,
                                  "instance": inst or "(无实例)", "key": key})
             out["write_count"] = int(out["write_count"]) + 1
+            # 同一 task 里可能有多条 token（如一份稿多个副本）：把本行的新快照回写进内存表，
+            # 下一条 token 复位时基于最新 artifacts 合并；否则后写覆盖前写，只剩最后一条复位。
+            row["artifacts"] = new
+            by[tid] = row
             out["rows"].append({"status": "healed", "key": key,
                                 "why": f"B {inst or '(无实例)'} 已销号/不在册 ⇒ 优化中复位为未优化"})
     out["checked"] = True
