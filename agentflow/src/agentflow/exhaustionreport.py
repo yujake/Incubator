@@ -1963,8 +1963,17 @@ def _number_facts(code: str) -> dict[str, Any]:
                     symbolic_power = True
                 else:
                     try:
-                        val = left ** right if isinstance(node.op, ast.Pow) else left << right
-                    except (ArithmeticError, OverflowError, TypeError):
+                        if isinstance(node.op, ast.LShift):
+                            if not isinstance(right, int) or right < 0 or right > 200:
+                                symbolic_power = True
+                                continue
+                            val = left << right
+                        else:
+                            if not isinstance(right, (int, float)) or right > 200:
+                                symbolic_power = True
+                                continue
+                            val = left ** right
+                    except (ArithmeticError, OverflowError, TypeError, ValueError):
                         symbolic_power = True
                     else:
                         if isinstance(val, int):
@@ -2747,4 +2756,3 @@ def environment_reading(*, exit_code: Any = None, runtime_sec: Any = None,
     if text:
         bits.append(text)
     return "；".join(bits)
-
