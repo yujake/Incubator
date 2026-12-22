@@ -51,6 +51,13 @@ def _tokens(st):
 def test_a_resume_returns_the_obligation_to_the_live_b_instance(tmp_path, monkeypatch):
     st, a, cp = _scene(tmp_path, monkeypatch)
     cond = conductor_for(st)
+    calls: list[tuple[str, dict]] = []
+
+    def _runner(recipient, **kw):
+        calls.append((recipient, dict(kw)))
+        return {"started": True}
+
+    cond.resume_runner = _runner
     rec = OPR._reconcile_optimizing_on_startup(st, cond, root=str(st.root), apply=True)
     assert rec.get("checked") is True, rec
     assert len(rec.get("returned") or []) == 1, rec
@@ -60,7 +67,9 @@ def test_a_resume_returns_the_obligation_to_the_live_b_instance(tmp_path, monkey
     assert row.get("input_key") == key, row
     assert row.get("role") == "B" and row.get("expects") == "work", row
     assert str(row.get("instance") or "") == "B1", row
-    assert row.get("parent_task_id") in (None, ""), row
+    assert row.get("parent_task_id") == "t-000001", row
+    assert calls and calls[0][0] == "t-000001", calls
+    assert rec["returned"][0].get("wake", {}).get("started") is True, rec["returned"][0]
     prog = OPR.polish_progress(st, statement_id=a["sid"])
     assert prog.get("state") == "optimizing", prog
     assert item in (prog.get("active_tasks") or []), prog

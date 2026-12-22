@@ -448,6 +448,34 @@ def _reconcile_optimizing_on_startup(store: Any, conductor: Any, *, root: Any = 
         return out
     by = {str(r.get("task_id") or ""): r for r in tasks}
     seen: set[str] = set()
+
+    def _wake_b(recipient_task: str, item_id: str, key: str) -> dict[str, Any]:
+        if conductor is None:
+            return {"attempted": False, "started": False, "reason": "没有 conductor"}
+        try:
+            return dict(conductor._ensure_consumer(
+                item_id=item_id, kind="notice", recipient=str(recipient_task or ""),
+                called_by="selfheal", input_key=key) or {})
+        except Exception as exc:  # noqa: BLE001
+            return {"attempted": False, "started": False,
+                    "reason": f"{type(exc).__name__}: {exc}"}
+
+    def _bind_and_wake(item_id: str, recipient_task: str, key: str) -> dict[str, Any]:
+        """把续跑板项挂到对应 B 的任务行下（收件人），再叫醒它；无父的 B 板项会被当成
+        “同角色顶趟在跑”而挡住 resume_refusal，所以必须先归到具体 B 任务。"""
+        if not recipient_task:
+            return _wake_b(recipient_task, item_id, key)
+        try:
+            with store.tx("tasks", actor="selfheal", note="selfheal S6: 续跑板项归到对应 B") as tx:
+                cur = tx.find("tasks", task_id=item_id)
+                if cur is not None and str(cur.get("parent_task_id") or "") != recipient_task:
+                    cur["parent_task_id"] = recipient_task
+                    tx.upsert("tasks", cur)
+        except Exception as exc:  # noqa: BLE001
+            return {"attempted": False, "started": False,
+                    "reason": f"续跑板项归属写失败（{type(exc).__name__}: {exc}）"}
+        return _wake_b(recipient_task, item_id, key)
+
     for t in tokens.get("tokens") or []:
         if _token_state(t) == "unoptimized":
             continue
@@ -468,9 +496,11 @@ def _reconcile_optimizing_on_startup(store: Any, conductor: Any, *, root: Any = 
                              and str(r.get("item_state") or "") != "done"
                              and str(r.get("status") or "") != "done"), None)
             if existing is not None:
+                wake = _bind_and_wake(str(existing.get("task_id") or ""),
+                                      str(t.get("task_id") or ""), key)
                 out["returned"].append({"source": source, "mid": mid, "instance": inst,
                                         "item_id": str(existing.get("task_id") or ""),
-                                        "existing": True})
+                                        "existing": True, "wake": wake})
                 out["rows"].append({"status": "nothing", "key": key,
                                     "why": f"续跑义务已在板上（{existing.get('task_id')}）"})
                 continue
@@ -492,8 +522,9 @@ def _reconcile_optimizing_on_startup(store: Any, conductor: Any, *, root: Any = 
                     "这份优化义务送回给你：请继续在这份副本上优化 → 送 V 重签 → 精准替换；"
                     "不要另开第二份副本（状态仍是优化中）。")
             conductor.set_item_detail(item, body)
+            wake = _bind_and_wake(item, str(t.get("task_id") or ""), key)
             out["returned"].append({"source": source, "mid": mid, "instance": inst,
-                                    "item_id": item, "existing": False})
+                                    "item_id": item, "existing": False, "wake": wake})
             out["write_count"] = int(out["write_count"]) + 1
             out["rows"].append({"status": "healed", "key": key, "item_id": item,
                                 "why": f"续跑：优化义务已送回 B {inst}"})
