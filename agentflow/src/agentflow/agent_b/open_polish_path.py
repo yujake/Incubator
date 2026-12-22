@@ -128,6 +128,44 @@ class _OpenPolishPath:
                 "active_tasks": list(prog.get("active_tasks") or []),
                 "why": str(prog.get("why") or "")}
 
+    def _reuse_existing_polish_copy(self, out: dict[str, Any], *, sid: str,
+                                    copies: list[str]) -> dict[str, Any]:
+        """已有优化副本、但承接 B 已收工/被停（状态回未优化）⇒ 返回既有副本，不另开一份。
+
+        2026-12-22 真机 triangle：B 子任务结束后 `polish_progress` 变 unoptimized，自动二阶段
+        把“已有副本”误当“还没开”，又发新号并重指 statements。这里规定：有副本就继续副本。
+        """
+        from .. import manuscriptpaths as _MP
+        from .. import open_polish_read as _OPR
+
+        mids = [str(x) for x in copies if str(x)]
+        mid = mids[-1] if mids else ""
+        rel = ""
+        try:
+            for tok in (_OPR._polish_tokens(self.store).get("tokens") or ()):
+                if str(tok.get("mid") or "") == mid:
+                    rel = str(tok.get("path") or "").replace("\\", "/")
+                    break
+        except Exception:  # noqa: BLE001
+            rel = ""
+        if not rel and mid:
+            rel = f"manuscripts/B/b-proof-{mid}.md"
+        group = 0
+        try:
+            root = str(getattr(self.store, "root", "") or "")
+            rd = _MP.path_reading(self.store, root, statement_id=str(sid))
+            for one in (rd.get("paths") or ()):
+                if str(one.get("manuscript") or "") == rel:
+                    group = int(one.get("path_group") or 0)
+                    break
+        except Exception:  # noqa: BLE001
+            group = 0
+        out.update(ok=True, checked=True, existing=True, existing_copy=True,
+                   manuscript_id=mid, path=rel, path_group=group, copies=mids,
+                   why=(f"已有优化副本（{'、'.join(mids) or '无'}）⇒ 继续既有副本，"
+                        "不另开第二份；不要发新稿号"))
+        return out
+
     def _next_path_group(self, sid: str) -> dict[str, Any]:
         """这一条命题的「下一条证明路径」是第几号（纯读；三态；反真空的打桩点）。
 

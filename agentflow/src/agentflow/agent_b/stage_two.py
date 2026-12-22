@@ -154,8 +154,7 @@ class _StageTwoSelfDrive:
                 "unoptimized_proofs": unoptimized,
                 "draft_available": bool(draft.get("available")),
                 "optimization_open": open_state,
-                "opened": (bool(open_state.get("found"))
-                           and str(open_state.get("state") or "optimizing") != "unoptimized"),
+                "opened": bool(open_state.get("found")),
                 "next_step": str(row.get("next_step") or ""),
             }
             if not bool(row.get("optimization_required", True)):

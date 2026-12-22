@@ -310,7 +310,7 @@ def polish_progress(store: Any, *, keys: Any = (), statement_id: Any = "",
 
     - 有 B 任务仍活着且它开过这份稿的副本 ⇒ `state="optimizing"`（优化中）；
     - 承接的 B 已收工/被停（任务不在 `OPTIMIZING_TASK_STATES`）而稿仍未洗 ⇒
-      `state="unoptimized"`（未优化，接受新的开优化请求）；
+      `state="unoptimized"`（未优化；若已有副本，继续既有副本、不重复开新副本）；
     - 稿已洗过 ⇒ `state="optimized"`（已完成）。
     """
     out: dict[str, Any] = {"checked": False, "state": "", "label": "", "copies": [],
@@ -382,7 +382,7 @@ def polish_progress(store: Any, *, keys: Any = (), statement_id: Any = "",
     out["why"] = (
         f"{out['label']}：来源记录 {len(picked)} 份、仍活着的优化任务 {out['active_tasks'] or '无'}"
         + ("（续跑：优化义务已送回对应 B，板项 %s）" % "、".join(returned) if returned else "")
-        + ("（承接的 B 已收工/被停且仍未洗，接受新的开优化请求）" if picked and not active
+        + ("（承接的 B 已收工/被停且仍未洗：已有副本的继续既有副本，不重复开）" if picked and not active
            and not returned and not optimized else ""))
     return out
 

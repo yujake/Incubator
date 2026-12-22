@@ -153,6 +153,8 @@ class _OpenPolishCopy(_OpenPolishPath):
             return self._polish_refusal(out, "already_optimized", why="这一条已经优化过（无需重开）⇒ 跳过")
         if _prog.get("in_progress"):
             return self._polish_refusal(out, "optimization_in_progress", why="这一份源稿已在优化中（状态：优化中；已有副本 %s）⇒ 一份稿只开一份优化，不重复开" % "、".join(_prog.get("copies") or []))
+        if _prog.get("copies"):
+            return self._reuse_existing_polish_copy(out, sid=sid, copies=list(_prog.get("copies") or []))
 
         # ---- ③ 注册成 B 号（先发号：发不出来就不该动盘） -------------------------
         try:
@@ -327,7 +329,7 @@ class _OpenPolishCopy(_OpenPolishPath):
         # 行拆出来只记账，再对「还没开」的行应用 cap。
         def _held(r):
             op = r.get("optimization_open") or {}
-            return bool(op.get("found")) and str(op.get("state") or "optimizing") != "unoptimized"
+            return bool(op.get("found"))
         already_open = [r for r in rows if _held(r)]
         rows = [r for r in rows if not _held(r)]
         if cap > 0:
@@ -350,7 +352,7 @@ class _OpenPolishCopy(_OpenPolishPath):
                     "next_step": str(row.get("next_step") or "")})
                 continue
             open_state = dict(row.get("optimization_open") or {})
-            if open_state.get("found") and str(open_state.get("state") or "optimizing") != "unoptimized":
+            if open_state.get("found"):
                 out["skipped_open"].append({
                     "stmt_id": sid, "copies": list(open_state.get("copies") or []),
                     "why": "这一条已经开过优化稿（来源记录在 tasks.artifacts）⇒ 不重复开"})

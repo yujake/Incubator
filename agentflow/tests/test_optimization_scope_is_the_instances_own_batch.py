@@ -217,7 +217,8 @@ def test_j_only_the_submitting_instance_opens_and_optimizes_its_own_draft(
     assert again.get("count") == 0 and again.get("skipped_open"), again
     assert again_direct.get("refused") == "optimization_in_progress", again_direct
     assert direct2.get("refused") == "optimization_in_progress", direct2
-    # 承接优化义务的 B1 已收工、稿仍未洗 ⇒ 优化中回到“未优化”，B2 可接单再开。
+    # 承接优化义务的 B1 已收工、稿仍未洗 ⇒ 状态回到“未优化”；B2 可接单，
+    # 但已有副本（B1 开的）继续既有副本，不再自动/点名开第二份（2026-12-22 triangle 根因）。
     with st.tx("tasks", actor="fixture") as tx:
         trow = tx.find("tasks", task_id="t-000001")
         trow["status"] = "done"
@@ -231,8 +232,11 @@ def test_j_only_the_submitting_instance_opens_and_optimizes_its_own_draft(
     assert one["optimization_open"]["state_label"] == "未优化", one["optimization_open"]
     with CND.calling_as("t-000002", "B", instance="B2"):
         got2b = b2.open_optimization_drafts()
-    assert got2b.get("count") == 1, got2b
-    assert got2b["opened"][0]["stmt_id"] == a["sid"], got2b["opened"][0]
+        b2_direct = b2.open_polish_copy(statement_id=a["sid"])
+    assert got2b.get("count") == 0 and got2b.get("opened") == [], got2b
+    assert a["sid"] in [str(x.get("stmt_id")) for x in (got2b.get("skipped_open") or [])], got2b
+    assert b2_direct.get("ok") is True and b2_direct.get("existing") is True, b2_direct
+    assert b2_direct.get("manuscript_id") == got1["opened"][0]["manuscript_id"], b2_direct
 
 
 # ====================================================== b：别人的不拦我
