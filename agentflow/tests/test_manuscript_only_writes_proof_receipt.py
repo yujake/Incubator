@@ -36,6 +36,7 @@ from conftest import (b_form_gate_ok, seed_proposition_form_ok,  # noqa: E402
                       sign_before_registration)
 from agentflow import depsection as DS  # noqa: E402
 from agentflow import verifications as VR  # noqa: E402
+from agentflow.agent_b.proof_receipt import write_proof_receipt  # noqa: E402
 from agentflow.agent_b import AgentB  # noqa: E402
 from agentflow.agent_e import AgentE  # noqa: E402
 from agentflow.store import Store  # noqa: E402
@@ -46,6 +47,28 @@ PROOF = ("1. 取 G 的一个 Sylow p-子群 P（二阶 Sylow 定理）。\n"
          "2. |P| = p^a > 1 ⇒ 取 1 ≠ x ∈ P，由拉格朗日定理 ord(x) 是 p 的幂。\n"
          "3. 结论：x 的某个幂就是 p 阶元。")
 CLAIM = "设 n<=10，则 P(n) 对 n=1..10 都成立。"
+
+
+def test_e_receipt_takes_the_manuscript_id_from_the_carrier_path(tmp_path) -> None:
+    """O10 `statement_manuscript_missing` 根因：有稿路径时 mid 随路径，不沿用旧号。
+
+    真机：行上旧 `manuscript_id=000008`（E 族），这一笔收的是
+    `manuscripts/B/b-proof-000390.md`；改前把 family 写成 b-proof、mid 留 000008
+    （或反过来旧 mid 配新 family）⇒ `statement_manuscript_missing`。
+    """
+    row = {"stmt_id": "000021", "kind": "theorem", "origin": "own_result",
+           "statement_full": "设 G 为连通无桥正则图。", "proof_text": "",
+           "proof_no": 1, "proof_sha256": "0" * 64,
+           "manuscript_id": "000008", "manuscript_family": "e-proof",
+           "manuscripts": {}, "bits": {}}
+    out: dict = {}
+    write_proof_receipt(row, out, body_now="1. 取一条最长路径。\n2. 得证。",
+                        proof_no=8, manuscript_id="000008",
+                        manuscript="manuscripts/B/b-proof-000390.md", root=tmp_path)
+    assert str(row.get("manuscript_id") or "") == "000390", row
+    assert str(row.get("manuscript_family") or "") == "b-proof", row
+    assert int(row.get("proof_no") or 0) == 8, row
+    assert (row.get("manuscripts") or {}).get("8") == "manuscripts/B/b-proof-000390.md"
 
 
 def _workspace(tmp_path: pathlib.Path) -> dict:

@@ -10404,6 +10404,11 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 "reason": (str(dict(sign_claim or {}).get("why") or "")
                            or "认签那一格没查成（没查成 ≠ 没签）⇒ 证据不降档")}}
         new = dict(row)
+        # 2026-12-22（O10 `bits_proof_without_evidence` 根因）：概念行的良定义证明
+        # 正文写进 `proof_text`；改前这一支只把 `proof_process` 记进 bits 载荷、
+        # `proof_text` 留空 ⇒ bits.proof=True 而表里查不到证明，verify_all 报 error。
+        if str(body or "").strip():
+            new["proof_text"] = str(body)
         new_bits = dict(delivered or base)
         # 2026-12-18（概念良定义证明收口）：概念/定义没有"先有一份旧证明再洗"的前史 ——
         # 一份 V 已签、已收录的良定义证明就是这一条概念完成的凭据；此处把它记成
@@ -10705,7 +10710,14 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
         out["path_group_reading"] = (
             self._named_path_reading(_path_read, _named_no) if _named_no >= 1
             else dict(_path_read))
-        _path_no = _named_no or int(want_no or 1)
+        # 2026-12-22（O10 根因）：没显式给 `path_group` 时，逐路径记录已经认出
+        # 这一份稿是第 N 条路径（如 b-proof-000326 登记在 `manuscripts[12]`）⇒
+        # 这一笔的 proof_no 必须是 N，不能退回 canonical 的 1。改前读了
+        # `_path_read` 却丢掉，认签按 #p1 的正文去读 ⇒ 第 2 条路径的签永远对不上
+        # （sign_reading_unreadable），`signed_pending_filing` 收不了口。
+        _read_group = (int(_path_read.get("path_group") or 0)
+                       if (_path_read.get("checked") and _path_read.get("same_proof")) else 0)
+        _path_no = _named_no or _read_group or int(want_no or 1)
 
         # ---- 1) dependencies（集合语义：追加 + 去重；永不删） --------------------
         #

@@ -497,10 +497,12 @@ def _deliver(store: Any, root: str | Path, *, key: str, summary: str,
                        reason=f"这一条已经在板上（{have.get('task_id') or '没读到编号'}）⇒ 不重开")
             return out
     try:
+        from .notice_depth import child_depth as _child_depth
+
         item_id = conductor.open_item(
             kind="notice", role=role, expects="ack", action="notice",
             summary=summary, called_by=actor, parent_task_id=str(parent_id),
-            depth=max(1, int(depth or 1)), input_key=key)
+            depth=_child_depth(conductor, parent_id, fallback=depth), input_key=key)
         got, problem = conductor.set_item_detail(item_id, detail)
     except Exception as exc:  # noqa: BLE001 —— 投递失败是框架失败，不许带走判定
         out.update(state="error", receipt=delivery_receipt("error"),

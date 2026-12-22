@@ -143,6 +143,9 @@ def test_a_sign_landing_notifies_the_caller_not_a_hardcoded_f(tmp_path, caller):
     assert one["role"] == caller, one
     assert str(one.get("parent_task_id") or "") == parent, one
     assert one["kind"] == "notice" and one["expects"] == "ack", one
+    # 2026-12-22（O10 task_depth_discontinuous 根因）：父行 depth=2 ⇒ 通知必须是 3，
+    # 不再由 `_deliver` 写死 1。
+    assert int(one.get("depth") or 0) == 3, one
 
 
 def test_a_direct_delivery_follows_the_caller_role_whatever_it_is(tmp_path):

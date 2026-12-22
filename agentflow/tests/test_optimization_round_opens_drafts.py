@@ -193,6 +193,45 @@ def test_c_without_the_record_the_second_round_opens_again(
     assert len(_files(st)) == 2, _files(st)
 
 
+def test_c_a_source_identity_switch_does_not_reopen_the_same_statement(tmp_path) -> None:
+    """O10 根因回归：已开稿的 `source` 与新一轮 draft 的 `source_key` 可以不同。
+
+    真机：draft 取到行上/签表的稿号（如 000326），而开稿记录写的是另一个身份
+    （`stmt:000000` 或另一条路径的稿号）；旧判据只比当前一个 key ⇒ 同一命题反复开
+    副本（O10 实测 241 条 polish 记录、最多一条开了 89 份）。修后按「这份稿的任一
+    身份」认，已开过就不再开，copies 取并集。
+    """
+    from agentflow import closing as CL
+    from agentflow import manuscriptform as MF
+
+    st = _ws(tmp_path)
+    first = _round(st)
+    assert first["count"] == 1, first
+    rel = "manuscripts/B/b-proof-000123.md"
+    target = pathlib.Path(st.root) / rel
+    target.write_text(
+        MF.render_proof_manuscript(
+            "B", proposition="命题（夹具）：弦长函数不是常值。",
+            proof_text=P1, label="弦长函数不是常值"),
+        encoding="utf-8")
+    with st.tx("statements", actor="fixture") as tx:
+        row = tx.find("statements", stmt_id="000000")
+        row["manuscripts"] = {"1": rel}
+        row["manuscript_id"] = "000123"
+        row["manuscript_family"] = "b-proof"
+        tx.upsert("statements", row)
+    cand = CL.statements_optimization_candidates(st)
+    one = next(r for r in cand["rows"] if str(r.get("stmt_id")) == "000000")
+    state = dict(one.get("optimization_open") or {})
+    assert state.get("found") is True, one
+    assert "000000" in (state.get("copies") or []), state
+    files_before = _files(st)
+    second = _round(st)
+    assert second["count"] == 0, second
+    assert "000000" in [str(x.get("stmt_id")) for x in second["skipped_open"]]
+    assert _files(st) == files_before, (_files(st), files_before)
+
+
 # ================================================================ d 提示词分派
 
 def test_d_the_two_ready_prompts_say_what_to_optimize() -> None:

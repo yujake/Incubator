@@ -373,6 +373,29 @@ def test_h_both_signed_paths_are_in_the_per_proof_table(tmp_path, monkeypatch):
     assert _per_path_problems(st) == [], _per_path_problems(st)
 
 
+def test_k_reingesting_a_registered_non_canonical_path_reads_that_paths_signature(
+        tmp_path, monkeypatch):
+    """O10 根因回归：已登记的 #p2 稿再收录时，号必须按逐路径记录解析到 2。
+
+    真机现场（stmt:000012 / manuscripts/B/b-proof-000326.md）：稿已在
+    `manuscripts[12]` 登记，签也按这一份稿签好；B 调 `ingest_manuscript` 想补收录，
+    没显式给 `path_group`。改前 `_ingest_apply` 读了 `_proof_path_reading` 却丢掉
+    它，`path_no = want_no = 1` ⇒ 认签按 #p1 正文去读，签文件对不上，报
+    `sign_reading_unreadable` ⇒ `signed_pending_filing` 收不了口。
+    """
+    from agentflow import evidencebits as EB
+    from agentflow import proofregistry as PR
+
+    st, b, _rel1, rel2 = _path_fixture(tmp_path, monkeypatch)
+    got = _ingest(b, rel2, cells=["proof_text"])
+    assert got.get("ok") is True, got
+    row = next(dict(r) for r in st.rows("statements") if str(r.get("stmt_id")) == SID)
+    assert str(row.get("proof_sha256")) == PR.proof_sha(PROOF2), row
+    bits = EB.bits_from_row(row)
+    by_proof = EB.reviewed_by_proof(bits)
+    assert {str(k): v for k, v in by_proof.items()}.get("2") is True, by_proof
+
+
 def test_i_the_path_number_is_the_same_on_dependencies_and_verifications(tmp_path, monkeypatch):
     """b) B 写的 `dependencies.path_group` 与 `verifications` 行同号（同一份证明一个号）。
 
@@ -450,4 +473,3 @@ def test_j_restoring_the_number_comparison_turns_a_red(tmp_path, monkeypatch):
     problems = _per_path_problems(st)
     assert problems, "把认签改回按号比之后判据 h 仍然全绿 ⇒ 它没有真的比过"
     assert any("#2" in p for p in problems), problems
-

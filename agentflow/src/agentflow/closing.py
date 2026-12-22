@@ -10519,8 +10519,33 @@ def statements_optimization_candidates(store: Any) -> dict[str, Any]:
         open_state = {"checked": bool(opened.get("checked")), "found": None,
                       "copies": [], "why": str(opened.get("why") or "")}
         if open_state["checked"]:
-            open_state["found"] = bool(key and key in (opened.get("by_source") or {}))
-            open_state["copies"] = list((opened.get("by_source") or {}).get(key) or [])
+            # 2026-12-22（O10 根因；rc-orphan 另案）：开稿那一笔记录的 `source`
+            # 可能是这份稿的**任一身份** —— 行上 `manuscript_id`、逐路径记录里的
+            # 任一稿号、或 `stmt:<号>`（源稿没有稿号那一档）；draft 只挑「当前那一份」
+            # 的号。两边曾各自取号 ⇒ 同一命题已开过 89/29/11 份副本（O10 241 条 polish
+            # 记录 / 105 个源标记），`open_optimization_drafts` 每次都当"没开过"。
+            # 幂等判据认「这份稿的任一身份已经开过」；copies 取并集、去重、定序。
+            _keys = {key} if key else set()
+            _keys.add(f"stmt:{sid}")
+            _mid_now = str(row.get("manuscript_id") or "").strip()
+            if _mid_now:
+                _keys.add(_mid_now)
+            for _rel in (row.get("manuscripts") or {}).values():
+                try:
+                    _pid = str(_VS.manuscript_id_of(str(_rel)) or "").strip()
+                except Exception:  # noqa: BLE001 —— 认不出号只是少一个键，不猜
+                    _pid = ""
+                if _pid:
+                    _keys.add(_pid)
+            _by_source = opened.get("by_source") or {}
+            _hits = sorted(k for k in _keys if k in _by_source)
+            _copies: list[str] = []
+            for _k in _hits:
+                for _copy in _by_source.get(_k) or []:
+                    if str(_copy) not in _copies:
+                        _copies.append(str(_copy))
+            open_state["found"] = bool(_hits)
+            open_state["copies"] = sorted(_copies)
         prompt_class = _optimization_prompt_class(row)
         out["rows"].append({
             "stmt_id": sid, "kind": kind, "origin": origin,

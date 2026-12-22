@@ -72,10 +72,20 @@ def write_proof_receipt(
     绝不编一个（"没记"与"记了、对得上"必须分得开）。
     """
     want_sha = _PR.proof_sha(body_now)
-    mid = str(manuscript_id or row.get("manuscript_id") or "")
     # 这一格要写四处（比较一次、写 row 两格、写回执一格）：转换只做一次。
     no = int(proof_no)
     rel = _norm_manuscript_rel(manuscript)
+    # 2026-12-22（O10 `statement_manuscript_missing` 根因）：这一笔收的是 `manuscript`
+    # 这份稿 ⇒ 号必须从这份稿的路径认；改前优先用调用方/行上旧的 `manuscript_id`
+    # （例如 000390 / 000387 / 000393），却把 family 按新 rel 写成 F/E/B ⇒ 落出
+    # 「mid=000390 + family=e-proof」的跨族悬挂（B/b-proof-000390 在盘、E/… 不在）。
+    # 有稿路径时路径是权威；没有稿才退回调用方/行上的号（内联正文那一档）。
+    _rel_mid = ""
+    if rel:
+        _base = rel.rsplit("/", 1)[-1]
+        if _base.endswith(".md") and len(_base) >= 9 and _base[-9:-3].isdigit():
+            _rel_mid = _base[-9:-3]
+    mid = str(_rel_mid or manuscript_id or row.get("manuscript_id") or "")
     per = _kept_per_path(row)
     #: 逐路径记录这一笔该不该写：有稿、号合法、而且这一号上还不是这一份稿。
     add_path = bool(rel and no >= 1 and per.get(str(no), "") != rel)

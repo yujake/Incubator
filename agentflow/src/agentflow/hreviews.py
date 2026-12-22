@@ -144,11 +144,14 @@ def deliver_verdict(store: Any, *, doc_id: str, verdict: str, paper_sha256: str,
            "（有 open findings 时由收工门另拦）。\n")
     )
     try:
+        from .notice_depth import child_depth as _child_depth
+
         item_id = conductor.open_item(
             kind="notice", role=role or "G", expects="ack", action="notice",
             summary=f"H 的审校判词（{verdict}）：doc:{doc_id} 第 {int(round_no or 0)} 轮",
             called_by=str(actor or "agent-H"), parent_task_id=(parent_id or None),
-            depth=1, input_key=key, recipient_instance=inst)
+            depth=_child_depth(conductor, parent_id, fallback=1),
+            input_key=key, recipient_instance=inst)
         _got, _problem = conductor.set_item_detail(item_id, detail)
     except Exception as exc:  # noqa: BLE001
         out.update(checked=False, state="error",

@@ -191,10 +191,13 @@ def _wake_handover(conductor: Any, *, target: Mapping[str, Any], rel: str,
         out.update(checked=True, item_id=existing, why="同键的叫醒项已存在（不重开）")
         return out
     try:
+        from .notice_depth import child_depth as _child_depth
+
         out["item_id"] = str(conductor.open_item(
             kind="message", role=str(target.get("role") or ""), expects="ack",
             action="message", summary=f"收工转交稿：{rel}",
-            called_by="handover", parent_task_id=tid, depth=1,
+            called_by="handover", parent_task_id=tid,
+            depth=_child_depth(conductor, tid, fallback=1),
             input_key=key) or "")
         body = (f"`{rel}` 原来归 {prev.get('owner') or '未记'}（实例出生号 "
                 f"{prev.get('instance_code') or '未记'}，台账号 {prev.get('task_id') or '未记'}）。"

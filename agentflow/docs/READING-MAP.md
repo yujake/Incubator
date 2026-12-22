@@ -4,7 +4,7 @@
 >
 > 起因（`draft/36` §3）：`src/agentflow` 里文件多、单文件大。**当次读数（2026-12-14 按现盘重算 `scripts/recompute_map_headline.py`；含同日并行路的未提交改动）：**
 > 口径：`src/` 下全部 `*.py`（`__pycache__` 不在里面），逐文件 `read_text().splitlines()` 求和）：
-> **525 个 `.py`、415,504 行**，**72 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,982 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
+> **526 个 `.py`、415,597 行**，**73 个文件超过 800 行**（**全仓最大的是 `agent_loop.py`，20,982 行**；§3 那张表里最大的一行同为 `agent_loop.py` —— 批 R40 把它补进了那张表）。
 >
 > **2026-11-29 MOVEENUM（E 侧落稿迁到 `manuscripts/E/`）：** `e-num` 的 canonical 目录改为
 > `manuscripts/E/`（与 `e-proof` 同目录、靠前缀区分）；旧落点不做兼容读，旧盘文件由
@@ -1348,7 +1348,7 @@
 |---|---:|---|---|
 | `inherit.py` | 299 | 经验继承的入口与编排：`inherit_workspace` 按引用闭包把源工作区里被台账引用的文献 / 命题 / 手稿 / 程序复制进空工作区；追加注册（多源）与筛选口径都在这里编排，细节在实现半 | 第 1 层 · 数据面（2026-11-30 新建；判据 `tests/test_inherit_multi_source.py` 等） |
 | `inherit_assets.py` | 206 | 逐族资产清点读数 `on_disk / cited / signed / uncited`（给 M 的 `conductor.state` 用；三态：读不到给 null，不折成 0） | 第 1 层 · 数据面（`inherit` 的实现半） |
-| `inherit_closure.py` | 800 | 引用闭包：从台账的路径格与编号格出发决定哪些文件要复制（只读）；`_read_tables` / `_build_closure` 拆开，供"筛选之后的行"复用同一段闭包；留存 proof 实验行的 V 凭据显式随行 | 第 1 层 · 数据面（`inherit` 的实现半） |
+| `inherit_closure.py` | 807 | 引用闭包：从台账的路径格与编号格出发决定哪些文件要复制（只读）；`_read_tables` / `_build_closure` 拆开，供"筛选之后的行"复用同一段闭包；留存 proof 实验行的 V 凭据显式随行 | 第 1 层 · 数据面（`inherit` 的实现半） |
 | `inherit_filter.py` | 799 | 继承的筛选口径（唯一入口）：只继承有真 V 签的命题（问 `vsigns.sign_reading`）；refuted / 猜想 / 假 V 签占位各有拒因；非命题行随行；拒因落进继承台账；实验行筛选由 `inherit_experiment_filter` 接入 | 第 1 层 · 数据面（2026-12-02 新建；判据 `tests/test_inherit_multi_source.py`） |
 | `inherit_proofpaths.py` | 179 | 命题证明路径口径：`keep_signed_proof_paths` 只保留自己的已签路径与手稿（state=signed；现行 signed_other_copy 保留），剔除 unsigned/借签/读不成路径；剩余 proof_no 重编 1..N 并同步 proofs / proof_history / reviewed_by / _grade_recomputed | 第 1 层 · 数据面（2026-12-19 新建；判据 `tests/test_inherit_keeps_only_signed_proof_paths.py`） |
 | `inherit_experiment_filter.py` | 387 | 实验行筛选：非 formal 的 proof 只认 `exhaustion_backing.state == signed`，formal 按 `verifier_output` 非空，cross_check / heuristic 照旧；V 凭据显式随行；悬空 `exp:` 引用裁剪与 `dangling_exp_refs` 读数 | 第 1 层 · 数据面（2026-12-15 新建；判据 `tests/test_inherit_proof_experiments_need_backing.py`） |
@@ -1547,7 +1547,7 @@
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
 | `manuscriptresponsibility.py` | 521 | 写权责任链的认领半：`adopt_claim`（合法 / 真实 / 同族 / 无活主四条在写口里判；记 `adopted_from` + `chain` + `runs/` 下的认领审计台账）/ `adoptable_readings`（S2/S4 的 `adoptable` 一格，只读）；与 `claim_for_write` 同一份占用登记、同一把锁 | 第 2 层 · 声明面（B/E/F 经 `manuscripts.adopt_claim` 用；判据 `tests/test_manuscript_responsibility_chain.py`） |
-| `manuscripthandover.py` | 633 | 写权责任链的收工转交半：`hand_over_claims_for`（同族活实例唯一才转；写 `handed_over_from` + `chain` 并叫醒接盘者；没有同族活实例才标 `orphaned` 并开义务，跨族不许） | 第 1 层 · 数据面（`agent_loop._settle_items_at_exit` 与 `selfheal` 的 S2 共用；判据同上） |
+| `manuscripthandover.py` | 636 | 写权责任链的收工转交半：`hand_over_claims_for`（同族活实例唯一才转；写 `handed_over_from` + `chain` 并叫醒接盘者；没有同族活实例才标 `orphaned` 并开义务，跨族不许） | 第 1 层 · 数据面（`agent_loop._settle_items_at_exit` 与 `selfheal` 的 S2 共用；判据同上） |
 
 ### §1.20 2026-12-14 新落的模块：回合类型判据
 
@@ -1582,7 +1582,7 @@
 
 | 模块 | 行数 | 一句话职责 | 它在哪一层 |
 |---|---:|---|---|
-| `hreviews.py` | 297 | H 的论文审校台账与判词送达：`record_round` / `read_rounds`（逐轮一行，三态 `checked` 不折平）、`current_paper`（tex 优先 / pdf 退路的现行正文 sha256）、`review_standing`（判词钉的是不是现行版：`unreviewed` / `current` / `stale` / `unknown`，老行显式标 `unpinned`）、`deliver_verdict`（判词作为 `h-review@` notice 交 G，幂等键带轮次） | 第 4 层 · 角色面（`review_tools._set_doc_status` / `obligations.record_h_verdict` / `closing` / `agent_loop` 共用；判据 `tests/test_h_review_loop_is_f_pair.py`） |
+| `hreviews.py` | 300 | H 的论文审校台账与判词送达：`record_round` / `read_rounds`（逐轮一行，三态 `checked` 不折平）、`current_paper`（tex 优先 / pdf 退路的现行正文 sha256）、`review_standing`（判词钉的是不是现行版：`unreviewed` / `current` / `stale` / `unknown`，老行显式标 `unpinned`）、`deliver_verdict`（判词作为 `h-review@` notice 交 G，幂等键带轮次） | 第 4 层 · 角色面（`review_tools._set_doc_status` / `obligations.record_h_verdict` / `closing` / `agent_loop` 共用；判据 `tests/test_h_review_loop_is_f_pair.py`） |
 | `exhaustionrestorerepair.py` | 440 | `repair --restore-defective-exhaustion` 的实现体（`repair_restore_defective_exhaustion`）：按修复后的 V 会审把被误降成 cross_check 的穷举证明行恢复成 proof，并把重审判定落成一条可追溯的 V 台账行 | 第 4 层 · 系统面（`repair` 的 `--restore-defective-exhaustion` / `--relink-exhaustion-report`；与 `defectiveexhaustionrepair.py` 同族；判据 `tests/test_e_exhaustion_repair_lands_verdict.py` / `tests/test_e_exhaustion_report_relink.py`） |
 | `exhaustionrelinkrepair.py` | 328 | `repair --relink-exhaustion-report` 的实现体（`repair_relink_exhaustion_report`）：E 改了报告之后，把行上记的报告 sha 重落到盘上当前版（只碰 E 穷举族、有 V 负判、盘上已换版的行） | 第 4 层 · 系统面（`repair` 的 `--restore-defective-exhaustion` / `--relink-exhaustion-report`；与 `defectiveexhaustionrepair.py` 同族；判据 `tests/test_e_exhaustion_repair_lands_verdict.py` / `tests/test_e_exhaustion_report_relink.py`） |
 
