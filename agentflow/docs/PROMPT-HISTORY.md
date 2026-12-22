@@ -5609,3 +5609,40 @@ b2-full15（HEAD 59d01eca，16,391 条）9 红归因：
 未变（15 格）。
 
 本笔 = p403
+
+#: p403 → p404（2026-12-22，点名优化与自动二阶段新口径）
+
+- 业主 2026-12-22 口径：自动二阶段只对**没有真 V 签**的稿（未签 / V 签占位稿 /
+  缺良定义证明的概念空白稿）保留；已有真 V 签的自产稿不自动进入二阶段、不拦 B 收工；
+  需要时由成文阶段 C 给参考证明链、G 派 D 要 B 对点名的 stmt 做优化（B 只看 `optimized`，
+  已 true 跳过；点名优化不看 V 签或提交者）；良定义义务保留。
+- `specs/b_ingest_policy.py` 的「二阶段」权威段加新口径并限定自动范围；
+  `closing` / `agent_loop` / `stage_two` / `open_polish_copy` 的工具实现对
+  `optimization_required`、`not_required`、`skipped_not_required`、`already_optimized`
+  与点名直开做出对齐；`specs/m.py` 只作最小注记尝试，因 M 提示词字数上限本笔不留注，
+  以 B 权威段与工具读数为准。
+- 按规抬 p404：B 摘要重算；`agent_surface_snapshot.json`、`f_prompt_literals.json`、
+  `prompt_cache_warm.json` 两档重冻/重落；`FROZEN_PINS` / `_VERSION_ARTIFACTS` 同步。
+
+## 键集
+
+未变（15 格）。
+
+本笔 = p404
+
+#: p404 → p405（2026-12-22，点名优化/自愈/提示词冻结面收口）
+
+- 自愈对齐：`manuscript-orphan` 不再开需清板项（orphan 不作为需清义务）；
+  `obligations._fix_target_live` 给 `ensure_fix_defect` 加目标 liveness，
+  旧稿被换下/放弃/取代 ⇒ `skipped`（不再开 fix-defect、不重开 fix-reopen）；
+  S5 良定义义务保留。
+- `specs/m.py` 去掉试验性短注（M 提示词字数回原样）；B 权威段保持 p404 新口径。
+- 按规抬 p405：B 段摘要（相对 p404 的最终文案）重算；`agent_surface_snapshot.json`、
+  `f_prompt_literals.json`、`prompt_cache_warm.json` 两档重冻/重落；`ROLE-GUIDE.md`
+  重生成；`FROZEN_PINS` / `_VERSION_ARTIFACTS` / prompt-history 同步。
+
+## 键集
+
+未变（15 格）。
+
+本笔 = p405
