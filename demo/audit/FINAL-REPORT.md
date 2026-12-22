@@ -15,7 +15,7 @@ triangle 已经**正常收工**（2026-12-23 04:00:51，sid `triangle-close5`，
 - 最后关键根因：block 状态无出边 ⇒ 框架凭证据收口（reconcile/close_item_by_evidence）也关不掉；只给 by_evidence block→done 窄例外（角色侧不放宽），并让 M 的 [不再需要] work-void 留痕（withdrawn= 指向确实 abandoned 命题）把签而无行归入既有 voided_after_sign（只列 delivery_risk）。真机 close3 第一次 reconcile 把 block 49→3、done +46；close5 清完全部 pending 并正常 final。
 - 已撤回：我自加的 `repair --supersede-exhaustion`（lane3 高风险：自取代/引用保护错字段/fail-open 等），未发布；E adopt+void 真机已走通，不需要兜底。
 - 测试：新增 adoption/no_longer_needed、block→done by evidence、work-void sign_without_row、D-3 problem_key 等；最终 test 总数 16584；**B2 run22（8 shards，expected 16584，run dir `agentflow/temp/b2/runs/b2-20261223-055041`）全绿**：observed=16584 / passed=16567 / failed=0 / errors=0 / skipped=17；pre==post（HEAD 837856ae、41 文件、diff 180570 B）。run20→run21→run22 之间的失败全是对齐/文案/冻结面问题，逐条修产品/测试后复跑，未放宽断言。
-- 提交/push：【待填】；demo 替换：【待填】。
+- 提交/push：`248d2aa3`（agentflow code/tests/docs；43 files, +882/-184）+ `c1b0ec8a`（demo 替换为 projects/triangle、README 更新、TRIANGLE-CLOSE-NOTES 与 audit/* 证据；1811 files, +1,578,363/-322,002）；已 push `origin master`（`837856ae..c1b0ec8a master -> master`，2026-12-23 06:34–06:36）。旧 2026-12-20 O7 导出保留在 git 历史（本地 temp/pptrework/demo-orientation-7-backup-20261220 另有备份）。
 
 ## 3. 未修/需用户审批（有证据，未擅自动）
 1. D-1 裸 6 位猜想号误伤（conj/stmt/exp 共号段；4 次真机重放仍有 2 次会误拒）：需要改判据射程（要求猜想语境/排除已知 stmt/exp 号）。

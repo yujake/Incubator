@@ -114,7 +114,8 @@ and reproducible probes are in the checkout under `temp/pptrework/` (`audit-lane
 
 ## 5. Commit / verification pointers
 
-- Code/tests/docs commit: `248d2aa3` (43 files, 882 insertions / 184 deletions; before this demo export commit).
+- Code/tests/docs commit: `248d2aa3` (43 files, 882 insertions / 184 deletions).
+- Demo export + README/audit commit: `c1b0ec8a`; pushed to `origin master` (`837856ae..c1b0ec8a`).
 - Full B2 run22: 8 shards, expected 16584, observed 16584, passed 16567, failed 0, errors 0,
   skipped 17; run dir `agentflow/temp/b2/runs/b2-20261223-055041`; tree pre == post at HEAD `837856ae`.
 - Audit working reports copied alongside this note under `audit/` for the committed evidence summary
