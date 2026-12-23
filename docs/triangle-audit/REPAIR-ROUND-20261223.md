@@ -190,7 +190,7 @@ maintained the workspace and finalised it:
   → **can_close=true**, `failed=[]`, `unknowns=[]`, 7 pass + 1 na (`load_bearing`), `machine_pass=false`
   (na only), retire clean, programs stopped, exit 0; tasks 1235 (1233 done / 2 cancelled); spend $17.90;
   wall 2026-12-22 18:41 → 2026-12-23 16:02.
-- User request honoured: `projects/triangle` maintained; `demo/orientation-7` replaced by this final
-  byte-identical export; `demo/` now contains only `my-research-6/`, `orientation-7/` and
+- User request honoured: `projects/triangle` maintained; `demo/triangle` replaced by this final
+  byte-identical export; `demo/` now contains only `my-research-6/`, `triangle/` and
   `PAPER-WALKTHROUGH.pptx`; triangle README/notes/audit moved to `docs/DEMO.md`,
   `docs/TRIANGLE-CLOSE-NOTES.md`, `docs/triangle-audit/`.

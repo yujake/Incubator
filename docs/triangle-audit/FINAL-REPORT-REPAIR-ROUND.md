@@ -26,7 +26,7 @@ accepted, reviewed sha `06bc77f2…`):
 
 
 
-> 交付态：`projects/triangle` = `demo/orientation-7`；HEAD `5f20d118`（origin/master 同步）；工作树干净。
+> 交付态：`projects/triangle` = `demo/triangle`；HEAD `5f20d118`（origin/master 同步）；工作树干净。
 > 最终收工会话：`triangle-repair11`（11:28:27 → 11:33:52，exit 0）。前序 `triangle-close5` 与 `triangle-repair1..10` 全部留档。
 
 ## 0. 最终结论（先看读数）
@@ -87,10 +87,10 @@ accepted, reviewed sha `06bc77f2…`):
 - 本轮没有改任何 gate 判据、没有改测试断言放宽、没有手改 MAPPING.json/MAPPING.md/main.tex/回执（全部走产品写口：B `ingest_manuscript(path_group=1)` / G `write_mapping` + `sync_markdown` Lean-on / `doc.paper_compile` / H `review_document` / M `conductor.closing`）。操作者对 canonical 的 5 条重规范均用 B 自己的写口，不是手改 JSON。
 
 ## 6. 交付物 / 复算入口
-- 真机工作区：`projects/triangle`（= `demo/orientation-7`，文件逐字节复制，含全部 sessions/runs/out/TASK-REPAIR*）。
+- 真机工作区：`projects/triangle`（= `demo/triangle`，文件逐字节复制，含全部 sessions/runs/out/TASK-REPAIR*）。
 - 报告：`docs/DEMO.md`（最终读数 + Lean-on + re-derive）、`docs/triangle-audit/REPAIR-ROUND-20261223.md`（逐缺陷证据）、`docs/TRIANGLE-CLOSE-NOTES.md`、`docs/triangle-audit/FINAL-REPORT.md`、`temp/pptrework/FINAL-REPORT.md`、`temp/pptrework/b2_run24_final.log` / `b2_run25_final2.log`、`temp/pptrework/REPAIR-ROUND-20261223.md`。
 - 复算：
-  `AGENTFLOW_LEAN_ENABLED=1 python -m agentflow --root ./demo/orientation-7 closing --project-dir . --sid triangle-repair11 --cap-usd 35 --goal "triangle 最终收工：八格全过、can_close=true" --goal-met --no-index`
+  `AGENTFLOW_LEAN_ENABLED=1 python -m agentflow --root ./demo/triangle closing --project-dir . --sid triangle-repair11 --cap-usd 35 --goal "triangle 最终收工：八格全过、can_close=true" --goal-met --no-index`
   期望 `pass (exit 0)`、7 pass + 1 na、`failed=[]`、`can_close=true`、`machine_pass=false`、mapping pass、retire clean、programs stopped。
 - commits：`2d116852`（agentflow 根因+新缺陷修复，51 files）→ `680208cf`（demo 最终导出 + README/audit，547 files）→ `5f20d118`（B2 后补 demo 残渣登记）；`origin/master` 已同步到 `5f20d118`（B2 通过后如再改文档将追加一笔 docs-only commit 并 push）。
 
@@ -127,6 +127,6 @@ tex_sha256=06bc77f2…, pdf_sha256=40a010ac…, pages=10, pdf_bytes=253786; main
 (short EN note 588 chars); ACCEPTANCE 8,480 B refreshed at 15:59:29 (P3/P4/P6/P9/P11/欠账 from live
 ledger); closing `can_close=true`, `failed=[]`, `unknowns=[]`, 7 pass + 1 na, `machine_pass=false` (na
 only), exit 0; tasks 1235 (1233 done / 2 cancelled); spend $17.90; `mapping_reading` pass under Lean ON
-and OFF. `demo/orientation-7` is the byte-identical final export; demo now holds only `my-research-6/`,
-`orientation-7/`, `PAPER-WALKTHROUGH.pptx`; docs moved to `docs/`. Full B2 16,693 green ran at HEAD
+and OFF. `demo/triangle` is the byte-identical final export; demo now holds only `my-research-6/`,
+`triangle/`, `PAPER-WALKTHROUGH.pptx`; docs moved to `docs/`. Full B2 16,693 green ran at HEAD
 22a2c7b0 before these docs/demo-only changes; after the relocation the repo-scan tests were rerun.

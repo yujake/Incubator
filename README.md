@@ -22,7 +22,7 @@ production-ready**. The real-machine acceptance target ("closing gate passes on 
 been reached again**: the 2026-12-17 run closed **7 pass + 1 `na`** (`literature_pending`), the
 2026-12-20 post-upgrade run closed **6 pass + 2 `na`** (`load_bearing`, `literature_pending`), and
 the 2026-12-23 triangle run closed **7 pass + 1 `na`** (`load_bearing`) — all `can_close=true`,
-exit 0, with 0 blockers. The demo cases live under [`demo/`](docs/DEMO.md) (my-research-6, orientation-7, plus the walkthrough PPT) — see
+exit 0, with 0 blockers. The demo cases live under [`demo/`](docs/DEMO.md) (my-research-6, triangle, plus the walkthrough PPT) — see
 [Project status and limitations](#project-status-and-limitations) for the readings and the caveats
 that go with them.
 
@@ -641,7 +641,7 @@ what it produces. The following are stated rather than hidden:
   | run | closing gate | spend / wall clock | paper | ledger |
   |---|---|---|---|---|
   | `demo/my-research-6` (workspace `my-research-7`) | 7 pass + 1 na · can_close · exit 0 | $7.62 of $20 · 15 h 39 min total (initial run + 收口 + 完美化) | `out/package/main.pdf` · 10 pages · `MAPPING.json` 10 rows | 403 statements · 120 experiments · 378 relations · 94 dependencies |
-| `demo/orientation-7` (workspace `projects/triangle`) — **triangle demo, final repair close (2026-12-23)** | 7 pass + 1 na · can_close · exit 0 | $17.90 task usd sum · ≈21 h 20 min total (initial run + five close rounds + repair rounds; operator-stopped runs included) | `out/package/main.pdf` · 10 pages · 253,786 B · `MAPPING.json` 12 rows | 74 statements (34 active / 40 abandoned) · 11 experiments (8 active / 3 voided) · 44 dependencies · 1235 tasks |
+| `demo/triangle` (workspace `projects/triangle`) — **triangle demo, final repair close (2026-12-23)** | 7 pass + 1 na · can_close · exit 0 | $17.90 task usd sum · ≈21 h 20 min total (initial run + five close rounds + repair rounds; operator-stopped runs included) | `out/package/main.pdf` · 10 pages · 253,786 B · `MAPPING.json` 12 rows | 74 statements (34 active / 40 abandoned) · 11 experiments (8 active / 3 voided) · 44 dependencies · 1235 tasks |
 
   The paper is *Short Directed Cycles in Orientations of Regular Graphs: the Threshold for
   p(G)=3*. The main theorem (`thm:main`, Theorem 3.5) is restored from the **corrected** statement
@@ -673,7 +673,7 @@ what it produces. The following are stated rather than hidden:
   `thm:2kgtn` row carries an evidence-sha mismatch (its evidence sha `1e704d9e…` belongs to
   `b-proof-000038`; the clean chain is `statements 000204 #p4 → d8082496…`). `000402` also has no
   refreshed `proof_chain` report, and the old `000061` self-loop dependency remains.
-- **Triangle demo (2026-12-23, final repair close) — `demo/orientation-7`, workspace `projects/triangle`.**
+- **Triangle demo (2026-12-23, final repair close) — `demo/triangle`, workspace `projects/triangle`.**
   Fresh (non-inherited) workspace; the 10-page paper *Global triangle orientations of connected
   bridgeless k-regular graphs: the threshold k=n/2* proves the threshold (upper bound
   `stmt:000064→000065→000066→000067`; lower bound `stmt:000068`; ordinary and strong variants). The
@@ -722,11 +722,11 @@ what it produces. The following are stated rather than hidden:
   round (`agent_loop.py`, `closing.py`, `conductor.py`, `secretary_statement_meta.py`, `specs/b.py`,
   `specs/b_sign_policy.py`, `specs/m.py`, `tools/verify_tools.py`) needing **2 reviewers**; a green B2
   does not replace it. Full per-defect evidence, re-derive command and residuals:
-  [`docs/DEMO.md`](docs/DEMO.md#triangle-demo-orientation-7-2026-12-23),
+  [`docs/DEMO.md`](docs/DEMO.md#triangle-demo-triangle-2026-12-23),
   [`docs/triangle-audit/REPAIR-ROUND-20261223.md`](docs/triangle-audit/REPAIR-ROUND-20261223.md),
   [`docs/triangle-audit/FINAL-REPORT-REPAIR-ROUND.md`](docs/triangle-audit/FINAL-REPORT-REPAIR-ROUND.md) and
   [`docs/TRIANGLE-CLOSE-NOTES.md`](docs/TRIANGLE-CLOSE-NOTES.md). Demo layout: `demo/` now contains only
-  `my-research-6/`, `orientation-7/` and `PAPER-WALKTHROUGH.pptx`; triangle docs/audit moved to `docs/`.
+  `my-research-6/`, `triangle/` and `PAPER-WALKTHROUGH.pptx`; triangle docs/audit moved to `docs/`.
 - **Lean is off by default.** Without a usable toolchain, formal experiments are refused in a
   controlled way (`lean_disabled` and `no_backend` are different fixes), and no row may claim
   `proof`; text proofs top out at `pre_theorem` (a V line-by-line signature). An exhaustion

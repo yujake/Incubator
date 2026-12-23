@@ -54,7 +54,7 @@
 - 新增测试：`tests/test_old_instance_adoption_and_no_longer_needed.py`（3，含 D1/D2/T1 扩展）、`tests/test_block_work_item_closes_by_evidence_only.py`（1）、`test_d_gives...` +2（problem_key 红、D-2 键）；更新 test_e_voids/test_e_side/test_abandon_four_tiers（六档/五档/5 档）。
 - B2：run18 因 reading-map 红中止；修复 F2/repo_survey 后重起 **run19 expected 16583**（日志 `temp/pptrework/b2_run19.log`）；等待结果。
 - 真机 close3（sid=triangle-close3，02:34:57 起）：B t-000834/ V t-000835/838 在补承重概念良定义并送签；M 等回执；仍未 final。
-- 收工后待办：替换 demo/orientation-7（仅正常收工后）、更新 README/demo 文档、push GitHub；交付报告 + 本报告。
+- 收工后待办：替换 demo/triangle（仅正常收工后）、更新 README/demo 文档、push GitHub；交付报告 + 本报告。
 
 ---
 

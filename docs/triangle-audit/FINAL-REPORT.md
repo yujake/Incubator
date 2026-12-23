@@ -34,7 +34,7 @@ triangle 已经**正常收工**（2026-12-23 04:00:51，sid `triangle-close5`，
 - 主论文：`projects/triangle/out/package/main.pdf`（10 页）、`main.tex`、`MAPPING.json`（12 行）、`ACCEPTANCE.md`（历史快照）、`out/report/000002-review.md`、`STATUS-20261223-0400.md`、`m-verdicts.jsonl`。
 - 收工会话：`projects/triangle/sessions/triangle-close5.jsonl`（最终 closing 04:00:04、final 04:00:51）；run 日志 `temp/pptrework/triangle-run7-close5.log`；各 close 日志 `triangle-run5-close3.log`、`triangle-run6-close4.log` 等。
 - 审计报告：`temp/pptrework/audit-lane1-prompt.md`、`audit-lane2-ownership.md`、`audit-lane3-dispatch.md`、`audit-lane4-repair.md`、`audit-synthesis.md`。
-- 复算：`AGENTFLOW_LEAN_ENABLED=1 python -m agentflow --root ./demo/orientation-7 closing --project-dir . --sid triangle-close5 --cap-usd 30 --goal "…" --goal-met --no-index`（期望 7/8 pass + load_bearing=na，can_close=true，failed=[]，machine_pass=false）。
+- 复算：`AGENTFLOW_LEAN_ENABLED=1 python -m agentflow --root ./demo/triangle closing --project-dir . --sid triangle-close5 --cap-usd 30 --goal "…" --goal-met --no-index`（期望 7/8 pass + load_bearing=na，can_close=true，failed=[]，machine_pass=false）。
 
 
 ---
@@ -55,4 +55,4 @@ retire clean; programs stopped; exit 0. Defects fixed/scope-out, root causes and
 
 ### Repair13 maintenance close (2026-12-23 16:01, final)
 
-Final session `triangle-repair13`, H round 8 `成立` 15:41:06; PDF 10 pages / 253,786 B / sha `40a010ac…`; ACCEPTANCE 8,480 B refreshed; closing `can_close=true`, `failed=[]`, 7 pass + 1 na, exit 0. `demo/orientation-7` replaced (byte-identical); demo now only `my-research-6/`, `orientation-7/`, `PAPER-WALKTHROUGH.pptx`; docs moved to `docs/`. See `REPAIR-ROUND-20261223.md` §9.
+Final session `triangle-repair13`, H round 8 `成立` 15:41:06; PDF 10 pages / 253,786 B / sha `40a010ac…`; ACCEPTANCE 8,480 B refreshed; closing `can_close=true`, `failed=[]`, 7 pass + 1 na, exit 0. `demo/triangle` replaced (byte-identical); demo now only `my-research-6/`, `orientation-7/`, `PAPER-WALKTHROUGH.pptx`; docs moved to `docs/`. See `REPAIR-ROUND-20261223.md` §9.

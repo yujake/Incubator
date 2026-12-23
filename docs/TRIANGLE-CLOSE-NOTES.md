@@ -1,6 +1,6 @@
 # TRIANGLE close notes — audit disposition and open items (2026-12-23)
 
-This note accompanies the `demo/orientation-7` export (workspace `projects/triangle`, session
+This note accompanies the `demo/triangle` export (workspace `projects/triangle`, session
 `triangle-close5`, normal close 2026-12-23 04:00:51). It records what the operator-guided close changed,
 what the four audit lanes found, and what is deliberately left for the user. The full working reports
 and reproducible probes are in the checkout under `temp/pptrework/` (`audit-lane1-prompt.md`,
@@ -136,4 +136,4 @@ close rounds and their notes above remain as history.
 
 ## 8. Repair13 maintenance close (2026-12-23 16:01, final)
 
-After the p411 EN-note shortening the appendix was re-rendered (`mapping_paper_mismatch` cleared), PDF recompiled to 10 pages / 253,786 B / sha `40a010ac…`; ACCEPTANCE refreshed to 8,480 B (P3/P4/P6/P9/P11/欠账 from live ledger; H round 8 `成立` 15:41:06 replaces the old rejected snapshot); closing `can_close=true`, `failed=[]`, exit 0. `demo/orientation-7` is the final byte-identical export; `demo/` now contains only `my-research-6/`, `orientation-7/`, `PAPER-WALKTHROUGH.pptx`; docs moved to `docs/`. Details: `triangle-audit/REPAIR-ROUND-20261223.md` §9.
+After the p411 EN-note shortening the appendix was re-rendered (`mapping_paper_mismatch` cleared), PDF recompiled to 10 pages / 253,786 B / sha `40a010ac…`; ACCEPTANCE refreshed to 8,480 B (P3/P4/P6/P9/P11/欠账 from live ledger; H round 8 `成立` 15:41:06 replaces the old rejected snapshot); closing `can_close=true`, `failed=[]`, exit 0. `demo/triangle` is the final byte-identical export; `demo/` now contains only `my-research-6/`, `triangle/`, `PAPER-WALKTHROUGH.pptx`; docs moved to `docs/`. Details: `triangle-audit/REPAIR-ROUND-20261223.md` §9.

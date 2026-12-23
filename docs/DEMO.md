@@ -4,7 +4,7 @@ Two **real-machine runs** produced by the `agentflow` system (product source: [`
 Each case directory is a complete export of a real workspace:
 
 - `my-research-6` — export of `projects/my-research-7` (the folder name `my-research-6` is kept for continuity with earlier links and commands).
-- `orientation-7` — export of `projects/triangle`, the **triangle run of 2026-12-23** (replaces the 2026-12-20 O7 export; see below).
+- `triangle` — export of `projects/triangle`, the **triangle run of 2026-12-23** (replaces the 2026-12-20 O7 export; see below).
 
 **Who reads it**: someone who wants to see what the system actually produces — and to open the same
 web UI the operators used — before installing anything.
@@ -12,7 +12,7 @@ web UI the operators used — before installing anything.
 | dir | problem | paper | closing gate | spend / wall clock |
 |---|---|---|---|---|
 | [`my-research-6`](../demo/my-research-6/) | Short directed cycles in orientations of regular graphs: the threshold for `p(G)=3`; exact `g(n)` (main theorem proved from the corrected, V-signed statement `stmt:000402`) | `my-research-6/out/package/main.pdf` · 10 pages · `MAPPING.json` **10 rows** | **7 pass + 1 na** (`literature_pending`) · `can_close=true` · **exit 0** | **$7.62** of $20 · **15 h 39 min** total (initial run + 收口 + 完美化) |
-| [`orientation-7`](../demo/orientation-7/) | **Global triangle orientations**, connected bridgeless k-regular graphs: the threshold `k=n/2` (both ordinary and strong variants); 10-page paper, 12-row MAPPING; 7 pass + 1 na (load_bearing), can_close, exit 0; 71 statements (30 active / 41 abandoned), 10 experiments (7 active / 3 voided); see the triangle section below |
+| [`triangle`](../demo/triangle/) | **Global triangle orientations**, connected bridgeless k-regular graphs: the threshold `k=n/2` (both ordinary and strong variants); 10-page paper, 12-row MAPPING; 7 pass + 1 na (load_bearing), can_close, exit 0; 71 statements (30 active / 41 abandoned), 10 experiments (7 active / 3 voided); see the triangle section below |
 
 The paper's main theorem is **Theorem 3.5 (`thm:main`)** backed by `stmt:000402` (a Theorem, not a
 conjecture), grade `pre_theorem`, proof written out in 15 steps in the paper. It has two V-signed
@@ -143,7 +143,7 @@ Expect `收工结论：pass（exit 0）`, `八格 7/8 pass`, `retire=干净`, `p
 carries `data/`, `sessions/`, `verifications/` and `out/`, so every number above is recomputable
 from the directory itself.
 
-## Triangle demo: orientation-7 (2026-12-23, **final repair close**)
+## Triangle demo: triangle (2026-12-23, **final repair close**)
 
 This is the **final real-machine export** of `projects/triangle`, copied file-by-file after the repair round.
 The final closing session is **`triangle-repair13`** (15:26:33 → 16:01:41, exit 0), after `triangle-repair12`
@@ -333,7 +333,7 @@ Test count after both fixes: **16,692** collected (16,688 + 4 new tests).
 
 ```bash
 # from the repository root; the close ran with Lean ON (MAPPING.md is Lean-on generated)
-AGENTFLOW_LEAN_ENABLED=1 python -m agentflow --root ./demo/orientation-7 closing \
+AGENTFLOW_LEAN_ENABLED=1 python -m agentflow --root ./demo/triangle closing \
   --project-dir . --sid triangle-repair13 --cap-usd 40 \
   --goal "triangle 最终收工：八格全过、can_close=true" --goal-met --no-index
 ```

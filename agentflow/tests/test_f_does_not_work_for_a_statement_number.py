@@ -494,11 +494,11 @@ _REPO_LITERAL_WHITELIST: dict[str, tuple[int, str, str]] = {
     # 业主明示保留的变更日志）。那 4 条全在版本账里，而账已整块逐字节搬进
     # `docs/PROMPT-HISTORY.md` ⇒ 登记跟着账走：源码那一格现在一处命中都没有（留着它
     # 会被判成"登记过期"），文档那一格照现值记 4 条。
-    "demo/orientation-7/sessions/triangle-close.jsonl": (
+    "demo/triangle/sessions/triangle-close.jsonl": (
         1, "历史",
         "demo 是 2026-12-23 triangle 真机完整导出（不改写历史运行态）；这一行是旧会话记录里"
         "对旧命名 `f-proof-<命题号>` 的复述/引用（讲的是旧口径），不是现行题面或产品文案"),
-    "demo/orientation-7/sessions/triangle-repair1.jsonl": (
+    "demo/triangle/sessions/triangle-repair1.jsonl": (
         1, "历史",
         "demo 是 2026-12-23 triangle 真机完整导出（不改写历史运行态）；这一行是 repair 前旧会话记录里"
         "对旧命名 `f-proof-<命题号>` 的复述/引用（讲的是旧口径），不是现行题面或产品文案"),
