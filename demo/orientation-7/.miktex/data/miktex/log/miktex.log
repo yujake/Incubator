@@ -46,3 +46,8 @@
 2026-12-23 13:25:11,117+0800 INFO  miktex - Building format 'pdflatex' with engine 'pdftex'...
 2026-12-23 13:25:11,119+0800 INFO  miktex.core - start process: miktex-makefmt.exe --engine=pdftex --dest-name=pdflatex --no-dump pdflatex.ini --engine-option=-tcx=cp227.tcx --enable-installer --miktex-disable-maintenance --miktex-disable-diagnose
 2026-12-23 13:25:22,009+0800 INFO  miktex - this process (47508) finishes with exit code 0
+2026-12-23 15:28:26,779+0800 INFO  miktex - this is One MiKTeX Utility 1.12 (MiKTeX 26.2)
+2026-12-23 15:28:26,779+0800 INFO  miktex - this process (59808) started by pdflatex in directory D:\Incubator\projects\triangle\out\package with command line: miktex --enable-installer formats build pdflatex --engine pdftex
+2026-12-23 15:28:26,782+0800 INFO  miktex - Building format 'pdflatex' with engine 'pdftex'...
+2026-12-23 15:28:26,784+0800 INFO  miktex.core - start process: miktex-makefmt.exe --engine=pdftex --dest-name=pdflatex --no-dump pdflatex.ini --engine-option=-tcx=cp227.tcx --enable-installer --miktex-disable-maintenance --miktex-disable-diagnose
+2026-12-23 15:28:38,254+0800 INFO  miktex - this process (59808) finishes with exit code 0

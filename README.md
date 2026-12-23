@@ -22,7 +22,7 @@ production-ready**. The real-machine acceptance target ("closing gate passes on 
 been reached again**: the 2026-12-17 run closed **7 pass + 1 `na`** (`literature_pending`), the
 2026-12-20 post-upgrade run closed **6 pass + 2 `na`** (`load_bearing`, `literature_pending`), and
 the 2026-12-23 triangle run closed **7 pass + 1 `na`** (`load_bearing`) — all `can_close=true`,
-exit 0, with 0 blockers. All three runs live under [`demo/`](demo/README.md) — see
+exit 0, with 0 blockers. The demo cases live under [`demo/`](docs/DEMO.md) (my-research-6, orientation-7, plus the walkthrough PPT) — see
 [Project status and limitations](#project-status-and-limitations) for the readings and the caveats
 that go with them.
 
@@ -636,12 +636,12 @@ what it produces. The following are stated rather than hidden:
   The current run finished with the closing gate passing: **7 pass + 1 `na`**
   (`literature_pending` — not counted; it is **not** a pass), **0 fail, 0 unknown**,
   `can_close=true`, exit 0, retirement clean, programs stopped. It is exported file by file under
-  [`demo/`](demo/README.md):
+  [`demo/`](docs/DEMO.md):
 
   | run | closing gate | spend / wall clock | paper | ledger |
   |---|---|---|---|---|
   | `demo/my-research-6` (workspace `my-research-7`) | 7 pass + 1 na · can_close · exit 0 | $7.62 of $20 · 15 h 39 min total (initial run + 收口 + 完美化) | `out/package/main.pdf` · 10 pages · `MAPPING.json` 10 rows | 403 statements · 120 experiments · 378 relations · 94 dependencies |
-| `demo/orientation-7` (workspace `projects/triangle`) — **triangle demo, final repair close (2026-12-23)** | 7 pass + 1 na · can_close · exit 0 | $17.57 task usd sum · ≈18 h 54 min total (initial run + five close rounds + repair rounds; operator-stopped runs included) | `out/package/main.pdf` · 10 pages · 254,085 B · `MAPPING.json` 12 rows | 74 statements (34 active / 40 abandoned) · 11 experiments (8 active / 3 voided) · 44 dependencies · 1222 tasks |
+| `demo/orientation-7` (workspace `projects/triangle`) — **triangle demo, final repair close (2026-12-23)** | 7 pass + 1 na · can_close · exit 0 | $17.90 task usd sum · ≈21 h 20 min total (initial run + five close rounds + repair rounds; operator-stopped runs included) | `out/package/main.pdf` · 10 pages · 253,786 B · `MAPPING.json` 12 rows | 74 statements (34 active / 40 abandoned) · 11 experiments (8 active / 3 voided) · 44 dependencies · 1235 tasks |
 
   The paper is *Short Directed Cycles in Orientations of Regular Graphs: the Threshold for
   p(G)=3*. The main theorem (`thm:main`, Theorem 3.5) is restored from the **corrected** statement
@@ -666,7 +666,7 @@ what it produces. The following are stated rather than hidden:
   (00:01–08:58, H 26 accepted a conservative 8-page downgrade, `run-agent` exit 5) plus 收口/完美化
   sessions, not a single uninterrupted run; the spend/wall clock above covers all of them. Two
   bookkeeping repairs (one malformed timer row in `out/clock/state.json`, three stale notices acked
-  after agents stopped) are disclosed in [`demo/README.md`](demo/README.md#data-repairs-disclosed).
+  after agents stopped) are disclosed in [`docs/DEMO.md`](docs/DEMO.md#data-repairs-disclosed).
   Two further residuals are stated, not hidden: `documents.000000` is `accepted` at round 28, while
   the later `out/report/000000-review.md` (round 29, 15:39) is `rejected` by the G10 format gate
   (8 historical findings lack a `line` field; pass 11 / fail 1 / na 3); and MAPPING's historical
@@ -677,48 +677,56 @@ what it produces. The following are stated rather than hidden:
   Fresh (non-inherited) workspace; the 10-page paper *Global triangle orientations of connected
   bridgeless k-regular graphs: the threshold k=n/2* proves the threshold (upper bound
   `stmt:000064→000065→000066→000067`; lower bound `stmt:000068`; ordinary and strong variants). The
-  authoritative close is session **`triangle-repair12`** (2026-12-23 13:34:25, exit 0), after the first
-  repair close `triangle-repair11` and the earlier close rounds; H **round 7** judged `成立` (13:30:13)
-  against `main.tex` sha `06bc77f2…`, `documents.000002` accepted; PDF 10 pages / **254,085 B** / sha
-  `69b566be…`; `main.tex` 39,941 B sha `06bc77f2…`; MAPPING **12 rows**, rows + `path_order` in C 000009
-  paper order, **7 definition rows now `file=main.tex`**, top-level `lean_enabled: true`; MAPPING.md
-  7856 B (Lean-on rendered), appendix 5783 B. Closing: **7 pass + 1 na** (`load_bearing` has no
-  `grade=theorem` body assertion), `can_close=true`, `m_says_done=true`, `machine_pass=false` (the `na`
-  rule; `overrode` names it), `failed=[]`, `unknowns=[]`, `blocker_count=0`, mapping
-  `state=pass/problems=[]`, H obligations closed, v-sign gate pass (`open_owed=0`,
-  `sign_without_row=0`, `voided_after_sign=0`), `delivery_risk` ok/complete, retire clean, programs
-  stopped, exit 0. Spend **$17.57** task usd sum; wall **≈18 h 54 min**; tasks 1222.
+  authoritative close is session **`triangle-repair13`** (2026-12-23 16:00:50, exit 0), after
+  `triangle-repair12`, the first repair close `triangle-repair11` and the earlier close rounds; H
+  **round 8** judged `成立` (15:41:06) against `main.tex` sha `06bc77f2…`, `documents.000002` accepted;
+  PDF 10 pages / **253,786 B** / sha `40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f`;
+  `main.tex` 39,941 B sha `06bc77f2…`; MAPPING **12 rows**, rows + `path_order` in C 000009 paper order,
+  **7 definition rows `file=main.tex`**, top-level `lean_enabled: true`; MAPPING.md 7856 B, appendix
+  5,672 B (short EN note 588 chars). Closing: **7 pass + 1 na** (`load_bearing` has no `grade=theorem`
+  body assertion), `can_close=true`, `m_says_done=true`, `machine_pass=false` (the `na` rule; `overrode`
+  names it), `failed=[]`, `unknowns=[]`, `blocker_count=0`, mapping `state=pass/problems=[]`, H
+  obligations closed, v-sign gate pass (`open_owed=0`, `sign_without_row=0`, `voided_after_sign=0`),
+  `delivery_risk` ok/complete, retire clean, programs stopped, exit 0. Spend **$17.90** task usd sum;
+  wall **≈21 h 20 min**; tasks 1235 (1233 done / 2 cancelled); ACCEPTANCE 8,480 B refreshed at 15:59:29
+  (P3/P4/P6/P9/P11/欠账 from live ledger; old rejected snapshot replaced by H round 8 `成立`).
   **Repaired in the repair rounds:** MAPPING `def:oriented` → new V-signed active `stmt:000071`,
   `def:regular` → `stmt:000072` (old `000002`/`000053` stay abandoned and unmapped); `stmt:000001`
   reopened active with the pending sign on `F/f-proof-000006.md` bound to it; block items
   `t-000294`/`t-000349`/`t-000350` closed; new theorem `stmt:000073` (exp:000009 signed 成立) is
   `c000007`; canonical proofs for `stmt:000064..000068` are clean new F manuscripts (`F000009/14/13/12/16`)
-  `proof_no=1`; H round-5 findings 000004/000005/000006 fixed (paper text + ACCEPTANCE + recompile).
-  Framework root fixes: block-residue handoff closure, pending-sign/same-body registration,
-  definition-provenance gate, D-1/D-4 dispatch, S-4 independent `no_longer_needed` necessity judgement
-  (`abandonnecessity.py`, three new refusal codes, prompt **p410** re-frozen; after repair12 the M prompt was bumped **p411** — 不可为清 pending 轻举妄动、不得终止真研究、只有重复劳动可放弃、算力充足多开子智能体; teaching-only, no real run after p411), F5/F7 closing-text
-  fidelity, F8 experiment replacement chain; **F6 affects only old workspaces and was deliberately not
-  repaired** per the user's decision. **Two follow-up system defects fixed after the first repair close:**
-  (1) **concept/definition `File` blank in the paper appendix** — `mapping_cells` called it “不适用（可留空）”
-  and the writer/appendix passed the empty value; now definition rows get the stating tex file
-  (`main.tex`) from `mapping_cells` + `write_mapping`, the appendix falls back to `main.tex` for legacy
-  blanks, and the note explains it; real-machine repair12 filled all 7 defs, recompiled to 254,085 B and
-  H round 7 `成立`. (2) **`MAPPING.md` reader-Lean-mode drift** — `MAPPING.json` now records
-  `lean_enabled` at generation; `mapping_reading` / `sync_markdown` use the recorded mode (legacy payloads
-  accept either placeholder rendering), so Lean ON and OFF readers both see `md_state=present`; a
-  hand-edit still trips `md_drifted`. Tests +4 → **16,692** collected; the p411 teaching test makes **16,693**.
-  **Final full B2** (run `b2-20261223-143939`, HEAD `22a2c7b0`): exit 0 全绿 — 16,693 observed=expected, 16,676 passed, 0 failed, 0 errors, 17 skipped, 8/8 shards rc=0/ran, plan sha `04213dd3…`, tree stable. The preceding 16,692 run was red 1 because the clarified EN appendix note exceeded the 600-char cap; shortened to 588 with no cap change (`ababaab8`).
-  **Caveats that do not go away:**
-  `machine_pass=false` is the `na` rule, not a pass; `statements_unsigned=2` (`unreadable` class,
-  non-blocking) plus 4 unsigned drafts; 4 non-gate acceptance-table number mismatches; 4 synthetic
-  pending-attack conjectures; F6 old-workspace residual; and **FC-27 human review remains required** —
-  `noai_gate` reports **8 protected files** touched this round (`agent_loop.py`, `closing.py`,
-  `conductor.py`, `secretary_statement_meta.py`, `specs/b.py`, `specs/b_sign_policy.py`, `specs/m.py`,
-  `tools/verify_tools.py`) needing **2 reviewers**; a green B2 does not replace it. Full per-defect
-  evidence, re-derive command and residuals: [`demo/README.md`](demo/README.md#triangle-demo-orientation-7-2026-12-23),
-  [`demo/audit/REPAIR-ROUND-20261223.md`](demo/audit/REPAIR-ROUND-20261223.md),
-  [`demo/audit/FINAL-REPORT-REPAIR-ROUND.md`](demo/audit/FINAL-REPORT-REPAIR-ROUND.md) and
-  [`demo/TRIANGLE-CLOSE-NOTES.md`](demo/TRIANGLE-CLOSE-NOTES.md).
+  `proof_no=1`; H round-5 findings 000004/000005/000006 fixed. Framework root fixes: block-residue handoff
+  closure, pending-sign/same-body registration, definition-provenance gate, D-1/D-4 dispatch, S-4
+  independent `no_longer_needed` necessity judgement (`abandonnecessity.py`, three new refusal codes,
+  prompt **p410**), F5/F7 closing-text fidelity, F8 experiment replacement chain; **F6 affects only old
+  workspaces and was deliberately not repaired** per the user's decision. **Follow-up fixes:** (1) the
+  concept/definition `File` column was blank in the appendix → definition rows now get the stating tex
+  file (`main.tex`) from `mapping_cells`/`write_mapping`, legacy blanks fall back to `main.tex`, note
+  updated; real-machine repair12 filled all 7 defs; H round 7 `成立`; (2) `MAPPING.md` drifted only by
+  the reader's Lean mode → `MAPPING.json` records `lean_enabled`, `mapping_reading`/`sync_markdown` use the
+  recorded mode (legacy payloads accept either placeholder), both env pass; a hand-edit still trips
+  `md_drifted`; (3) **M prompt p411**: M must not recklessly abandon real research to shrink pending —
+  pending 多不是坏读数; 不可轻举妄动；不得终止真研究; 能放弃/撤销的只有重复劳动; 算力充足，不要害怕多开子
+  智能体; old “边角/旧证据/凑数项优先放弃” removed; new test `test_m_prompt_protects_real_research.py`;
+  (4) repair13 maintenance: after the p411 short-English-note cap fix the appendix had to be re-rendered
+  (`mapping_paper_mismatch` cleared, appendix 5,672 B), PDF recompiled to 253,786 B / `40a010ac…`, H
+  round 8 `成立`, ACCEPTANCE stale rows refreshed from live ledger. Tests: +4 → **16,692**; p411 test →
+  **16,693**. **Final full B2** (run `b2-20261223-143939`, HEAD `22a2c7b0`): exit 0 全绿 — 16,693
+  observed=expected, 16,676 passed, 0 failed, 0 errors, 17 skipped, 8/8 shards rc=0/ran, plan sha
+  `04213dd3…`, tree stable; after that B2 only docs/demo export/layout changed (no src/tests change) and
+  the repo-scan tests were rerun. **Caveats that do not go away:** `machine_pass=false` is the `na` rule,
+  not a pass; `statements_unsigned=2` (000065/000068, `unreadable` class, non-blocking) plus
+  `unsigned_manuscripts=4`; `signed_unregistered` old snapshot no longer cited (current
+  `sign_without_statement` reading); 4 synthetic pending-attack conjectures; F6 old-workspace residual;
+  and **FC-27 human review remains required** — `noai_gate` reports **8 protected files** touched this
+  round (`agent_loop.py`, `closing.py`, `conductor.py`, `secretary_statement_meta.py`, `specs/b.py`,
+  `specs/b_sign_policy.py`, `specs/m.py`, `tools/verify_tools.py`) needing **2 reviewers**; a green B2
+  does not replace it. Full per-defect evidence, re-derive command and residuals:
+  [`docs/DEMO.md`](docs/DEMO.md#triangle-demo-orientation-7-2026-12-23),
+  [`docs/triangle-audit/REPAIR-ROUND-20261223.md`](docs/triangle-audit/REPAIR-ROUND-20261223.md),
+  [`docs/triangle-audit/FINAL-REPORT-REPAIR-ROUND.md`](docs/triangle-audit/FINAL-REPORT-REPAIR-ROUND.md) and
+  [`docs/TRIANGLE-CLOSE-NOTES.md`](docs/TRIANGLE-CLOSE-NOTES.md). Demo layout: `demo/` now contains only
+  `my-research-6/`, `orientation-7/` and `PAPER-WALKTHROUGH.pptx`; triangle docs/audit moved to `docs/`.
 - **Lean is off by default.** Without a usable toolchain, formal experiments are refused in a
   controlled way (`lean_disabled` and `no_backend` are different fixes), and no row may claim
   `proof`; text proofs top out at `pre_theorem` (a V line-by-line signature). An exhaustion

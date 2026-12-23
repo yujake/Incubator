@@ -128,7 +128,12 @@ and reproducible probes are in the checkout under `temp/pptrework/` (`audit-lane
 ## 6. Repair round (2026-12-23, final close `triangle-repair11`)
 
 All items in sections 1–3 that were later accepted by the user as real defects were repaired; see
-[`audit/REPAIR-ROUND-20261223.md`](audit/REPAIR-ROUND-20261223.md) for the per-defect root causes,
-evidence and final state, and [`README.md`](README.md) for the current gate readings. The final close is
+[`audit/REPAIR-ROUND-20261223.md`](triangle-audit/REPAIR-ROUND-20261223.md) for the per-defect root causes,
+evidence and final state, and [`README.md`](DEMO.md) for the current gate readings. The final close is
 `triangle-repair11` (exit 0, `can_close=true`, `failed=[]`, 7 pass + 1 na, `machine_pass=false`). Old
 close rounds and their notes above remain as history.
+
+
+## 8. Repair13 maintenance close (2026-12-23 16:01, final)
+
+After the p411 EN-note shortening the appendix was re-rendered (`mapping_paper_mismatch` cleared), PDF recompiled to 10 pages / 253,786 B / sha `40a010ac…`; ACCEPTANCE refreshed to 8,480 B (P3/P4/P6/P9/P11/欠账 from live ledger; H round 8 `成立` 15:41:06 replaces the old rejected snapshot); closing `can_close=true`, `failed=[]`, exit 0. `demo/orientation-7` is the final byte-identical export; `demo/` now contains only `my-research-6/`, `orientation-7/`, `PAPER-WALKTHROUGH.pptx`; docs moved to `docs/`. Details: `triangle-audit/REPAIR-ROUND-20261223.md` §9.

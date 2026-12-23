@@ -51,3 +51,8 @@ retire clean; programs stopped; exit 0. Defects fixed/scope-out, root causes and
 ### Final B2 (2026-12-23 15:22, HEAD 22a2c7b0)
 
 **B2 run `b2-20261223-143939`（14:39:39 → 15:22:27，HEAD `22a2c7b0`）exit 0 全绿**：observed=expected=**16,693**，passed=**16,676**，failed=**0**，errors=0，skipped=17，8/8 分片 rc=0/ran，plan sha `04213dd3a4906ae5…`，树 pre==post==post2（status 0 / diff 0），exit=0。 The preceding 16,692 run was red 1 (EN appendix note 699>600), fixed by shortening to 588 with no cap change. Details: `REPAIR-ROUND-20261223.md` §7–8, `FOLLOWUP-SYSTEM-DEFECTS-REPORT.md`.
+
+
+### Repair13 maintenance close (2026-12-23 16:01, final)
+
+Final session `triangle-repair13`, H round 8 `成立` 15:41:06; PDF 10 pages / 253,786 B / sha `40a010ac…`; ACCEPTANCE 8,480 B refreshed; closing `can_close=true`, `failed=[]`, 7 pass + 1 na, exit 0. `demo/orientation-7` replaced (byte-identical); demo now only `my-research-6/`, `orientation-7/`, `PAPER-WALKTHROUGH.pptx`; docs moved to `docs/`. See `REPAIR-ROUND-20261223.md` §9.

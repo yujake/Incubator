@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T15:44:59+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4877,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"repair13 收尾完成（只走产品写口：doc.write_mapping 重渲染 + doc.paper_compile 重编 + ACCEPTANCE 刷新 + H round 8 送审；未改代码/判据/数学正文，未手改 data/、MAPPING 三件或回执）。\\n\\n【1. 对应表重渲染 — doc.write_mapping(project=\\\".\\\", rows=现有12行, path_order=analysis_reports 000009 的 12 个 stmt 节点原序)】\\n回执：state=pass、rows=12、problems=[]、lean_enabled=true、lean_state=on_no_artifact、warnings=[lean_on_but_no_artifact]（Lean 开关开着但盘上无 Lean 产物 —— 不拦门，如实可见）。order.checked=true：DAG 31 条在集依赖边全前向、12 行对正文 12 个环境逐一对上、source_report=000009、reports=5；承重缺口 5 条 0 缺（5 条齐）；in_paper_not_in_ledger 0、in_paper_not_backed 0、in_ledger_not_in_paper 3（读数，非缺陷）；「ACCEPTANCE.md 数字按台账对齐：review_rounds 6→7」为框架现读对齐。\\n三件落点（盘上 fs.stat 现读）：\\n- out/package/MAPPING.json：8086 B，sha c0fed64c3e98b57a9bb56dc8658f3029dd5386412166872396c286b329bc4da1（与重渲染前同字节，行内容未变）\\n- out/package/MAPPING.md：7856 B，sha 6ca91a469e06f8ce20f0ee8699af600c1e08f108fd45152ee4d211873ce84c50\\n- out/package/mapping-appendix.tex：5672 B（旧 5783 B），sha a2fa619cfeaea4c358cfc6c1ee2257bf8cba3d2a86972eb753797e605aa2f367（旧 sha 6ac0b14c…）\\n附录说明已换成 p411 的短英文版（逐字核读：`Table rendered from \\\\texttt{MAPPING.json}`、`(unread)`、`never folded`、`An empty cell is not a verification` 四处关键词都在）；7 条 definition 行 File=main.tex（共 12 行的 File 列逐行与行注释一致：7 条 main.tex + 5 条 manuscripts/F/f-proof-*.md）。\\n注意：我这一面的工具清册里没有名为 mapping_reading 的动作（不在我的调用面），所以 Lean ON/OFF 两次 mapping_reading 的读数我拿不到；可替代的是 doc.write_mapping 自己的 state=pass/problems=[] 与 order.check（这就是 mapping_paper_mismatch 那条读数的来源），以及 H round 8 独立核过附录（见下）。这一格请按 M 侧的 closing 读数复核。\\n\\n【2. 重编 — doc.paper_compile(project=\\\".\\\")】\\nmain.tex 未改：sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e（39941 B，与上轮一致）。\\n新回执 out/package/COMPILE-RECEIPT.json（2026-12-23T15:28:40+08:00，pdflatex runs=2，exit_codes=[0,0]）：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、pdf_sha256=40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f、pages=10、pdf_bytes=253786、pdf_fresh=true、compile_log=compile-202612",
+ "payload_sha256": "0beb08057f79e1496de237dab8e21efbd61298bc05de19a160c3706dee405ca8",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-001223"
+}

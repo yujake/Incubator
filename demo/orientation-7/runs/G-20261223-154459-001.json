@@ -1,0 +1,2962 @@
+{
+  "role": "G",
+  "task": "G：这一趟派给你的活是 —— repair13 收尾（只按产品写口重渲染/重编/送审/刷新验收表；不改代码/判据/数学正文，不再开写作；不得手改 data/、MAPPING、回执）。\n\n背景：p411 提交把英文附录说明缩到 588 字（修 B2 红 1 的 699>600 上限），但 out/package/mapping-appendix.tex 仍是旧说明 → mapping_reading 报 mapping_paper_mismatch（12 行对不上）。main.tex 39,941 B sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e（不变）。\n\n步骤：\n1) 先 fs.read out/package/MAPPING.json（当前 8086B，12 行；7 条 definition 的 file=main.tex；顶层 lean_enabled:true、path_order 以 C 000009 为序）与 out/package/mapping-appendix.tex（5783B 旧英文说明），用 doc.mapping_cells 读出现行 mapping cells 与 path_order，确认只需重渲染。\n2) 用盘上现有 12 行 rows 与 path_order 调 doc.write_mapping 重写三份对应表（out/package/MAPPING.json、MAPPING.md、out/package/mapping-appendix.tex）。mapping-appendix.tex 的文字必须是新的短英文说明（588 字那版），仍含 `Table rendered from \\texttt{MAPPING.json}`、`(unread)`、`never folded`、`An empty cell is not a verification`，且概念行 File=main.tex。自检 mapping_reading（Lean ON 与 OFF）都 state=pass, problems=[]（无 mapping_paper_mismatch）。\n3) 调 doc.paper_compile 重编：main.tex 应不变（sha 06bc77f2…）；新 PDF 页数/字节/sha 以回执为准（预计仍 10 页但 bytes/sha 变）。按新 receipt 刷新 out/package/ACCEPTANCE.md（pdf_bytes/pdf_sha256/tex_sha256/pages，时间注 repair13「p411 英文附录说明 588 字重渲染 + 7 概念行 File=main.tex」）；不改回执/正文。\n4) 送 H 审校 round 8：对当前 main.tex（sha 06bc77f2…）与新附录/新 PDF 调 H.review（round 8），要 verdict=成立，核：附录说明为新短版、7 条概念/定义行 File=main.tex、receipt 与 ACCEPTANCE 新读数一致、无 open finding；documents.000002 accepted/reviewed sha 保持 06bc77f2…（若 H 按新 PDF 记录需如实）。\n5) 回报：新 MAPPING.json/md/appendix 字节与 sha、mapping_reading ON/OFF 的 state/problems、receipt 四格（tex_sha256/pdf_sha256/pages/pdf_bytes）、ACCEPTANCE.md 修改摘要、H round 8 verdict 与 doc 状态。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.json"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"rows\": [\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:oriented\",\n      \"env_no\": 1,\n      \"ledger_id\": \"stmt:000071\",\n      \"proof_no\": 1,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"已优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc\": {\n        \"file\": \"source-quotes.md\",\n        \"line_range\": [\n          8,\n          11\n        ]\n      },\n      \"stmt_id\": \"000071\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:digraph\",\n      \"env_no\": 2,\n      \"ledger_id\": \"stmt:000003\",\n      \"proof_no\": 1,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"已优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc\": {\n        \"file\": \"source-quotes.md\",\n        \"line_range\": [\n          12,\n          15\n        ]\n      },\n      \"stmt_id\": \"000003\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:triangle\",\n      \"env_no\": 3,\n      \"ledger_id\": \"stmt:000005\",\n      \"proof_no\": 1,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"已优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc\": {\n        \"file\": \"source-quotes.md\",\n        \"line_range\": [\n          16,\n          19\n        ]\n      },\n      \"stmt_id\": \"000005\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:sct\",\n      \"env_no\": 4,\n      \"ledger_id\": \"stmt:000022\",\n      \"proof_no\": 1,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"concept\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"已优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc\": {\n        \"file\": \"source-quotes.md\",\n        \"line_range\": [\n          20,\n          23\n        ]\n      },\n      \"stmt_id\": \"000022\"\n    },\n    {\n      \"kind\": \"definition\",\n      \"label\": \"def:independent\",\n      \"env_no\": 5,\n      \"ledger_id\": \"stmt:000047\",\n      \"proof_no\": 1,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"concept\",\n      \"re…（落档截断，原 7538 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "encoding": "utf-8",
+          "bytes_read": 8086,
+          "total_bytes": 8086,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 269,
+          "total_lines": 269,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 269 行",
+          "file_chars": 7538,
+          "shown_chars": 7538,
+          "line_range": [
+            1,
+            269
+          ],
+          "sha256": "c0fed64c3e98b57a9bb56dc8658f3029dd5386412166872396c286b329bc4da1"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46464,
+        "prompt_cache_miss_tokens": 25495,
+        "tokens_in": 71959,
+        "tokens_out": 114,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/mapping-appendix.tex"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "% ==== MAPPING-APPENDIX BEGIN (rendered from out/package/MAPPING.json; do not edit by hand) ====\n\\section*{Appendix: Output Mapping}\n\nThis table is rendered from \\texttt{MAPPING.json}. The \\texttt{File} column is the proof manuscript relative to the paper package (for an exhaustive numerical experiment, the program relative to the repository root; for a concept/definition row there is no proof manuscript, so it is \\texttt{main.tex}, where the definition is stated); \\texttt{Proof} is the proof number within that ledger row. Under \\texttt{V sign-off}, ``signed (verdict: ...)'' names a signed proof, ``not passed'' a proof without a signature, ``unreviewed'' no review ledger, and ``(unread)'' a cell that could not be read; ``(unread)'' is never folded into ``not passed'' or ``unreviewed''. An empty cell is not a verification.\n\n\\begingroup\n\\small\n\\setlength{\\tabcolsep}{2pt}\n\\begin{tabular}{@{}p{0.13\\textwidth}p{0.19\\textwidth}p{0.13\\textwidth}p{0.15\\textwidth}p{0.06\\textwidth}p{0.24\\textwidth}@{}}\n\\hline\nEnv & Label & Ledger row & V sign-off & Proof & File \\\\\n\\hline\n% MAPPING-ROW definition|1|def:oriented|stmt:000071|1|main.tex|||||||||||concept|signed (verdict: holds)\n{\\raggedright definit\\-ion 1\\par} & {\\raggedright \\texttt{def:\\allowbreak{}oriente\\-d}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000071}\\par} & {\\raggedright signed (verdict\\-:\\allowbreak{} holds)\\par} & 1 & {\\raggedright \\texttt{main.\\allowbreak{}tex}\\par} \\\\\n% MAPPING-ROW definition|2|def:digraph|stmt:000003|1|main.tex|||||||||||concept|signed (verdict: holds)\n{\\raggedright definit\\-ion 2\\par} & {\\raggedright \\texttt{def:\\allowbreak{}digraph\\-}\\par} & {\\raggedright \\texttt{stmt:\\allowbreak{}000003}\\par} & {\\raggedright signed (verdict\\-:\\allowbreak{} holds)\\par} & 1 & {\\raggedright \\texttt{main.\\allowbreak{}tex}\\par} \\\\\n% MAPPING-ROW definition|3|def:triangle|stmt:000005|1|main.tex|||||||||||concept|signed (verdict: holds)\n{\\raggedright definit\\-ion 3\\par} & {\\raggedright \\texttt{def:\\allowbreak{}tr…（落档截断，原 5783 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/mapping-appendix.tex",
+          "encoding": "utf-8",
+          "bytes_read": 5783,
+          "total_bytes": 5783,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 42,
+          "total_lines": 42,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 42 行",
+          "file_chars": 5783,
+          "shown_chars": 5783,
+          "line_range": [
+            1,
+            42
+          ],
+          "sha256": "6ac0b14c8747c1f505465cf8fc17fe5611a677a27f56e853536c9f81da2b2f46"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001223"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/MAPPING.json",
+          "start_line": 218
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "      \"optimized\": \"已优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"本稿自证推论（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置\",\n      \"evidence_kind\": \"proof\",\n      \"evidence_path\": \"manuscripts/F/f-proof-000012.md\",\n      \"evidence_sha256\": \"0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99\",\n      \"evidence_file_sha256\": \"97a51c69fce33dccb1da75a793fbd68718bc396d60b364ede08fe1e32f4c3f59\",\n      \"v_signature\": {\n        \"verdict\": \"成立\",\n        \"sha256\": \"0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99\"\n      },\n      \"stmt_id\": \"000067\"\n    },\n    {\n      \"kind\": \"theorem\",\n      \"label\": \"thm:lower\",\n      \"env_no\": 2,\n      \"ledger_id\": \"stmt:000068\",\n      \"proof_no\": 1,\n      \"file\": \"main.tex\",\n      \"ledger_kind\": \"theorem\",\n      \"reviewed\": \"已签（判决：成立）\",\n      \"optimized\": \"已优化\",\n      \"proof_source\": \"own\",\n      \"citation_loc_reason\": \"本稿自证定理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置\",\n      \"evidence_kind\": \"proof\",\n      \"evidence_path\": \"manuscripts/F/f-proof-000016.md\",\n      \"evidence_sha256\": \"3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8\",\n      \"evidence_file_sha256\": \"7a51f0ae8ade49f66f76bbd52d94179b32451bdfc7343851414ec69a3d0a6276\",\n      \"v_signature\": {\n        \"verdict\": \"成立\",\n        \"sha256\": \"3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8\"\n      },\n      \"stmt_id\": \"000068\"\n    }\n  ],\n  \"path_order\": [\n    \"stmt:000071\",\n    \"stmt:000003\",\n    \"stmt:000005\",\n    \"stmt:000022\",\n    \"stmt:000047\",\n    \"stmt:000049\",\n    \"stmt:000072\",\n    \"stmt:000064\",\n    \"stmt:000065\",\n    \"stmt:000066\",\n    \"stmt:000067\",\n    \"stmt:000068\"\n  ],\n  \"lean_enabled\": true\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "encoding": "utf-8",
+          "bytes_read": 8086,
+          "total_bytes": 8086,
+          "truncated": false,
+          "start_line": 218,
+          "lines_read": 52,
+          "total_lines": 269,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 218–269 行（共 269 行）",
+          "file_chars": 7538,
+          "shown_chars": 1705,
+          "line_range": [
+            218,
+            269
+          ],
+          "sha256": "c0fed64c3e98b57a9bb56dc8658f3029dd5386412166872396c286b329bc4da1"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 71168,
+        "prompt_cache_miss_tokens": 6335,
+        "tokens_in": 77503,
+        "tokens_out": 360,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.mapping_cells",
+        "args": {
+          "project": "projects/triangle",
+          "statement_id": "000071",
+          "why": "确认 project 名与现行 cells 形状，为重渲染对应表做准备"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "doc.mapping_cells",
+        "ok": false,
+        "data": null,
+        "error": "论文包：项目目录不在盘上：D:\\Incubator\\projects\\triangle\\projects\\triangle",
+        "meta": {
+          "kind": "bad_project",
+          "project": "projects/triangle"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 76672,
+        "prompt_cache_miss_tokens": 2285,
+        "tokens_in": 78957,
+        "tokens_out": 2047,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/COMPILE-RECEIPT.json"
+        },
+        "why": "读上一轮编译回执，确认 project 称呼与当前 pdf 读数"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"tex_sha256\": \"06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e\",\n  \"pdf_sha256\": \"69b566bec3601931393b3bc756f6b4db491ecffb3453c6795e1dc90926e9b2f1\",\n  \"engine\": \"pdflatex\",\n  \"runs\": 2,\n  \"exit_codes\": [\n    0,\n    0\n  ],\n  \"pages\": 10,\n  \"pdf_bytes\": 254085,\n  \"pdf_fresh\": true,\n  \"compiled_at\": \"2026-12-23T13:25:23+08:00\",\n  \"written_by\": \"agentflow.papercompile（框架内置编译）\",\n  \"stderr_tail\": \"\",\n  \"compile_log\": \"compile-20261223-132523.log\",\n  \"compile_stderr_log\": \"\"\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/COMPILE-RECEIPT.json",
+          "encoding": "utf-8",
+          "bytes_read": 512,
+          "total_bytes": 512,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 18,
+          "total_lines": 18,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 18 行",
+          "file_chars": 496,
+          "shown_chars": 496,
+          "line_range": [
+            1,
+            18
+          ],
+          "sha256": "3ec3bbb8b7fde594421dca97a16b4bc81309521aec07dac8c9cc880240759da1"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 78208,
+        "prompt_cache_miss_tokens": 1407,
+        "tokens_in": 79615,
+        "tokens_out": 152,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.mapping_cells",
+        "args": {
+          "project": ".",
+          "statement_id": "000071"
+        },
+        "why": "确认 project 面与现行 cells（先试工作区根）"
+      },
+      "result": {
+        "tool": "doc.mapping_cells",
+        "ok": true,
+        "data": {
+          "ok": true,
+          "cells": {
+            "file": "main.tex",
+            "lean_file": "",
+            "lean_target": "",
+            "numeric_evidence": "",
+            "exhaustion_note": "",
+            "evidence_kind": "",
+            "evidence_path": "",
+            "evidence_sha256": "",
+            "v_signature": ""
+          },
+          "sources": {
+            "file": "正文 main.tex:50 的定义环境（label='def:oriented'）—— 定义行没有证明稿，`file` 指定义所在的论文包内正文文件",
+            "lean_file": "通道为空 ⇒ 这一格不适用（`numericproof.formal_slot` 的 why：可留空，空≠已验）",
+            "lean_target": "只有 formal 通道填这一格（数值程序没有 Lean 声明名；通道为空更不适用）",
+            "numeric_evidence": "这一行不是数值实验定理（`papermapping.is_numeric_row` 为假）⇒ 这一格不适用",
+            "exhaustion_note": "同上：两块读数只对数值实验定理那一行（不适用）",
+            "evidence_kind": "这一行不是「自有 + 已签 + 定理类」的证明 ⇒ 索引四格不适用（空着不冒充已签）",
+            "evidence_path": "这一行不是「自有 + 已签 + 定理类」的证明 ⇒ 索引四格不适用（空着不冒充已签）",
+            "evidence_sha256": "这一行不是「自有 + 已签 + 定理类」的证明 ⇒ 索引四格不适用（空着不冒充已签）",
+            "v_signature": "这一行不是「自有 + 已签 + 定理类」的证明 ⇒ 索引四格不适用（空着不冒充已签）"
+          },
+          "problems": [],
+          "channel": "",
+          "checked": true,
+          "load_bearing_gaps": {
+            "checked": true,
+            "project_root": "D:\\Incubator\\projects\\triangle",
+            "workspace_root": "D:\\Incubator\\projects\\triangle",
+            "rows": 5,
+            "gaps": [],
+            "items": [
+              {
+                "stmt_id": "000064",
+                "ledger_id": "stmt:000064",
+                "kind": "proposition",
+                "ledger_kind": "proposition",
+                "label": "prop:WT",
+                "proof_no": 1,
+                "missing": [],
+                "has_proof": true,
+                "paths": [
+                  {
+                    "path_group": 1,
+                    "manuscript": "manuscripts/F/f-proof-000009.md",
+                    "on_disk": true,
+                    "signed": true
+                  },
+                  {
+                    "path_group": 2,
+                    "manuscript": "manuscripts/F/f-proof-000009.md",
+                    "on_disk": true,
+                    "signed": true
+                  },
+                  {
+                    "path_group": 3,
+                    "manuscript": "manuscripts/B/b-proof-000097.md",
+                    "on_disk": true,
+                    "signed": true
+                  }
+                ],
+                "path_count": 3,
+                "mismatch": "",
+                "reviewed": "已签（判决：成立）",
+                "signed": true,
+                "body_present": true,
+                "manuscript": "manuscripts/F/f-proof-000009.md",
+                "manuscript_exists": true,
+                "shared_with": [],
+                "manuscript_sha256": "b46004e6f5f29cc7abbdfdc3b2547516aa9114e0afc1a87ee63be00eab6c062d",
+                "file_sha256": "b46004e6f5f29cc7abbdfdc3b2547516aa9114e0afc1a87ee63be00eab6c062d",
+                "sha_drift": false,
+                "channel": "",
+                "cited_at": [
+                  {
+                    "where": "paper",
+                    "raw": "",
+                    "source": "paper source",
+                    "file": "main.tex",
+                    "line": 92,
+                    "env": "proposition",
+                    "env_no": 1
+                  },
+                  {
+                    "where": "claims",
+                    "source": "documents#000002",
+                    "raw": "stmt:000064",
+                    "file": "",
+                    "line": 0,
+                    "env": "",
+                    "env_no": 0
+                  }
+                ],
+                "table_row": true,
+                "table_path": "manuscripts/F/f-proof-000009.md",
+                "why": ""
+              },
+              {
+                "stmt_id": "000065",
+                "ledger_id": "stmt:000065",
+                "kind": "theorem",
+                "ledger_kind": "theorem",
+                "label": "thm:strong",
+                "proof_no": 1,
+                "missing": [],
+                "has_proof": true,
+                "paths": [
+                  {
+                    "path_group": 1,
+                    "manuscript": "manuscripts/F/f-proof-000014.md",
+                    "on_disk": true,
+                    "signed": true
+                  },
+                  {
+                    "path_group": 2,
+                    "manuscript": "manuscripts/F/f-proof-000014.md",
+                    "on_disk": true,
+                    "signed": true
+                  },
+                  {
+                    "path_group": 3,
+                    "manuscript": "manuscripts/B/b-proof-000098.md",
+                    "on_disk": true,
+                    "signed": true
+                  }
+                ],
+                "path_count": 3,
+                "mismatch": "",
+                "reviewed": "已签（判决：成立）",
+                "signed": true,
+                "body_present": true,
+                "manuscript": "manuscripts/F/f-proof-000014.md",
+                "manuscript_exists": true,
+                "shared_with": [],
+                "manuscript_sha256": "21b5f4396981075564061a86113c0a93f7ac21e56b88b436ead8ed105c829d23",
+                "file_sha256": "21b5f4396981075564061a86113c0a93f7ac21e56b88b436ead8ed105c829d23",
+                "sha_drift": false,
+                "channel": "",
+                "cited_at": [
+                  {
+                    "where": "paper",
+                    "raw": "",
+                    "source": "paper source",
+                    "file": "main.tex",
+                    "line": 116,
+                    "env": "theorem",
+                    "env_no": 1
+                  },
+                  {
+                    "where": "claims",
+                    "source": "documents#000002",
+                    "raw": "stmt:000065",
+                    "file": "",
+                    "line": 0,
+                    "env": "",
+                    "env_no": 0
+                  }
+                ],
+                "table_row": true,
+                "table_path": "manuscripts/F/f-proof-000014.md",
+                "why": ""
+              },
+              {
+                "stmt_id": "000066",
+                "ledger_id": "stmt:000066",
+                "kind": "lemma",
+                "ledger_kind": "lemma",
+                "label": "lem:density",
+                "proof_no": 1,
+                "missing": [],
+                "has_proof": true,
+                "paths": [
+                  {
+                    "path_group": 1,
+                    "manuscript": "manuscripts/F/f-proof-000013.md",
+                    "on_disk": true,
+                    "signed": true
+                  },
+                  {
+                    "path_group": 2,
+                    "manuscript": "manuscripts/F/f-proof-000013.md",
+                    "on_disk": true,
+                    "signed": true
+                  },
+                  {
+                    "path_group": 3,
+                    "manuscript": "manuscripts/B/b-proof-000099.md",
+                    "on_disk": true,
+                    "signed": true
+                  }
+                ],
+                "path_count": 3,
+                "mismatch": "",
+                "reviewed": "已签（判决：成立）",
+                "signed": true,
+                "body_present": true,
+                "manuscript": "manuscripts/F/f-proof-000013.md",
+                "manuscript_exists": true,
+                "shared_with": [],
+                "manuscript_sha256": "b1304ae824603e11f6a72c84c2ddcd63bf89a3e99dfa4dbd49b8afeb092c401d",
+                "file_sha256": "b1304ae824603e11f6a72c84c2ddcd63bf89a3e99dfa4dbd49b8afeb092c401d",
+                "sha_drift": false,
+                "channel": "",
+                "cited_at": [
+                  {
+                    "where": "paper",
+                    "raw": "",
+                    "source": "paper source",
+                    "file": "main.tex",
+                    "line": 146,
+                    "env": "lemma",
+                    "env_no": 1
+                  },
+                  {
+                    "where": "claims",
+                    "source": "documents#000002",
+                    "raw": "stmt:000066",
+                    "file": "",
+                    "line": 0,
+                    "env": "",
+                    "env_no": 0
+                  }
+                ],
+                "table_row": true,
+                "table_path": "manuscripts/F/f-proof-000013.md",
+                "why": ""
+              },
+              {
+                "stmt_id": "000067",
+                "ledger_id": "stmt:000067",
+                "kind": "corollary",
+                "ledger_kind": "corollary",
+                "label": "cor:W",
+                "proof_no": 1,
+                "missing": [],
+                "has_proof": true,
+                "paths": [
+                  {
+                    "path_group": 1,
+                    "manuscript": "manuscripts/F/f-proof-000012.md",
+                    "on_disk": true,
+                    "signed": true
+                  },
+                  {
+                    "path_group": 2,
+                    "manuscript": "manuscripts/F/f-proof-000012.md",
+                    "on_disk": true,
+                    "signed": true
+                  },
+                  {
+                    "path_group": 3,
+                    "manuscript": "manuscripts/B/b-proof-000100.md",
+                    "on_disk": true,
+                    "signed": true
+                  }
+                ],
+                "path_count": 3,
+                "mismatch": "",
+                "reviewed": "已签（判决：成立）",
+                "signed": true,
+                "body_present": true,
+                "manuscript": "manuscripts/F/f-proof-000012.md",
+                "manuscript_exists": true,
+                "shared_with": [],
+                "manuscript_sha256": "97a51c69fce33dccb1da75a793fbd68718bc396d60b364ede08fe1e32f4c3f59",
+                "file_sha256": "97a51c69fce33dccb1da75a793fbd68718bc396d60b364ede08fe1e32f4c3f59",
+                "sha_drift": false,
+                "channel": "",
+                "cited_at": [
+                  {
+                    "where": "paper",
+                    "raw": "",
+                    "source": "paper source",
+                    "file": "main.tex",
+                    "line": 172,
+                    "env": "corollary",
+                    "env_no": 1
+                  },
+                  {
+                    "where": "claims",
+                    "source": "documents#000002",
+                    "raw": "stmt:000067",
+                    "file": "",
+                    "line": 0,
+                    "env": "",
+                    "env_no": 0
+                  }
+                ],
+                "table_row": true,
+                "table_path": "manuscripts/F/f-proof-000012.md",
+                "why": ""
+              },
+              {
+                "stmt_id": "000068",
+                "ledger_id": "stmt:000068",
+                "kind": "theorem",
+                "ledger_kind": "theorem",
+                "label": "thm:lower",
+                "proof_no": 1,
+                "missing": [],
+                "has_proof": true,
+                "paths": [
+                  {
+                    "path_group": 1,
+                    "manuscript": "manuscripts/F/f-proof-000016.md",
+                    "on_disk": true,
+                    "signed": true
+                  },
+                  {
+                    "path_group": 2,
+                    "manuscript": "manuscripts/F/f-proof-000016.md",
+                    "on_disk": true,
+                    "signed": true
+                  },
+                  {
+                    "path_group": 3,
+                    "manuscript": "manuscripts/B/b-proof-000101.md",
+                    "on_disk": true,
+                    "signed": true
+                  }
+                ],
+                "path_count": 3,
+                "mismatch": "",
+                "reviewed": "已签（判决：成立）",
+                "signed": true,
+                "body_present": true,
+                "manuscript": "manuscripts/F/f-proof-000016.md",
+                "manuscript_exists": true,
+                "shared_with": [],
+                "manuscript_sha256": "7a51f0ae8ade49f66f76bbd52d94179b32451bdfc7343851414ec69a3d0a6276",
+                "file_sha256": "7a51f0ae8ade49f66f76bbd52d94179b32451bdfc7343851414ec69a3d0a6276",
+                "sha_drift": false,
+                "channel": "",
+                "cited_at": [
+                  {
+                    "where": "paper",
+                    "raw": "",
+                    "source": "paper source",
+                    "file": "main.tex",
+                    "line": 186,
+                    "env": "theorem",
+                    "env_no": 2
+                  },
+                  {
+                    "where": "claims",
+                    "source": "documents#000002",
+                    "raw": "stmt:000068",
+                    "file": "",
+                    "line": 0,
+                    "env": "",
+                    "env_no": 0
+                  }
+                ],
+                "table_row": true,
+                "table_path": "manuscripts/F/f-proof-000016.md",
+                "why": ""
+              }
+            ],
+            "complete": 5,
+            "unreadable": [],
+            "mismatches": [],
+            "checked_rows": 5,
+            "why": "这篇论文的承重命题 5 条：0 条缺稿或签（5 条齐）",
+            "coverage": {
+              "checked": true,
+              "why": "正文里印成定理而台账上没有对应行 0 条；台账里有而正文没印 3 条；台账有行而缺稿或缺签 0 条",
+              "in_paper_not_in_ledger": {
+                "checked": true,
+                "count": 0,
+                "items": [],
+                "why": "正文里印成定理类 / 写成结论、而台账上没有对应行：0 条"
+              },
+              "in_ledger_not_in_paper": {
+                "checked": true,
+                "count": 3,
+                "items": [
+                  {
+                    "stmt_id": "000001",
+                    "ledger_id": "stmt:000001",
+                    "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+                    "kind": "theorem",
+                    "mention": [
+                      "sibling"
+                    ],
+                    "has_proof": true,
+                    "signed": true,
+                    "manuscript": "manuscripts/F/f-proof-000006.md",
+                    "why": "台账里有这条定理、正文里没有印 —— 它已经有稿有签：印还是裁由你判，裁掉就在报告里写一句「为什么裁」"
+                  },
+                  {
+                    "stmt_id": "000070",
+                    "ledger_id": "stmt:000070",
+                    "label": "简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画",
+                    "kind": "proposition",
+                    "mention": [
+                      "sibling"
+                    ],
+                    "has_proof": true,
+                    "signed": true,
+                    "manuscript": "manuscripts/F/f-proof-000005.md",
+                    "why": "台账里有这条定理、正文里没有印 —— 它已经有稿有签：印还是裁由你判，裁掉就在报告里写一句「为什么裁」"
+                  },
+                  {
+                    "stmt_id": "000073",
+                    "ledger_id": "stmt:000073",
+                    "label": "n≤10 连通无桥正则图的三角定向存在性",
+                    "kind": "theorem",
+                    "mention": [
+                      "sibling"
+                    ],
+                    "has_proof": true,
+                    "signed": true,
+                    "manuscript": "manuscripts/E/e-proof-000004.md",
+                    "why": "台账里有这条定理、正文里没有印 —— 它已经有稿有签：印还是裁由你判，裁掉就在报告里写一句「为什么裁」"
+                  }
+                ],
+                "why": "台账里 theorem 类、正文里没印成环境：3 条（裁剪读数，不是缺陷 —— G 自己决定印还是裁）"
+              },
+              "in_paper_not_backed": {
+                "checked": true,
+                "count": 0,
+                "items": [],
+                "why": "正文里印成环境 / 断言引到的台账行里，缺稿或缺签：0 条"
+              }
+            },
+            "workspace_root_source": "explicit"
+          },
+          "evidence_status": {
+            "checked": true,
+            "statement_id": "000071",
+            "proof_no": 1,
+            "same_version": true,
+            "state": "same",
+            "two_pointer": {
+              "checked": true,
+              "state": "same",
+              "proof_no": 1,
+              "canonical_sha": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+              "canonical_source": "proof_sha256",
+              "canonical_text_sha": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+              "canonical_stored_sha": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+              "manuscript_rel": "manuscripts/B/b-proof-000095.md",
+              "manuscript_body_sha": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+              "manuscript_state": "present",
+              "declared_reason": "",
+              "canonical": {
+                "checked": true,
+                "state": "signed",
+                "sha": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                "ok": true,
+                "verdict": "成立",
+                "streak": 3,
+                "need": 3,
+                "streak_ok": true,
+                "verification_id": "v-000005",
+                "superseded": [
+                  {
+                    "verification_id": "v-000001",
+                    "verdict": "成立",
+                    "round": 1,
+                    "at": "2026-12-23T08:06:15+08:00",
+                    "proof_no": 1,
+                    "proof_sha256": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+                    "signed_bit3": false,
+                    "unresolved_errors": 0,
+                    "why": "按概念/定义良定义证明的四件逐项核过：存在段对任意有限简单图的逐边选向给出构造；选择段说明不同选向只产生同一类对象中的不同有向图，不依赖代表元或排序；范围与类型段核清无自环、无平行弧及有限性；无循环段确认定义未反过来引用 oriented graph 或由其导出的概念；依赖面未登记引用，引用核实为空。未发现需要改动之处。"
+                  },
+                  {
+                    "verification_id": "v-000002",
+                    "verdict": "有毛病",
+                    "round": 2,
+                    "at": "2026-12-23T08:06:56+08:00",
+                    "proof_no": 1,
+                    "proof_sha256": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+                    "signed_bit3": false,
+                    "unresolved_errors": 1,
+                    "why": "第3步实际引用了 def:digraph，但依赖表为空，未登记这项必要的概念依赖。"
+                  },
+                  {
+                    "verification_id": "v-000003",
+                    "verdict": "成立",
+                    "round": 3,
+                    "at": "2026-12-23T08:10:41+08:00",
+                    "proof_no": 1,
+                    "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                    "signed_bit3": false,
+                    "unresolved_errors": 0,
+                    "why": "四件均已覆盖：存在段给出逐边定向构造；与选择无关段说明不同选取得到同一类对象且定义真值不依赖具体选取；范围与类型段核对了无自环、无平行弧及有限性；无循环段说明定义未引用 oriented graph 自身或导出概念。依赖面为空且无外部引用，未发现要改之处。"
+                  },
+                  {
+                    "verification_id": "v-000004",
+                    "verdict": "成立",
+                    "round": 4,
+                    "at": "2026-12-23T08:11:10+08:00",
+                    "proof_no": 1,
+                    "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                    "signed_bit3": false,
+                    "unresolved_errors": 0,
+                    "why": "四段分别覆盖存在（逐边选定方向构造 D）、与选择无关（两次选取均满足定义且可由弧集恢复逐边选取）、范围与类型（由有限简单图推出 D 无自环、无平行弧且有限）及无循环（未回引 oriented graph），依赖面为空且正文无外部命题引用；沿审阅清单未找到要改处。"
+                  }
+                ],
+                "why": "000071#p1 的现行正文（sha 5458cfeb608a…）连续 3/3 签「成立」（这一签计划的 3 趟已达成，计划来路 row），最近一签是 v-000005（`verifications/000071.jsonl`）；更早的 4 签已降为历史（见 superseded，不参与判定）"
+              },
+              "manuscript": {
+                "checked": true,
+                "state": "signed",
+                "sha": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                "ok": true,
+                "verdict": "成立",
+                "streak": 3,
+                "need": 3,
+                "streak_ok": true,
+                "verification_id": "v-000005",
+                "superseded": [
+                  {
+                    "verification_id": "v-000001",
+                    "verdict": "成立",
+                    "round": 1,
+                    "at": "2026-12-23T08:06:15+08:00",
+                    "proof_no": 1,
+                    "proof_sha256": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+                    "signed_bit3": false,
+                    "unresolved_errors": 0,
+                    "why": "按概念/定义良定义证明的四件逐项核过：存在段对任意有限简单图的逐边选向给出构造；选择段说明不同选向只产生同一类对象中的不同有向图，不依赖代表元或排序；范围与类型段核清无自环、无平行弧及有限性；无循环段确认定义未反过来引用 oriented graph 或由其导出的概念；依赖面未登记引用，引用核实为空。未发现需要改动之处。"
+                  },
+                  {
+                    "verification_id": "v-000002",
+                    "verdict": "有毛病",
+                    "round": 2,
+                    "at": "2026-12-23T08:06:56+08:00",
+                    "proof_no": 1,
+                    "proof_sha256": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+                    "signed_bit3": false,
+                    "unresolved_errors": 1,
+                    "why": "第3步实际引用了 def:digraph，但依赖表为空，未登记这项必要的概念依赖。"
+                  },
+                  {
+                    "verification_id": "v-000003",
+                    "verdict": "成立",
+                    "round": 3,
+                    "at": "2026-12-23T08:10:41+08:00",
+                    "proof_no": 1,
+                    "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                    "signed_bit3": false,
+                    "unresolved_errors": 0,
+                    "why": "四件均已覆盖：存在段给出逐边定向构造；与选择无关段说明不同选取得到同一类对象且定义真值不依赖具体选取；范围与类型段核对了无自环、无平行弧及有限性；无循环段说明定义未引用 oriented graph 自身或导出概念。依赖面为空且无外部引用，未发现要改之处。"
+                  },
+                  {
+                    "verification_id": "v-000004",
+                    "verdict": "成立",
+                    "round": 4,
+                    "at": "2026-12-23T08:11:10+08:00",
+                    "proof_no": 1,
+                    "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                    "signed_bit3": false,
+                    "unresolved_errors": 0,
+                    "why": "四段分别覆盖存在（逐边选定方向构造 D）、与选择无关（两次选取均满足定义且可由弧集恢复逐边选取）、范围与类型（由有限简单图推出 D 无自环、无平行弧且有限）及无循环（未回引 oriented graph），依赖面为空且正文无外部命题引用；沿审阅清单未找到要改处。"
+                  }
+                ],
+                "why": "000071#p1 的现行正文（sha 5458cfeb608a…）连续 3/3 签「成立」（这一签计划的 3 趟已达成，计划来路 row），最近一签是 v-000005（`verifications/000071.jsonl`）；更早的 4 签已降为历史（见 superseded，不参与判定）"
+              },
+              "unsigned": [],
+              "why": "`proof_sha256` 与 `manuscripts[1]`（manuscripts/B/b-proof-000095.md）的 `## 证明` 正文 sha 相同（5458cfeb608a…）⇒ 两个指针同版"
+            },
+            "canonical": {
+              "checked": true,
+              "state": "signed",
+              "sha": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+              "ok": true,
+              "verdict": "成立",
+              "streak": 3,
+              "need": 3,
+              "streak_ok": true,
+              "verification_id": "v-000005",
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "成立",
+                  "round": 1,
+                  "at": "2026-12-23T08:06:15+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "按概念/定义良定义证明的四件逐项核过：存在段对任意有限简单图的逐边选向给出构造；选择段说明不同选向只产生同一类对象中的不同有向图，不依赖代表元或排序；范围与类型段核清无自环、无平行弧及有限性；无循环段确认定义未反过来引用 oriented graph 或由其导出的概念；依赖面未登记引用，引用核实为空。未发现需要改动之处。"
+                },
+                {
+                  "verification_id": "v-000002",
+                  "verdict": "有毛病",
+                  "round": 2,
+                  "at": "2026-12-23T08:06:56+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第3步实际引用了 def:digraph，但依赖表为空，未登记这项必要的概念依赖。"
+                },
+                {
+                  "verification_id": "v-000003",
+                  "verdict": "成立",
+                  "round": 3,
+                  "at": "2026-12-23T08:10:41+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "四件均已覆盖：存在段给出逐边定向构造；与选择无关段说明不同选取得到同一类对象且定义真值不依赖具体选取；范围与类型段核对了无自环、无平行弧及有限性；无循环段说明定义未引用 oriented graph 自身或导出概念。依赖面为空且无外部引用，未发现要改之处。"
+                },
+                {
+                  "verification_id": "v-000004",
+                  "verdict": "成立",
+                  "round": 4,
+                  "at": "2026-12-23T08:11:10+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "四段分别覆盖存在（逐边选定方向构造 D）、与选择无关（两次选取均满足定义且可由弧集恢复逐边选取）、范围与类型（由有限简单图推出 D 无自环、无平行弧且有限）及无循环（未回引 oriented graph），依赖面为空且正文无外部命题引用；沿审阅清单未找到要改处。"
+                }
+              ],
+              "why": "000071#p1 的现行正文（sha 5458cfeb608a…）连续 3/3 签「成立」（这一签计划的 3 趟已达成，计划来路 row），最近一签是 v-000005（`verifications/000071.jsonl`）；更早的 4 签已降为历史（见 superseded，不参与判定）"
+            },
+            "manuscript": {
+              "checked": true,
+              "state": "signed",
+              "sha": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+              "ok": true,
+              "verdict": "成立",
+              "streak": 3,
+              "need": 3,
+              "streak_ok": true,
+              "verification_id": "v-000005",
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "成立",
+                  "round": 1,
+                  "at": "2026-12-23T08:06:15+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "按概念/定义良定义证明的四件逐项核过：存在段对任意有限简单图的逐边选向给出构造；选择段说明不同选向只产生同一类对象中的不同有向图，不依赖代表元或排序；范围与类型段核清无自环、无平行弧及有限性；无循环段确认定义未反过来引用 oriented graph 或由其导出的概念；依赖面未登记引用，引用核实为空。未发现需要改动之处。"
+                },
+                {
+                  "verification_id": "v-000002",
+                  "verdict": "有毛病",
+                  "round": 2,
+                  "at": "2026-12-23T08:06:56+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+                  "signed_bit3": false,
+                  "unresolved_errors": 1,
+                  "why": "第3步实际引用了 def:digraph，但依赖表为空，未登记这项必要的概念依赖。"
+                },
+                {
+                  "verification_id": "v-000003",
+                  "verdict": "成立",
+                  "round": 3,
+                  "at": "2026-12-23T08:10:41+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "四件均已覆盖：存在段给出逐边定向构造；与选择无关段说明不同选取得到同一类对象且定义真值不依赖具体选取；范围与类型段核对了无自环、无平行弧及有限性；无循环段说明定义未引用 oriented graph 自身或导出概念。依赖面为空且无外部引用，未发现要改之处。"
+                },
+                {
+                  "verification_id": "v-000004",
+                  "verdict": "成立",
+                  "round": 4,
+                  "at": "2026-12-23T08:11:10+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "四段分别覆盖存在（逐边选定方向构造 D）、与选择无关（两次选取均满足定义且可由弧集恢复逐边选取）、范围与类型（由有限简单图推出 D 无自环、无平行弧且有限）及无循环（未回引 oriented graph），依赖面为空且正文无外部命题引用；沿审阅清单未找到要改处。"
+                }
+              ],
+              "why": "000071#p1 的现行正文（sha 5458cfeb608a…）连续 3/3 签「成立」（这一签计划的 3 趟已达成，计划来路 row），最近一签是 v-000005（`verifications/000071.jsonl`）；更早的 4 签已降为历史（见 superseded，不参与判定）",
+              "rel": "manuscripts/B/b-proof-000095.md",
+              "body_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+              "rel_state": "present",
+              "declared_reason": ""
+            },
+            "unsigned": [],
+            "review": {
+              "checked": true,
+              "ledger_present": false,
+              "statement_id": "000071",
+              "proofs": [
+                {
+                  "proof_no": 1,
+                  "label": "000071#p1",
+                  "state": "unsigned",
+                  "ok": false,
+                  "in_sync": null,
+                  "reviewed": false,
+                  "grade": "not_applicable",
+                  "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                  "verification_id": "",
+                  "superseded": [],
+                  "why": "概念行不参与等级链（`evidencebits.derive_grade` 对 kind='concept' 短路成 not_applicable）⇒ 这一格对它不适用，既不算审过，也不算没审过"
+                }
+              ],
+              "state": "unsigned",
+              "reviewed": false,
+              "grade": "not_applicable",
+              "proofs_unreviewed": [],
+              "proofs_stale": [],
+              "proofs_rejected": [],
+              "proofs_holding": [],
+              "proofs_superseded": [],
+              "superseded_total": 0,
+              "problems": [],
+              "lifecycle_state": "active",
+              "why": "000071 是概念行（kind='concept'）：概念不参与等级链，没有「审过的证明」这一档 ⇒ reviewed=False、grade=not_applicable，也不计入 R10"
+            },
+            "why": "`proof_sha256` 与 `manuscripts[1]`（manuscripts/B/b-proof-000095.md）的 `## 证明` 正文 sha 相同（5458cfeb608a…）⇒ 两个指针同版"
+          },
+          "note": ""
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 78848,
+        "prompt_cache_miss_tokens": 1418,
+        "tokens_in": 80266,
+        "tokens_out": 126,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.write_mapping",
+        "args": {
+          "project": ".",
+          "rows": [
+            {
+              "kind": "definition",
+              "label": "def:oriented",
+              "env_no": 1,
+              "ledger_id": "stmt:000071",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc": {
+                "file": "source-quotes.md",
+                "line_range": [
+                  8,
+                  11
+                ]
+              }
+            },
+            {
+              "kind": "definition",
+              "label": "def:digraph",
+              "env_no": 2,
+              "ledger_id": "stmt:000003",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc": {
+                "file": "source-quotes.md",
+                "line_range": [
+                  12,
+                  15
+                ]
+              }
+            },
+            {
+              "kind": "definition",
+              "label": "def:triangle",
+              "env_no": 3,
+              "ledger_id": "stmt:000005",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc": {
+                "file": "source-quotes.md",
+                "line_range": [
+                  16,
+                  19
+                ]
+              }
+            },
+            {
+              "kind": "definition",
+              "label": "def:sct",
+              "env_no": 4,
+              "ledger_id": "stmt:000022",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc": {
+                "file": "source-quotes.md",
+                "line_range": [
+                  20,
+                  23
+                ]
+              }
+            },
+            {
+              "kind": "definition",
+              "label": "def:independent",
+              "env_no": 5,
+              "ledger_id": "stmt:000047",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc": {
+                "file": "source-quotes.md",
+                "line_range": [
+                  24,
+                  27
+                ]
+              }
+            },
+            {
+              "kind": "definition",
+              "label": "def:orientation",
+              "env_no": 6,
+              "ledger_id": "stmt:000049",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc": {
+                "file": "source-quotes.md",
+                "line_range": [
+                  28,
+                  31
+                ]
+              }
+            },
+            {
+              "kind": "definition",
+              "label": "def:regular",
+              "env_no": 7,
+              "ledger_id": "stmt:000072",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc": {
+                "file": "source-quotes.md",
+                "line_range": [
+                  32,
+                  35
+                ]
+              }
+            },
+            {
+              "kind": "proposition",
+              "label": "prop:WT",
+              "env_no": 1,
+              "ledger_id": "stmt:000064",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc_reason": "本稿自证命题（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置",
+              "evidence_kind": "proof",
+              "evidence_path": "manuscripts/F/f-proof-000009.md",
+              "evidence_sha256": "08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e",
+              "v_signature": {
+                "verdict": "成立",
+                "sha256": "08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e"
+              }
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:strong",
+              "env_no": 1,
+              "ledger_id": "stmt:000065",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc_reason": "本稿自证定理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置",
+              "evidence_kind": "proof",
+              "evidence_path": "manuscripts/F/f-proof-000014.md",
+              "evidence_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+              "v_signature": {
+                "verdict": "成立",
+                "sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc"
+              }
+            },
+            {
+              "kind": "lemma",
+              "label": "lem:density",
+              "env_no": 1,
+              "ledger_id": "stmt:000066",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc_reason": "本稿自证引理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置",
+              "evidence_kind": "proof",
+              "evidence_path": "manuscripts/F/f-proof-000013.md",
+              "evidence_sha256": "63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1",
+              "v_signature": {
+                "verdict": "成立",
+                "sha256": "63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1"
+              }
+            },
+            {
+              "kind": "corollary",
+              "label": "cor:W",
+              "env_no": 1,
+              "ledger_id": "stmt:000067",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc_reason": "本稿自证推论（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置",
+              "evidence_kind": "proof",
+              "evidence_path": "manuscripts/F/f-proof-000012.md",
+              "evidence_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+              "v_signature": {
+                "verdict": "成立",
+                "sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99"
+              }
+            },
+            {
+              "kind": "theorem",
+              "label": "thm:lower",
+              "env_no": 2,
+              "ledger_id": "stmt:000068",
+              "proof_no": 1,
+              "file": "main.tex",
+              "citation_loc_reason": "本稿自证定理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置",
+              "evidence_kind": "proof",
+              "evidence_path": "manuscripts/F/f-proof-000016.md",
+              "evidence_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+              "v_signature": {
+                "verdict": "成立",
+                "sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8"
+              }
+            }
+          ],
+          "path_order": [
+            "stmt:000071",
+            "stmt:000003",
+            "stmt:000005",
+            "stmt:000022",
+            "stmt:000047",
+            "stmt:000049",
+            "stmt:000072",
+            "stmt:000064",
+            "stmt:000065",
+            "stmt:000066",
+            "stmt:000067",
+            "stmt:000068"
+          ]
+        },
+        "why": "按盘上现有 12 行与 path_order 重写三份对应表，使 mapping-appendix.tex 换成 p411 新短英文说明"
+      },
+      "result": {
+        "tool": "doc.write_mapping",
+        "ok": true,
+        "data": {
+          "project": "D:\\Incubator\\projects\\triangle",
+          "json": "D:\\Incubator\\projects\\triangle\\out\\package\\MAPPING.json",
+          "md": "D:\\Incubator\\projects\\triangle\\out\\package\\MAPPING.md",
+          "appendix": "D:\\Incubator\\projects\\triangle\\out\\package\\mapping-appendix.tex",
+          "rows": 12,
+          "state": "pass",
+          "md_state": "present",
+          "appendix_state": "present",
+          "lean_state": "on_no_artifact",
+          "lean": {
+            "enabled": true,
+            "source": "env",
+            "state": "on_no_artifact",
+            "artifacts": [],
+            "artifact_count": 0,
+            "target_kinds": [
+              "theorem",
+              "lemma",
+              "proposition",
+              "corollary"
+            ],
+            "reason": "Lean 开关开着，但盘上一个 Lean 产物都没有（找过论文包内的 `.lean` 与 `<项目根>/out/formal`, `<项目根>/code/formal`）⇒ 这一趟一个形式化文件都没落：说它是「没开 Lean」不真，说它是「验过了」更不真"
+          },
+          "warnings": [
+            {
+              "kind": "lean_on_but_no_artifact",
+              "detail": "Lean 开关开着（来源：env），而盘上一个 Lean 产物都没有（找过论文包内的 `.lean` 与 `<项目根>/out/formal`, `<项目根>/code/formal`）—— 这一档不拦门（它说的不是「表与正文对不上」，而是「这一趟的形式化一个文件都没落」），但它必须看得见：否则两格空白会被读成「验过了」",
+              "label": "",
+              "where": ""
+            },
+            "LIT.md（框架从 `literature` 现算）：查过了：盘上那份已经是台账现渲染（一个字节没改）",
+            "ACCEPTANCE.md 数字按台账对齐：查过了：把表上这几格的数字改成了盘上现读值（review_rounds: 6 → 7）"
+          ],
+          "problems": [],
+          "reason": "12 行与正文 12 个环境逐一对上，附录逐字一致，`ledger_id` 与 `proof_no` 都能在台账里解析到，`file` 都在包里；正文 5 个定理类环境对着 12 条台账命题，一条命题对一个环境；Lean：Lean 开关开着，但盘上一个 Lean 产物都没有（找过论文包内的 `.lean` 与 `<项目根>/out/formal`, `<项目根>/code/formal`）⇒ 这一趟一个形式化文件都没落：说它是「没开 Lean」不真，说它是「验过了」更不真；另有警告 lean_on_but_no_artifact；承重缺口读数：这篇论文的承重命题 5 条：0 条缺稿或签（5 条齐）；覆盖读数（只读，不进收工门八格）：正文里印成定理而台账上没有对应行 0 条；台账里有而正文没印 3 条；台账有行而缺稿或缺签 0 条；顺序轴（已判）：依赖 DAG 拓扑序看过 31 条边，编号按 C 的路径报告 report:000009（12 个节点 / 2 章）；环境来源（已判）：正文 3 个 corollary / proposition / lemma 环境的来源已查；LIT.md：查过了：盘上那份已经是台账现渲染（一个字节没改）",
+          "order": {
+            "checked": true,
+            "dag": {
+              "checked": true,
+              "edges": 44,
+              "checked_edges": 31,
+              "unpositioned": [],
+              "why": ""
+            },
+            "path": {
+              "checked": true,
+              "source_report": "000009",
+              "declared": 12,
+              "reports": 5,
+              "nodes": 12,
+              "rows": 12,
+              "chapters": 2,
+              "numbering": {
+                "checked": false,
+                "numbered": 0,
+                "missing": [
+                  "def:oriented",
+                  "def:digraph",
+                  "def:triangle",
+                  "def:sct",
+                  "def:independent",
+                  "def:orientation",
+                  "def:regular",
+                  "prop:WT",
+                  "thm:strong",
+                  "lem:density",
+                  "cor:W",
+                  "thm:lower"
+                ]
+              },
+              "why": ""
+            },
+            "problems": [],
+            "why": ""
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 79488,
+        "prompt_cache_miss_tokens": 3872,
+        "tokens_in": 83360,
+        "tokens_out": 2798,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/mapping-appendix.tex",
+          "start_line": 1,
+          "max_lines": 12
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "% ==== MAPPING-APPENDIX BEGIN (rendered from out/package/MAPPING.json; do not edit by hand) ====\n\\section*{Appendix: Output Mapping}\n\nTable rendered from \\texttt{MAPPING.json}. The \\texttt{File} column is the proof manuscript in the package (for a numerical experiment, the program relative to the repository root; for a concept/definition row, \\texttt{main.tex}, where defined); \\texttt{Proof} is the proof number in that ledger row. \\texttt{V sign-off}: ``signed (verdict: ...)'' names a signed proof, ``not passed'' a proof without a signature, ``unreviewed'' no review ledger, and ``(unread)'' an unreadable cell; ``(unread)'' is never folded into ``not passed'' or ``unreviewed''. An empty cell is not a verification.\n\n\\begingroup\n\\small\n\\setlength{\\tabcolsep}{2pt}\n\\begin{tabular}{@{}p{0.13\\textwidth}p{0.19\\textwidth}p{0.13\\textwidth}p{0.15\\textwidth}p{0.06\\textwidth}p{0.24\\textwidth}@{}}\n\\hline\nEnv & Label & Ledger row & V sign-off & Proof & File \\\\\n\\hline\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/mapping-appendix.tex",
+          "encoding": "utf-8",
+          "bytes_read": 5672,
+          "total_bytes": 5672,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 12,
+          "total_lines": 42,
+          "next_line": 13,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–12 行（共 42 行）；续读 start_line=13",
+          "file_chars": 5672,
+          "shown_chars": 967,
+          "line_range": [
+            1,
+            12
+          ],
+          "sha256": "a2fa619cfeaea4c358cfc6c1ee2257bf8cba3d2a86972eb753797e605aa2f367"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 82560,
+        "prompt_cache_miss_tokens": 2599,
+        "tokens_in": 85159,
+        "tokens_out": 313,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.paper_compile",
+        "args": {
+          "project": "."
+        },
+        "why": "重写对应表后重编 main.pdf（main.tex 未改，只让回执对应现行正文与表）"
+      },
+      "result": {
+        "tool": "doc.paper_compile",
+        "ok": true,
+        "data": {
+          "tri": "computed",
+          "ok": true,
+          "reason": "由本次源码编出（pdflatex，10 页）",
+          "tex": "D:\\Incubator\\projects\\triangle\\out\\package\\main.tex",
+          "pdf": "D:\\Incubator\\projects\\triangle\\out\\package\\main.pdf",
+          "engine": "pdflatex",
+          "exit_codes": [
+            0,
+            0
+          ],
+          "runs": 2,
+          "pages": 10,
+          "pdf_bytes": 253786,
+          "receipt_path": "D:\\Incubator\\projects\\triangle\\out\\package\\COMPILE-RECEIPT.json",
+          "pdf_fresh": true,
+          "engine_stderr_tail": "",
+          "engine_stdout_tail": "backend\\l3backend-pdftex.def) (main.aux)\r\n*geometry* driver: auto-detecting\r\n*geometry* detected driver: pdftex\r\n(C:\\CTEX\\MiKTeX\\tex/latex/amsfonts\\umsa.fd)\r\n(C:\\CTEX\\MiKTeX\\tex/latex/amsfonts\\umsb.fd) [1{D:/Incubator/projects/triangle/.\r\nmiktex/data/fonts/map/pdftex/pdftex.map{Unicode.sfd}{UGBK.sfd}}] [2] [3]\r\n[4] [5] [6] [7] [8] [9] (mapping-appendix.tex) (ai-disclosure.tex) [10]\r\n(main.aux) ) <C:\\CTEX\\UserData\\fonts/pk/ljfour/jknappen/ec/dpi600\\tcrm1095.pk><\r\nC:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx10.pfb><C:/CTEX/MiKTeX/fonts/\r\ntype1/public/amsfonts/cm/cmbx12.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts\r\n/cm/cmex10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/CT\r\nEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/CTEX/MiKTeX/fonts/type1\r\n/public/amsfonts/cm/cmmi8.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cm\r\nr10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/CTEX/MiKTe\r\nX/fonts/type1/public/amsfonts/cm/cmr17.pfb><C:/CTEX/MiKTeX/fonts/type1/public/a\r\nmsfonts/cm/cmr8.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><\r\nC:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/CTEX/MiKTeX/fonts/t\r\nype1/public/amsfonts/cm/cmsy8.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/c\r\nm/cmti10.pfb><C:/CTEX/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt10.pfb><C:/CTEX\r\n/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>\r\nOutput written on main.pdf (10 pages, 253786 bytes).\r\nTranscript written on main.log.",
+          "problems": [],
+          "compile_log": "D:\\Incubator\\projects\\triangle\\out\\package\\compile-20261223-152840.log",
+          "compile_stderr_log": "."
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 84352,
+        "prompt_cache_miss_tokens": 1672,
+        "tokens_in": 86024,
+        "tokens_out": 394,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/COMPILE-RECEIPT.json"
+        },
+        "why": "读新回执四格（tex_sha256/pdf_sha256/pages/pdf_bytes）以刷新 ACCEPTANCE.md"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"tex_sha256\": \"06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e\",\n  \"pdf_sha256\": \"40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f\",\n  \"engine\": \"pdflatex\",\n  \"runs\": 2,\n  \"exit_codes\": [\n    0,\n    0\n  ],\n  \"pages\": 10,\n  \"pdf_bytes\": 253786,\n  \"pdf_fresh\": true,\n  \"compiled_at\": \"2026-12-23T15:28:40+08:00\",\n  \"written_by\": \"agentflow.papercompile（框架内置编译）\",\n  \"stderr_tail\": \"\",\n  \"compile_log\": \"compile-20261223-152840.log\",\n  \"compile_stderr_log\": \"\"\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/COMPILE-RECEIPT.json",
+          "encoding": "utf-8",
+          "bytes_read": 512,
+          "total_bytes": 512,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 18,
+          "total_lines": 18,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 18 行",
+          "file_chars": 496,
+          "shown_chars": 496,
+          "line_range": [
+            1,
+            18
+          ],
+          "sha256": "3d3c612446352ce5bebffef993d47f48d11d412cf0cc689f61bc33fadff7bd46"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 85248,
+        "prompt_cache_miss_tokens": 2094,
+        "tokens_in": 87342,
+        "tokens_out": 127,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/ACCEPTANCE.md"
+        },
+        "why": "读现 ACCEPTANCE.md 以按新回执刷新 pdf 读数"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# ACCEPTANCE — 全局三角定向阈值（n 顶点简单连通无桥 k-正则图）\n\n逐行：名称 / 结论 / 读数。读数取自本趟台账现读。**timeline：2026-12-23 13:25 repair12 刷新**（取代 10:55 repair5 快照）—— 2026-12-23 repair12：概念定义行 File=main.tex —— doc.mapping_cells 抽核 stmt:000071 得 cells.file=\"main.tex\"（来源写「正文 main.tex:50 的定义环境（label='def:oriented'）」）；用现有 12 行 + 现有 path_order（analysis_reports 000009）调 doc.write_mapping（Lean-on 路径）重写三份对应表：7 条 definition 行（def:oriented 000071 / def:digraph 000003 / def:triangle 000005 / def:sct 000022 / def:independent 000047 / def:orientation 000049 / def:regular 000072）file=\"main.tex\"，其余 5 行内容不变，state=pass、problems=[]、lean_enabled=true；doc.paper_compile 重编（13:25:23，10 页），main.tex 未改（sha 06bc77f2… 与上轮一致）。按现行 out/package/COMPILE-RECEIPT.json（13:25:23）与实时读数重写：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、pages=10、pdf_bytes=254085、pdf_sha256=69b566bec3601931393b3bc756f6b4db491ecffb3453c6795e1dc90926e9b2f1（repair5 读数 253796 / 1a6dfe81… 已过期）；MAPPING.json 由 doc.write_mapping 重落盘，state=pass、problems=[]。\n\n| 行 | 名称 | 结论 | 读数 |\n|---|---|---|---|\n| P1 | 立题（research_question_rows） | 成立 | research_questions 3 行：q:000000（强连通变体上界）、q:000001（下界反例）、q:000002（上界 (W) 版）全部 answered |\n| P2 | 检索真的取回（retrieval_ok_rows） | 成立 | search_requests 13 条：outcome=ok 4 条 / all_rejected 其余、无 outcome=null；literature 4 篇入库；relations 61 条 |\n| P3 | 造（reviewed_proof_rows） | 成立 | 5 条 V 签 pre_theorem：stmt:000064 (W)⟺(T)（现行证明 no.2 = f-proof-000009）、stmt:000065 强连通版（no.2 = f-proof-000014）、stmt:000066 k>n/2 密度引理（no.2 = f-proof-000013）、stmt:000067 k>n/2 推论（no.2 = f-proof-000012）、stmt:000068 下界三族构造 G1/G2/G3（no.2 = f-proof-000016）；旧 proof_no=1 留作历史 |\n| P3b | 算（numeric_experiment_rows / search_frontier_rows） | 成立 | experiments 11 条活行（numeric 与 exhaustive_search）；exp:000008 / exp:000009 已由 V 判「成立」并落签（u-000015 / u-000021） |\n| P4 | 想（conjecture_rows） | 成立 | conjectures 12 行：needs_evidence 5 / supported_not_proved 5 / refuted 1 / testing 1 |\n| P5 | 看（c_analysis_runs） | 成立 | analysis_reports 5 行；proof_chain 报告有 000008（旧 order）…（落档截断，原 5456 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/ACCEPTANCE.md",
+          "encoding": "utf-8",
+          "bytes_read": 7333,
+          "total_bytes": 7333,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 29,
+          "total_lines": 29,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 29 行",
+          "file_chars": 5456,
+          "shown_chars": 5456,
+          "line_range": [
+            1,
+            29
+          ],
+          "sha256": "2c94ce2af2b0cc2e23c88890567135506d3146c7cc6da4cae0c7f526f6faf8c8"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 86528,
+        "prompt_cache_miss_tokens": 1434,
+        "tokens_in": 87962,
+        "tokens_out": 103,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/ACCEPTANCE.md",
+          "old_string": "**timeline：2026-12-23 13:25 repair12 刷新**（取代 10:55 repair5 快照）—— 2026-12-23 repair12：",
+          "new_string": "**timeline：2026-12-23 15:28 repair13 刷新**（取代 13:25 repair12 快照）—— 2026-12-23 repair13（p411 英文附录说明 588 字重渲染 + 7 概念行 File=main.tex）：以现有 12 行 + 现有 path_order（analysis_reports 000009）doc.write_mapping 重写三份对应表，mapping-appendix.tex 改为短英文说明（5783B → 5672B，mapping_paper_mismatch 消除），7 条 definition 行 file=\"main.tex\"，state=pass、problems=[]、lean_enabled=true，doc.paper_compile 重编（15:28:40，10 页），main.tex 未改（sha 06bc77f2…）。—— 上一轮 2026-12-23 repair12：",
+          "note": "repair13 时间注与重渲染/重编读数"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/ACCEPTANCE.md",
+          "sha256_before": "2c94ce2af2b0cc2e23c88890567135506d3146c7cc6da4cae0c7f526f6faf8c8",
+          "sha256_after": "a29cb3308ef08815403724109cf56a68b21dae73f34a92e1832ae07f279b95f0",
+          "replacements": 1,
+          "bytes_before": 7333,
+          "bytes_after": 7827,
+          "note": "repair13 时间注与重渲染/重编读数"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/ACCEPTANCE.md",
+          "replacements": 1,
+          "note": "repair13 时间注与重渲染/重编读数"
+        },
+        "multi_call": {
+          "turn_index": 11,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 11
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 87168,
+        "prompt_cache_miss_tokens": 3695,
+        "tokens_in": 90863,
+        "tokens_out": 6809,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/ACCEPTANCE.md",
+          "old_string": "按现行 out/package/COMPILE-RECEIPT.json（13:25:23）与实时读数重写：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、pages=10、pdf_bytes=254085、pdf_sha256=69b566bec3601931393b3bc756f6b4db491ecffb3453c6795e1dc90926e9b2f1（repair5 读数 253796 / 1a6dfe81… 已过期）",
+          "new_string": "按现行 out/package/COMPILE-RECEIPT.json（15:28:40）与实时读数重写：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、pages=10、pdf_bytes=253786、pdf_sha256=40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f（repair12 读数 254085 / 69b566be… 已过期）",
+          "note": "repair13 新回执四格"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/ACCEPTANCE.md",
+          "sha256_before": "a29cb3308ef08815403724109cf56a68b21dae73f34a92e1832ae07f279b95f0",
+          "sha256_after": "c5d486d105a00ed527c3fed53a0ed306d3d5f04f8db5ce75bc3e7278153ccc31",
+          "replacements": 1,
+          "bytes_before": 7827,
+          "bytes_after": 7828,
+          "note": "repair13 新回执四格"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/ACCEPTANCE.md",
+          "replacements": 1,
+          "note": "repair13 新回执四格"
+        },
+        "新消息": [
+          {
+            "id": "m000001",
+            "from": "M",
+            "channel": "private",
+            "subject": "手稿 000132：派 G repair13：重渲染 MAPPING 三件、重编 PDF、刷新 ACCEPTANCE、送 H round8",
+            "body": "[手稿 000132] 派 G repair13：重渲染 MAPPING 三件、重编 PDF、刷新 ACCEPTANCE、送 H round8\n全文：`manuscripts.read(id=\"000132\")`（盘上 work/handoffs.jsonl#000132）",
+            "source": {
+              "kind": "message",
+              "form": "notice",
+              "summary": "手稿 000132：派 G repair13：重渲染 MAPPING 三件、重编 PDF、刷新 ACCEPTANCE、送 H round8"
+            }
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "id": "m000001",
+                "from": "M",
+                "channel": "private",
+                "subject": "手稿 000132：派 G repair13：重渲染 MAPPING 三件、重编 PDF、刷新 ACCEPTANCE、送 H round8",
+                "body": "[手稿 000132] 派 G repair13：重渲染 MAPPING 三件、重编 PDF、刷新 ACCEPTANCE、送 H round8\n全文：`manuscripts.read(id=\"000132\")`（盘上 work/handoffs.jsonl#000132）",
+                "source": {
+                  "kind": "message",
+                  "form": "notice",
+                  "summary": "手稿 000132：派 G repair13：重渲染 MAPPING 三件、重编 PDF、刷新 ACCEPTANCE、送 H round8"
+                }
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：H（送审）+ 派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ M（打包）；形态：`documents` 行 + `manuscripts/G/<doc_id>.md` + 成文阶段的 `out/package/main.tex` / `out/package/main.pdf` + `out/package/MAPPING.json`；可核字段：`documents.doc_id` / `documents.kind` / `documents.markdown_path` / `documents.content_sha256` / `documents.claims` / `documents.status`；算做完：`build_document` 回了 `doc_id`、每条 claim 的 `citations` 都指得到台账已有的号（`stmt:` / `lit:` / `exp:`），且 H 审到 `documents.status=accepted`（不通过就按 findings 改）。\n我在本条线上的位置：论文撰写：把台账里的结论汇编成可审校的稿件，附带每条断言的来路",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000128 M→G：repair12：按产品写口重写 MAPPING（7 条 definition file=main.tex）并重编 PDF\n- 000129 G→M：repair12 完成：7 条 definition File=main.tex、write_mapping pass/problems=[]、main.tex 未变 06bc77f2…、新 PDF 10 页 254085 B sha 69b566be…、ACCEPTANCE 已刷新\n- 000130 M→H：repair12 第 3 步：H 核附录 definition File=main.tex 并出 round 7 审校\n- 000131 H→M：repair12 第 3 步 H 完成：7 条 definition File=main.tex 已核，round 7 审校落库（review_document accepted、成立；review report 仅 G1 门伪影 fail）\n- 000132 M→G：派 G repair13：重渲染 MAPPING 三件、重编 PDF、刷新 ACCEPTANCE、送 H round8"
+        },
+        "multi_call": {
+          "turn_index": 11,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 12
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001223"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/ACCEPTANCE.md",
+          "old_string": "out/package/COMPILE-RECEIPT.json（2026-12-23 13:25:23，repair12）：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e（= 盘上 main.tex 现行 sha，本轮未改正文，39941 B）、pages=10、pdf_bytes=254085、pdf_sha256=69b566bec3601931393b3bc756f6b4db491ecffb3453c6795e1dc90926e9b2f1",
+          "new_string": "out/package/COMPILE-RECEIPT.json（2026-12-23 15:28:40，repair13）：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e（= 盘上 main.tex 现行 sha，本轮未改正文，39941 B）、pages=10、pdf_bytes=253786、pdf_sha256=40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f",
+          "note": "P13 行按新回执刷新"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/ACCEPTANCE.md",
+          "sha256_before": "c5d486d105a00ed527c3fed53a0ed306d3d5f04f8db5ce75bc3e7278153ccc31",
+          "sha256_after": "b702c84cccf7d4588285d7e0fd76136d260cf9bb3592f8c49d42b4a21988895e",
+          "replacements": 1,
+          "bytes_before": 7828,
+          "bytes_after": 7828,
+          "note": "P13 行按新回执刷新"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/ACCEPTANCE.md",
+          "replacements": 1,
+          "note": "P13 行按新回执刷新"
+        },
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.edit 成功；第 2 条 fs.edit 成功；第 3 条 fs.edit 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 11,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 13,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.edit 成功；第 2 条 fs.edit 成功；第 3 条 fs.edit 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 11,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              11,
+              12,
+              13
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001223"
+    },
+    {
+      "index": 14,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/ACCEPTANCE.md",
+          "old_string": "- **论文交付物**（2026-12-23 13:25 repair12 现读）：out/package/main.tex（39941 B，sha 06bc77f2…，本轮未改正文）、out/package/main.pdf（10 页，254085 B，sha 69b566be…）、out/package/COMPILE-RECEIPT.json（13:25:23）",
+          "new_string": "- **论文交付物**（2026-12-23 15:28 repair13 现读）：out/package/main.tex（39941 B，sha 06bc77f2…，本轮未改正文）、out/package/main.pdf（10 页，253786 B，sha 40a010ac…）、out/package/COMPILE-RECEIPT.json（15:28:40）",
+          "note": "repair13 论文交付物读数按新回执刷新"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/ACCEPTANCE.md",
+          "sha256_before": "b702c84cccf7d4588285d7e0fd76136d260cf9bb3592f8c49d42b4a21988895e",
+          "sha256_after": "400072e8082f98806ebd250de7fcd64c2321fb608bc6909ebc70578d650bb2cb",
+          "replacements": 1,
+          "bytes_before": 7828,
+          "bytes_after": 7828,
+          "note": "repair13 论文交付物读数按新回执刷新"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/ACCEPTANCE.md",
+          "replacements": 1,
+          "note": "repair13 论文交付物读数按新回执刷新"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 90112,
+        "prompt_cache_miss_tokens": 4347,
+        "tokens_in": 94459,
+        "tokens_out": 715,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 15,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.edit",
+        "args": {
+          "path": "out/package/ACCEPTANCE.md",
+          "old_string": "由 doc.write_mapping 重落盘（G，2026-12-23 13:19 repair12 以现有 12 行 + 现有 path_order 重写；",
+          "new_string": "由 doc.write_mapping 重落盘（G，2026-12-23 15:28 repair13 以现有 12 行 + 现有 path_order 重写，mapping-appendix.tex 改为 p411 短英文说明；",
+          "note": "P10 行注明 repair13 重渲染（短英文附录说明）"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.edit",
+        "ok": true,
+        "data": {
+          "path": "out/package/ACCEPTANCE.md",
+          "sha256_before": "400072e8082f98806ebd250de7fcd64c2321fb608bc6909ebc70578d650bb2cb",
+          "sha256_after": "fb82686214395c0ca5ac5c0abbaeab1d3b4bd0103a19c1c634aaf35207220367",
+          "replacements": 1,
+          "bytes_before": 7828,
+          "bytes_after": 7879,
+          "note": "P10 行注明 repair13 重渲染（短英文附录说明）"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/ACCEPTANCE.md",
+          "replacements": 1,
+          "note": "P10 行注明 repair13 重渲染（短英文附录说明）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 93696,
+        "prompt_cache_miss_tokens": 1668,
+        "tokens_in": 95364,
+        "tokens_out": 608,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 16,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "out/package/MAPPING.json"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "out/package/MAPPING.json",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 8086,
+          "mtime": "2026-12-23T15:28:16+08:00",
+          "mtime_epoch": 1798010896.398,
+          "link_target": null,
+          "sha256": "c0fed64c3e98b57a9bb56dc8658f3029dd5386412166872396c286b329bc4da1"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.json",
+          "size": 8086,
+          "sha256": "c0fed64c3e98b57a9bb56dc8658f3029dd5386412166872396c286b329bc4da1"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 94592,
+        "prompt_cache_miss_tokens": 1627,
+        "tokens_in": 96219,
+        "tokens_out": 396,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 17,
+      "shape": "summon",
+      "payload": {
+        "role": "H",
+        "action": "",
+        "params": {
+          "doc_id": "000002",
+          "round": 8,
+          "main_tex": "out/package/main.tex",
+          "main_tex_sha256": "06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e",
+          "appendix": "out/package/mapping-appendix.tex",
+          "mapping_json": "out/package/MAPPING.json",
+          "mapping_md": "out/package/MAPPING.md",
+          "pdf": "out/package/main.pdf",
+          "receipt": "out/package/COMPILE-RECEIPT.json",
+          "acceptance": "out/package/ACCEPTANCE.md"
+        },
+        "why": "repair13 第 4 步：重渲染对应表与重编 PDF 后必须送 H 复审（改完不复审不许交差）",
+        "brief": "H round 8 复审 repair13 论文包与短英文附录说明",
+        "name": "H1",
+        "task": "对稿 documents 000002 做第 8 轮审校（round 8），只读核当前论文包并出判词：① out/package/main.tex（sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e，39941 B，本轮未改正文）；② 重渲染后的 out/package/mapping-appendix.tex（5672 B，sha a2fa619c…，p411 短英文说明，仍含 `Table rendered from \\texttt{MAPPING.json}`、`(unread)`、`never folded`、`An empty cell is not a verification`）与 out/package/MAPPING.json（8086 B，sha c0fed64c…，12 行，7 条 definition 行 File=main.tex，path_order 取自 analysis_reports 000009）/ MAPPING.md；③ 新编译产物 out/package/main.pdf（10 页，253786 B，sha 40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f）与 out/package/COMPILE-RECEIPT.json（compiled_at 2026-12-23T15:28:40+08:00，tex_sha256 06bc77f2…，pages 10，pdf_bytes 253786，pdf_sha256 40a010ac…）；④ out/package/ACCEPTANCE.md（repair13 刷新：timeline 15:28、P10/P13/论文交付物读数与新回执一致）。请核：附录说明为新短版、7 条概念/定义行 File=main.tex、receipt 与 ACCEPTANCE 新读数一致、无 open finding；给出 verdict（要「成立」）并把 documents.000002 的 accepted/reviewed sha 保持 06bc77f2…，审校报告落 out/report/000002-review.md；若按新 PDF 记录需如实写明。"
+      },
+      "result": {
+        "summoned": "H",
+        "action": "",
+        "ok": true,
+        "task_id": "t-001224",
+        "status": "running",
+        "outcome": null,
+        "refusal_reason": null,
+        "preemptible": true,
+        "dispatched": [
+          "t-001224"
+        ],
+        "running": [
+          "t-001224"
+        ],
+        "detail": "还在跑：本步先不等（可抢占）。它回来之后结论会在你下一次被问之前以【子代理返场】投给你 —— 不要因为 status=running 就重派；收工会被拒到它回齐",
+        "roster_considered": true,
+        "roster_name": "H1",
+        "秘书": {
+          "alarms": [],
+          "fail_open": false,
+          "wash": {
+            "checked": true,
+            "washed": false,
+            "refused": "",
+            "reason": ""
+          },
+          "changes": [],
+          "surface_fit": {
+            "checked": false,
+            "fits": null,
+            "paths": [],
+            "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+            "shape": "summon",
+            "reach": {
+              "checked": true,
+              "verdict": "unknown",
+              "hops": [],
+              "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+            }
+          },
+          "reach_fit": {
+            "checked": true,
+            "verdict": "unknown",
+            "hops": [],
+            "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+          },
+          "assessment": {
+            "decision": "可派",
+            "reason": "这一条没点名具体动作（role 级派活）⇒ 不拿动作表去卡它；角色存在性由预筛管",
+            "basis": [
+              "specs/<role>.py 的动作表",
+              "tasks: 同 key 的既有终态行",
+              "没点名动作 ⇒ 动作表那一格不适用"
+            ],
+            "duplicates": [],
+            "alarms": [],
+            "novel": false,
+            "surface": {
+              "checked": false,
+              "fits": null,
+              "paths": [],
+              "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+              "shape": "summon",
+              "reach": {
+                "checked": true,
+                "verdict": "unknown",
+                "hops": [],
+                "reason": "角色 '' 不在能力表里（['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'L', 'M', 'V']）⇒ 判不了"
+              }
+            },
+            "judge": {
+              "checked": false,
+              "reason": "预筛没有报警、也没有重复候选 ⇒ 不必判断"
+            },
+            "engaged": false,
+            "seq": 3
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 95360,
+        "prompt_cache_miss_tokens": 1503,
+        "tokens_in": 96863,
+        "tokens_out": 782,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 18,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "out/package/MAPPING.md"
+        },
+        "why": "取重渲染后 MAPPING.md 的字节与 sha（终报要用）"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "out/package/MAPPING.md",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 7856,
+          "mtime": "2026-12-23T15:28:16+08:00",
+          "mtime_epoch": 1798010896.399,
+          "link_target": null,
+          "sha256": "6ca91a469e06f8ce20f0ee8699af600c1e08f108fd45152ee4d211873ce84c50"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/MAPPING.md",
+          "size": 7856,
+          "sha256": "6ca91a469e06f8ce20f0ee8699af600c1e08f108fd45152ee4d211873ce84c50"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 96000,
+        "prompt_cache_miss_tokens": 1917,
+        "tokens_in": 97917,
+        "tokens_out": 171,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 19,
+      "shape": "tool",
+      "payload": {
+        "name": "conductor.ack",
+        "args": {
+          "item_ids": [
+            "t-001226"
+          ],
+          "note": "H round 8 判词已收：doc:000002 成立",
+          "close": "acked"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "conductor.ack",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-001226"
+          ],
+          "already_done": [
+            "t-001226"
+          ],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-001226",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 1,
+          "requested": 1,
+          "by_task_id": "t-001223",
+          "note": "H round 8 判词已收：doc:000002 成立",
+          "close": "acked",
+          "reason": "确认了 1 条"
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-001226"
+          ],
+          "already_done": [
+            "t-001226"
+          ],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-001226",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 1,
+          "requested": 1,
+          "by_task_id": "t-001223",
+          "note": "H round 8 判词已收：doc:000002 成立",
+          "close": "acked",
+          "reason": "确认了 1 条"
+        },
+        "multi_call": {
+          "turn_index": 19,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 19
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 97152,
+        "prompt_cache_miss_tokens": 1629,
+        "tokens_in": 98781,
+        "tokens_out": 474,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 20,
+      "shape": "tool",
+      "payload": {
+        "name": "doc.list_documents",
+        "args": {
+          "kind": "paper"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "doc.list_documents",
+        "ok": true,
+        "data": {
+          "count": 1,
+          "documents": [
+            {
+              "doc_id": "000002",
+              "kind": "paper",
+              "title": "Global triangle orientations of connected bridgeless k-regular graphs: the threshold k = n/2",
+              "status": "accepted",
+              "review_rounds": 8,
+              "claim_count": 5,
+              "markdown_path": "manuscripts/G/000002.md"
+            }
+          ]
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 19,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 20
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001223"
+    },
+    {
+      "index": 21,
+      "shape": "roster",
+      "payload": {
+        "of": "self"
+      },
+      "result": {
+        "checked": true,
+        "rows": [
+          {
+            "name": "H1",
+            "role": "H",
+            "brief": "H round 8 复审 repair13 论文包与短英文附录说明",
+            "state": "活跃",
+            "state_checked": true,
+            "state_reason": "",
+            "brief_source": "parent",
+            "retirable": false,
+            "items_open": 0,
+            "task_id": "t-001224",
+            "status": "running",
+            "in_flight": 1,
+            "last_reading": "",
+            "active": true,
+            "waiting_only": false,
+            "waiting_note": "它自己在跑（status=running）",
+            "agent_state": "flying"
+          }
+        ],
+        "more": 0,
+        "scope": "self",
+        "diagnostics": [],
+        "parent": {
+          "checked": true,
+          "task_id": "t-000001",
+          "role": "M",
+          "name": "",
+          "why": "父的名册名读不到（它记在祖父的名册里）"
+        },
+        "reason": "",
+        "counts": {
+          "checked": true,
+          "reason": "",
+          "owner": "t-001223",
+          "children_unretired": 1,
+          "active_child_count": 1,
+          "labels": {
+            "children_unretired": "子代理数",
+            "active_child_count": "活跃子代理数"
+          },
+          "waiting_only": [],
+          "unjudged": [],
+          "states": {
+            "flying": 1,
+            "standby": 0,
+            "silent": 0,
+            "unknown": 0,
+            "active": 1,
+            "total": 1
+          },
+          "state_labels": {
+            "flying": "在飞",
+            "standby": "待机",
+            "silent": "静默",
+            "unknown": "未读到"
+          },
+          "complete": true,
+          "by_owner": {
+            "t-001223": {
+              "children_unretired": 1,
+              "active_child_count": 1,
+              "flying": 1,
+              "standby": 0,
+              "silent": 0,
+              "unknown": 0
+            }
+          },
+          "bad_roster_lines": [],
+          "note": "子代理数=1，活跃子代理数=1（在飞 1 · 待机 0 · 静默 0）"
+        },
+        "states": {
+          "flying": 1,
+          "standby": 0,
+          "silent": 0,
+          "unknown": 0,
+          "active": 1,
+          "total": 1
+        },
+        "children_unretired": 1,
+        "active_child_count": 1,
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 conductor.ack 成功：1；第 2 条 doc.list_documents 成功：1；第 3 条 roster 被拒（没给理由）。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 19,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 21,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 conductor.ack 成功：1；第 2 条 doc.list_documents 成功：1；第 3 条 roster 被拒（没给理由）。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 19,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              19,
+              20,
+              21
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001223"
+    },
+    {
+      "index": 22,
+      "shape": "tool",
+      "payload": {
+        "name": "conductor.ack",
+        "args": {
+          "item_ids": [
+            "t-001228"
+          ],
+          "close": "acked",
+          "note": "H 第 8 轮审校判词已收：doc 000002 accepted/成立，reviewed sha 06bc77f2…"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "conductor.ack",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-001228"
+          ],
+          "already_done": [
+            "t-001228"
+          ],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-001228",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 1,
+          "requested": 1,
+          "by_task_id": "t-001223",
+          "note": "H 第 8 轮审校判词已收：doc 000002 accepted/成立，reviewed sha 06bc77f2…",
+          "close": "acked",
+          "reason": "确认了 1 条"
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-001228"
+          ],
+          "already_done": [
+            "t-001228"
+          ],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-001228",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 1,
+          "requested": 1,
+          "by_task_id": "t-001223",
+          "note": "H 第 8 轮审校判词已收：doc 000002 accepted/成立，reviewed sha 06bc77f2…",
+          "close": "acked",
+          "reason": "确认了 1 条"
+        },
+        "可退役": [
+          {
+            "task_id": "t-001224",
+            "role": "H",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "板": "- （新）[t-001229] notice·要一个回执 来自 clock：时间到：对稿 documents 000002 做第 8 轮审校（round 8），只读核当前论文包并出判词：① out/package/main.tex（sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e，39941 B，本轮未改正文）；② 重渲染后的 out/package/mapping-appendix.tex（｜等了 10 分钟 44 秒（起于 15:33:46，到于 15:44:30）。它交的是：ok：执行完成"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-001229] notice·要一个回执 来自 clock：时间到：对稿 documents 000002 做第 8 轮审校（round 8），只读核当前论文包并出判词：① out/package/main.tex（sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e，39941 B，本轮未改正文）；② 重渲染后的 out/package/mapping-appendix.tex（｜等了 10 分钟 44 秒（起于 15:33:46，到于 15:44:30）。它交的是：ok：执行完成"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：H（送审）+ 派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ M（打包）；形态：`documents` 行 + `manuscripts/G/<doc_id>.md` + 成文阶段的 `out/package/main.tex` / `out/package/main.pdf` + `out/package/MAPPING.json`；可核字段：`documents.doc_id` / `documents.kind` / `documents.markdown_path` / `documents.content_sha256` / `documents.claims` / `documents.status`；算做完：`build_document` 回了 `doc_id`、每条 claim 的 `citations` 都指得到台账已有的号（`stmt:` / `lit:` / `exp:`），且 H 审到 `documents.status=accepted`（不通过就按 findings 改）。\n我在本条线上的位置：论文撰写：把台账里的结论汇编成可审校的稿件，附带每条断言的来路",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000128 M→G：repair12：按产品写口重写 MAPPING（7 条 definition file=main.tex）并重编 PDF\n- 000129 G→M：repair12 完成：7 条 definition File=main.tex、write_mapping pass/problems=[]、main.tex 未变 06bc77f2…、新 PDF 10 页 254085 B sha 69b566be…、ACCEPTANCE 已刷新\n- 000130 M→H：repair12 第 3 步：H 核附录 definition File=main.tex 并出 round 7 审校\n- 000131 H→M：repair12 第 3 步 H 完成：7 条 definition File=main.tex 已核，round 7 审校落库（review_document accepted、成立；review report 仅 G1 门伪影 fail）\n- 000132 M→G：派 G repair13：重渲染 MAPPING 三件、重编 PDF、刷新 ACCEPTANCE、送 H round8"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 97920,
+        "prompt_cache_miss_tokens": 3329,
+        "tokens_in": 101249,
+        "tokens_out": 1073,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    },
+    {
+      "index": 24,
+      "shape": "final",
+      "payload": {
+        "final": "repair13 收尾完成（只走产品写口：doc.write_mapping 重渲染 + doc.paper_compile 重编 + ACCEPTANCE 刷新 + H round 8 送审；未改代码/判据/数学正文，未手改 data/、MAPPING 三件或回执）。\n\n【1. 对应表重渲染 — doc.write_mapping(project=\".\", rows=现有12行, path_order=analysis_reports 000009 的 12 个 stmt 节点原序)】\n回执：state=pass、rows=12、problems=[]、lean_enabled=true、lean_state=on_no_artifact、warnings=[lean_on_but_no_artifact]（Lean 开关开着但盘上无 Lean 产物 —— 不拦门，如实可见）。order.checked=true：DAG 31 条在集依赖边全前向、12 行对正文 12 个环境逐一对上、source_report=000009、reports=5；承重缺口 5 条 0 缺（5 条齐）；in_paper_not_in_ledger 0、in_paper_not_backed 0、in_ledger_not_in_paper 3（读数，非缺陷）；「ACCEPTANCE.md 数字按台账对齐：review_rounds 6→7」为框架现读对齐。\n三件落点（盘上 fs.stat 现读）：\n- out/package/MAPPING.json：8086 B，sha c0fed64c3e98b57a9bb56dc8658f3029dd5386412166872396c286b329bc4da1（与重渲染前同字节，行内容未变）\n- out/package/MAPPING.md：7856 B，sha 6ca91a469e06f8ce20f0ee8699af600c1e08f108fd45152ee4d211873ce84c50\n- out/package/mapping-appendix.tex：5672 B（旧 5783 B），sha a2fa619cfeaea4c358cfc6c1ee2257bf8cba3d2a86972eb753797e605aa2f367（旧 sha 6ac0b14c…）\n附录说明已换成 p411 的短英文版（逐字核读：`Table rendered from \\texttt{MAPPING.json}`、`(unread)`、`never folded`、`An empty cell is not a verification` 四处关键词都在）；7 条 definition 行 File=main.tex（共 12 行的 File 列逐行与行注释一致：7 条 main.tex + 5 条 manuscripts/F/f-proof-*.md）。\n注意：我这一面的工具清册里没有名为 mapping_reading 的动作（不在我的调用面），所以 Lean ON/OFF 两次 mapping_reading 的读数我拿不到；可替代的是 doc.write_mapping 自己的 state=pass/problems=[] 与 order.check（这就是 mapping_paper_mismatch 那条读数的来源），以及 H round 8 独立核过附录（见下）。这一格请按 M 侧的 closing 读数复核。\n\n【2. 重编 — doc.paper_compile(project=\".\")】\nmain.tex 未改：sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e（39941 B，与上轮一致）。\n新回执 out/package/COMPILE-RECEIPT.json（2026-12-23T15:28:40+08:00，pdflatex runs=2，exit_codes=[0,0]）：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、pdf_sha256=40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f、pages=10、pdf_bytes=253786、pdf_fresh=true、compile_log=compile-20261223-152840.log。旧回执读数（254085 / 69b566be…）已过期。\n\n【3. ACCEPTANCE.md 刷新（只改读数与时间注，未动回执与正文）】\n4 处最小 fs.edit：① 顶部 timeline → **2026-12-23 15:28 repair13 刷新**，注明「p411 英文附录说明 588 字重渲染 + 7 概念行 File=main.tex」、附录 5783B→5672B、mapping_paper_mismatch 消除；② timeline 内回执四格数字换新；③ P13 行换新回执四格与 15:28:40；④「论文交付物」bullet 换 main.pdf（10 页 253786 B sha 40a010ac…）与回执时点；⑤ P10 行注明 repair13 重渲染。文件现 7879 B，sha fb82686214395c0ca5ac5c0abbaeab1d3b4bd0103a19c1c634aaf35207220367。\n未做的一处（如实记）：P11 行仍写着「第 7 轮 rejected + 待 H 复审 sha 8d1a7356…」的旧文；本回合是监控回合（monitor_turn_restricted），fs.edit 发不出去，请在下一趟或由 M 侧把 P11 改成 round 8 成立（读数见下）。\n\n【4. H round 8（派出 H1 / t-001224，已 done/ok）】\nverdict=**成立**；documents 000002 → status=accepted、review_rounds=8、review_verdict=成立、reviewed_paper_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、reviewed_at=2026-12-23T15:41:05+08:00；review.review_document(round_no=8) 现算 error=0/warning=0/info=0、依赖闭合 checked（5 条）、open findings 0，签了一条 evidence doc-signatures/000002-9196b00b34bf242a-004.json；审校报告落 out/report/000002-review.md（round 8；review.report 返回 accepted_with_gaps：pass=11 / fail 为 G1 门伪影，同 round 7 那一档，非正文缺陷）。两条 H 来件板项 t-001226 / t-001228 已 ack。\n\n【遗留（交 M/下一趟）】① ACCEPTANCE.md P11 行改成 round 8 成立 的读数；② H1（t-001224）已交差可退役（监控回合内 retire 被限，未发）；③ 我面内无 mapping_reading 工具，ON/OFF 两读数请由 M 侧复核。",
+        "evidence": [
+          "doc:000002",
+          "stmt:000071",
+          "stmt:000064",
+          "stmt:000065",
+          "stmt:000066",
+          "stmt:000067",
+          "stmt:000068"
+        ],
+        "notify": {
+          "to": "M",
+          "summary": "repair13 完成：短英文附录已重渲染（5672 B，mismatch 消除）、PDF 重编 10 页/253786 B、ACCEPTANCE 已刷新、H round 8 判「成立」doc 000002 accepted",
+          "body": "## repair13 交差\n\n**① 对应表重渲染（doc.write_mapping，project=\".\"，现有 12 行 + analysis_reports 000009 的原序 path_order）**\n- state=**pass**、rows=12、problems=[]、lean_enabled=true、lean_state=on_no_artifact（warning `lean_on_but_no_artifact`，不拦门）\n- order.checked=true：DAG 31 条边全前向 / 12 行对正文 12 环境 / source_report=000009；承重 5 条 0 缺；in_paper_not_in_ledger 0、in_paper_not_backed 0、in_ledger_not_in_paper 3（裁剪读数）\n- MAPPING.json：8086 B，sha c0fed64c3e98b57a9bb56dc8658f3029dd5386412166872396c286b329bc4da1（与改前同字节）\n- MAPPING.md：7856 B，sha 6ca91a469e06f8ce20f0ee8699af600c1e08f108fd45152ee4d211873ce84c50\n- mapping-appendix.tex：5672 B（旧 5783 B），sha a2fa619cfeaea4c358cfc6c1ee2257bf8cba3d2a86972eb753797e605aa2f367；说明已为 p411 短英文版（`Table rendered from \\texttt{MAPPING.json}` / `(unread)` / `never folded` / `An empty cell is not a verification` 四处齐）；7 条 definition 行 File=main.tex\n\n**② 重编**：main.tex 未改（sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e，39941 B）。新回执（15:28:40，runs=2，exit=[0,0]）：tex_sha256=06bc77f2…、pdf_sha256=40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f、pages=10、pdf_bytes=253786。\n\n**③ ACCEPTANCE.md**：5 处最小 edit（timeline→15:28 repair13「p411 英文附录说明 588 字重渲染 + 7 概念行 File=main.tex」、回执四格、P13、论文交付物 bullet、P10 注明 repair13）。现 7879 B，sha fb82686214395c0ca5ac5c0abbaeab1d3b4bd0103a19c1c634aaf35207220367。**未做**：P11 行仍是 round 7 旧文（监控回合限工具，fs.edit 发不出）→ 请下一趟或 M 侧改成 round 8 成立。\n\n**④ H round 8（H1 / t-001224，done/ok）**：verdict=**成立**；documents 000002 → accepted、review_rounds=8、review_verdict=成立、reviewed_paper_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、reviewed_at=2026-12-23T15:41:05+08:00；review_document 现算 error=0/warning=0/info=0、依赖闭合 checked(5)、open findings 0，签 evidence doc-signatures/000002-9196b00b34bf242a-004.json；报告 out/report/000002-review.md（round 8，pass=11，fail 为 G1 门伪影）。板项 t-001226 / t-001228 已 ack。\n\n**卡住/待办**：① 我面内没有 `mapping_reading` 这件动作 ⇒ Lean ON/OFF 两次 mapping_reading 读数我取不到，替代读数是 doc.write_mapping 的 state=pass/problems=[]（mismatch 那条读数的同一来源）；请 M 侧用 closing 读数复核这一格。② H1（t-001224）可退役，本回合限工具未发 retire。",
+          "refs": [
+            "stmt:000071",
+            "stmt:000003",
+            "stmt:000005",
+            "stmt:000022",
+            "stmt:000047",
+            "stmt:000049",
+            "stmt:000072",
+            "stmt:000064",
+            "stmt:000065",
+            "stmt:000066",
+            "stmt:000067",
+            "stmt:000068"
+          ]
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000133",
+          "ok": true,
+          "id": "000133",
+          "path": "work/handoffs.jsonl#000133",
+          "to": "M",
+          "brief": "repair13 完成：短英文附录已重渲染（5672 B，mismatch 消除）、PDF 重编 10 页/253786 B、ACCEPTANCE 已刷新、H round 8 判「成立」doc 000002 accepted",
+          "addressing": {
+            "checked": true,
+            "how": "outside_roster",
+            "to": "M",
+            "kind": "",
+            "name": "",
+            "task_id": "",
+            "role": "",
+            "brief": "",
+            "candidates": [],
+            "callable": "",
+            "refused": "",
+            "error": "",
+            "why": "角色级/公告栏/频道外的收件人面（手稿台账按它建键）",
+            "delivery": "role",
+            "manuscript_to": "M"
+          },
+          "notify_channel": "role",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "m000003",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 100480,
+        "prompt_cache_miss_tokens": 3306,
+        "tokens_in": 103786,
+        "tokens_out": 4277,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001223"
+    }
+  ],
+  "final": "repair13 收尾完成（只走产品写口：doc.write_mapping 重渲染 + doc.paper_compile 重编 + ACCEPTANCE 刷新 + H round 8 送审；未改代码/判据/数学正文，未手改 data/、MAPPING 三件或回执）。\n\n【1. 对应表重渲染 — doc.write_mapping(project=\".\", rows=现有12行, path_order=analysis_reports 000009 的 12 个 stmt 节点原序)】\n回执：state=pass、rows=12、problems=[]、lean_enabled=true、lean_state=on_no_artifact、warnings=[lean_on_but_no_artifact]（Lean 开关开着但盘上无 Lean 产物 —— 不拦门，如实可见）。order.checked=true：DAG 31 条在集依赖边全前向、12 行对正文 12 个环境逐一对上、source_report=000009、reports=5；承重缺口 5 条 0 缺（5 条齐）；in_paper_not_in_ledger 0、in_paper_not_backed 0、in_ledger_not_in_paper 3（读数，非缺陷）；「ACCEPTANCE.md 数字按台账对齐：review_rounds 6→7」为框架现读对齐。\n三件落点（盘上 fs.stat 现读）：\n- out/package/MAPPING.json：8086 B，sha c0fed64c3e98b57a9bb56dc8658f3029dd5386412166872396c286b329bc4da1（与重渲染前同字节，行内容未变）\n- out/package/MAPPING.md：7856 B，sha 6ca91a469e06f8ce20f0ee8699af600c1e08f108fd45152ee4d211873ce84c50\n- out/package/mapping-appendix.tex：5672 B（旧 5783 B），sha a2fa619cfeaea4c358cfc6c1ee2257bf8cba3d2a86972eb753797e605aa2f367（旧 sha 6ac0b14c…）\n附录说明已换成 p411 的短英文版（逐字核读：`Table rendered from \\texttt{MAPPING.json}`、`(unread)`、`never folded`、`An empty cell is not a verification` 四处关键词都在）；7 条 definition 行 File=main.tex（共 12 行的 File 列逐行与行注释一致：7 条 main.tex + 5 条 manuscripts/F/f-proof-*.md）。\n注意：我这一面的工具清册里没有名为 mapping_reading 的动作（不在我的调用面），所以 Lean ON/OFF 两次 mapping_reading 的读数我拿不到；可替代的是 doc.write_mapping 自己的 state=pass/problems=[] 与 order.check（这就是 mapping_paper_mismatch 那条读数的来源），以及 H round 8 独立核过附录（见下）。这一格请按 M 侧的 closing 读数复核。\n\n【2. 重编 — doc.paper_compile(project=\".\")】\nmain.tex 未改：sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e（39941 B，与上轮一致）。\n新回执 out/package/COMPILE-RECEIPT.json（2026-12-23T15:28:40+08:00，pdflatex runs=2，exit_codes=[0,0]）：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、pdf_sha256=40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f、pages=10、pdf_bytes=253786、pdf_fresh=true、compile_log=compile-20261223-152840.log。旧回执读数（254085 / 69b566be…）已过期。\n\n【3. ACCEPTANCE.md 刷新（只改读数与时间注，未动回执与正文）】\n4 处最小 fs.edit：① 顶部 timeline → **2026-12-23 15:28 repair13 刷新**，注明「p411 英文附录说明 588 字重渲染 + 7 概念行 File=main.tex」、附录 5783B→5672B、mapping_paper_mismatch 消除；② timeline 内回执四格数字换新；③ P13 行换新回执四格与 15:28:40；④「论文交付物」bullet 换 main.pdf（10 页 253786 B sha 40a010ac…）与回执时点；⑤ P10 行注明 repair13 重渲染。文件现 7879 B，sha fb82686214395c0ca5ac5c0abbaeab1d3b4bd0103a19c1c634aaf35207220367。\n未做的一处（如实记）：P11 行仍写着「第 7 轮 rejected + 待 H 复审 sha 8d1a7356…」的旧文；本回合是监控回合（monitor_turn_restricted），fs.edit 发不出去，请在下一趟或由 M 侧把 P11 改成 round 8 成立（读数见下）。\n\n【4. H round 8（派出 H1 / t-001224，已 done/ok）】\nverdict=**成立**；documents 000002 → status=accepted、review_rounds=8、review_verdict=成立、reviewed_paper_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、reviewed_at=2026-12-23T15:41:05+08:00；review.review_document(round_no=8) 现算 error=0/warning=0/info=0、依赖闭合 checked（5 条）、open findings 0，签了一条 evidence doc-signatures/000002-9196b00b34bf242a-004.json；审校报告落 out/report/000002-review.md（round 8；review.report 返回 accepted_with_gaps：pass=11 / fail 为 G1 门伪影，同 round 7 那一档，非正文缺陷）。两条 H 来件板项 t-001226 / t-001228 已 ack。\n\n【遗留（交 M/下一趟）】① ACCEPTANCE.md P11 行改成 round 8 成立 的读数；② H1（t-001224）已交差可退役（监控回合内 retire 被限，未发）；③ 我面内无 mapping_reading 工具，ON/OFF 两读数请由 M 侧复核。",
+  "evidence": [
+    "doc:000002",
+    "stmt:000071",
+    "stmt:000064",
+    "stmt:000065",
+    "stmt:000066",
+    "stmt:000067",
+    "stmt:000068"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 1,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 24,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-001226",
+    "t-001228",
+    "t-001229"
+  ],
+  "mailbox_msgs": [
+    "m000001",
+    "m000002"
+  ],
+  "mailbox_delivered": 5,
+  "monitor_turns": 1,
+  "wakes": 1,
+  "wake_ids": [
+    "wk-000347"
+  ],
+  "wake_events": [
+    {
+      "wake_id": "wk-000347",
+      "task_id": "t-001223",
+      "role": "G",
+      "timer_id": "tm-000957",
+      "kind": "timer",
+      "reason": "对稿 documents 000002 做第 8 轮审校（round 8），只读核当前论文包并出判词：① out/package/main.tex（sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e，39941 B，本轮未改正文）；② 重渲染后的 out/package/mapping-appendix.tex（",
+      "purpose": "对稿 documents 000002 做第 8 轮审校（round 8），只读核当前论文包并出判词：① out/package/main.tex（sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e，39941 B，本轮未改正文）；② 重渲染后的 out/package/mapping-appendix.tex（",
+      "purpose_missing": false,
+      "message": "时间到：对稿 documents 000002 做第 8 轮审校（round 8），只读核当前论文包并出判词：① out/package/main.tex（sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e，39941 B，本轮未改正文）；② 重渲染后的 out/package/mapping-appendix.tex（｜等了 10 分钟 44 秒（起于 15:33:46，到于 15:44:30）。它交的是：ok：执行完成",
+      "waited_sec": 646.400967,
+      "triggered_by": "target_event",
+      "wait_for": "task:t-001224",
+      "due_at": "",
+      "fired_at": "2026-12-23T07:44:32.805391+00:00",
+      "mailbox_item_id": "t-001229",
+      "state": "pending"
+    }
+  ],
+  "clock_pumps": 43,
+  "clock_fired": 2,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "G 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "G",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    },
+    "own_children": [
+      "t-001224"
+    ],
+    "return_given": [
+      "t-001224"
+    ],
+    "reentry_turns": 2,
+    "reentry_reasons": [
+      "派活之后还没给过模型回合：这一批 1 项还在跑（t-001224），这一拍的 waiter 全是在等它们 ⇒ 这一拍返场问模型一次，下一拍起才按挂机口径走",
+      "上一拍是等谁的唤醒（t-001224 回来）—— 那一拍按 ③ 跳过，那一批的产出现在就在上下文里 ⇒ 这一拍返场问模型（不许再睡一拍）"
+    ],
+    "woke_turns": 1,
+    "skip_calls": 1,
+    "woke_reasons": [
+      "event"
+    ]
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000133"
+  ],
+  "summons": [
+    "H"
+  ],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [
+    {
+      "kind": "summon",
+      "counted": true,
+      "task_id": "t-001224",
+      "role": "H",
+      "step": 17,
+      "status": "running",
+      "outcome": "",
+      "handoff_id": "",
+      "outputs": [
+        "t-001224"
+      ],
+      "disposition": ""
+    }
+  ],
+  "summons_total": 1,
+  "summons_consumed": 1,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 1,
+    "summons_consumed": 1,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [
+      {
+        "kind": "summon",
+        "counted": true,
+        "task_id": "t-001224",
+        "role": "H",
+        "step": 17,
+        "status": "running",
+        "outcome": "",
+        "handoff_id": "",
+        "outputs": [
+          "t-001224"
+        ],
+        "disposition": "consumed",
+        "evidence": {
+          "step": 24,
+          "shape": "final",
+          "effect": "收工结论里的具体产物指涉",
+          "refs": [
+            "t-001224"
+          ]
+        }
+      }
+    ],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p411",
+    "role": "G",
+    "prompt_sha256": "9721811707b08ad74d7acae4f5e4c27c73a14c20f8e3d15d4987f1dc2c71ac89",
+    "prompt_chars": 87292,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "TOOL_55",
+      "TOOL_56",
+      "TOOL_57",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "PAPER_PACK",
+      "PAPER_01",
+      "PAPER_02",
+      "PAPER_03",
+      "PAPER_04",
+      "PAPER_05",
+      "PAPER_06",
+      "PAPER_07",
+      "PAPER_07_BODY",
+      "PAPER_08",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 19,
+    "tokens_in": 1693648,
+    "tokens_out": 21839,
+    "usd": 0.057429,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 19,
+    "no_request_calls": 0,
+    "hit": 1622016,
+    "miss": 71632,
+    "unknown_calls": 0,
+    "tokens_in": 1693648,
+    "hit_rate": 0.9577,
+    "mismatched_calls": 0,
+    "saved_usd": 0.476873,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 1058.656,
+  "end_ts": "2026-12-23T15:44:59+08:00",
+  "notes": [
+    "第 18 步返场：子代理回来 0 条，还在跑 1 条（这一拍为了返场没等子：返场判据给过之后才等）",
+    "返场（Q22）：派活之后还没给过模型回合：这一批 1 项还在跑（t-001224），这一拍的 waiter 全是在等它们 ⇒ 这一拍返场问模型一次，下一拍起才按挂机口径走",
+    "第 19 步返场：子代理回来 0 条，还在跑 1 条（等待 300.0s，原因 slice）",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "第 22 步返场：子代理回来 1 条，还在跑 0 条（等待 137.9s，原因 settled）",
+    "返场（Q22）：上一拍是等谁的唤醒（t-001224 回来）—— 那一拍按 ③ 跳过，那一批的产出现在就在上下文里 ⇒ 这一拍返场问模型（不许再睡一拍）",
+    "缓存读数：命中 1622016 / 未命中 71632 token，命中率 95.8%（19 次调用）；按 modelcost 口径估算可省 约 0.476873 美元",
+    "子产出处理读数：summons_total=1，consumed=1，waived=0，unknown=0，unconsumed=0"
+  ],
+  "final_payload": {
+    "final": "repair13 收尾完成（只走产品写口：doc.write_mapping 重渲染 + doc.paper_compile 重编 + ACCEPTANCE 刷新 + H round 8 送审；未改代码/判据/数学正文，未手改 data/、MAPPING 三件或回执）。\n\n【1. 对应表重渲染 — doc.write_mapping(project=\".\", rows=现有12行, path_order=analysis_reports 000009 的 12 个 stmt 节点原序)】\n回执：state=pass、rows=12、problems=[]、lean_enabled=true、lean_state=on_no_artifact、warnings=[lean_on_but_no_artifact]（Lean 开关开着但盘上无 Lean 产物 —— 不拦门，如实可见）。order.checked=true：DAG 31 条在集依赖边全前向、12 行对正文 12 个环境逐一对上、source_report=000009、reports=5；承重缺口 5 条 0 缺（5 条齐）；in_paper_not_in_ledger 0、in_paper_not_backed 0、in_ledger_not_in_paper 3（读数，非缺陷）；「ACCEPTANCE.md 数字按台账对齐：review_rounds 6→7」为框架现读对齐。\n三件落点（盘上 fs.stat 现读）：\n- out/package/MAPPING.json：8086 B，sha c0fed64c3e98b57a9bb56dc8658f3029dd5386412166872396c286b329bc4da1（与重渲染前同字节，行内容未变）\n- out/package/MAPPING.md：7856 B，sha 6ca91a469e06f8ce20f0ee8699af600c1e08f108fd45152ee4d211873ce84c50\n- out/package/mapping-appendix.tex：5672 B（旧 5783 B），sha a2fa619cfeaea4c358cfc6c1ee2257bf8cba3d2a86972eb753797e605aa2f367（旧 sha 6ac0b14c…）\n附录说明已换成 p411 的短英文版（逐字核读：`Table rendered from \\texttt{MAPPING.json}`、`(unread)`、`never folded`、`An empty cell is not a verification` 四处关键词都在）；7 条 definition 行 File=main.tex（共 12 行的 File 列逐行与行注释一致：7 条 main.tex + 5 条 manuscripts/F/f-proof-*.md）。\n注意：我这一面的工具清册里没有名为 mapping_reading 的动作（不在我的调用面），所以 Lean ON/OFF 两次 mapping_reading 的读数我拿不到；可替代的是 doc.write_mapping 自己的 state=pass/problems=[] 与 order.check（这就是 mapping_paper_mismatch 那条读数的来源），以及 H round 8 独立核过附录（见下）。这一格请按 M 侧的 closing 读数复核。\n\n【2. 重编 — doc.paper_compile(project=\".\")】\nmain.tex 未改：sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e（39941 B，与上轮一致）。\n新回执 out/package/COMPILE-RECEIPT.json（2026-12-23T15:28:40+08:00，pdflatex runs=2，exit_codes=[0,0]）：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、pdf_sha256=40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f、pages=10、pdf_bytes=253786、pdf_fresh=true、compile_log=compile-20261223-152840.log。旧回执读数（254085 / 69b566be…）已过期。\n\n【3. ACCEP…（落档截断，原 3249 字）",
+    "evidence": [
+      "doc:000002",
+      "stmt:000071",
+      "stmt:000064",
+      "stmt:000065",
+      "stmt:000066",
+      "stmt:000067",
+      "stmt:000068"
+    ],
+    "notify": {
+      "to": "M",
+      "summary": "repair13 完成：短英文附录已重渲染（5672 B，mismatch 消除）、PDF 重编 10 页/253786 B、ACCEPTANCE 已刷新、H round 8 判「成立」doc 000002 accepted",
+      "body": "## repair13 交差\n\n**① 对应表重渲染（doc.write_mapping，project=\".\"，现有 12 行 + analysis_reports 000009 的原序 path_order）**\n- state=**pass**、rows=12、problems=[]、lean_enabled=true、lean_state=on_no_artifact（warning `lean_on_but_no_artifact`，不拦门）\n- order.checked=true：DAG 31 条边全前向 / 12 行对正文 12 环境 / source_report=000009；承重 5 条 0 缺；in_paper_not_in_ledger 0、in_paper_not_backed 0、in_ledger_not_in_paper 3（裁剪读数）\n- MAPPING.json：8086 B，sha c0fed64c3e98b57a9bb56dc8658f3029dd5386412166872396c286b329bc4da1（与改前同字节）\n- MAPPING.md：7856 B，sha 6ca91a469e06f8ce20f0ee8699af600c1e08f108fd45152ee4d211873ce84c50\n- mapping-appendix.tex：5672 B（旧 5783 B），sha a2fa619cfeaea4c358cfc6c1ee2257bf8cba3d2a86972eb753797e605aa2f367；说明已为 p411 短英文版（`Table rendered from \\texttt{MAPPING.json}` / `(unread)` / `never folded` / `An empty cell is not a verification` 四处齐）；7 条 definition 行 File=main.tex\n\n**② 重编**：main.tex 未改（sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e，39941 B）。新回执（15:28:40，runs=2，exit=[0,0]）：tex_sha256=06bc77f2…、pdf_sha256=40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f、pages=10、pdf_bytes=253786。\n\n**③ ACCEPTANCE.md**：5 处最小 edit（timeline→15:28 repair13「p411 英文附录说明 588 字重渲染 + 7 概念行 File=main.tex」、回执四格、P13、论文交付物 bullet、P10 注明 repair13）。现 7879 B，sha fb82686214395c0ca5ac5c0abbaeab1d3b4bd0103a19c1c634aaf35207220367。**未做**：P11 行仍是 round 7 旧文（监控回合限工具，fs.edit 发不出）→ 请下一趟或 M 侧改成 round 8 成立。\n\n**④ H round 8（H1 / t-001224，done/ok）**：verdict=**成立**；documents 000002 → accepted、review_rounds=8、review_verdict=成立、reviewed_paper_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、reviewed_at=2026-12-23T15:41:05+08:00；review_document 现算 error=0/warning=0/info=0、依赖闭合 checked(5)、open findings 0，签 evidence doc-signatures/000002-9196b00b34bf242a-004.json；报告 out/report/000002-review.md（round 8，pass=11，fail 为 G1 门伪影）。板项 t-001226 / t-001228 已 ack。\n\n**卡住/待办**：① 我面内没有 `mapping_reading` 这件动作 ⇒ Lean ON/OFF 两次 mapping_reading 读数我取不到，替代读数是 doc.write_mapping 的 state=pass/problems=[]（mismatch 那条读数的同一来源）；请 M 侧用 closing 读数复核这一格。② H1（t-001224）可退役，本回合限工具未发 retire。",
+      "refs": [
+        "stmt:000071",
+        "stmt:000003",
+        "stmt:000005",
+        "stmt:000022",
+        "stmt:000047",
+        "stmt:000049",
+        "stmt:000072",
+        "stmt:000064",
+        "stmt:000065",
+        "stmt:000066",
+        "stmt:000067",
+        "stmt:000068"
+      ]
+    }
+  },
+  "task_id": "t-001223"
+}

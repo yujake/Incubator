@@ -77,7 +77,7 @@ This is the audit addendum for the repair rounds after `triangle-close5` (the ea
 - HEAD `5f20d1183a4323a0c74f03393466ba5360173bc0`; 8 shards, plan sha `198c41a519f851bc…`.
 - **exit 0 全绿**: observed=expected=**16688**, passed=**16671**, failed=**0**, errors=0, skipped=17; all 8 shards rc=0/ran; tree pre==post==post2 (status 0 lines, diff 0 bytes).
 - Earlier B2 run `b2-20261223-114028` (HEAD `680208cf`) was red 1: `test_settings.py::test_the_remaining_occurrences_are_registered_and_cannot_grow` because the post-export demo commit made 26 historical sessions/runs/STATUS residue files newly tracked; fixed by registering those 26 historical hits in `_RESIDUE_REGISTER` (commit `5f20d118`, no criterion/assertion changed).
-- Full report: `temp/pptrework/FINAL-REPORT-REPAIR-ROUND.md` / `demo/audit/FINAL-REPORT-REPAIR-ROUND.md`; logs `temp/pptrework/b2_run25_final2.log`, `b2_run24_final.log`.
+- Full report: `temp/pptrework/FINAL-REPORT-REPAIR-ROUND.md` / `docs/triangle-audit/FINAL-REPORT-REPAIR-ROUND.md`; logs `temp/pptrework/b2_run25_final2.log`, `b2_run24_final.log`.
 
 ## 6. Follow-up system defects after the first repair close (2026-12-23 afternoon, `triangle-repair12`)
 
@@ -167,3 +167,30 @@ had pushed the English appendix note to 699 chars (>600); shortened to 588 chars
 - **exit 0 全绿**: observed=expected=**16,693**, passed=**16,676**, failed=**0**, errors=0, skipped=17; all 8 shards rc=0/ran; tree pre==post==post2 (status 0 lines, diff 0 bytes).
 - Preceding run `b2-20261223-134626` (HEAD fa76c85d, 16,692) was red 1 on the English appendix note length (699 > 600); fixed by shortening EN note to 588 chars (ZH 288) in `ababaab8`, no cap relaxed.
 - Logs: `temp/pptrework/b2_run27_final3.log` (final), `b2_run26_followup.log` (red 1), `b2_dryrun_p411.log`.
+
+
+## 9. Repair13 maintenance close (2026-12-23 15:26 → 16:01, `triangle-repair13`)
+
+After the p411 B2 fix shortened the English appendix note to 588 chars, the exported workspace appendix still
+had the old note → `mapping_reading` reported `mapping_paper_mismatch`. H round 8 also flagged that
+ACCEPTANCE P11/summary still showed an old rejected snapshot (P3/P4/P6/P9 were stale too). Repair13
+maintained the workspace and finalised it:
+
+- G re-ran `doc.write_mapping` with the same 12 rows + `path_order`: `mapping-appendix.tex` 5,672 B (short EN
+  note), `MAPPING.json` 8086 B / `MAPPING.md` 7856 B; **`mapping_reading` pass under Lean ON and OFF**;
+  7 definition rows `File=main.tex`.
+- G `doc.paper_compile`: main.tex unchanged (39,941 B, sha `06bc77f2…`); **main.pdf 10 pages / 253,786 B /
+  sha `40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f`**; receipt `tex_sha256=06bc77f2…`,
+  `pdf_sha256=40a010ac…`, pages=10, pdf_bytes=253786; ACCEPTANCE refreshed to **8,480 B** at 15:59:29:
+  P3 proof_no=1, P4 conjectures 17, P6 attack_plans 16 (attack 13 / open 2 / abandoned 1; history 32,
+  progress 24), P9 statements_unsigned 2 (000065/000068, unreadable) + unsigned_manuscripts 4, P11 H round 8
+  `成立` 15:41:06 (accepted 06bc77f2…, findings 7/7 fixed, no open), 欠账 line rewritten. H warning about the
+  old snapshot is superseded by the refresh; stale rejected/round7 text is history only.
+- H round 8 `成立` (15:41:06, `000002-review.md` 15:41:35); M `conductor.closing(goal_met=True)` at 16:00:50
+  → **can_close=true**, `failed=[]`, `unknowns=[]`, 7 pass + 1 na (`load_bearing`), `machine_pass=false`
+  (na only), retire clean, programs stopped, exit 0; tasks 1235 (1233 done / 2 cancelled); spend $17.90;
+  wall 2026-12-22 18:41 → 2026-12-23 16:02.
+- User request honoured: `projects/triangle` maintained; `demo/orientation-7` replaced by this final
+  byte-identical export; `demo/` now contains only `my-research-6/`, `orientation-7/` and
+  `PAPER-WALKTHROUGH.pptx`; triangle README/notes/audit moved to `docs/DEMO.md`,
+  `docs/TRIANGLE-CLOSE-NOTES.md`, `docs/triangle-audit/`.

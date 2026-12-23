@@ -66,3 +66,8 @@ pending 数量多就是坏的、能放弃的只有重复劳动、算力充足不
 - 追加 B2：run `b2-20261223-134626`（HEAD fa76c85d，16,692）红 1 —— 把 File 说明加长后英文附录
   note 到 699 字超 600 上限；已把英文 note 缩到 588 字（中文 288 不变），未放宽上限；随后再跑
   full B2（expected 16,693），结果见下。
+
+
+## 六、repair13 维护收尾（2026-12-23 16:01）
+
+p411 把英文附录说明缩到 588 字后，工作区旧附录触发 `mapping_paper_mismatch`；repair13 重渲染 `mapping-appendix.tex` 5,672 B、重编 **10 页 / 253,786 B / sha `40a010ac…`**、receipt tex `06bc77f2…`/pdf `40a010ac…`/pages 10/bytes 253786；ACCEPTANCE 刷新到 **8,480 B**（P3 proof_no=1、P4 conjectures 17、P6 attack_plans 16、P9 statements_unsigned 2 [000065/000068 unreadable] + unsigned_manuscripts 4、P11 H round8 成立 15:41:06、欠账重写）；H round 8 成立；M `conductor.closing(goal_met=True)` 16:00:50 → **can_close=true**、failed=[]、7 pass+1 na、exit 0；tasks 1235、spend $17.90。triangle 工作区维护完成并替换 `demo/orientation-7`（字节一致）；`demo/` 仅留 `my-research-6/`、`orientation-7/`、`PAPER-WALKTHROUGH.pptx`；文档移至 `docs/`。

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T15:44:14+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 5513,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"第 8 轮审校完成（只读，未改正文一字）。裁决：成立 —— documents 000002 现为 status=accepted、review_rounds=8、review_verdict=成立、reviewed_paper_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、reviewed_at=2026-12-23T15:41:05+08:00（review.review_document(round_no=8) 现算：error=0/warning=0/info=0、依赖闭合 checked（5 条）、open findings 0，并签了一条 evidence doc-signatures/000002-9196b00b34bf242a-004.json）。审校报告已落 out/report/000002-review.md（round 8；review.report 返回 accepted_with_gaps：pass=11 / fail=0 / unknown=0 / not_applicable=4（G5 禁词表未注入、G6 无 numeric_evidence.script、G8 无 exp: 引用、G12 无数值反例对象）；revision_hash=4323e2ec93929d70，observed_hash 相同 ⇒ G11 pass；依赖数=5）。\\n\\n逐项读数与凭据：\\n① 机械读数 review.scan 七类全 checked=true、findings 0（text_integrity 第一次因 paths 空报没查成，补 paths=[main.tex, mapping-appendix.tex, ai-disclosure.tex] 后 checked=true、0 命中：cjk 0/zero_width 0/control 0/bidi 0/replacement 0/nbsp 0）。facts：proof_envs 5 / statement_envs 5 / ledger_propositions 12 / ledger_theorem_kinds 8 / mapping_rows 12 / statement_surplus [] / mapping_state pass / bibitem_keys 3 / cite_keys 3 / ref_keys 9 / label_keys 12 / unused_labels 3 / uncited 0。\\n② 新 PDF：主文件 out/package/main.pdf 我自核：sha256 40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f、253786 B、mtime 15:28:39；COMPILE-RECEIPT.json 现读：tex_sha256 06bc77f2…（= 现行 main.tex 的 fs.read meta.sha256，我自己核过，不只是 G 的读数）、pages 10、pdf_bytes 253786、pdf_sha256 40a010ac…、compiled_at 2026-12-23T15:28:40+08:00、exit_codes [0,0]、pdf_fresh true ⇒ 这份 PDF 与盘上现行正文对得上。\\n③ 附录与对应表：mapping-appendix.tex 5672 B、sha256 a2fa619cfeaea4c358cfc6c1ee2257bf8cba3d2a86972eb753797e605aa2f367，为 p411 短英文说明——「Table rendered from \\\\texttt{MAPPING.json}」「(unread)」「never folded」「An empty cell is not a verification」四句逐字在（第 4 行区段）；7 条 definition 行 file=\\\"main.tex\\\"（def:oriented 000071 / def:digraph 000003 / def:triangle 000005 / def:sct 000022 / def:independent 000047 / def:orientation 000049 / def:regular 000072），5 条证明行指向 f-proof-000009/000014/000013/000012/00",
+ "payload_sha256": "7e0904e40115b3a430ae798aebfe7d3c16a173081135cef1aa39b3b2740aae8a",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-001224"
+}

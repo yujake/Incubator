@@ -88,7 +88,7 @@ accepted, reviewed sha `06bc77f2…`):
 
 ## 6. 交付物 / 复算入口
 - 真机工作区：`projects/triangle`（= `demo/orientation-7`，文件逐字节复制，含全部 sessions/runs/out/TASK-REPAIR*）。
-- 报告：`demo/README.md`（最终读数 + Lean-on + re-derive）、`demo/audit/REPAIR-ROUND-20261223.md`（逐缺陷证据）、`demo/TRIANGLE-CLOSE-NOTES.md`、`demo/audit/FINAL-REPORT.md`、`temp/pptrework/FINAL-REPORT.md`、`temp/pptrework/b2_run24_final.log` / `b2_run25_final2.log`、`temp/pptrework/REPAIR-ROUND-20261223.md`。
+- 报告：`docs/DEMO.md`（最终读数 + Lean-on + re-derive）、`docs/triangle-audit/REPAIR-ROUND-20261223.md`（逐缺陷证据）、`docs/TRIANGLE-CLOSE-NOTES.md`、`docs/triangle-audit/FINAL-REPORT.md`、`temp/pptrework/FINAL-REPORT.md`、`temp/pptrework/b2_run24_final.log` / `b2_run25_final2.log`、`temp/pptrework/REPAIR-ROUND-20261223.md`。
 - 复算：
   `AGENTFLOW_LEAN_ENABLED=1 python -m agentflow --root ./demo/orientation-7 closing --project-dir . --sid triangle-repair11 --cap-usd 35 --goal "triangle 最终收工：八格全过、can_close=true" --goal-met --no-index`
   期望 `pass (exit 0)`、7 pass + 1 na、`failed=[]`、`can_close=true`、`machine_pass=false`、mapping pass、retire clean、programs stopped。
@@ -116,3 +116,17 @@ real-machine runs above executed on p410.
 B2 follow-up: run `b2-20261223-134626` (HEAD fa76c85d, 16,692) was red 1 — English appendix note length
 699 > 600 after File clarification; EN note shortened to 588 (ZH 288 unchanged); final full B2 at 16,693: **exit 0 全绿** — **B2 run `b2-20261223-143939`（14:39:39 → 15:22:27，HEAD `22a2c7b0`）exit 0 全绿**：observed=expected=**16,693**，passed=**16,676**，failed=**0**，errors=0，skipped=17，8/8 分片 rc=0/ran，plan sha `04213dd3a4906ae5…`，树 pre==post==post2（status 0 / diff 0），exit=0。
 
+
+
+## FINAL UPDATE — repair13 maintenance close (2026-12-23 16:01, supersedes earlier readings)
+
+Final session **`triangle-repair13`** (15:26:33 → 16:01:41, exit 0), H **round 8 `成立`** 15:41:06; final PDF
+**10 pages / 253,786 B / sha `40a010ac47c5abe9da9900dca33069976936445bee515955b1303937f8ae288f`**; receipt
+tex_sha256=06bc77f2…, pdf_sha256=40a010ac…, pages=10, pdf_bytes=253786; main.tex unchanged 39,941 B /
+06bc77f2…; MAPPING 12 rows, 7 defs File=main.tex, lean_enabled true, MAPPING.md 7856 B, appendix 5,672 B
+(short EN note 588 chars); ACCEPTANCE 8,480 B refreshed at 15:59:29 (P3/P4/P6/P9/P11/欠账 from live
+ledger); closing `can_close=true`, `failed=[]`, `unknowns=[]`, 7 pass + 1 na, `machine_pass=false` (na
+only), exit 0; tasks 1235 (1233 done / 2 cancelled); spend $17.90; `mapping_reading` pass under Lean ON
+and OFF. `demo/orientation-7` is the byte-identical final export; demo now holds only `my-research-6/`,
+`orientation-7/`, `PAPER-WALKTHROUGH.pptx`; docs moved to `docs/`. Full B2 16,693 green ran at HEAD
+22a2c7b0 before these docs/demo-only changes; after the relocation the repo-scan tests were rerun.
