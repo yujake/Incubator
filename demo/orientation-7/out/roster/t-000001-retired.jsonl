@@ -37,3 +37,5 @@
 {"at": "2026-12-23T11:33:23+08:00", "branch": "waiting_no_children", "name": "G-repair4-map", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "G", "seq": 37, "task_id": "t-001150"}
 {"at": "2026-12-23T11:33:23+08:00", "branch": "waiting_no_children", "name": "G-repair4-map", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "G", "seq": 38, "task_id": "t-001164"}
 {"at": "2026-12-23T11:33:24+08:00", "branch": "waiting_no_children", "name": "H1", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "H", "seq": 39, "task_id": "t-001192"}
+{"at": "2026-12-23T13:33:28+08:00", "branch": "waiting_no_children", "name": "H-repair12-r7", "owner": "t-000001", "reason": "repair12 第 3 步已交差（round 7 审校成立已落库，doc:000002 accepted），不再用", "role": "H", "seq": 40, "task_id": "t-001217"}
+{"at": "2026-12-23T13:33:46+08:00", "branch": "waiting_no_children", "name": "G-repair12-map", "owner": "t-000001", "reason": "repair12 第 1–2 步已交差（MAPPING/附录 7 条 definition File=main.tex、重编 PDF 254085 B、ACCEPTANCE 刷新），不再用", "role": "G", "seq": 41, "task_id": "t-001214"}

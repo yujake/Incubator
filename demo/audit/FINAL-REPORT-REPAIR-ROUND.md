@@ -1,5 +1,31 @@
 # Triangle 真机根因修复与收尾报告（2026-12-23，最终版）
 
+## Update — final state after user-reported follow-up defects (2026-12-23 13:35)
+
+This report was first written for the 11:33 close (`triangle-repair11`). Two further user-reported
+**system defects** were then fixed and the real machine was repaired in session **`triangle-repair12`**
+(13:23:34 → 13:35:02, exit 0), which supersedes the readings in §0 and §2:
+
+- **Concept/definition `File` in the paper appendix**: previously blank (`\texttt{}` for all 7 defs). Now
+  definition rows get the stating tex file (`main.tex`) from `mapping_cells`/`write_mapping`, the appendix
+  falls back to `main.tex` for legacy blanks; all 7 defs now `file=main.tex`; appendix note updated.
+- **Reader-Lean-mode md drift**: `MAPPING.json` records `lean_enabled`; `mapping_reading`/`sync_markdown`
+  use the recorded mode; legacy payloads accept either placeholder rendering. Verified `mapping_reading`
+  pass under both Lean ON and OFF; hand-edit still trips `md_drifted`.
+
+Final authoritative state (session `triangle-repair12`, H round 7 `成立` at 13:30:13, `documents.000002`
+accepted, reviewed sha `06bc77f2…`):
+- `main.tex` 39,941 B sha `06bc77f2…` (unchanged); `main.pdf` **10 pages / 254,085 B / sha `69b566be…`**;
+  COMPILE-RECEIPT pages=10, pdf_bytes=254085, tex_sha256=06bc77f2…, pdf_sha256=69b566be…; ACCEPTANCE 7,333 B.
+- MAPPING 12 rows, 7 definition rows `file=main.tex`, `lean_enabled: true`, MAPPING.md 7856 B, appendix 5783 B.
+- closing `can_close=true`, `failed=[]`, `unknowns=[]`, 7 pass + 1 na (`load_bearing`), `machine_pass=false`
+  (na only), mapping pass, H obligations pass, v-sign gate pass, delivery_risk ok, retire clean, programs
+  stopped, exit 0; tasks 1222 (1220 done / 2 cancelled); statements 74 (34 active / 40 abandoned).
+- tests: +4 regression tests → **16,692 collected**; new full B2 result appended below after the run.
+- the earlier `triangle-repair11` close, PDF 253,796 B and H round 6 remain as history in `sessions/`/`out/`.
+
+
+
 > 交付态：`projects/triangle` = `demo/orientation-7`；HEAD `5f20d118`（origin/master 同步）；工作树干净。
 > 最终收工会话：`triangle-repair11`（11:28:27 → 11:33:52，exit 0）。前序 `triangle-close5` 与 `triangle-repair1..10` 全部留档。
 

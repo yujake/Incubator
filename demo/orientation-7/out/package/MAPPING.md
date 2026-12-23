@@ -16,13 +16,13 @@
 
 | # | kind | label | env_no | ledger_id | ledger_kind | reviewed | optimized | proof_source | proof_no | file | lean_file | lean_target | citation_loc | citation_loc_reason | page_or_section | numeric_evidence | exhaustion_note | experiment_logs | experiment_code_hash | experiment_result | experiment_negation_kind | experiment_params | experiment_exit_code |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | definition | def:oriented | 1 | stmt:000071 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 8-11 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 2 | definition | def:digraph | 2 | stmt:000003 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 12-15 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 3 | definition | def:triangle | 3 | stmt:000005 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 16-19 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 4 | definition | def:sct | 4 | stmt:000022 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 20-23 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 5 | definition | def:independent | 5 | stmt:000047 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 24-27 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 6 | definition | def:orientation | 6 | stmt:000049 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 28-31 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
-| 7 | definition | def:regular | 7 | stmt:000072 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | （空） | （没填） | （没填） | source-quotes.md · line_range 32-35 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 1 | definition | def:oriented | 1 | stmt:000071 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） | source-quotes.md · line_range 8-11 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 2 | definition | def:digraph | 2 | stmt:000003 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） | source-quotes.md · line_range 12-15 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 3 | definition | def:triangle | 3 | stmt:000005 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） | source-quotes.md · line_range 16-19 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 4 | definition | def:sct | 4 | stmt:000022 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） | source-quotes.md · line_range 20-23 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 5 | definition | def:independent | 5 | stmt:000047 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） | source-quotes.md · line_range 24-27 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 6 | definition | def:orientation | 6 | stmt:000049 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） | source-quotes.md · line_range 28-31 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
+| 7 | definition | def:regular | 7 | stmt:000072 | concept | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） | source-quotes.md · line_range 32-35 |  |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
 | 8 | proposition | prop:WT | 1 | stmt:000064 | proposition | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | 本稿自证命题（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
 | 9 | theorem | thm:strong | 1 | stmt:000065 | theorem | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | 本稿自证定理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |
 | 10 | lemma | lem:density | 1 | stmt:000066 | lemma | 已签（判决：成立） | 已优化 | 我方证明 | 1 | main.tex | （没填） | （没填） |  | 本稿自证引理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置 |  | （非数值证明） | （非数值证明） |  |  |  |  |  |  |

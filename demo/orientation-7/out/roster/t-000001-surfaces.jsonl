@@ -40,3 +40,7 @@
 {"at": "2026-12-23T11:33:22+08:00", "kind": "release", "name": "B4", "owner": "t-000001", "seq": 40, "slot": "S06"}
 {"at": "2026-12-23T11:33:23+08:00", "kind": "release", "name": "G-repair4-map", "owner": "t-000001", "seq": 41, "slot": "S07"}
 {"at": "2026-12-23T11:33:24+08:00", "kind": "release", "name": "H1", "owner": "t-000001", "seq": 42, "slot": "S08"}
+{"at": "2026-12-23T13:24:07+08:00", "kind": "alloc", "name": "G-repair12-map", "owner": "t-000001", "seq": 43, "slot": "S01"}
+{"at": "2026-12-23T13:29:30+08:00", "kind": "alloc", "name": "H-repair12-r7", "owner": "t-000001", "seq": 44, "slot": "S02"}
+{"at": "2026-12-23T13:33:28+08:00", "kind": "release", "name": "H-repair12-r7", "owner": "t-000001", "seq": 45, "slot": "S02"}
+{"at": "2026-12-23T13:33:46+08:00", "kind": "release", "name": "G-repair12-map", "owner": "t-000001", "seq": 46, "slot": "S01"}

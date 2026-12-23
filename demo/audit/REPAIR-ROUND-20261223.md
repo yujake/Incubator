@@ -78,3 +78,56 @@ This is the audit addendum for the repair rounds after `triangle-close5` (the ea
 - **exit 0 全绿**: observed=expected=**16688**, passed=**16671**, failed=**0**, errors=0, skipped=17; all 8 shards rc=0/ran; tree pre==post==post2 (status 0 lines, diff 0 bytes).
 - Earlier B2 run `b2-20261223-114028` (HEAD `680208cf`) was red 1: `test_settings.py::test_the_remaining_occurrences_are_registered_and_cannot_grow` because the post-export demo commit made 26 historical sessions/runs/STATUS residue files newly tracked; fixed by registering those 26 historical hits in `_RESIDUE_REGISTER` (commit `5f20d118`, no criterion/assertion changed).
 - Full report: `temp/pptrework/FINAL-REPORT-REPAIR-ROUND.md` / `demo/audit/FINAL-REPORT-REPAIR-ROUND.md`; logs `temp/pptrework/b2_run25_final2.log`, `b2_run24_final.log`.
+
+## 6. Follow-up system defects after the first repair close (2026-12-23 afternoon, `triangle-repair12`)
+
+Two defects reported by the user after the first repair close (`triangle-repair11`) were investigated and fixed:
+
+1. **Appendix `File` empty for concept/definition rows** (user: “论文附录对应表对概念类的 File 没有写，查修”).
+   - Evidence before: `mapping-appendix.tex` definition rows ended in `& {\raggedright \texttt{}\par}`;
+     `MAPPING.json` 7 definition rows had `"file": ""`; `PM.mapping_cells(statement_id="000071")` returned
+     `cells.file=""` with source “定义行没有证明稿 ⇒ 这一格不适用（可留空）” and `_appendix_file_cell`
+     returned `row.file or ""` for definitions.
+   - Root cause: the definition-row branch of `mapping_cells` explicitly treated `file` as not applicable;
+     `write_mapping` did not fill it; the appendix renderer had no fallback for concept rows. The old
+     contract (“定义行免 file；空就是空”, tests `test_appendix_file_column_*`, `test_gmap... f`) encoded that
+     gap.
+   - Fix (no gate relaxation): definition rows now get `file` = the paper tex file that states the
+     definition (from the paper environment, normally `main.tex`) in `doc.mapping_cells`; `write_mapping`
+     fills empty definition `file` with `PC.TEX_NAME` (`main.tex`); `_appendix_file_cell` falls back to
+     `main.tex` for legacy blank definition rows; appendix note explains the concept-row File meaning.
+     `parse_rows` still accepts a raw definition row without `file` (writer normalizes), and a bad explicit
+     file is still checked by `_row_checks`.
+   - Real-machine repair (`triangle-repair12`, 13:23:34 → 13:35:02, exit 0): G rewrote mapping via the
+     product path; **all 7 definition rows** (`def:oriented`, `def:digraph`, `def:triangle`, `def:sct`,
+     `def:independent`, `def:orientation`, `def:regular`) now `file=main.tex` in `MAPPING.json` (8086 B,
+     `lean_enabled: true`), `MAPPING.md` 7856 B, `mapping-appendix.tex` 5783 B; `doc.paper_compile`
+     recompiled **10 pages / 254,085 B / sha `69b566bec3601931393b3bc756f6b4db491ecffb3453c6795e1dc90926e9b2f1`**;
+     receipt `tex_sha256=06bc77f2…` (main.tex unchanged), `pdf_sha256=69b566be…`, pages=10,
+     pdf_bytes=254085; `ACCEPTANCE.md` 7,333 B refreshed; H round 7 (`成立`, 13:30:13) verified the
+     appendix/MAPPING and `documents.000002` accepted; closing `can_close=true`, `failed=[]`,
+     `unknowns=[]`, 7 pass + 1 na, exit 0.
+   - Tests: `test_g_definition_rows_get_the_stating_tex_file` added; `test_f_definition_row_does_not_print_a_proof_manuscript`
+     updated to expect `main.tex` (still never prints a historical proof manuscript for concepts).
+
+2. **`MAPPING.md` drifted only by reader Lean mode** (user: “这很离谱，是系统缺陷”).
+   - Evidence: same `MAPPING.json`, `render_mapping_markdown` under Lean ON vs OFF differs only for blank
+     `lean_file`/`lean_target` cells: Lean ON prints `（没填）`, Lean OFF prints `（未开 Lean）`; the 12-row
+     render was 4716 B vs 4836 B. `_md_reading` re-rendered with the **reader's** current switch, and
+     `sync_markdown` did the same; an operator Lean-off `sync_markdown` overwrote G's Lean-on md, so the
+     Lean-on closing/H reported `md_drifted` while the Lean-off probe reported pass.
+   - Fix: `MAPPING.json` records `lean_enabled` (generation mode) at `write_mapping`; `mapping_reading`'s
+     `_md_reading` compares against the recorded mode; `sync_markdown` uses the recorded mode; legacy
+     payloads without the field accept either placeholder rendering (the rest is still compared
+     character-by-character); a hand-edited character still trips `md_drifted`.
+   - Verified on the real package: `mapping_reading` = `state=pass, problems=[]` under both
+     `AGENTFLOW_LEAN_ENABLED=1` and `=0`; MAPPING.md remained 7863 B under Lean-on after rewriting the
+     payload, then 7856 B after the definition File fix (content changes only from File cells/note).
+   - Tests: 3 new in `test_mapping_names_the_lean_artifact.py` (generation-mode both directions real-machine
+     write/read + sync; legacy payload accepts either placeholder; real hand-edit still drifted).
+   - Note: no gate criterion, test assertion, prompt or frozen golden was relaxed for this; prompt stays
+     p410 and no protected FC-27 file was added by this follow-up (the 8 protected files are the same as
+     the first repair round).
+
+Test count after both fixes: **16,692** collected (16,688 + 4 new tests). Final B2 after these changes is
+recorded in `FINAL-REPORT-REPAIR-ROUND.md` and the final chat report.

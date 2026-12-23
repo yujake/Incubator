@@ -1,6 +1,6 @@
 {
-  "total_usd": 35.0,
-  "updated_at": "2026-12-23T11:28:29+08:00",
+  "total_usd": 40.0,
+  "updated_at": "2026-12-23T13:23:36+08:00",
   "added": [
     {
       "kind": "set",
@@ -133,6 +133,13 @@
       "usd": 35.0,
       "by": "cli",
       "at": "2026-12-23T11:28:29+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 40.0,
+      "by": "cli",
+      "at": "2026-12-23T13:23:36+08:00",
       "note": "agentflow run-agent --budget-usd"
     }
   ]

@@ -172,9 +172,9 @@
         "是否在 k = n/2 处有更强的分类（哪些 k-正则图仍存在全局三角定向）尚未登记任何带签名的命题。"
       ],
       "status": "accepted",
-      "review_rounds": 6,
+      "review_rounds": 7,
       "review_verdict": "成立",
-      "reviewed_at": "2026-12-23T11:12:24+08:00",
+      "reviewed_at": "2026-12-23T13:30:12+08:00",
       "reviewed_by": "agent-H",
       "reviewed_paper_sha256": "06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e",
       "reviewed_paper_path": "out/package/main.tex",

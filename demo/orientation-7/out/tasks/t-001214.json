@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T13:29:11+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3327,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"repair12 第 1–5 步全部完成（未开新写作、未改正文内容）。\\n\\n(1) doc.mapping_cells 抽核（project=\\\".\\\"）：stmt:000071 → cells.file=\\\"main.tex\\\"、channel=\\\"\\\"、problems=[]、checked=true；sources.file=\\\"正文 main.tex:50 的定义环境（label='def:oriented'）—— 定义行没有证明稿，`file` 指定义所在的论文包内正文文件\\\"；索引四格（evidence_kind/path/sha256、v_signature）等按「非自有已签定理类」不适用为空，lean_file/lean_target/numeric_evidence/exhaustion_note 均空（通道为空）。另注：project 用 \\\"projects/triangle\\\" 被 bad_project 拒（工作区根已是项目根），改用 \\\".\\\" 成功（data.project=D:\\\\Incubator\\\\projects\\\\triangle）。\\n\\n(2) 用现有 12 行 rows（7 definition + 5 证明行：prop:WT 000064 / thm:strong 000065 / lem:density 000066 / cor:W 000067 / thm:lower 000068，proof_no 均 1）+ 现有 path_order（analysis_reports 000009 的 12 节点序）调 doc.write_mapping（Lean-on）：state=pass、problems=[]、rows=12、lean_enabled=true、lean_state=on_no_artifact（warnings 里 lean_on_but_no_artifact：开关开但盘上无 .lean 产物，不拦门）、order.checked=true（DAG 31 条边全前向）、order.problems=[]。自检：MAPPING.json 7 条 definition 的 file 全 == \\\"main.tex\\\"（def:oriented 000071 / def:digraph 000003 / def:triangle 000005 / def:sct 000022 / def:independent 000047 / def:orientation 000049 / def:regular 000072），其余 5 行 file/evidence/v_signature 与 path_order、lean_enabled:true 保持原样（MAPPING.json sha 966a66ae…→c0fed64c…）；mapping-appendix.tex 里 7 条 definition 行的 File 列均为 \\\\texttt{main.\\\\allowbreak{}tex}（不再是空白），sha 6ac0b14c…；MAPPING.md 第 19–30 行同步为 main.tex（Lean-on 渲染）。\\n\\n(3) doc.paper_compile 重编：pdflatex 2 runs，exit_codes=[0,0]，ok=true、problems=[]，pages=10、pdf_bytes=254085、pdf_fresh=true，compile_log=compile-20261223-132523.log。新 COMPILE-RECEIPT.json（sha 3ec3bbb8…）：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、pdf_sha256=69b566bec3601931393b3bc756f6b4db491ecffb3453c6795e1dc90926e9b2f1、pages=10、pdf_bytes=254085、compiled_at=2026-12-23T13:25:23+08:00、runs=2、exit_codes=[0,0]。**main.tex 未变**：编译前 fs.stat sha=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e（39941 B），与 receipt tex_sha256 一致。\\n\\n(4) ACCEPTANCE.md 四处更新（",
+ "payload_sha256": "7ce1b3c354cf9ef13afca711cf5131333fbae0f595d8a46611cb1a139f7919b5",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-001214"
+}

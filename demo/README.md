@@ -146,19 +146,20 @@ from the directory itself.
 ## Triangle demo: orientation-7 (2026-12-23, **final repair close**)
 
 This is the **final real-machine export** of `projects/triangle`, copied file-by-file after the repair round.
-The closing session is **`triangle-repair11`** (11:28:27 → 11:33:52, exit 0); the earlier close session
-`triangle-close5` and repair sessions `triangle-repair1` … `triangle-repair10` remain in `sessions/` as
+The final closing session is **`triangle-repair12`** (13:23:34 → 13:35:02, exit 0), after the first repair close
+`triangle-repair11` (11:28:27 → 11:33:52) and the earlier close session `triangle-close5`; repair sessions
+`triangle-repair1` … `triangle-repair12` remain in `sessions/` as
 history (several were operator-stopped while converging; they are not deleted or rewritten). The old
 2026-12-20 O7 export remains in git history before this replacement.
 
 | | |
 |---|---|
-| workspace / closing session | `projects/triangle`; close `triangle-repair11`; H review **round 6**; earlier `triangle-close5` + `triangle-repair1..10` |
-| paper | `out/package/main.pdf` — 10 pages, **253,796 B**, sha `1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f`; `main.tex` 39,941 B, sha `06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e`; `COMPILE-RECEIPT.json` pages=10, pdflatex, pdf_bytes=253796 |
-| ledger | statements **74** (active 34 / abandoned 40) · experiments 11 (active 8 / voided 3) · conjectures 17 · attack_plans 16 · dependencies 44 · documents 3 (2 research drafts + 1 accepted paper) · literature 4 · review_findings 7 (all fixed) · tasks 1213 (done 1211 / cancelled 2) · usage_ledger 5570 rows |
+| workspace / closing session | `projects/triangle`; close **`triangle-repair12`**; H review **round 7**; earlier `triangle-close5` + `triangle-repair1..11` |
+| paper | `out/package/main.pdf` — 10 pages, **254,085 B**, sha `69b566bec3601931393b3bc756f6b4db491ecffb3453c6795e1dc90926e9b2f1`; `main.tex` 39,941 B, sha `06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e`; `COMPILE-RECEIPT.json` pages=10, pdflatex, pdf_bytes=254085 |
+| ledger | statements **74** (active 34 / abandoned 40) · experiments 11 (active 8 / voided 3) · conjectures 17 · attack_plans 16 · dependencies 44 · documents 3 (2 research drafts + 1 accepted paper) · literature 4 · review_findings 7 (all fixed) · tasks 1222 (done 1220 / cancelled 2) · usage_ledger 5633 rows |
 | MAPPING | `out/package/MAPPING.json` / `MAPPING.md` / `mapping-appendix.tex`: 12 rows, `path_order` 12, rows and `path_order` both in paper order (C report `analysis_reports` 000009): defs `stmt:000071` / `stmt:000072`; proofs `stmt:000064..000068` are `proof_no=1` on the clean new F proofs (`F000009`, `F000014`, `F000013`, `F000012`, `F000016`) |
 | closing | **7 pass + 1 `na`** (`load_bearing`) · **`can_close=true`** · `failed=[]`, `unknowns=[]`, blocker_count=0 · `m_says_done=true` · `machine_pass=false` (only because of that `na`) · mapping pass/problems=[] · H obligations pass (3/3 closed) · v-sign gate pass (open_owed 0, sign_without_row 0, voided_after_sign 0) · `delivery_risk` state=ok/complete · retire clean · programs stopped · `review_acceptance.passed=true` · exit 0 |
-| spend / wall clock | task `usd` sum **$17.49** across the workspace history (initial run + five close rounds + repair rounds); wall clock 2026-12-22 18:41 → 2026-12-23 11:34 (with operator-guided stops); final run budget $35 |
+| spend / wall clock | task `usd` sum **$17.57** across the workspace history (initial run + five close rounds + repair rounds); wall clock 2026-12-22 18:41 → 2026-12-23 13:35 (with operator-guided stops); final run budget $40 |
 
 ### What is in the case
 
@@ -166,10 +167,10 @@ history (several were operator-stopped while converging; they are not deleted or
 |---|---|
 | `out/package/main.tex` · `main.pdf` | the 10-page paper: threshold `k=n/2` for global triangle orientations (upper bound via `stmt:000064→000065→000066→000067`; lower bound via the three-family construction `stmt:000068`; ordinary and strong-connectivity variants) |
 | `out/package/MAPPING.json` / `MAPPING.md` / `mapping-appendix.tex` | 12-row paper ↔ ledger ↔ proof-manuscript ↔ V-sign map (rows + `path_order` in C 000009 paper order) |
-| `out/package/ACCEPTANCE.md` / `ACCEPTANCE-TARGETS.json` | acceptance table refreshed to the repair-round receipts (`pdf_bytes=253796`, tex sha `06bc77f2…`, pages=10) |
-| `out/package/COMPILE-RECEIPT.json` | `tex_sha256=06bc77f2…`, `pdf_sha256=1a6dfe81…`, pages=10, pdf_bytes=253796, pdflatex |
+| `out/package/ACCEPTANCE.md` / `ACCEPTANCE-TARGETS.json` | acceptance table refreshed to the repair-round receipts (`pdf_bytes=254085`, tex sha `06bc77f2…`, pages=10) |
+| `out/package/COMPILE-RECEIPT.json` | `tex_sha256=06bc77f2…`, `pdf_sha256=69b566be…`, pages=10, pdf_bytes=254085, pdflatex |
 | `out/package/source-quotes.md` · `LIT.md` · `ai-disclosure.tex` | quotation/literature/disclosure appendix inputs |
-| `out/report/000002-review.md` · `h-review-ledger.jsonl` | H's review report and ledger (round 6 at 11:12:25: `成立`; all 7 findings fixed, 0 open) |
+| `out/report/000002-review.md` · `h-review-ledger.jsonl` | H's review report and ledger (round 7 at 13:30:13: `成立`; all 7 findings fixed, 0 open; earlier round 6 at 11:12:25 also `成立`) |
 | `out/report/STATUS-20261223-1133.md` · `STATUS-*.md` · `repair9-closing-t000001*.md` | status snapshots and M's closing readouts; `m-verdicts.jsonl` holds the `goal_met=true` verdict behind `can_close=true` |
 | `out/vsigns/` · `verifications/` | V signatures and ledgers (incl. `stmt:000071/000072/000073`, new F proofs `F000009/12/13/14/16`, and exp:000008/000009 成立) |
 | `out/experiments/000008` · `000009` · `000010` | exhaustive-search reports for the `n≤7` validation, the signed main paths, and the cross-check |
@@ -180,8 +181,9 @@ history (several were operator-stopped while converging; they are not deleted or
 
 ### Gate and review
 
-The authoritative normal close is the final `conductor.closing(goal_met=True)` in session `triangle-repair11`
-(2026-12-23 11:32:22, `out/report/STATUS-20261223-1133.json` + `m-verdicts.jsonl`):
+The authoritative normal close is the final `conductor.closing(goal_met=True)` in session **`triangle-repair12`**
+(2026-12-23 13:34:25, `out/report/STATUS-20261223-1334.json` + `m-verdicts.jsonl`; the previous close
+`triangle-repair11` at 11:32:22 remains in `sessions/` as history):
 
 - `can_close=true`, `closable=true`, `m_says_done=true`, `failed=[]`, `unknowns=[]`, blocker_count=0;
 - eight cells: `acceptance`, `artifact_ledger`, `contradictions`, `delivery`, `literature_pending`, `substance`,
@@ -191,14 +193,18 @@ The authoritative normal close is the final `conductor.closing(goal_met=True)` i
 - **`machine_pass=false` is expected**: `machine_pass` is the eight-cell axis and `load_bearing` is `na`
   (the paper's main claims are `pre_theorem`/V-signed text proofs, not `grade=theorem` machine assertions).
   `na` is neither pass nor fail and is excluded from the denominator; `overrode` records this one gap.
-- H reviewed **6 rounds**; round 6 (11:12:25) is `成立` against the current `main.tex` sha `06bc77f2…`;
+- H reviewed **7 rounds**; round 7 (13:30:13) is `成立` against the current `main.tex` sha `06bc77f2…`;
   `documents.000002` is `accepted`, `review_verdict=成立`, `reviewed_paper_sha256=06bc77f2…`.
-- **Lean-on caveat (important for re-running read-only tools):** `MAPPING.md` is generated under
-  `AGENTFLOW_LEAN_ENABLED=1` (the mode the runs and H/M closing used; 7863 B). `papermapping.mapping_reading`
-  renders different columns when Lean is OFF, so a Lean-off reader will report `md_drifted` on the same
-  package. Run the gate with Lean ON, as below. This exact mismatch cost several repair rounds and is why
-  the final closing had to be re-read under the Lean-on environment.
-
+- **Lean-on / reader-environment caveat (fixed 2026-12-23 afternoon):** `MAPPING.json` now records
+  `"lean_enabled": true` (written by `write_mapping`), and `mapping_reading` compares `MAPPING.md`
+  against the render for the **recorded generation mode**, not the reader's current `AGENTFLOW_LEAN_ENABLED`.
+  Legacy payloads without that key accept either of the two placeholder renderings. `sync_markdown` also
+  uses the recorded mode. So the same package now reads `md_state=present` under both Lean ON and OFF
+  (verified on this export); the re-derive command below can be run in either mode. This was a real
+  system defect: before the fix, a Lean-off `sync_markdown` overwrote the Lean-on `MAPPING.md` (placeholders
+  `（未开 Lean）` vs `（没填）`) and only the Lean-on closing saw `md_drifted` while a Lean-off probe saw pass.
+  The final run itself still executed with Lean ON. Regression tests: 3 in `test_mapping_names_the_lean_artifact.py`
+  (`accepts either` legacy, stored-mode both directions, hand-edit still drifts).
 ### What the repair round fixed (all disclosed, all on the live workspace)
 
 1. **MAPPING load-bearing definitions** — `def:oriented` now points to the newly opened, V-signed, reviewed
@@ -215,8 +221,9 @@ The authoritative normal close is the final `conductor.closing(goal_met=True)` i
    (6) stale `ACCEPTANCE.md` pdf_bytes. G revised `main.tex` (deleted the meta sentences, rewrote def:sct
    as suggested, removed unused macros) and added two natural `\ref`s to earlier definitions
    (`def:triangle` / `def:regular`) so `mapping_env_basis_missing` clears without re-adding meta discourse;
-   recompiled to 10 pages / 253,796 B / sha `06bc77f2…`; H verified all three fixed in round 5 review and
-   round 6 judged `成立`; ACCEPTANCE was refreshed to the receipt.
+   recompiled (round 6: 10 pages / 253,796 B); H verified all three fixed in round 5 review and round 6 judged
+   `成立`; ACCEPTANCE was refreshed to the receipt (round 7 recompiled to 10 pages / 254,085 B after the
+   definition File fix below).
 4. **New F proofs / pointer alignment** — the canonical proofs for `stmt:000064..000068` are the clean new
    F manuscripts (`F000009`, `F000014`, `F000013`, `F000012`, `F000016`; old `000002`/`000053` references
    are gone from the canonical `proof_text`), `proof_no=1`, and MAPPING rows + appendix are in C 000009
@@ -230,6 +237,31 @@ The authoritative normal close is the final `conductor.closing(goal_met=True)` i
    it was deliberately not repaired** — it remains disclosed in the audit reports.
    Prompt version was bumped p409 → **p410** (S-4 teaching) with digests/goldens/HISTORY/ROLE-GUIDE/warm/pins
    re-frozen; test count collected **16,688**.
+
+### Follow-up system defects fixed after the first repair close (2026-12-23 afternoon, session `triangle-repair12`)
+
+1. **Appendix `File` column empty for concept/definition rows (user: “概念类的 File 没有写”).**
+   Root cause: `mapping_cells` told G `file` was “不适用（可留空）” for definition rows; the 7 definition
+   rows in `MAPPING.json` therefore had `file=""`; `_appendix_file_cell` passes through `row.file` for
+   definitions → the appendix printed `\texttt{}` for all 7 concept/definition rows. Fix: definition rows
+   now get `file` = the tex file that states the definition (from the paper environment; normally
+   `main.tex`), both from `doc.mapping_cells` and from the `write_mapping` writer default; the appendix
+   renderer falls back to `main.tex` for legacy blank definition rows; the appendix note explains the
+   concept-row `File` meaning. Real-machine result: all 7 definition rows
+   (`def:oriented`, `def:digraph`, `def:triangle`, `def:sct`, `def:independent`, `def:orientation`,
+   `def:regular`) now have `file=main.tex` in `MAPPING.json`; `mapping-appendix.tex` prints `main.tex`
+   in their File cells; `MAPPING.md` 7856 B / `MAPPING.json` 8086 B; `doc.paper_compile` produced
+   10 pages / **254,085 B** / sha `69b566be…`; receipt `tex_sha256=06bc77f2…` (main.tex unchanged),
+   `pdf_sha256=69b566be…`, pages=10, pdf_bytes=254085; `ACCEPTANCE.md` refreshed (7,333 B); H round 7
+   `成立` at 13:30:13; closing `can_close=true`, `failed=[]`, 7 pass + 1 na, exit 0.
+   Regression tests: `test_g_definition_rows_get_the_stating_tex_file` + updated appendix contract tests.
+2. **`MAPPING.md` drifted only by reader Lean mode (user: “很离谱，是系统缺陷”).** See the Lean-on /
+   reader-environment caveat above. Fixed in the same code commit: stored `lean_enabled` generation mode
+   in `MAPPING.json`, mode-aware `sync_markdown` / `_md_reading`, legacy dual-render acceptance; verified
+   `mapping_reading=pass` under both Lean ON and OFF on this export; 3 new tests. No gate criterion or
+   assertion was weakened; `md_drifted` still catches a hand-edited character.
+
+Test count after both fixes: **16,692** collected (16,688 + 4 new tests).
 
 ### Evidence strength and disclosed residuals (read before quoting)
 
@@ -260,7 +292,7 @@ The authoritative normal close is the final `conductor.closing(goal_met=True)` i
 ```bash
 # from the repository root; the close ran with Lean ON (MAPPING.md is Lean-on generated)
 AGENTFLOW_LEAN_ENABLED=1 python -m agentflow --root ./demo/orientation-7 closing \
-  --project-dir . --sid triangle-repair11 --cap-usd 35 \
+  --project-dir . --sid triangle-repair12 --cap-usd 40 \
   --goal "triangle 最终收工：八格全过、can_close=true" --goal-met --no-index
 ```
 
@@ -271,4 +303,8 @@ rendering) even though the final closing and H round 6 both read the package wit
 
 ### Final test run
 
-Full B2 (`b2-20261223-122514`, HEAD `5f20d118`): **exit 0 全绿** — observed=expected=**16,688**, passed **16,671**, failed **0**, errors 0, skipped 17, all 8 shards `rc=0/ran`, plan sha `198c41a519f851bc…`, tree `pre==post==post2`. The first B2 (`b2-20261223-114028`, HEAD `680208cf`) was red 1 (`test_settings` residue register: 26 newly tracked historical demo files); fixed by registering those 26 historical hits in `5f20d118` with no criterion change. See `audit/FINAL-REPORT-REPAIR-ROUND.md` for the full report.
+The full B2 after both follow-up system fixes is recorded in `audit/FINAL-REPORT-REPAIR-ROUND.md`
+and the final chat report (run id begins `b2-20261223-`); the previous full run
+`b2-20261223-122514` (HEAD `5f20d118`) was **exit 0 全绿** — 16,688 observed=expected, 16,671 passed,
+0 failed, 0 errors, 17 skipped, all 8 shards `rc=0/ran`, tree stable. The current follow-up adds 4
+regression tests (expected **16,692**) and is a new full run; see the report for its verdict.

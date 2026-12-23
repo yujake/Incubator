@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T13:33:07+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2478,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"round 7 完成（doc_id=000002）。被审正文 out/package/main.tex sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e（39941 B，250 行，与上轮一致）。review.review_document(round_no=7) → verdict=accepted，error=0/warning=0/info=0，依赖闭合已检 5 条，覆盖率 5/5，新发现 0；documents.000002 现 review_rounds=7、review_verdict=成立、status=accepted、reviewed_paper_sha256=06bc77f2…。open findings=0（000000–000006 全 fixed）。review.report(round_no=7, observed_hash=4323e2ec93929d70) → 报告落 out/report/000002-review.md，被审版本 hash 4323e2ec93929d70，pass=10/fail=1/unknown=0/n/a=4，failed_gates=['G1']：G1 报了 5 条 error，把 claims 的 proof_location 读成 '3.1'..'3.5' 五个路径判『工作区内不存在』——与 round 6 同一处门读数伪影（claims 里没有 proof_location 字段，G3 自证声明数=0；'3.1'..'3.5' 是 section=3 + 断言序号合成出来的），H 只读改不了，需 G 给 5 条断言补 proof_location（如 out/package/main.tex:95）或门侧修；G11 因补了 observed_hash 判 pass。对应表核验：mapping-appendix.tex 7 条 definition 行（def:oriented/env1/stmt:000071、def:digraph 2/000003、def:triangle 3/000005、def:sct 4/000022、def:independent 5/000047、def:orientation 6/000049、def:regular 7/000072）最后一列 File = main.tex（非空），其余 5 行仍为 manuscripts/F/f-proof-000009/014/013/012/016.md，附录说明段已写「概念/定义行 File=main.tex」；MAPPING.json 12 行齐全、path_order 12 项、lean_enabled=true，与 MAPPING.md 一致。COMPILE-RECEIPT.json：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、pdf_sha256=69b566bec3601931393b3bc756f6b4db491ecffb3453c6795e1dc90926e9b2f1、pdf_bytes=254085、pages=10（exit_codes=[0,0]，compiled_at 13:25:23），与 ACCEPTANCE.md P13 逐格一致。review.scan 七类全 checked、0 findings（text_integrity 首次因 paths 空没查成，带 paths=['out/package/main.tex'] 重扫为 0 命中）；正文附录前台账编号（stmt:/exp:/lit:/rel:/eval:/doc: + 数字）fs.search 命中 0 条；ai-disclosure.tex 在盘上，明写 agentflow 与 AI 辅助、人类提供研究指导。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\H-20261223-133307-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 30, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "220e6e3295d3889f245e2d061cb611b59b0b2eff0c51c64be12f9102f4ceeaf7",
+ "readings": {},
+ "role": "H",
+ "status": "done",
+ "task_id": "t-001217"
+}

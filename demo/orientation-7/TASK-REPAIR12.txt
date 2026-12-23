@@ -1,0 +1,13 @@
+triangle 修复收尾（repair12，sid=triangle-repair12；墙钟 900s）：用户新缺陷「论文附录对应表对概念类的 File 没有写」。代码已修好（`papermapping`：定义/概念行的 `file` 不再留空，写侧填定义所在正文 `main.tex`、`doc.mapping_cells` 按正文环境给 `main.tex`、附录旧空值也回落 `main.tex`）；请按产品写口把真机包更新并正常收工。**不要改代码/判据/测试，不要手改 data/MAPPING/正文**。
+
+【盘上现状（lead 已读/已改）】
+- `out/package/MAPPING.json` 现 12 行：7 条 `kind=definition`（def:oriented 000071 / def:digraph 000003 / def:triangle 000005 / def:sct 000022 / def:independent 000047 / def:orientation 000049 / def:regular 000072）的 `file` 仍是空串；其余 5 行正常。顶层已有 `path_order`（C 000009 序）与 `lean_enabled: true`（Lean-on 生成标记，勿删）。`MAPPING.md` 7863 B（Lean-on 渲染，含「（没填）」占位）。
+- `out/package/mapping-appendix.tex`：7 条 definition 行最后一列 File 是 `\texttt{}` 空白（用户指出的缺陷）；其余行正常。
+- `main.tex` 39,941 B sha 06bc77f2…（H round 6 成立、documents.000002 accepted/reviewed sha 06bc77f2…）；main.pdf 253,796 B sha 1a6dfe81…；ACCEPTANCE 6,805 B；`mapping_reading`（Lean-on）目前 pass（因旧数据 file 空不被当问题）——本次要让定义行 File 真正写上。
+- 代码现状（lead 已改，未 commit）：`mapping_cells` 对定义行按正文环境给 `file=main.tex`；`write_mapping` 对定义行空 `file` 补 `main.tex`；`_appendix_file_cell` 对定义行空 `file` 回落 `main.tex`；附录说明段已加「概念/定义行填定义所在正文 main.tex」。测试已过（gmap/appendix/mapping/lean-artifact 等）。
+【请按顺序】
+1) G：先 `doc.mapping_cells` 抽核一条定义行（如 stmt:000071）确认 `cells.file=="main.tex"`、来源写正文定义环境；然后用**现有 12 行**（从盘上 MAPPING.json 读 rows）与现有 `path_order` 调 `doc.write_mapping`（或 G 的合法重写口）重写三份对应表 —— 要求 7 条 definition 的 `file` 全变成 `main.tex`，其余行内容不变，`mapping_reading`（Lean ON）pass/problems=[]，MAPPING.md 同步（仍 Lean-on 渲染，勿用 Lean-off sync）。G 写后自检 `mapping-appendix.tex` 里 definition 行 File 列出现 main.tex。
+2) G：`doc.paper_compile` 重编（appendix 变了；main.tex 应不变仍 06bc77f2…；PDF 页数/字节/sha 可能变 → 读新 COMPILE-RECEIPT）。按新 receipt 刷新 `out/package/ACCEPTANCE.md`（pdf_bytes/pdf_sha256/tex_sha256/pages/时间注 repair12「概念定义行 File=main.tex」；不改回执/正文）。
+3) 派 H：核 `mapping-appendix.tex` 7 条概念/定义行 File=main.tex（不再是空）、附录说明与 MAPPING.json 一致；对当前 main.tex（sha 应仍 06bc77f2…）出 round 7 review.report/ review_document（verdict=成立；documents.000002 accepted/reviewed sha 保持当前 main.tex sha；如 H 认为需 verify_fixes/记录，按 H 口径做）；确认无 open finding。
+4) M：`conductor.closing(goal_met=False)` 复读：mapping pass、H 当前、v_sign/delivery、retire 干净、programs 停；全清后 `conductor.closing(goal_met=True, basis="repair12：用户新缺陷概念行 File 空 → 写侧/mapping_cells/附录回落 main.tex；7 条 definition 已填；新 PDF/receipt/ACCEPTANCE/H round7/ closing")` → final；报新 main.tex sha、main.pdf 页数/字节/sha、receipt 四格、7 条 definition File 读数、H verdict、closing can_close/failed/unknowns/八格/machine_pass 口径。
+【禁止】改 gate/判据/测试；手改 data/MAPPING/main.tex/回执；再开 B/F 写作；把空 File 说成已修；`--no-selfheal` 已由启动参数带上（旧任务/自愈项已清）。若 900s 内有 blocker，如实报告盘上状态。
