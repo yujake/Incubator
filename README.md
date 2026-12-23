@@ -696,7 +696,7 @@ what it produces. The following are stated rather than hidden:
   `proof_no=1`; H round-5 findings 000004/000005/000006 fixed (paper text + ACCEPTANCE + recompile).
   Framework root fixes: block-residue handoff closure, pending-sign/same-body registration,
   definition-provenance gate, D-1/D-4 dispatch, S-4 independent `no_longer_needed` necessity judgement
-  (`abandonnecessity.py`, three new refusal codes, prompt **p410** re-frozen), F5/F7 closing-text
+  (`abandonnecessity.py`, three new refusal codes, prompt **p410** re-frozen; after repair12 the M prompt was bumped **p411** — 不可为清 pending 轻举妄动、不得终止真研究、只有重复劳动可放弃、算力充足多开子智能体; teaching-only, no real run after p411), F5/F7 closing-text
   fidelity, F8 experiment replacement chain; **F6 affects only old workspaces and was deliberately not
   repaired** per the user's decision. **Two follow-up system defects fixed after the first repair close:**
   (1) **concept/definition `File` blank in the paper appendix** — `mapping_cells` called it “不适用（可留空）”
@@ -706,7 +706,7 @@ what it produces. The following are stated rather than hidden:
   H round 7 `成立`. (2) **`MAPPING.md` reader-Lean-mode drift** — `MAPPING.json` now records
   `lean_enabled` at generation; `mapping_reading` / `sync_markdown` use the recorded mode (legacy payloads
   accept either placeholder rendering), so Lean ON and OFF readers both see `md_state=present`; a
-  hand-edit still trips `md_drifted`. Tests +4 → **16,692** collected. **Caveats that do not go away:**
+  hand-edit still trips `md_drifted`. Tests +4 → **16,692** collected; the p411 teaching test makes **16,693**. **Caveats that do not go away:**
   `machine_pass=false` is the `na` rule, not a pass; `statements_unsigned=2` (`unreadable` class,
   non-blocking) plus 4 unsigned drafts; 4 non-gate acceptance-table number mismatches; 4 synthetic
   pending-attack conjectures; F6 old-workspace residual; and **FC-27 human review remains required** —

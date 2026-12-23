@@ -93,3 +93,26 @@ accepted, reviewed sha `06bc77f2…`):
   `AGENTFLOW_LEAN_ENABLED=1 python -m agentflow --root ./demo/orientation-7 closing --project-dir . --sid triangle-repair11 --cap-usd 35 --goal "triangle 最终收工：八格全过、can_close=true" --goal-met --no-index`
   期望 `pass (exit 0)`、7 pass + 1 na、`failed=[]`、`can_close=true`、`machine_pass=false`、mapping pass、retire clean、programs stopped。
 - commits：`2d116852`（agentflow 根因+新缺陷修复，51 files）→ `680208cf`（demo 最终导出 + README/audit，547 files）→ `5f20d118`（B2 后补 demo 残渣登记）；`origin/master` 已同步到 `5f20d118`（B2 通过后如再改文档将追加一笔 docs-only commit 并 push）。
+
+
+## Follow-up 2 — M prompt p411 (anti-reckless-abandonment; user concern, 2026-12-23 afternoon)
+
+User: worried M might recklessly abandon tasks to reduce pending; prompt must say: 不可轻举妄动；不得终止真研究；
+不得认为 pending 数量多就是坏的；能放弃的只有重复劳动；算力充足，不要害怕多开子智能体。
+
+M skill “交差之前：全量看 pending” rewritten (agent_skills.py): pending 多不是坏读数 (work in flight,
+not debt/KPI; triage only prioritises); 不可轻举妄动；不得终止真研究 (open propositions/directions/unfinished
+proofs/exploratory plans kept and advanced or honestly handed over; no abandonment/void/stop to kill them);
+能放弃/撤销的只有重复劳动 (duplicate derivations/manuscripts covered by a signed proof or equivalent route,
+duplicate registrations/experiments, stale copies, safely mergeable duplicate board items — with honest
+basis; never disguise math error/difficulty as no_longer_needed); 算力充足，不要害怕多开子智能体 (split by
+write-set, summon_many multi-instance; don't serialise/under-dispatch to save budget or avoid pending
+growth). Old “边角概念、旧证据、论文未引用的旧稿、凑数项 ⇒ 优先放弃” removed; adopt_claim / necessity
+judgement / can_close/machine_pass discipline kept. Prompt p410 → **p411**; digests/goldens/HISTORY/
+ROLE-GUIDE/F literals/warm/pins/facts re-frozen; M_policy untouched; M_prompt caps pass; keyset 15.
+New test `test_m_prompt_protects_real_research.py` guards rendered M prompt (1 test). Teaching-only; all
+real-machine runs above executed on p410.
+
+B2 follow-up: run `b2-20261223-134626` (HEAD fa76c85d, 16,692) was red 1 — English appendix note length
+699 > 600 after File clarification; EN note shortened to 588 (ZH 288 unchanged); final full B2 at 16,693
+appended after the run / in the final chat report.

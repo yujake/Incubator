@@ -131,3 +131,32 @@ Two defects reported by the user after the first repair close (`triangle-repair1
 
 Test count after both fixes: **16,692** collected (16,688 + 4 new tests). Final B2 after these changes is
 recorded in `FINAL-REPORT-REPAIR-ROUND.md` and the final chat report.
+
+
+## 7. M prompt p411 — do not recklessly abandon real research; spawn subagents (user concern)
+
+After the repair12 close, the user asked that the prompt state explicitly: M must not act rashly, must not
+terminate real research, must not treat a large pending count as bad, may abandon only duplicate labour,
+and should not fear spawning more subagents because compute is ample.
+
+The M skill “交差之前：全量看 pending” was rewritten (agent_skills.py):
+- `pending 多不是坏读数`: pending is work in flight, not debt/KPI; triage only sets priority.
+- `不可轻举妄动；不得终止真研究`: open propositions, directions, unfinished proofs, exploratory plans must
+  be kept and advanced or honestly handed over; no `no_longer_needed`/`difficulty`/`void_items`/stop to kill them.
+- `能放弃/撤销的只有重复劳动`: duplicate derivations/manuscripts covered by a signed proof or equivalent
+  route, duplicate registrations/experiments, stale copies, safely mergeable duplicate board items — still
+  with honest basis; real math errors/difficulty are never disguised as `no_longer_needed`.
+- `算力充足，不要害怕多开子智能体`: split by write-set, use `summon_many` with multiple instances, don't
+  serialise/under-dispatch to save budget or avoid pending growth; budget/wall-clock are safety valves,
+  not reasons not to dispatch.
+- removed the old “边角概念、旧证据、论文未引用的旧稿、凑数项 ⇒ 优先放弃” guidance; kept adopt_claim /
+  independent necessity judgement / `can_close`/`machine_pass` discipline.
+Prompt p410 → **p411**; digests, goldens, PROMPT-HISTORY, ROLE-GUIDE, F literals, warm cache, pins and
+facts ledger re-frozen; M_policy untouched (cap 26,885), M_prompt caps still pass; keyset still 15.
+New test `tests/test_m_prompt_protects_real_research.py` asserts the rendered M prompt contains the four
+protections and none of the old abandon-to-clear guidance. Teaching-only: no real-machine run after p411.
+Tests: prompt/golden/caps/reading-map/mapping/appendix batch 239 passed; collected 16,692 → **16,693**.
+
+B2 follow-up: run `b2-20261223-134626` (HEAD fa76c85d, 16,692) was red 1 — the earlier File clarification
+had pushed the English appendix note to 699 chars (>600); shortened to 588 chars; a new full B2 at
+16,693 was then run (verdict appended below / in FINAL-REPORT-REPAIR-ROUND.md).

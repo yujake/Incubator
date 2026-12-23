@@ -235,8 +235,14 @@ The authoritative normal close is the final `conductor.closing(goal_met=True)` i
    three new refusal codes, fail-closed); F5/F7 closing-text fidelity; F8 experiment replacement chain.
    **F6 was verified to affect only old workspaces (sylow-3, lp-ball), so per the user's “旧工作区不必理会”
    it was deliberately not repaired** — it remains disclosed in the audit reports.
-   Prompt version was bumped p409 → **p410** (S-4 teaching) with digests/goldens/HISTORY/ROLE-GUIDE/warm/pins
-   re-frozen; test count collected **16,688**.
+   Prompt version was bumped p409 → **p410** (S-4 teaching) for the repair runs, with digests/goldens/HISTORY/
+   ROLE-GUIDE/warm/pins re-frozen. After the real-machine repair12 close, the user asked for explicit
+   M-prompt teaching against recklessly abandoning tasks to shrink pending: prompt bumped **p410 → p411**
+   (M skill pending-triage block rewritten: pending 多不是坏读数; 不可轻举妄动/不得终止真研究; 能放弃/撤销的
+   只有重复劳动; 算力充足、不要害怕多开子智能体; old “边角/旧证据/凑数项优先放弃” removed; tool discipline
+   kept). p411 is a teaching/refreeze change only — no real-machine run was executed after it. Test count
+   collected: 16,688 after the first repair close; 16,692 after the two follow-up system fixes; 16,693 after
+   the p411 teaching test.
 
 ### Follow-up system defects fixed after the first repair close (2026-12-23 afternoon, session `triangle-repair12`)
 
@@ -262,6 +268,20 @@ The authoritative normal close is the final `conductor.closing(goal_met=True)` i
    assertion was weakened; `md_drifted` still catches a hand-edited character.
 
 Test count after both fixes: **16,692** collected (16,688 + 4 new tests).
+
+3. **M must not recklessly abandon real research to reduce pending (user concern, prompt p411).** The M
+   skill “交差之前：全量看 pending” was rewritten: pending is active work in flight, not debt or a KPI;
+   value triage only prioritises; open propositions/directions/unfinished proofs/exploratory plans must be
+   kept and advanced or honestly handed over; **only duplicate labour** (duplicate derivations/manuscripts
+   already covered by a signed proof or equivalent route, duplicate registrations/experiments, stale copies,
+   safely mergeable duplicate board items) may be abandoned/withdrawn, with honest basis; and **compute is
+   ample — do not fear spawning more subagents** (split by write-set, `summon_many` with multiple instances;
+   do not serialise or under-dispatch to save budget or avoid pending growth). The old “边角概念、旧证据、
+   论文未引用的旧稿、凑数项 ⇒ 优先放弃” guidance is removed. Tool discipline (`adopt_claim`, independent
+   `no_longer_needed` check, `can_close`/`machine_pass`) is kept. Prompt **p411**, digests/goldens/HISTORY/
+   ROLE-GUIDE/warm/pins/facts re-frozen; M_policy untouched; M_prompt caps still pass; new test
+   `test_m_prompt_protects_real_research.py` guards the rendered M prompt. p411 is teaching-only: the
+   real-machine runs above executed on p410.
 
 ### Evidence strength and disclosed residuals (read before quoting)
 
@@ -303,8 +323,11 @@ rendering) even though the final closing and H round 6 both read the package wit
 
 ### Final test run
 
-The full B2 after both follow-up system fixes is recorded in `audit/FINAL-REPORT-REPAIR-ROUND.md`
-and the final chat report (run id begins `b2-20261223-`); the previous full run
-`b2-20261223-122514` (HEAD `5f20d118`) was **exit 0 全绿** — 16,688 observed=expected, 16,671 passed,
-0 failed, 0 errors, 17 skipped, all 8 shards `rc=0/ran`, tree stable. The current follow-up adds 4
-regression tests (expected **16,692**) and is a new full run; see the report for its verdict.
+- First full B2 after the repair12 export (run `b2-20261223-134626`, HEAD `fa76c85d`): observed=expected=
+  16,692, passed 16,691, **1 failed** — `test_paper_tables_are_generated_from_the_ledger.py::
+  test_a_the_single_appendix_table_is_six_columns_and_the_note_is_short`: the File clarification had
+  pushed the English appendix note to 699 chars (>600 cap). Fixed by shortening the EN note to 588 chars
+  (ZH 288 unchanged) in commit `…` (p411 commit); no cap/assertion was relaxed.
+- A new full B2 after the note fix + p411 (expected **16,693**) was run; its verdict is in
+  `audit/FINAL-REPORT-REPAIR-ROUND.md` and the final chat report. The prior full run
+  `b2-20261223-122514` (HEAD `5f20d118`, 16,688) was exit 0 全绿 and remains as history.
