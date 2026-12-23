@@ -431,11 +431,6 @@ def proof_text_manuscript_sign_gate(store: Any, *, proof_text: Any,
     台账读不出来 ⇒ `checked=False` + 拒绝（"没查成"不是"没有签"，两者都不放行，但
     理由必须分开）。
 
-    ## 为什么行不存在也拒绝
-    新建一条命题时先落"没有正文"的猜想行拿号、V 审稿签字、再把正文交回来（今晚 14:16
-    的现场就是这个顺序）；正文与命题同一次落库且没有号，就无从有"盖住它的台账签"。
-    放行它等于把"先签后登记"折成"没签也能登记"。
-
     返回（键集合固定）：`{checked, required, ok, refused, reason, statement_id,
     proof_no, sha256, covering}`。`covering` 是命中的台账行摘要（`verification_id` /
     `manuscript`），给读的人核对"是哪一份稿上的签"。
@@ -569,6 +564,12 @@ def proof_text_manuscript_sign_gate(store: Any, *, proof_text: Any,
         any_cover.append(one)
         if one["manuscript"]:
             covers.append(one)
+    if not covers and not any_cover:
+        _pending = _VS.pending_sign_covers(store, sha=sha, statement_id=out["statement_id"], manuscript_path=str(manuscript_path or ""), sign=sign)
+        if not _pending.get("checked"):
+            out.update(checked=False, ok=False, refused=PROOF_TEXT_NEEDS_MANUSCRIPT_SIGN, reason=("pending 台账读不出来（" + str(_pending.get("why") or "没有读数") + "）⇒ 判不了未在册签的覆盖行（没查成不是通过）"))
+            return out
+        covers = list(_pending.get("covers") or [])
     out["covering"] = covers[:5]
     if not covers:
         if any_cover:

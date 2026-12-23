@@ -154,9 +154,9 @@ _VERSION_ARTIFACTS: dict[str, str] = {
     #: 2026-12-20：V 审稿 proof_no 完全退场（`verify.verify_proof` 删该参数、签不写它）
     #: ⇒ V 提示词/工具声明改动后抬版 p400→p401，按官方流程重冻 agent/tool golden 与 F 字面冻结面，并重跑两档 prompt cache。
     "tests/fixtures/prompt_cache_warm.json":
-        "8bce18d472058e0ef75a6592f195c820a8834aabb2042d58162b2ed7a3034300",
+        "e49e5d6d625c0ab49c16f304417355815e67e7de4ced63f0e1d4c47e802796de",
     "tests/golden/agent_surface_snapshot.json":
-        "9cdedfdb23991b76aff878f7b38e56e1e780e5f6bc011c4617db0b3e95848fd4",
+        "4afff64bd498ced5b8b58707e1d6279e93462d2c914918acc6ef2a7e15ae8599",
     "tests/golden/tool_surface_snapshot.json":
         "09fcbf2c3052768999316f65c780ce2134fefb3176ae6a48121f0c44e933d8b4",
 }

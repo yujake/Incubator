@@ -866,6 +866,31 @@ ENV_BASIS_KINDS: tuple[str, ...] = ("corollary", "proposition", "lemma")
 ENV_BASIS_MISSING = "mapping_env_basis_missing"
 BASIS_KINDS: tuple[str, ...] = (ENV_BASIS_MISSING,)
 
+#: 台账定义出处那一组（2026-12-23，DEFINITION-PROVENANCE）。
+#:
+#: 判据本体只有 `definitioncoverage.ledger_definition_coverage` / `blocking` 一处
+#: （`write_package` 的写前门用的就是它）。此前只有写口调它：MAPPING 落盘之后台账
+#: 再把被映射的 concept/definition 标成 abandoned（`projects/triangle` 的
+#: stmt:000002 / stmt:000053），读侧 `mapping_reading` 不查这一份，closing 的
+#: mapping 格照样不报 blocker。现在读侧也调同一份读数，四类缺口各一个 kind：
+#:
+#: - `mapping_definition_uncovered`：active 概念被对应表的证明引用，却没有
+#:   `kind="definition"` 的行；
+#: - `mapping_definition_blocked_referenced`：被引用的概念不是 active
+#:   （abandoned / superseded / refuted / 非概念）；
+#: - `mapping_definition_invalid_row`：`kind="definition"` 的行指向不存在 /
+#:   kind 不是 concept|definition / 不是 active 的台账行（stale 的 definition 行
+#:   就落在这里）；
+#: - `mapping_definitions_not_envs`：有定义节而节内 0 个 `\begin{definition}`。
+DEFINITION_UNCOVERED = "mapping_definition_uncovered"
+DEFINITION_BLOCKED_REFERENCED = "mapping_definition_blocked_referenced"
+DEFINITION_INVALID_ROW = "mapping_definition_invalid_row"
+DEFINITION_NOT_ENVS = "mapping_definitions_not_envs"
+DEFINITION_KINDS: tuple[str, ...] = (
+    DEFINITION_UNCOVERED, DEFINITION_BLOCKED_REFERENCED,
+    DEFINITION_INVALID_ROW, DEFINITION_NOT_ENVS,
+)
+
 #: `MAPPING.json` 顶层的那个声明格：G 用的是 C 的哪一条路径（C 报告 `payload.order` 的原样）。
 #:
 #: 为什么把它写进表里而不是只留在工具层：读侧（H / 收工门 / 复核者）只有那份 json，
@@ -878,7 +903,7 @@ PATH_ORDER_FIELD = "path_order"
 #: 只收拦门的那几组：`LEAN_WARN_KINDS` 不进这里（它在 `warnings` 里，不改 `state`）。
 ALL_PROBLEM_KINDS: tuple[str, ...] = (
     MAPPING_KINDS + CITATION_KINDS + MD_KINDS + PAPER_KINDS + LEAN_KINDS + NUMERIC_KINDS
-    + EVIDENCE_KINDS + ORDER_KINDS + BASIS_KINDS
+    + EVIDENCE_KINDS + ORDER_KINDS + BASIS_KINDS + DEFINITION_KINDS
 )
 
 #: 三态取值。
@@ -1047,6 +1072,73 @@ def strip_tex_comments(tex: str) -> str:
 def _problem(kind: str, detail: str, *, label: str = "", where: str = "") -> dict[str, Any]:
     """一条问题（四个字段都要有：kind 是 H 的分档把手，其余是给人看的定位）。"""
     return {"kind": kind, "detail": detail, "label": label, "where": where}
+
+
+def _definition_coverage_problems(cov: Mapping[str, Any] | None) -> list[dict[str, Any]]:
+    """把 `definitioncoverage.ledger_definition_coverage` 的四类缺口折成 problems。
+
+    判据不在这里重写：`blocking(cov)` 判的就是这四个列表，这里只把每条的原话
+    （stmt 号 / label / status / why）搬到 `_problem` 的形状里。`checked=False`
+    时一条都不编 —— 「没查成」不折成「有缺口」，也不折成「干净」；读数的
+    `checked` / `reason` 原样留在 `reading["definition_coverage"]` 里。
+    """
+    out: list[dict[str, Any]] = []
+    if not isinstance(cov, Mapping) or not cov.get("checked"):
+        return out
+    for one in cov.get("invalid_definition_rows") or ():
+        label = str(one.get("label") or one.get("ledger_id") or "")
+        out.append(_problem(
+            DEFINITION_INVALID_ROW,
+            (f"definition 行 `{label}` → {one.get('ledger_id') or '?'}："
+             f"{one.get('why') or '不是 active 的台账 concept/definition 行'}"
+             " ⇒ 现行论文的 definition 映射指向的已不是有效定义（写口会拒；"
+             "先由 B 登记新的 active 概念并拿 V 签，G 再重写对应表指到新号）"),
+            label=label, where=MAPPING_JSON_NAME))
+    for one in cov.get("blocked_referenced") or ():
+        sid = str(one.get("stmt_id") or "")
+        refs = "、".join(str(x) for x in (one.get("referenced_by") or ()))
+        out.append(_problem(
+            DEFINITION_BLOCKED_REFERENCED,
+            (f"`stmt:{sid}`（{one.get('label') or '（无标签）'}，"
+             f"status={one.get('status') or '?'}）被 {refs or '对应表的证明'} 引用，"
+             "但它不是 active 定义 ⇒ 论文证明用到的定义出处已失效"
+             "（须由 B 登记新的 active 概念并拿 V 签，G 再改 MAPPING 指到新号）"),
+            label=f"stmt:{sid}", where=MAPPING_JSON_NAME))
+    for one in cov.get("uncovered") or ():
+        sid = str(one.get("stmt_id") or "")
+        refs = "、".join(str(x) for x in (one.get("referenced_by") or ()))
+        out.append(_problem(
+            DEFINITION_UNCOVERED,
+            (f"`stmt:{sid}`（{one.get('label') or '（无标签）'}，active）被 {refs or '对应表的证明'} "
+             f"引用，但对应表没有 `kind=\"definition\"`、`ledger_id=\"stmt:{sid}\"` 的行"
+             " ⇒ 定义没有台账出处（G 不得自造定义；先由 B 登记/收录 active 概念，G 再补行）"),
+            label=f"stmt:{sid}", where=MAPPING_JSON_NAME))
+    for one in cov.get("definitions_not_envs") or ():
+        why = str(one.get("why") or "定义节里没有 \\begin{definition} 环境")
+        out.append(_problem(
+            DEFINITION_NOT_ENVS,
+            (why + " ⇒ 定义写成了散文，没有走台账定义环境/映射行；G 不得自造定义"),
+            label=str(one.get("title") or ""), where="main.tex"))
+    return out
+
+
+def _definition_coverage_for(known: Mapping[str, Any], rows: Sequence[Any],
+                             tex_text: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """读侧调 `definitioncoverage`（与 `write_package` 同一份判据），并折成 problems。
+
+    `known` 是 `read_ledger_tables` 现读的 `{表名: 行}`（收工门没有 store 也能判）。
+    读数自己抛了 ⇒ `checked=False` + 理由（不折成「没有缺口」）；这时不产 problems，
+    这一档的 `checked=False` 原样留在 `reading["definition_coverage"]` 里。
+    """
+    from . import definitioncoverage as _DC
+
+    try:
+        cov = _DC.ledger_definition_coverage(
+            ledger=known, rows=rows, paper_text=tex_text)
+    except Exception as exc:  # noqa: BLE001 —— 没查成不是「没有缺口」
+        cov = {"checked": False,
+               "reason": f"定义出处覆盖没查成（{type(exc).__name__}: {exc}）"}
+    return cov, _definition_coverage_problems(cov)
 
 
 def _int_or_none(value: Any) -> int | None:
@@ -8628,6 +8720,12 @@ def mapping_reading(project_root: str | Path, *,
         #: `checked=False` 是「没查成」，不是「都有来源」。
         "env_basis": {"checked": False, "targets": 0, "problematic": [],
                       "why": ""},
+        #: 台账定义出处覆盖（2026-12-23 DEFINITION-PROVENANCE）：与写口
+        #: `write_package` 同一份判据（`definitioncoverage.ledger_definition_coverage`
+        #: / `blocking`）。`checked=False` 是「没查成」，不是「没有缺口」。
+        #: 四类缺口另折成 `mapping_definition_*` 进 `problems` 并翻转 `state`。
+        "definition_coverage": {"checked": False,
+                                "reason": "还没读（下面按 mapping 分支填）"},
         "problems": [],
         "warnings": [],
         "reason": "",
@@ -8706,6 +8804,10 @@ def mapping_reading(project_root: str | Path, *,
         # `mapping_file_missing`。三态口径不变：仍是 `unknown`（表在、正文不在 ⇒ 没查成），
         # 但"表里哪一行指不到东西"必须看得见。
         _known = ledger if ledger is not None else read_ledger_tables(workspace)
+        # 定义出处：没有正文也要核（`definitions_not_envs` 要正文，其余三档不要）。
+        reading["definition_coverage"], _defproblems = _definition_coverage_for(
+            _known, rows, tex_text)
+        problems += _defproblems
         for row in rows:
             problems += _row_checks(row, _known, package, workspace).problems
         # 三条覆盖读数在这里也各给一格：它们问的是"正文印了什么"对"台账有什么"，
@@ -8728,6 +8830,15 @@ def mapping_reading(project_root: str | Path, *,
 
     problems += _orphan_problems(envs, rows)
     known = ledger if ledger is not None else read_ledger_tables(workspace)
+    # 定义出处覆盖（2026-12-23 DEFINITION-PROVENANCE）：与 `write_package` 的写前门
+    # 同一份判据（`definitioncoverage`）。写口只在落盘那一刻查，MAPPING 落盘之后台账
+    # 再把被映射的 concept/definition 标成 abandoned（真机 `projects/triangle`：
+    # stmt:000002 / stmt:000053）时，读侧以前不查 ⇒ closing 的 mapping 格 0 条 blocker。
+    # 这里把四类缺口折成 `mapping_definition_*` 进 problems ⇒ `state="fail"`，H/收工门
+    # 的 mapping 格跟着报 blocker。
+    reading["definition_coverage"], _defproblems = _definition_coverage_for(
+        known, rows, tex_text)
+    problems += _defproblems
     # 凭据那一档（`mapping_lean_*`）只在 `LEAN_KINDS` 非空时才判（见 `_lean_problems`
     # 的 docstring：清空那一组就是关掉这一档，反真空用例靠它）。它要台账：那一条命题
     # 的证明通道（数值 / 形式化 / 空）的真身在 `numericproof.formal_slot`，而通道要
@@ -8901,6 +9012,11 @@ def mapping_reading(project_root: str | Path, *,
                               + "；".join(gap_notes))
     if load_note:
         reading["reason"] += "；承重缺口读数：" + load_note
+    if _defproblems:
+        # 拒信要点名到行：只给一个计数等于让读者自己去翻 problems（与 surplus 同一条纪律）。
+        reading["reason"] += ("；定义出处覆盖：" + "；".join(
+            str(p.get("detail") or "") for p in _defproblems[:6])
+            + (f" 等 {len(_defproblems)} 条" if len(_defproblems) > 6 else ""))
     # 三条覆盖读数（2026-11-28 BEARINGJUDGE）：只点名，不折成 problems、不进八格。
     # 业主第二条：「不该是闸去要求它派人补东西，而是它自觉认为缺东西就该去补」。
     _coverage_note = str(_coverage.get("why") or "")

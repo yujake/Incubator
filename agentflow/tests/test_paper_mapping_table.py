@@ -683,6 +683,12 @@ PRODUCED_IN_OTHER_FILE: dict[str, str] = {
     "mapping_two_pointer_split": "tests/test_two_pointers_must_be_same_version.py",
     # 2026-12-15（ENVBASIS）：每个 corollary / proposition / lemma 要交代依据。
     "mapping_env_basis_missing": "tests/test_env_basis_follows_its_source.py",
+    # 2026-12-23（DEFINITION-PROVENANCE）：读侧的台账定义出处（abandoned 的
+    # definition 映射 / 被引用的非 active 概念 / 缺 definition 行 / 定义写成散文）。
+    "mapping_definition_uncovered": "tests/test_definition_provenance_gate.py",
+    "mapping_definition_blocked_referenced": "tests/test_definition_provenance_gate.py",
+    "mapping_definition_invalid_row": "tests/test_definition_provenance_gate.py",
+    "mapping_definitions_not_envs": "tests/test_definition_provenance_gate.py",
 }
 
 
@@ -693,6 +699,7 @@ def test_every_problem_kind_is_reachable() -> None:
         set(PM.MAPPING_KINDS) | set(PM.CITATION_KINDS) | set(PM.MD_KINDS)
         | set(PM.PAPER_KINDS) | set(PM.LEAN_KINDS) | set(PM.NUMERIC_KINDS)
         | set(PM.EVIDENCE_KINDS) | set(PM.ORDER_KINDS) | set(PM.BASIS_KINDS)
+        | set(PM.DEFINITION_KINDS)
     )
     # Lean 那两格的四条（业主 2026-10-22 追加）也在这张总表里：它们拦门，所以与
     # `LEAN_WARN_KINDS`（只进读数的那一档）必须是两回事。

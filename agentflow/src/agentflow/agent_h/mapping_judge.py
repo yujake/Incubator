@@ -76,6 +76,14 @@ ORDER_OBJECTIVE_KINDS: tuple[str, ...] = PM.ORDER_KINDS
 #: `papermapping.BASIS_KINDS`，这里只是别名。
 ENV_BASIS_OBJECTIVE_KINDS: tuple[str, ...] = PM.BASIS_KINDS
 
+#: 客观档的第十组：台账定义出处（2026-12-23，DEFINITION-PROVENANCE）。
+#:
+#: 「论文的 definition 行指向的还是不是 active 的台账 concept/definition / 被证明
+#: 引用的概念有没有定义行 / 定义是不是写成散文」是可复算的台账与对应表事实，真身
+#: 是 `definitioncoverage.ledger_definition_coverage`（经 `papermapping.DEFINITION_KINDS`
+#: 折成问题），这里只是别名 —— 照 `level_of` 的既有写法归到拦门那一档。
+DEFINITION_OBJECTIVE_KINDS: tuple[str, ...] = PM.DEFINITION_KINDS
+
 #: 只进读数、不拦门的那一档：Lean 开关开着而盘上一个 Lean 产物都没有。
 #:
 #: 它说的不是"表与正文对不上"，而是"这一趟的形式化一个文件都没落"——
@@ -89,7 +97,7 @@ BLOCKING_KINDS: tuple[str, ...] = (
     MAPPING_OBJECTIVE_KINDS + CITATION_OBJECTIVE_KINDS + MD_OBJECTIVE_KINDS
     + PAPER_OBJECTIVE_KINDS + LEAN_OBJECTIVE_KINDS + NUMERIC_OBJECTIVE_KINDS
     + EVIDENCE_OBJECTIVE_KINDS + ORDER_OBJECTIVE_KINDS
-    + ENV_BASIS_OBJECTIVE_KINDS
+    + ENV_BASIS_OBJECTIVE_KINDS + DEFINITION_OBJECTIVE_KINDS
 )
 
 #: 主观档：读稿人的判断。只点名、不拦门（业主口径："主观类维持只点名不拦"）。
@@ -193,7 +201,8 @@ def problem_counts(findings: Sequence[Mapping[str, Any]]) -> dict[str, int]:
 
 
 __all__ = [
-    "CITATION_OBJECTIVE_KINDS", "EVIDENCE_OBJECTIVE_KINDS", "LEAN_OBJECTIVE_KINDS",
+    "CITATION_OBJECTIVE_KINDS", "DEFINITION_OBJECTIVE_KINDS",
+    "EVIDENCE_OBJECTIVE_KINDS", "LEAN_OBJECTIVE_KINDS",
     "LEAN_WARN_KINDS", "LEVEL_BLOCKER", "LEVEL_INFO", "LEVEL_WARNING",
     "MAPPING_OBJECTIVE_KINDS", "MD_OBJECTIVE_KINDS", "NUMERIC_OBJECTIVE_KINDS",
     "ORDER_OBJECTIVE_KINDS", "PAPER_OBJECTIVE_KINDS", "SUBJECTIVE_KINDS", "findings_of",

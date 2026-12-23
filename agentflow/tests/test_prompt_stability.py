@@ -2241,7 +2241,16 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
                         "facts 落点一格未动 ⇒ facts 键集仍 15 格、count / keys_sha256 与上一格同值"},
                {"version": "p407", "count": 15,
                 "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
-                "note": "抬版本 p407（2026-12-23）：M 手册可执行性/重送教法修正、closing 三态读侧；facts 落点一格未动 ⇒ 键集仍 15 格"}
+                "note": "抬版本 p407（2026-12-23）：M 手册可执行性/重送教法修正、closing 三态读侧；facts 落点一格未动 ⇒ 键集仍 15 格"},
+               {"version": "p408", "count": 15,
+                "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+                "note": "抬版本 p408（2026-12-23）：三条真缺陷根因修复的教法同步（有签/被映射不得 no_longer_needed、pending 签续录、同正文登记槽）；facts 未动 ⇒ 键集仍 15 格"},
+               {"version": "p409", "count": 15,
+                "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+                "note": "抬版本 p409（2026-12-23）：B 手册示例去真机 sha/槽号（R6 清洁）；facts 未动 ⇒ 键集仍 15 格"},
+               {"version": "p410", "count": 15,
+                "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+                "note": "抬版本 p410（2026-12-23）：S-4 no_longer_needed 独立必要性判定教法（B/M/D/F+specs）；facts 未动 ⇒ 键集仍 15 格"}
       )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

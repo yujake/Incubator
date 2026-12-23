@@ -17728,6 +17728,11 @@ class AgentLoop:
         没有任何约束。这里把它接到 D 的 `summon` / `summon_many`：命中 ⇒ `run()` 那一支
         受控拒并逐条点名；只写研究方向（不点号）⇒ 不拦。
 
+        2026-12-23（审计 D-4）：`summon_many` 的整条载荷原样递给判据，由
+        `dispatchpolicy._dispatch_rows` 这一份读法按 `targets` 展开，并把顶层
+        `why` / `notify` 一并算作派活文本。运行期不再自己拆 target —— 自己拆会漏掉
+        顶层字段，离线/在线也会变成两套读法。
+
         ## 三态
 
         不是 D 的派活 / 没有 store ⇒ `{}`（这条判据不适用，不是"绿"）；
@@ -17745,16 +17750,12 @@ class AgentLoop:
         root = str(getattr(getattr(self, "store", None), "root", "") or "")
         if not root:
             return {}
-        if shape == "summon":
-            items: list[dict[str, Any]] = [dict(payload)]
-        else:
-            items = [dict(x) for x in (payload.get("targets") or [])
-                     if isinstance(x, Mapping)]
-        if not items:
+        if shape == "summon_many" and not [
+                x for x in (payload.get("targets") or []) if isinstance(x, Mapping)]:
             return {}
-        events = [{"kind": "agent_step", "role": "D", "shape": "summon",
-                   "sid": str(getattr(self, "sid", "") or ""), "index": idx,
-                   "payload": item} for idx, item in enumerate(items)]
+        events = [{"kind": "agent_step", "role": "D", "shape": shape,
+                   "sid": str(getattr(self, "sid", "") or ""), "index": 0,
+                   "payload": dict(payload)}]
         try:
             from . import dispatchpolicy as _DP
 

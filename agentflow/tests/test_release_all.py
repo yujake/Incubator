@@ -3709,6 +3709,7 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
                           "`abandon_marker`（写侧拼装，理由/时间缺一即拒）与 `parse_abandon`"
                           "（读侧三态：可解析 / 不是标记 / 自称放弃而读不出理由）与 pply_abandonment（写：改状态 + 落理由与时间 + 作废重送义务）—— 三者同处一模块，schema 的校验与 closing 的两格读数都从这里取；不新增列、"
                           "不新增表，照 `pending_definition` 那套受控标记的纪律",
+    "abandonnecessity.py": "`no_longer_needed` 的独立必要性判定（2026-12-23 S-4 根因修复）：命题类放弃前由秘书复用既有 seam 做独立语义判定（不是主人自述）；纯读题面/材料/回复归一 + 三态 fail-closed，与 statementabandon / secretary_statement_meta 两写口共用同一判据；不新增表/列。",
     # 2026-11-16（MST1，业主裁定 6「根据 finding 改命题表述」）：改表述与改证明是两根轴，
     # 用同一把"整笔拒"的刀去挡会把改对的那一步也退掉。为什么必须是顶层模块：写口
     # （`proofregistry.register_or_rewrite`）在 F 的登记路上，闸本体在
@@ -4129,8 +4130,8 @@ _AGENTFLOW_TOP_LEVEL_MODULES: dict[str, str] = {
     # 挂进 `agent_d/` 会让判据拖起整个角色包；而它不注册工具、不发模型调用、不写盘。
     "dispatchpolicy.py": "D 派活文本的机械判据（块乙）：`CONJECTURE_PREFIX_RE` / "
                          "`conjecture_ids_of` / `d_dispatch_records`（唯一读口：D 的 "
-                         "`summon` 派活记录，三态 `checked`）/ `dispatch_text_problems`"
-                         "（派活文本点名 D 自己登记的猜想号 ⇒ `violations` 逐条点名 sid + "
+                         "`summon` / `summon_many` 派活记录，三态 `checked`）/ `dispatch_text_problems`"
+                         "（派活文本在猜想语境里点名 D 自己登记的猜想号 ⇒ `violations` 逐条点名 sid + "
                          "index + conjecture_id；只写研究方向 ⇒ 绿；认不出归属的 "
                          "`attack_plans` 记 `self_authored_plans`、不算违规）—— 纯函数、"
                          "不注册工具、零模型调用、不写盘",

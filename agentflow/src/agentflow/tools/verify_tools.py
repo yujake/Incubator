@@ -654,6 +654,41 @@ def evidence_for(
     }
 
 
+def _listed_experiment(row: Mapping[str, Any]) -> dict[str, Any]:
+    """`verify.list_experiments` 的逐行投影：原字段一个不改，另带结构化取代链（F8）。
+
+    取代链读的是 `observations.evidence_supersession`（写侧唯一落点
+    `agent_e.void_experiment.SUPERSESSION_KEY`）；旧行 / 没给替代行 ⇒
+    `replaced_by_experiment_id=""`、`evidence_supersession={}`（不猜、不从人话反推）。
+    """
+    from ..agent_e.void_experiment import supersession_of
+
+    supersession = supersession_of(row)
+    return {
+        "experiment_id": row.get("experiment_id"),
+        "claim_key": row.get("claim_key"),
+        "method": row.get("method"),
+        "evidence_kind": row.get("evidence_kind"),
+        "result": row.get("result"),
+        "negation_kind": row.get("negation_kind"),
+        "exit_code": row.get("exit_code"),
+        "code_path": row.get("code_path"),
+        "code_hash": row.get("code_hash"),
+        # R-3 / R-4 读侧：撤销留痕整串回给模型，`voided_code_to` 不再截成 16 位。
+        # 模型要按老路 `table.update` 撤时，从这一格照抄 64 位整串（不是路径）。
+        "status": row.get("status"),
+        "void_reason": row.get("void_reason"),
+        "void_reason_code": row.get("void_reason_code"),
+        "voided_code_to": row.get("voided_code_to"),
+        # 2026-12-23（F8）：被谁取代的结构化链（谁 → 哪一行；at / by 与撤销留痕同源）。
+        "replaced_by_experiment_id": str(
+            supersession.get("replaced_by_experiment_id") or ""),
+        "evidence_supersession": supersession,
+        "for_question_id": row.get("for_question_id"),
+        "created_at": row.get("created_at"),
+    }
+
+
 def list_experiments(store: Any, *, claim_key: str | None = None, limit: int | None = None,
                      all_instances: bool = False) -> dict:
     """按登记顺序列出实验记录（只读）。
@@ -691,28 +726,7 @@ def list_experiments(store: Any, *, claim_key: str | None = None, limit: int | N
         "returned": len(rows),
         "truncated": bool(lim is not None and total > lim),
         "scope": scope,
-        "experiments": [
-            {
-                "experiment_id": r.get("experiment_id"),
-                "claim_key": r.get("claim_key"),
-                "method": r.get("method"),
-                "evidence_kind": r.get("evidence_kind"),
-                "result": r.get("result"),
-                "negation_kind": r.get("negation_kind"),
-                "exit_code": r.get("exit_code"),
-                "code_path": r.get("code_path"),
-                "code_hash": r.get("code_hash"),
-                # R-3 / R-4 读侧：撤销留痕整串回给模型，`voided_code_to` 不再截成 16 位。
-                # 模型要按老路 `table.update` 撤时，从这一格照抄 64 位整串（不是路径）。
-                "status": r.get("status"),
-                "void_reason": r.get("void_reason"),
-                "void_reason_code": r.get("void_reason_code"),
-                "voided_code_to": r.get("voided_code_to"),
-                "for_question_id": r.get("for_question_id"),
-                "created_at": r.get("created_at"),
-            }
-            for r in rows
-        ],
+        "experiments": [_listed_experiment(r) for r in rows],
         "reason": f"共 {total} 条实验记录，返回 {len(rows)} 条",
     }
 
@@ -1772,6 +1786,5 @@ def register(
     for _fn, _deps in _TOOL_FUNCTIONS:
         registry.register(replace(_fn.__tool_spec__,
                                   handler=partial(_fn, *[_bound[k] for k in _deps])))
-
 
 

@@ -119,12 +119,24 @@ _RESIDUE_REGISTER: dict[str, int] = {
     "demo/my-research-6/sessions/2026-12-17-perfect.jsonl": 1,
     "demo/my-research-6/sessions/2026-12-17-perfect2.jsonl": 1,
     "demo/my-research-6/sessions/2026-12-17-perfect3.jsonl": 1,
-    # 2026-12-20：新增系统升级后的真机导出 demo/orientation-7（完整复制，不改写历史运行态）。
-    # 这 3 份 O7 历史文件同样原样带着当时机器的 settings 路径：计时器快照、B 的运行记录与
-    # 会话事件流；逐条登记、写明是历史证据，不是新的配置散落。
+    # 2026-12-23：demo/orientation-7 换成 triangle 真机（完整复制，不改写历史运行态）。
+    # 旧 2026-12-20 O7 的 2 份登记（B-20261220-165010 运行记录 / orientation-7.jsonl 会话）
+    # 随文件一起退场（原导出仍在 git 历史）；新导出的计时器快照、6 份 runs、5 份 sessions
+    # 原样带着当时这台机器的 settings 路径，是历史证据，逐条钉上、不许再增。
     "demo/orientation-7/out/clock/state.json": 1,
-    "demo/orientation-7/runs/B-20261220-165010-001.json": 1,
-    "demo/orientation-7/sessions/orientation-7.jsonl": 1,
+    "demo/orientation-7/runs/B-20261222-191940-001.json": 1,
+    "demo/orientation-7/runs/B-20261222-193223-001.json": 1,
+    "demo/orientation-7/runs/B-20261222-193735-001.json": 1,
+    "demo/orientation-7/runs/B-20261223-000230-001.json": 1,
+    "demo/orientation-7/runs/B-20261223-004725-001.json": 1,
+    "demo/orientation-7/runs/V-20261223-024614-001.json": 1,
+    "demo/orientation-7/sessions/triangle.jsonl": 1,
+    "demo/orientation-7/sessions/triangle-close.jsonl": 1,
+    "demo/orientation-7/sessions/triangle-close2.jsonl": 1,
+    "demo/orientation-7/sessions/triangle-close3.jsonl": 1,
+    "demo/orientation-7/sessions/triangle-close4.jsonl": 1,
+    # 2026-12-23 repair 轮：repair5/7 的真实 stop 记录（操作者叫停后重跑）原样导出，历史证据，钉 1 条。
+    "demo/orientation-7/runs/stop-history.jsonl": 1,
     # 2026-12-17：业主裁定 pictures/ 不提交（根目录最终 PPT/PDF 仍在版本库）；pictures 移出索引后
     # 这一面按 `git ls-files` 取不到它，原先钉着的 pictures/cli_logs/ 两条登记随之减掉（同上 temp/、tests/ 之例）。
 }

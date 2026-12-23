@@ -9,9 +9,11 @@
 ## 判据（机械可核，不是词表判断）
 
 - 红：从 D 的派活记录（`sessions/*.jsonl` 的 `agent_step`：`role="D"`、
-  `shape="summon"` 的 `payload`）里取文本，出现 D 自己登记的 `conjecture_id`
-  （`conj:NNNNNN` 或裸 6 位号，且那个号在 `conjectures` 台账里）⇒ `violations` 非空，
-  逐条点名「哪一次派活 / 哪条计划、点了哪条猜想」；
+  `shape="summon"` / `"summon_many"` 的 `payload`）里取文本，在猜想语境里出现
+  D 自己登记的 `conjecture_id`（`conj:NNNNNN`、`conjecture_id=...`、`猜想 N` 等；
+  且那个号在 `conjectures` 台账里）⇒ `violations` 非空，逐条点名「哪一次派活 /
+  哪条计划、点了哪条猜想」。裸 6 位号本身不算（三张表共用号段；详见
+  `test_d_conjecture_context_and_summon_many.py` 的 D-1 重放）；
 - 绿：D 只写研究方向（不提号）⇒ `violations` 空；
 - 反真空：把号匹配那一格摘掉（`token_match` 恒返回 `[]`）⇒ 红的那条必须变绿。
 

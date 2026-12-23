@@ -47,6 +47,42 @@ VOID_TRAIL_FIELDS: tuple[str, ...] = (
     "voided_by", "voided_at", "void_reason", "void_reason_code", "voided_code_to",
 )
 
+#: `observations` 里登记「这一行被哪一行取代」的结构化审计链（F8，2026-12-23）。
+#: 与 `void_reason` 的人话并存：人话给人读，这一格给机器读，不新开 schema 列。
+SUPERSESSION_KEY = "evidence_supersession"
+
+
+def supersession_for(*, replaced_by: str, at: str, by: str,
+                     reason_code: str = "", why: str = "",
+                     by_instance_code: str = "", by_task: str = "") -> dict[str, str]:
+    """结构化「被谁取代」链（纯函数）：替代行号 + 何时 / 谁做的 + 理由。
+
+    `at` / `by` 与撤销留痕同一把时钟、同一个 actor（链不是另起一套事实）；身份两格与
+    `voided_by_instance_code` / `voided_by_task` 同源，没有就不写（不拿展示名顶替）。
+    """
+    record = {
+        "replaced_by_experiment_id": str(replaced_by or "").strip(),
+        "at": str(at or "").strip(),
+        "by": str(by or "").strip(),
+    }
+    if str(reason_code or "").strip():
+        record["reason_code"] = str(reason_code).strip()
+    if str(why or "").strip():
+        record["why"] = str(why).strip()
+    if str(by_instance_code or "").strip():
+        record["by_instance_code"] = str(by_instance_code).strip()
+    if str(by_task or "").strip():
+        record["by_task"] = str(by_task).strip()
+    return record
+
+
+def supersession_of(row: Mapping[str, Any] | None) -> dict[str, Any]:
+    """读一行的结构化取代链；旧行 / 没写 / 读不懂 ⇒ `{}`（不猜、不从人话里反推）。"""
+    obs = row.get("observations") if isinstance(row, Mapping) else None
+    got = obs.get(SUPERSESSION_KEY) if isinstance(obs, Mapping) else None
+    return dict(got) if isinstance(got, Mapping) else {}
+
+
 #: 「一句理由」里能判出机器档的关键词。只做唯一命中的映射：一句话同时命中两档
 #: 就拒（让调用方点名 `reason_code`），不许按顺序猜一个 —— 猜错比拒更贵。
 _REASON_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -159,7 +195,10 @@ class _VoidExperiment:
             （两档都落，所以人话不会因为没有落点而被丢掉）；
           - `reason_code`：可选；不给就按「脚本是否变了 + 关键词」判一档（判不出来就拒）；
           - `replaced_by_experiment_id`：可选；`superseded` / `duplicate_registration`
-            那一档给替代行的号，五格里的 `voided_code_to` 就取替代行的 sha。
+            那一档给替代行的号，五格里的 `voided_code_to` 就取替代行的 sha。给了它
+            （目标必须存在、不是本行自己）还会在 `observations.evidence_supersession`
+            落一条机器可读的取代链（replaced_by_experiment_id / at / by / reason_code /
+            why）；不给就不写这一格，不从 `void_reason` 人话里反推。
 
         读侧不数已撤销的行（`schema.experiment_is_voided` 是唯一判据）；本方法只负责
         把「这一行不再算数」写成一条可复核的台账事实，不删行。
@@ -211,6 +250,20 @@ class _VoidExperiment:
                 raise ExperimentError(
                     f"reason_code 必须是 {S.VOID_REASON_CODES} 之一，收到 {code!r}"
                     "（不知道填哪一档就先读 table.schema 的 void_reason_code 词表）")
+            other_id = str(replaced_by_experiment_id or "").strip()
+            other_hash = ""
+            if other_id:
+                # 2026-12-23（F8）：给出替代行就必须能核 —— 目标存在、不是本行自己；
+                # 非 code_changed 档还要供出 64 位 code_hash（与改前同一契约）。
+                if other_id == eid:
+                    raise ExperimentError(
+                        f"replaced_by_experiment_id={other_id!r} 就是本行自己 ⇒ 不能自己"
+                        "取代自己（没有替代行就留空）")
+                other = tx.find("experiments", experiment_id=other_id)
+                if other is None:
+                    raise ExperimentError(
+                        f"replaced_by_experiment_id={other_id!r} 在 experiments 里找不到")
+                other_hash = str(other.get("code_hash") or "").strip().lower()
             if code == S.VOID_REASON_CODE_CHANGED:
                 if not disk_hash:
                     raise ExperimentError(
@@ -228,15 +281,9 @@ class _VoidExperiment:
                 code_to = disk_hash
             else:
                 # 非 code_changed：没有「新脚本」时，voided_code_to 记这一行那份程序的
-                # 64 位指纹（历史行可能只有 16 位 ⇒ 优先用盘上现算的整串）。
-                code_to = disk_hash or row_hash
-                other_id = str(replaced_by_experiment_id or "").strip()
-                if other_id:
-                    other = tx.find("experiments", experiment_id=other_id)
-                    if other is None:
-                        raise ExperimentError(
-                            f"replaced_by_experiment_id={other_id!r} 在 experiments 里找不到")
-                    code_to = str(other.get("code_hash") or "").strip().lower()
+                # 64 位指纹（历史行可能只有 16 位 ⇒ 优先用盘上现算的整串）；点名了
+                # 替代行 ⇒ 用替代行的 code_hash（改前就在做，取值口径不变）。
+                code_to = other_hash if other_id else (disk_hash or row_hash)
                 if not code_to:
                     raise ExperimentError(
                         f"exp:{eid} 与替代行上都没有 `code_hash` ⇒ voided_code_to 没有可填的"
@@ -266,6 +313,25 @@ class _VoidExperiment:
                     "这是框架实现问题，不要改用 table.update 手填")
             updated = dict(row)
             updated.update(trail)
+            if other_id:
+                # F8：结构化「被谁取代」链落 `observations.evidence_supersession`
+                # （不新开 schema 列；旧行没有这一格照样合法）。与五格同一笔事务：
+                # 要么一起落，要么一格不写。
+                obs = dict(row.get("observations") or {})
+                record = supersession_for(
+                    replaced_by=other_id, at=at, by=str(self.actor or ""),
+                    reason_code=code, why=why_text,
+                    by_instance_code=str(who.get("code") or ""),
+                    by_task=str(who.get("task_id") or ""))
+                if (str(record.get("replaced_by_experiment_id") or "") != other_id
+                        or str(record.get("at") or "") != str(at or "").strip()
+                        or str(record.get("by") or "") != str(trail.get("voided_by") or "")):
+                    # 与五格的反真空同一纪律：现算被摘空 / 算错 ⇒ 整笔拒，不落半条链。
+                    raise ExperimentError(
+                        "框架没能把「被谁取代」链算齐（replaced_by_experiment_id / at / "
+                        "by）⇒ 这一笔不落库；这是框架实现问题，不要改用 table.update 手填")
+                obs[SUPERSESSION_KEY] = record
+                updated["observations"] = obs
             try:
                 S.row_from_dict("experiments", updated).validate()
             except ValueError as exc:

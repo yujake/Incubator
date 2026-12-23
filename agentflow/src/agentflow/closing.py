@@ -11531,10 +11531,11 @@ def statements_abandoned_reading(store: Any) -> dict[str, Any]:
 
     ## 按档统计
 
-    放弃理由有四档（F 侧 `math_error` / `difficulty`，E 侧 `counterexample` /
-    `space_too_large`）：顶层 `abandon_kinds` 是这四条被放弃命题的逐档计数（四个键恒在，
-    零条也读得出来），`relabeled["kinds"]` 是"换号事件"的逐档计数（同一个 label 下的事件
-    按档分开数），`unstructured` 是历史自由文本行的条数（读不出档，不是"没有理由"）。
+    放弃理由有五档（F 侧 `math_error` / `difficulty`，E 侧 `counterexample` /
+    `space_too_large` / `no_longer_needed`；词表本体是 `statementabandon.ABANDON_KINDS`）：
+    顶层 `abandon_kinds` 是这五档被放弃命题的逐档计数（键集随 `ABANDON_KINDS` 走，五档
+    恒在，零条也读得出来），`relabeled["kinds"]` 是"换号事件"的逐档计数（同一个 label 下
+    的事件按档分开数），`unstructured` 是历史自由文本行的条数（读不出档，不是"没有理由"）。
 
     三态：`statements` 读不出来 ⇒ `checked=False` + `reason`（没查成，不是"没有放弃"）。
     自称放弃而标记读不出来的行不计入这一格（它们进 `statements_unsigned` 的
@@ -11545,7 +11546,8 @@ def statements_abandoned_reading(store: Any) -> dict[str, Any]:
 
     out: dict[str, Any] = {"checked": False, "count": 0, "checked_from": "statements",
                            "rows": [], "problems": [], "reason": "",
-                           #: 逐档计数（四个键恒在：零条也要读得出"这一档没有"）。
+                           #: 逐档计数（五档恒在，键集 = `ABANDON_KINDS`：
+                           #: 零条也要读得出"这一档没有"）。
                            "abandon_kinds": {kind: 0 for kind in _SA.ABANDON_KINDS},
                            #: 历史行（`quote_reason` 是自由文本 / 读不出档）的条数。
                            "unstructured": 0,
@@ -11593,7 +11595,7 @@ def statements_abandoned_reading(store: Any) -> dict[str, Any]:
                             "at": str(got.get("at") or ""),
                             "reason": str(got.get("reason") or ""),
                             "label": str(row.get("label") or ""),
-                            # 换号理由的四档读数（历史行三格全空）
+                            # 换号理由的五档读数（历史行三格全空）
                             "abandon_kind": str(parsed.get("abandon_kind") or ""),
                             "abandon_basis": str(parsed.get("abandon_basis") or ""),
                             "defect_ref": str(parsed.get("defect_ref") or ""),
@@ -12753,12 +12755,35 @@ def _check_load_bearing(rep: ClosingReport, store: Any) -> None:
             "`obligations.reconcile` 会为每一条活着的欠账开一条 `v-review@` 义务。"))
     if _retired:
         _rids = "、".join(str(s.get("experiment_id") or "?") for s in _retired[:6])
-        rep.findings.append(Finding(
-            "load_bearing", "suspect_self_signed_retired", "info",
-            f"另有 {len(_retired)} 条**已作废**的实验行仍写着「穷举证明已由 V 签下」"
-            f"（{_rids}）：它们不再是证据、也不再欠任何人一次会审，但那一格是假背书 —— "
-            "用 `scripts/repair_exhaustion_self_endorsement.py`（缺省 dry-run）按盘上真签"
-            "把 `signed_by` 改回空串 + `review_state` 改成它真实的态。"))
+        # 2026-12-23（F5）：这条 info 原来对任何 retired 行都说「仍写着 V 已签」并建议跑
+        # 修复脚本。实测 triangle 的 000004/000006：e_signature.signed_by=""、repair_cell=0
+        # ⇒ 那两句都不是事实。谁还写着 `signed_by="V"` 只能逐行读 `suspects[].signed_by`
+        # （= `claimed_signed_by`）；`account.repair_cell` 是全部行（含活行）的假背书计数。
+        _repair_cell = int((suspect_reading.get("account") or {}).get("repair_cell") or 0)
+        _claimed_v = [s for s in _retired
+                      if str(s.get("signed_by") or "") == _NP.PROOF_SIGNER]
+        if _claimed_v:
+            _fids = "、".join(str(s.get("experiment_id") or "?") for s in _claimed_v[:6])
+            rep.findings.append(Finding(
+                "load_bearing", "suspect_self_signed_retired", "info",
+                f"另有 {len(_retired)} 条已作废的实验行拿不出 V 的签（{_rids}）："
+                "它们不再是证据、也不再欠任何人一次会审；"
+                f"其中 {len(_claimed_v)} 条（{_fids}）的 `e_signature.signed_by` 仍写着 "
+                f"{_NP.PROOF_SIGNER!r} —— 那一格是假背书，仍要清（`account.repair_cell` = "
+                f"{_repair_cell}）。用 `scripts/repair_exhaustion_self_endorsement.py`"
+                "（缺省 dry-run）按盘上真签把 `signed_by` 改回空串 + `review_state` 改成"
+                "它真实的态。"))
+        else:
+            _rest = ("；全局 `account.repair_cell` = "
+                     f"{_repair_cell} 条要修格的假背书不在这些作废行里，按上面的 "
+                     "`suspect_self_signed` 欠账处置" if _repair_cell else
+                     "；`account.repair_cell` = 0 ⇒ 没有要清的 `signed_by`，无需修复")
+            rep.findings.append(Finding(
+                "load_bearing", "suspect_self_signed_retired", "info",
+                f"另有 {len(_retired)} 条已作废的实验行拿不出 V 的签（{_rids}）："
+                "它们不再是证据、也不再欠任何人一次会审；这些行的 "
+                "`e_signature.signed_by` 是空串 —— 没有「已由 V 签下」的假背书"
+                + _rest + "。"))
     if bad:
         rep.status["load_bearing"] = "fail"
         if lean_on:

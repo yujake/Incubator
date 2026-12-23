@@ -5692,3 +5692,45 @@ b2-full15（HEAD 59d01eca，16,391 条）9 红归因：
 未变（15 格）。
 
 本笔 = p407
+
+
+#: p407 → p408（2026-12-23，三条真缺陷根因修复的教法同步）
+
+- 放弃闸新增两道挡板（代码）：有成立 V 签的命题不得按 `no_longer_needed` 放弃
+  （`abandon_signed_proof_present`；签读数查不成 `abandon_signed_proof_unreadable`）；仍被现行
+  MAPPING / `path_order` / 正文 / 在册证明引用的命题不得放弃（`abandon_while_mapped`）。B policy 与
+  B 手册补教法：有签保留 active；确要换掉走 `math_error`+`defect_ref`、证伪通道或显式 `superseded`
+  并写明替代的 `stmt:`。M 清账段补一句「有签或仍被 MAPPING 引用不能按不再需要放弃；有签保留 active」。
+- B 手册补「已登记命题追加无号先签（pending）F 稿：`own.ingest_manuscript(mode="apply",
+  target_stmt_id=…, cells=["proof_text"], conflict="append")`；`own.register_statement` 只收本行自己的稿；
+  同正文已由另一稿登记（同 sha 唯一槽）时按该槽判已收录」。
+- 按规抬 p408：摘要/golden/F 字面/warm/docs/钉表/facts 账本同步；键集未变（15 格）。
+- 另：`conductor.board` 默认 200 已在 p406 记录；本轮不改工具声明。
+
+## 键集
+
+未变（15 格）。
+
+本笔 = p408
+
+
+#: p408 → p409（2026-12-23，R6 清洁）
+
+- B 手册「同正文已登记」的示例去掉真机 sha/槽号（`e391…` / `#p4`），改成中性表述
+  「同 sha 的唯一登记槽」；模型面有变，按规抬 p409 并重冻（摘要/golden/F 字面/warm/docs/钉表/facts）。
+- 键集未变（15 格）。
+
+本笔 = p409
+
+
+#: p409 → p410（2026-12-23，S-4 no_longer_needed 独立必要性判定）
+
+- 放弃闸新增「独立必要性判定」：concept/definition 仍走低风险出口；命题类除 signed-proof / MAPPING
+  挡板外，强制由秘书复用既有 seam 做一次独立于主人的语义判定（`judge_abandon_necessity`）；判否/判不成/
+  缺判定面一律 fail-closed。新拒码：`abandon_necessity_not_judged`、`abandon_necessity_not_genuine`、
+  `abandon_necessity_replacement_invalid`。
+- B 手册「放弃一条命题」段、M「收工-一份权威结论」技能段（压缩重写）、D/F 的 `no_longer_needed`
+  条目、`specs/b.py` 与 `specs/m.py` 同步教法；所有 prompt 字数线保持不抬。
+- 按规抬 p410 并重冻摘要/golden/F 字面/ROLE-GUIDE/warm/docs/钉表/facts；键集未变（15 格）。
+
+本笔 = p410

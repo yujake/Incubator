@@ -1128,8 +1128,17 @@ def _bits_after_canonical_write(row: Mapping, fresh: Mapping | None) -> dict:
     ev["proof_source"] = str(fresh_ev.get("proof_source") or "")
     # 第 3 位：这一笔按现行正文认到的签（`bits_after_sign` 的产物）要跟着正文一起落，
     # 不是"换正文顺手把旧的签擦掉"，也不是"留着旧的那一套就算签过"。
-    for key in (_EB.REVIEWED_BY_PROOF_KEY, _EB.REVIEWED_SHA_BY_PROOF_KEY,
-                "reviewed_by", "reviewed_source"):
+    # 逐条表按证明号各记各的：这一笔只覆盖它认到的那些号，别的路径的签保留。
+    # 整表替换会把已经签过的 #p3/#p4 一并抹掉（2026-12-23 triangle 现场：
+    # 000001 的 canonical 原本空着、proofs 里已有 #p3/#p4 两份成立签；填 #p1
+    # 这一笔曾把 reviewed_by_proof 从 {3,4} 冲成 {1} ⇒ t-000784 的同正文满足
+    # 又被读成"还没入库"）。这与本函数 docstring 说的「没认到的保留旧的」一致。
+    for key in (_EB.REVIEWED_BY_PROOF_KEY, _EB.REVIEWED_SHA_BY_PROOF_KEY):
+        if key in fresh_ev:
+            merged = {str(n): v for n, v in dict(ev.get(key) or {}).items()}
+            merged.update({str(n): v for n, v in dict(fresh_ev[key] or {}).items()})
+            ev[key] = merged
+    for key in ("reviewed_by", "reviewed_source"):
         if key in fresh_ev:
             ev[key] = fresh_ev[key]
     if bool(new.get("reviewed")):
@@ -4354,6 +4363,94 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 return 1
         return 0
 
+    def _bind_pending_claim_after_existing_write(
+            self, out: dict, *, stmt_id: str, v_sign: Mapping,
+            proof_no: Any, manuscript_path: str) -> dict:
+        """已存在命题（merged / duplicate / 升档三支）落成之后：把 pending 签认领给这条命题。
+
+        ## 为什么需要补这一拍（2026-12-23，真机 triangle 的 t-000719 / t-000784）
+
+        `bits_after_sign` 在 `_register_statement_impl` 的认签那一段已经拿到了 pending
+        台账的 `claim`（未在册签的 `verification_id` / `ledger` / `proof_sha256`），
+        但「命题已在册、这一笔只是收录/追认」那几条路（`merged` / `duplicate` /
+        `upgraded`）此前只把 claim 放进 `v_sign` 回执，没有回写 pending 行 —— 只有
+        `ingest_manuscript` → `_mark_ingested` → `_bind_ingested_claim` 会绑。
+        于是同一份签在盘上的样子取决于 B 走了哪个动作：`own.ingest_manuscript`
+        绑了，`own.register_statement` 没绑（`statement_id` 仍空 ⇒
+        `list_verifications` 不并入、重复认领保护也不生效）。
+
+        ## 判据与写口只有一处
+
+        判据只有「这一笔成功 + 该槽 reviewed 真的落了盘」（`bind_pending_claim` 自己
+        判「同一份正文只认领一次」与稿路径是否相符，幂等：`already=True` 一个字节不写）。
+        写失败不把已经成功的收录改判失败：读数进 `pending_claim`，重放幂等自愈
+        （与 `_bind_ingested_claim` 同一条纪律）。
+        """
+        from .. import vsigns as _VS
+
+        claim = dict((v_sign or {}).get("claim") or {})
+        if not claim:
+            return dict(v_sign or {})
+        if out.get("canonical_written") and (out.get("canonical_history") or out.get("proof_history")) and not out.get("new_row"):
+            # 改写既有正文：旧台账签要读成 stale，新签先在手稿签块里；这一格不认领 pending
+            # （收录/后续显式认领照旧走 _bind_ingested_claim / bind_pending_claim）。
+            out["pending_claim"] = {"checked": True, "bound": False, "already": False,
+                                    "statement_id": str(stmt_id or ""), "ledger": "",
+                                    "bound_files": [], "bound_elsewhere": "",
+                                    "why": "改写既有正文那一笔不在此处认领 pending 签（旧签应读 stale）"}
+            return dict(v_sign or {})
+        reading = {"checked": False, "bound": False, "already": False,
+                   "statement_id": str(stmt_id or ""), "ledger": "",
+                   "bound_files": [], "bound_elsewhere": "", "why": ""}
+        out["pending_claim"] = reading
+        try:
+            got = SL.by_id(self.store, stmt_id=str(stmt_id or ""))
+        except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没绑成
+            reading["why"] = f"`statements` 读不出来（{type(exc).__name__}: {exc}）⇒ 没绑"
+            return dict(v_sign or {})
+        if not got.get("checked") or not got.get("found"):
+            reading["why"] = "`statements` 里没有这一行（或没查成）⇒ 不猜"
+            return dict(v_sign or {})
+        row = dict(got.get("row") or {})
+        per = dict(_EB.reviewed_by_proof(row) or {})
+        try:
+            no = int(proof_no or 0)
+        except (TypeError, ValueError):
+            no = 0
+        if not bool((row.get("bits") or {}).get("reviewed")):
+            reading["why"] = "盘上这一行 reviewed 不是真 ⇒ 不回写 pending 行"
+            return dict(v_sign or {})
+        if no >= 1 and not bool(per.get(no, per.get(str(no), False))):
+            reading["why"] = (f"第 {no} 号槽的 reviewed 不是真 ⇒ 不回写 pending 行"
+                              "（没落盘却回写等于白占一份还能用的签）")
+            return dict(v_sign or {})
+        try:
+            bound = _VS.bind_pending_claim(
+                getattr(self.store, "root", ""), claim=claim,
+                statement_id=str(stmt_id or ""),
+                manuscript_path=str(manuscript_path or ""))
+        except Exception as exc:  # noqa: BLE001 —— 写口抛了 = 没写成
+            reading["why"] = (f"回写 pending 台账那一笔抛了（{type(exc).__name__}: {exc}）"
+                              "⇒ 没写成（幂等：重放会补上）")
+            return dict(v_sign or {})
+        reading.update(
+            checked=bool(bound.get("checked")), bound=bool(bound.get("bound")),
+            already=bool(bound.get("already")),
+            ledger=str(bound.get("ledger") or ""),
+            bound_files=list(bound.get("bound_files") or []),
+            bound_elsewhere=str(bound.get("bound_elsewhere") or ""),
+            why=str(bound.get("why") or ""))
+        claim_now = dict(
+            claim, bound=bool(bound.get("bound")),
+            bound_id=(str(stmt_id) if bound.get("bound")
+                      else str(bound.get("bound_elsewhere") or "")),
+            bind=dict(bound))
+        new_sign = {**dict(v_sign or {}), "claim": claim_now}
+        if bound.get("bound"):
+            new_sign["why"] = (str(new_sign.get("why") or "")
+                               + "；并已把 statement_id 回写到 pending 台账行")
+        return new_sign
+
     def _register_statement_impl(
         self,
         *,
@@ -6716,6 +6813,9 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                         "already": [int(n) for n in (more.get("already") or [])]}
             if proofs_dropped:
                 out["proofs_dropped"] = proofs_dropped
+            v_sign = self._bind_pending_claim_after_existing_write(
+                out, stmt_id=stmt_now, v_sign=v_sign,
+                proof_no=int(proof_no), manuscript_path=str(manuscript_path or ""))
             out["v_sign"] = dict(v_sign)
             #: 二次寻址的读数（清单来源 / 地址 / 命中 / 模式 auto|model|unknown）。
             out["addressing"] = dict(addressing)
@@ -6870,6 +6970,9 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                 # 互相打架。把后落的那几条加进去重算，读数才是这一笔写完的状态。
                 out["deps_missing"] = _deps_reading(
                     written, extra_deps=int(md.get("deps_written") or 0))
+            v_sign = self._bind_pending_claim_after_existing_write(
+                out, stmt_id=stmt_now, v_sign=v_sign,
+                proof_no=int(proof_no_placement), manuscript_path=str(manuscript_path or ""))
             out["v_sign"] = dict(v_sign)
             #: 二次寻址的读数（清单来源 / 地址 / 命中 / 模式 auto|model|unknown）。
             out["addressing"] = dict(addressing)
@@ -7016,6 +7119,10 @@ class _RegisterStatement(_LandManuscript, _IngestManuscript):
                     # ---- D6（2026-11-05 走查）：同升档那一支，读"写完之后"的依赖面。
                     out["deps_missing"] = _deps_reading(
                         written, extra_deps=int(md.get("deps_written") or 0))
+                v_sign = self._bind_pending_claim_after_existing_write(
+                    out, stmt_id=stmt_dup, v_sign=v_sign,
+                    proof_no=int(proof_no_placement),
+                    manuscript_path=str(manuscript_path or ""))
                 out["v_sign"] = dict(v_sign)
                 #: 二次寻址的读数（清单来源 / 地址 / 命中 / 模式 auto|model|unknown）。
                 out["addressing"] = dict(addressing)

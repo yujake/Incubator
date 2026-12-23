@@ -224,8 +224,12 @@ class _Wire:
         return self._retire_then(prompt, "M", _json({"final": "M 收工", "evidence": []}))
 
     def _advice(self) -> str:
+        # 2026-12-23（审计 D-1）：裸 6 位号必须带猜想语境才算点名 —— 旧夹具靠
+        # `计划 000000` 与 `conjectures.000000` 撞号触发拒绝，那正是真机误拒的形态。
+        # 反真空因此改成显式猜想语境：本彩排里 F 开稿记的猜想号就是 000000（= pA）。
         return (f"计划 {self.ids.get('pB')}（方向二）不再需要了：方向已改，"
-                f"请把它放弃成「不再需要」；计划 {self.ids.get('pA')} 按 math_error 处置。")
+                f"请把它放弃成「不再需要」；计划 {self.ids.get('pA')} 按 math_error 处置。"
+                f"这条处置建议是就 D 登记的猜想 {self.ids.get('pA')} 给的。")
 
     def _d(self, index: int, prompt: str) -> str:
         if index == 0:
@@ -236,7 +240,8 @@ class _Wire:
             return _json({"tool": "attack.status",
                           "args": {"plan_id": self.ids.get("pB") or ""}})
         if index == 3:
-            # 反真空（真机上会踩到）：把计划号写进派活文本 ⇒ `dispatchpolicy` 受控拒。
+            # 反真空（真机上会踩到）：把「带猜想语境」的猜想号写进派活文本 ⇒ 受控拒。
+            # 裸计划号（`计划 000000`）不再算点名（D-1：三表共用号段，裸号不可判）。
             # K3 起同一个 F 名册实例接着干（`reuse`）：计划归实例，三件活必须是同一个实例。
             return _json({"summon": {"role": "F", "reuse": self._fname(prompt),
                                      "task": f"{TASK_F2}：{self._advice()}"}})
@@ -700,13 +705,13 @@ def test_the_plan_lifecycle_runs_in_fs_step_loop_with_the_real_secretary(
     assert "需要调整" in bad[0]["error"], bad[0]["error"]
     assert "参数" in bad[0]["error"], bad[0]["error"]
 
-    # ---- 派活文本那一条闸真的判过：把计划号写进派活 ⇒ 受控拒；只说方向 ⇒ 放行。
+    # ---- 派活文本那一条闸真的判过：带猜想语境点名猜想 ⇒ 受控拒；只说方向 ⇒ 放行。
     refused = [e for e in reading["events"]
                if e.get("kind") == "agent_step" and e.get("shape") == "summon"
                and str((e.get("result") or {}).get("refused") or "")
                == "dispatch_names_a_conjecture_id"]
     assert len(refused) == 1, (
-        f"把计划号写进派活文本没有被 `dispatchpolicy` 拒："
+        f"带猜想语境的猜想号写进派活文本没有被 `dispatchpolicy` 拒："
         f"{[e.get('result') for e in reading['events'] if e.get('shape') == 'summon']}")
     landed = [e for e in reading["events"]
               if e.get("kind") == "agent_step" and e.get("shape") == "summon"

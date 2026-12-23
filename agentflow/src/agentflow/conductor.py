@@ -6761,7 +6761,10 @@ class Conductor:
         ("done", "block"): ITEM_MOVE_FORWARD,
         # block：停在这里。写下它的是 `stopctl.block_remaining_tasks`，把一条停住的项翻回
         # queued 的是 `Conductor.wake_blocked`（直写，不走这张表）。"从 block 出去"在这张表里
-        # 一律拒；同一格重复设置同样是幂等。
+        # 一律拒；同一格重复设置同样是幂等。两个例外不在表里、只由 `_set_item` 开：
+        # ① `by_evidence=True` 的框架证据收口；② `expects="ack"` 的项由收件人
+        # `close="acked"` 收口（2026-12-23 优雅停机的 clock 通知）。`item_move` 的
+        # 读法不变。
         ("block", "queued"): ITEM_MOVE_BACK,
         ("block", "claimed"): ITEM_MOVE_BACK,
         ("block", "seen"): ITEM_MOVE_BACK,
@@ -6835,6 +6838,12 @@ class Conductor:
            `("ack_unbacked", 那一句, False)`，只记读数、不写状态（`by_evidence=True` 只给
            框架凭证据收口的调用方 —— 那不是"收件人 ack"，A5 那条判据对它不成立；
            收件人自己那一条路一个字都没放宽，缺省 `False`）；
+
+        `block` 的例外（2026-12-23）：图里 `block` 没有出边，但 `_set_item` 对
+        `block → done` 开两个窄口 —— `by_evidence=True`（框架按盘上事实收口），或
+        `close="acked"` 且 `expects="ack"`（收件人确认停机压住的 ack 类通知）。
+        `expects="work"` 的义务从 block 自报 completed 仍撞 `back`；`item_move`
+        的答复不变（`("block", "done")` 仍是 `back`）。
         3. `same`（同一终态重复设置）⇒ 返回 `(state, "", False)`，零写入。
            这不是错误：D12 之后信息型板项在渲染那一拍就收口成 `done`，随后
            `close_item` / `conductor.ack` 再推一次 `done` 是正常次序；
@@ -6861,9 +6870,19 @@ class Conductor:
             # t-000065 等 13 条 v-resubmit 在 V 重签+B 收录后仍 `item_state=block`，
             # M 的 ack 被 obligation_needs_evidence 拒、void 被 not_authorized 拒、
             # wake_blocked 因 owner=M 自己在飞而 skip ⇒ 收工门永远卡 v_sign_obligations。
-            # 只给 `by_evidence=True` 的框架证据收口开 `block → done`；角色侧
-            # ack/void/状态机（`item_move` 仍返回 back）一个字节都不放宽。
-            if by_evidence and cur == "block" and state == "done":
+            #
+            # `block → done` 只开两个窄口（状态机图 `item_move` 本身不变，仍判 back）：
+            #   1. `by_evidence=True`：框架按盘上的事实收口（角色的一句话不是证据）；
+            #   2. `close="acked"` 且 `expects="ack"`：这类项唯一的收口语义就是
+            #      "收件人看到了"，没有别的证据可等。停机把它们一并压成 block 之后，
+            #      收件人 ack 是唯一合法出口 —— 否则 `clock:<timer>` 的到点通知这类
+            #      expects=ack 项永远关不掉（2026-12-23 triangle t-000349/t-000350；
+            #      void 被 `_item_authority` 拒、ack 撞 block→done=back）。收件人只许
+            #      报 acked；`expects="work"` 的义务（d-handoff / b-register /
+            #      v-resubmit…）close 只能是 completed，进不了这一条。
+            if cur == "block" and state == "done" and (
+                    by_evidence
+                    or (close == "acked" and str(row.get("expects") or "") == "ack")):
                 move = self.ITEM_MOVE_FORWARD
             else:
                 move = self.item_move(cur, state)
@@ -7096,6 +7115,10 @@ class Conductor:
         已经在 `done` 的项再推一次 `done` 是幂等命中（`_set_item` 的 `changed=False`）：
         于是"渲染那一拍就收口、随后 ack 再推一次"这条正常次序不再被当成倒退（Q24）。
         `expired` 不是收口方式：作废走 `void_items`，作废留痕只在那里写。
+
+        2026-12-23：优雅停机压成 `block` 的 `expects="ack"` 项，收件人仍可
+        `close="acked"` 收口（`_set_item` 的窄口之一）；`expects="work"` 的项
+        自报 `completed` 从 block 仍拒（要 `close_item_by_evidence`）。
         """
         if close not in ("acked", "completed"):
             return "", (f"close 只认 acked / completed（收到 {close!r}）；"
@@ -7152,6 +7175,10 @@ class Conductor:
         2. 只许 ack 板项（`kind` 非空）⇒ 否则 `not_board_item`（代理行不归状态机管）；
         3. 状态机仍然只往后走：没 `seen` 的项先补记一次 `seen`（见下面那一段），
            绝不跳过 `seen` 直接 `done`（业主 A5 的空口 ack 闸不拆）。
+        4. 优雅停机压成 `block` 的 ack 类项（`expects="ack"`，如 `clock:<timer>` 到点
+           通知）：`block` 没有 `seen` 可补，收件人 `close="acked"` 仍可收口
+           （`_set_item` 只对 expects=ack + acked 开这一条窄口）；`expects="work"`
+           的义务从 block 自报 completed 仍拒。
 
         ## 第 0 条：这一条已经了结 ⇒ ack 是幂等空操作（2026-11-28）
 

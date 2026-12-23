@@ -561,24 +561,8 @@ def _m_skills() -> tuple[Skill, ...]:
 两条出路，没有第三条：
 
 1. **重送**：补齐之后由 D 让 F 把那一份手稿重新送 V 审（`proof_manuscript`，在册也给；**D 没有到 V 的边**，别派 D 去送审），拿到干净的「成立」；
-2. **明确放弃**：派 B 用通用表写口把该命题标成 `status=abandoned`，并把理由说成五档之一：
-   - `abandon_kind="math_error"`：`abandon_basis` 里写清**错在第几步、错的是什么**，再给一个
-     `defect_ref` 指到这条命题自己的「有毛病」判词（`verifications/<该命题号>.jsonl#v-00000N`）；
-   - `abandon_kind="difficulty"`：`difficulty` 里写清**难在哪**（缺哪条引理 / 哪一步的界对不上），
-     `salvaged` **可以先不指** —— 业主 2026-11-15 的语义是"放弃之后按正常流程注册新命题去攻坚"
-     （加强条件版 / 原证明里取出的中间逻辑链 / 陈述负面事实 / 其它，不机械）。真要记成可取之处
-     再给 `salvaged`（每条 `{label, stmt_id}`；那几条要在册、`status=active`、`kind="lemma"`，
-     且是有正文有证明有经手人的可复核引理）；**晚于被放弃的那一条不算错**，判据不看时间戳；
-   - `abandon_kind="counterexample"`：给 `experiment_id` —— 那条真跑过、真的反驳了这条命题的
-     反例实验（`experiments` 里 `result=refutes` 且带非空反例的那一行），`abandon_basis` 里
-     写清**哪一个参数组让它假**；
-   - `abandon_kind="space_too_large"`：给 `space` —— 枚举参数与规模（各维区间 / 枚举例数），
-     `abandon_basis` 里写清**为什么在合理成本内做不到**。
-   这五档都先由秘书判：理由空着、`difficulty` 不是真困难、`experiment_id` 指不到一条真的反例
-   实验、`space` 读不出规模、`salvaged` 指的是一条空壳（不在册 / 无证明 / 无经手人），都会在
-   写盘前被受控拒（拒信带 `abandon_*` 一族的受控码），盘上一个字节不改。只写状态的行
-   仍按未签计（读数 `abandoned_without_reason`）。落盘那一段的形状是
-  `quote_reason=abandoned@<ISO8601>@<结构化理由>`（标记与时间戳由系统按你给的这五档拼）。
+2. **明确放弃**：派 B 用通用表写口把该命题标成 `status=abandoned`，理由按五档之一说清：**`math_error`** 给 `defect_ref`（错在第几步、错的是什么）；**`difficulty`** 给 `difficulty`（`salvaged` 可以先不指）；**`counterexample`** 给 `experiment_id`；**`space_too_large`** 给 `space`；**`no_longer_needed`** 写清为何不再需要。逐档填法见 B/D 手册「换号时把理由给清：五档」。
+   这五档都先由秘书判：理由空着、`difficulty` 不是真困难、`experiment_id` 指不到真的反例、`space` 读不出规模、`salvaged` 指的是一条空壳（不在册 / 无证明 / 无经手人），都会在写盘前被受控拒（`abandon_*` 受控码），盘上一个字节不改；只写状态的行仍按未签计（`abandoned_without_reason`）。其中 **`no_longer_needed` 只对概念/定义免判**；命题类（theorem/lemma/…）还要过独立于你的必要性判定：判否 / 判不成 ⇒ `abandon_necessity_not_genuine` / `abandon_necessity_not_judged`（不能只凭一句「不再需要」清掉未签命题）。落盘形状 `quote_reason=abandoned@<ISO8601>@<结构化理由>`。
 
 - 通用写口可改 `statements` 的**非正文三格**（含 `status` / `kind` / `quote_reason`），且改 `status=abandoned` 时**会触发作废**（`v-resubmit` 项随之 `done` + `expired`）；正文仍需走证明入口。
   所以走第 2 条之后回头看一眼板：名下那条重送项应当已经 `done` + `expired`（还开着就按未消项
@@ -617,13 +601,13 @@ blocker），但读错会派错人：`from_lit` 的活归 B 按文献侧原口�
 
 ## 交差之前：全量看 pending，按价值分诊
 
-`conductor.board(limit=500)` 看全量；`board_open_count` 只数台账板项，合成项另看 `pending_attack_count` / `pending_search_count`（search 上限 20），并核 `data/tasks.json`。只看前几项会漏掉挡门项。
+`conductor.board(limit=500)` 看全量；`board_open_count` 只数台账板项，合成项另看 `pending_attack_count` / `pending_search_count`。只看前几项会漏项。
 
-**价值 = 对核心理论成果的贡献度/相关度**：承重、主结论、证明链、论文/验收要用的 ⇒ 派人去收；边角概念、旧证据、论文未引用的旧稿、凑数项 ⇒ 优先放弃：命题/概念派 B 用 `no_longer_needed`；实验行派 E 用 `no_longer_needed`；F 的 plan 用「不再需要」；板项用 `conductor.void_items`（`expects=work` 要在 `why` 写 `[不再需要] withdrawn=stmt:… :: 为什么` 三档证据；`expects=ack` 直接撤；block 的 work 项由证据收口）。
+**价值 = 对核心理论成果的贡献度/相关度**：承重、主结论、证明链、论文/验收要用的 ⇒ 派人去收；边角概念、旧证据、论文未引用的旧稿、凑数项 ⇒ 优先放弃：命题/概念派 B 用 `no_longer_needed`（命题类还须过独立必要性判定，判否/判不成 ⇒ 受控拒）；实验行派 E 用 `no_longer_needed`；F 的 plan 用「不再需要」；板项用 `conductor.void_items`（`expects=work` 的 `why` 写 `[不再需要] withdrawn=stmt:… :: 为什么` 三档证据；`expects=ack` 直接撤；block work 由证据收口）。
 
-同族 B/E/F 先认领（`adopt_claim`）老稿接责任面（原主无活主）；不接手直接写会被 `claim_not_yours`（B/F 稿）/ `row_not_yours`（E 行）拒；接手后再放弃/改。放弃要如实写 `basis`，不能把数学错误/困难写成「不再需要」。重送 `v-resubmit@<命题号>@<proof_sha256>` 不欠 ack，只有新的干净「成立」或父/M 显式撤销能收口。
+同族 B/E/F 先认领（`adopt_claim`）老稿接责任面（原主无活主）；不接手直接写会被 `claim_not_yours`（B/F 稿）/ `row_not_yours`（E 行）拒；接手后再处置。放弃要如实写 `basis`，不能把数学错误/困难写成「不再需要」。有签或仍被 MAPPING 引用的命题不能按「不再需要」放弃；有签保留 active。重送 `v-resubmit@<命题号>@<proof_sha256>` 不欠 ack，只有新的干净「成立」或父/M 显式撤销能收口。
 
-**还有在跑的子代理、未消 pending、block 或任何 blocker 时不许交差**；`clock.wait_any` 没计时器 ≠ 可以交差。清完后 `conductor.closing(goal=…, goal_met=True, basis=…)` 必须 `can_close=true` 且 `machine_pass=true` 才能 final；否则如实回执。
+**有子代理在跑、pending、block 或 blocker 时不许交差**；`clock.wait_any` 没计时器 ≠ 可以交差。清完后 `conductor.closing(goal=…, goal_met=True, basis=…)` 必须 `can_close=true` 且 `machine_pass=true` 才能 final；否则如实回执。
 
 ## 一条最容易犯的错
 
@@ -1251,6 +1235,11 @@ outcome 与理由（`diff.filled_not_requested` 恒空：没有一格越权写�
 引文语义那一档（业主 2026-10-14 口径）必须留证据：来源里那一段逐字正文 +
 那一次判定的调用记录 —— 说不出对着哪一段、哪一次判的，就不算通过。
 
+## 已登记命题补收录：无号先签 / 同正文已登记
+
+- 已登记命题要追加一份「无号先签」（pending）的 F 稿：走 `own.ingest_manuscript(mode="apply", target_stmt_id=<号>, cells=["proof_text"], conflict="append")`，成功的收录会认领 pending 签；不要用 `own.register_statement` 硬塞别行的稿（`manuscript_owner_mismatch`）。
+- 同一段正文已由另一份稿登记进某个槽（同 sha 的唯一登记槽）时，义务按该登记槽判「已收录」，不必再造一份重复稿。
+
 ## 放弃一条命题：七格如实带上，判的是你的秘书
 
 被派去「把某条命题标成放弃」时，你是**执行者**：把派你的人给的理由**原样**带进 `table.update`，
@@ -1265,6 +1254,7 @@ outcome 与理由（`diff.filled_not_requested` 恒空：没有一格越权写�
 - `abandon_basis`：理由正文。`math_error` 要点名**错在第几步、错的是什么**；`difficulty` 要说清**难在哪**；
      `counterexample` 要说清**哪一个参数组让它假**；`space_too_large` 要说清**为什么在合理成本内做不到**；
      `no_longer_needed` 要说清**为什么不再需要**（不要拿它掩盖数学错误或困难）；
+- **三类命题不能只凭 `no_longer_needed` 放弃**：① 已有成立 V 签的（`abandon_signed_proof_present`；签读数查不成 `abandon_signed_proof_unreadable`）；② 仍被现行 MAPPING / `path_order` / 正文 / 在册证明引用的（`abandon_while_mapped`）；③ 命题类（theorem/lemma/proposition/corollary/conjecture 等）没有独立必要性判定的 —— 独立性判定会调 `judge_abandon_necessity` 判它是否真的不再需要：判否 ⇒ `abandon_necessity_not_genuine`，没判成 ⇒ `abandon_necessity_not_judged`；判定声称被某条活性命题取代而指不到它 ⇒ `abandon_necessity_replacement_invalid`。概念/定义（concept/definition）不受这一问管。有签的保留 active；确要换掉走 `math_error`+`defect_ref`、证伪通道或显式 `superseded` 并写明替代的 `stmt:`；
 - `defect_ref`：`math_error` 那一档用，形状 `verifications/<6 位命题号>.jsonl#v-<6 位验证号>`，
   命题号必须是**这一条**（指向别的命题、或指向一条对旧正文的判词都会被拒）；
 - `difficulty`：`difficulty` 那一档用，说清难在哪（缺哪条引理 / 哪一步的界对不上 / 哪条假设用不上）；
@@ -1283,8 +1273,10 @@ outcome 与理由（`diff.filled_not_requested` 恒空：没有一格越权写�
 
 交接时**缺哪格就回去问派你的人要哪格**，别自己编一个号、也别把一段散文硬塞进 `abandon_basis` 了事：
 理由空着 / `difficulty` 不是真困难 / `experiment_id` 指不到真反例 / `space` 读不出规模 /
-`salvaged` 指的是一条空壳（不在册 / 无证明 / 无经手人）⇒ 秘书会受控拒
-（`abandon_reason_missing` / `abandon_difficulty_not_genuine` / `abandon_salvaged_not_reviewable` …），
+`salvaged` 指的是一条空壳（不在册 / 无证明 / 无经手人）/ 命题类 `no_longer_needed` 的独立性
+判定说仍需要或没判成 ⇒ 受控拒（`abandon_reason_missing` /
+`abandon_difficulty_not_genuine` / `abandon_salvaged_not_reviewable` /
+`abandon_necessity_not_genuine` / `abandon_necessity_not_judged` …），
 盘上一个字节不改。`quote_reason` 里那条标记与时间戳由系统按你给的这几格拼，不用你手写。
 
 ## 命题本身被判错：走证伪通道，不走「再挂一份稿」，也不走 `table.update` 直接写 `status` 的短路口
@@ -2355,7 +2347,7 @@ def _f_skills() -> tuple[Skill, ...]:
    - **枚举空间过于宏大** ⇒ `abandon_kind="space_too_large"` + `space`（枚举参数与规模：各维区间
      `[lo, hi]` / 枚举例数，取框架认的这几格）+ `abandon_basis` 写清
      **为什么在合理成本内做不到**。「宏大」落在读数上，不是一句形容词；
-   - **不再需要** ⇒ `abandon_kind="no_longer_needed"` + `abandon_basis` 写清对核心成果为何不再重要（贡献/相关度不足、已有替代、论文未引用）；不是数学错误的托词；
+   - **不再需要** ⇒ `abandon_kind="no_longer_needed"` + `abandon_basis` 写清对核心成果为何不再重要（贡献/相关度不足、已有替代、论文未引用）；命题类还须过独立性必要性判定（判否/判不成 ⇒ 受控拒）；不是数学错误的托词；
 - 两格空着（只给一段散文理由）⇒ 受控拒 `abandon_reason_missing`；`salvaged` 指的是一条空壳
   （不在册 / 无证明 / 无经手人）⇒ `abandon_salvaged_not_reviewable`。受控拒时盘上一个字节都不改。
 
@@ -3651,7 +3643,7 @@ D 的动作**多数**回一个带 `ok`/`kind`（或各类读数）的字典，�
    - **枚举空间过于宏大** ⇒ `abandon_kind="space_too_large"`：给 `space` —— 枚举参数与规模
      （各维区间 `[lo, hi]` / 枚举例数，取框架认的这几格），
      `abandon_basis` 里写清**为什么在合理成本内做不到**（「宏大」落在读数上，不是形容词）；
-   - **不再需要** ⇒ `abandon_kind="no_longer_needed"` + `abandon_basis` 写清为何不再需要（贡献/相关度不足、已有替代、论文未引用）；不是数学错误的托词；
+   - **不再需要** ⇒ `abandon_kind="no_longer_needed"` + `abandon_basis` 写清为何不再需要；命题类还须过独立性必要性判定（判否/判不成 ⇒ 受控拒）；不是数学错误的托词；
 - `salvaged` 指的是一条空壳（不在册 / 无证明 / 无经手人）⇒ `abandon_salvaged_not_reviewable`；
   两格空着 ⇒ `abandon_reason_missing`。受控拒时盘上一个字节都不改。
 

@@ -9,10 +9,29 @@
 ⇒ 落地成一条可机械核的判据（不是词表判断、也不看语气）：
 
 - 从 D 的派活记录里取文本（`sessions/*.jsonl` 的 `agent_step` 事件：`role="D"`、
-  `shape="summon"` 的 `payload` —— 那是 D 真的交给 E/F 的那一段）；
-- 若那段文本里出现 D 自己登记的某条 `conjecture_id`（`conj:NNNNNN` 或裸 6 位号，
-  且那个号真的在 `conjectures` 台账里）⇒ 红，逐条点名「哪一次派活、点了哪条猜想」；
+  `shape="summon"` / `"summon_many"` 的 `payload` —— 那是 D 真的交给 E/F 的那一段；
+  `summon_many` 的顶层 `why` / `notify.body` 与每个 target 的 `brief` / `params` 都算）；
+- 若那段文本在「猜想语境」里提到 D 自己登记的某条 `conjecture_id`（且那个号真的在
+  `conjectures` 台账里）⇒ 红，逐条点名「哪一次派活、点了哪条猜想」；
 - 只写研究方向（不提号）⇒ 绿。
+
+## 为什么裸 6 位号不再自动算点名（2026-12-23 审计 D-1）
+
+`conjectures` / `statements` / `experiments` / `attack_plans` 的主键都形如 `000001`：
+裸 6 位号本身不可判。真机 D 派 F 修稿时写 `（experiments 表 000001，…）`、
+`现行 sha —— 000004 = …`、`['1253','000005']`，旧 BARE 正则把它们当成猜想号 ⇒
+4 次真机拒绝里有 2 次按旧规则仍会误拒。所以判据改为「必须带猜想语境」：
+
+1. 前缀：`conj:000007` / `conj：000007` / `conj-000007` / `conj 000007`；
+2. 结构化字段：`conj_id` / `conj_ids` / `conjecture_id` / `conjecture_ids` /
+   `problem_key`（`attack_plans.problem_key` 历史上就是它的 `conjecture_id`）；
+3. 措辞：`猜想 000007` / `conjecture 000007` / `conjecture_id=000007` /
+   `000007 这条猜想`。
+
+其他表/对象的裸号（`experiments 表 000001`、`stmt_id=000001`、`exp:000001`、
+`计划 000002`）都不算点名。`_NON_NAMING_KEYS` 继续跳过结构化 id/路径/哈希字段里的
+裸号（它们不是自然语言）；`problem_key` 是点名猜想的结构化键，不在跳过集里；任何
+字段里明写 `conj:`/`conj-` 前缀的仍算点名（不许借 `refs`/`manuscript` 藏过去）。
 
 ## 为什么不判 F 的 `attack_plans.problem`
 
@@ -40,13 +59,24 @@ __all__ = [
     "dispatch_text_problems",
 ]
 
-#: `conj:` / `conj：` 前缀（模型在派活文本里常这么写；台账里的号本身是裸 6 位）。
-CONJECTURE_PREFIX_RE = re.compile(r"conj\s*[-:：]\s*(\d{6})", re.IGNORECASE)
-#: 裸 6 位号（前后不能再是字母/数字/标识符连接符 —— 长串、sha、`b-proof-000001.md`、
-#: `stmt:000001` 里的 6 位不算一个猜想号）。2026-12-23 真机 triangle：D 派 F 修
-#: `manuscripts/B/b-proof-000001.md` / `stmt_id=000001`，被旧的正则（只排除数字）
-#: 误判成「点名了猜想 000001」⇒ 4 次派活被拒（dispatch_names_a_conjecture_id）。
-BARE_ID_RE = re.compile(r"(?<![\dA-Za-z_\-:/=.])(\d{6})(?![\dA-Za-z_\-/.])")
+#: `conj:` / `conj：` / `conj-` / `conj ` 前缀（模型在派活文本里常这么写；台账里的号
+#: 本身是裸 6 位）。`conj:000007` 的 token 保留前缀形态（判据读数按原文点名）。
+CONJECTURE_PREFIX_RE = re.compile(
+    r"(?<![A-Za-z0-9_])conj\s*[-:：]?\s*(\d{6})(?!\d)", re.IGNORECASE)
+#: 猜想语境（关键词在号前）：`猜想 000007` / `conjecture 000007` /
+#: `conjecture_id=000007` / `conj_id=000007` / `problem_key=000007`。
+_CONJECTURE_KEYWORD_RE = re.compile(
+    r"(?:猜想|conjectures?|problem_key|conj)"
+    r"(?:\s|_)*(?:ids?|编号|号|no\.?|#)?"
+    r"\s*[:：=#\-]?\s*(\d{6})(?!\d)",
+    re.IGNORECASE)
+#: 猜想语境（关键词在号后）：`000007 这条猜想` / `000007 是一个猜想` /
+#: `第000007号 猜想`；中间只放语气/量词/系词，不放别的名词。
+_CONJECTURE_AFTER_RE = re.compile(
+    r"(?<![\dA-Za-z_\-:/=.])(\d{6})(?!\d)"
+    r"(?:\s|#)*(?:(?:这|那|该|本|一|条|个|项|号|是|为|的|作|乃|即)\s*){0,8}"
+    r"(?:猜想|conjecture)",
+    re.IGNORECASE)
 #: 台账里的号就长得这样（`conjecture_ids_of` 用；与上面两条同一种号形）。
 _SIX_DIGIT_RE = re.compile(r"\d{6}")
 
@@ -55,9 +85,8 @@ _RESEARCH_TARGETS: tuple[str, ...] = ("E", "F")
 
 #: 只装 id / 路径 / 哈希的结构化参数键：这些值里的 6 位号不是「派活文本点名猜想」。
 #: 2026-12-23 真机：D 合理地带 `stmt_id="000001"`、`manuscript=...b-proof-000001.md`、
-#: `obligation_task="t-000222"`、`related_exp="exp:000001"` 等，旧实现把载荷里全部字符串
-#: 摊平后做裸 6 位匹配 ⇒ 与 conjectures 台账里的号撞上就拒。文本面只收自然语言字段
-#: （task/brief/why/problem/...）；结构化 id 字段不进这条判据的文本。
+#: `obligation_task="t-000222"`、`related_exp="exp:000001"` 等；文本面只收自然语言字段
+#: （task/brief/why/problem/...），结构化 id 字段不进这条判据的文本。
 _NON_NAMING_KEYS: frozenset[str] = frozenset({
     "stmt_id", "statement_id", "manuscript", "proof_manuscript", "related_manuscript",
     "proof_sha256", "manuscript_sha256", "code_hash", "code_path", "obligation_task",
@@ -68,19 +97,58 @@ _NON_NAMING_KEYS: frozenset[str] = frozenset({
     "question_id", "research_question_id", "experiments", "experiment_ids",
     "obligation_key", "statement", "experiment", "experiment_id", "target_exp",
     "stmt_ids", "tier_key", "batch_id",
+    # 2026-12-23 审计 §2.2 / 真机 payload 实际出现过的其余非猜想 id 键：
+    "stmt", "target_stmt", "dep_stmt", "ref", "cited_definition",
+    "verification_pointer", "experiment_row",
+    "body_sha256", "current_body_sha256", "previously_judged_sha256",
+    "experiment_code_hash", "experiment_code_path", "experiment_log",
+    "exhaustion_report", "current_sha256", "current_report_sha256",
+    "artifacts_old_sha256", "reports", "report_paths", "owner_instance_codes",
+    "v_review_obligations", "predecessor_handoff", "predecessor_task",
+})
+#: 这些键名本身就把值标成「猜想号」：值是裸 6 位时也算点名（不靠自然语言语境）。
+#: `problem_key` 是 D-3：历史上就是 `attack_plans.conjecture_id` 的别名，不能当绕行口。
+_CONJECTURE_ID_KEYS: frozenset[str] = frozenset({
+    "conj", "conjecture", "conj_id", "conj_ids", "conjecture_id", "conjecture_ids",
+    "problem_key",
 })
 
 
+def _conjecture_field_strings(key: str, value: Any) -> list[str]:
+    """猜想 id 字段的值 ⇒ 带键名的文本（交给同一套语境判子读，不另写一套匹配）。"""
+    if isinstance(value, str):
+        text = value.strip()
+        return [f"{key}={text}"] if text else []
+    if isinstance(value, (list, tuple)):
+        out: list[str] = []
+        for item in value:
+            out.extend(_conjecture_field_strings(key, item))
+        return out
+    if isinstance(value, Mapping):
+        out = []
+        for k, item in value.items():
+            out.extend(_conjecture_field_strings(f"{key}.{k}", item))
+        return out
+    text = "" if value is None else str(value)
+    return [f"{key}={text}"] if text else []
+
+
 def _naming_strings(value: Any, *, key: str = "") -> list[str]:
-    """派活载荷里用于「有没有点名猜想号」这一问的自然语言文本（跳过结构化 id 字段）。"""
-    if str(key or "") in _NON_NAMING_KEYS:
-        return []
+    """派活载荷里用于「有没有点名猜想号」这一问的文本（结构化 id 字段只留明写猜想前缀的）。"""
+    k = str(key or "")
+    if k in _CONJECTURE_ID_KEYS:
+        return _conjecture_field_strings(k, value)
+    if k in _NON_NAMING_KEYS:
+        # 结构化 id/路径/哈希字段里的裸号不判；但字段里明写 `conj:000007` 这种
+        # 猜想前缀时，那是明确的猜想点名、不是撞号 ⇒ 仍交给同一判子（不许用 refs /
+        # manuscript 之类参数把 `conj:` 藏过去）。
+        return [s for s in _strings_of(value) if CONJECTURE_PREFIX_RE.search(s)]
     out: list[str] = []
     if isinstance(value, str):
         out.append(value)
     elif isinstance(value, Mapping):
-        for k, item in value.items():
-            out.extend(_naming_strings(item, key=str(k)))
+        for kk, item in value.items():
+            out.extend(_naming_strings(item, key=str(kk)))
     elif isinstance(value, (list, tuple)):
         for item in value:
             out.extend(_naming_strings(item, key=key))
@@ -118,6 +186,11 @@ def _dispatch_rows(events: Iterable[Any]) -> list[dict[str, Any]]:
 
     `d_dispatch_records` 与 `dispatch_text_problems(events=…)` 两支读的是同一批事件、
     同一组过滤条件 ⇒ 行怎么长只能有一处说；各写一遍就是"同一件事两个实现"。
+
+    `summon` 一条事件 ⇒ 一行；`summon_many` 按 `targets` 每个 target 一行（`role` /
+    `task` / `brief` / `params` 取该 target，`shape="summon_many"`、`target_index` 给
+    下标）。顶层 `why` / `notify` 是这一次派活写给收件人的文本 => 并进每个 target 行的
+    `text`，否则 `summon_many` 的顶层点名整类漏判（审计 D-4）。
     """
     rows: list[dict[str, Any]] = []
     for event in events or ():
@@ -128,12 +201,39 @@ def _dispatch_rows(events: Iterable[Any]) -> list[dict[str, Any]]:
         if str(event.get("role") or "") != "D":
             continue
         payload = event.get("payload") if isinstance(event.get("payload"), Mapping) else {}
-        if str(event.get("shape") or "") != "summon" and not (
+        shape = str(event.get("shape") or "")
+        targets = payload.get("targets")
+        is_many = (shape == "summon_many" or (
+            shape != "summon" and isinstance(targets, (list, tuple))
+            and not ("role" in payload and "task" in payload)))
+        if is_many:
+            top = {k: v for k, v in payload.items() if k != "targets"}
+            top_text = "\n".join(_naming_strings(top))
+            top_why = str(payload.get("why") or "")
+            for t_index, target in enumerate(
+                    [dict(x) for x in (targets or []) if isinstance(x, Mapping)]):
+                target_text = "\n".join(_naming_strings(target))
+                rows.append({
+                    "sid": str(event.get("sid") or ""),
+                    "index": int(event.get("index") or 0),
+                    "target_index": t_index,
+                    "shape": "summon_many",
+                    "role": str(target.get("role") or ""),
+                    "action": str(target.get("action") or ""),
+                    "task": str(target.get("task") or ""),
+                    "why": top_why or str(target.get("why") or ""),
+                    "text": "\n".join(x for x in (target_text, top_text) if x),
+                    "payload": {**top, **target},
+                })
+            continue
+        if shape != "summon" and not (
                 isinstance(payload, Mapping) and "role" in payload and "task" in payload):
             continue
         rows.append({
             "sid": str(event.get("sid") or ""),
             "index": int(event.get("index") or 0),
+            "target_index": 0,
+            "shape": shape or "summon",
             "role": str(payload.get("role") or ""),
             "action": str(payload.get("action") or ""),
             "task": str(payload.get("task") or ""),
@@ -147,9 +247,11 @@ def _dispatch_rows(events: Iterable[Any]) -> list[dict[str, Any]]:
 def d_dispatch_records(root: Any) -> dict:
     """D 的派活记录（唯一读口）⇒ `{checked, sessions, dispatches, reason}`。
 
-    每一条 `dispatches` 是 `{sid, index, role, action, task, why, text, payload}`：
-    `text` 是那一次 `summon` 载荷里自然语言字段的拼接（跳过 `stmt_id`/`manuscript`/
-    `proof_sha256` 等结构化 id/路径/哈希键；判据的输入），`role` 是收件角色。
+    每一条 `dispatches` 是 `{sid, index, target_index, shape, role, action, task, why,
+    text, payload}`：`summon` 一条；`summon_many` 按每个 target 一条（`shape` 与
+    `target_index` 区分）。`text` 是那一次派活载荷里自然语言字段的拼接（跳过
+    `stmt_id`/`manuscript`/`proof_sha256` 等结构化 id/路径/哈希键；判据的输入；
+    `summon_many` 另含顶层 `why`/`notify`），`role` 是收件角色。
     """
     from . import sessions as _SS
 
@@ -170,7 +272,7 @@ def d_dispatch_records(root: Any) -> dict:
     rows = _dispatch_rows(events or ())
     out["dispatches"] = rows
     if not rows:
-        out["reason"] = ("会话记录里没有 D 的 `summon` 事件 ⇒ 这一趟没有可判的派活文本"
+        out["reason"] = ("会话记录里没有 D 的 `summon` / `summon_many` 事件 ⇒ 这一趟没有可判的派活文本"
                          "（不是「绿」：绿要有一段真的派活、且其中没有猜想号）")
     return out
 
@@ -180,7 +282,12 @@ def _normalize(text: Any) -> str:
 
 
 def _id_hits(text: str, ids: set[str]) -> list[dict[str, str]]:
-    """这段文本点名了哪几个猜想号（只认台账里真有的号）⇒ `[{conjecture_id, token}]`。"""
+    """这段文本在猜想语境里点名了哪几个猜想号（只认台账里真有的号）⇒ `[{conjecture_id, token}]`。
+
+    裸 6 位号只有在明确语境里才算：`conj:` 前缀、猜想关键词前后、或结构化猜想 id 键
+    （`_naming_strings` 把它渲染成 `conjecture_id=…` 文本）。`experiments 表 000001`、
+    `stmt_id=000001`、`000004 = <sha>` 里的号不是猜想号。
+    """
     hits: dict[str, str] = {}
     if not ids:
         return []
@@ -189,10 +296,11 @@ def _id_hits(text: str, ids: set[str]) -> list[dict[str, str]]:
         cid = match.group(1)
         if cid in ids:
             hits.setdefault(cid, match.group(0))
-    for match in BARE_ID_RE.finditer(text):
-        cid = match.group(1)
-        if cid in ids:
-            hits.setdefault(cid, cid)
+    for regex in (_CONJECTURE_KEYWORD_RE, _CONJECTURE_AFTER_RE):
+        for match in regex.finditer(text):
+            cid = match.group(1)
+            if cid in ids:
+                hits.setdefault(cid, cid)
     return [{"conjecture_id": cid, "token": hits[cid]} for cid in sorted(hits)]
 
 

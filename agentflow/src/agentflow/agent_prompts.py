@@ -53,7 +53,16 @@ from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDE
 # `v-resubmit@<命题号>@<proof_sha256>` 的重送义务教法；`closing` 的 work-void 留痕读侧改用
 # `lifecycle.state_of_statement`（不再自比 `"abandoned"` 字面）。prompt 文本再变 ⇒ 抬 p407 重冻摘要/
 # golden/F 字面/warm/文档/钉表。
-PROMPT_VERSION = "p407"
+# p407 -> p408（2026-12-23，三条真缺陷根因修复的提示词同步）：
+# B/M 教法补「有成立 V 签或仍被 MAPPING/path_order/证明引用的命题不能按 no_longer_needed 放弃」
+# （abandon_signed_proof_present / abandon_while_mapped / abandon_signed_proof_unreadable）；
+# B 手册补「已登记命题追加无号先签 F 稿走 own.ingest_manuscript(apply, target_stmt_id, cells=[proof_text],
+# conflict=append)；同正文已由另一稿登记（同 sha 唯一槽）按该槽判已收录」；M 清账段相应收窄并守字数线。
+# p408 -> p409（2026-12-23，R6 清洁）：B 手册「同正文登记槽」示例去掉真机 sha/槽号，改为中性措辞；
+# 模型面文案有变 ⇒ 抬 p409 并重冻（键集仍未动）。
+# p409 -> p410（2026-12-23，S-4 no_longer_needed 独立必要性判定）：B/M/D/F 手册与 B/M spec
+# 补「命题类 no_longer_needed 须过独立必要性判定（judge_abandon_necessity；三个新拒码）」教法，M 手册压缩重写并守字数线。
+PROMPT_VERSION = "p410"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：

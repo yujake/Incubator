@@ -19,9 +19,11 @@ AST dump 完全相同 —— 「搬」不算「改」，`temp/secsplit/bodies_al
 
 from __future__ import annotations
 
+import hashlib
+
 from . import schema as S
 from . import statementledger as SL
-from typing import Mapping
+from typing import Any, Mapping
 
 from .secretary_statement import (  # noqa: F401 — 这些名字由 secretary_statement 定义
     STATEMENT_ABANDON_PATCH_KEYS,
@@ -87,6 +89,28 @@ def refute_shortcut_refusal(wanted: Mapping[str, Any],
                      "evidence_keys": evidence}}
 
 
+def _mapping_reference_refusal(*, store: Any, row: Mapping[str, Any], sid: str,
+                                wanted: Mapping[str, Any], out: dict[str, Any]) -> bool:
+    """首次放弃前的 MAPPING 引用挡板（`definitioncoverage.abandon_reference_guard` 唯一判据）；True=已拒。"""
+    if not (str(wanted.get("status") or "") == "abandoned"
+            and str(row.get("status") or "") != "abandoned"):
+        return False
+    from . import definitioncoverage as _DC
+
+    _ref = _DC.abandon_reference_guard(str(row.get("stmt_id") or sid), store=store)
+    if not _ref.get("checked"):
+        out.update(refused=str(_ref.get("code") or "abandon_reference_unchecked"),
+                   reason=("放弃前要确认这一条没被现行论文包引用，而这一问没查成"
+                           f"（{_ref.get('reason') or '没有读数'}）⇒ 不猜，整笔不写"))
+        return True
+    if _ref.get("blocked"):
+        out.update(refused="abandon_while_mapped",
+                   reason=str(_ref.get("reason") or "这一条仍被现行论文包引用 ⇒ 不能放弃"),
+                   mapping_refs=dict(_ref.get("refs") or {}))
+        return True
+    return False
+
+
 class StatementMetaMixin:
     """元数据改写与两个终态（从 secretary.py 搬出的混入类）。"""
 
@@ -118,9 +142,13 @@ class StatementMetaMixin:
            （"认不出的 kind 不拦"就是一条一行 patch 的绕行）。
         2. 命题 ⇒ 必须给 `abandon_kind` + `abandon_basis`，判据
            `statementabandon.check_abandon_reason`（math_error 要 `defect_ref`
-           指向这一条且审的是现行正文、理由要点名 `defect_step`；difficulty 要
+            指向这一条且审的是现行正文、理由要点名 `defect_step`；difficulty 要
            `difficulty` + 非空的 `salvaged`，每条在册 / active / 引理类 / 不许自指 /
            须在这笔放弃之前就在册，最后过 `judge_abandon_difficulty` 的语义判定）。
+            `no_longer_needed` 对命题类还要过 `judge_abandon_necessity` 的独立性
+            语义判定（主人自述不算证据；判不成 / 判否 ⇒ 受控拒）；concept/definition
+            只走既有 signed-proof / MAPPING 挡板。判档读 `abandon_effective_kind`
+            （先改 kind 再放弃的两步走仍按原命题判）。
         3. 这一行早就是 `abandoned` 而这一次没交新理由、也没改 `quote_reason`
            ⇒ 幂等重放，不拦（历史行必须还能被重放）；理由要变 ⇒ 与第一次同一道闸
            （已 abandoned 不是免检通行证）。
@@ -150,25 +178,9 @@ class StatementMetaMixin:
                            "再按新的 kind 走放弃"),
                 "form": {}}
 
-        def _kind_on_disk(current: Mapping[str, Any]) -> str:
-            """盘上原 kind；当前是 concept/definition 而历史说它曾是命题 ⇒ 取那次原值。"""
-            kind = str(current.get("kind") or "").strip().lower()
-            if not _SA.is_abandon_exempt(kind):
-                return kind
-            for entry in (current.get("_statement_amend_history") or []):
-                if not isinstance(entry, Mapping):
-                    continue
-                changes = entry.get("changes")
-                cell = changes.get("kind") if isinstance(changes, Mapping) else None
-                if not isinstance(cell, Mapping):
-                    continue
-                old = str(cell.get("from") or "").strip().lower()
-                new = str(cell.get("to") or "").strip().lower()
-                if _SA.is_abandon_exempt(new) and old and not _SA.is_abandon_exempt(old):
-                    return old
-            return kind
-
-        kind_now = _kind_on_disk(row)
+        # 盘上原 kind；当前是 concept/definition 而历史说它曾是命题 ⇒ 取那次原值。
+        # 实现只有一份（`statementabandon.abandon_effective_kind`），与两个写口共用。
+        kind_now = _SA.abandon_effective_kind(row)
         # 2026-12-23（真机 triangle，B t-000748）：concept/definition 行在
         # `kind_now` 豁免下直接 return {}，但 schema 对**所有** status=abandoned 的行
         # 仍要求可解析标记 ⇒ 只给结构化理由（abandon_kind/basis，无手写 quote_reason）
@@ -210,7 +222,8 @@ class StatementMetaMixin:
             statement_id=str(row.get("stmt_id") or ""),
             at=at, statement=row,
             difficulty_judge=self.judge_abandon_difficulty,
-            judgment_required=True)
+            judgment_required=True,
+            necessity_judge=self.judge_abandon_necessity)
         if not form.get("checked"):
             return {"refused": str(form.get("refused") or "abandon_reason_missing"),
                     "reason": str(form.get("why") or "换号理由不齐 ⇒ 整笔不写"),
@@ -225,6 +238,80 @@ class StatementMetaMixin:
                 experiment_id=str(form.get("experiment_id") or ""),
                 space=form.get("space") or None))
         return {"quote_reason": marker, "form": form}
+
+    def judge_abandon_necessity(self, *, statement: Mapping[str, Any],
+                                basis: Any, candidates: Any = (),
+                                task_id: str = "", stmt_id: str = "") -> dict[str, Any]:
+        """放弃闸 `no_longer_needed` 档（命题类）的独立性语义判定。
+
+        2026-12-23 审计 S-4（业主裁定为真缺陷）：上一版对任意 kind 只要
+        `abandon_basis` 非空就放行 —— 一条没签、没被引的 theorem 只要主人自己写一句
+        「不再需要」就能清掉 `statements_unsigned`。这一问就是独立于主人的那一判：
+        这一次调用不把主人的自述当结论，只看命题正文、主人写的理由、以及现行活性
+        命题（核「声称的替代者是否真的在、是否覆盖它」）。
+
+        ## 为什么是模型判定而不是字数 / 关键词阈值
+        「确实不再需要」是语义判断：任何字数下限都能被一段套话满足，任何关键词表
+        都会把「这条引理只服务于已被放弃的路线」判成没有理由。判据与 `difficulty` 档的
+        `judge_abandon_difficulty` 同一套架构：自己的模型缝、自己的稳定题面、三态 fail-closed。
+
+        ## 三态（本仓最贵的那条纪律）
+        没缝 / 关着 / 超时 / 坏 JSON / 非布尔 / 说「是」却读不出 why / 说「否」却
+        一条 problems 都不给 ⇒ `checked=False` + `refused=abandon_necessity_not_judged`
+        （调用方按受控拒处理）。判了但说仍需要 ⇒ `checked=True` +
+        `genuinely_unneeded=False` + `refused=abandon_necessity_not_genuine`。
+        不许把「这一次没判成」折成「有理由」。
+
+        ## 返回（键集合固定）
+        `checked` / `genuinely_unneeded` / `where` / `replacement` / `problems` /
+        `decision` / `refused` / `reason` / `cost` / `statement_sha256`。
+
+        ## 独立性边界
+        这是独立的一次判定调用，不是主人自述；但它仍是语言模型判定，不是数学证明，
+        也不替代人对高价值 / 争议命题的裁决。它不能越过 signed-proof 与 MAPPING 引用
+        两道硬闸（那两道在它之前判）。题面与材料归一住在 `abandonnecessity` 一处。
+        """
+        from . import abandonnecessity as _AN
+        from .secretary_prompts import _judge_material
+
+        out: dict[str, Any] = {
+            "checked": False, "genuinely_unneeded": False, "where": "",
+            "replacement": "", "problems": [], "decision": "", "refused": "",
+            "reason": "", "cost": {}, "statement_sha256": "",
+        }
+        body = str((statement or {}).get("statement_full") or "")
+        out["statement_sha256"] = (hashlib.sha256(body.encode("utf-8")).hexdigest()
+                                   if body else "")
+        if not str(basis or "").strip():
+            out.update(refused="abandon_reason_missing",
+                       reason="这一档没有 abandon_basis ⇒ 没有可判的「为什么不再需要」（不发调用）")
+            return out
+        if self.seam is None or not self.enable_model:
+            out.update(
+                refused="abandon_necessity_not_judged",
+                reason=("这一名秘书没有判断面（没有缝 / 开关关着）⇒ 必要性没判成；"
+                        "按受控拒处理 ——「没判成」不许折成「有理由」"
+                        + (f"（装配读数：{self.model_source}）"
+                           if str(self.model_source or "") else "")))
+            return out
+        material = _AN.necessity_material(statement=statement, basis=basis,
+                                          candidates=candidates or ())
+        try:
+            data, call = self.seam.ask_json(_judge_material(material),
+                                            system=_AN.NECESSITY_SYSTEM,
+                                            task_id=task_id,
+                                            note="secretary:abandon_necessity")
+        except Exception as exc:  # noqa: BLE001 —— 调用失败 = 没判成（fail-closed）
+            out.update(refused="abandon_necessity_not_judged",
+                       reason=f"必要性判定调用失败（{type(exc).__name__}: {exc}）⇒ 没判成")
+            return out
+        out["cost"] = dict(getattr(call, "cost", {}) or {})
+        got = _AN.normalize_necessity_reply(
+            data, call_ok=bool(getattr(call, "ok", False)),
+            call_problem=str(getattr(call, "problem", "") or ""),
+            call_detail=str(getattr(call, "detail", "") or ""))
+        out.update(got)
+        return out
 
     def _retire_statement(self, *, sid: str, wanted: Mapping[str, Any],
                           given: Mapping[str, Any],
@@ -407,6 +494,12 @@ class StatementMetaMixin:
                 if row is None:
                     out.update(refused="not_found",
                                reason=f"statements 里没有主键 {sid} ⇒ 没有可改的行")
+                    return out
+                # ---- 首次放弃前的 MAPPING 引用挡板（先于理由/语义闸）：被现行论文包
+                # 引用的命题，无论给什么理由都不许放弃。与 `apply_abandonment` 同序
+                # （那里也是先 MAPPING、再理由闸）—— 两写口对同一笔给出同一个拒码。
+                if _mapping_reference_refusal(store=self.store, row=row, sid=sid,
+                                              wanted=wanted, out=out):
                     return out
                 # ---- 2026-11-07（业主裁定）：放弃/换号必须给清结构化理由 ----------
                 #

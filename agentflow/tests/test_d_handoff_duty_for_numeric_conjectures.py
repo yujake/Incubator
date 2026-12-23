@@ -536,6 +536,162 @@ def test_i_another_experiments_evidence_does_not_close_it(tmp_path):
     assert str(_board_row(st, duty["task_id"])["item_state"]) != "done"
 
 
+# ====================================================================== j 源实验全撤销
+def _void_experiment_row(store: Store, eid: str) -> dict:
+    """夹具：把一条实验行写成合法撤销行（五格齐；读侧唯一判据 `schema.experiment_is_voided`）。
+
+    为什么不用 `AgentE.void_experiment`：那一条要实例级绝对编码（`owner_instance_code`），
+    本文件的 `_agent_row` 夹具不登记名册码；撤与读的判据是同一个 `status="voided"`
+    五格形状，这里按 `schema.Experiment.validate` 的留痕要求补齐即可。
+    """
+    with store.tx("experiments", actor="probe", note="fixture:void") as tx:
+        row = next(dict(r) for r in tx.rows("experiments")
+                   if str(r.get("experiment_id") or "") == str(eid))
+        row["status"] = S.EXPERIMENT_VOIDED
+        row["void_reason_code"] = S.VOID_REASON_CODE_NO_LONGER_NEEDED
+        row["void_reason"] = "旧实验不再需要（夹具）"
+        row["voided_by"] = "agent-E-probe"
+        row["voided_at"] = TS
+        row["voided_code_to"] = str(row.get("code_hash") or "")
+        tx.upsert("experiments", row, note="fixture:void")
+        return dict(row)
+
+
+def _block_item(store: Store, task_id: str) -> None:
+    """夹具：模拟 `stopctl.block_remaining_tasks` 把这个板项压成 `block`。"""
+    with store.tx("tasks", actor="probe", note="fixture:block") as tx:
+        row = next(dict(r) for r in tx.rows("tasks")
+                   if str(r.get("task_id") or "") == str(task_id))
+        row["item_state"] = "block"
+        row["status"] = "block"
+        tx.upsert("tasks", row, note="fixture:block")
+
+
+def _two_supports(tmp_path) -> dict:
+    """造一条猜想被两条 supports 实验支持过的真机 c000007 形态（`experiment_ids` 两条都在）。"""
+    st = _ws(tmp_path)
+    d_task = _agent_row(st, role="D", instance="D1")
+    e_task = _agent_row(st, role="E", instance="E1", parent=d_task)
+    first = _run(st, d_task=d_task, e_task=e_task)
+    second = _run(st, d_task=d_task, e_task=e_task,
+                  script="code/scan_b.py", claim_key="scan=100-b")
+    cid = str(first["conjecture_ledger"]["conjecture_id"])
+    assert str(second["conjecture_ledger"]["conjecture_id"]) == cid, second
+    row = _conjecture(st, cid)
+    assert row["origin"] == f"experiment:{second['experiment_id']}", row
+    assert row["experiment_ids"] == [str(first["experiment_id"]),
+                                     str(second["experiment_id"])], row
+    return {"store": st, "cid": cid, "duty": _duty_of(st, cid),
+            "first": str(first["experiment_id"]), "second": str(second["experiment_id"])}
+
+
+def test_j_a_partially_voided_conjecture_still_owes_the_handoff(tmp_path):
+    """j（负控）：`experiment_ids=[void, active]` ⇒ gap 仍 True、不许误判 moot。
+
+    真机 triangle c000007：exp:000004 被 no_longer_needed 撤了，取代它的 exp:000009
+    仍 active（同一 claim、exhaustive_search/proof supports）—— 源证据没有全撤，
+    这条义务还欠着，只有 D/B 用有效实验把 c000007 登记成 statement 才 `completed`。
+    """
+    env = _two_supports(tmp_path)
+    st, cid, duty = env["store"], env["cid"], env["duty"]
+    _void_experiment_row(st, env["first"])
+
+    gap = OBL.handoff_gap(store=st, conjecture_id=cid)
+    assert gap["checked"] is True, gap
+    assert gap["gap"] is True, gap
+    assert gap["eligible"] is True, gap
+    assert gap["source_voided"] is False, gap
+    assert gap["voided_experiments"] == [env["first"]], gap
+    assert gap["active_experiments"] == [env["second"]], gap
+    assert gap["missing_experiments"] == [], gap
+    assert "还有有效实验支撑" in gap["reason"], gap
+
+    settled = OBL.settle_handoff(store=st)
+    assert settled["checked"] is True, settled
+    assert settled["closed"] == [] and settled["expired"] == [], settled
+    assert str(duty["task_id"]) not in settled["closed"], settled
+    assert str(duty["task_id"]) not in settled["expired"], settled
+    after = _board_row(st, duty["task_id"])
+    assert str(after["item_state"]) == "queued", after
+    assert str(after["item_close"]) == "", after
+
+
+def test_j2_all_supporting_experiments_voided_expires_the_blocked_duty_by_evidence(
+        tmp_path):
+    """j2（正控）：全部源实验撤销 ⇒ gap=False + source_voided=True，block 项经
+    `_close_by_evidence` 收成 `expired`（不是 `completed`）。
+
+    现场（真机 triangle-close4）：E 在收尾轮把 exp:000004 以 no_longer_needed 撤销，
+    这条义务的源证据随之全撤；old 判据只看 statements / b-register，永远 gap=True。
+    """
+    env = _two_supports(tmp_path)
+    st, cid, duty = env["store"], env["cid"], env["duty"]
+    _void_experiment_row(st, env["first"])
+    _void_experiment_row(st, env["second"])
+    _block_item(st, duty["task_id"])
+    assert _board_row(st, duty["task_id"])["item_state"] == "block"
+
+    gap = OBL.handoff_gap(store=st, conjecture_id=cid)
+    assert gap["checked"] is True, gap
+    assert gap["gap"] is False and gap["eligible"] is False, gap
+    assert gap["source_voided"] is True, gap
+    assert gap["refuted"] is False and gap["abandoned"] is False, gap
+    assert gap["statement_id"] == "" and gap["matched_by"] == "", gap
+    assert gap["active_experiments"] == [], gap
+    assert gap["voided_experiments"] == sorted([env["first"], env["second"]]), gap
+    assert "全部已撤销" in gap["reason"], gap
+
+    settled = OBL.settle_handoff(store=st)
+    assert settled["checked"] is True, settled
+    assert settled["closed"] == [], settled
+    assert settled["expired"] == [str(duty["task_id"])], settled
+    assert settled["left"] == [] and settled["problems"] == [], settled
+    closed = _board_row(st, duty["task_id"])
+    assert str(closed["item_state"]) == "done", closed
+    assert str(closed["item_close"]) == "expired", closed
+    assert str(closed["status"]) == "done", closed
+    assert str(closed["outcome"]) == "voided", closed
+    assert OBL.d_handoff_reading(st)["open"] == 0, OBL.d_handoff_reading(st)
+
+
+def test_j3_a_missing_experiment_row_is_not_read_as_voided(tmp_path):
+    """j3（三态/负控）：猜想引用的实验在 `experiments` 里查不到 ⇒ 不算"全部撤销"。
+
+    读不到不是"撤了"：这一条若折成 source_voided，任何指向不存在实验号的旧猜想
+    都能被静默过期。
+    """
+    st = _ws(tmp_path)
+    with st.tx("conjectures", actor="probe", note="fixture:missing-exp") as tx:
+        tx.upsert("conjectures", {
+            "conjecture_id": "000042",
+            "statement": "设 n<=10，则夹具命题 Q(n) 成立。",
+            "origin": "experiment:000042",
+            "status": "supported_not_proved",
+            "experiment_ids": ["000042"],
+            "created_at": TS, "updated_at": TS,
+            "created_by": "probe", "updated_by": "probe",
+        }, note="fixture:missing-exp")
+    cond = conductor_for(st)
+    cid = "000042"
+    got = cond.open_item(kind="notice", role="D", expects="work", action="notice",
+                         summary="待递交：猜想 000042（夹具）", called_by="E",
+                         parent_task_id=None, depth=1,
+                         input_key=OBL.handoff_key(cid))
+    item = got if isinstance(got, str) else str(got.get("item_id") or got.get("task_id") or "")
+    assert item, got
+
+    gap = OBL.handoff_gap(store=st, conjecture_id=cid)
+    assert gap["checked"] is True, gap
+    assert gap["gap"] is True, gap
+    assert gap["source_voided"] is False, gap
+    assert gap["missing_experiments"] == ["000042"], gap
+    assert "查不到" in gap["reason"], gap
+    settled = OBL.settle_handoff(store=st)
+    assert settled["closed"] == [] and settled["expired"] == [], settled
+    still = _board_row(st, item)
+    assert str(still["item_state"]) != "done", still
+
+
 if __name__ == "__main__":          # pragma: no cover - 手动跑这一份时用
     import pytest
 

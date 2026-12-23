@@ -2,22 +2,22 @@
  "about": "agent_f/core.py 的全部字符串常量（AST，按源码出现顺序，docstring 除外）：序号 + 前 80 字 + sha256",
  "source": "src/agentflow/agent_f/core.py",
  "prefix_chars": 80,
- "prompt_version": "p407",
+ "prompt_version": "p410",
  "model_surface": {
   "roles": {
-   "A": "4fc160894329230c7905ecc887d1ee4b27abc04e184548fe951c1aa5cf0cbd9f",
-   "B": "aaeacccfeaa9492cc1b0fb8e9b8d0f1237c01f409ff829e2522d271df41b6a1c",
-   "C": "527fb4ab0cba9dbfb6743b0e7c1fc5542dbef951db37effa1a5060601284ba52",
-   "D": "34414b597bd9e6e2204f80e55907f900e80bc09eccbd357039f6df06ec1dfbc4",
-   "E": "488df08d7084270134a8272c302a4770e0bb59a5dd241137a3c4c91f5ede2b53",
-   "F": "3316050cfa010febd3a18d2800a10cf349750b7d0bd692e491f3167072652d30",
-   "G": "b814c3165172d64819a88b55b060c745b92f94a86e380201d306752b9e3bbda1",
-   "H": "e7d9205620530978ef58011b111539fd04dcc5b86994710afbd9cff7bb28a936",
-   "V": "dedf0bfbfb9b9b9c36ed054e9084a07d47be29b42e9a3591527151cea8b20907",
-   "L": "f6dc8035208aadd5c2868f921f83769a6318f4708ee81daaf6ed4364ac9b7e6b",
-   "M": "fa2bef9b7e395f4081e014efbdd9874b16b44d78192ea482ba62cf100efa106b"
+   "A": "ee510fdd7225125f846ba4640703c54b30dd07115f60a82880168d8b69ac8b77",
+   "B": "b1f022561f6b5d2f14f36af5da2bf3e88d1e73dd42fdaacda2a45df0979410b9",
+   "C": "28db76d97425faa0979cf2776d7dae3b24edd3531eb20cc5153f904c4226d31b",
+   "D": "5a4413caa318b86e275098fe9e6f55d72854d34eec906973b2b7abf6c2a55714",
+   "E": "54517776e584a3b220b5e8f7b351293dc0f166d74d42e538062a6f4bec225210",
+   "F": "0596ce114d9e5efe514f0fbd2d264b803b17948dc88c5e1b541101beba7a8072",
+   "G": "cb972ad27dcd361722461f288c04a08e6aeb68ab1d59d6da958aadd906928366",
+   "H": "4fa53a1a3d6afbe7460638e18f50a8b7644dce568f093b94e6900d80e44d898d",
+   "V": "221c23c9a92f6abf1729a304f8acd66c26cc642c3add5d9e6b97ff389975abbf",
+   "L": "304d7adbd03af214caa310a369d1ba7dfe4312cd31e4a77035e9d66adf513701",
+   "M": "046842cdf733ed0e058b1645b943e2bcb776d236bc58c2729c4f08c47ce53871"
   },
-  "digest": "acacc2206da5f62447d2f2fea2c1f458b35fb7e4b2dfb03e2049b4a0110c25db"
+  "digest": "a363d376100f915dc533fb776f2bb1270803bcb9fab4e7d6d4ac77bbc045bb91"
  },
  "refreeze_reason": "version_bumped",
  "count": 3705,

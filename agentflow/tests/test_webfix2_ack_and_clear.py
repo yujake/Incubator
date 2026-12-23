@@ -63,14 +63,14 @@ def _workspace(tmp: pathlib.Path) -> pathlib.Path:
 
 
 def _board_item(root: pathlib.Path, *, input_key: str = "stop-notice@webfix2-probe",
-                deliver: bool = True) -> str:
+                deliver: bool = True, expects: str = "ack") -> str:
     """开一条 `notice`/`expects=ack` 的板项；`deliver=True` 时再把它标成 `seen`。
 
     `input_key` 用 `stop-notice@` 前缀是刻意的：那一族在 `ACK_REQUIRED_ITEM_PREFIXES`
     里，所以 `mark_item_seen` 不会顺手把它收口（"读进提示词就算办完了"那一档不适用于它）。
     """
     cond = C.Conductor(Store(root))
-    item = cond.open_item(kind="notice", role="M", expects="ack", action="web-ack",
+    item = cond.open_item(kind="notice", role="M", expects=expects, action="web-ack",
                           summary="一条要被网页收口的板项", called_by="user",
                           parent_task_id="t-000001", depth=2, input_key=input_key)
     if deliver:
@@ -192,12 +192,15 @@ def test_the_state_machine_s_refusal_is_reported_as_409_and_changes_nothing(
         tmp_path: pathlib.Path) -> None:
     """b：状态机拒绝的那一档 ⇒ 409，而且行一个字节都不动。
 
-    用真机现场那种 `block` 项（`stopctl` 停下来时翻的）：迁移图里 `block → done`
-    是 `back`（`conductor.py::ITEM_MOVES`），所以 `close_item` 会拒。端点不许
-    替它放行 —— 它只把状态机那句话转成回执。
+    用真机现场那种 `block` 的 `expects=work` 项（`stopctl` 停下来时翻的）：迁移图里
+    `block → done` 是 `back`（`conductor.py::ITEM_MOVES`），`completed` 也不能由收件人
+    自报，所以 `close_item` 会拒。端点不许替它放行 —— 它只把状态机那句话转成回执。
+    （2026-12-23：`expects=ack` 的 block 项改为可由收件人 ack 收口；这里改用 work 项守
+    "状态机拒 ⇒ 409 且零写入"这条通用回执判据，判定见
+    `test_block_work_item_closes_by_evidence_only.py`。）
     """
     root = _workspace(tmp_path)
-    item = _board_item(root, input_key="relay@webfix2-probe")
+    item = _board_item(root, input_key="delegation@webfix2-probe", expects="work")
     store = Store(root)
     with store.tx("tasks", actor="fixture", note="fixture:block") as tx:
         row = next(r for r in tx.rows("tasks") if r.get("task_id") == item)
@@ -206,7 +209,7 @@ def test_the_state_machine_s_refusal_is_reported_as_409_and_changes_nothing(
     before = _row(root, item)
     with _server(root) as base:
         code, body = _post(base, "/api/ack",
-                           {"task_id": item, "close": "acked", "confirm": "1"})
+                           {"task_id": item, "close": "completed", "confirm": "1"})
     assert code == 409, (code, body)
     assert body["ok"] is False and body["tri"] == "not_applicable", body
     assert "block" in body["reason"], body["reason"]

@@ -6032,6 +6032,121 @@ def credentials_reading(root: Any) -> dict[str, Any]:
     return out
 
 
+def registered_proof_slot_of_body(root: Any, proof_sha: Any, *, store: Any = None,
+                                  ) -> dict[str, Any]:
+    """同一份被签正文已经登记在 `statements` 的哪个 (命题号, 证明槽) —— 纯读、唯一。
+
+    ## 为什么需要这一格（2026-12-23，真机 triangle 的 t-000784）
+
+    未在册签的收录义务键是 `b-register@<稿号>@<被签正文 sha>`（`label` 是稿号，
+    2 号段分家之后不等于命题号）。同一段正文后来可能被收进另一份稿：F 稿
+    `manuscripts/F/f-proof-000007.md` 的正文 `e391…` 实际由 B 稿
+    `manuscripts/B/b-proof-000094.md` 收进 `stmt:000001` 的第 4 号槽
+    （`manuscripts[4]`、`reviewed_sha_by_proof[4]=e391…`、`proofs[4]` 有正文、
+    `reviewed_by_proof[4]=true`）。按稿路径 / 稿号认不到行，于是
+    `obligations.registration_gap` 回落到同号 concept 行，把已登记、已签的正文读成
+    「还没入库」/「签而无行」。
+
+    义务问的是「这一份被签正文收录了没有」，不是「F 稿路径在不在 manuscripts 里」。
+    按正文 sha 在在册行里找它的登记槽，是这一格的本意。它不另立认签源：只看
+    `statements` 上已经记下的事实（`reviewed_sha_by_proof` / `proofs[]` 正文 sha /
+    `manuscript_sha256` / 行上 `proof_sha256` 与逐号 `reviewed_by_proof`）。
+
+    ## 三态（不猜）
+
+    - `checked=False`：没有 store / `statements` 读不出来 / 同一 sha 命中多行或多槽
+      ⇒ 判不了唯一登记槽（调用方 fail-closed，不拿它清义务）；
+    - `found=False`：没有任何命题行登记了这一份正文；
+    - `found=True`：`statement_id` + `proof_no` 是唯一的登记槽；`body` / `reviewed`
+      按该槽现读（供调用方复核；它们不是认签读数）。
+
+    返回 `{checked, found, statement_id, proof_no, status, kind, body, reviewed,
+    candidates, why}`。
+    """
+    from . import evidencebits as _EB
+    from . import schema as _S
+    from . import verifications as _VR
+
+    out: dict[str, Any] = {"checked": True, "found": False, "statement_id": "",
+                           "proof_no": 0, "status": "", "kind": "", "body": False,
+                           "reviewed": False, "candidates": [], "why": ""}
+    want = str(proof_sha or "").strip().lower()
+    if not want:
+        out["why"] = "没有正文 sha ⇒ 认不出在册登记槽（不猜）"
+        return out
+    if store is None:
+        out.update(checked=False, why="没有 store ⇒ 读不到 statements")
+        return out
+    from . import statementledger as _SL
+
+    rows, _problem, _error = _SL.rows_of(store)
+    if _problem or _error:
+        out.update(checked=False,
+                   why=f"`statements` 读不出来（{_problem or _error}）")
+        return out
+    rows = [dict(r) for r in rows]
+    hits: list[dict[str, Any]] = []
+    for row in rows:
+        sid = str(row.get("stmt_id") or "").strip()
+        if not sid:
+            continue
+        kind = str(row.get("kind") or "")
+        if kind in _S.STATEMENT_NON_PROPOSITION_KINDS:
+            # 概念 / 定义行承载不了证明正文：命中也不算"这一份正文已收录"。
+            continue
+        slots: set[int] = set()
+        for no, got in _EB.reviewed_sha_by_proof(row).items():
+            if str(got or "").strip().lower() == want:
+                slots.add(int(no))
+        for no, text in _VR.proof_list(row):
+            if str(text or "").strip() and _sign_sha(str(text)) == want:
+                slots.add(int(no))
+        per_sha = row.get("manuscript_sha256")
+        if isinstance(per_sha, Mapping):
+            for key, got in per_sha.items():
+                if str(got or "").strip().lower() != want:
+                    continue
+                try:
+                    slots.add(int(key))
+                except (TypeError, ValueError):
+                    continue
+        per_rev = _EB.reviewed_by_proof(row)
+        # 老行 / 只剩顶层指针的行：`proof_sha256` 与逐号表同时指这一号才算。
+        try:
+            row_no = int(row.get("proof_no") or 1)
+        except (TypeError, ValueError):
+            row_no = 1
+        if (str(row.get("proof_sha256") or "").strip().lower() == want
+                and bool(per_rev.get(row_no, per_rev.get(str(row_no), False)))):
+            slots.add(max(1, row_no))
+        for no in sorted(slots):
+            hits.append({
+                "statement_id": sid, "proof_no": int(no),
+                "status": str(row.get("status") or ""), "kind": kind,
+                "body": bool(str(_VR.proof_text_of(row, int(no)) or "").strip()),
+                "reviewed": bool(per_rev.get(int(no), per_rev.get(str(int(no)), False))),
+            })
+    if not hits:
+        out["why"] = (f"没有一条 statements 行的 reviewed_sha_by_proof / proofs[] / "
+                      f"manuscript_sha256 里登记了正文 sha {want[:12]}…")
+        return out
+    if len(hits) > 1:
+        out.update(checked=False,
+                   why=(f"正文 sha {want[:12]}… 同时命中 {len(hits)} 个登记槽（"
+                        + "、".join(f"{h['statement_id']}#p{h['proof_no']}" for h in hits[:5])
+                        + "）⇒ 认不出唯一槽（不猜）"),
+                   candidates=hits[:8])
+        return out
+    hit = hits[0]
+    out.update(found=True, statement_id=hit["statement_id"],
+               proof_no=hit["proof_no"], status=hit["status"], kind=hit["kind"],
+               body=hit["body"], reviewed=hit["reviewed"],
+               why=(f"正文 sha {want[:12]}… 在册登记在 {hit['statement_id']}#p{hit['proof_no']}"
+                    f"（正文{'在' if hit['body'] else '空'}、"
+                    f"reviewed={hit['reviewed']}、status={hit['status'] or '（空）'}）"))
+    return out
+
+
 def _any_credential(root: Any, *, statement_id: str, proof_no: int,
                     artifact_path: str = "", exclude_sha: str = "") -> dict[str, Any]:
     """同一份稿的别版签（只读；给 `stale` 用，取 `at` 最晚那份）。
@@ -7157,3 +7272,109 @@ def _pass_no_of_row(row: Mapping[str, Any]) -> int:
         return int(row.get("review_pass") or 0)
     except (TypeError, ValueError):
         return 0
+
+
+def pending_sign_covers(store: Any, *, sha: str, statement_id: str,
+                         manuscript_path: str,
+                         sign: Mapping[str, Any]) -> dict[str, Any]:
+    """未在册（pending）那一签的覆盖行：`{checked, covers, why}`（纯读）。
+
+    为什么需要这一格（2026-12-23，真机 triangle 的 t-000719）：
+    `proof_text_manuscript_sign_gate` 的 covers 只从
+    `verifications.list_verifications(statement_id=…)` 里数，而那一口只并入已认领
+    的 pending 行（`statement_id` 已回写）。先签后登记那一档（签行还是
+    `statement_id=""`）在收录之前一次都进不来：`sign_reading` 已按凭据复算判 `signed`，
+    covers 却读成 0 ⇒ 拒「一次都没有被 V 签过」。这一格只在 `state=="signed"` 之后
+    补行，判据仍是签自己的证据：
+
+    - 签文件的台账锚点必须在 `verifications/pending/`（在册台账那一档由上面的循环判）；
+    - 签认的（目标稿, 正文 sha）必须一致，且目标稿 == 签自己记的稿路径 == 调用方点名
+      的那一份（`signed_other_copy` 到不了这一格 —— 它在 `state` 那一档已被拒）；
+    - rows 只收 `proof_sha256` 相符、`row_signable`、`review_call` 与 verification_id
+      都属于这一签同一趟 call 的 pending 行；已被认给别的命题的行不算；
+    - 命中行数少于 `need` ⇒ 不补（票数不够不是签）。
+
+    读不出来 ⇒ `checked=False`（调用方按"没查成不是通过"受控拒）。
+    """
+    from . import verifications as _VR
+    from . import vsigns as _VS
+
+    out: dict[str, Any] = {"checked": True, "covers": [], "why": ""}
+    root = getattr(store, "root", None)
+    if root is None:
+        out.update(checked=False, why="没有 store ⇒ 读不到 pending 台账")
+        return out
+    try:
+        cred = credential_reading(root, sha)
+    except Exception as exc:  # noqa: BLE001 —— 读不出来是"没查成"
+        out.update(checked=False,
+                   why=f"签文件读不出来（{type(exc).__name__}: {exc}）")
+        return out
+    sign_doc = dict(cred.get("sign") or {})
+    ledger = str(sign_doc.get("ledger") or "").strip().replace("\\", "/")
+    if not ledger.startswith(f"{_VR.VERIFICATIONS_DIR}/{_VR.PENDING_DIR_NAME}/"):
+        out["why"] = "这一签的台账锚点不在 pending 那一叠 ⇒ 这一格不补行"
+        return out
+    cred_any = dict(sign.get("credential") or {})
+    man = dict(cred_any.get("manuscript") or {})
+    target = str(man.get("target_path") or "").strip().replace("\\", "/")
+    effective = str(man.get("effective_path") or "").strip().replace("\\", "/")
+    want = str(manuscript_path or "").strip().replace("\\", "/")
+    if not target or not effective or target != effective:
+        out["why"] = ("pending 补行要求签认的目标稿 == 签记的稿路径；这一签是"
+                      f" `{target or '（空）'}` vs `{effective or '（空）'}` ⇒ 不补")
+        return out
+    if want and want != target:
+        out["why"] = (f"调用方点名的稿 `{want}` 与签认的目标稿 `{target}` 不是同一份"
+                      " ⇒ 不补")
+        return out
+    call = str(cred_any.get("review_call") or "")
+    passes = [dict(p) for p in (sign_doc.get("passes") or []) if isinstance(p, Mapping)]
+    vids = {str(p.get("verification_id") or "") for p in passes
+            if str(p.get("verification_id") or "")
+            and (not call or str(p.get("review_call") or "") == call)}
+    need = int(cred_any.get("need") or sign.get("need") or 0)
+    if not call or not vids:
+        out["why"] = "这一签没有可对账的 review_call / verification_id ⇒ 不补"
+        return out
+    try:
+        rows, bad = _VR.pending_rows(root)
+    except Exception as exc:  # noqa: BLE001 —— 读不出来是"没查成"
+        out.update(checked=False,
+                   why=f"pending 台账读不出来（{type(exc).__name__}: {exc}）")
+        return out
+    if bad:
+        out.update(checked=False,
+                   why=("pending 台账有读不出来的行：" + "；".join(str(b) for b in bad[:3])))
+        return out
+    covers: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in rows:
+        vid = str(item.get("verification_id") or "")
+        if vid not in vids or vid in seen:
+            continue
+        if str(item.get("proof_sha256") or "").strip().lower() != sha:
+            continue
+        if not bool(_VR.row_signable(item)):
+            continue
+        if str(item.get("review_call") or "") != call:
+            continue
+        carrier = str(item.get("manuscript") or "").strip().replace("\\", "/")
+        if not carrier:
+            op = str(item.get("object_path") or "").strip().replace("\\", "/")
+            carrier = op if op.startswith("manuscripts/") else ""
+        if carrier != target:
+            continue
+        claimed = str(item.get("stmt_id") or item.get("statement_id") or "").strip()
+        if claimed and claimed != str(statement_id or "").strip():
+            continue
+        seen.add(vid)
+        covers.append({"verification_id": vid, "manuscript": carrier,
+                       "at": str(item.get("at") or ""), "pending": True})
+    if len(covers) < max(1, need):
+        out["why"] = ("pending 台账里与这一签同一 review_call / 同稿 / 同 sha 且签得住的"
+                      f"行只有 {len(covers)} 行（need={max(1, need)}）⇒ 不补")
+        out["covers"] = []
+        return out
+    out["covers"] = covers
+    return out

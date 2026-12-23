@@ -660,9 +660,13 @@ def test_the_multi_proof_line_is_connected_end_to_end(tmp_path: pathlib.Path) ->
         "mapping_two_pointer_split",
         # 2026-12-15 ENVBASIS：每个 corollary / proposition / lemma 要交代依据。
         "mapping_env_basis_missing",
+        # 2026-12-23 DEFINITION-PROVENANCE：台账定义覆盖四类（`mapping_reading` 的
+        # `definition_coverage` 折出来的客观 kind；同一份 coverage 判据，不另立）。
+        "mapping_definition_uncovered", "mapping_definition_blocked_referenced",
+        "mapping_definition_invalid_row", "mapping_definitions_not_envs",
     }
     assert set(MJ.BLOCKING_KINDS) == _L8_KINDS, _broken(
-        "L8", "客观档不是那 25 个 kind（少一条或多一条都红）",
+        "L8", "客观档不是那 29 个 kind（少一条或多一条都红）",
         sorted(_L8_KINDS ^ set(MJ.BLOCKING_KINDS)))
     assert set(MJ.BLOCKING_KINDS) == set(PM.ALL_PROBLEM_KINDS), _broken(
         "L8", "客观档与 papermapping 会产出的 kind 不一致",

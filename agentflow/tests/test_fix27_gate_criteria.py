@@ -156,8 +156,8 @@ ROLE_NAME = re.compile(r"(?<![A-Za-z0-9_])L(?![A-Za-z0-9_])")
 #: 本表按现值重钉 agent/tool golden 与 tool_declaration_baseline 三格（f_prompt_literals 未动）。
 FROZEN_PINS: dict[str, tuple[int, str]] = {
     "tests/golden/agent_surface_snapshot.json": (
-            1797973141994970900,
-           "9cdedfdb23991b76aff878f7b38e56e1e780e5f6bc011c4617db0b3e95848fd4"),
+            1797992124106136900,
+           "4afff64bd498ced5b8b58707e1d6279e93462d2c914918acc6ef2a7e15ae8599"),
     "tests/golden/tool_surface_snapshot.json": (
             1797969288919526400,
            "09fcbf2c3052768999316f65c780ce2134fefb3176ae6a48121f0c44e933d8b4"),
@@ -165,8 +165,8 @@ FROZEN_PINS: dict[str, tuple[int, str]] = {
             1797968450382334800,
            "e51b9a07bb0e9fa9ae31253acd44ba5620191922477f1e31eca53c59c4d867fb"),
     "tests/fixtures/f_prompt_literals.json": (
-            1797973157748246300,
-           "b2b8a9a7710c3ad16a08be9ea7404d51ad3847c9e64925aa20b1a8cb080825d1"),
+            1797992139621984000,
+           "f910b0ea68fb016c0d326a500c0b414b16b416e97f9267a1950e625f4c667ef2"),
     "tests/test_agent_surface_snapshot.py": (
         1797131895344693600,
         "3e789d423a44c8a75829b7652acff6fc844e08b8b8dc2a2af67b4bf160f2585b"),

@@ -78,4 +78,8 @@ ABANDON_ADOPT_POLICY: tuple[str, ...] = (
     "**老实例留下的 b 稿**（原主已终态/销号）：先 `manuscripts.adopt_claim(manuscript=那份 b 稿, "
     "why=…)` 把稿接进自己的责任面（同族 b-proof、原主无活主才可）；接手后该稿归你读写/更新；"
     "再按上面五档放弃/改述；不接手直接写会被稿的占用闸拒（`claim_not_yours`）。",
+    "**有成立 V 签的命题不能按 `no_longer_needed` 放弃**（`abandon_signed_proof_present`；签读数查不成 "
+    "`abandon_signed_proof_unreadable`）；仍被现行 MAPPING / `path_order` / 正文 / 在册证明引用的命题也不能放弃 "
+    "（`abandon_while_mapped`）。有签的保留 active；确要换掉走 `math_error`+`defect_ref`、证伪通道，或显式 "
+    "`superseded` 并写明替代的 `stmt:`。",
 )

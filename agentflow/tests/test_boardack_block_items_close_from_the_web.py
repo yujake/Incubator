@@ -40,14 +40,17 @@ dry_run=False)` ⇒ 行变 `item_state=queued`、`seen_by=""`；随后 `close_it
 
 | 判据 | 守的是 |
 |---|---|
-| a `test_a_each_of_the_six_block_shapes_closes_through_the_void_endpoint` | 六条真机形态逐条复现：`/api/ack` 仍 409（不许绕过迁移图）；`/api/void` 200 且行落成 `done+expired`（`expects` 挪进 `expects_was`、六格留痕在 `inputs`、事件 note 带 `revoke`） |
+| a `test_a_each_of_the_six_block_shapes_closes_through_the_void_endpoint` | 六条真机形态逐条复现：`/api/void` 200 且行落成 `done+expired`（`expects` 挪进 `expects_was`、六格留痕在 `inputs`、事件 note 带 `revoke`）；`expects=work` 的项 `/api/ack` 仍 409（不许绕过迁移图） |
 | b `test_b_an_unread_item_still_cannot_be_acked` | 业主 A5 的空口 ack 闸一个字都没放宽：没 `seen` 就能 ack 的那一档仍被拒（正控：`seen` 那一档可 ack） |
 | c `test_c_stub_out_the_human_wiring_and_every_shape_turns_409` | 反真空：把 `void_items_by_user` 打桩成"没有 `by_human` 那一档"（= 改前形态）⇒ 六条全部 409、一行都不动 |
 | d `test_d_the_void_endpoint_sits_behind_the_same_gate` | 同一道写面闸门：无 CSRF / 跨站 / 无 `confirm` / 无 `why` / 空 `task_id` / 只读档 ⇒ 拒且零写入 |
 | e `test_e_an_agent_cannot_take_the_human_door` | 代理走 `conductor.void_items`（工具那条路）拿不到人的那一档：`by_task_id="user"` ⇒ 台账里没有这一行 ⇒ `unknown_actor`，一格不改 |
 
-`/api/ack` 一个字节都没改（`writes.handle_ack` 只调 `close_item`）：a 的前半就是
-"它照旧 409"，而后半才是新加的那只手。
+2026-12-23 复核：block 的 `expects=ack` 项（`clock:<timer>` 到点通知）改为可由收件人
+`/api/ack` 收口（`_set_item` 的窄口，见 `test_block_work_item_closes_by_evidence_only.py`），
+所以本文件不再对它们断言 `/api/ack` 409 —— 那句话在 2026-11-21 成立，现在只对
+`expects=work` 项成立（它仍是 409，且必须带 `close` 也配不上：`block→done` 在迁移图里是
+back）。本文件守的仍是：作废那只手（`/api/void`）对六条 block 形态都收得掉、且留痕齐。
 """
 from __future__ import annotations
 
@@ -218,7 +221,7 @@ def _open_count(root: pathlib.Path) -> int:
 # ====================================================================== a 正控（六条）
 def test_a_each_of_the_six_block_shapes_closes_through_the_void_endpoint(
         tmp_path: pathlib.Path) -> None:
-    """a：六条真机形态逐条 —— `/api/ack` 仍 409；`/api/void` 200 且落成 `done+expired`。"""
+    """a：六条真机形态逐条 —— `/api/void` 200 且落成 `done+expired`；work 项 ack 仍 409。"""
     root = _workspace(tmp_path)
     shapes = _six_shapes(root)
     before = _open_count(root)
@@ -226,13 +229,20 @@ def test_a_each_of_the_six_block_shapes_closes_through_the_void_endpoint(
     with _server(root) as base:
         for one in shapes:
             item = str(one["id"])
-            # 前半：收口那条路照旧被状态机拒（迁移图里 block → done 是倒退）
-            code, body = _post(base, "/api/ack",
-                               {"task_id": item, "close": "acked", "confirm": "1"})
-            assert code == 409, (one["name"], code, body)
-            assert "block" in str(body.get("reason") or ""), body
-            assert _row(root, item)["item_state"] == "block", one["name"]
-            # 后半：作废那只手把它收掉。
+            # 2026-12-23：block 的 expects=ack 项现在可由收件人 ack 收口（clock 通知，
+            # 判据在 test_block_work_item_closes_by_evidence_only.py）；本判据守"作废"
+            # 那只手，所以 ack 类项不先 ack 掉、直接走 /api/void。work 项（b-register）
+            # 的 /api/ack 仍被状态机拒（acked 与 expects 不配对；completed 撞 block→done=back）。
+            if str(_row(root, item).get("expects") or "") == "work":
+                code, body = _post(base, "/api/ack",
+                                   {"task_id": item, "close": "acked", "confirm": "1"})
+                assert code == 409, (one["name"], code, body)
+                assert _row(root, item)["item_state"] == "block", one["name"]
+                code, body = _post(base, "/api/ack",
+                                   {"task_id": item, "close": "completed", "confirm": "1"})
+                assert code == 409, (one["name"], code, body)
+                assert _row(root, item)["item_state"] == "block", one["name"]
+            # 作废那只手把它收掉。
             # 2026-11-28 业主裁定：`expects=work` 的项只许按三档撤且带证据
             # （这里用「不再需要」+ 被撤的那条需求；判据在
             # `tests/test_void_policy_three_tiers.py`），所以那一条要带三档头。
@@ -336,10 +346,13 @@ def test_c_stub_out_the_human_wiring_and_every_shape_turns_409(
             assert code == 409, (one["name"], code, body)
             assert body["ok"] is False and body["tri"] == "not_applicable", body
             assert _row(root, item) == before[item], (one["name"], "被拒的那一笔改了行")
-            # 收口那条路也不许趁乱放行
-            code, body = _post(base, "/api/ack",
-                               {"task_id": item, "close": "acked", "confirm": "1"})
-            assert code == 409, (one["name"], code, body)
+            # 收口那条路对 work 项也不许趁乱放行；ack 类 block 项自 2026-12-23 起由
+            # 收件人 ack 收口（本反真空守的是 void 那只手，不再对它们断言 409）。
+            if str(_row(root, item).get("expects") or "") == "work":
+                code, body = _post(base, "/api/ack",
+                                   {"task_id": item, "close": "acked", "confirm": "1"})
+                assert code == 409, (one["name"], code, body)
+                assert _row(root, item) == before[item], (one["name"], "被拒的那一笔改了行")
 
 
 # ====================================================================== d 闸门

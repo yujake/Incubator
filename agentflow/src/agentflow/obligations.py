@@ -815,7 +815,7 @@ def ensure_h_resubmit(*, store: Any, doc_id: str, paper_sha: str,
     body = (
         f"H 判这份论文「有毛病」：doc:{doc}（被审论文正文 sha={sha[:16]}…）\n"
         f"- 为什么：{d.get('why') or 'H 的这一轮审校裁决是「有毛病」'}\n"
-        f"- 下一步：G 按 findings 改 `out/package/main.tex`（或走 G.revise），改完**自己派** "
+        f"- 下一步：G 按 findings 改 `out/package/main.tex`（或走 G.revise），改完自己派 "
         f"`H.review` / `H.verify_fixes` 复审这一版；未复审不许交 final。\n"
         f"- 收口：同一 doc 的当前版出现 H 的干净「成立」裁决 ⇒ 框架自动收口"
         f"（ack 不关它，只改稿不送审也不关它）。\n"
@@ -1508,6 +1508,75 @@ def _unregistered_reading(out: dict[str, Any], rel: str) -> dict[str, Any]:
     return out
 
 
+def _registration_gap_same_body(out: dict, *, store: Any, root: Any, proof_sha: Any,
+                                rel: str = "", sid: str = "") -> bool:
+    """按正文 sha 找唯一在册登记槽（`registration_gap` 的同正文回落；True = out 已定稿要返回）。"""
+    from . import statementabandon as _SA
+    from . import vsigns as _VS_SLOT
+    if not str(proof_sha or "").strip():
+        return False
+    _slot = _VS_SLOT.registered_proof_slot_of_body(root, proof_sha, store=store)
+    if not _slot.get("checked"):
+        out["reason"] = (f"按正文 sha 找在册登记槽没查成（{_slot.get('why') or '没有读数'}）"
+                         " ⇒ 这一格没查成（不猜）")
+        return True
+    if not _slot.get("found"):
+        return False
+    _slot_sid = str(_slot.get("statement_id") or "")
+    _slot_got = SL.by_id(store, stmt_id=_slot_sid)
+    if not _slot_got["checked"]:
+        _err = _slot_got.get("error") or {}
+        out["reason"] = (f"`statements` 读不出来（{_err.get('type', '?')}: "
+                         f"{_err.get('message', '?')}）⇒ 这一格没查成")
+        return True
+    if not _slot_got["found"]:
+        return False
+    _slot_row = dict(_slot_got["row"])
+    _slot_no = int(_slot.get("proof_no") or 0)
+    # 只有当「同一正文登记在另一份稿」时才回落（例如 F 稿的正文由 B 稿收进在册行）。
+    # 同一份稿路径被 claim 认不到，说明按稿认领那一笔坏了/被摘掉了 —— 反真空必须红，不绕道。
+    _mss = _slot_row.get("manuscripts") if isinstance(_slot_row.get("manuscripts"), Mapping) else {}
+    _slot_rel = str(_mss.get(str(_slot_no)) or _mss.get(_slot_no) or "").strip().replace("\\", "/")
+    _want_rel = str(rel or "").strip().replace("\\", "/")
+    if _slot_rel and _want_rel and _slot_rel == _want_rel:
+        return False
+    if _slot_rel and not _want_rel and sid:
+        _same_label_paths = {f"manuscripts/F/f-proof-{sid}.md", f"manuscripts/B/b-proof-{sid}.md"}
+        if _slot_rel in _same_label_paths:
+            return False
+    out.update(checked=True, matched_by="same_body_registered",
+               claim_source=CLAIM_BY_SHA,
+               resolved_statement_id=_slot_sid, statement_id=_slot_sid,
+               status=str(_slot_row.get("status") or ""),
+               proof_no=_slot_no)
+    if out["status"] == "abandoned":
+        parsed = _SA.parse_abandon(_slot_row.get("quote_reason"))
+        if parsed.get("checked"):
+            out.update(gap=False, abandoned=True,
+                       reason=(f"命题 {_slot_sid} 已被明确放弃（{parsed.get('at')}："
+                               f"{parsed.get('reason')}）⇒ 明确不收录，义务作废；"
+                               f"同一份被签正文在册登记在该行 #{_slot_no}（按 sha 认的）"))
+            return True
+        out.update(gap=True,
+                   reason=(f"命题 {_slot_sid} 写着 status=abandoned，而放弃标记读不出来"
+                           f"（{parsed.get('why')}）⇒ 不算明确不收录（义务仍在）"))
+        return True
+    out["body"] = _proof_body_present(_slot_row, _slot_no)
+    out["reviewed"] = _proof_reviewed(_slot_row, _slot_no)
+    if out["body"] and out["reviewed"]:
+        out.update(gap=False,
+                   reason=(f"{_slot_sid}#p{_slot_no} 已经入库（有正文、reviewed=true）："
+                           f"同一份被签正文（sha {str(proof_sha)[:12]}…）登记在册"
+                           f"（按正文 sha 认的，不是按稿路径）⇒ 义务已清"))
+        return True
+    out["gap"] = True
+    out["reviewed_why"] = "正文在" if out["body"] else "正文是空的"
+    out["reviewed_why"] += ("、reviewed=true" if out["reviewed"] else "、reviewed 不是 true")
+    out["reason"] = (f"{_slot_sid}#p{_slot_no} 还没入库（{out['reviewed_why']}）"
+                     "⇒ 同一份被签正文已记在该槽，但正文或 reviewed 还缺")
+    return True
+
+
 def registration_gap(*, store: Any, label: str, proof_sha: str = "",
                      manuscript: str = "", root: str | Path = "") -> dict[str, Any]:
     """这一份签过的正文入库了没有（收口判据的唯一实现；纯读、不写任何东西）。
@@ -1547,13 +1616,11 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
 
     三态：`checked=False` 只在 `statements` 读不出来 / 没给 store 时出现 ——
     它说的是"这一格没查成"，不许折成"已经收录了"。
-
     返回键：`checked` / `gap` / `abandoned` / `body` / `reviewed` / `status` /
     `statement_id` / `resolved_statement_id` / `matched_by` / `claim_source` /
     `proof_no` / `manuscript` / `reviewed_why` / `reason`。
     """
     from . import statementabandon as _SA
-
     sid, no = _label_parts(label)
     out: dict[str, Any] = {"checked": False, "gap": None, "abandoned": False,
                            "body": False, "reviewed": False, "status": "",
@@ -1656,12 +1723,17 @@ def registration_gap(*, store: Any, label: str, proof_sha: str = "",
         matched = "manuscript_id"
     elif not claim.get("found") and by_id["found"] and (
             _why := _same_number_row_blocks(by_id.get("row") or {}, rel, int(no))):
+        # 同号行挡住、而同一正文已登记在另一份稿的另一命题槽时，才按同正文回落。
+        if str(proof_sha or "").strip() and _registration_gap_same_body(out, store=store, root=root, proof_sha=proof_sha, rel=rel, sid=sid):
+            return out
         out.update(checked=True, gap=True, matched_by="not_this_manuscript",
                    resolved_statement_id="",
                    reason=(_why + f" ⇒ 不拿 {sid} 当收口对象；"
                            f"{('稿 ' + rel) if rel else '这一份稿'}还没有登记进任何命题"))
         return out
     elif not by_id["found"] and not retired_row and not unregistered:
+        if str(proof_sha or "").strip() and _registration_gap_same_body(out, store=store, root=root, proof_sha=proof_sha, rel=rel, sid=sid):
+            return out
         out.update(checked=True, gap=True, matched_by="", resolved_statement_id="",
                    reason=(f"`statements` 里没有命题 {sid} 那一行（按命题号查），"
                            f"{(f'稿 {rel}' if rel else f'稿号 {sid}')} 也没有收进任何一行"
@@ -3556,14 +3628,85 @@ def _statement_carrying_experiment(rows: Sequence[Mapping[str, Any]], *,
     return {}
 
 
+def _experiments_reading(store: Any) -> tuple[list[dict[str, Any]], bool, str]:
+    """一次读全 `experiments` 表：`(rows, checked, why)`（三态口径同 `_statements_reading`）。
+
+    读不出来 ⇒ `checked=False`：调用方不许拿"没读到"当"都撤销了"。
+    """
+    if store is None:
+        return [], False, "没有 store ⇒ `experiments` 读不出来（不是「没有实验行」）"
+    try:
+        rows = [dict(r) for r in store.rows("experiments")]
+    except Exception as exc:  # noqa: BLE001 —— 读不出来是"没查成"
+        return [], False, f"`experiments` 读不出来（{type(exc).__name__}: {exc}）"
+    return rows, True, ""
+
+
+def _conjecture_source_voided(store: Any, row: Mapping[str, Any]) -> dict[str, Any]:
+    """这条猜想的源证据是不是全部撤销了（只读；`schema.experiment_is_voided` 是唯一判据）。
+
+    返回 `{checked, source_voided, experiment_ids, active, voided, missing, why}`。
+    口径（2026-12-23，真机 triangle c000007）：
+
+    - 只认 `_conjecture_experiment_ids(row)`（`experiment_ids` ∪ `origin=experiment:`）；
+    - 每一条都在 `experiments` 里查到、且都 `experiment_is_voided` ⇒ `source_voided=True`；
+    - 只要还有一条 active ⇒ False（部分撤销不算 moot：例如旧的 exp:000004 撤了、
+      取代它的 exp:000009 还在，义务就还欠着）；
+    - 有号在 `experiments` 里查不到 ⇒ 也 False（三态：判不了"全部撤销"，不折成"撤了"）；
+    - 猜想行上没记任何实验号 ⇒ False（没有可核的源证据，不改走别的收口路）。
+
+    `why` 是给收口理由与读数用的一句话；`checked=False` 时调用方按"这一格没查成"。
+    """
+    out: dict[str, Any] = {"checked": False, "source_voided": False,
+                           "experiment_ids": [], "active": [], "voided": [],
+                           "missing": [], "why": ""}
+    ids = _conjecture_experiment_ids(row)
+    out["experiment_ids"] = list(ids)
+    if not ids:
+        out.update(checked=True, why="猜想行上没有记实验号（没有可核的源证据）")
+        return out
+    rows, checked, why = _experiments_reading(store)
+    if not checked:
+        out["why"] = why + " ⇒ 这一格没查成"
+        return out
+    out["checked"] = True
+    by_id = {str(r.get("experiment_id") or ""): r for r in rows}
+    for eid in ids:
+        one = by_id.get(eid)
+        if one is None:
+            out["missing"].append(eid)
+        elif _S.experiment_is_voided(one):
+            out["voided"].append(eid)
+        else:
+            out["active"].append(eid)
+    out["source_voided"] = bool(out["voided"] and not out["active"] and not out["missing"])
+    if out["source_voided"]:
+        out["why"] = (f"支撑这条猜想的实验全部已撤销"
+                      f"（exp:{','.join(out['voided'])}；experiment_is_voided）")
+    elif out["active"]:
+        out["why"] = (f"还有有效实验支撑（exp:{','.join(out['active'])}）"
+                      + (f"；已撤销的不是全部（exp:{','.join(out['voided'])}）"
+                         if out["voided"] else ""))
+    elif out["missing"]:
+        out["why"] = (f"`experiments` 里查不到 exp:{','.join(out['missing'])} ⇒ "
+                      "判不了「全部撤销」（不把读不到当撤了）")
+    return out
+
+
 def handoff_gap(*, store: Any, conjecture_id: str) -> dict[str, Any]:
     """这条递交义务还欠不欠（收口判据的唯一实现；纯读、不写任何东西）。
 
     返回 `{checked, gap, eligible, refuted, abandoned, statement_id, matched_by,
-    manuscript, conjecture_status, reason}`：
+    manuscript, conjecture_status, source_voided, source_experiments,
+    active_experiments, voided_experiments, missing_experiments, reason}`：
 
     - `gap=False` + `refuted=True`：猜想被 `refuted` / `withdrawn` ⇒ 义务作废；
     - `gap=False` + `abandoned=True`：命题被明确放弃（可解析标记）⇒ 义务作废；
+    - `gap=False` + `source_voided=True`：支撑这条猜想的全部来源实验已撤销
+      （`schema.experiment_is_voided` 是唯一判据）⇒ 源证据没了，义务作废（`expired`，
+      不是 `completed`）。只认 `experiment_ids ∪ origin=experiment:` 里记过的实验：
+      还有一条有效、或台账里查不到某一条 ⇒ 不算"全部撤销"（后者的三态是"判不了"，
+      不折成"撤了"）。只撤销了一部分而仍有 active 支撑 ⇒ 不算 moot，`gap=True`；
     - `gap=False` + `statement_id` 非空：B 收录成功。三条路（`matched_by` 说清是哪一条）：
       `statement`（同文 + 数值证据）/ `experiment`（按去重键：某条在册命题的数值证据
       指着这条猜想的来源实验）/ `b-register`（那一项已凭证据消账）；
@@ -3575,7 +3718,10 @@ def handoff_gap(*, store: Any, conjecture_id: str) -> dict[str, Any]:
     out: dict[str, Any] = {"checked": False, "gap": None, "eligible": False,
                            "refuted": False, "abandoned": False, "statement_id": "",
                            "matched_by": "", "manuscript": "",
-                           "conjecture_status": "", "reason": ""}
+                           "conjecture_status": "", "source_voided": False,
+                           "source_experiments": [], "active_experiments": [],
+                           "voided_experiments": [], "missing_experiments": [],
+                           "reason": ""}
     cid = str(conjecture_id or "").strip()
     if store is None:
         out["reason"] = "没有 store ⇒ 判不了这条义务还欠不欠（不是「不欠」）"
@@ -3668,10 +3814,30 @@ def handoff_gap(*, store: Any, conjecture_id: str) -> dict[str, Any]:
                    reason=(f"`b-register@` 那一项已经凭证据消账（{settled[0]}）"
                            "⇒ 收录已经落成"))
         return out
+    # 同文命题、按去重键、b-register 都没认到：最后看"源证据还在不在"。
+    # 2026-12-23（真机 triangle-close4）：E 在收尾轮把 exp:000004 以 no_longer_needed
+    # 撤销（改写由 exp:000009 取代），可 c000007 的 `experiment_ids` 里还留着旧号 ⇒
+    # 这条义务的源证据已经全撤，却仍按"没有同文命题"判 gap=True，永远关不掉。
+    # 只在整个来源证据集都撤销时才算 moot；有一条 active（或被新实验取代）就还欠着。
+    # 放在 statement / b-register 之后：收录已经落成的那条路仍按 completed 收口，
+    # 不被"后来实验被撤"改写成 expired（既有语义不动）。
+    source = _conjecture_source_voided(store, row)
+    out["source_experiments"] = list(source.get("experiment_ids") or [])
+    out["active_experiments"] = list(source.get("active") or [])
+    out["voided_experiments"] = list(source.get("voided") or [])
+    out["missing_experiments"] = list(source.get("missing") or [])
+    if source.get("source_voided"):
+        out.update(gap=False, eligible=False, source_voided=True,
+                   reason=(f"{source.get('why')} ⇒ 这条猜想的源证据已全部撤销，"
+                           "递交义务不再有意义（按 expired 作废，不是 completed）"))
+        return out
     out.update(gap=True, eligible=(status == "supported_not_proved"),
                reason=(f"`statements` 里没有与猜想 {cid} 同文的命题"
                        + ("" if status == "supported_not_proved"
-                          else f"（猜想状态是 {status}，不新开）")))
+                           else f"（猜想状态是 {status}，不新开）")
+                       + (f"；源实验：{source.get('why')}" if source.get("why") else "")
+                       + ("" if source.get("checked")
+                          else "；源证据这一格没查成（不折成「已撤销」）")))
     return out
 
 
@@ -3723,7 +3889,8 @@ def _handoff_body(*, row: Mapping[str, Any], manuscript: str, at: str = ""
         "、出处给 `exp:<实验号>`；不要传 `kind`（B 按手稿的族判：`e-num` ⇒ 猜想）；命题正文 / 证明正文都由 B 从那份稿里读。\n"
         "收口条件（任一即由框架自动收口，不靠 ack）：① B 收录成功（`statements` 出现同文命题，"
         "kind=theorem|conjecture 且证据是数值那一档）；② 这条猜想被 refuted / withdrawn"
-        "（届时这一项作废）。退回一句「知道了」不会让它消失。"
+        "（届时这一项作废）；③ 支撑这条猜想的实验全部被撤销（届时这一项也作废）。"
+        "退回一句「知道了」不会让它消失。"
     )
     return summary, body[:int(BOARD_DETAIL_CHARS)]
 
@@ -3737,7 +3904,7 @@ def ensure_handoff(*, store: Any, row: Mapping[str, Any], at: str = "") -> dict[
     - `opened`：新开了一条；
     - `existing`：同键的项已经在板上（不重开 —— 幂等的落点）；
     - `closed` / `expired`：板上那条原本开着，但盘上的事实已经让义务没了
-      （B 收录成功 / 猜想被 refuted / 命题被放弃）⇒ 按证据收口；
+      （B 收录成功 / 猜想被 refuted / 命题被放弃 / 支撑实验全部撤销）⇒ 按证据收口；
     - `cleared`：盘上已经清了、板上也没有开着的（历史补投走这一支）；
     - `ineligible`：状态不是 `supported_not_proved` ⇒ 不新开（也不关已开的）；
     - `skipped`：没有 conductor / 台账读不成；
@@ -3765,7 +3932,8 @@ def ensure_handoff(*, store: Any, row: Mapping[str, Any], at: str = "") -> dict[
         return out
     if not gap.get("gap"):
         if item and conductor is not None and str(item.get("item_state") or "") != "done":
-            close = "expired" if (gap.get("refuted") or gap.get("abandoned")) else "completed"
+            close = "expired" if (gap.get("refuted") or gap.get("abandoned")
+                                  or gap.get("source_voided")) else "completed"
             _state, why = _close_by_evidence(conductor, 
                 str(item.get("task_id") or ""), close=close,
                 why=f"义务已清：{gap.get('reason')}")
@@ -3845,6 +4013,10 @@ def settle_handoff(*, store: Any, stmt_id: str = "") -> dict[str, Any]:
     证据）；② 按去重键：某条在册命题的数值证据指着这条猜想的来源实验（B 收下新一笔
     实验时会就地更新在册那一行的证据、不改正文措辞，所以 ① 会漏、② 不会）。
 
+    收口方式只有两档：`completed`（B 收录成功）/ `expired`（refuted / withdrawn /
+    命题被放弃 / 支撑实验全部撤销 —— 最后这一档由 `handoff_gap.source_voided`
+    判，只撤一部分而仍有 active 支撑的不在此列）。
+
     三态：没有 conductor / 台账读不成 ⇒ `checked=False`（不是"没有要收口的"）。
     """
     out: dict[str, Any] = {"checked": False, "stmt_id": str(stmt_id or ""),
@@ -3868,7 +4040,8 @@ def settle_handoff(*, store: Any, stmt_id: str = "") -> dict[str, Any]:
             out["left"].append({"key": key,
                                 "why": f"义务还在（{gap.get('reason')}）"})
             continue
-        close = "expired" if (gap.get("refuted") or gap.get("abandoned")) else "completed"
+        close = "expired" if (gap.get("refuted") or gap.get("abandoned")
+                              or gap.get("source_voided")) else "completed"
         _state, problem = _close_by_evidence(conductor, 
             str(item.get("task_id") or ""), close=close,
             why=f"义务已清：{gap.get('reason')}")

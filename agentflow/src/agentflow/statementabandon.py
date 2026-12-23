@@ -100,7 +100,9 @@ ABANDON_KIND_COUNTEREXAMPLE = "counterexample"
 #: 成本内做不到）。
 ABANDON_KIND_SPACE_TOO_LARGE = "space_too_large"
 #: 2026-12-23（业主口径）：命题没错，只是对核心理论成果不再重要/不再需要（B 可用）。
-#: 与 F 的 plan 级 `不再需要` 同义：必须给 `abandon_basis` 说明为什么不再需要。
+#: 与 F 的 plan 级 `不再需要` 同义。只对 concept/definition 是「basis 非空 + 两道硬闸」；
+#: 命题类（theorem/lemma/proposition/corollary/conjecture 等）还要过独立必要性判定
+#: （`_necessity_refuses`）：主人自己写一句「不再需要」不算证据。
 ABANDON_KIND_NO_LONGER_NEEDED = "no_longer_needed"
 ABANDON_KINDS: tuple[str, ...] = (ABANDON_KIND_MATH_ERROR, ABANDON_KIND_DIFFICULTY,
                                   ABANDON_KIND_COUNTEREXAMPLE,
@@ -173,6 +175,21 @@ ABANDON_SALVAGED_COPIES_THE_STATEMENT = "abandon_salvaged_copies_the_abandoned_s
 ABANDON_REASON_MISSING = "abandon_reason_missing"
 ABANDON_DIFFICULTY_REQUIRED = "abandon_difficulty_required"
 ABANDON_SALVAGED_MISSING = "abandon_salvaged_missing"
+#: `no_longer_needed` 的挡板（2026-12-23，真机 triangle 的 stmt:000001）：这一条
+#: 已经有被 V 签过「成立」的证明 ⇒ 不能用"不再需要"把它静默放弃掉（已签过的数学结果
+#: 不是边角料）。要终止它只能走有据的档：math_error（带 defect_ref）/ 证伪通道 /
+#: 明确 `superseded`（在 quote_reason 点名取代它的活性命题）。
+ABANDON_SIGNED_PROOF_PRESENT = "abandon_signed_proof_present"
+#: 签的读数没查成（没 store / 台账读不出来 / 某个证明槽 sign_reading 没查成）⇒ 不能把
+#: "没查成"当成"没有签"来放行 no_longer_needed（fail-closed）。
+ABANDON_SIGNED_PROOF_UNREADABLE = "abandon_signed_proof_unreadable"
+#: `no_longer_needed` 的独立性语义闸（2026-12-23，审计 S-4 业主裁定为真缺陷）：
+#: 命题类不能由主人自述「不需要」就消失，要一次独立于主人的语义判定。
+ABANDON_NECESSITY_NOT_JUDGED = "abandon_necessity_not_judged"
+ABANDON_NECESSITY_NOT_GENUINE = "abandon_necessity_not_genuine"
+#: 判定声称被某条活性命题取代/覆盖，而那条指针不成立（读不出 `stmt:NNNNNN` /
+#: 不在册 / 不是 active / 指回被放弃的这条自己）⇒ 不采信这次判定。
+ABANDON_NECESSITY_REPLACEMENT_INVALID = "abandon_necessity_replacement_invalid"
 
 
 def abandon_exempt_kinds() -> tuple[str, ...]:
@@ -195,6 +212,32 @@ def abandon_exempt_kinds() -> tuple[str, ...]:
 def is_abandon_exempt(kind: Any) -> bool:
     """这个 `kind` 是不是"明确非命题"（`concept` / `definition`）⇒ 不归放弃闸管。"""
     return str(kind or "").strip().lower() in abandon_exempt_kinds()
+
+
+def abandon_effective_kind(row: Mapping[str, Any] | None) -> str:
+    """判档用的有效 kind：盘上原 kind；当前是 concept/definition 而历史说它曾是命题 ⇒ 取原值。
+
+    2026-12-23 审计 a2：先 `kind=concept`（单独一笔，允许）再按「概念不受闸管」放弃，
+    是一条两步绕行。`_statement_amend_history` 记着它曾经是命题，这里按那次原值判。
+    两个写口（`check_abandon_reason` / `apply_abandonment`）与秘书的 `_abandon_reason_gate`
+    共用这一份实现 —— 三处各写一遍，"改类再放弃"就会在某一个出口重新长出来。
+    """
+    kind = str((row or {}).get("kind") or "").strip().lower()
+    if not is_abandon_exempt(kind):
+        return kind
+    for entry in ((row or {}).get("_statement_amend_history") or []):
+        if not isinstance(entry, Mapping):
+            continue
+        changes = entry.get("changes")
+        cell = changes.get("kind") if isinstance(changes, Mapping) else None
+        if not isinstance(cell, Mapping):
+            continue
+        old = str(cell.get("from") or "").strip().lower()
+        new = str(cell.get("to") or "").strip().lower()
+        if is_abandon_exempt(new) and old and not is_abandon_exempt(old):
+            return old
+    return kind
+
 
 def _step_pattern(step: int) -> re.Pattern[str]:
     """`<理由>` 里点名第 `step` 步的几种写法（中文与英文，空格可有可无）。"""
@@ -325,7 +368,7 @@ def _defect_refusal(store: Any, root: str, ref: str, basis: str, *,
     if sid != target:
         return {}, "abandon_defect_ref_other_statement", (
             f"{ref} 指的是命题 {sid} 的判词，而这一笔放弃的是 {target} —— "
-            "「命题有实质数学错误」必须指出**这一条**自己的错误，不能引用另一条命题的")
+            "「命题有实质数学错误」必须指出这一条自己的错误，不能引用另一条命题的")
     row, why = _defect_row(store, root, sid, vid)
     if row is None:
         return {}, "abandon_defect_ref_unreadable", why
@@ -335,7 +378,7 @@ def _defect_refusal(store: Any, root: str, ref: str, basis: str, *,
     axis = _VR.secretary_axis(row)
     if not (verdict == "有毛病" or axis == "fault"):
         return {}, "abandon_defect_ref_not_fault", (
-            f"{ref} 这一行的判词是 {verdict!r}、轴是 {axis!r} —— 它**不是**「有毛病」"
+            f"{ref} 这一行的判词是 {verdict!r}、轴是 {axis!r} —— 它不是「有毛病」"
             "⇒ 不能拿它当「命题有实质数学错误」的依据")
     # ---- 陈旧判词：审的是旧正文 ⇒ 不能拿来放弃现正文
     no = _VR.proof_no_of(row)
@@ -504,12 +547,12 @@ def _counterexample_refusal(store: Any, eid: str,
     if result != "refutes" and not reading:
         return detail, "abandon_counterexample_not_refuting", (
             f"实验 {eid} 的 result={result!r}、也没有非空 counterexample 读数 ⇒ "
-            "它没有反驳任何命题；「发现反例」这一档要的是一条**证否**的实验")
+            "它没有反驳任何命题；「发现反例」这一档要的是一条证否的实验")
     if not detail["claims_this_statement"]:
         return detail, "abandon_counterexample_other_statement", (
             f"实验 {eid} 检验的是另一条断言（claim={str(row.get('claim') or '')[:80]!r}、"
             f"claim_key={str(row.get('claim_key') or '')!r}），不是被放弃的这一条 ⇒ "
-            "「这条命题有反例」必须指到检验**这一条**的那次实验")
+            "「这条命题有反例」必须指到检验这一条的那次实验")
     return detail, "", ""
 
 
@@ -888,26 +931,325 @@ def _difficulty_refusal(out: dict[str, Any], *,
     return out
 
 
+def signed_proofs_of_statement(store: Any, row: Mapping[str, Any], *,
+                               root: Any = "") -> dict[str, Any]:
+    """这一条命题有没有有效的 V 签证明（纯读；`no_longer_needed` 挡板用）。
+
+    ## 为什么需要这一格（2026-12-23，真机 triangle 的 stmt:000001）
+
+    000001 有两条 V 签过的证明路径（v-000013/14/15；`reviewed_by_proof[3]/[4]` 为真），
+    却被按 `no_longer_needed` 放弃，随后两个 `b-register@…` 签而无行义务被
+    `[不再需要] withdrawn=stmt:000001,…` 作废（closing 记 `voided_after_sign` 两条
+    交付风险）。"不再需要"是给边角/无用的东西的出口，不是把已签数学结果丢掉的口子。
+
+    ## 判据（唯一认签口 `vsigns.sign_reading`，不另写一份）
+
+    逐个非空证明槽（`verifications.proof_list`：canonical + `proofs[]`）问
+    `sign_reading(statement_id, proof_text, proof_no, manuscript_path=<该槽登记的稿>)`：
+
+    - `state in ("signed", "signed_other_copy")` ⇒ 这一份正文有 V 的「成立」签
+      （后者只是签记的稿路径是同一段正文的另一份副本；正文 sha 相同、凭据复算通过）；
+    - 其余状态（unsigned / holding / rejected / retry_report / stale / borrowed /
+      sign_then_fault / unbacked / …）不是"有效的签"；
+    - `checked=False` 的读数（没 store / 没根 / `sign_reading` 没查成 / 证明清单读不出）
+      ⇒ `checked=False`（调用方必须 fail-closed：没查成不是"没有签"）。
+
+    返回 `{checked, signed, proofs, unread, why}`；`proofs` 每条是
+    `{proof_no, sha, state, manuscript, verification_id, at}`（给拒信点名用）。
+    """
+    from . import verifications as _VR
+    from . import vsigns as _VS
+
+    out: dict[str, Any] = {"checked": False, "signed": False, "proofs": [],
+                           "unread": [], "why": ""}
+    root_now = str(root or getattr(store, "root", "") or "")
+    sid = str((row or {}).get("stmt_id") or "").strip()
+    if store is None or not root_now:
+        out["why"] = "没有 store / 工作区根 ⇒ 读不到 V 的签（没查成，不是没有签）"
+        return out
+    if not sid:
+        out["why"] = "这一行没有命题号 ⇒ 查不到它名下的签（没查成）"
+        return out
+    try:
+        slots = [(int(no), str(text or "")) for no, text in _VR.proof_list(row)]
+    except Exception as exc:  # noqa: BLE001 —— 读不出来 = 没查成
+        out["why"] = f"证明清单读不出来（{type(exc).__name__}: {exc}）"
+        return out
+    mss = row.get("manuscripts") if isinstance(row.get("manuscripts"), Mapping) else {}
+    found: list[dict[str, Any]] = []
+    unread: list[dict[str, Any]] = []
+    for no, text in slots:
+        if not text.strip():
+            continue
+        rel = str(mss.get(str(no)) or mss.get(no) or "")
+        try:
+            got = _VS.sign_reading(
+                root_now, statement_id=sid, proof_text=text, proof_no=no,
+                manuscript_path=rel, store=store)
+        except Exception as exc:  # noqa: BLE001 —— 没查成照实记，不折成没签
+            unread.append({"proof_no": no, "state": "",
+                           "why": f"{type(exc).__name__}: {exc}"})
+            continue
+        state = str(got.get("state") or "")
+        if state in ("signed", "signed_other_copy"):
+            cred = dict(got.get("credential") or {})
+            found.append({
+                "proof_no": no, "sha": str(got.get("sha") or ""),
+                "state": state, "manuscript": rel,
+                "verification_id": str(cred.get("verification_id") or ""),
+                "at": str(cred.get("at") or ""),
+            })
+        elif not bool(got.get("checked")):
+            unread.append({"proof_no": no, "state": state,
+                           "why": str(got.get("why") or "签的读数没查成")})
+    out["proofs"] = found
+    out["unread"] = unread[:5]
+    if unread:
+        out["why"] = ("有证明槽的签读数没查成："
+                      + "；".join(f"#{u.get('proof_no')}（{u.get('state') or u.get('why')}）"
+                                 for u in unread[:3])
+                      + " ⇒ 不能把没查成读成「没有签」")
+        return out
+    out["checked"] = True
+    out["signed"] = bool(found)
+    out["why"] = (("有 " + str(len(found)) + " 份有效的 V 签证明")
+                  if found else "证明槽里没有有效的 V 签证明")
+    return out
+
+
+def _necessity_candidates(rows: Mapping[str, Mapping[str, Any]],
+                          target_id: str) -> list[dict[str, Any]]:
+    """给独立性判定看的现行活性命题（只给 id / kind / label / 正文，按号排序、有界）。
+
+    判定要核「声称的替代者真的在、且覆盖这条命题」，所以材料里要能看到其它活性
+    命题；但这是一次判定的输入，不是数据导出：只带必要四格、每条截断、最多 40 条。
+    """
+    out: list[dict[str, Any]] = []
+    for sid in sorted(rows or ()):
+        if sid == target_id:
+            continue
+        row = rows.get(sid) or {}
+        if str(row.get("status") or "") != "active":
+            continue
+        out.append({
+            "stmt_id": str(sid),
+            "kind": str(row.get("kind") or ""),
+            "label": str(row.get("label") or ""),
+            "statement_full": str(row.get("statement_full") or "")[:600],
+        })
+        if len(out) >= 40:
+            break
+    return out
+
+
+#: 判定回复里的替代命题指针（只认 `stmt:NNNNNN` 或裸六位号；不猜别的形状）。
+_NECESSITY_REPLACEMENT_RE = re.compile(r"^(?:stmt\s*[:：]\s*)?(\d{6})$")
+
+
+def _necessity_refuses(out: dict[str, Any], *, target: Mapping[str, Any],
+                       target_id: str, rows: Mapping[str, Mapping[str, Any]],
+                       basis: str, necessity_judge: Any) -> bool:
+    """命题类 `no_longer_needed` 的独立性语义闸；True = 已拒（调用方直接 return out）。
+
+    这一格问的不是「理由写够了吗」，而是「一个独立于主人的判定是否确认这条命题
+    确实对核心理论成果不再需要」。三态 fail-closed：
+    - 没有判定面 / 调用失败 / 非布尔 / 判「是」却读不出为什么 ⇒ `abandon_necessity_not_judged`；
+    - 判了、判定说仍需要 / 理由不成立 ⇒ `abandon_necessity_not_genuine`；
+    - 判「是」但声称的替代命题指针不成立 ⇒ `abandon_necessity_replacement_invalid`。
+
+    判定结果同时落进 `out["detail"]["necessity"]`（只有读数，不改判定）。
+    """
+    out.setdefault("detail", {})["necessity"] = {
+        "checked": False, "genuinely_unneeded": False, "where": "",
+        "replacement": "", "problems": [],
+    }
+    if necessity_judge is None:
+        out.update(
+            refused=ABANDON_NECESSITY_NOT_JUDGED,
+            why=("no_longer_needed 对命题类（theorem/lemma/proposition/corollary/"
+                 "conjecture 等）不是「交一句 abandon_basis 就过」：要一次独立于主人的"
+                 "语义判定，确认它确实对核心理论成果不再需要。这一笔没有判定面（低层"
+                 "直调要传 `necessity_judge`；经 Secretary 的写口会自动带 "
+                 "`judge_abandon_necessity`）⇒ 没判成按受控拒处理（不许折成「有理由」）。"
+                 "合法出路：保留 active；确有数学错误走 math_error + defect_ref；"
+                 "证明困难走 difficulty；发现反例走 counterexample；概念/定义不受这一问管"))
+        return True
+    candidates = _necessity_candidates(rows, target_id)
+    try:
+        got = necessity_judge(statement=target, basis=basis, candidates=candidates)
+        verdict = dict(got) if isinstance(got, Mapping) else {}
+    except Exception as exc:  # noqa: BLE001 —— 判定炸了 = 没判成（fail-closed）
+        verdict = {"checked": False,
+                   "reason": f"必要性判定调用失败（{type(exc).__name__}: {exc}）"}
+    shown = {
+        "checked": bool(verdict.get("checked")),
+        "genuinely_unneeded": verdict.get("genuinely_unneeded"),
+        "where": str(verdict.get("where") or ""),
+        "replacement": str(verdict.get("replacement") or ""),
+        "problems": [str(x) for x in (verdict.get("problems") or [])][:8],
+        "decision": str(verdict.get("decision") or "")[:200],
+        "reason": str(verdict.get("reason") or "")[:500],
+    }
+    out["detail"]["necessity"] = shown
+    if not verdict.get("checked"):
+        out.update(
+            refused=ABANDON_NECESSITY_NOT_JUDGED,
+            why=("必要性语义判定没判成（"
+                 + (str(verdict.get("reason") or verdict.get("refused") or "没有判定面"))
+                 + "）⇒ 受控拒（「没判成」不许折成「有理由」）。补上独立判定后重交；"
+                 "或改用有据的档（math_error / difficulty / counterexample）"))
+        return True
+    if verdict.get("genuinely_unneeded") is not True:
+        items = [str(x).strip() for x in (verdict.get("problems") or []) if str(x).strip()]
+        if items:
+            out.setdefault("problems", []).extend(items)
+        out.update(
+            refused=ABANDON_NECESSITY_NOT_GENUINE,
+            why=("独立性判定：这条命题不是「确实不再需要」"
+                 + (f"（{verdict.get('reason')}）" if verdict.get("reason") else "")
+                 + ("；逐条依据：" + "；".join(items[:5]) if items else "")
+                 + " ⇒ 受控拒。no_longer_needed 不是「不想做了」的托词：有数学错误走 "
+                 "math_error + defect_ref，证明困难走 difficulty，发现反例走 "
+                 "counterexample；不能证明又说不清为什么不需要，就保留 active / 继续攻"))
+        return True
+    where = str(verdict.get("where") or "").strip()
+    if not where:
+        out.update(
+            refused=ABANDON_NECESSITY_NOT_JUDGED,
+            why=("必要性判定说「确实不再需要」，却读不出为什么（where 为空）⇒ 这一格"
+                 "没判成：判「是」必须能复述「它原来做什么、为什么现在不需要」"))
+        return True
+    raw_rep = str(verdict.get("replacement") or "").strip()
+    rep_id = ""
+    if raw_rep:
+        m = _NECESSITY_REPLACEMENT_RE.match(raw_rep)
+        if not m:
+            out.update(
+                refused=ABANDON_NECESSITY_REPLACEMENT_INVALID,
+                why=(f"必要性判定声称被 {raw_rep!r} 取代/覆盖，却读不出 `stmt:NNNNNN` "
+                     "形状 ⇒ 不采信这次判定（不猜一条不存在的行）"))
+            return True
+        rep_id = m.group(1)
+        rep = rows.get(rep_id)
+        if rep_id == target_id:
+            out.update(
+                refused=ABANDON_NECESSITY_REPLACEMENT_INVALID,
+                why=(f"必要性判定声称被 {raw_rep} 取代，而那是被放弃的这条自己 ⇒ "
+                     "自取代不是替代证据"))
+            return True
+        if rep is None or str(rep.get("status") or "") != "active":
+            out.update(
+                refused=ABANDON_NECESSITY_REPLACEMENT_INVALID,
+                why=(f"必要性判定声称被 {raw_rep} 取代/覆盖，而这条命题"
+                     + ("不在册" if rep is None
+                        else f"的状态是 {rep.get('status')!r}，不是 active")
+                     + " ⇒ 不采信这次判定（活性替代者才立得住）；"
+                       "要么保留 active，要么先把替代命题立住并签收"))
+            return True
+    shown.update(checked=True, genuinely_unneeded=True, where=where,
+                 replacement=(f"stmt:{rep_id}" if rep_id else ""))
+    out["detail"]["necessity"] = shown
+    return False
+
+
+def _check_no_longer_needed(out: dict[str, Any], *, store: Any,
+                            target: Mapping[str, Any], target_id: str,
+                            rows: Mapping[str, Mapping[str, Any]],
+                            root_now: str, basis: str,
+                            necessity_judge: Any) -> dict[str, Any]:
+    """`no_longer_needed` 一档的全部判据（signed-proof 硬闸 + 命题类独立性必要性闸）。
+
+    拆出来只为让 `check_abandon_reason` 留在既有体量线内（判据本身没有第二份）：
+    concept/definition 只过 signed-proof 硬闸；其余 kind 再过 `_necessity_refuses`。
+    """
+    # ---- 挡板（2026-12-23，triangle stmt:000001）：已签过的证明不能用「不再需要」丢掉 ----
+    _signed = signed_proofs_of_statement(store, target, root=root_now)
+    out["detail"]["signed_proofs"] = {
+        "checked": bool(_signed.get("checked")),
+        "signed": bool(_signed.get("signed")),
+        "proofs": [dict(p) for p in (_signed.get("proofs") or [])],
+        "unread": [dict(p) for p in (_signed.get("unread") or [])],
+    }
+    if not _signed.get("checked"):
+        out.update(
+            refused=ABANDON_SIGNED_PROOF_UNREADABLE,
+            why=("no_longer_needed 这一档要先确认这一条没有有效的 V 签证明，"
+                 f"而签的读数没查成（{_signed.get('why') or '没有读数'}）⇒ "
+                 "不能把「没查成」当成「没有签」。补查签读数；或改走有据的档"
+                 "（math_error / 证伪通道 / superseded）"))
+        return out
+    if _signed.get("signed"):
+        _shown = "、".join(
+            f"#{p.get('proof_no')}（sha {str(p.get('sha') or '')[:12]}…，"
+            f"{p.get('state')}）"
+            for p in (_signed.get("proofs") or [])[:4])
+        out.update(
+            refused=ABANDON_SIGNED_PROOF_PRESENT,
+            why=("no_longer_needed 不能用来丢掉已有有效 V 签证明的命题：这一条有 "
+                 f"{len(_signed.get('proofs') or [])} 份被 V 签过「成立」的证明"
+                 f"（{_shown}）。合法出路：① 命题确有数学错误 ⇒ `abandon_kind="
+                 "\"math_error\"` + `defect_ref` 指向审的是现行正文的「有毛病」"
+                 "行（理由点名 defect_step）；② 命题被证否 ⇒ 走证伪通道（证伪稿 + "
+                 "证伪形态 V 签，再 `own.refute_by_sign`）；③ 已被另一条活性命题"
+                 "取代 ⇒ 明确写 `status=\"superseded\"` 并在 `quote_reason` 点名"
+                 "取代它的命题号（`stmt:NNNNNN`）；④ 保留为 active。"
+                 "不许用 no_longer_needed 静默抹掉一份已签过的数学结果"))
+        return out
+    _kind_now = abandon_effective_kind(target)
+    if not is_abandon_exempt(_kind_now):
+        # 2026-12-23 审计 S-4（业主裁定为真缺陷）：命题类的「不再需要」必须有
+        # 独立于主人的语义判定；主人自述 + 非空 basis 不再足够。
+        if _necessity_refuses(out, target=target, target_id=target_id,
+                              rows=rows, basis=basis,
+                              necessity_judge=necessity_judge):
+            return out
+        _nec = (out.get("detail") or {}).get("necessity") or {}
+        _why = ("；独立性判定确认确实不再需要（"
+                + str(_nec.get("where") or "判定已给依据")
+                + ("；替代：" + str(_nec.get("replacement"))
+                   if _nec.get("replacement") else "") + "）")
+    else:
+        _why = "；概念/定义不受必要性判定管"
+    out.update(checked=True,
+               why=("no_longer_needed：这一条没有任何有效的 V 签证明（"
+                    + str(_signed.get("why") or "证明槽里没有签得住的证明")
+                    + "）" + _why
+                    + "；命题本身没有被指错，只是对核心理论成果的贡献度/相关度不足"
+                    "或已不再需要（abandon_basis 已说明理由）"))
+    return out
+
+
 def check_abandon_reason(store: Any, *, kind: Any, basis: Any, defect_ref: Any = "",
                          difficulty: Any = "", salvaged: Any = (),
                          experiment_id: Any = "", space: Any = None,
                          root: str = "", statement_id: Any = "",
                          at: Any = "", statement: Mapping[str, Any] | None = None,
                          difficulty_judge: Any = None,
-                         judgment_required: bool = False) -> dict[str, Any]:
-    """换号理由的唯一判据（四档）：返回 `{checked, refused, why, problems, …}`。
+                         judgment_required: bool = False,
+                         necessity_judge: Any = None) -> dict[str, Any]:
+    """换号理由的唯一判据（五档）：返回 `{checked, refused, why, problems, …}`。
 
     这是换号理由裁定的机器落点。两个写口（`apply_abandonment` 与
     `Secretary.amend_statement_meta`）都只调它，不各写一份校验 —— 两处各写一份，
     "什么算给清了理由"就会在两个出口长出两种答案。
 
-    ## 四档各自要求什么
+    ## 五档各自要求什么
     | `abandon_kind` | 必须给 | 判据 |
     |---|---|---|
     | `math_error` | `defect_ref` + `abandon_basis` | `defect_ref` 里的命题号必须等于 `statement_id`；那一行必须真的存在、「有毛病」或轴为 `fault`；`proof_sha256` 必须与现行正文一致（陈旧 ⇒ 拒）；`abandon_basis` 必须点名 `defect_step` |
     | `difficulty` | `difficulty` + `abandon_basis` | `salvaged` 可以不指（2026-11-15 业主语义：放弃之后按正常流程注册新命题，再在后续动作里记成可取之处，是主路径）；指了才逐条判：每条在册、`status=active`、引理类（那一格不是就地 patch 抬上去的）、是一条有正文有证明有经手人的可复核引理、不许指被放弃的这条自己、正文不许与被放弃的那条逐字相同。判据不看 `created_at`（时间戳不是判据 —— 晚于被放弃的那一条恰恰是业主语义里的顺序）。最后过一次秘书语义判定（:func:`difficulty_judge`：这是不是真困难、难在哪；指向了引理时另判那几条是不是从原证明里拆出来的）。文献转述不收 |
     | `counterexample` | `experiment_id` + `abandon_basis` | `experiment_id` 在 `experiments` 里真有一行；那一行 `result="refutes"` 或带非空 `counterexample` 读数；且它检验的是这一条命题（`claim_key` / `claim` 认，见 :func:`_experiment_claims`）。「发现反例」的证据是那一次实验，不是一句"我找到了反例" |
     | `space_too_large` | `space` + `abandon_basis` | `space` 必须是结构化读数（走 `numericproof._space_reading` 的既有字段），且读得出规模（`[lo, hi]` 区间或枚举例数）；读不到 / 只有文字 ⇒ 受控拒（fail-closed） |
+
+    `no_longer_needed` 是 2026-12-23 新增的第五档：concept/definition 保留既有挡板
+    （有有效 V 签 ⇒ `abandon_signed_proof_present`；签读数没查成 ⇒
+    `abandon_signed_proof_unreadable`），basis 非空即可；命题类（其余一切 kind，含
+    词表外）还要一次独立于主人的语义判定 `necessity_judge`（题面与归一在
+    `abandonnecessity`，生产由 `Secretary.judge_abandon_necessity` 提供）确认
+    「确实不再需要」：没判定面 / 没判成 / 判「是」却读不出 where ⇒
+    `abandon_necessity_not_judged`；判否 ⇒ `abandon_necessity_not_genuine`；判定
+    声称被某条活性命题取代而指针不成立 ⇒ `abandon_necessity_replacement_invalid`。
+    判档用 :func:`abandon_effective_kind`（先改 concept 再放弃的绕行仍按原命题判）。
 
     后两档是 E 侧数值证明路线的两条放弃理由，判定口与
     前两档是同一个函数：这里不写第二份"像不像反例 / 空间大不大"的判据。
@@ -991,10 +1333,9 @@ def check_abandon_reason(store: Any, *, kind: Any, basis: Any, defect_ref: Any =
         target_id = str(target.get("stmt_id") or "").strip()
     out["detail"]["statement_id"] = target_id
     if got_kind == ABANDON_KIND_NO_LONGER_NEEDED:
-        out.update(checked=True,
-                   why=("no_longer_needed：命题本身没有被指错，只是对核心理论成果的"
-                        "贡献度/相关度不足或已不再需要（abandon_basis 已说明理由）"))
-        return out
+        return _check_no_longer_needed(
+            out, store=store, target=target, target_id=target_id, rows=rows,
+            root_now=root_now, basis=got_basis, necessity_judge=necessity_judge)
     if got_kind == ABANDON_KIND_MATH_ERROR:
         ref = str(defect_ref or "").strip()
         if not ref:
@@ -1006,7 +1347,8 @@ def check_abandon_reason(store: Any, *, kind: Any, basis: Any, defect_ref: Any =
         detail, code, why = _defect_refusal(store, root_now, ref, got_basis,
                                             statement_id=target_id, statement=target)
         if code:
-            out.update(refused=code, why=why, defect_ref=ref, detail={**out["detail"], **detail})
+            out.update(refused=code, why=why, defect_ref=ref,
+                       detail={**out["detail"], **detail})
             return out
         out.update(defect_ref=ref, detail={**out["detail"], **detail})
         out.update(checked=True, why=f"math_error：理由引到 {ref}（判词「有毛病」）")
@@ -1016,7 +1358,7 @@ def check_abandon_reason(store: Any, *, kind: Any, basis: Any, defect_ref: Any =
         eid = str(experiment_id or "").strip()
         if not eid:
             out.update(refused="abandon_counterexample_required",
-                       why=("counterexample 这一档必须给 `experiment_id`（认一条**真的**实验行）"
+                       why=("counterexample 这一档必须给 `experiment_id`（认一条真的实验行）"
                             "—— 业主原话：「发现反例」；反例的证据是那一次实验，"
                             "不是一句「我找到了反例」。空值不猜实验"))
             return out
@@ -1325,12 +1667,54 @@ def _replayed_marker(current: Mapping[str, Any], was: Mapping[str, Any], *,
         return ""
 
 
+def _mapping_refuses_abandon(store: Any, sid: str, out: dict[str, Any]) -> bool:
+    """首次放弃的 MAPPING 引用挡板（`definitioncoverage.abandon_reference_guard` 唯一判据）；True=已拒。"""
+    from . import definitioncoverage as _DC
+
+    _ref = _DC.abandon_reference_guard(sid, store=store)
+    if not _ref.get("checked"):
+        out.update(refused=str(_ref.get("code") or "abandon_reference_unchecked"),
+                   why=("放弃前要确认这一条没被现行论文包引用，而这一问没查成"
+                        f"（{_ref.get('reason') or '没有读数'}）⇒ 不猜，整笔不写"))
+        return True
+    if _ref.get("blocked"):
+        out["mapping_refs"] = dict(_ref.get("refs") or {})
+        out.update(refused="abandon_while_mapped",
+                   why=str(_ref.get("reason") or "这一条仍被现行论文包引用 ⇒ 不能放弃"))
+        return True
+    return False
+
+
+def _exempt_signed_refuses_abandon(store: Any, current: Mapping[str, Any], root: Any,
+                                    out: dict[str, Any]) -> bool:
+    """concept/definition 豁免结构化理由闸时的 signed-proof 挡板；True=已拒（no_longer_needed 用）。"""
+    _signed = signed_proofs_of_statement(store, current, root=str(root or ""))
+    if not _signed.get("checked"):
+        out.update(refused=ABANDON_SIGNED_PROOF_UNREADABLE,
+                   why=("no_longer_needed 要先确认这一条没有有效的 V 签证明，而签的"
+                        f"读数没查成（{_signed.get('why') or '没有读数'}）⇒ 不能把"
+                        "「没查成」当成「没有签」"))
+        return True
+    if _signed.get("signed"):
+        _shown = "、".join(
+            f"#{p.get('proof_no')}（sha {str(p.get('sha') or '')[:12]}…，{p.get('state')}）"
+            for p in (_signed.get("proofs") or [])[:4])
+        out.update(refused=ABANDON_SIGNED_PROOF_PRESENT,
+                   why=("no_longer_needed 不能用来丢掉已有有效 V 签证明的命题：这一条有 "
+                        f"{len(_signed.get('proofs') or [])} 份被 V 签过「成立」的证明（{_shown}）。"
+                        "合法出路：math_error（带 defect_ref）/ 证伪通道 / 明确写 status=\"superseded\" "
+                        "并点名取代者 / 保留 active"))
+        return True
+    return False
+
+
 def apply_abandonment(store: Any, *, statement_id: str, reason: str, at: str = "",
                       actor: str = "secretary-B", abandon_kind: Any = "",
                       abandon_basis: Any = "", defect_ref: Any = "",
                       difficulty: Any = "", salvaged: Any = (),
                       experiment_id: Any = "", space: Any = None,
-                      difficulty_judge: Any = None) -> dict[str, Any]:
+                      difficulty_judge: Any = None,
+                      necessity_judge: Any = None) -> dict[str, Any]:
     """把一条已登记命题标成 `abandoned`（写侧唯一实现：理由与时间一起落盘）。
 
     这是「拿不到 V 签就得一直改，或者放弃原命题」里
@@ -1357,9 +1741,14 @@ def apply_abandonment(store: Any, *, statement_id: str, reason: str, at: str = "
     - 明确非命题的两档（`concept` / `definition`，真身
       `secretary.NOT_APPLICABLE_KINDS`）⇒ 不受这道闸管（概念没有"条件 ⇒ 结论"，
       谈不上"命题有数学错误"或"证明遇到困难"）：理由仍必须是可解析的放弃标记
-      （`schema.Statement.validate` 那条老闸照旧）。
+      （`schema.Statement.validate` 那条老闸照旧）。`no_longer_needed` 下仍先过
+      signed-proof 挡板，且首次放弃前已过 MAPPING 引用挡板。
     - 其余一切 kind（含词表外的 `example` / `remark` / 空串）一律按命题处理
       （"认不出的 kind 不拦"就是一条一行 patch 的绕行）。
+    - `no_longer_needed` 的命题类还多一道独立性语义闸（2026-12-23 审计 S-4）：
+      直调本函数必须显式给 `necessity_judge`（生产写口传
+      `Secretary.judge_abandon_necessity`）；没给 / 没判成 / 判否 ⇒ 受控拒。
+      判档用 :func:`abandon_effective_kind`（先改 concept 再放弃的绕行仍按原命题判）。
 
     ## 已经把这一条标成 `abandoned` 的行：幂等重放放行，理由变了必须过闸
     历史行（只有自由文本的那批）必须还能被幂等重放（同一个标记原样重交 ⇒
@@ -1437,14 +1826,23 @@ def apply_abandonment(store: Any, *, statement_id: str, reason: str, at: str = "
                                                why="命题被明确放弃（幂等重放）")
             return out
     # ---- 新的一次放弃 / 改写理由：命题类必须过结构化理由那一关 ----
-    kind_now = str(current.get("kind") or "").strip().lower()
+    if not already and _mapping_refuses_abandon(store, sid, out):
+        return out
+    # 判档看有效 kind（历史里曾是命题的 concept/definition 仍按命题判）：与
+    # `Secretary._abandon_reason_gate` 共用 `abandon_effective_kind` 这一份实现。
+    kind_now = abandon_effective_kind(current)
+    if is_abandon_exempt(kind_now) and str(abandon_kind or "").strip() == ABANDON_KIND_NO_LONGER_NEEDED:
+        if _exempt_signed_refuses_abandon(store, current,
+                                          str(getattr(store, "root", "") or ""), out):
+            return out
     if not is_abandon_exempt(kind_now):
         form = check_abandon_reason(store, kind=abandon_kind, basis=abandon_basis,
                                     defect_ref=defect_ref, difficulty=difficulty,
                                     salvaged=salvaged, experiment_id=experiment_id,
                                     space=space, statement_id=sid, at=stamp,
                                     statement=current, difficulty_judge=difficulty_judge,
-                                    judgment_required=bool(difficulty_judge))
+                                    judgment_required=bool(difficulty_judge),
+                                    necessity_judge=necessity_judge)
         out["form"] = dict(form)
         if not form.get("checked"):
             out.update(refused=str(form.get("refused") or ABANDON_REASON_MISSING),
@@ -1536,4 +1934,3 @@ def close_resubmits(store: Any, *, statement_id: str, why: str) -> dict[str, Any
                         "problems": [f"{type(exc).__name__}: {exc}"],
                         "reason": "修复义务作废没跑成（放弃这一笔已经落盘）"}
     return got
-

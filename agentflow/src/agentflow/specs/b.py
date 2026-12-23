@@ -574,7 +574,7 @@ SPEC = AgentSpec(
             "`bits.evidence.refutation_sign`，读数分得出两种作废凭据。V 的判词行（`verifications/<号>.jsonl#v-…`）"
             "只回答「哪一轮判词触发了这件事」，它不是证伪证据本身。"
             "确实只能放下时才是另一条路：`patch={\"status\":\"abandoned\"}` + `abandon_kind=\"math_error\"` + "
-            "`defect_ref` + `abandon_basis`（点名 `defect_step`）。",
+            "`defect_ref` + `abandon_basis`（点名 `defect_step`）。**命题类（theorem/lemma/proposition/corollary/conjecture 等）的 `no_longer_needed` 还要过独立于你的必要性判定**：独立性判定（`judge_abandon_necessity`）核它是否真的对核心成果不再需要；判否 ⇒ `abandon_necessity_not_genuine`，没判成 ⇒ `abandon_necessity_not_judged`，声称的替代命题指不到活性行 ⇒ `abandon_necessity_replacement_invalid`。概念/定义（concept/definition）不受这一问管；不要只写一句「不再需要」就重复同一笔。",
             *ABANDON_ADOPT_POLICY,
             "**这两条之外，不许把「改过表述的命题」当成同一条命题的第二份证明挂上去**：命题没变、只是另给一份证明，"
             "才按多证明路径各开一份稿；命题本身被判错时，第二份稿不是新证明，是另一条命题（旧行必须先 refuted / abandoned）。",

@@ -47,10 +47,33 @@ G 不要自己写定义：用 `conductor.summon` 把 D 召来生产缺失的台�
 
 三态：没有 store / statements 读不成 ⇒ `checked=False`（不是"没有概念"）；
 空 rows / 没有概念行 ⇒ `checked=True, concepts=[]`（合法初态）。
+
+## 读侧（2026-12-23，定义出处缺口被弃置的复现）
+
+`write_package` 只在落盘那一刻查这里；MAPPING 落盘之后台账再把被映射的
+concept 放弃（`projects/triangle`：`stmt:000002` 在 00:46、`stmt:000053` 在
+03:09 被 abandoned，`MAPPING.json` 仍把 `def:oriented` / `def:regular` 指向它们），
+读侧 `papermapping.mapping_reading` 不查这一份，closing 的 mapping 格就照样 0 条
+blocker。现在 `mapping_reading` 也调 `ledger_definition_coverage` / `blocking`
+（同一个实现、同一条判据），四种缺口各折成 `mapping_definition_*` 问题
+（`papermapping.DEFINITION_KINDS`），`_check_mapping` 的 blocker 就跟着出现。
+`ledger=` 是给读侧用的：`mapping_reading` 手里的 `known` 已经是磁盘现读的三张
+表（没有 store 也能判），不必再为 coverage 单造一个 Store。
+
+## 放弃之前的一问（`abandon_reference_guard`）
+
+读侧报红是底线；写入侧还该在放弃之前拒绝：仍被现行 `MAPPING.json`
+（definition 行 / 任意行的 `ledger_id`）、`path_order`、正文或现行在册证明引用的
+`stmt:` 不能直接 `abandoned`。`abandon_reference_guard` 是那一问的纯读实现
+（三态：`checked=False` = 没查成，调用方按不放行读）；接线点在
+`statementabandon.apply_abandonment` 与 `secretary_statement_meta._abandon_reason_gate`
+（写入侧 lane 负责，见 temp 报告的补丁）。
 """
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 _STMT_REF = re.compile(r"stmt:(\d{6})\b")
@@ -106,20 +129,34 @@ def _definition_section(paper_text: str) -> dict[str, Any]:
             "has_env": False, "why": "正文没有标题含 definition/定义 的 section"}
 
 
-def ledger_definition_coverage(*, store: Any, rows: Sequence[Any],
-                               paper_text: str = "") -> dict[str, Any]:
-    """台账定义 × 对应表 × 正文定义节的只读读数；返回见模块 docstring。"""
+def ledger_definition_coverage(*, store: Any = None, rows: Sequence[Any],
+                               paper_text: str = "",
+                               ledger: Mapping[str, Sequence[Mapping[str, Any]]] | None = None
+                               ) -> dict[str, Any]:
+    """台账定义 × 对应表 × 正文定义节的只读读数；返回见模块 docstring。
+
+    `store` 与 `ledger` 二选一：`store` 走 `store.rows("statements")`；`ledger` 是
+    已经读好的 `{表名: 行}`（`papermapping.read_ledger_tables` 的形状，读侧
+    `mapping_reading` 用这一支，没有 store 也能判）。两个都没给 ⇒ `checked=False`。
+    `ledger` 给了就以它为准（不再去碰 store）。
+    """
     out: dict[str, Any] = {
         "checked": False, "rows": len(list(rows or ())), "concepts": [],
         "uncovered": [], "blocked_referenced": [], "invalid_definition_rows": [],
         "definitions_not_envs": [], "unused_active": [], "abandoned_mapped": [],
         "definition_section": {}, "reason": "",
     }
-    if store is None:
-        out["reason"] = "没有 store ⇒ 台账定义覆盖没查成（不是「没有概念」）"
+    if store is None and ledger is None:
+        out["reason"] = "没有 store / ledger ⇒ 台账定义覆盖没查成（不是「没有概念」）"
         return out
     try:
-        raw_rows = [dict(r) for r in store.rows("statements")]
+        if ledger is not None:
+            if not isinstance(ledger, Mapping):
+                raise TypeError("ledger 必须是 {表名: 行} 的映射")
+            raw_rows = [dict(r) for r in (ledger.get("statements") or ())
+                        if isinstance(r, Mapping)]
+        else:
+            raw_rows = [dict(r) for r in store.rows("statements")]
     except Exception as exc:  # noqa: BLE001 —— 读不成不折成"没有概念"
         out["reason"] = f"statements 读不出来（{type(exc).__name__}: {exc}）"
         return out
@@ -262,6 +299,204 @@ def uncovered_message(cov: Mapping[str, Any]) -> str:
               "ledger_id:\"stmt:<概念号>\", proof_no:1, citation_loc_reason:…}`（无 file）。"
               "D 没交回之前写口拒绝、一个字节都没写。若确无定义要写，请先修正定义节/正文结构。"
               "（O7 历史 MAPPING 不回写；这是未来成文的门。）")
+
+
+def _sid_of(value: Any) -> str:
+    """`stmt:000053` / `stmt:000053#p1` / `000053` → `000053`（不是 stmt 号 ⇒ 空串）。"""
+    if isinstance(value, Mapping):
+        value = (value.get("node") or value.get("stmt_id")
+                 or value.get("ledger_id") or "")
+    text = str(value or "").strip()
+    if text.startswith("stmt:"):
+        text = text[len("stmt:"):]
+    elif not text.isdigit():
+        return ""
+    return text.split("#", 1)[0].strip()
+
+
+def statement_mapping_references(
+        statement_id: str, *, rows: Sequence[Any] = (),
+        path_order: Sequence[Any] = (), paper_text: str = "",
+        statements: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
+    """纯读数：`stmt:<号>` 被现行对应表 / 路径 / 正文 / 在册证明引用在哪里。
+
+    只认可复算的字面事实：`rows` 里 `ledger_id=stmt:<号>` 的行（`definition_rows`
+    是其中 `kind="definition"` 的那几行）；`path_order` 里的 `stmt:<号>`；
+    `paper_text` 里字面出现的 `stmt:<号>`；以及「`rows` 里那些行的 `proof_no`
+    对应证明正文」里 `_STMT_REF` 命中的引用（与 `ledger_definition_coverage`
+    同一把尺）。不判「该不该放弃」——那是 :func:`abandon_reference_guard`。
+    """
+    sid = _sid_of(statement_id)
+    mapping_rows: list[str] = []
+    definition_rows: list[str] = []
+    mapped: list[tuple[str, int]] = []
+    seen_mapped: set[tuple[str, int]] = set()
+    for row in (rows or ()):
+        ledger_id = str(_get(row, "ledger_id") or "")
+        if not ledger_id.startswith("stmt:"):
+            continue
+        rid = _sid_of(ledger_id)
+        if not rid:
+            continue
+        try:
+            proof_no = int(_get(row, "proof_no") or 1)
+        except (TypeError, ValueError):
+            proof_no = 1
+        if (rid, proof_no) not in seen_mapped:
+            seen_mapped.add((rid, proof_no))
+            mapped.append((rid, proof_no))
+        if rid != sid:
+            continue
+        label = str(_get(row, "label") or ledger_id)
+        if label not in mapping_rows:
+            mapping_rows.append(label)
+        if str(_get(row, "kind") or "") == "definition" and label not in definition_rows:
+            definition_rows.append(label)
+    in_path = any(_sid_of(node) == sid for node in (path_order or ()))
+    in_paper = bool(sid and re.search(
+        r"stmt:\s*" + re.escape(sid) + r"(?!\d)", str(paper_text or "")))
+    by_id: dict[str, Mapping[str, Any]] = {}
+    for one in (statements or ()):
+        if not isinstance(one, Mapping):
+            continue
+        cid = str(one.get("stmt_id") or "").strip()
+        if cid:
+            by_id[cid] = one
+    referenced_by: list[str] = []
+    for rid, proof_no in mapped:
+        if rid == sid or rid not in by_id:
+            continue
+        if not sid or sid not in _STMT_REF.findall(_proof_text(by_id[rid], proof_no)):
+            continue
+        ref = f"stmt:{rid}"
+        if ref not in referenced_by:
+            referenced_by.append(ref)
+    return {
+        "checked": True, "stmt_id": sid,
+        "mapping_rows": mapping_rows, "definition_rows": definition_rows,
+        "in_path_order": bool(in_path), "in_paper_body": bool(in_paper),
+        "referenced_by": referenced_by,
+        "referenced": bool(mapping_rows or in_path or in_paper or referenced_by),
+    }
+
+
+def abandon_reference_guard(statement_id: str, *, store: Any = None,
+                            project_root: Any = "",
+                            rows: Sequence[Any] | None = None,
+                            path_order: Sequence[Any] | None = None,
+                            paper_text: str | None = None) -> dict[str, Any]:
+    """放弃/改档之前该问的一问：这条 `stmt:` 还能不能安全地标成 `abandoned`。
+
+    三态（不许折平）：
+
+    - `checked=True, blocked=True`：仍被现行论文包引用（definition 行 / 任一
+      MAPPING 行 / `path_order` / 正文 / 现行在册证明）⇒ 现在放弃会让 MAPPING /
+      path_order 指向 abandoned 的台账行（读侧 `mapping_reading` 会按
+      `mapping_definition_*` 判红）⇒ 调用方应受控拒绝；
+    - `checked=True, blocked=False`：四处都没引用 ⇒ 可以放弃；
+    - `checked=False`：MAPPING / 正文 / statements 读不出来，或没给可读的根
+      ⇒ 没查成，不是「没引用」，调用方应按不放行读。
+
+    `rows` / `path_order` / `paper_text` 给了就用给的（测试或已读缓存）；没给就按
+    `project_root`（缺省 `store.root`）读 `out/package/MAPPING.json` 与 `main.tex`；
+    `statements` 从 `store.rows("statements")` 读（只有给了 store 才判
+    `referenced_by`）。判据只有 :func:`statement_mapping_references` 一处。
+    """
+    sid = _sid_of(statement_id)
+    root = (Path(project_root) if str(project_root or "").strip()
+            else (Path(str(getattr(store, "root", "") or "")) if store is not None
+                  else Path("")))
+    out: dict[str, Any] = {
+        "checked": False, "blocked": False, "code": "", "stmt_id": sid,
+        "reason": "", "refs": {}, "mapping_json": "", "paper": "",
+    }
+    if not sid:
+        out.update(code="mapping_ref_guard_missing_id",
+                   reason="没给 stmt 号 ⇒ 不知道问哪一条（不猜）")
+        return out
+    if rows is None:
+        if not str(root):
+            out.update(code="mapping_ref_guard_no_root",
+                       reason=("没给 project_root / store.root ⇒ 读不到现行 MAPPING"
+                               "（没查成，不是「没引用」）"))
+            return out
+        from . import papermapping as _PM
+
+        jpath = _PM.package_dir(root) / _PM.MAPPING_JSON_NAME
+        out["mapping_json"] = str(jpath)
+        if jpath.is_file():
+            try:
+                raw = json.loads(jpath.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                out.update(code="mapping_ref_guard_unreadable",
+                           reason=(f"{jpath} 读不出来（{type(exc).__name__}: {exc}）"
+                                   "⇒ 没查成，不是「没引用」"))
+                return out
+            if not isinstance(raw, Mapping) or not isinstance(raw.get("rows"), list):
+                out.update(code="mapping_ref_guard_unreadable",
+                           reason=(f"{jpath} 不是 {{rows: [...]}} 形状"
+                                   "⇒ 没查成，不是「没引用」"))
+                return out
+            rows = list(raw.get("rows") or ())
+            if path_order is None:
+                path_order = list(raw.get("path_order") or ())
+        else:
+            rows = []
+            if path_order is None:
+                path_order = []
+    if paper_text is None:
+        paper_text = ""
+        if str(root):
+            try:
+                from . import papermapping as _PM
+
+                tpath = _PM.package_dir(root) / "main.tex"
+                out["paper"] = str(tpath)
+                if tpath.is_file():
+                    paper_text = tpath.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as exc:
+                out.update(code="mapping_ref_guard_paper_unreadable",
+                           reason=(f"正文 main.tex 读不出来（{type(exc).__name__}: {exc}）"
+                                   "⇒ 没查成，不是「正文没引用」"))
+                return out
+    statements: list[Mapping[str, Any]] = []
+    if store is not None:
+        try:
+            statements = [dict(r) for r in store.rows("statements")]
+        except Exception as exc:  # noqa: BLE001
+            out.update(code="mapping_ref_guard_statements_unreadable",
+                       reason=(f"statements 读不出来（{type(exc).__name__}: {exc}）"
+                               "⇒ 没查成，不是「没有证明引用」"))
+            return out
+    refs = statement_mapping_references(
+        sid, rows=list(rows or ()), path_order=list(path_order or ()),
+        paper_text=str(paper_text or ""), statements=statements)
+    out["checked"] = True
+    out["refs"] = refs
+    if not refs["referenced"]:
+        out["reason"] = (f"stmt:{sid} 不在现行 MAPPING / path_order / 正文 / "
+                         "在册证明的引用里 ⇒ 可以放弃（guard 查过）")
+        return out
+    parts: list[str] = []
+    if refs["definition_rows"]:
+        parts.append("definition 行 " + "、".join(refs["definition_rows"]))
+    others = [x for x in refs["mapping_rows"] if x not in refs["definition_rows"]]
+    if others:
+        parts.append("MAPPING 行 " + "、".join(others))
+    if refs["in_path_order"]:
+        parts.append("path_order")
+    if refs["in_paper_body"]:
+        parts.append("正文里字面出现的 stmt:" + sid)
+    if refs["referenced_by"]:
+        parts.append("现行在册证明 " + "、".join(refs["referenced_by"]) + " 的引用")
+    out.update(
+        blocked=True, code="abandon_while_mapped",
+        reason=(f"stmt:{sid} 仍被现行论文包引用（" + "；".join(parts) + "）⇒ 现在放弃会让 "
+                "MAPPING / path_order 指向 abandoned 的台账行（closing 的 mapping 格会按 "
+                "definitioncoverage 判红）。先由 B 登记一条新的 active 概念/定义并拿到 V 签，"
+                "G 用 doc.write_mapping 把定义行与 path_order 改指新号（再 doc.paper_compile），"
+                "确认论文包不再引用旧号之后，再放弃旧号"))
+    return out
 
 
 def warnings(cov: Mapping[str, Any]) -> list[str]:
