@@ -71,3 +71,10 @@ This is the audit addendum for the repair rounds after `triangle-close5` (the ea
   non-blocking) + 4 unsigned drafts; 4 non-gate acceptance-number mismatches; 4 synthetic pending-attack
   conjectures; F6 only old workspaces (not repaired); `t-001213` final self-notice was acked after the
   closing call (does not change the closing verdict). No gate criterion was changed to force a pass.
+
+## 5. Final full B2 (run `b2-20261223-122514`)
+
+- HEAD `5f20d1183a4323a0c74f03393466ba5360173bc0`; 8 shards, plan sha `198c41a519f851bc…`.
+- **exit 0 全绿**: observed=expected=**16688**, passed=**16671**, failed=**0**, errors=0, skipped=17; all 8 shards rc=0/ran; tree pre==post==post2 (status 0 lines, diff 0 bytes).
+- Earlier B2 run `b2-20261223-114028` (HEAD `680208cf`) was red 1: `test_settings.py::test_the_remaining_occurrences_are_registered_and_cannot_grow` because the post-export demo commit made 26 historical sessions/runs/STATUS residue files newly tracked; fixed by registering those 26 historical hits in `_RESIDUE_REGISTER` (commit `5f20d118`, no criterion/assertion changed).
+- Full report: `temp/pptrework/FINAL-REPORT-REPAIR-ROUND.md` / `demo/audit/FINAL-REPORT-REPAIR-ROUND.md`; logs `temp/pptrework/b2_run25_final2.log`, `b2_run24_final.log`.

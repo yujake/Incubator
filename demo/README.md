@@ -268,3 +268,7 @@ Expect `收工结论：pass（exit 0）`, **7/8 pass + `load_bearing=na`**, `fai
 `machine_pass=false` (by the `na` rule), `retire=干净`, `programs=已停`, `mapping.state=pass`.
 Without `AGENTFLOW_LEAN_ENABLED=1`, the same read-only check will show `md_drifted` (Lean-off column
 rendering) even though the final closing and H round 6 both read the package with Lean ON.
+
+### Final test run
+
+Full B2 (`b2-20261223-122514`, HEAD `5f20d118`): **exit 0 全绿** — observed=expected=**16,688**, passed **16,671**, failed **0**, errors 0, skipped 17, all 8 shards `rc=0/ran`, plan sha `198c41a519f851bc…`, tree `pre==post==post2`. The first B2 (`b2-20261223-114028`, HEAD `680208cf`) was red 1 (`test_settings` residue register: 26 newly tracked historical demo files); fixed by registering those 26 historical hits in `5f20d118` with no criterion change. See `audit/FINAL-REPORT-REPAIR-ROUND.md` for the full report.

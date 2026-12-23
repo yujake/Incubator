@@ -699,6 +699,7 @@ what it produces. The following are stated rather than hidden:
   S-4 independent `no_longer_needed` necessity judgement (`abandonnecessity.py`, three new refusal
   codes, prompt **p410** re-frozen), F5/F7 closing-text fidelity, F8 experiment replacement chain;
   **F6 affects only old workspaces and was deliberately not repaired** per the user's decision.
+  **Final B2** (run `b2-20261223-122514`, HEAD `5f20d118`): exit 0 全绿 — 16,688 observed=expected, 16,671 passed, 0 failed, 0 errors, 17 skipped, 8/8 shards rc=0/ran, tree stable. The first B2 was red 1 on the residue register after the demo commit; fixed by registering 26 newly tracked historical demo hits in `5f20d118` (no criterion change).
   **Caveats that do not go away:** `machine_pass=false` is the `na` rule, not a pass; 
   `statements_unsigned=2` (`unreadable` class, non-blocking) plus 4 unsigned drafts; 4 non-gate
   acceptance-table number mismatches; 4 synthetic pending-attack conjectures; F6 old-workspace residual;
