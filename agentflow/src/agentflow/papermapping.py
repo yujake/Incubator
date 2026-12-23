@@ -26,7 +26,7 @@ G 产出论文时需附上对应表，说明每条定理、引理、命题、例
 | `env_no` | 是 | 正文里第几个该环境，1 起，按正文出现顺序按类计数（theorem 单独数、lemma 单独数；分节 `\\input` 进来的按内联顺序算） |
 | `ledger_id` | 是 | `stmt:NNNNNN` / `exp:NNNNNN` / `rel:NNNNNN`；老行可能带 `#pN` 尾巴（`stmt:000004#p2`） |
 | `proof_no` | 是 | 这条定理名下的稿号（一个稿号 = 一份文件 = 一份证明）：1 = canonical（台账行上的 `proof_text`）；2 及以上 = 该行 `proofs` 清单里那一份 |
-| `file` | 除定义行外是 | 该条完整证明或实验所在的真实文件，论文包内的相对路径（`proofs/000004-p1.md`）。定义行（`kind="definition"`）没有证明稿，这一格允许省略（见 `NO_MANUSCRIPT_KINDS`） |
+| `file` | 除定义行外是 | 该条完整证明或实验所在的真实文件，论文包内的相对路径（`proofs/000004-p1.md`）。定义行（`kind="definition"`）没有证明稿；写侧把 `file` 填成定义所在的论文正文文件（通常是 `main.tex`，2026-12-23 起） —— 允许省略（见 `NO_MANUSCRIPT_KINDS`），但不再留空 |
 | `page_or_section` | 否 | 给人看的定位（`3` / `p.7`） |
 | `citation_loc` | 视来源 | 引文的本地位置：`{"file": 包内相对路径, "page_range"|"line_range"|"char_range": [起点, 终点]}` |
 | `citation_loc_reason` | 视来源 | 不给 `citation_loc` 时那句理由 |
@@ -898,6 +898,14 @@ DEFINITION_KINDS: tuple[str, ...] = (
 #: 一句人话，复核时无从复算。声明与台账报告的比对由 :func:`order_reading` 一处做。
 PATH_ORDER_FIELD = "path_order"
 
+#: 2026-12-23（系统缺陷：MAPPING.md 随读者 Lean 档位漂移）：写盘时把「生成 md 那一刻」
+#: 的 Lean 开关记进 MAPPING.json 顶层。`render_mapping_markdown` 在 Lean 开/关时给空的
+#: `lean_file` / `lean_target` 印不同占位（「没填」/「未开 Lean」）；md_drifted 若按读者
+#: 当前环境重算"应然文本"，同一份包换一个 shell（Lean 开关不同）就会假红。读侧改为按
+#: 这一格渲染对拍 —— 同一份 json 在任何环境下都读到同一张 md；旧包没有这一格时接受
+#: 两种占位渲染中的任一种（生成档位没被记下，不能反推）。
+LEAN_MODE_FIELD = "lean_enabled"
+
 #: 本模块会产出的全部问题类别（判据要逐类覆盖它，见 `tests/test_paper_mapping_table.py`）。
 #:
 #: 只收拦门的那几组：`LEAN_WARN_KINDS` 不进这里（它在 `warnings` 里，不改 `state`）。
@@ -1170,7 +1178,8 @@ class Row:
     ledger_id: str
     proof_no: int
     #: 这一行的证明稿 / 实验程序在哪（包内相对路径）。定义行没有证明稿，这一格
-    #: 允许空（`NO_MANUSCRIPT_KINDS` / `manuscript_required`）；其余行必填。
+    #: 允许空（`NO_MANUSCRIPT_KINDS` / `manuscript_required`）；写侧会把空值填成
+    #: 定义所在的论文正文文件（通常是 `main.tex`）；其余行必填。
     file: str = ""
     #: ---- 机器核验凭据那一格（字段名不变，语义见 `CREDENTIAL_CELL_NAME`） ----------
     #:
@@ -4497,7 +4506,9 @@ _APPENDIX_TEXT: dict[str, Any] = {
         "note": (
             "This table is rendered from \\texttt{" + MAPPING_JSON_NAME + "}. The \\texttt{File} "
             "column is the proof manuscript relative to the paper package (for an exhaustive "
-            "numerical experiment, the program relative to the repository root); \\texttt{Proof} is "
+            "numerical experiment, the program relative to the repository root; for a "
+            "concept/definition row there is no proof manuscript, so it is \\texttt{" + PC.TEX_NAME
+            + "}, where the definition is stated); \\texttt{Proof} is "
             "the proof number within that ledger row. Under \\texttt{V sign-off}, ``signed (verdict: "
             "...)'' names a signed proof, ``not passed'' a proof without a signature, "
             "``unreviewed'' no review ledger, and ``(unread)'' a cell that could not be read; "
@@ -4515,7 +4526,8 @@ _APPENDIX_TEXT: dict[str, Any] = {
         "title": APPENDIX_TITLE,
         "note": (
             "本表由 \\texttt{" + MAPPING_JSON_NAME + "} 渲染。\\texttt{File} 一列是论文包内的证明稿相对路径"
-            "（穷举数值实验定理则为相对仓库根的程序路径）；\\texttt{Proof} 是这一行在台账里的证明号。"
+            "（穷举数值实验定理则为相对仓库根的程序路径；概念/定义行没有证明稿，填定义所在的论文正文 "
+            "\\texttt{" + PC.TEX_NAME + "}）；\\texttt{Proof} 是这一行在台账里的证明号。"
             "\\texttt{V sign-off} 一格有四档：「已签（判决：…）」指签过的证明，「" + REVIEWED_NOT_PASSED
             + "」指审校台账在、而这一份没拿到签，「" + REVIEWED_UNREVIEWED
             + "」指从没送审（审校台账不在），「" + LEDGER_CELL_UNREADABLE
@@ -5012,13 +5024,15 @@ def _appendix_file_cell(row: Row, proof_files: Mapping[str, str]) -> str:
     实验行（`exp:`）没有证明稿，照原样印 `file`（那是 `experiments.code_path`）。
 
     定义行（`NO_MANUSCRIPT_KINDS`）按同一条口径没有证明稿：台账那一行即使留着旧的
-    `manuscripts` 记录，也不把那份稿印成这一行的 File —— 定义与 `MAPPING.json`
-    的 `file` 一样，空就是空。这与 `evidence_cells_for_row` 只给承重行填证明索引
+    `manuscripts` 记录，也不把那份稿印成这一行的 File。2026-12-23（业主：「概念类的
+    File 没有写」）：定义总归写在论文正文里 —— 写侧会把 `MAPPING.json` 的 `file` 填成
+    定义所在正文（通常是 `main.tex`）；旧表 `file` 为空时，附录这一格也回落到
+    `main.tex`，不再印成空白。这与 `evidence_cells_for_row` 只给承重行填证明索引
     的那道界线同向。
     """
     ledger_id = str(row.ledger_id or "")
     if not manuscript_required(row):
-        return str(row.file or "")
+        return str(row.file or "") or PC.TEX_NAME
     if ledger_id.startswith("stmt:"):
         sid = ledger_id[len("stmt:"):].strip()
         rel = proof_files.get(sid) or ""
@@ -5283,6 +5297,8 @@ def write_mapping(project_root: str | Path, rows: Iterable[Row], *,
     items = fill_ledger_cells(ledger_root, list(rows))
     items = fill_evidence_cells(ledger_root, items)
     items = fill_experiment_cells(ledger_root, items)
+    items = [replace(row, file=(str(row.file or "").strip() or PC.TEX_NAME))
+             if not manuscript_required(row) else row for row in items]
     json_path, md_path = mapping_paths(project_root)
     payload: dict[str, Any] = {"rows": [row.to_dict() for row in items]}
     declared = [str(node).strip() for node in (path_order or ()) if str(node or "").strip()]
@@ -5290,6 +5306,9 @@ def write_mapping(project_root: str | Path, rows: Iterable[Row], *,
         # 写在 `rows` 之后（顶层多一格，不影响 `parse_rows` 读行）：这一格是"这一篇按哪条
         # 路径写的"的声明，读侧（`order_reading`）拿它去台账比对。
         payload[PATH_ORDER_FIELD] = declared
+    # 记下生成 md 的 Lean 档位（见 LEAN_MODE_FIELD 注释）：读侧不再按读者环境重算。
+    _lean_on = bool(lean_switch()[0])
+    payload[LEAN_MODE_FIELD] = _lean_on
     json_path.parent.mkdir(parents=True, exist_ok=True)
     # `default=str`：载荷里一旦有非 JSON 值（Path / 时间戳 / dataclass 之外的壳对象），
     # 这一行会抛 `TypeError: Object of type … is not JSON serializable` —— 它崩在"写对应表"
@@ -5297,7 +5316,7 @@ def write_mapping(project_root: str | Path, rows: Iterable[Row], *,
     # 对纯 JSON 载荷这个参数不改变任何字节（判据 `tests/test_json_dumps_has_a_default.py`）。
     json_path.write_bytes(
         (json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n").encode("utf-8"))
-    md_path.write_bytes(render_mapping_markdown(items).encode("utf-8"))
+    md_path.write_bytes(render_mapping_markdown(items, lean_enabled=_lean_on).encode("utf-8"))
     return json_path, md_path
 
 
@@ -5306,8 +5325,10 @@ def sync_markdown(project_root: str | Path) -> Path:
     json_path, md_path = mapping_paths(project_root)
     payload = json.loads(json_path.read_text(encoding="utf-8"))
     rows, _problems = parse_rows(payload)
+    stored = _stored_lean_enabled(payload)
+    lean_on = bool(lean_switch()[0]) if stored is None else stored
     md_path.parent.mkdir(parents=True, exist_ok=True)
-    md_path.write_bytes(render_mapping_markdown(rows).encode("utf-8"))
+    md_path.write_bytes(render_mapping_markdown(rows, lean_enabled=lean_on).encode("utf-8"))
     return md_path
 
 
@@ -5555,7 +5576,14 @@ def write_package(project_root: str | Path, rows: Iterable[Row], *,
     return json_path, md_path, frag
 
 
-def _md_reading(project_root: Path, rows: Sequence[Row]) -> tuple[str, list[dict[str, Any]]]:
+def _stored_lean_enabled(payload: Mapping[str, Any]) -> bool | None:
+    """MAPPING.json 里记下的生成档位；旧包没记（或不是布尔）⇒ None（按旧口径回退）。"""
+    raw = payload.get(LEAN_MODE_FIELD)
+    return raw if isinstance(raw, bool) else None
+
+
+def _md_reading(project_root: Path, rows: Sequence[Row], *,
+                lean_enabled: bool | None = None) -> tuple[str, list[dict[str, Any]]]:
     """人读那一份的状态（`present` / `missing` / `drifted` / `unreadable`）与它的问题。"""
     _json_path, md_path = mapping_paths(project_root)
     problems: list[dict[str, Any]] = []
@@ -5571,7 +5599,16 @@ def _md_reading(project_root: Path, rows: Sequence[Row]) -> tuple[str, list[dict
         problems.append(_problem(
             "md_drifted", f"人读那一份读不出来：{md_path}（{type(exc).__name__}: {exc}）"))
         return "unreadable", problems
-    if _norm_text(got) != _norm_text(render_mapping_markdown(rows)):
+    # 新包按 json 里记的生成档位对拍（读者环境不再影响结果）。旧包没记这一格：
+    # 接受两种占位渲染任一种 —— 生成时 Lean 开/关已无从反推，但其余字符仍逐字比对。
+    if lean_enabled is None:
+        wanted = [render_mapping_markdown(rows, lean_enabled=True),
+                  render_mapping_markdown(rows, lean_enabled=False)]
+        same = any(_norm_text(got) == _norm_text(text) for text in wanted)
+    else:
+        same = _norm_text(got) == _norm_text(
+            render_mapping_markdown(rows, lean_enabled=lean_enabled))
+    if not same:
         problems.append(_problem(
             "md_drifted",
             f"{md_path.name} 与 {MAPPING_JSON_NAME} 生成出来的内容不一致 —— "
@@ -7047,17 +7084,21 @@ def mapping_cells(project_root: str | Path, *,
     else:
         env, why = _body_env_for_label(project, row.label)
         if not manuscript_required(row):
-            # 定义行没有证明稿（2026-11-26 GMAP）：`file` 不是必填格，这一格给"不适用"。
-            # 表里自己填了的话，仍把它原样交回（并明说没独立复核）。
+            # 定义行没有证明稿（2026-11-26 GMAP）：`file` 不是必填格。但定义写在论文
+            # 正文里 —— 2026-12-23 起按正文环境把它填成定义所在文件（通常 main.tex），
+            # 不再给"不适用/可留空"（业主：概念类的 File 没有写）。
             given = str(row.file or "").strip()
-            if given:
+            if env is not None:
+                put("file", env.file,
+                    f"正文 {env.file}:{int(env.line)} 的定义环境（label={row.label!r}）—— "
+                    "定义行没有证明稿，`file` 指定义所在的论文包内正文文件")
+            elif given:
                 put("file", given,
-                    "表里这一格现有的值（定义行不要求填它；填了就要指得到包内那份文件 —— "
+                    "表里这一格现有的值（正文里读不到那个定义环境；填了就要指得到包内那份文件 —— "
                     "`_row_checks` 会核）")
             else:
-                put("file", "",
-                    "定义行没有证明稿 ⇒ 这一格不适用（可留空）；定义正文在台账那一行的 "
-                    "`statement_full` 里，来源由 `ledger_id` 追")
+                miss("file", f"定义行没有证明稿，正文里也读不到 label={row.label!r} 那个"
+                             "定义环境 ⇒ 拿不到定义所在的正文文件")
         elif env is not None:
             put("file", env.file,
                 f"正文 {env.file}:{int(env.line)} 的定理环境（label={row.label!r}）—— "
@@ -8791,7 +8832,8 @@ def mapping_reading(project_root: str | Path, *,
     # "正文里有没有这个环境"这一格能不能信 —— 所以它与表的问题一起进 problems。
     problems += body_problems
 
-    md_state, md_problems = _md_reading(project, rows)
+    md_state, md_problems = _md_reading(project, rows,
+                                        lean_enabled=_stored_lean_enabled(payload))
     reading["md_state"] = md_state
     problems += md_problems
 

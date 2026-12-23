@@ -452,5 +452,37 @@ def test_the_product_tool_reports_the_reversed_chapter_as_red(
     assert (order.get("path") or {}).get("checked") is True, order
 
 
+# ============================================================ g 定义行的 File（2026-12-23）
+def test_g_definition_rows_get_the_stating_tex_file(tmp_path: pathlib.Path) -> None:
+    """业主 2026-12-23「概念类的 File 没有写」：定义行 `file` 不再留空，填定义所在正文。
+
+    写侧（`write_mapping`）把空 `file` 补成 `main.tex`；`mapping_cells` 按正文环境给
+    `file` 与来源；附录 File 列对定义行印出 `main.tex`（旧表空值也回落）。
+    """
+    root = _workspace(tmp_path)
+    rows, problems = PM.parse_rows(
+        json.loads(PM.mapping_paths(root)[0].read_text(encoding="utf-8")))
+    assert not problems, problems
+    defs = [row for row in rows if row.kind == "definition"]
+    assert defs, [row.kind for row in rows]
+    assert all(row.file == "main.tex" for row in defs), [(row.label, row.file) for row in defs]
+
+    cells = PM.mapping_cells(root, statement_id=defs[0].ledger_id)
+    got = cells.get("cells") or {}
+    assert got.get("file") == "main.tex", (got.get("file"), cells.get("problems"))
+    assert "定义环境" in str((cells.get("sources") or {}).get("file") or "")
+
+    appendix = PM.render_appendix(rows, project_root=root, language="en")
+    definition_lines = [line for line in appendix.splitlines()
+                        if line.lstrip().startswith("{\\raggedright definit")]
+    assert definition_lines and all(
+        "main." in line and "tex" in line for line in definition_lines), definition_lines
+
+    # 旧表里定义行 `file` 还是空：附录这一格也回落 main.tex，不再印空白。
+    legacy = PM.Row(kind="definition", label=defs[0].label, env_no=1,
+                    ledger_id=defs[0].ledger_id, proof_no=1, file="")
+    assert PM._appendix_file_cell(legacy, {}) == "main.tex"
+
+
 if __name__ == "__main__":          # pragma: no cover - 手工跑这一份时用
     raise SystemExit(pytest.main([__file__, "-q"]))

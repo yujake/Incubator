@@ -163,6 +163,7 @@ def test_e_mismatched_body_sha_is_reported_as_split_without_substituting(tmp_pat
 
 
 def test_f_definition_row_does_not_print_a_proof_manuscript(tmp_path):
+    """定义行不印证明稿（历史上的也不印）；2026-12-23 起空 File 回落 `main.tex`（定义在正文）。"""
     root = tmp_path
     rels = ["manuscripts/B/b-proof-000052.md", "manuscripts/B/b-proof-000072.md"]
     for i, rel in enumerate(rels):
@@ -175,7 +176,8 @@ def test_f_definition_row_does_not_print_a_proof_manuscript(tmp_path):
                  ledger_id="stmt:000006", proof_no=1, file="")
     proof_files = PM._ledger_proof_files(root)
     assert proof_files == {"000006": rels[1]}      # 没有 proof_no 仍退回最大号（读数还在）
-    assert PM._appendix_file_cell(row, proof_files) == ""
+    assert PM._appendix_file_cell(row, proof_files) == "main.tex"
+    assert PM._appendix_file_cell(row, proof_files) != rels[1]
     assert PM.evidence_cells_for_row(row, {"statements": [stmt]}, root) == {}
 
 

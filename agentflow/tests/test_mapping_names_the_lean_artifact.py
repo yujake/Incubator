@@ -465,5 +465,76 @@ def test_emptying_the_lean_kind_group_kills_that_red(
     assert "mapping_lean_missing" in _kinds(PM.mapping_reading(root)), _details(got)
 
 
+# ---------------------------------------------------------------- 6 读者档位不重算 md
+
+
+def test_md_reading_uses_generation_lean_mode_not_readers_env(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """2026-12-23 系统缺陷回归：写盘记下生成档位；换一个 Lean 档位的读者不得再 md_drifted。
+
+    先 Lean 开写（空凭据格印「没填」），再用 Lean 关读；真缺陷时后者按「未开 Lean」
+    重算应然文本 ⇒ md_drifted。现在 json 顶层带 lean_enabled=true，读侧按它渲染对拍。
+    """
+    _lean(monkeypatch, True)
+    root = _workspace(tmp_path, rows=_rows(lean=False), lean_source=None)
+    json_path, md_path = PM.mapping_paths(root)
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    assert payload.get(PM.LEAN_MODE_FIELD) is True, payload.keys()
+    md_lean_on = md_path.read_bytes()
+    assert PM.LEAN_UNFILLED_CELL in md_lean_on.decode("utf-8")
+
+    _lean(monkeypatch, False)
+    got = PM.mapping_reading(root)
+    assert "md_drifted" not in _kinds(got), _details(got)
+    assert got["md_state"] == "present", got.get("md_state")
+    assert got["state"] == "pass", _details(got)
+
+    # Lean 关下再 sync_markdown 也必须按 json 记的生成档位，md 一个字节都不许变。
+    assert PM.sync_markdown(root).read_bytes() == md_lean_on
+    assert "md_drifted" not in _kinds(PM.mapping_reading(root))
+
+    # 反向：Lean 关写（印「未开 Lean」），Lean 开读也不得漂。
+    root2 = _workspace(tmp_path / "offwrote", rows=_rows(lean=False), lean_source=None)
+    assert json.loads(PM.mapping_paths(root2)[0].read_text(encoding="utf-8"))[
+        PM.LEAN_MODE_FIELD] is False
+    md_lean_off = PM.mapping_paths(root2)[1].read_bytes()
+    assert PM.LEAN_OFF_CELL in md_lean_off.decode("utf-8")
+    _lean(monkeypatch, True)
+    got2 = PM.mapping_reading(root2)
+    assert "md_drifted" not in _kinds(got2), _details(got2)
+    assert got2["md_state"] == "present", got2.get("md_state")
+    assert PM.sync_markdown(root2).read_bytes() == md_lean_off
+
+
+def test_legacy_payload_without_lean_mode_accepts_either_placeholder_rendering(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """旧包顶层没有 lean_enabled：不能反推生成档位，两种占位渲染都算同版；其余字符仍严比。"""
+    _lean(monkeypatch, True)
+    root = _workspace(tmp_path, rows=_rows(lean=False), lean_source=None)
+    json_path, md_path = PM.mapping_paths(root)
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    payload.pop(PM.LEAN_MODE_FIELD, None)
+    _dump(json_path, payload)
+    # 盘上 md 仍是 Lean 开写的；Lean 关读（旧口径会按「未开 Lean」重算而报 drifted）
+    _lean(monkeypatch, False)
+    got = PM.mapping_reading(root)
+    assert "md_drifted" not in _kinds(got), _details(got)
+    assert got["md_state"] == "present", got.get("md_state")
+
+
+def test_md_drifted_still_catches_real_hand_edit_with_recorded_mode(
+        tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """不把判据放宽成"什么都不比"：记了档位后，手改一个正文字符仍须 md_drifted。"""
+    _lean(monkeypatch, True)
+    root = _workspace(tmp_path, rows=_rows(lean=False), lean_source=None)
+    _json_path, md_path = PM.mapping_paths(root)
+    text = md_path.read_text(encoding="utf-8")
+    assert "thm:main" in text
+    md_path.write_text(text.replace("thm:main", "thm:mainX", 1), encoding="utf-8")
+    got = PM.mapping_reading(root)
+    assert "md_drifted" in _kinds(got), _details(got)
+    assert got["md_state"] == "drifted", got.get("md_state")
+
+
 if __name__ == "__main__":          # pragma: no cover - 手工跑这一份时用
     raise SystemExit(pytest.main([__file__, "-q"]))
