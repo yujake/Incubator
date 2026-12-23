@@ -12,7 +12,7 @@ web UI the operators used — before installing anything.
 | dir | problem | paper | closing gate | spend / wall clock |
 |---|---|---|---|---|
 | [`my-research-6`](../demo/my-research-6/) | Short directed cycles in orientations of regular graphs: the threshold for `p(G)=3`; exact `g(n)` (main theorem proved from the corrected, V-signed statement `stmt:000402`) | `my-research-6/out/package/main.pdf` · 10 pages · `MAPPING.json` **10 rows** | **7 pass + 1 na** (`literature_pending`) · `can_close=true` · **exit 0** | **$7.62** of $20 · **15 h 39 min** total (initial run + 收口 + 完美化) |
-| [`triangle`](../demo/triangle/) | **Global triangle orientations**, connected bridgeless k-regular graphs: the threshold `k=n/2` (both ordinary and strong variants); 10-page paper, 12-row MAPPING; 7 pass + 1 na (load_bearing), can_close, exit 0; 71 statements (30 active / 41 abandoned), 10 experiments (7 active / 3 voided); see the triangle section below |
+| [`triangle`](../demo/triangle/) | **Global triangle orientations**, connected bridgeless k-regular graphs: the threshold `k=n/2` (both ordinary and strong variants); 10-page paper, 12-row MAPPING, 7 pass + 1 na (`load_bearing`), `can_close=true`, exit 0; 74 statements (34 active / 40 abandoned), 11 experiments (8 active / 3 voided); see the triangle section below |
 
 The paper's main theorem is **Theorem 3.5 (`thm:main`)** backed by `stmt:000402` (a Theorem, not a
 conjecture), grade `pre_theorem`, proof written out in 15 steps in the paper. It has two V-signed
