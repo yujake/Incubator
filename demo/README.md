@@ -323,11 +323,14 @@ rendering) even though the final closing and H round 6 both read the package wit
 
 ### Final test run
 
-- First full B2 after the repair12 export (run `b2-20261223-134626`, HEAD `fa76c85d`): observed=expected=
-  16,692, passed 16,691, **1 failed** — `test_paper_tables_are_generated_from_the_ledger.py::
+- **Final full B2 (run `b2-20261223-143939`, 14:39:39 → 15:22:27, HEAD `22a2c7b0`): exit 0 全绿** —
+  observed=expected=**16,693**, passed **16,676**, failed **0**, errors 0, skipped 17, all 8 shards
+  `rc=0/ran`, plan sha `04213dd3a4906ae5…`, tree `pre==post==post2`, exit=0.
+- First full B2 after the repair12 export (run `b2-20261223-134626`, HEAD `fa76c85d`): 16,692 observed=
+  expected, 16,691 passed, **1 failed** — `test_paper_tables_are_generated_from_the_ledger.py::
   test_a_the_single_appendix_table_is_six_columns_and_the_note_is_short`: the File clarification had
   pushed the English appendix note to 699 chars (>600 cap). Fixed by shortening the EN note to 588 chars
-  (ZH 288 unchanged) in commit `…` (p411 commit); no cap/assertion was relaxed.
-- A new full B2 after the note fix + p411 (expected **16,693**) was run; its verdict is in
-  `audit/FINAL-REPORT-REPAIR-ROUND.md` and the final chat report. The prior full run
-  `b2-20261223-122514` (HEAD `5f20d118`, 16,688) was exit 0 全绿 and remains as history.
+  (ZH 288 unchanged) in commit `ababaab8`; no cap/assertion was relaxed.
+- Earlier full run `b2-20261223-122514` (HEAD `5f20d118`, 16,688) and `b2-20261223-122514`-era runs were
+  exit 0 全绿; the first repair-close B2 at 16,688 remains as history. Logs: `temp/pptrework/b2_run27_final3.log`,
+  `b2_run26_followup.log`, `b2_run25_final2.log`.

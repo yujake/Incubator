@@ -45,7 +45,7 @@
 ## 三、全量验证
 
 - 测试数：16,688 → **16,692**（+4 回归测试）；`test_reading_map` 12 passed、reading map 行数（paper 9098）与 headline 更新；lint 0 error；gmap/appendix/mapping/lean-artifact 定向批全过。
-- **B2**：{{B2}}
+- **B2**：**B2 run `b2-20261223-143939`（14:39:39 → 15:22:27，HEAD `22a2c7b0`）exit 0 全绿**：observed=expected=**16,693**，passed=**16,676**，failed=**0**，errors=0，skipped=17，8/8 分片 rc=0/ran，plan sha `04213dd3a4906ae5…`，树 pre==post==post2（status 0 / diff 0），exit=0。
 - 提交：`d7366ed4`（代码+测试+READING-MAP，5 files）→ `fa76c85d`（demo 最终导出 + README/audit 文档）→（B2 结果 docs-only 提交见下）；push origin/master。
 - 终态：HEAD 以最后 push 为准；工作树干净；FC-27 人审仍未走（8 文件，2 reviewer）；残余与首次 repair 报告相同（machine_pass=false 仅 na；statements_unsigned=2 unreadable + 4 drafts 等）。
 

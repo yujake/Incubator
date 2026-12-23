@@ -114,5 +114,5 @@ New test `test_m_prompt_protects_real_research.py` guards rendered M prompt (1 t
 real-machine runs above executed on p410.
 
 B2 follow-up: run `b2-20261223-134626` (HEAD fa76c85d, 16,692) was red 1 — English appendix note length
-699 > 600 after File clarification; EN note shortened to 588 (ZH 288 unchanged); final full B2 at 16,693
-appended after the run / in the final chat report.
+699 > 600 after File clarification; EN note shortened to 588 (ZH 288 unchanged); final full B2 at 16,693: **exit 0 全绿** — **B2 run `b2-20261223-143939`（14:39:39 → 15:22:27，HEAD `22a2c7b0`）exit 0 全绿**：observed=expected=**16,693**，passed=**16,676**，failed=**0**，errors=0，skipped=17，8/8 分片 rc=0/ran，plan sha `04213dd3a4906ae5…`，树 pre==post==post2（status 0 / diff 0），exit=0。
+

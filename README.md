@@ -706,7 +706,9 @@ what it produces. The following are stated rather than hidden:
   H round 7 `成立`. (2) **`MAPPING.md` reader-Lean-mode drift** — `MAPPING.json` now records
   `lean_enabled` at generation; `mapping_reading` / `sync_markdown` use the recorded mode (legacy payloads
   accept either placeholder rendering), so Lean ON and OFF readers both see `md_state=present`; a
-  hand-edit still trips `md_drifted`. Tests +4 → **16,692** collected; the p411 teaching test makes **16,693**. **Caveats that do not go away:**
+  hand-edit still trips `md_drifted`. Tests +4 → **16,692** collected; the p411 teaching test makes **16,693**.
+  **Final full B2** (run `b2-20261223-143939`, HEAD `22a2c7b0`): exit 0 全绿 — 16,693 observed=expected, 16,676 passed, 0 failed, 0 errors, 17 skipped, 8/8 shards rc=0/ran, plan sha `04213dd3…`, tree stable. The preceding 16,692 run was red 1 because the clarified EN appendix note exceeded the 600-char cap; shortened to 588 with no cap change (`ababaab8`).
+  **Caveats that do not go away:**
   `machine_pass=false` is the `na` rule, not a pass; `statements_unsigned=2` (`unreadable` class,
   non-blocking) plus 4 unsigned drafts; 4 non-gate acceptance-table number mismatches; 4 synthetic
   pending-attack conjectures; F6 old-workspace residual; and **FC-27 human review remains required** —

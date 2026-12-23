@@ -160,3 +160,10 @@ Tests: prompt/golden/caps/reading-map/mapping/appendix batch 239 passed; collect
 B2 follow-up: run `b2-20261223-134626` (HEAD fa76c85d, 16,692) was red 1 — the earlier File clarification
 had pushed the English appendix note to 699 chars (>600); shortened to 588 chars; a new full B2 at
 16,693 was then run (verdict appended below / in FINAL-REPORT-REPAIR-ROUND.md).
+
+## 8. Final full B2 after follow-ups + p411 (run `b2-20261223-143939`)
+
+- HEAD `22a2c7b02ce134c3d325846e5fb533c89c1e47f6`; 8 shards, plan sha `04213dd3a4906ae5…`, 16,693 tests / 1,915 files.
+- **exit 0 全绿**: observed=expected=**16,693**, passed=**16,676**, failed=**0**, errors=0, skipped=17; all 8 shards rc=0/ran; tree pre==post==post2 (status 0 lines, diff 0 bytes).
+- Preceding run `b2-20261223-134626` (HEAD fa76c85d, 16,692) was red 1 on the English appendix note length (699 > 600); fixed by shortening EN note to 588 chars (ZH 288) in `ababaab8`, no cap relaxed.
+- Logs: `temp/pptrework/b2_run27_final3.log` (final), `b2_run26_followup.log` (red 1), `b2_dryrun_p411.log`.
