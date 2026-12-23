@@ -12,3 +12,4 @@
 {"at": "2026-12-23T01:10:00+08:00", "level": "interrupted_by_parent", "target_task_id": "t-000725", "sid": "triangle-close", "reason": "义务 t-000729 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿", "by": "conductor", "by_task_id": "t-000660"}
 {"at": "2026-12-23T01:10:02+08:00", "level": "interrupted_by_parent", "target_task_id": "t-000732", "sid": "triangle-close", "reason": "义务 t-000730 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿", "by": "conductor", "by_task_id": "t-000660"}
 {"at": "2026-12-23T03:09:11+08:00", "level": "interrupted_by_parent", "target_task_id": "t-000834", "sid": "triangle-close3", "reason": "义务 t-000841 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿", "by": "conductor", "by_task_id": "t-000001"}
+{"at": "2026-12-23T08:11:48+08:00", "level": "interrupted_by_parent", "target_task_id": "t-000882", "sid": "triangle-repair1", "reason": "义务 t-000888 已凭盘上证据收口（干净成立/已入库） ⇒ 旧修复/重送链停手，改看现行签；不再改旧稿", "by": "conductor", "by_task_id": "t-000001"}

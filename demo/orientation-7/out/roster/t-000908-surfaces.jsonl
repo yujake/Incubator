@@ -1,0 +1,4 @@
+{"at": "2026-12-23T08:21:44+08:00", "kind": "alloc", "name": "D1", "owner": "t-000908", "seq": 1, "slot": "S01"}
+{"at": "2026-12-23T09:20:06+08:00", "kind": "alloc", "name": "C1", "owner": "t-000908", "seq": 2, "slot": "S02"}
+{"at": "2026-12-23T11:33:03+08:00", "kind": "release", "name": "D1", "owner": "t-000908", "seq": 3, "slot": "S01"}
+{"at": "2026-12-23T11:33:06+08:00", "kind": "release", "name": "C1", "owner": "t-000908", "seq": 4, "slot": "S02"}

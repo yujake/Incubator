@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T08:11:42+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2928,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"重审 manuscripts/B/b-proof-000095.md（stmt:000071，kind=concept，label「oriented graph（定向图）」，现行正文 sha 5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf）⇒ 结论：成立（findings 为空），台账 v-000005。\\n\\n逐条判良定义证明四件（本次现状，不沿用旧 sha 的判词）：\\n1) 存在（第 1 段）：任取有限简单图 G=(V,E)，对每条边 e={u,v} 从有序对 (u,v)/(v,u) 中恰取一个作弧、令 A 为全部所得弧之集，得 D=(V,A)。E 有限 ⇒ 逐边二选一不需额外选择假设；E=∅ 时 A=∅、D=(V,∅) 仍是合法有向图。无须改。\\n2) 与选择无关（第 2 段）：两次逐边选取给 D=(V,A) 与 D'=(V,A')，定义不指定任何一条边的方向 ⇒ 两者都满足定义；且「每条边在 A 中恰对应一条弧」给出 A=A' ⟺ 逐边选取相同。定义刻画的是整类对象，不依赖代表元或排序。无须改。\\n3) 范围与类型（第 3 段）：本轮重点——现稿已不再出现「与 def:digraph 的约定一致」这类外部援引（上一轮 v-000002 指出的第 3 步漏登概念依赖已被消掉）。现改由定义自身推出：G 有限简单图 ⇒ 无边两端重合、任意两不同顶点间至多一条边 ⇒ 定向所得的弧两端互异（无自环）、不同边不给同一对端点（无平行弧）；V、A 均有限 ⇒ D 是有限有向图。推导自足，无须改。\\n4) 无循环（第 4 段）：逐样点明定义只用到「有限简单图 / 边 / 逐边二选一 / 一般『顶点集加弧集』意义的有向图」四样，未反过来引用 oriented graph 或由其导出的概念。无须改。\\n\\n六条角度：前提（无偷加假设，未用到 AC/排序）、计算（无算式；有限性、端点互异均成立）、逻辑（蕴含方向与量词顺序无误，无循环依赖）、强度（结论未超出定义原文；命题自带的「digraph 不含自环、不含平行弧」是约定声明而非被证出更强的东西）、台账一致（statements/000071 的 statement_full 与稿 ## 命题 段逐字一致；kind=concept ⇒ grade=not_applicable，不适用命题等级那一档）、依赖面（## 依赖 为空表，正文无 stmt: 引用；verify.cited_surface 回 surface_n=0、problems=[]、not_in_ledger=[]）——六条均未见须改之处，故 findings=[]。\\n\\n签：这一版已足够——读数 data.sign_issuance：decision=签发、issued=true、landed=true（count 3/need 3，按 manuscript+proof_sha256 现算），稿上签块已落回 manuscripts/B/b-proof-000095.md 第 3 行（signer 侧落盘，非我手写）。我不代秘书宣布落签细节，只如实转呈读数。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-081142-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "94d5612cf8be4dab2214da7c1cb41bdce16e343ab6bb5aa2b675b64d084eb529",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000898"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T10:06:14+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4162,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"repair1b 收尾续跑完成（G，t-001074）。\\n\\n【短清单】\\n1) doc.write_mapping（project='.'，12 行，path_order 取 C 新报告 analysis_reports 000009 的 payload.order 逐字）：**state=pass，problems=[]**。此前两轮 fail 逐条已清：① mapping_order_off_path（§2 里 def:oriented 在 def:digraph 之前 vs 报告 000008 的 order）→ 派 C1（t-001078）重出合正文现行顺序的 proof_chain 报告 000009（同 12 节点、27 条在集依赖边全前向），path_order 换成它后 order.problems=[]；② mapping_two_pointer_split（prop:WT→stmt:000064#p2：台账 proof_sha256 4fb58f55… vs manuscripts/F/f-proof-000009.md 正文 08556f1e…；随后 lem:density→stmt:000066#p2 10fb1461… vs 63c06956…）→ 派 D（t-001080）经 B 把 000064/000066 顶层 proof_sha256+proof_text 摆正为新稿正文，重跑后写侧读到的两版一致，split 消。\\n2) mapping definition_coverage blocking 读数：**0 条 blocking**（write_mapping pass 原因是「12 行与正文 12 个环境逐一对上，附录逐字一致，ledger_id 与 proof_no 都能解析，file 都在包里；正文 5 个定理类环境对 12 条台账命题，一条命题对一个环境」；承重 5 条 0 缺稿或缺签；in_paper_not_in_ledger 0；in_ledger_not_in_paper 3（stmt:000001/000070/000073，裁剪读数，非缺陷）；in_paper_not_backed 0。唯一非阻断 warning：lean_on_but_no_artifact（Lean 开关开着但无 Lean 产物，不拦门）。\\n3) 重编：doc.paper_compile → pdflatex 2 runs，exit_codes [0,0]，**pages=10，pdf_bytes=253682**，ok=true，pdf_fresh=true。\\n   **新 tex_sha256 = a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d**（= 盘上 out/package/main.tex 的 fs.stat 摘要，39977 B；本轮未改 main.tex，故与上一版同 sha）。\\n   **receipt_matches_tex = True**（COMPILE-RECEIPT.json tex_sha256 == 盘上 main.tex sha256；pdf_sha256=223857ca776513dd961386b2d65177d11ee8dc1f7a34234b2130a9cd765df717，compiled_at 2026-12-23T09:58:15+08:00）。\\n4) 送审：H1（t-001091）对现行 main.tex（sha a3be4f62…）/main.pdf/documents 000002/新附录与 MAPPING 做 R1 只读审校。**判词原话：verdict=\\\"rejected\\\"（有毛病）**；pass=10 / fail=1 / unknown=0 / not_applicable=4（15 道门），failed_gates=['G1']，revision_hash=4323e2ec93929d70。**review 报告落点：out/report/000002-review.md**（轮次 4，sha 860e558a…）。open findings 3 条：000004（warning, scope_drift：proof 环境第 100/160 行仍留「first stated here」元话语）、000005（info, dangling_dep：def:sct 引入未定义「strongly connected tournament」与未被引用的 \\\\Kcyc、\\\\N",
+ "payload_sha256": "eae95f2446f27e2b5904c712b4695dbc792916feb8d97e6c75e458784d4eab28",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-001074"
+}

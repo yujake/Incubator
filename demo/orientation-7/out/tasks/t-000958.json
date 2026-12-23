@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:10:21+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2622,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审 manuscripts/F/f-proof-000015.md（稿号 000015，正文 sha=3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8）：结论 **成立**，findings 为空，defect_step=null。\\n\\n逐行走查（六条角度全过）：①前提——n≥4、2≤k≤n/2、nk 偶三条在步 2、7、11、17 均被真正用到，无偷偷加强（步 17 由 nk 偶 + n 奇推出 k 偶，由 k≤n/2 与 n 奇推出 2k+1≤n）；②计算——G1/G2/G3 的度数账、模 m / 模 n / 模 k 剩余类互异性、G3 步长集 L={±1,…,±s}∪{k/2} 的 |L|=2s+1 与两两不同、s=0 时 U=∅ 与 L={k/2} 的退化情形、k=m 的完全二部情形均核过；③逻辑——无桥论证的度数计数（G1 得 k|X|−1=k|Y| 矛盾；G2、G3 得偶/奇矛盾）、G2 无三角形的奇数和 α'+β'+γ'=0 与 |·|≤3k−3<n、G3 中 N(v)=A 为独立集，蕴含方向都对，情形划分 n 偶 / n 奇且 n≥3k−2 / 2k+1≤n≤3k−3 互斥且穷尽；④强度——结论与稿 ## 命题、在册 stmt:000068 statement_full 逐字一致（未更强）；⑤台账一致——被引面 8 条：concept 000071、000003、000005、000022、000047、000049、000072（均 active；已把 f-proof-000004 的两条 abandoned 引用 000002→000071、000053→000072 换成本档现行版）与 proposition 000064（pre_theorem，active），无一条 inadmissible，用法与原文条件结论一致；⑥依赖面——## 依赖 表 8 行覆盖正文所有「依据」标注（含步 1、5、10、16 的 000005、步 1、16 的 000047、步 18 的 000064/000049/000071），无该引未引。\\n\\n落档：verify.verify_proof(proof_manuscript=manuscripts/F/f-proof-000015.md) → kind=proof_unregistered_signed，verification_id=u-000047，台账 verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047；签块已由收方秘书 secretary:F 落进该稿第 4 行（连续 3/3 成立，signer=secretary:F，时间 2026-12-23T09:09:35+08:00）。\\n\\n两点须告知收方：1）先前带 statement_id=000068 的调用被 statement_manuscript_mismatch 挡下 —— 该在册行记的稿仍是 manuscripts/F/f-proof-000004.md，并非本稿；已按未在册档送审并签发，B 收录时按正文 sha 认领。2）框架已为新开「必须收录」义务 t-000989（按角色地址落给 B），请 B 把本稿收录进 stmt:000068 那一行。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-091017-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 14, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "fb7dbd72038371f842ed8feff8a31536cdb320191c31dd78d9c7250d8d1d8660",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000958"
+}

@@ -1,0 +1,574 @@
+{
+  "role": "D",
+  "task": "D：这一趟**没有点动作、也没写清是什么活**（调用方要你按职责自己判断）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "tasks",
+          "id": "t-001069"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": null,
+        "error": "",
+        "meta": {
+          "table": "tasks",
+          "id": "t-001069",
+          "id_field": "task_id",
+          "found": false,
+          "row_scope": "visible-own",
+          "row_scope_detail": "自己那一行 + 直接下级（`parent_task_id` = 我且 `kind` 为空的实例行）+ 我的父那一行 + 开给我的板项（`parent_task_id` = 我，或 `instance` = 我的实例标签）；我的实例标签是 'D7'",
+          "hidden_by_scope": 1,
+          "why": "存在但不在你的可见面（自己/直接下级/父/开给我的板项）"
+        },
+        "可退役": [
+          {
+            "task_id": "t-001007",
+            "role": "B",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          },
+          {
+            "task_id": "t-001124",
+            "role": "B",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          },
+          {
+            "task_id": "t-001149",
+            "role": "E",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "板": "- （已读）[t-001069] notice·要一件活 来自 selfheal：续跑自愈：源稿 `000014` 的优化副本 `000098` 在上一趟/台账里处于「优化中」，承接的 B 实例 `B-canon-1` 仍在名册（未销号）。按续跑口径，这份优化义务送回给你：请继续在这份副本上优化 → 送 V 重签 → 精准替换；不要另开第二份副本（状态仍是优化中）。\n- （已读）[t-001072] notice·要一件活 来自 selfheal：续跑自愈：源稿 `000015` 的优化副本 `000101` 在上一趟/台账里处于「优化中」，承接的 B 实例 `B-canon-1` 仍在名册（未销号）。按续跑口径，这份优化义务送回给你：请继续在这份副本上优化 → 送 V 重签 → 精准替换；不要另开第二份副本（状态仍是优化中）。\n- （新）[t-001200] notice·要一个回执 来自 B：本趟（B-canon-1，t-001007，父 D t-000918）办完四份优化副本的精准替换与全部板项收口。① 三份 selfheal 续跑（t-001183/1184/1185）＋ 一份已签待收录（t-001128）：四份 V 签（3/3 成立、零 finding）盖的是副本正文 sha（b-proof-000097→4fb58f55、000098→aad7915e、000099→10fb1461、000100→dd496984），而台账 canonical proof_text 当时是另一版（08556f1e / d71cfc64 / 63c06956 / 0da77b79）⇒ 四份都用 own.ingest_manuscript(mode=apply, target_stmt_id=000064/000065/000066/000067, cells=[proof_text], conflict=overwrite) 精准替换，签闸核签通过（sign_claim.applied=true、evidence.reviewed=true、g…（正文截断过，完整内容在台账 detail）"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （已读）[t-001069] notice·要一件活 来自 selfheal：续跑自愈：源稿 `000014` 的优化副本 `000098` 在上一趟/台账里处于「优化中」，承接的 B 实例 `B-canon-1` 仍在名册（未销号）。按续跑口径，这份优化义务送回给你：请继续在这份副本上优化 → 送 V 重签 → 精准替换；不要另开第二份副本（状态仍是优化中）。\n- （已读）[t-001072] notice·要一件活 来自 selfheal：续跑自愈：源稿 `000015` 的优化副本 `000101` 在上一趟/台账里处于「优化中」，承接的 B 实例 `B-canon-1` 仍在名册（未销号）。按续跑口径，这份优化义务送回给你：请继续在这份副本上优化 → 送 V 重签 → 精准替换；不要另开第二份副本（状态仍是优化中）。\n- （新）[t-001200] notice·要一个回执 来自 B：本趟（B-canon-1，t-001007，父 D t-000918）办完四份优化副本的精准替换与全部板项收口。① 三份 selfheal 续跑（t-001183/1184/1185）＋ 一份已签待收录（t-001128）：四份 V 签（3/3 成立、零 finding）盖的是副本正文 sha（b-proof-000097→4fb58f55、000098→aad7915e、000099→10fb1461、000100→dd496984），而台账 canonical proof_text 当时是另一版（08556f1e / d71cfc64 / 63c06956 / 0da77b79）⇒ 四份都用 own.ingest_manuscript(mode=apply, target_stmt_id=000064/000065/000066/000067, cells=[proof_text], conflict=overwrite) 精准替换，签闸核签通过（sign_claim.applied=true、evidence.reviewed=true、g…（正文截断过，完整内容在台账 detail）"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ 收方 B（入库）；形态：`manuscripts/D/RESEARCH.md` + `manuscripts/D/d-research-<号>.md` 工作稿+ `research_questions` / `search_requests` 行（报告本体落成盘上文件；台账那一行 `kind=research` 由 `write_report` 同一笔事务落 —— 见 `policy`，**不是本角色手写的表**）；可核字段：`research_questions.question_id` / `research_questions.status` / `research_questions.waiting_request_ids` / 每个结论目录行上的四格 `evidence_kind` / `evidence_path` / `evidence_sha256` / `v_signature`；算做完：这一趟的每条结论在 `manuscripts/D/RESEARCH.md` 的「已确定的结论」有一行、四格都指得到盘上对象（`report_landing_reading` 可核），且 `research_questions.status` 与现场一致。**跨趟的那一份交付是研究手稿 `manuscripts/D/RESEARCH.md`**（业主 2026-10-14 第 1 条）：成果概述 / 定义与已知 / 已确定的结论 / 尝试与失败 / 例子与反例 / 未解问题 / 下一步七节 —— 下一趟接手的人先读它，而不是去翻这一趟的会话记录。\n我在本条线上的位置：研究循环：把一个研究方向收敛成一个有证据支撑的结论，或如实说证据不足",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000123 B→D：B 续跑收口：五份 B 号优化副本（000097-000101）已按 path_group=3 完成精准替换，stmt:000064-000068 的 optimized_by_proof[3] 记真，三份 selfheal 板项已消\n- 000124 G→M：repair5 收尾：两处 \\ref 已补、write_mapping pass、重编 06bc77f2/1a6dfe81/253796/10 页、ACCEPTANCE 已更新；H verify_fixes 后 open=0 但 verdict 仍 rejected（G1 读错 claims proof_location）、documents.000002 review sha 未钉新\n- 000125 M→G：派活：G（派活：收工门复读（11:03）还有 3 条 blocker，请只做两件最小动作（不开新写作、不润色、不改数学内容、不恢复 first-stated-here/Kcyc/Nbd）：\n1) `md_drifted`：MAPPING.md 与 MAPPING.json 渲染内容不一致 —— 用唯一写口 doc.write_mapping（同一批 rows，proof_no=1 + 新 F 路径，defs 71/72，C 000009 序）或 sync_markdown 重生成 MAPPING.md / 正文附录，然后复读 mapping_reading：problems 必须 0、state=pass，之后不要再写任何文件。\n2) H 上一轮 review 仍判「有毛病」（你报的是 G1 读 claims 的 proof_location 读错）：请查清 G1 拦在 documents.000002 claims 的哪一个 proof_location 字段/哪一行（main.tex 现 39941 B、sha 06bc77f2…，加了两处 \\ref 后行号可能已变），按现行 main.tex 通过正当写口更新该字段；若确认是门读错，把逐字依据写下。\n做完立刻自己派 H 对当前盘上 main.tex sha 重跑 review.report 判「成立」（复审义务 t-001099→doc:000002、t-001179→doc:000002 要收口）。final 里给：mapping_reading 的 state/problems、documents.000002 claims proof_location 现状、H 的 report 号与 verdict、main.tex sha/bytes 与 receipt。）\n- 000126 M→H：派活：H（派活：收工门复读：doc:000002 第 5 轮 review 的判词仍是「有毛病」（open findings=0），且 2 条 H 复审义务还开着（t-001099→doc:000002、t-001179→doc:000002）。请对盘上当前 out/package/main.tex（39941 B，sha 以 fs.stat 现读）重跑 review.report：若 open findings=0，就把这一轮判词落到「成立」并让 documents.000002 的 review 记录钉到当前 main.tex sha（不得放宽任何门、不得编造）。若你的门（如 G1 读 claims 的 proof_location）仍然拦，final 里逐字写清拦在 claims 的哪个字段/哪一行、门原话是什么，以及要 G 改哪一个字段才能过。）\n- 000127 M→H：派活：H（派活：repair6 收尾拍：对当前 out/package/main.tex 出一份 review.report，verdict=成立。\n\n对象：documents 表的 doc 000002（reviewed_paper_sha256 已是 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e），正文 out/package/main.tex 39941 B，盘上 sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e；COMPILE-RECEIPT 的 tex_sha256 与它一致，pages=10，pdf_bytes=253796（main.pdf 10:54:58）。\n\n依据（请你自己复核后再判，不要照抄我的话）：review_findings 000004/000005/000006 均已在 11:00 由你复核为 fixed，无 open finding；papermapping.mapping_reading state=pass、problems=[]；ACCEPTANCE.md 已是 repair5 读数。\n\n要你做的：若还需要先 verify_fixes 就同一趟做，然后对这份 main.tex 出 review.report（新一条，verdict=成立，findings=[]），使 documents.000002 的 review_verdict=成立、reviewed_paper_sha256=06bc77f2…。不要改 main.tex 或任何数据；只落你自己的审校台账与报告。）"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 5,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 68480,
+        "prompt_cache_miss_tokens": 2705,
+        "tokens_in": 71185,
+        "tokens_out": 904,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000918"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "tasks",
+          "id": "t-001072"
+        },
+        "why": ""
+      },
+      "result": {
+        "ok": false,
+        "not_executed": true,
+        "reason": "cancelled_by_stop",
+        "detail": "因业主叫停（停机档）未执行（第 2 条 table.get）",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 5,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000918"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "tasks",
+          "id": "t-001183"
+        },
+        "why": ""
+      },
+      "result": {
+        "ok": false,
+        "not_executed": true,
+        "reason": "cancelled_by_stop",
+        "detail": "因业主叫停（停机档）未执行（第 3 条 table.get）",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 5,
+          "step_index": 2
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000918"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "tasks",
+          "id": "t-001184"
+        },
+        "why": ""
+      },
+      "result": {
+        "ok": false,
+        "not_executed": true,
+        "reason": "cancelled_by_stop",
+        "detail": "因业主叫停（停机档）未执行（第 4 条 table.get）",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 3,
+          "calls": 5,
+          "step_index": 3
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000918"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "tasks",
+          "id": "t-001185"
+        },
+        "why": ""
+      },
+      "result": {
+        "ok": false,
+        "not_executed": true,
+        "reason": "cancelled_by_stop",
+        "detail": "因业主叫停（停机档）未执行（第 5 条 table.get）",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 4,
+          "calls": 5,
+          "step_index": 4,
+          "summary": "这一步给了 5 条调用，已按顺序逐条处理（有未执行的条目）：第 1 条 table.get 成功；第 2 条 table.get 因业主叫停（停机档）未执行；第 3 条 table.get 因业主叫停（停机档）未执行；第 4 条 table.get 因业主叫停（停机档）未执行；第 5 条 table.get 因业主叫停（停机档）未执行。（真的执行 1 / 5 条）这一次的未执行来自停机（业主 / 父叫停），不是「多发了一条」的错：多调用是能力；停机之后剩下的条目不再执行。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 5,
+            "items": 5,
+            "steps": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "executed": 1,
+            "not_executed": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        "warn": "这一步给了 5 条调用，已按顺序逐条处理（有未执行的条目）：第 1 条 table.get 成功；第 2 条 table.get 因业主叫停（停机档）未执行；第 3 条 table.get 因业主叫停（停机档）未执行；第 4 条 table.get 因业主叫停（停机档）未执行；第 5 条 table.get 因业主叫停（停机档）未执行。（真的执行 1 / 5 条）这一次的未执行来自停机（业主 / 父叫停），不是「多发了一条」的错：多调用是能力；停机之后剩下的条目不再执行。"
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000918"
+    }
+  ],
+  "final": "D 这一趟：这一趟在台账里已经被收口（不是我交的 final）：台账里我这一行已经落终态（status=done，ended_at=2026-12-23T11:14:15+08:00）；没有再往前走一步（终态行与活着的循环不许并存）：第 1 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle-repair7`",
+  "evidence": [],
+  "stop_reason": "stop_file",
+  "bad_json": 0,
+  "blocked_remaining": {
+    "checked": false,
+    "blocked": [],
+    "blocked_items": [],
+    "why": "stop_file",
+    "reason": "这一趟还没落台账号 ⇒ 剩余任务翻不了（没查成）"
+  },
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 5,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-001199",
+    "t-001200"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 2,
+  "monitor_turns": 0,
+  "wakes": 1,
+  "wake_ids": [
+    "wk-000335"
+  ],
+  "wake_events": [
+    {
+      "wake_id": "wk-000335",
+      "task_id": "t-000918",
+      "role": "D",
+      "timer_id": "tm-000874",
+      "kind": "lifeline",
+      "reason": "收件箱里有未读的来信",
+      "purpose": "收件箱里有未读的来信",
+      "purpose_missing": false,
+      "message": "",
+      "waited_sec": 359.726777,
+      "triggered_by": "inbox",
+      "wait_for": "task:t-000918",
+      "due_at": "",
+      "fired_at": "2026-12-23T03:14:12.604465+00:00",
+      "mailbox_item_id": "",
+      "state": "pending"
+    }
+  ],
+  "clock_pumps": 2,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "D 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "D",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p410",
+    "role": "D",
+    "prompt_sha256": "0d49f105a3f1fd286393a797ce80ccb139ca89fdd87cc8c870b7e4778e78ac8f",
+    "prompt_chars": 85662,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "TOOL_55",
+      "TOOL_56",
+      "TOOL_57",
+      "TOOL_58",
+      "TOOL_59",
+      "TOOL_60",
+      "TOOL_61",
+      "TOOL_62",
+      "TOOL_63",
+      "TOOL_64",
+      "TOOL_65",
+      "TOOL_66",
+      "TOOL_67",
+      "TOOL_68",
+      "TOOL_69",
+      "TOOL_70",
+      "TOOL_71",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "EXPLORATION_MANDATE",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 1,
+    "tokens_in": 71185,
+    "tokens_out": 904,
+    "usd": 0.002307,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 1,
+    "no_request_calls": 0,
+    "hit": 68480,
+    "miss": 2705,
+    "unknown_calls": 0,
+    "tokens_in": 71185,
+    "hit_rate": 0.962,
+    "mismatched_calls": 0,
+    "saved_usd": 0.020133,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 17.437,
+  "end_ts": "2026-12-23T11:14:30+08:00",
+  "notes": [
+    "第 0 步是被唤醒的，但落地的是要它干活的投递（t-001199：kind=message（有人写了话给它）；t-001069：expects=work；t-001072：expects=work）⇒ 本回合是执行回合，出口不收窄（`monitor_turn_restricted` 不作用在这一步）",
+    "台账里我这一行已经不是未终态（台账里我这一行已经落终态（status=done，ended_at=2026-12-23T11:14:15+08:00））⇒ 这一趟不再往前走：终态行与活着的循环不许并存",
+    "我名下此刻没有在飞的直接子代理 ⇒ 这一趟没有边要通知（不是『通知过了』）",
+    "退场转交写权占用：转交 0 条、无主 2 条（；无主已开义务）",
+    "退场转交未消项：2 项 → t-000001（parent）；消息 t-001201",
+    "缓存读数：命中 68480 / 未命中 2705 token，命中率 96.2%（1 次调用）；按 modelcost 口径估算可省 约 0.020133 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-001202（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {},
+  "task_id": "t-000918"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:17:00+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4455,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"① stmt:000073 现状（table.get 先后读两次，收录事务之后未变）：bits.numeric = \\\"pending\\\"；bits.evidence.numeric = {}；bits.evidence.numeric_reason = \\\"\\\"；其余位照旧（proof=true、reviewed=true、reviewed_by_proof={\\\"1\\\":true}、grade=pre_theorem、kind=theorem、status=active、line_range.label=\\\"exp:000009\\\"、manuscripts={\\\"1\\\":\\\"manuscripts/E/e-proof-000004.md\\\"}）。数值证据没能挂上——不是没试，是 B 的合法写口在 e-proof 族上没有这一格。\\n\\n② t-000294：不在我的任务可见面内（table.get(tasks, t-000294) → meta.found=false、hidden_by_scope=1）。改从 data/tasks.json 读本体（可读）：task_id=t-000294、role=D、input_key=d-handoff@000007、expects=work、status=done、outcome=voided、item_state=done、item_close=expired、ended_at=2026-12-22T19:50:21。即它早已被框架按「优雅停止（user）：由框架翻的 block」作废为 expired（不是我 void 的，我也没碰它），**不是被证据收口为 completed**。它的 detail 写的是 E 的 exp:000004 → 猜想 000007 那条义务，收口条件为「B 收录成功（statements 出现同文命题，kind=theorem|conjecture 且证据是数值那一档）或 refuted/withdrawn」。\\n\\n③ 我用的动作与返回：\\n- own.ingest_manuscript(mode=preview, manuscript=manuscripts/E/e-proof-000004.md, target_stmt_id=000073, cells=[\\\"numeric_evidence\\\"]) → 拒：refused=cell_not_applicable_for_family，「e-proof 只能填 (statement_full, proof_text, dependencies, kind)；numeric_evidence 不在里面」。\\n- own.register_statement（原样再登记，statement_full/label/kind/origin/proof_manuscript/line_range 同值）→ duplicate_statement，stmt_id=000073，不回写任何格（没有同步 numeric）。\\n- own.ingest_manuscript(mode=preview → mode=apply, target_stmt_id=000073, manuscript=manuscripts/E/e-proof-000004.md, cells=[\\\"proof_text\\\"]) → ok=true，逐格回填完成；proof_text outcome=unchanged（同 sha 幂等）；derived_write 含 bits，但重算后 bits.numeric 仍 \\\"pending\\\"、evidence.numeric 仍 {}。\\n- 旁证：全表只有 method=\\\"numeric\\\" 的实验才会把 numeric 位翻成 verified（stmt:000000←exp:000000、另一条←exp:000001，都是 e-num 绿色通道写入 evidence.numeric 的 entries/experiments/script/code_hash）。exp:000009 的 method=\\\"exhaustive_search\\\"、evidence_kind=\\\"proof\\\"，其 observations.e_signature.review_state=\\\"pending_review\\\"、signed_by=\\\"\\\"；dependencies 里也没有 kind=\\\"experiment\\\" 的边。也就是说：numeric 位读的是 method='numeric' 的实验，而 s",
+ "payload_sha256": "ce1c52d1f09a7d3fce539e25b39ad7811109164ffcc553ea69a0cacdf6f15dfb",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000963"
+}

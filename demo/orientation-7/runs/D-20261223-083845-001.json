@@ -1,0 +1,4240 @@
+{
+  "role": "D",
+  "task": "D：这一趟派给你的活是 —— 修 dependencies 台账里 7 条 definition 依赖边的指向，让 G 的 doc.write_mapping 能过 DefinitionCoverageError 闸。\n\n【病象（G 实读，2026-12-23）】doc.write_mapping(project=\".\", rows 已把 def:oriented→stmt:000071、def:regular→stmt:000072) 两次被拒，原话是：\nDefinitionCoverageError: 本文的台账定义覆盖不全：\n- `stmt:000002`（oriented graph，status=abandoned）被 stmt:000064、stmt:000065、stmt:000066、stmt:000068 的证明引用，但它不是 active 定义\n- `stmt:000053`（regular graph，status=abandoned）被 stmt:000066、stmt:000067、stmt:000068 的证明引用，但它不是 active 定义\n\n【根因（已核实：table.list dependencies）】dependencies 表里 7 条 kind=definition、created_by=secretary-B 的边仍指向已 abandoned 的旧概念：\n* dep 000001 (used_by stmt:000064 → 000002)\n* dep 000005 (used_by stmt:000065 → 000002)\n* dep 000010 (used_by stmt:000066 → 000002)\n* dep 000015 (used_by stmt:000068 → 000002)\n* dep 000034 (used_by stmt:000001 → 000002)\n* dep 000008 (used_by stmt:000066 → 000053)\n* dep 000012 (used_by stmt:000067 → 000053)\n* dep 000021 (used_by stmt:000068 → 000053)\n（dependencies 里现在指向 000071/000072 的行数 = 0：table.list filter source_stmt_id=000071 回 total 0。）\n\n【已有的替代行（已核实 active + V 签）】\n- stmt:000071：label「oriented graph（定向图）」kind=concept status=active，proof_text 非空，bits.proof=true，bits.reviewed=true，V 判词 verifications/000071.jsonl#v-000005 成立，稿 manuscripts/B/b-proof-000095.md\n- stmt:000072：label「regular graph（正则图）」kind=concept status=active，bits.proof=true，bits.reviewed=true\n\n【要你们做的】把上面 8 条边的来源从 000002 重挂到 stmt:000071、从 000053 重挂到 stmt:000072（同 used_by、同 path_group=1、kind=definition）。G 这一侧试过两条路都不通、已失败：table.update(dependencies, …) → direct_write_refused（依赖边没有就地改的正路）；doc.register_dependency 追加一条 path_group=2 的 000071 边（dep 000036）不解闸、且已由 G 自行 table.delete 清净。请走 B 的正路（对相关证明稿重收/重挂手稿依赖段，由 secretary-B 重写依赖边；必要时 B 自己起新边或由 B 的收录动作更正来源）—— 谁做、怎么做由你和 B 定，只求结果：dependencies 里不再有指向 abandoned 概念 000002/000053 的 definition 边，而 000071/000072 上有对应边。完成后请只回指针（哪几条 dep_id 变了、新的 source_stmt_id、B 的收录取证），G 随后立刻重调 doc.write_mapping + doc.paper_compile。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "dependencies",
+          "limit": 100
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "dependencies",
+          "rows": [
+            {
+              "dep_id": "000000",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "label": "手稿依赖段（第 35 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:33:29+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000005",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000001",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "label": "手稿依赖段（第 36 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:33:29+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000002",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000002",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "label": "手稿依赖段（第 37 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:33:29+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000003",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000003",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "label": "手稿依赖段（第 38 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:33:29+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000022",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000004",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "label": "手稿依赖段（第 38 行）：前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:33:56+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000005",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000005",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "label": "手稿依赖段（第 39 行）：前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:33:56+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000002",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000006",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "label": "手稿依赖段（第 40 行）：前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:33:56+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000003",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000007",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "label": "手稿依赖段（第 41 行）：前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:33:56+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000022",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000008",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "label": "手稿依赖段（第 34 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:34:22+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000053",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000009",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "label": "手稿依赖段（第 35 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:34:22+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000005",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000010",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "label": "手稿依赖段（第 36 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:34:22+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000002",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000011",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "label": "手稿依赖段（第 37 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:34:22+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000003",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000012",
+              "used_by": "stmt:000067",
+              "kind": "definition",
+              "label": "手稿依赖段（第 30 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:48:16+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000053",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000013",
+              "used_by": "stmt:000067",
+              "kind": "lemma",
+              "label": "手稿依赖段（第 31 行）：由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:48:16+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000066",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000014",
+              "used_by": "stmt:000067",
+              "kind": "proposition",
+              "label": "手稿依赖段（第 32 行）：由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向…",
+              "status_reason": "",
+              "created_at": "2026-12-22T19:48:16+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000064",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000015",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 44 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status_reason": "",
+              "created_at": "2026-12-22T20:51:42+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000002",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000016",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 45 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status_reason": "",
+              "created_at": "2026-12-22T20:51:42+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000003",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000017",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 46 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status_reason": "",
+              "created_at": "2026-12-22T20:51:42+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000005",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000018",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 47 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status_reason": "",
+              "created_at": "2026-12-22T20:51:42+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000022",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000019",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 48 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status_reason": "",
+              "created_at": "2026-12-22T20:51:42+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000047",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000020",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 49 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status_reason": "",
+              "created_at": "2026-12-22T20:51:42+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000049",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000021",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 50 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status_reason": "",
+              "created_at": "2026-12-22T20:51:42+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000053",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000022",
+              "used_by": "stmt:000068",
+              "kind": "proposition",
+              "label": "手稿依赖段（第 51 行）：结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情…",
+              "status_reason": "",
+              "created_at": "2026-12-22T20:51:42+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000064",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000023",
+              "used_by": "stmt:000026",
+              "kind": "definition",
+              "label": "手稿依赖段（第 24 行）：第 4 步原句「只用到「图」「定向」「K↻3-free orientation」等先行概念」中的「定向」",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "第 4 步原句「只用到「图」「定向」「K↻3-free orientation」等先行概念」中的「定向」",
+              "status_reason": "",
+              "created_at": "2026-12-22T21:33:07+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000049",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000024",
+              "used_by": "stmt:000026",
+              "kind": "definition",
+              "label": "手稿依赖段（第 25 行）：第 4 步原句「只用到「图」「定向」「K↻3-free orientation」等先行概念」中的「K↻3-free orientation」",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "第 4 步原句「只用到「图」「定向」「K↻3-free orientation」等先行概念」中的「K↻3-free orientation」",
+              "status_reason": "",
+              "created_at": "2026-12-22T21:33:07+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000038",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000025",
+              "used_by": "stmt:000033",
+              "kind": "definition",
+              "label": "手稿依赖段（第 24 行）：第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」",
+              "status_reason": "",
+              "created_at": "2026-12-22T21:35:15+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000030",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000026",
+              "used_by": "doc:000002",
+              "kind": "proposition",
+              "label": "Proposition 3.1: (W) iff (T)",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "",
+              "status_reason": "",
+              "created_at": "2026-12-22T23:53:47+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000064",
+              "created_by": "agent-G",
+              "owner_task": "t-000661",
+              "owner_instance": "G1",
+              "owner_instance_code": "t-000661"
+            },
+            {
+              "dep_id": "000027",
+              "used_by": "doc:000002",
+              "kind": "theorem",
+              "label": "Theorem 3.2: strongly connected version",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "",
+              "status_reason": "",
+              "created_at": "2026-12-22T23:53:51+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000065",
+              "created_by": "agent-G",
+              "owner_task": "t-000661",
+              "owner_instance": "G1",
+              "owner_instance_code": "t-000661"
+            },
+            {
+              "dep_id": "000028",
+              "used_by": "doc:000002",
+              "kind": "lemma",
+              "label": "Lemma 3.3: density lemma for k > n/2",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "",
+              "status_reason": "",
+              "created_at": "2026-12-22T23:53:54+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000066",
+              "created_by": "agent-G",
+              "owner_task": "t-000661",
+              "owner_instance": "G1",
+              "owner_instance_code": "t-000661"
+            },
+            {
+              "dep_id": "000029",
+              "used_by": "doc:000002",
+              "kind": "theorem",
+              "label": "Corollary 3.4: (W) for k > n/2",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "",
+              "status_reason": "",
+              "created_at": "2026-12-22T23:53:56+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000067",
+              "created_by": "agent-G",
+              "owner_task": "t-000661",
+              "owner_instance": "G1",
+              "owner_instance_code": "t-000661"
+            },
+            {
+              "dep_id": "000030",
+              "used_by": "doc:000002",
+              "kind": "theorem",
+              "label": "Theorem 3.5: three counterexample families for k <= n/2",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "",
+              "status_reason": "",
+              "created_at": "2026-12-22T23:53:57+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000068",
+              "created_by": "agent-G",
+              "owner_task": "t-000661",
+              "owner_instance": "G1",
+              "owner_instance_code": "t-000661"
+            },
+            {
+              "dep_id": "000031",
+              "used_by": "stmt:000070",
+              "kind": "definition",
+              "label": "手稿依赖段（第 30 行）：前提与约定：设 G=(V,E) 是简单无向图，即 E 是 V 的二元子集族（无自环、无重边），V 为任意集合（可为空集）。按 stmt:000003 的约定，…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与约定：设 G=(V,E) 是简单无向图，即 E 是 V 的二元子集族（无自环、无重边），V 为任意集合（可为空集）。按 stmt:000003 的约定，…",
+              "status_reason": "",
+              "created_at": "2026-12-23T00:10:09+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000003",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000032",
+              "used_by": "stmt:000070",
+              "kind": "definition",
+              "label": "手稿依赖段（第 31 行）：前提与约定：设 G=(V,E) 是简单无向图，即 E 是 V 的二元子集族（无自环、无重边），V 为任意集合（可为空集）。按 stmt:000003 的约定，…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "前提与约定：设 G=(V,E) 是简单无向图，即 E 是 V 的二元子集族（无自环、无重边），V 为任意集合（可为空集）。按 stmt:000003 的约定，…",
+              "status_reason": "",
+              "created_at": "2026-12-23T00:10:09+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000049",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000033",
+              "used_by": "stmt:000001",
+              "kind": "definition",
+              "label": "手稿依赖段（第 35 行）：设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+              "status_reason": "",
+              "created_at": "2026-12-23T00:23:55+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000005",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000034",
+              "used_by": "stmt:000001",
+              "kind": "definition",
+              "label": "手稿依赖段（第 36 行）：设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+              "status_reason": "",
+              "created_at": "2026-12-23T00:23:55+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000002",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000035",
+              "used_by": "stmt:000001",
+              "kind": "definition",
+              "label": "手稿依赖段（第 37 行）：设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+              "status": "closed",
+              "source_lit_id": null,
+              "source_experiment_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote": "设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+              "status_reason": "",
+              "created_at": "2026-12-23T00:23:55+08:00",
+              "source_doc_id": null,
+              "source_claim_id": null,
+              "path_group": 1,
+              "source_stmt_id": "000049",
+              "created_by": "secretary-B"
+            }
+          ],
+          "total": 36,
+          "returned": 36,
+          "limit": 100,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 36,
+          "returned": 36,
+          "offset": 0,
+          "limit": 100
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 8576,
+        "prompt_cache_miss_tokens": 61249,
+        "tokens_in": 69825,
+        "tokens_out": 77,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "dependencies",
+          "limit": 100,
+          "fields": [
+            "dep_id",
+            "kind",
+            "source_stmt_id",
+            "used_by",
+            "path_group",
+            "status",
+            "created_by"
+          ]
+        },
+        "why": "看全部 36 条依赖边的精简投影，核对指向 000002/000053 的 definition 边现状"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "dependencies",
+          "rows": [
+            {
+              "dep_id": "000000",
+              "kind": "definition",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000064",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000001",
+              "kind": "definition",
+              "source_stmt_id": "000002",
+              "used_by": "stmt:000064",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000002",
+              "kind": "definition",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000064",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000003",
+              "kind": "definition",
+              "source_stmt_id": "000022",
+              "used_by": "stmt:000064",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000004",
+              "kind": "definition",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000065",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000005",
+              "kind": "definition",
+              "source_stmt_id": "000002",
+              "used_by": "stmt:000065",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000006",
+              "kind": "definition",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000065",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000007",
+              "kind": "definition",
+              "source_stmt_id": "000022",
+              "used_by": "stmt:000065",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000008",
+              "kind": "definition",
+              "source_stmt_id": "000053",
+              "used_by": "stmt:000066",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000009",
+              "kind": "definition",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000066",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000010",
+              "kind": "definition",
+              "source_stmt_id": "000002",
+              "used_by": "stmt:000066",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000011",
+              "kind": "definition",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000066",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000012",
+              "kind": "definition",
+              "source_stmt_id": "000053",
+              "used_by": "stmt:000067",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000013",
+              "kind": "lemma",
+              "source_stmt_id": "000066",
+              "used_by": "stmt:000067",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000014",
+              "kind": "proposition",
+              "source_stmt_id": "000064",
+              "used_by": "stmt:000067",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000015",
+              "kind": "definition",
+              "source_stmt_id": "000002",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000016",
+              "kind": "definition",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000017",
+              "kind": "definition",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000018",
+              "kind": "definition",
+              "source_stmt_id": "000022",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000019",
+              "kind": "definition",
+              "source_stmt_id": "000047",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000020",
+              "kind": "definition",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000021",
+              "kind": "definition",
+              "source_stmt_id": "000053",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000022",
+              "kind": "proposition",
+              "source_stmt_id": "000064",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000023",
+              "kind": "definition",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000026",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000024",
+              "kind": "definition",
+              "source_stmt_id": "000038",
+              "used_by": "stmt:000026",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000025",
+              "kind": "definition",
+              "source_stmt_id": "000030",
+              "used_by": "stmt:000033",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000026",
+              "kind": "proposition",
+              "source_stmt_id": "000064",
+              "used_by": "doc:000002",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "agent-G"
+            },
+            {
+              "dep_id": "000027",
+              "kind": "theorem",
+              "source_stmt_id": "000065",
+              "used_by": "doc:000002",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "agent-G"
+            },
+            {
+              "dep_id": "000028",
+              "kind": "lemma",
+              "source_stmt_id": "000066",
+              "used_by": "doc:000002",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "agent-G"
+            },
+            {
+              "dep_id": "000029",
+              "kind": "theorem",
+              "source_stmt_id": "000067",
+              "used_by": "doc:000002",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "agent-G"
+            },
+            {
+              "dep_id": "000030",
+              "kind": "theorem",
+              "source_stmt_id": "000068",
+              "used_by": "doc:000002",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "agent-G"
+            },
+            {
+              "dep_id": "000031",
+              "kind": "definition",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000070",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000032",
+              "kind": "definition",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000070",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000033",
+              "kind": "definition",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000001",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000034",
+              "kind": "definition",
+              "source_stmt_id": "000002",
+              "used_by": "stmt:000001",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000035",
+              "kind": "definition",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000001",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "secretary-B"
+            }
+          ],
+          "total": 36,
+          "returned": 36,
+          "limit": 100,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 36,
+          "returned": 36,
+          "offset": 0,
+          "limit": 100,
+          "fields": [
+            "dep_id",
+            "kind",
+            "source_stmt_id",
+            "used_by",
+            "path_group",
+            "status",
+            "created_by"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 68736,
+        "prompt_cache_miss_tokens": 4087,
+        "tokens_in": 72823,
+        "tokens_out": 826,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "dependencies",
+          "id": "000035"
+        },
+        "why": "确认最后一条依赖边的现状（000036 已被 G 删，须确认表里没有别的指向 abandoned 的边）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "dep_id": "000035",
+          "used_by": "stmt:000001",
+          "kind": "definition",
+          "label": "手稿依赖段（第 37 行）：设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+          "status": "closed",
+          "source_lit_id": null,
+          "source_experiment_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote": "设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+          "status_reason": "",
+          "created_at": "2026-12-23T00:23:55+08:00",
+          "source_doc_id": null,
+          "source_claim_id": null,
+          "path_group": 1,
+          "source_stmt_id": "000049",
+          "created_by": "secretary-B"
+        },
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "id": "000035",
+          "id_field": "dep_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 2
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 71808,
+        "prompt_cache_miss_tokens": 3926,
+        "tokens_in": 75734,
+        "tokens_out": 996,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 20,
+          "filter": {
+            "stmt_id": "000064"
+          }
+        },
+        "why": "看相关命题行有哪些字段（证明手稿路径），以判断依赖重挂的载体"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000064",
+              "origin": "own_result",
+              "kind": "proposition",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "statement_text": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。",
+              "statement_full": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。",
+              "proof_text": "1. 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 3-圈，若这三条边按 x→y→z→x 这一循环方向定向（即与 K↻3 同构）。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）\n2. 仅当方向：设 D 是 G 的一个定向，且 G 的每个顶点都包含在 D 的某个有向 3-圈 v→a→b→v 中。则 v,a,b 是 G 中三个两两相邻的不同顶点（边 va,ab,bv 都在 G 中），故 {v,a,b} 是 G 的一个三角形。对每个顶点如此，故 G 的每个顶点都落在某个三角形中。（依据：stmt:000005）\n3. 当方向（贪心构造）：维护三角形族 𝒯（每个 T∈𝒯 是 G 的三角形）与边集 F=∪_{T∈𝒯}E(T) 上的定向，使不变式 (I) 成立：F 中每条边已有唯一方向，且每个 T∈𝒯 的三条边按某个循环方向构成有向 3-圈。初始 𝒯=∅、F=∅，(I) 空真。（依据：stmt:000005、stmt:000022）\n4. 扩充步：若存在顶点 v 未被 𝒯 中任何三角形覆盖，则由假设存在包含 v 的三角形 T={v,a,b}⊆V（a≠b，va,vb,ab∈E）。因 v 不在任何 T'∈𝒯 的顶点集中，任何与 v 关联的边都不属于 F；特别 va∉F 且 vb∉F。（依据：stmt:000005）\n5. 情形 i：若 ab∉F，则 va,vb,ab 三条边都不在 F 中。给它们定向 v→a、a→b、b→v，并把 T 加入 𝒯。新定向的边不与 F 的既有方向冲突（三条边原都不在 F），而 T 按此定向是有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n6. 情形 ii：若 ab∈F，则由 (I) 边 ab 已有唯一方向；必要时交换 a 与 b 的名字（T 关于 a,b 对称），可设其方向为 a→b。给 va 定方向 v→a，给 vb 定方向 b→v。这两条边不在 F 中，不与既有方向冲突；此时 a→b→v→a 是 T 上的有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n7. 终止：每次扩充都使被 𝒯 覆盖的顶点集合严格增大（至少新增未覆盖的 v），而 V 有限，故过程经至多 |V| 步终止。终止时 𝒯 覆盖 V 的全部顶点（否则还可按上面两步继续扩充），且 (I) 成立。（依据：stmt:000005）\n8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000002、stmt:000022）\n9. 结合仅当方向与当方向，G 存在使每个顶点属于某个有向 3-圈的定向，当且仅当 G 的每个顶点落在某个三角形中。命题得证。（依据：stmt:000005）",
+              "source_lit_id": null,
+              "page_range": {
+                "start": null,
+                "end": null,
+                "label": ""
+              },
+              "quote_verified": null,
+              "quote_mode": "",
+              "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000000.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+              "quote_span": "",
+              "quote_call_sha256": "",
+              "evidence_kind": "heuristic",
+              "bits": {
+                "numeric": "pending",
+                "proof": true,
+                "reviewed": true,
+                "formal": "pending",
+                "audited": false,
+                "origin": "own_result",
+                "evidence": {
+                  "numeric": {},
+                  "numeric_reason": "",
+                  "proof_process": "1. 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 3-圈，若这三条边按 x→y→z→x 这一循环方向定向（即与 K↻3 同构）。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）\n2. 仅当方向：设 D 是 G 的一个定向，且 G 的每个顶点都包含在 D 的某个有向 3-圈 v→a→b→v 中。则 v,a,b 是 G 中三个两两相邻的不同顶点（边 va,ab,bv 都在 G 中），故 {v,a,b} 是 G 的一个三角形。对每个顶点如此，故 G 的每个顶点都落在某个三角形中。（依据：stmt:000005）\n3. 当方向（贪心构造）：维护三角形族 𝒯（每个 T∈𝒯 是 G 的三角形）与边集 F=∪_{T∈𝒯}E(T) 上的定向，使不变式 (I) 成立：F 中每条边已有唯一方向，且每个 T∈𝒯 的三条边按某个循环方向构成有向 3-圈。初始 𝒯=∅、F=∅，(I) 空真。（依据：stmt:000005、stmt:000022）\n4. 扩充步：若存在顶点 v 未被 𝒯 中任何三角形覆盖，则由假设存在包含 v 的三角形 T={v,a,b}⊆V（a≠b，va,vb,ab∈E）。因 v 不在任何 T'∈𝒯 的顶点集中，任何与 v 关联的边都不属于 F；特别 va∉F 且 vb∉F。（依据：stmt:000005）\n5. 情形 i：若 ab∉F，则 va,vb,ab 三条边都不在 F 中。给它们定向 v→a、a→b、b→v，并把 T 加入 𝒯。新定向的边不与 F 的既有方向冲突（三条边原都不在 F），而 T 按此定向是有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n6. 情形 ii：若 ab∈F，则由 (I) 边 ab 已有唯一方向；必要时交换 a 与 b 的名字（T 关于 a,b 对称），可设其方向为 a→b。给 va 定方向 v→a，给 vb 定方向 b→v。这两条边不在 F 中，不与既有方向冲突；此时 a→b→v→a 是 T 上的有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n7. 终止：每次扩充都使被 𝒯 覆盖的顶点集合严格增大（至少新增未覆盖的 v），而 V 有限，故过程经至多 |V| 步终止。终止时 𝒯 覆盖 V 的全部顶点（否则还可按上面两步继续扩充），且 (I) 成立。（依据：stmt:000005）\n8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000002、stmt:000022）\n9. 结合仅当方向与当方向，G 存在使每个顶点属于某个有向 3-圈的定向，当且仅当 G 的每个顶点落在某个三角形中。命题得证。（依据：stmt:000005）",
+                  "proof_source": "own",
+                  "reviewed_by": {
+                    "verifier": "V",
+                    "verification_id": "u-000003",
+                    "round": null,
+                    "verdict": "成立",
+                    "evidence": "verifications/pending/e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963.jsonl#u-000003",
+                    "findings": [],
+                    "proof_no": 1,
+                    "proof_sha256": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963",
+                    "manuscript": "manuscripts/F/f-proof-000000.md",
+                    "manuscript_checked": true
+                  },
+                  "reviewed_source": "",
+                  "formal": {},
+                  "formal_reason": "",
+                  "audited_by": {},
+                  "optimized_by_proof": {
+                    "1": false
+                  },
+                  "reviewed_by_proof": {
+                    "1": true
+                  },
+                  "reviewed_sha_by_proof": {
+                    "1": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963"
+                  }
+                },
+                "voided_by": {},
+                "grade": "pre_theorem",
+                "audited_badge": false
+              },
+              "status": "active",
+              "derived_from": [
+                "000002",
+                "000003",
+                "000005",
+                "000022"
+              ],
+              "aliases": [],
+              "doc_id": null,
+              "line_range": {
+                "start": null,
+                "end": null,
+                "label": "manuscripts/F/f-proof-000000.md"
+              },
+              "created_at": "2026-12-22T19:33:29+08:00",
+              "created_by": "t-000231",
+              "_proposition_adjudication": {
+                "checked": true,
+                "attempted": true,
+                "verdict": "different",
+                "canonical_name": "有限简单无向图的全局三角定向存在性刻画",
+                "same_as": "",
+                "basis": "条件：本条条件为“G 是有限简单无向图”；候选 000001 条件为“G 是 4≤n≤7 顶点的简单连通无桥图”，候选条件更强，条件强弱不同。；结论：本条结论为“G 存在全局三角定向（每顶点属于某个有向 3-圈）当且仅当 G 的每个顶点属于某个三角形”；候选 000001 除该结论外还含“强连通全局三角定向”版本，结论组不一致。；候选 000062 另加 n∈{8,9,10} 及特定 k-正则条件并含强连通结论；候选 000063 是特定构造图的无三角形性结论；候选 000000 是图计数命题；条件与结论均不同。；本条只假设 G 是有限简单无向图，候选 000001 额外要求 4≤n≤7、连通且无桥，且候选结论还包含强连通版本；条件强弱不同、结论组也不一致。",
+                "reason": "本条只假设 G 是有限简单无向图，候选 000001 额外要求 4≤n≤7、连通且无桥，且候选结论还包含强连通版本；条件强弱不同、结论组也不一致。",
+                "reused": false,
+                "seam_source": "secretary（LlmSeam.for_secretary）",
+                "seam_attempted": true,
+                "at": "2026-12-22T19:33:29+08:00"
+              },
+              "created_by_role": "secretary-B",
+              "proof_authors": [
+                "F"
+              ],
+              "proof_author_codes": [
+                "t-000044"
+              ],
+              "proof_no": 1,
+              "proof_sha256": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963",
+              "manuscript_id": "000000",
+              "manuscript_family": "f-proof",
+              "manuscripts": {
+                "1": "manuscripts/F/f-proof-000000.md"
+              },
+              "manuscript_sha256": {
+                "1": "9f51ab567a0e9a1cc2d57d6032e1eb17b1308446e972fc0f553d1842d75432b1"
+              },
+              "_grade_recomputed": {
+                "checked": true,
+                "from": "conjecture",
+                "to": "pre_theorem",
+                "from_kind": "heuristic",
+                "to_kind": "proof_review",
+                "channel": "text",
+                "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+                "basis": "verifications/pending/e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963.jsonl#u-000003",
+                "proof_no": 1,
+                "at": "2026-12-22T19:33:29+08:00"
+              },
+              "proof_routes": {},
+              "route": "",
+              "grade": "pre_theorem"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 20
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.list 成功：1。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 2,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 3,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.list 成功：1。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 2,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              2,
+              3
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000912"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 30,
+          "filter": {
+            "kind": "concept"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "proof_sha256",
+            "manuscripts",
+            "bits"
+          ]
+        },
+        "why": "核对概念命题 000071/000072 与 000002/000053 的现状（active/abandoned、label）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['manuscripts']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'line_range', 'manuscript_id', 'optimized', 'origin', 'page_range', 'proof_routes', 'proof_routes_problem', 'proof_sha256', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'route', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。这一格不存在为可投影列：稿号用派生列 `manuscript_id`，稿正文用 `manuscripts.read`（按路径读）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.list 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；limit: integer，返回条数上限（1-500）；offset: integer，跳过的行数；filter: object，等值过滤：{字段: 期望值}；模糊匹配请用 table.search；fields: array，字段投影：只回这几个键（例如 statements 的 stmt_id / label / kind / evidence_kind）；省略=整行（与改前逐字相同，含 proof_text 全文）。**键名必须取 `ta（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 74752,
+        "prompt_cache_miss_tokens": 5615,
+        "tokens_in": 80367,
+        "tokens_out": 853,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 40,
+          "filter": {
+            "kind": "concept"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "manuscript_id"
+          ]
+        },
+        "why": "核对概念命题 000002 / 000053 / 000071 / 000072 的现状（status / label），确认替代行 active"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000002",
+              "label": "oriented graph",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": "000063"
+            },
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000003"
+            },
+            {
+              "stmt_id": "000004",
+              "label": "triangle-free oriented graph",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000005",
+              "label": "triangle",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000066"
+            },
+            {
+              "stmt_id": "000006",
+              "label": "minimum outdegree",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000007",
+              "label": "minimum indegree",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000008",
+              "label": "minimum semidegree",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000009",
+              "label": "l-cycle",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000010",
+              "label": "Caccetta-Häggkvist conjecture",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000011",
+              "label": "distance",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000012",
+              "label": "diameter",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000013",
+              "label": "transitive triangle",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000014",
+              "label": "xy-butterfly",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000015",
+              "label": "4-cycle",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000016",
+              "label": "5-cycle",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000017",
+              "label": "6-cycle",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000018",
+              "label": "outneighbourhood",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000019",
+              "label": "inneighbourhood",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000020",
+              "label": "vertex",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000021",
+              "label": "H-free orientation",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": "000021"
+            },
+            {
+              "stmt_id": "000022",
+              "label": "strongly connected triangle",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000022"
+            },
+            {
+              "stmt_id": "000023",
+              "label": "balanced complete bipartite graph",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": "000023"
+            },
+            {
+              "stmt_id": "000024",
+              "label": "extremal families",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000024"
+            },
+            {
+              "stmt_id": "000025",
+              "label": "compatible orientations",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000025"
+            },
+            {
+              "stmt_id": "000026",
+              "label": "D(G, K↻3)",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000026"
+            },
+            {
+              "stmt_id": "000027",
+              "label": "extG(A, B)",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000028",
+              "label": "transitive orientation",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000029",
+              "label": "transitive ordering",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000030",
+              "label": "clique",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000030"
+            },
+            {
+              "stmt_id": "000031",
+              "label": "dG(v, W)",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000032",
+              "label": "neighbors of v in W",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000032"
+            },
+            {
+              "stmt_id": "000033",
+              "label": "maximum clique",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": "000033"
+            },
+            {
+              "stmt_id": "000034",
+              "label": "Kr+1-free graph",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000035",
+              "label": "K4-free graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000035"
+            },
+            {
+              "stmt_id": "000036",
+              "label": "K−4 graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000036"
+            },
+            {
+              "stmt_id": "000037",
+              "label": "disjoint cliques",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000037"
+            },
+            {
+              "stmt_id": "000038",
+              "label": "K↻3-free orientation",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000038"
+            },
+            {
+              "stmt_id": "000039",
+              "label": "complete tripartite graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000039"
+            },
+            {
+              "stmt_id": "000040",
+              "label": "K1,ℓ,ℓ",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": "000040"
+            },
+            {
+              "stmt_id": "000041",
+              "label": "matching",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000041"
+            }
+          ],
+          "total": 62,
+          "returned": 40,
+          "limit": 40,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 62,
+          "returned": 40,
+          "offset": 0,
+          "limit": 40,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "manuscript_id"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 79360,
+        "prompt_cache_miss_tokens": 2161,
+        "tokens_in": 81521,
+        "tokens_out": 338,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 30,
+          "offset": 40,
+          "filter": {
+            "kind": "concept"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "manuscript_id"
+          ]
+        },
+        "why": "看 concept 行剩余部分，确认 000071（oriented graph）/ 000072（regular graph）在册且 active"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000042",
+              "label": "vertex-disjoint triangles",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000042"
+            },
+            {
+              "stmt_id": "000043",
+              "label": "clique number",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000043"
+            },
+            {
+              "stmt_id": "000044",
+              "label": "Mantel’s Theorem",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000044"
+            },
+            {
+              "stmt_id": "000045",
+              "label": "Tur´an’s Theorem",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000045"
+            },
+            {
+              "stmt_id": "000046",
+              "label": "K3-free graph",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000046"
+            },
+            {
+              "stmt_id": "000047",
+              "label": "independent set",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000047"
+            },
+            {
+              "stmt_id": "000048",
+              "label": "maximum matching",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000048"
+            },
+            {
+              "stmt_id": "000049",
+              "label": "orientations of graphs",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000049"
+            },
+            {
+              "stmt_id": "000050",
+              "label": "strongly connected tournaments",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000050"
+            },
+            {
+              "stmt_id": "000051",
+              "label": "triangle-degree",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000052",
+              "label": "triangle-distinct graph",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000053",
+              "label": "regular graph",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": "000084"
+            },
+            {
+              "stmt_id": "000054",
+              "label": "adjacency matrix",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000055",
+              "label": "RGn,r",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000056",
+              "label": "f1(G)",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000057",
+              "label": "f2(G)",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000058",
+              "label": "edge switching",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000059",
+              "label": "neighbourhood relation",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000060",
+              "label": "greedy search",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000061",
+              "label": "variable neighbourhood search",
+              "kind": "concept",
+              "status": "abandoned",
+              "grade": "not_applicable",
+              "manuscript_id": ""
+            },
+            {
+              "stmt_id": "000071",
+              "label": "oriented graph（定向图）",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000095"
+            },
+            {
+              "stmt_id": "000072",
+              "label": "regular graph（正则图）",
+              "kind": "concept",
+              "status": "active",
+              "grade": "not_applicable",
+              "manuscript_id": "000096"
+            }
+          ],
+          "total": 62,
+          "returned": 22,
+          "limit": 30,
+          "offset": 40
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 62,
+          "returned": 22,
+          "offset": 40,
+          "limit": 30,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "grade",
+            "manuscript_id"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 80512,
+        "prompt_cache_miss_tokens": 3328,
+        "tokens_in": 83840,
+        "tokens_out": 342,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "stmt:000002|stmt:000053|stmt:000071|stmt:000072",
+          "path": "manuscripts",
+          "include": "*.md",
+          "limit": 40
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "stmt:000002|stmt:000053|stmt:000071|stmt:000072",
+          "path": "manuscripts",
+          "matches": [
+            {
+              "path": "manuscripts/C/c-analysis-000000.md",
+              "line": 33,
+              "text": "- `stmt:000002` ← 依赖 `000001`（closed）"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000001.md",
+              "line": 17,
+              "text": "1. `stmt:000002` · oriented graph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000001.md",
+              "line": 23,
+              "text": "7. `stmt:000053` · regular graph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000001.md",
+              "line": 34,
+              "text": "| `stmt:000002` | definition | oriented graph | 概念行有定义（定义性的根） |"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000001.md",
+              "line": 38,
+              "text": "| `stmt:000053` | definition | regular graph | 概念行有定义（定义性的根） |"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000002.md",
+              "line": 33,
+              "text": "- `stmt:000002` ← 依赖 `000005`（closed）"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000003.md",
+              "line": 32,
+              "text": "- `stmt:000053` ← 依赖 `000008`（closed）"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000003.md",
+              "line": 34,
+              "text": "- `stmt:000002` ← 依赖 `000010`（closed）"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000004.md",
+              "line": 32,
+              "text": "- `stmt:000053` ← 依赖 `000012`（closed）"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000004.md",
+              "line": 34,
+              "text": "- `stmt:000053` ← 依赖 `000008`（closed）"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000004.md",
+              "line": 36,
+              "text": "- `stmt:000002` ← 依赖 `000010`（closed）"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000004.md",
+              "line": 40,
+              "text": "- `stmt:000002` ← 依赖 `000001`（closed）"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000005.md",
+              "line": 32,
+              "text": "- `stmt:000002` ← 依赖 `000015`（closed）"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000005.md",
+              "line": 38,
+              "text": "- `stmt:000053` ← 依赖 `000021`（closed）"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000005.md",
+              "line": 41,
+              "text": "- `stmt:000002` ← 依赖 `000001`（closed）"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000006.md",
+              "line": 17,
+              "text": "stmt:000002"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000006.md",
+              "line": 23,
+              "text": "stmt:000053"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000006.md",
+              "line": 31,
+              "text": "单行版：`[\"stmt:000002\",\"stmt:000003\",\"stmt:000005\",\"stmt:000022\",\"stmt:000047\",\"stmt:000049\",\"stmt:000053\",\"stmt:000064\",\"stmt:000065\",\"stmt:000066\",\"stmt:000067\",\"stmt:000068\"]`"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000006.md",
+              "line": 35,
+              "text": "工具原序（多目标去重路径 `payload.order` 逐字）：stmt:000002, stmt:000003, stmt:000005, stmt:000022, stmt:000064, stmt:000065, stmt:000053, stmt:000066, stmt:000067, stmt:000047, stmt:000049, stmt:000068。它同样是合法拓扑序，只是把三个根（000053 / 000047 / 000049）夹在中段；上表只把三个根提到前面，得到严格先根后叶。差别只在排法，不在读数。"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000006.md",
+              "line": 53,
+              "text": "- `stmt:000002` oriented graph —— 读到：「An orientation of a simple graph is referred to as an oriented graph.」（简单图的定向）；接法：被 000064 / 000065 / 000066 的直接依赖当**定义**用（dep 000001 / 000005 / 000010），经 000064 / 000066 传至 000067 / 000068。"
+            },
+            {
+              "path": "manuscripts/C/c-analysis-000006.md",
+              "line": 57,
+              "text": "- `stmt:000053` regular graph —— 读到：「A graph that is r-regular for some degree r」；接法：000066（dep 000008）、000067（dep 000012）、000068（dep 000021）直接依赖。"
+            },
+            {
+              "path": "manuscripts/D/RESEARCH.md",
+              "line": 34,
+              "text": "- 定向、有向 3-圈（有向三角形，与 K↻3 同构）—— stmt:000002、stmt:000003、stmt:000022。"
+            },
+            {
+              "path": "manuscripts/D/RESEARCH.md",
+              "line": 35,
+              "text": "- k-正则图（n 顶点简单无向 k-正则）—— stmt:000053（P3 的依赖段引用）。"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000000.md",
+              "line": 21,
+              "text": "1. 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 3-圈，若这三条边按 x→y→z→x 这一循环方向定向（即与 K↻3 同构）。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000000.md",
+              "line": 28,
+              "text": "8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000002、stmt:000022）"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000000.md",
+              "line": 36,
+              "text": "| 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 … | stmt:000002 | 第 1、8 步 |"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000001.md",
+              "line": 21,
+              "text": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000001.md",
+              "line": 22,
+              "text": "2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000002）"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000001.md",
+              "line": 24,
+              "text": "4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000002）"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000001.md",
+              "line": 39,
+              "text": "| 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 … | stmt:000002 | 第 1、2、4 步 |"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000002.md",
+              "line": 21,
+              "text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 |N(v)|=k；称 {x,y,z}⊆V 为一个三角形，若 xy、yz、zx 都是 E 的边。（依据：stmt:000053、stmt:000005、stmt:000002、stmt:000003）"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000002.md",
+              "line": 22,
+              "text": "2. 范围：简单图每个顶点至多有 n−1 个邻点，故 k ≤ n−1；与 k > n/2 合起来得 n/2 < n−1，即 n > 2，故 n ≥ 3，且因 k 为正整数有 k ≥ 1。（依据：stmt:000053）"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000002.md",
+              "line": 24,
+              "text": "4. 对边 uv∈E：由 uv∈E 有 v∈N(u)、u∈N(v)，故 N(u)∩N(v) = (N(u)∖{v}) ∩ (N(v)∖{u})。两边集合 N(u)∖{v} 与 N(v)∖{u} 都是 V∖{u,v} 的子集，而 |V∖{u,v}| = n−2，且 |N(u)∖{v}| = |N(v)∖{u}| = k−1。两个子集之交至少 (k−1)+(k−1)−(n−2) = 2k−n 个元素，即 |N(u)∩N(v)| ≥ 2k−n。（依据：stmt:000053）"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000002.md",
+              "line": 26,
+              "text": "6. 连通性：任取不同顶点 x,y∈V。若 xy∈E 则 x,y 由长 1 的路相连；若 xy∉E，则 x∉N(x)、y∉N(y)、y∉N(x)、x∉N(y)，故 N(x)、N(y) 都是 V∖{x,y}（n−2 个元素）的子集，各含 k 个元素，于是 |N(x)∩N(y)| ≥ 2k−(n−2) = 2k−n+2 ≥ 3 > 0。取 w∈N(x)∩N(y)，得长 2 的路 x−w−y。所以任意两点都能由长度至多 2 的路相连，G 连通。（依据：stmt:000053）"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000002.md",
+              "line": 28,
+              "text": "8. 每顶点在三角形中：设 v∈V。由第 2 步 k ≥ 1，故存在 u∈N(v)，即 uv∈E；由第 5 步 uv 落在某个三角形 {u,v,w} 中，于是 v 属于该三角形。这就证明了 (b)。（依据：stmt:000005、stmt:000053）"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000002.md",
+              "line": 34,
+              "text": "| 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 … | stmt:000053 | 第 1、2、4、6、8 步 |"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000002.md",
+              "line": 36,
+              "text": "| 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 … | stmt:000002 | 第 1 步 |"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000003.md",
+              "line": 21,
+              "text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000003.md",
+              "line": 30,
+              "text": "| 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。 | stmt:000053 | 第 1 步 |"
+            },
+            {
+              "path": "manuscripts/F/f-proof-000004.md",
+              "line": 21,
+              "text": "1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000002、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000053）"
+            }
+          ],
+          "lines": [
+            "manuscripts/C/c-analysis-000000.md:33: - `stmt:000002` ← 依赖 `000001`（closed）",
+            "manuscripts/C/c-analysis-000001.md:17: 1. `stmt:000002` · oriented graph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端",
+            "manuscripts/C/c-analysis-000001.md:23: 7. `stmt:000053` · regular graph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端",
+            "manuscripts/C/c-analysis-000001.md:34: | `stmt:000002` | definition | oriented graph | 概念行有定义（定义性的根） |",
+            "manuscripts/C/c-analysis-000001.md:38: | `stmt:000053` | definition | regular graph | 概念行有定义（定义性的根） |",
+            "manuscripts/C/c-analysis-000002.md:33: - `stmt:000002` ← 依赖 `000005`（closed）",
+            "manuscripts/C/c-analysis-000003.md:32: - `stmt:000053` ← 依赖 `000008`（closed）",
+            "manuscripts/C/c-analysis-000003.md:34: - `stmt:000002` ← 依赖 `000010`（closed）",
+            "manuscripts/C/c-analysis-000004.md:32: - `stmt:000053` ← 依赖 `000012`（closed）",
+            "manuscripts/C/c-analysis-000004.md:34: - `stmt:000053` ← 依赖 `000008`（closed）",
+            "manuscripts/C/c-analysis-000004.md:36: - `stmt:000002` ← 依赖 `000010`（closed）",
+            "manuscripts/C/c-analysis-000004.md:40: - `stmt:000002` ← 依赖 `000001`（closed）",
+            "manuscripts/C/c-analysis-000005.md:32: - `stmt:000002` ← 依赖 `000015`（closed）",
+            "manuscripts/C/c-analysis-000005.md:38: - `stmt:000053` ← 依赖 `000021`（closed）",
+            "manuscripts/C/c-analysis-000005.md:41: - `stmt:000002` ← 依赖 `000001`（closed）",
+            "manuscripts/C/c-analysis-000006.md:17: stmt:000002",
+            "manuscripts/C/c-analysis-000006.md:23: stmt:000053",
+            "manuscripts/C/c-analysis-000006.md:31: 单行版：`[\"stmt:000002\",\"stmt:000003\",\"stmt:000005\",\"stmt:000022\",\"stmt:000047\",\"stmt:000049\",\"stmt:000053\",\"stmt:000064\",\"stmt:000065\",\"stmt:000066\",\"stmt:000067\",\"stmt:000068\"]`",
+            "manuscripts/C/c-analysis-000006.md:35: 工具原序（多目标去重路径 `payload.order` 逐字）：stmt:000002, stmt:000003, stmt:000005, stmt:000022, stmt:000064, stmt:000065, stmt:000053, stmt:000066, stmt:000067, stmt:000047, stmt:000049, stmt:000068。它同样是合法拓扑序，只是把三个根（000053 / 000047 / 000049）夹在中段；上表只把三个根提到前面，得到严格先根后叶。差别只在排法，不在读数。",
+            "manuscripts/C/c-analysis-000006.md:53: - `stmt:000002` oriented graph —— 读到：「An orientation of a simple graph is referred to as an oriented graph.」（简单图的定向）；接法：被 000064 / 000065 / 000066 的直接依赖当**定义**用（dep 000001 / 000005 / 000010），经 000064 / 000066 传至 000067 / 000068。",
+            "manuscripts/C/c-analysis-000006.md:57: - `stmt:000053` regular graph —— 读到：「A graph that is r-regular for some degree r」；接法：000066（dep 000008）、000067（dep 000012）、000068（dep 000021）直接依赖。",
+            "manuscripts/D/RESEARCH.md:34: - 定向、有向 3-圈（有向三角形，与 K↻3 同构）—— stmt:000002、stmt:000003、stmt:000022。",
+            "manuscripts/D/RESEARCH.md:35: - k-正则图（n 顶点简单无向 k-正则）—— stmt:000053（P3 的依赖段引用）。",
+            "manuscripts/F/f-proof-000000.md:21: 1. 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 3-圈，若这三条边按 x→y→z→x 这一循环方向定向（即与 K↻3 同构）。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）",
+            "manuscripts/F/f-proof-000000.md:28: 8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000002、stmt:000022）",
+            "manuscripts/F/f-proof-000000.md:36: | 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 … | stmt:000002 | 第 1、8 步 |",
+            "manuscripts/F/f-proof-000001.md:21: 1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）",
+            "manuscripts/F/f-proof-000001.md:22: 2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000002）",
+            "manuscripts/F/f-proof-000001.md:24: 4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000002）",
+            "manuscripts/F/f-proof-000001.md:39: | 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 … | stmt:000002 | 第 1、2、4 步 |",
+            "manuscripts/F/f-proof-000002.md:21: 1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 |N(v)|=k；称 {x,y,z}⊆V 为一个三角形，若 xy、yz、zx 都是 E 的边。（依据：stmt:000053、stmt:000005、stmt:000002、stmt:000003）",
+            "manuscripts/F/f-proof-000002.md:22: 2. 范围：简单图每个顶点至多有 n−1 个邻点，故 k ≤ n−1；与 k > n/2 合起来得 n/2 < n−1，即 n > 2，故 n ≥ 3，且因 k 为正整数有 k ≥ 1。（依据：stmt:000053）",
+            "manuscripts/F/f-proof-000002.md:24: 4. 对边 uv∈E：由 uv∈E 有 v∈N(u)、u∈N(v)，故 N(u)∩N(v) = (N(u)∖{v}) ∩ (N(v)∖{u})。两边集合 N(u)∖{v} 与 N(v)∖{u} 都是 V∖{u,v} 的子集，而 |V∖{u,v}| = n−2，且 |N(u)∖{v}| = |N(v)∖{u}| = k−1。两个子集之交至少 (k−1)+(k−1)−(n−2) = 2k−n 个元素，即 |N(u)∩N(v)| ≥ 2k−n。（依据：stmt:000053）",
+            "manuscripts/F/f-proof-000002.md:26: 6. 连通性：任取不同顶点 x,y∈V。若 xy∈E 则 x,y 由长 1 的路相连；若 xy∉E，则 x∉N(x)、y∉N(y)、y∉N(x)、x∉N(y)，故 N(x)、N(y) 都是 V∖{x,y}（n−2 个元素）的子集，各含 k 个元素，于是 |N(x)∩N(y)| ≥ 2k−(n−2) = 2k−n+2 ≥ 3 > 0。取 w∈N(x)∩N(y)，得长 2 的路 x−w−y。所以任意两点都能由长度至多 2 的路相连，G 连通。（依据：stmt:000053）",
+            "manuscripts/F/f-proof-000002.md:28: 8. 每顶点在三角形中：设 v∈V。由第 2 步 k ≥ 1，故存在 u∈N(v)，即 uv∈E；由第 5 步 uv 落在某个三角形 {u,v,w} 中，于是 v 属于该三角形。这就证明了 (b)。（依据：stmt:000005、stmt:000053）",
+            "manuscripts/F/f-proof-000002.md:34: | 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 … | stmt:000053 | 第 1、2、4、6、8 步 |",
+            "manuscripts/F/f-proof-000002.md:36: | 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 … | stmt:000002 | 第 1 步 |",
+            "manuscripts/F/f-proof-000003.md:21: 1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）",
+            "manuscripts/F/f-proof-000003.md:30: | 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。 | stmt:000053 | 第 1 步 |",
+            "manuscripts/F/f-proof-000004.md:21: 1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000002、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000053）"
+          ],
+          "total": 40,
+          "truncated": true,
+          "scanned": 140,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 40,
+          "truncated": true,
+          "scanned": 140,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 82816,
+        "prompt_cache_miss_tokens": 2487,
+        "tokens_in": 85303,
+        "tokens_out": 397,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/F/f-proof-000000.md",
+          "start_line": 28,
+          "max_lines": 30
+        },
+        "why": "看 F 稿的 ## 依赖 段原文，确认它引用的是 stmt:000002/000053 还是新号，给 B 的派活要指到确切段落"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000002、stmt:000022）\n9. 结合仅当方向与当方向，G 存在使每个顶点属于某个有向 3-圈的定向，当且仅当 G 的每个顶点落在某个三角形中。命题得证。（依据：stmt:000005）\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n| 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 … | stmt:000005 | 第 1、2、3、4、5、6、7、9 步 |\n| 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 … | stmt:000002 | 第 1、8 步 |\n| 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 … | stmt:000003 | 第 1 步 |\n| 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 … | stmt:000022 | 第 1、3、5、6、8 步 |\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000000.md",
+          "encoding": "utf-8",
+          "bytes_read": 4947,
+          "total_bytes": 4947,
+          "truncated": false,
+          "start_line": 28,
+          "lines_read": 11,
+          "total_lines": 38,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 28–38 行（共 38 行）",
+          "file_chars": 2684,
+          "shown_chars": 743,
+          "line_range": [
+            28,
+            38
+          ],
+          "sha256": "9f51ab567a0e9a1cc2d57d6032e1eb17b1308446e972fc0f553d1842d75432b1"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 84224,
+        "prompt_cache_miss_tokens": 4248,
+        "tokens_in": 88472,
+        "tokens_out": 1339,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 9,
+      "shape": "summon",
+      "payload": {
+        "role": "B",
+        "action": "",
+        "params": {
+          "dep_ids": [
+            "000001",
+            "000005",
+            "000010",
+            "000015",
+            "000034",
+            "000008",
+            "000012",
+            "000021"
+          ],
+          "remap": {
+            "000002": "000071",
+            "000053": "000072"
+          },
+          "preserve": {
+            "kind": "definition",
+            "path_group": 1
+          },
+          "target_manuscripts": {
+            "000071": "manuscripts/B/b-proof-000095.md",
+            "000072": "manuscripts/B/b-proof-000096.md"
+          },
+          "stale_manuscript_sections": {
+            "000002": "manuscripts/F/f-proof-*.md 的 ## 依赖 段仍写 stmt:000002",
+            "000053": "manuscripts/F/f-proof-*.md 的 ## 依赖 段仍写 stmt:000053"
+          }
+        },
+        "why": "根因已核实：dependencies 里 8 条 definition 边指向 abandoned 概念 000002/000053；这类边的更正只有 B 的正路（重挂手稿依赖段/收录动作）走得通，G 侧 table.update 被 direct_write_refused。",
+        "brief": "重挂 8 条 definition 依赖边到 active 的 000071/000072",
+        "task": "dependencies 表里有 8 条 kind=definition、created_by=secretary-B 的边仍指向已 abandoned 的概念，导致 G 的 doc.write_mapping 被 DefinitionCoverageError 拒（G 原话：stmt:000002（oriented graph，abandoned）被 stmt:000064/000065/000066/000068 的证明引用；stmt:000053（regular graph，abandoned）被 stmt:000066/000067/000068 的证明引用）。请用 B 的正路把这 8 条边的 source_stmt_id 改挂到 active 的替代概念上：000002 → stmt:000071（oriented graph（定向图），active，稿 manuscripts/B/b-proof-000095.md，V 签成立），000053 → stmt:000072（regular graph（正则图），active，稿 manuscripts/B/b-proof-000096.md）；used_by / path_group=1 / kind=definition 保持原样。逐条清单（dep_id: used_by → 旧source → 新source）：000001: stmt:000064 → 000002 → 000071；000005: stmt:000065 → 000002 → 000071；000010: stmt:000066 → 000002 → 000071；000015: stmt:000068 → 000002 → 000071；000034: stmt:000001 → 000002 → 000071；000008: stmt:000066 → 000053 → 000072；000012: stmt:000067 → 000053 → 000072；000021: stmt:000068 → 000053 → 000072。两条注意：(1) dependencies 的通用写口 table.update 对这类边是受控拒的（G 已试过 direct_write_refused），请走 B 的收录/依赖段重挂的正路（具体怎么做由你定）；(2) F 的证明稿 manuscripts/F/f-proof-*.md 的 `## 依赖` 段目前仍逐字写着 stmt:000002 / stmt:000053（例：manuscripts/F/f-proof-000000.md 第 33–36 行，label 形如「手稿依赖段（第 36 行）：设 G=(V,E) 为有限简单无向图…」），若按原稿重收会原样复现旧边 —— 请按上面的映射改挂（或起新边+作废旧边，由你定），别把旧边重新收回来。当前表里指向 000071/000072 的依赖边为 0 条（G 之前试的 dep 000036 已 table.delete 清净）。做完请回报：哪几条 dep_id 的 source_stmt_id 改成了什么、走了哪个动作/哪份取证（新边号或重收记录），并自查 dependencies 里 source_stmt_id ∈ {000002, 000053} 且 kind=definition 的行数为 0、且 000071/000072 上有对应 used_by 的边。"
+      },
+      "result": {
+        "summoned": "B",
+        "action": "",
+        "ok": true,
+        "task_id": "t-000913",
+        "status": "running",
+        "outcome": null,
+        "refusal_reason": null,
+        "preemptible": true,
+        "dispatched": [
+          "t-000913"
+        ],
+        "running": [
+          "t-000913"
+        ],
+        "detail": "还在跑：本步先不等（可抢占）。它回来之后结论会在你下一次被问之前以【子代理返场】投给你 —— 不要因为 status=running 就重派；收工会被拒到它回齐",
+        "roster_considered": true,
+        "roster_name": "B1",
+        "dispatch_policy": {
+          "checked": true,
+          "dispatches": 1,
+          "violations": [],
+          "self_authored_plans": 9,
+          "named_plans": [],
+          "conjectures": [
+            "000000",
+            "000001",
+            "000002",
+            "000003",
+            "000004",
+            "000005",
+            "000006",
+            "000007",
+            "000008",
+            "000009",
+            "000010",
+            "000011",
+            "000012",
+            "000013",
+            "000014",
+            "000015"
+          ],
+          "reason": "D 的派活文本里没有点名任何一条它自己登记的猜想号（方向由文本给，号不作为命令）",
+          "events_error": ""
+        },
+        "秘书": {
+          "alarms": [],
+          "fail_open": false,
+          "wash": {
+            "checked": true,
+            "washed": false,
+            "refused": "",
+            "reason": ""
+          },
+          "changes": [],
+          "surface_fit": {
+            "checked": false,
+            "fits": null,
+            "paths": [],
+            "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+            "shape": "summon",
+            "reach": {
+              "checked": true,
+              "verdict": "unknown",
+              "hops": [],
+              "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+            }
+          },
+          "reach_fit": {
+            "checked": true,
+            "verdict": "unknown",
+            "hops": [],
+            "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+          },
+          "assessment": {
+            "decision": "可派",
+            "reason": "这一条没点名具体动作（role 级派活）⇒ 不拿动作表去卡它；角色存在性由预筛管",
+            "basis": [
+              "specs/<role>.py 的动作表",
+              "tasks: 同 key 的既有终态行",
+              "没点名动作 ⇒ 动作表那一格不适用"
+            ],
+            "duplicates": [],
+            "alarms": [],
+            "novel": false,
+            "surface": {
+              "checked": false,
+              "fits": null,
+              "paths": [],
+              "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+              "shape": "summon",
+              "reach": {
+                "checked": true,
+                "verdict": "unknown",
+                "hops": [],
+                "reason": "角色 '' 不在能力表里（['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'L', 'M', 'V']）⇒ 判不了"
+              }
+            },
+            "judge": {
+              "checked": false,
+              "reason": "预筛没有报警、也没有重复候选 ⇒ 不必判断"
+            },
+            "engaged": false,
+            "seq": 2
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 87424,
+        "prompt_cache_miss_tokens": 2583,
+        "tokens_in": 90007,
+        "tokens_out": 4042,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "clock.timer_start",
+        "args": {
+          "wait_for": "B1",
+          "max_wait_sec": 900,
+          "reason": "等 B1（t-000913）把 8 条 definition 依赖边重挂到 000071/000072 并回报 dep_id 变动"
+        },
+        "why": "B1 在飞，回齐前收工会被拒；起一条等它收口的计时器，不空转"
+      },
+      "result": {
+        "tool": "clock.timer_start",
+        "ok": true,
+        "data": {
+          "timer_id": "tm-000552",
+          "kind": "timer",
+          "state": "pending",
+          "to": "self",
+          "task_id": "t-000912",
+          "role": "D",
+          "reason": "等 B1（t-000913）把 8 条 definition 依赖边重挂到 000071/000072 并回报 dep_id 变动",
+          "after_sec": null,
+          "due_at": "",
+          "at": "",
+          "remaining_sec": null,
+          "created_at": "2026-12-23T00:25:45.922630+00:00",
+          "clock_status": "ok",
+          "wait_for": "B1",
+          "wait_for_resolved": "task:t-000879",
+          "wait_state": "closed",
+          "max_wait_sec": 900.0,
+          "park_state": "parked",
+          "parked_at": "2026-12-23T00:25:45.922630+00:00",
+          "parked_sec": 0.140253,
+          "parked_steps": 0,
+          "parked_calls": 0,
+          "purpose": "等 B1（t-000913）把 8 条 definition 依赖边重挂到 000071/000072 并回报 dep_id 变动",
+          "purpose_missing": false,
+          "purpose_prompt": ""
+        },
+        "error": "",
+        "meta": {
+          "timer_id": "tm-000552"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 88960,
+        "prompt_cache_miss_tokens": 2853,
+        "tokens_in": 91813,
+        "tokens_out": 370,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 14,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "dependencies",
+          "limit": 100,
+          "filter": {
+            "kind": "definition"
+          },
+          "fields": [
+            "dep_id",
+            "source_stmt_id",
+            "used_by",
+            "path_group",
+            "kind",
+            "status",
+            "created_by"
+          ]
+        },
+        "why": "核 B1 的重挂结果：definition 边里是否还有指向 abandoned 000002/000053 的，000071/000072 上是否已有对应 8 条"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "dependencies",
+          "rows": [
+            {
+              "dep_id": "000000",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000064",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000002",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000064",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000003",
+              "source_stmt_id": "000022",
+              "used_by": "stmt:000064",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000004",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000065",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000006",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000065",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000007",
+              "source_stmt_id": "000022",
+              "used_by": "stmt:000065",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000009",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000066",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000011",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000066",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000016",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000017",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000018",
+              "source_stmt_id": "000022",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000019",
+              "source_stmt_id": "000047",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000020",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000023",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000026",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000024",
+              "source_stmt_id": "000038",
+              "used_by": "stmt:000026",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000025",
+              "source_stmt_id": "000030",
+              "used_by": "stmt:000033",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000031",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000070",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000032",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000070",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000033",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000001",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000035",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000001",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000037",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000064",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000038",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000065",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000039",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000066",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000040",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000041",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000001",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000042",
+              "source_stmt_id": "000072",
+              "used_by": "stmt:000066",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000043",
+              "source_stmt_id": "000072",
+              "used_by": "stmt:000067",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000044",
+              "source_stmt_id": "000072",
+              "used_by": "stmt:000068",
+              "path_group": 1,
+              "kind": "definition",
+              "status": "closed",
+              "created_by": "tool"
+            }
+          ],
+          "total": 28,
+          "returned": 28,
+          "limit": 100,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 28,
+          "returned": 28,
+          "offset": 0,
+          "limit": 100,
+          "fields": [
+            "dep_id",
+            "source_stmt_id",
+            "used_by",
+            "path_group",
+            "kind",
+            "status",
+            "created_by"
+          ]
+        },
+        "可退役": [
+          {
+            "task_id": "t-000913",
+            "role": "B",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "板": "- （新）[t-000922] notice·要一个回执 来自 clock：时间到：dependencies 表里有 8 条 kind=definition、created_by=secretary-B 的边仍指向已 abandoned 的概念，导致 G 的 doc.write_mapping 被 DefinitionCoverageError 拒（G 原话：stmt:000002（oriented graph，abandoned）被 stmt:000064/000065/000｜等了 15 分钟 18 秒（起于 08:22:41，到于 08:37:59）。它交的是：ok：执行完成"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-000922] notice·要一个回执 来自 clock：时间到：dependencies 表里有 8 条 kind=definition、created_by=secretary-B 的边仍指向已 abandoned 的概念，导致 G 的 doc.write_mapping 被 DefinitionCoverageError 拒（G 原话：stmt:000002（oriented graph，abandoned）被 stmt:000064/000065/000｜等了 15 分钟 18 秒（起于 08:22:41，到于 08:37:59）。它交的是：ok：执行完成"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ 收方 B（入库）；形态：`manuscripts/D/RESEARCH.md` + `manuscripts/D/d-research-<号>.md` 工作稿+ `research_questions` / `search_requests` 行（报告本体落成盘上文件；台账那一行 `kind=research` 由 `write_report` 同一笔事务落 —— 见 `policy`，**不是本角色手写的表**）；可核字段：`research_questions.question_id` / `research_questions.status` / `research_questions.waiting_request_ids` / 每个结论目录行上的四格 `evidence_kind` / `evidence_path` / `evidence_sha256` / `v_signature`；算做完：这一趟的每条结论在 `manuscripts/D/RESEARCH.md` 的「已确定的结论」有一行、四格都指得到盘上对象（`report_landing_reading` 可核），且 `research_questions.status` 与现场一致。**跨趟的那一份交付是研究手稿 `manuscripts/D/RESEARCH.md`**（业主 2026-10-14 第 1 条）：成果概述 / 定义与已知 / 已确定的结论 / 尝试与失败 / 例子与反例 / 未解问题 / 下一步七节 —— 下一趟接手的人先读它，而不是去翻这一趟的会话记录。\n我在本条线上的位置：研究循环：把一个研究方向收敛成一个有证据支撑的结论，或如实说证据不足",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000094 B→M：000071 良定义证明已收录：proof_text 非空、bits.proof/reviewed 双 true、reviewed_by_proof={\"1\":true}、sha 5458cfeb…、板项 t-000899 已 completed\n- 000095 M→B：派活：B（派活：repair1 续（承重定义出处的第二半）：收录 concept 000071（oriented graph）的良定义证明。现状（我实读 statements.json）：000071 kind=concept status=active label='oriented graph（定向图）'，manuscripts={\"1\":\"manuscripts/B/b-proof-000095.md\"}，但 proof_text 为空、bits.proof=false、bits.reviewed=false；板项 t-000899 说该稿已有 V 成立签（命题 000071#p1，被签正文 sha 5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf，签于 2026-12-23T08:11:29）。请做：own.ingest_manuscript(mode=\"apply\", target_stmt_id=\"000071\", manuscript=\"manuscripts/B/b-proof-000095.md\", cells=[\"proof_text\"])，把稿上的良定义证明收回 000071 并认 pending 签落 reviewed。完成后回报：proof_text 是否非空、bits.proof / bits.reviewed、reviewed_by_proof、proof_sha256、板项 t-000899 是否自动收口。被拒就把拒信原文带回，不许伪造签或读数。不要动 000002 / 000053，不要改论文 / MAPPING。）\n- 000096 M→B：派活：B（派活：repair1 续（d-handoff 残项 t-000294）：按正常登记把 manuscripts/E/e-proof-000004.md 收成一条新命题。现状：猜想 000007（n≤10, 2k>n）experiment_ids=['000004','000009']，exp:000004 已 void 而 exp:000009 仍 active；manuscripts/E/e-proof-000004.md 已有 V 成立签（pending u-000021），code/exp/exp-000004.py 在盘；t-000294 仍 block（d-handoff@000007，expects=work，只有在 statements 出现同文命题时才由框架自动收口）。请做：own.register_statement(proof_manuscript=\"manuscripts/E/e-proof-000004.md\", line_range={\"label\":\"exp:000009\"}) —— 只递指针，不传 kind / 不传命题正文，B 自己从稿里判题与 proof。成功后回报：新 stmt 号与 kind、status、proof_text 是否非空、reviewed、numeric 证据是否指 exp:000009、V 的 pending 签是否被认领、t-000294 是否自动收口 completed。被拒就带回拒信原文。不要把它加进 MAPPING 或论文。）\n- 000097 M→G：派 G：MAPPING definition 行改指 000071/000072、write_mapping、paper_compile、送 H 重审\n- 000098 M→D：派活：D（派活：repair1 续（任务 A 的 DefinitionCoverageError 根因修复，按用户插话 i-000001 指定）：G 在 doc.write_mapping 被 DefinitionCoverageError 卡住。根因是 definitioncoverage 闸扫的是「被 MAPPING 映射的定理/引理现行 proof_text」里的 stmt: 引用 —— statements 000064 (prop:WT) / 000065 (thm:strong) / 000066 (lem:density) / 000067 (cor:W) / 000068 (thm:lower) 的 proof_text 里「（依据：…）」和依赖表出现已 abandoned 的 stmt:000002 / stmt:000053（约 28 处；我 fs.search 实读 manuscripts/F 下 35 处匹配）。这两个定义的新 active 替代已就位：stmt:000071 oriented graph、stmt:000072 regular graph（都 active、有 V 成立签、reviewed=true）。\n\n请派 F 做（M 没有到 F 的边，只能经你），并逐项回报：\n1) 把 5 份 F 稿 manuscripts/F/f-proof-000000.md..f-proof-000004.md 里的 stmt:000002 → stmt:000071、stmt:000053 → stmt:000072 改掉（只改引用号；数学正文、步骤、证明逻辑一个字不动；依赖表同样处理）。改完 grep 确认 manuscripts/F 下不再出现 stmt:000002 / stmt:000053。\n2) 逐份送 V 重审（verify.verify_proof，proof_manuscript=该份 f-proof-…md；正文 sha 变了旧签不算数），拿到新的「成立」签（签块落回稿）。\n3) 配合 B 用 own.ingest_manuscript(mode=\"apply\", target_stmt_id=<对应命题号>, manuscript=<该稿>, cells=[\"proof_text\"]) 把新正文落进 statements 000064..000068，让 reviewed=true。\n4) 回报每份改了几处、新正文 sha、V 新签、ingest 后 reviewed 状态。\n\n对应关系以台账为准（我读到的是 000064←f-proof-000000、000065←f-proof-000001、000066←f-proof-000002、000067←f-proof-000003、000068←f-proof-000004，若台账不同以台账为准）。不要碰 000002/000053（保持 abandoned 历史）、不要改论文正文、不要手改 data/MAPPING。）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 90752,
+        "prompt_cache_miss_tokens": 2865,
+        "tokens_in": 93617,
+        "tokens_out": 923,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 16,
+      "shape": "tool",
+      "payload": {
+        "name": "table.count",
+        "args": {
+          "table": "dependencies",
+          "filter": {
+            "source_stmt_id": "000071"
+          }
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.count",
+        "ok": true,
+        "data": 5,
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 5,
+          "filtered": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 92544,
+        "prompt_cache_miss_tokens": 4599,
+        "tokens_in": 97143,
+        "tokens_out": 734,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 17,
+      "shape": "tool",
+      "payload": {
+        "name": "table.count",
+        "args": {
+          "table": "dependencies",
+          "filter": {
+            "source_stmt_id": "000072"
+          }
+        },
+        "why": "核 000072 上应已有 3 条 definition 边"
+      },
+      "result": {
+        "tool": "table.count",
+        "ok": true,
+        "data": 3,
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 3,
+          "filtered": true
+        },
+        "multi_call": {
+          "turn_index": 17,
+          "call_index": 0,
+          "calls": 5,
+          "step_index": 17
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 96128,
+        "prompt_cache_miss_tokens": 1663,
+        "tokens_in": 97791,
+        "tokens_out": 942,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 18,
+      "shape": "tool",
+      "payload": {
+        "name": "table.count",
+        "args": {
+          "table": "dependencies",
+          "filter": {
+            "source_stmt_id": "000002"
+          }
+        },
+        "why": "核指向 abandoned 000002 的边是否清零"
+      },
+      "result": {
+        "tool": "table.count",
+        "ok": true,
+        "data": 0,
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 0,
+          "filtered": true
+        },
+        "multi_call": {
+          "turn_index": 17,
+          "call_index": 1,
+          "calls": 5,
+          "step_index": 18
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000912"
+    },
+    {
+      "index": 19,
+      "shape": "tool",
+      "payload": {
+        "name": "table.count",
+        "args": {
+          "table": "dependencies",
+          "filter": {
+            "source_stmt_id": "000053"
+          }
+        },
+        "why": "核指向 abandoned 000053 的边是否清零"
+      },
+      "result": {
+        "tool": "table.count",
+        "ok": true,
+        "data": 0,
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 0,
+          "filtered": true
+        },
+        "multi_call": {
+          "turn_index": 17,
+          "call_index": 2,
+          "calls": 5,
+          "step_index": 19
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000912"
+    },
+    {
+      "index": 20,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "dependencies",
+          "limit": 20,
+          "filter": {
+            "source_stmt_id": "000071"
+          },
+          "fields": [
+            "dep_id",
+            "source_stmt_id",
+            "used_by",
+            "kind",
+            "path_group",
+            "status",
+            "created_by"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "dependencies",
+          "rows": [
+            {
+              "dep_id": "000037",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000038",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000039",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000040",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000041",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000001",
+              "kind": "definition",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "tool"
+            }
+          ],
+          "total": 5,
+          "returned": 5,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 5,
+          "returned": 5,
+          "offset": 0,
+          "limit": 20,
+          "fields": [
+            "dep_id",
+            "source_stmt_id",
+            "used_by",
+            "kind",
+            "path_group",
+            "status",
+            "created_by"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 17,
+          "call_index": 3,
+          "calls": 5,
+          "step_index": 20
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000912"
+    },
+    {
+      "index": 21,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "dependencies",
+          "limit": 20,
+          "filter": {
+            "source_stmt_id": "000072"
+          },
+          "fields": [
+            "dep_id",
+            "source_stmt_id",
+            "used_by",
+            "kind",
+            "path_group",
+            "status",
+            "created_by"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "dependencies",
+          "rows": [
+            {
+              "dep_id": "000042",
+              "source_stmt_id": "000072",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000043",
+              "source_stmt_id": "000072",
+              "used_by": "stmt:000067",
+              "kind": "definition",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000044",
+              "source_stmt_id": "000072",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "path_group": 1,
+              "status": "closed",
+              "created_by": "tool"
+            }
+          ],
+          "total": 3,
+          "returned": 3,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 3,
+          "returned": 3,
+          "offset": 0,
+          "limit": 20,
+          "fields": [
+            "dep_id",
+            "source_stmt_id",
+            "used_by",
+            "kind",
+            "path_group",
+            "status",
+            "created_by"
+          ]
+        },
+        "warn": "这一步给了 5 条调用，已按顺序逐条：第 1 条 table.count 成功；第 2 条 table.count 成功；第 3 条 table.count 成功；第 4 条 table.list 成功：5；第 5 条 table.list 成功：3。（真的执行 5 / 5 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 17,
+          "call_index": 4,
+          "calls": 5,
+          "step_index": 21,
+          "summary": "这一步给了 5 条调用，已按顺序逐条：第 1 条 table.count 成功；第 2 条 table.count 成功；第 3 条 table.count 成功；第 4 条 table.list 成功：5；第 5 条 table.list 成功：3。（真的执行 5 / 5 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 17,
+            "calls": 5,
+            "items": 5,
+            "steps": [
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "executed": 5,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000912"
+    },
+    {
+      "index": 22,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "dependencies",
+          "limit": 100,
+          "filter": {
+            "kind": "definition"
+          },
+          "fields": [
+            "dep_id",
+            "source_stmt_id",
+            "used_by"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "dependencies",
+          "rows": [
+            {
+              "dep_id": "000000",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000064"
+            },
+            {
+              "dep_id": "000002",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000064"
+            },
+            {
+              "dep_id": "000003",
+              "source_stmt_id": "000022",
+              "used_by": "stmt:000064"
+            },
+            {
+              "dep_id": "000004",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000065"
+            },
+            {
+              "dep_id": "000006",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000065"
+            },
+            {
+              "dep_id": "000007",
+              "source_stmt_id": "000022",
+              "used_by": "stmt:000065"
+            },
+            {
+              "dep_id": "000009",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000066"
+            },
+            {
+              "dep_id": "000011",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000066"
+            },
+            {
+              "dep_id": "000016",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000068"
+            },
+            {
+              "dep_id": "000017",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000068"
+            },
+            {
+              "dep_id": "000018",
+              "source_stmt_id": "000022",
+              "used_by": "stmt:000068"
+            },
+            {
+              "dep_id": "000019",
+              "source_stmt_id": "000047",
+              "used_by": "stmt:000068"
+            },
+            {
+              "dep_id": "000020",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000068"
+            },
+            {
+              "dep_id": "000023",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000026"
+            },
+            {
+              "dep_id": "000024",
+              "source_stmt_id": "000038",
+              "used_by": "stmt:000026"
+            },
+            {
+              "dep_id": "000025",
+              "source_stmt_id": "000030",
+              "used_by": "stmt:000033"
+            },
+            {
+              "dep_id": "000031",
+              "source_stmt_id": "000003",
+              "used_by": "stmt:000070"
+            },
+            {
+              "dep_id": "000032",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000070"
+            },
+            {
+              "dep_id": "000033",
+              "source_stmt_id": "000005",
+              "used_by": "stmt:000001"
+            },
+            {
+              "dep_id": "000035",
+              "source_stmt_id": "000049",
+              "used_by": "stmt:000001"
+            },
+            {
+              "dep_id": "000037",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000064"
+            },
+            {
+              "dep_id": "000038",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000065"
+            },
+            {
+              "dep_id": "000039",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000066"
+            },
+            {
+              "dep_id": "000040",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000068"
+            },
+            {
+              "dep_id": "000041",
+              "source_stmt_id": "000071",
+              "used_by": "stmt:000001"
+            },
+            {
+              "dep_id": "000042",
+              "source_stmt_id": "000072",
+              "used_by": "stmt:000066"
+            },
+            {
+              "dep_id": "000043",
+              "source_stmt_id": "000072",
+              "used_by": "stmt:000067"
+            },
+            {
+              "dep_id": "000044",
+              "source_stmt_id": "000072",
+              "used_by": "stmt:000068"
+            }
+          ],
+          "total": 28,
+          "returned": 28,
+          "limit": 100,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 28,
+          "returned": 28,
+          "offset": 0,
+          "limit": 100,
+          "fields": [
+            "dep_id",
+            "source_stmt_id",
+            "used_by"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 96768,
+        "prompt_cache_miss_tokens": 3158,
+        "tokens_in": 99926,
+        "tokens_out": 1323,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    },
+    {
+      "index": 23,
+      "shape": "final",
+      "payload": {
+        "final": "已核实：8 条（不是 7 条）指向 abandoned 概念 000002/000053 的 definition 依赖边已全部改挂到 active 的 stmt:000071（oriented graph）/ stmt:000072（regular graph），旧边已删、新边已落，G 可立即重调 doc.write_mapping + doc.paper_compile。",
+        "evidence": [
+          "dep:000037",
+          "dep:000038",
+          "dep:000039",
+          "dep:000040",
+          "dep:000041",
+          "dep:000042",
+          "dep:000043",
+          "dep:000044",
+          "stmt:000071",
+          "stmt:000072",
+          "t-000913",
+          "t-000920"
+        ],
+        "notify": {
+          "to": "G",
+          "summary": "8 条 definition 依赖边已从 abandoned 的 000002/000053 改挂到 active 的 000071/000072（旧 dep_id 删除，新 dep_id 000037–000044），可重调 write_mapping + paper_compile",
+          "body": "## 结果（我（D）实读 dependencies 复核，B1 t-000913 执行）\n\n**指向 abandoned 概念的边已清零**（table.count 现读）：\n- source_stmt_id=000002 → **0**\n- source_stmt_id=000053 → **0**\n\n**新边已落**（created_by=tool，经 table.create 路由到 doc.register_dependency；kind=definition、path_group=1、status=closed；table.count 现读 000071→5 条、000072→3 条）：\n\n| 新 dep_id | used_by | 新 source_stmt_id |\n|---|---|---|\n| dep 000037 | stmt:000064 | 000071 |\n| dep 000038 | stmt:000065 | 000071 |\n| dep 000039 | stmt:000066 | 000071 |\n| dep 000040 | stmt:000068 | 000071 |\n| dep 000041 | stmt:000001 | 000071 |\n| dep 000042 | stmt:000066 | 000072 |\n| dep 000043 | stmt:000067 | 000072 |\n| dep 000044 | stmt:000068 | 000072 |\n\n**旧 dep_id 已从表中删除**（不是就地改）：000001、000005、000010、000015、000034（→000002）与 000008、000012、000021（→000053）。dependencies 里 kind=definition 的总数前后都是 28（8 删 8 增），其他定义边未动。\n\n## 走通的路（给下一次同样问题的人）\n- table.update(dependencies) 受控拒；B 的 own.land_manuscript 带 dependencies 被 proposition_text_changed 拒；own.ingest_manuscript(cells=[\"dependencies\"]) 走 F 稿会原样复现旧边。\n- 最终：B 用 table.create(table=\"dependencies\", row={…})，回执 state=routed、routed_to=doc.register_dependency。取证在 B 的运行记录 runs/B-20261223-083746-001.json 与板项 t-000920。\n\n## 必须如实告诉你的一格（残留风险）\nF 的手稿 manuscripts/F/f-proof-*.md 的 `## 依赖` 段**仍逐字写着 stmt:000002 / stmt:000053**（B1 报的，我读 f-proof-000000.md 依赖段确认）。这次是把台账的依赖边改对了；若将来有人再对这批 F 稿跑 ingest_manuscript(cells=[\"dependencies\"])，会还原出指向 abandoned 的旧边。修稿要么派 F 改依赖段、要么届时按同样映射再挂一次 —— 这不是你这次 write_mapping 的前置条件，但记一笔。\n\n## 另\nG 原话里写「7 条」，实际表中是 8 条（000002 上 5 条、000053 上 3 条），已全部处理。",
+          "refs": [
+            "dep:000037",
+            "dep:000038",
+            "dep:000039",
+            "dep:000040",
+            "dep:000041",
+            "dep:000042",
+            "dep:000043",
+            "dep:000044",
+            "stmt:000071",
+            "stmt:000072"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'dep:000037' 立不住：引用 'dep:000037' 的前缀不认识：认 c/exp/lit/q/rel/stmt: 这几种，或者四位手稿编号"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 98944,
+        "prompt_cache_miss_tokens": 2480,
+        "tokens_in": 101424,
+        "tokens_out": 2106,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000912"
+    }
+  ],
+  "final": "已核实：8 条（不是 7 条）指向 abandoned 概念 000002/000053 的 definition 依赖边已全部改挂到 active 的 stmt:000071（oriented graph）/ stmt:000072（regular graph），旧边已删、新边已落，G 可立即重调 doc.write_mapping + doc.paper_compile。",
+  "evidence": [
+    "dep:000037",
+    "dep:000038",
+    "dep:000039",
+    "dep:000040",
+    "dep:000041",
+    "dep:000042",
+    "dep:000043",
+    "dep:000044",
+    "stmt:000071",
+    "stmt:000072",
+    "t-000913",
+    "t-000920"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 1,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 20,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-000917",
+    "t-000920",
+    "t-000922"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 3,
+  "monitor_turns": 2,
+  "wakes": 2,
+  "wake_ids": [
+    "wk-000223",
+    "wk-000225"
+  ],
+  "wake_events": [
+    {
+      "wake_id": "wk-000223",
+      "task_id": "t-000912",
+      "role": "D",
+      "timer_id": "tm-000552",
+      "kind": "timer",
+      "reason": "等 B1（t-000913）把 8 条 definition 依赖边重挂到 000071/000072 并回报 dep_id 变动",
+      "purpose": "等 B1（t-000913）把 8 条 definition 依赖边重挂到 000071/000072 并回报 dep_id 变动",
+      "purpose_missing": false,
+      "message": "时间到：等 B1（t-000913）把 8 条 definition 依赖边重挂到 000071/000072 并回报 dep_id 变动｜等了 5 分钟 1 秒（起于 08:25:45，到于 08:30:47）",
+      "waited_sec": 303.12797,
+      "triggered_by": "target_closed",
+      "wait_for": "B1",
+      "due_at": "",
+      "fired_at": "2026-12-23T00:30:49.050600+00:00",
+      "mailbox_item_id": "t-000917",
+      "state": "pending"
+    },
+    {
+      "wake_id": "wk-000225",
+      "task_id": "t-000912",
+      "role": "D",
+      "timer_id": "tm-000549",
+      "kind": "timer",
+      "reason": "dependencies 表里有 8 条 kind=definition、created_by=secretary-B 的边仍指向已 abandoned 的概念，导致 G 的 doc.write_mapping 被 DefinitionCoverageError 拒（G 原话：stmt:000002（oriented graph，abandoned）被 stmt:000064/000065/000",
+      "purpose": "dependencies 表里有 8 条 kind=definition、created_by=secretary-B 的边仍指向已 abandoned 的概念，导致 G 的 doc.write_mapping 被 DefinitionCoverageError 拒（G 原话：stmt:000002（oriented graph，abandoned）被 stmt:000064/000065/000",
+      "purpose_missing": false,
+      "message": "时间到：dependencies 表里有 8 条 kind=definition、created_by=secretary-B 的边仍指向已 abandoned 的概念，导致 G 的 doc.write_mapping 被 DefinitionCoverageError 拒（G 原话：stmt:000002（oriented graph，abandoned）被 stmt:000064/000065/000｜等了 15 分钟 18 秒（起于 08:22:41，到于 08:37:59）。它交的是：ok：执行完成",
+      "waited_sec": 920.5558,
+      "triggered_by": "target_event",
+      "wait_for": "task:t-000913",
+      "due_at": "",
+      "fired_at": "2026-12-23T00:38:02.027639+00:00",
+      "mailbox_item_id": "t-000922",
+      "state": "pending"
+    }
+  ],
+  "clock_pumps": 38,
+  "clock_fired": 3,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "D 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "D",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    },
+    "own_children": [
+      "t-000913"
+    ],
+    "return_given": [
+      "t-000913"
+    ],
+    "reentry_turns": 2,
+    "reentry_reasons": [
+      "派活之后还没给过模型回合：这一批 1 项还在跑（t-000913），这一拍的 waiter 全是在等它们 ⇒ 这一拍返场问模型一次，下一拍起才按挂机口径走",
+      "上一拍是等谁的唤醒（t-000913 回来）—— 那一拍按 ③ 跳过，那一批的产出现在就在上下文里 ⇒ 这一拍返场问模型（不许再睡一拍）"
+    ],
+    "research_fp": "",
+    "patrol": {
+      "checked": true,
+      "mounted": false,
+      "skipped": "role",
+      "timer_id": "",
+      "interval_sec": 1200.0,
+      "remaining_sec": null,
+      "reason": "轮查计时器只挂给主控（M）：这一趟是 D ⇒ 不挂"
+    },
+    "asked_sec": 1.5,
+    "slice_sec": 2.0,
+    "parked_turns": 2,
+    "skip_calls": 4,
+    "woke_turns": 2,
+    "woke_reasons": [
+      "closed",
+      "event"
+    ]
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [
+    "B"
+  ],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [
+    {
+      "kind": "summon",
+      "counted": true,
+      "task_id": "t-000913",
+      "role": "B",
+      "step": 9,
+      "status": "running",
+      "outcome": "",
+      "handoff_id": "",
+      "outputs": [
+        "t-000913"
+      ],
+      "disposition": ""
+    }
+  ],
+  "summons_total": 1,
+  "summons_consumed": 1,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 1,
+    "summons_consumed": 1,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [
+      {
+        "kind": "summon",
+        "counted": true,
+        "task_id": "t-000913",
+        "role": "B",
+        "step": 9,
+        "status": "running",
+        "outcome": "",
+        "handoff_id": "",
+        "outputs": [
+          "t-000913"
+        ],
+        "disposition": "consumed",
+        "evidence": {
+          "step": 10,
+          "shape": "tool",
+          "effect": "工具 clock.timer_start",
+          "refs": [
+            "t-000913"
+          ]
+        }
+      }
+    ],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p409",
+    "role": "D",
+    "prompt_sha256": "9c779b78e0f01139176817db6d8f1546d68b5b358e8b03ec4b02758dcf0d18a2",
+    "prompt_chars": 85654,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "TOOL_55",
+      "TOOL_56",
+      "TOOL_57",
+      "TOOL_58",
+      "TOOL_59",
+      "TOOL_60",
+      "TOOL_61",
+      "TOOL_62",
+      "TOOL_63",
+      "TOOL_64",
+      "TOOL_65",
+      "TOOL_66",
+      "TOOL_67",
+      "TOOL_68",
+      "TOOL_69",
+      "TOOL_70",
+      "TOOL_71",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "EXPLORATION_MANDATE",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 15,
+    "tokens_in": 1309606,
+    "tokens_out": 15608,
+    "usd": 0.029067,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 15,
+    "no_request_calls": 0,
+    "hit": 1202304,
+    "miss": 107302,
+    "unknown_calls": 0,
+    "tokens_in": 1309606,
+    "hit_rate": 0.9181,
+    "mismatched_calls": 0,
+    "saved_usd": 0.176739,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 1019.312,
+  "end_ts": "2026-12-23T08:38:43+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "第 10 步返场：子代理回来 0 条，还在跑 1 条（这一拍为了返场没等子：返场判据给过之后才等）",
+    "返场（Q22）：派活之后还没给过模型回合：这一批 1 项还在跑（t-000913），这一拍的 waiter 全是在等它们 ⇒ 这一拍返场问模型一次，下一拍起才按挂机口径走",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "第 11 步返场：子代理回来 0 条，还在跑 1 条（等待 300.0s，原因 slice）",
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000001：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "第 12 步返场：子代理回来 0 条，还在跑 1 条（等待 0.0s，原因 wake）",
+    "第 13 步返场：子代理回来 0 条，还在跑 1 条（等待 300.0s，原因 slice）",
+    "第 14 步返场：子代理回来 1 条，还在跑 0 条（等待 118.6s，原因 settled）",
+    "工作项 t-000917 没标成 seen：t-000917 已经到过 'done'（不许倒退或重复迁移）",
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000001：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "返场（Q22）：上一拍是等谁的唤醒（t-000913 回来）—— 那一拍按 ③ 跳过，那一批的产出现在就在上下文里 ⇒ 这一拍返场问模型（不许再睡一拍）",
+    "工作项 t-000917 没标成 seen：t-000917 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000917 没标成 seen：t-000917 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000917 没标成 seen：t-000917 已经到过 'done'（不许倒退或重复迁移）",
+    "工作项 t-000917 没标成 seen：t-000917 已经到过 'done'（不许倒退或重复迁移）",
+    "收工没有可用 notify 表（notify.refs 里的 'dep:000037' 立不住：引用 'dep:000037' 的前缀不认识：认 c/exp/lit/q/rel/stmt: 这几种，或者四位手稿编号）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 1202304 / 未命中 107302 token，命中率 91.8%（15 次调用）；按 modelcost 口径估算可省 约 0.176739 美元",
+    "子产出处理读数：summons_total=1，consumed=1，waived=0，unknown=0，unconsumed=0",
+    "终态回报已落板：t-000923（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "已核实：8 条（不是 7 条）指向 abandoned 概念 000002/000053 的 definition 依赖边已全部改挂到 active 的 stmt:000071（oriented graph）/ stmt:000072（regular graph），旧边已删、新边已落，G 可立即重调 doc.write_mapping + doc.paper_compile。",
+    "evidence": [
+      "dep:000037",
+      "dep:000038",
+      "dep:000039",
+      "dep:000040",
+      "dep:000041",
+      "dep:000042",
+      "dep:000043",
+      "dep:000044",
+      "stmt:000071",
+      "stmt:000072",
+      "t-000913",
+      "t-000920"
+    ],
+    "notify": {
+      "to": "G",
+      "summary": "8 条 definition 依赖边已从 abandoned 的 000002/000053 改挂到 active 的 000071/000072（旧 dep_id 删除，新 dep_id 000037–000044），可重调 write_mapping + paper_compile",
+      "body": "## 结果（我（D）实读 dependencies 复核，B1 t-000913 执行）\n\n**指向 abandoned 概念的边已清零**（table.count 现读）：\n- source_stmt_id=000002 → **0**\n- source_stmt_id=000053 → **0**\n\n**新边已落**（created_by=tool，经 table.create 路由到 doc.register_dependency；kind=definition、path_group=1、status=closed；table.count 现读 000071→5 条、000072→3 条）：\n\n| 新 dep_id | used_by | 新 source_stmt_id |\n|---|---|---|\n| dep 000037 | stmt:000064 | 000071 |\n| dep 000038 | stmt:000065 | 000071 |\n| dep 000039 | stmt:000066 | 000071 |\n| dep 000040 | stmt:000068 | 000071 |\n| dep 000041 | stmt:000001 | 000071 |\n| dep 000042 | stmt:000066 | 000072 |\n| dep 000043 | stmt:000067 | 000072 |\n| dep 000044 | stmt:000068 | 000072 |\n\n**旧 dep_id 已从表中删除**（不是就地改）：000001、000005、000010、000015、000034（→000002）与 000008、000012、000021（→000053）。dependencies 里 kind=definition 的总数前后都是 28（8 删 8 增），其他定义边未动。\n\n## 走通的路（给下一次同样问题的人）\n- table.update(dependencies) 受控拒；B 的 own.land_manuscript 带 dependencies 被 proposition_text_changed 拒；own.ingest_manuscript(cells=[\"dependencies\"]) 走 F 稿会原样复现旧边。\n- 最终：B 用 table.create(table=\"dependencies\", row={…})，回执 state=routed、routed_to=doc.register_dependency。取证在 B 的运行记录 runs/B-20261223-083746-001.json 与板项 t-000920。\n\n## 必须如实告诉你的一格（残留风险）\nF 的手稿 manuscripts/F/f-proof-*.md 的 `## 依赖` 段**仍逐字写着 stmt:000002 / stmt:000053**（B1 报的，我读 f-proof-000000.md 依赖段确认）。这次是把台账的依赖边改对了；若将来有人再对这批 F 稿跑 ingest_manuscript(cells=[\"dependencies\"])，会还原出指向 abandoned 的旧边。修稿要么派 F 改依赖段、要么届时按同样映射再挂一次 —— 这不是你这次 write_mapping 的前置条件，但记一笔。\n\n## 另\nG 原话里写「7 条」，实际表中是 8 条（000002 上 5 条、000053 上 3 条），已全部处理。",
+      "refs": [
+        "dep:000037",
+        "dep:000038",
+        "dep:000039",
+        "dep:000040",
+        "dep:000041",
+        "dep:000042",
+        "dep:000043",
+        "dep:000044",
+        "stmt:000071",
+        "stmt:000072"
+      ]
+    }
+  },
+  "task_id": "t-000912"
+}

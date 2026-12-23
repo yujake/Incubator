@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T08:04:52+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4128,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"两件都做完，逐项读数如下（未碰 000002 / 000053 / f-proof-000007 / b-proof-000094）。\\n\\n【一、重开 stmt:000001 —— 已恢复 active】\\n1) table.update(statements, 000001, patch={status:active, quote_reason:reopened@2026-12-23T08:10:00+08:00@…}) ok=true（routed_to secretary，非正文格就地改；修订历史新增一条：abandoned→active，by secretary-B，task t-000881）。原 no_longer_needed 放弃行仍留在 _statement_amend_history 里可溯。\\n2) own.ingest_manuscript(mode=apply, target_stmt_id=000001, manuscript=manuscripts/F/f-proof-000006.md, cells=[proof_text], conflict=append) ok=true：\\n   - pending 签已认领绑定：pending_claim.bound=true，bound_elsewhere=\\\"\\\"，ledger=verifications/pending/4977c2481f508a117dce65c6fb4a75872dd24a233ada3a1c06f8111272e5c748.jsonl#u-000020，bound_files 1 份。\\n   - proof_no/#新槽：f-proof-000006（sha 440395fd…，正文 proof_sha256=4977c2481f508a117dce65c6fb4a75872dd24a233ada3a1c06f8111272e5c748）落成 #p1，path_group=1（回执 path_group_reading.basis=inline_canonical、same_proof=true）。\\n   - 回读 bits.evidence.reviewed_by_proof = {\\\"1\\\":true,\\\"3\\\":true,\\\"4\\\":true} —— #1（新槽 u-000020）、#3、#4 全 true；reviewed_sha_by_proof：#1 4977c248… / #3 639c3e04… / #4 e3917737…（#4 仍是 b-proof-000094 那一版）；reviewed_by.manuscript=manuscripts/F/f-proof-000006.md，verdict=成立，verification_id=u-000020。\\n   - 行现状：status=active，kind=theorem，grade=pre_theorem，evidence_kind=cross_check，proof_sha256=4977c248…，manuscript_id=000006，numeric=verified，optimized_by_proof={\\\"1\\\":true,\\\"3\\\":false,\\\"4\\\":false}（按 2026-12-22 口径这三份都有真 V 签 ⇒ 不在自动二阶段范围，未动）。\\n   - 回执里 d_handoff_settled 仍挂着 1 条 d-handoff@000007（该义务属猜想 000007，不是 000001 的事，见下）。\\n3) 未用 register_statement 硬塞；未改 b-proof-000094 与 f-proof-000007。\\n\\n【二、登记 manuscripts/E/e-proof-000004.md —— 落到已有行 stmt:000073】\\n- own.register_statement(proof_manuscript=\\\"manuscripts/E/e-proof-000004.md\\\", line_range={\\\"label\\\":\\\"exp:000009\\\"}) ok=true，new_row=false：秘书判同文，命中台账已有命题 000073（canonical_name「n≤10 连通无桥正则图的三角定向存在性」）。\\n- 命题号：stmt:000073；kind=theorem（origin=own_result，从稿判题，未传 kind/正文）；status=active。\\n- proof_text：",
+ "payload_sha256": "ca9df1e7c12919c057858f06952a5071accabf62c26b4ba2a6d979ecf69870fa",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000881"
+}

@@ -22,3 +22,18 @@
 {"at": "2026-12-23T03:59:36+08:00", "branch": "waiting_no_children", "name": "E1", "owner": "t-000001", "reason": "已交差（t-000717 穷举重送落签回执），静默无挂项，不再用", "role": "E", "seq": 22, "task_id": "t-000659"}
 {"at": "2026-12-23T03:59:36+08:00", "branch": "waiting_no_children", "name": "E1", "owner": "t-000001", "reason": "已交差（t-000717 穷举重送落签回执），静默无挂项，不再用", "role": "E", "seq": 23, "task_id": "t-000717"}
 {"at": "2026-12-23T03:59:42+08:00", "branch": "waiting_no_children", "name": "E2", "owner": "t-000001", "reason": "已交差（t-000828 作废 exp:000004/000006 回执），静默无挂项，不再用", "role": "E", "seq": 24, "task_id": "t-000828"}
+{"at": "2026-12-23T11:33:14+08:00", "branch": "waiting_no_children", "name": "B2", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "B", "seq": 25, "task_id": "t-000881"}
+{"at": "2026-12-23T11:33:14+08:00", "branch": "waiting_no_children", "name": "B2", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "B", "seq": 26, "task_id": "t-000905"}
+{"at": "2026-12-23T11:33:14+08:00", "branch": "waiting_no_children", "name": "B2", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "B", "seq": 27, "task_id": "t-000963"}
+{"at": "2026-12-23T11:33:17+08:00", "branch": "waiting_no_children", "name": "B3", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "B", "seq": 28, "task_id": "t-000882"}
+{"at": "2026-12-23T11:33:17+08:00", "branch": "waiting_no_children", "name": "B3", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "B", "seq": 29, "task_id": "t-000904"}
+{"at": "2026-12-23T11:33:17+08:00", "branch": "waiting_no_children", "name": "B3", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "B", "seq": 30, "task_id": "t-001085"}
+{"at": "2026-12-23T11:33:17+08:00", "branch": "waiting_no_children", "name": "B3", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "B", "seq": 31, "task_id": "t-001094"}
+{"at": "2026-12-23T11:33:19+08:00", "branch": "waiting_no_children", "name": "G2", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "G", "seq": 32, "task_id": "t-000908"}
+{"at": "2026-12-23T11:33:19+08:00", "branch": "waiting_no_children", "name": "G2", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "G", "seq": 33, "task_id": "t-001074"}
+{"at": "2026-12-23T11:33:20+08:00", "branch": "waiting_no_children", "name": "D7", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "D", "seq": 34, "task_id": "t-000918"}
+{"at": "2026-12-23T11:33:21+08:00", "branch": "waiting_no_children", "name": "G3", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "G", "seq": 35, "task_id": "t-001111"}
+{"at": "2026-12-23T11:33:21+08:00", "branch": "waiting_no_children", "name": "B4", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "B", "seq": 36, "task_id": "t-001144"}
+{"at": "2026-12-23T11:33:23+08:00", "branch": "waiting_no_children", "name": "G-repair4-map", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "G", "seq": 37, "task_id": "t-001150"}
+{"at": "2026-12-23T11:33:23+08:00", "branch": "waiting_no_children", "name": "G-repair4-map", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "G", "seq": 38, "task_id": "t-001164"}
+{"at": "2026-12-23T11:33:24+08:00", "branch": "waiting_no_children", "name": "H1", "owner": "t-000001", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "role": "H", "seq": 39, "task_id": "t-001192"}

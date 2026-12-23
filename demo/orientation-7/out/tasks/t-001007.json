@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T11:14:19+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1928,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"本趟（B-canon-1，t-001007，父 D t-000918）办完四份优化副本的精准替换与全部板项收口。① 三份 selfheal 续跑（t-001183/1184/1185）＋ 一份已签待收录（t-001128）：四份 V 签（3/3 成立、零 finding）盖的是副本正文 sha（b-proof-000097→4fb58f55、000098→aad7915e、000099→10fb1461、000100→dd496984），而台账 canonical proof_text 当时是另一版（08556f1e / d71cfc64 / 63c06956 / 0da77b79）⇒ 四份都用 own.ingest_manuscript(mode=apply, target_stmt_id=000064/000065/000066/000067, cells=[proof_text], conflict=overwrite) 精准替换，签闸核签通过（sign_claim.applied=true、evidence.reviewed=true、grade=pre_theorem，kind 分别 proposition/theorem/lemma/corollary）。② 板项全清：t-001183/1184/1185 close=completed；t-001128、t-001135 按 expects=ack 用 acked 收口（首次用 completed 被 bad_close 拒，已改）。③ 回读 stmt:000064 确认：proof_sha256=4fb58f55、proof_no=3、manuscript_id=000097、manuscripts 第 3 条为 manuscripts/B/b-proof-000097.md、grade=pre_theorem；旧正文进 proof_history。诚实读数：bits.evidence.optimized_by_proof 仍为 {1:true,2:false,3:false}（第 3 位未翻），但 ingest 回执的 stage_two 读数 unwashed_count=0 / debt_count=0 / washed_count=31（proofs_total=46）、无欠洗清单，故不另开副本、不重签。④ 未决：无送签待办，没有未核到项。零引用概念读数：external_lit 概念 60 条、零引用 51 条（85%），前 5 个号 stmt:000002/000004/000006/000007/000008 —— 下一轮登记 external_lit 概念必须说清用在哪篇稿的 ## 依赖 / 哪条依赖面，说不出的不再落行。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-111418-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 25, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "bdcd8f627b83e41af6cb1c25a731895979ed6a14350520c7023130971c498e22",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-001007"
+}

@@ -1,0 +1,2256 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审这一份证明稿 manuscripts/F/f-proof-000015.md（稿号 000015，正文 sha=3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8）：请用 verify.verify_proof，proof_manuscript 直点 manuscripts/F/f-proof-000015.md（不传 proof_no），按写成的样子逐行走查 18 步证明与 ## 依赖 表，给两态结论（成立 / 有毛病，有毛病就指到步号与原句），并把签块落回这一份稿。这是 f-proof-000004.md 的改号副本：命题与数学正文逐字相同，仅把两条已 abandoned 的定义引用换成现行 active 定义（stmt:000002→stmt:000071 oriented graph，stmt:000053→stmt:000072 regular graph），## 依赖 表已同步。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/F/f-proof-000015.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：另开新 f-proof 稿号重落 f-proof-000004 全文（仅 stmt:000002→stmt:00007…\n\n- 计划：000013 · 子目标：s1\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：f-proof\n- 产出者：t-000954\n- 正文sha：3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8\n- 命题指纹：ee9f447a1902918c5a284d70ef0dfbba684aeb293d10fc1cd9a1625011ab43dd\n- 命题类型：theorem\n- 登记时间：2026-12-23T08:58:54+08:00\n- 标签：F 攻坚 000013 子目标 s1\n- 版本：2026-12-23T08:58:54+08:00@3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8\n\n## 命题\n\n设 n 为整数且 n ≥ 4，k 为整数满足 2 ≤ k ≤ n/2 且 nk 为偶数。则存在 n 个顶点的简单、连通、无桥的 k-正则无向图 G，使 G 的某个顶点不属于 G 的任何三角形（等价地，该顶点的邻集是独立集）；从而 G 没有全局三角定向，即不存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。\n\n## 证明\n\n1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000071、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000072）\n2. 情形一：n 为偶数。令 m=n/2。由 n≥4 得 m≥2；由 k≤n/2 得 k≤m。取两个互不相交的集合 A={a_i : i∈Z_m} 与 B={b_i : i∈Z_m}，令 G1 的顶点集为 A∪B（|A∪B|=2m=n），边集 E(G1)={{a_i,b_{i+j}} : i∈Z_m，j=0,1,…,k−1}，下标模 m。因 0≤j≤k−1≤m−1，各 j=0,…,k−1 是模 m 两两不同的剩余类，故边集有定义。（依据：stmt:000072）\n3. G1 是简单图且是 k-正则图：若 {a_i,b_{i+j}}={a_{i'},b_{i'+j'}}，由 A∩B=∅ 得 i≡i' 且 i+j≡i'+j' (mod m)，从而 j≡j' (mod m)，再由 0≤j,j'≤m−1 得 j=j'；故不同 (i,j) 给出不同的边，每条边连接 A 与 B 中各一点，无自环、无重边，G1 简单。对每个 i，a_i 的邻点为 b_i,…,b_{i+k−1} 共 k 个互异顶点；对每个 t，b_t 的邻点为 a_{t−j}（j=0,…,k−1）共 k 个互异顶点；故每个顶点度数为 k，G1 是 k-正则图。（依据：stmt:000072）\n4. G1 连通：因 k≥2，j=0 与 j=1 都在取值范围内，故对每个 i∈Z_m 有边 a_i b_i 与 a_i b_{i+1}；于是 a_i—b_{i+1}—a_{i+1} 是连结 a_i 与 a_{i+1} 的路。沿 i=0,1,…,m−1 依次连结，所有 a_i 属于同一连通分支；又每个 b_i 与 a_i 相邻，故全部 2m 个顶点属于同一连通分支，G1 连通。（依据：stmt:000072）\n5. G1 无三角形：G1 的每条边都恰有一个端点在 A、一个端点在 B，故 A 内、B 内都没有边。若三点集 {x,y,z} 两两相邻，则其中至少两点同属 A 或同属 B（三个顶点只落在 A、B 两类中），与 A 内、B 内无边矛盾。故 G1 不含三角形，从而 G1 的每个顶点都不属于任何…（落档截断，原 7599 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000015.md",
+          "encoding": "utf-8",
+          "bytes_read": 14369,
+          "total_bytes": 14369,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 50,
+          "total_lines": 50,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 50 行",
+          "file_chars": 7599,
+          "shown_chars": 7599,
+          "line_range": [
+            1,
+            50
+          ],
+          "sha256": "5f46295f12247328b4660156e6ab4f4e8aef624f26c12fcef9ceec96cdc12866"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37888,
+        "prompt_cache_miss_tokens": 1347,
+        "tokens_in": 39235,
+        "tokens_out": 135,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000958"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000015.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/F/f-proof-000015.md",
+          "surface": [
+            {
+              "stmt_id": "000071",
+              "label": "oriented graph（定向图）",
+              "statement_text": "设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…"
+            },
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "statement_text": "有向图；本文只考虑不含自环和平行弧的有向图。",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…"
+            },
+            {
+              "stmt_id": "000005",
+              "label": "triangle",
+              "statement_text": "A 3-cycle is also called a triangle.",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…"
+            },
+            {
+              "stmt_id": "000022",
+              "label": "strongly connected triangle",
+              "statement_text": "The strongly connected tournament on three vertices, denoted by K↻3.",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…"
+            },
+            {
+              "stmt_id": "000047",
+              "label": "independent set",
+              "statement_text": "任意两个顶点均不相邻的顶点集合。",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…"
+            },
+            {
+              "stmt_id": "000049",
+              "label": "orientations of graphs",
+              "statement_text": "给图的每条边指定方向所得到的定向。",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…"
+            },
+            {
+              "stmt_id": "000072",
+              "label": "regular graph（正则图）",
+              "statement_text": "设 G 是一个有限简单图，V(G) 为其顶点集，对顶点 v 记 deg_G(v) 为 v 在 G 中的度数（即 N(v) 的大小，N(v) 为与 v 相邻的顶点之集）。若存在整数 k 满足 0 ≤ k ≤ |V(G)| − 1，使得对每个顶点 v ∈ V(G) 都有 deg_G(v) = k（等价地 |N(v)| = k），则称 G 为 k-正则图（k-regular graph）；若存在整数 r 使得 G 是 r-正则图，则称 G 为正则图（regular graph）。",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…"
+            },
+            {
+              "stmt_id": "000064",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "statement_text": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。",
+              "grade": "pre_theorem",
+              "dep_quote": "结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情…"
+            }
+          ],
+          "surface_n": 8,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000958"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/F/f-proof-000015.md",
+          "start_line": 35,
+          "max_lines": 60
+        },
+        "why": "读稿的后半（第 16 步起至 ## 依赖 表）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "16. G3 的顶点 v 不属于任何三角形：由边的定义，以 v 为端点的边只有 (i) 类的 v a_i，故 N(v)=A={a_i : i∈Z_k}。A 是独立集：四类边 (i)–(iv) 中没有一条两端都在 A 内——(i) 两端为 v 与 a_i（v∉A），(ii) 两端为 u_j 与 a_i（u_j∈U），(iii) 两端为 a_i 与 b_{i+t}（b_{i+t}∈B），(iv) 两端都在 B 内。若 v 属于某个三角形 {v,x,y}，则 x,y∈N(v)=A 且 xy 是 G3 的边，与 A 是独立集矛盾。故 v 不属于 G3 的任何三角形。（依据：stmt:000005、stmt:000047）\n17. 覆盖性：设 n≥4、2≤k≤n/2、nk 为偶数。若 n 为偶数：m=n/2≥2 且 2≤k≤n/2=m，故情形一（G1）适用，给出 n 顶点简单连通无桥 k-正则图且无三角形。若 n 为奇数：由 nk 为偶数得 k 为偶数；由 k≤n/2 与 n 为奇数得 k≤(n−1)/2，即 2k+1≤n。若 n≥3k−2，则情形二（G2）的条件（n 奇、k 偶且 k≥2、n≥3k−2）全部满足，适用；若 n<3k−2，即 n≤3k−3，则 2k+1≤n≤3k−3，由 2k+1≤3k−3 得 k≥4，连同 k 为偶数，情形三（G3）的条件全部满足，适用。子情形 n≥3k−2 与 n≤3k−3 互斥且穷尽。故对一切满足题设的 (n,k)，情形一、二、三中至少有一个适用。（依据：stmt:000072）\n18. 结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情形一、二：G1、G2 不含三角形，任取顶点即可；情形三：取 v）。由 stmt:000064：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。已有一个顶点不属于任何三角形，故右端不成立，从而左端不成立：不存在 G 的定向 D 使 G 的每个顶点属于 D 的某个有向 3-圈，即 G 没有全局三角定向。命题得证。（依据：stmt:000064、stmt:000049、stmt:000071）\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n| 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都… | stmt:000071 | 第 1、18 步 |\n| 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都… | stmt:000003 | 第 1 步 |\n| 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都… | stmt:000005 | 第 1、5、10、16 步 |\n| 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都… | stmt:000022 | 第 1 步 |\n| 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都… | stmt:000047 | 第 1、16 步 |\n| 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都… | stmt:000049 | 第 1、18 步 |\n| 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都… | stmt:000072 | 第 1、2、3、4、6、7、8、9、11、12、13、14、15、17 步 |\n| 结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情… | stmt:000064 | 第 18 步 |\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000015.md",
+          "encoding": "utf-8",
+          "bytes_read": 14369,
+          "total_bytes": 14369,
+          "truncated": false,
+          "start_line": 35,
+          "lines_read": 16,
+          "total_lines": 50,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 35–50 行（共 50 行）",
+          "file_chars": 7599,
+          "shown_chars": 1951,
+          "line_range": [
+            35,
+            50
+          ],
+          "sha256": "5f46295f12247328b4660156e6ab4f4e8aef624f26c12fcef9ceec96cdc12866"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 7076,
+        "tokens_in": 45476,
+        "tokens_out": 156,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000958"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000015"
+        },
+        "why": "核对在册命题 000015 的 statement_full / grade / status 与被审手稿 ## 命题 是否字面一致"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000015.md",
+            "2": "manuscripts/B/b-proof-000076.md"
+          },
+          "manuscript_sha256": {
+            "1": "f2f972f327de310e5ac898754fe68722f7e73507bfb78cdb2d27b8e697029991",
+            "2": "f2f972f327de310e5ac898754fe68722f7e73507bfb78cdb2d27b8e697029991"
+          },
+          "_statement_amend_history": [
+            {
+              "at": "2026-12-23T03:51:04+08:00",
+              "by": "secretary-B",
+              "task_id": "t-000879",
+              "changes": {
+                "status": {
+                  "from": "active",
+                  "to": "abandoned"
+                },
+                "quote_reason": {
+                  "from": "概念不参与等级链（`evidencebits.derive_grade` 对 concept 短路成 `not_applicable`）；定义来自 lit:000002",
+                  "to": "abandoned@2026-12-23T03:51:04+08:00@{\"abandon_basis\":\"该概念（4-cycle）未出现在 out/package/main.tex 与 out/package/MAPPING.json 的 concept 行（000002/000003/000005/000022/000047/000049/000053）里，dependencies 表 36 行中没有任何 used_by/source_stmt_id 引用它；它是从文献 lit:000002 继承来的领域概念，对论文核心结论不承重，故按 no_longer_needed 放弃。\",\"abandon_kind\":\"no_longer_needed\"}"
+                }
+              }
+            }
+          ],
+          "stmt_id": "000015",
+          "origin": "external_lit",
+          "kind": "concept",
+          "label": "4-cycle",
+          "statement_text": "A cycle of length 4.",
+          "statement_full": "A cycle of length 4.",
+          "proof_text": "",
+          "source_lit_id": "000002",
+          "page_range": {
+            "start": 8,
+            "end": 8,
+            "label": "p. 8"
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "abandoned@2026-12-23T03:51:04+08:00@{\"abandon_basis\":\"该概念（4-cycle）未出现在 out/package/main.tex 与 out/package/MAPPING.json 的 concept 行（000002/000003/000005/000022/000047/000049/000053）里，dependencies 表 36 行中没有任何 used_by/source_stmt_id 引用它；它是从文献 lit:000002 继承来的领域概念，对论文核心结论不承重，故按 no_longer_needed 放弃。\",\"abandon_kind\":\"no_longer_needed\"}",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "external_lit",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "abandoned",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": "",
+          "created_at": "2026-12-22T18:54:08+08:00",
+          "created_by": "t-000015",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000015",
+          "id_field": "stmt_id",
+          "found": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 44672,
+        "prompt_cache_miss_tokens": 2634,
+        "tokens_in": 47306,
+        "tokens_out": 9895,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000958"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "无桥",
+          "select": [
+            "stmt_id",
+            "label",
+            "grade",
+            "status",
+            "kind",
+            "statement_full"
+          ],
+          "limit": 10
+        },
+        "why": "查这条定理是否已在 statements 在册（稿号 000015 是 F 的稿号，不等于命题号；要确认是否存在对应的在册行以核对字面一致）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'grade' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.search 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；query: string，必填，要查找的子串（不做正则解释）。statements 表按内容面匹配：label / statement_full 做归一化后包含（全半角 / 大小写 / 标点 / 空白不敏感）；归一后为空 ⇒ 受控拒绝；fields: array，限定扫描字段；省略时：statements 表 = label / statement_full（与命题查口同一把尺），其它表 = 全部标量字符串字段。statements 上点名这两列之外的字段 ⇒ 受控拒绝（要按其它；select: array，字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；键名必须取自 `table.schema` / 真实行键，不要猜别名（未知列会受控拒并列出可投影字段）；省略=整行。注意它不参与搜索：；limit: integer（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46464,
+        "prompt_cache_miss_tokens": 2640,
+        "tokens_in": 49104,
+        "tokens_out": 10688,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000958"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "全局三角定向",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": "查被审定理是否已在 statements 在册（稿号 000015 不等于命题号 000015——那是 abandoned 的 4-cycle 概念）"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "全局三角定向",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000001",
+              "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "theorem",
+              "status": "active",
+              "statement_full": "设 G 为 4≤n≤7 顶点的简单连通无桥图。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。"
+            },
+            {
+              "stmt_id": "000062",
+              "label": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "status": "abandoned",
+              "statement_full": "设 G 为 n ∈ {8,9,10} 上的简单连通无桥 k-正则图，(n,k) ∈ {(8,3),(8,4),(8,5),(9,4),(9,6),(10,6)}。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。"
+            },
+            {
+              "stmt_id": "000063",
+              "label": "D 的奇 n 构造图的无桥性与无三角形性",
+              "kind": "conjecture",
+              "status": "abandoned",
+              "statement_full": "对 (n,k) ∈ {(9,4),(11,4),(13,6),(15,6)}，D 的奇 n 构造（q:000001 notes 第 (3) 条）所给的图 G 是 n 顶点简单、连通、无桥的 k-正则图，且其顶点 v 不属于任何三角形（从而 G 没有全局三角定向）。"
+            },
+            {
+              "stmt_id": "000064",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "kind": "proposition",
+              "status": "active",
+              "statement_full": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。"
+            },
+            {
+              "stmt_id": "000067",
+              "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+              "kind": "corollary",
+              "status": "active",
+              "statement_full": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。"
+            },
+            {
+              "stmt_id": "000068",
+              "label": "存在无全局三角定向的连通无桥 k-正则图",
+              "kind": "theorem",
+              "status": "active",
+              "statement_full": "设 n 为整数且 n ≥ 4，k 为整数满足 2 ≤ k ≤ n/2 且 nk 为偶数。则存在 n 个顶点的简单、连通、无桥的 k-正则无向图 G，使 G 的某个顶点不属于 G 的任何三角形（等价地，该顶点的邻集是独立集）；从而 G 没有全局三角定向，即不存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。"
+            }
+          ],
+          "total": 6,
+          "returned": 6
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 6,
+          "returned": 6,
+          "matched_fields": {
+            "000001": [
+              "label",
+              "statement_full"
+            ],
+            "000062": [
+              "label",
+              "statement_full"
+            ],
+            "000063": [
+              "statement_full"
+            ],
+            "000064": [
+              "label"
+            ],
+            "000067": [
+              "label"
+            ],
+            "000068": [
+              "label",
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_full"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 5
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 48256,
+        "prompt_cache_miss_tokens": 2162,
+        "tokens_in": 50418,
+        "tokens_out": 8269,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000958"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "limit": 100,
+          "filter": {
+            "status": "abandoned"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status"
+          ]
+        },
+        "why": "看哪些条目是 abandoned，确认被引概念 000003/000005/000022/000047/000049/000071/000072 与 000064 均不是 abandoned"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000002",
+              "label": "oriented graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000004",
+              "label": "triangle-free oriented graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000006",
+              "label": "minimum outdegree",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000007",
+              "label": "minimum indegree",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000008",
+              "label": "minimum semidegree",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000009",
+              "label": "l-cycle",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000010",
+              "label": "Caccetta-Häggkvist conjecture",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000011",
+              "label": "distance",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000012",
+              "label": "diameter",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000013",
+              "label": "transitive triangle",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000014",
+              "label": "xy-butterfly",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000015",
+              "label": "4-cycle",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000016",
+              "label": "5-cycle",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000017",
+              "label": "6-cycle",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000018",
+              "label": "outneighbourhood",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000019",
+              "label": "inneighbourhood",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000020",
+              "label": "vertex",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000021",
+              "label": "H-free orientation",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000023",
+              "label": "balanced complete bipartite graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000027",
+              "label": "extG(A, B)",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000028",
+              "label": "transitive orientation",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000029",
+              "label": "transitive ordering",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000031",
+              "label": "dG(v, W)",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000033",
+              "label": "maximum clique",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000034",
+              "label": "Kr+1-free graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000040",
+              "label": "K1,ℓ,ℓ",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000051",
+              "label": "triangle-degree",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000052",
+              "label": "triangle-distinct graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000053",
+              "label": "regular graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000054",
+              "label": "adjacency matrix",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000055",
+              "label": "RGn,r",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000056",
+              "label": "f1(G)",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000057",
+              "label": "f2(G)",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000058",
+              "label": "edge switching",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000059",
+              "label": "neighbourhood relation",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000060",
+              "label": "greedy search",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000061",
+              "label": "variable neighbourhood search",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000062",
+              "label": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000063",
+              "label": "D 的奇 n 构造图的无桥性与无三角形性",
+              "kind": "conjecture",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000069",
+              "label": "D 的 G1–G3 构造图性质定理",
+              "kind": "conjecture",
+              "status": "abandoned"
+            }
+          ],
+          "total": 40,
+          "returned": 40,
+          "limit": 100,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 40,
+          "returned": 40,
+          "offset": 0,
+          "limit": 100,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status"
+          ]
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.search 成功：6；第 2 条 table.list 成功：40。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 6,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.search 成功：6；第 2 条 table.list 成功：40。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 5,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              5,
+              6
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000958"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000068"
+        },
+        "why": "核对这条定理是否已在册（000068 的 statement_full 与稿 ## 命题 逐字一致），以便决定 verify_proof 带不带 statement_id"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000068",
+          "origin": "own_result",
+          "kind": "theorem",
+          "label": "存在无全局三角定向的连通无桥 k-正则图",
+          "statement_text": "设 n 为整数且 n ≥ 4，k 为整数满足 2 ≤ k ≤ n/2 且 nk 为偶数。则存在 n 个顶点的简单、连通、无桥的 k-正则无向图 G，使 G 的某个顶点不属于 G 的任何三角形（等价地，该顶点的邻集是独立集）；从而 G 没有全局三角定向，即不存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。",
+          "statement_full": "设 n 为整数且 n ≥ 4，k 为整数满足 2 ≤ k ≤ n/2 且 nk 为偶数。则存在 n 个顶点的简单、连通、无桥的 k-正则无向图 G，使 G 的某个顶点不属于 G 的任何三角形（等价地，该顶点的邻集是独立集）；从而 G 没有全局三角定向，即不存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。",
+          "proof_text": "1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000002、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000053）\n2. 情形一：n 为偶数。令 m=n/2。由 n≥4 得 m≥2；由 k≤n/2 得 k≤m。取两个互不相交的集合 A={a_i : i∈Z_m} 与 B={b_i : i∈Z_m}，令 G1 的顶点集为 A∪B（|A∪B|=2m=n），边集 E(G1)={{a_i,b_{i+j}} : i∈Z_m，j=0,1,…,k−1}，下标模 m。因 0≤j≤k−1≤m−1，各 j=0,…,k−1 是模 m 两两不同的剩余类，故边集有定义。（依据：stmt:000053）\n3. G1 是简单图且是 k-正则图：若 {a_i,b_{i+j}}={a_{i'},b_{i'+j'}}，由 A∩B=∅ 得 i≡i' 且 i+j≡i'+j' (mod m)，从而 j≡j' (mod m)，再由 0≤j,j'≤m−1 得 j=j'；故不同 (i,j) 给出不同的边，每条边连接 A 与 B 中各一点，无自环、无重边，G1 简单。对每个 i，a_i 的邻点为 b_i,…,b_{i+k−1} 共 k 个互异顶点；对每个 t，b_t 的邻点为 a_{t−j}（j=0,…,k−1）共 k 个互异顶点；故每个顶点度数为 k，G1 是 k-正则图。（依据：stmt:000053）\n4. G1 连通：因 k≥2，j=0 与 j=1 都在取值范围内，故对每个 i∈Z_m 有边 a_i b_i 与 a_i b_{i+1}；于是 a_i—b_{i+1}—a_{i+1} 是连结 a_i 与 a_{i+1} 的路。沿 i=0,1,…,m−1 依次连结，所有 a_i 属于同一连通分支；又每个 b_i 与 a_i 相邻，故全部 2m 个顶点属于同一连通分支，G1 连通。（依据：stmt:000053）\n5. G1 无三角形：G1 的每条边都恰有一个端点在 A、一个端点在 B，故 A 内、B 内都没有边。若三点集 {x,y,z} 两两相邻，则其中至少两点同属 A 或同属 B（三个顶点只落在 A、B 两类中），与 A 内、B 内无边矛盾。故 G1 不含三角形，从而 G1 的每个顶点都不属于任何三角形。（依据：stmt:000005）\n6. G1 无桥：设 e 是 G1 的任一边，可记 e=uv，u∈A，v∈B。反设 e 是桥，则 G1−e 不连通；删去一条边至多使连通分支数增加 1，故 G1−e 恰有两个连通分支。取含 u 的分支 C（顶点集也记为 C），则 v∉C。记 X=C∩A，Y=C∩B。因 C 是 G1−e 的连通分支，C 中顶点在 G1−e 中的邻点都仍在 C 中：每个 x∈X∖{u} 的度数为 k，u 的度数为 k−1，故 X 中各点在 G1−e[C] 中的度数和为 k|X|−1；每个 y∈Y 都有 y≠v，故 Y 中各点在 G1−e[C] 中的度数和为 k|Y|。另一方面 G1−e[C] 的每条边恰有一个端点在 X、一个端点在 Y（G1 的部为 A、B），故这两个度数和都等于 |E(G1−e[C])|。于是 k|X|−1=k|Y|，即 k(|X|−|Y|)=1，与 k≥2 矛盾。故 e 不是桥；由 e 任意，G1 无桥。（依据：stmt:000053）\n7. 情形二：n 为奇数、k 为偶数且 n≥3k−2。令 O={1,3,…,k−1}（k 为偶数，故 |O|=k/2），置 S={±a mod n : a∈O}⊆Z_n。整数集合 {±1,±3,…,±(k−1)} 含 k 个两两不同的非零整数，任意两者的差的绝对值不超过 2(k−1)=2k−2<n（因 n≥3k−2>2k−2）；故这 k 个整数模 n 的剩余类两两不同，且都不等于 0（因 0<|±a|≤k−1<n）；所以 |S|=k 且 0∉S。定义图 G2：顶点集为 Z_n，两顶点 x,y 相邻当且仅当 x−y∈S。由 S=−S 及 0∉S，该关系对称且无自环，给出简单无向图；对每个 x，其邻点为 x+s（s∈S），共 k 个互异顶点，故 G2 是 k-正则图。（依据：stmt:000053）\n8. G2 连通：k 为偶数且 k≥2，故 1∈O，于是 1∈S。对每个 x∈Z_n 有边 x~(x+1)，故 0,1,…,n−1 依次相连，G2 连通。（依据：stmt:000053）\n9. G2 无桥：设 e 是 G2 的任一边，反设 e 是桥，取 G2−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G2−e 中的边都留在 C 内。于是 C 中各点在 G2−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G2−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G2 无桥。（依据：stmt:000053）\n10. G2 无三角形：反设 x,y,z 是 G2 中两两相邻的三个互异顶点。令 α=y−x，β=z−y，γ=x−z（在 Z_n 中），则 α,β,γ∈S 且 α+β+γ=0（在 Z_n 中）。取整数 α',β',γ'，使 α'≡α、β'≡β、γ'≡γ (mod n) 且 α',β',γ'∈{±1,±3,…,±(k−1)}（由 S 的定义可取）。则 α'+β'+γ'≡0 (mod n)；三个奇数之和为奇数；又 |α'+β'+γ'|≤3(k−1)=3k−3<n（因 n≥3k−2）。绝对值小于 n 且模 n 为 0 的整数只有 0，故 α'+β'+γ'=0，与它为奇数矛盾。故 G2 不含三角形，从而 G2 的每个顶点不属于任何三角形。（依据：stmt:000005）\n11. 情形三：n 为奇数、k 为偶数且 k≥4，2k+1≤n≤3k−3。令 r=n−2k，s=(r−1)/2。因 r=n−2k≥1 为奇数（奇数减偶数），故 s≥0 为整数；又 r≤k−3，故 2s=r−1≤k−4，即 2s+1≤k−3<k。构造 G3：顶点集 V={v}⊔A⊔U⊔B，其中 A={a_i : i∈Z_k}，B={b_i : i∈Z_k}，U={u_j : j∈Z_{2s}}（s=0 时 U=∅，指标集 Z_0 为空），四部分两两不交；|V|=1+k+k+2s=2k+2s+1=2k+r=n。边集由四类构成：(i) v a_i（所有 i∈Z_k）；(ii) u_j a_i（所有 j∈Z_{2s}、i∈Z_k；s=0 时此类无边）；(iii) a_i b_{i+t}（所有 i∈Z_k、t=0,1,…,k−2s−2）；(iv) b_i b_{i+ℓ}（所有 i∈Z_k、ℓ∈{1,…,s}∪{−1,…,−s}∪{k/2}；s=0 时只取 ℓ=k/2）。（依据：stmt:000053）\n12. G3 是简单图。四类边的端点类型分别是 v–A、U–A、A–B、B–B，彼此不同，故不同类的边互不重合；各类边的两端都是不同的顶点（类 (iv) 见下），无自环。类 (iii)：t 的取值集合 T={0,1,…,k−2s−2} 含 |T|=k−2s−1≥3 个元素（因 2s≤k−4），且 0≤t≤k−2<k，故 T 中元素模 k 两两不同；于是对每个 i，a_i 在 B 中的邻点 b_{i+t}（t∈T）两两不同；若 a_i b_{i+t}=a_{i'}b_{i'+t'}，则由 A∩B=∅ 得 i≡i' 与 i+t≡i'+t' (mod k)，故 t≡t' (mod k)，再由 0≤t,t'<k 得 t=t'，故类 (iii) 的边两两不同。类 (iv)：记步长集 L={±1,…,±s}∪{k/2}（模 k）。k 为偶数且 k≥4 ⇒ k/2 是满足 0<k/2<k 的整数，故 k/2≢0 (mod k)。当 s=0 时 L={k/2}，是 1 个非零剩余类，|L|=1=2s+1；当 s≥1 时，由 2s≤k−4 得 1≤s≤k/2−2<k/2，故对 1≤ℓ≤s：0<ℓ<k 且 0<2ℓ≤2s<k ⇒ ℓ≢−ℓ (mod k)，ℓ≢0 且 −ℓ≢0 (mod k)，又 0<k/2−ℓ<k/2<k 与 0<k/2+ℓ<k ⇒ k/2≢±ℓ (mod k)；故 ±1,…,±s 与 k/2 是 2s+1 个模 k 两两不同且非零的剩余类，|L|=2s+1。综上，两种情形下 L 都是 2s+1 个模 k 两两不同且非零的剩余类。于是对每个 i，b_i 在 B 中的邻点 b_{i+ℓ}（ℓ∈L）是 2s+1 个互不相同的顶点，且都不等于 b_i（因 ℓ≢0 mod k）；若 {b_i,b_{i+ℓ}}={b_{i'},b_{i'+ℓ'}}（ℓ,ℓ'∈L），则 i'≡i 且 ℓ'≡ℓ，或 i'≡i+ℓ 且 i'+ℓ'≡i 即 ℓ'≡−ℓ；两种情形给出同一对顶点，故类 (iv) 无重边、无自环。综上 G3 是简单图。（依据：stmt:000053）\n13. G3 是 k-正则图。逐点统计度数：v 由 (i) 的邻点恰为所有 a_i（k 个），度数为 k；a_i 的邻点来自 (i) 的 v（1 个）、(ii) 的全体 u_j（2s 个）、(iii) 的 b_{i+t}（t∈T，k−2s−1 个），三组分别落在 {v}、U、B 中，两两不交且组内顶点互异，故度数为 1+2s+(k−2s−1)=k；u_j 由 (ii) 的邻点恰为全体 a_i（k 个），其余三类边端点不含 u_j，度数为 k；b_i 由 (iii) 在 A 中的邻点为 a_{i−t}（t∈T）共 k−2s−1 个互异顶点，由 (iv) 在 B 中的邻点为 b_{i+ℓ}（ℓ∈L）共 2s+1 个互异顶点，且 A∩B=∅，故度数为 (k−2s−1)+(2s+1)=k。故 G3 每个顶点度数都等于 k。（依据：stmt:000053）\n14. G3 连通：由 (i)，v 与每个 a_i 相邻；由 (ii)，每个 u_j 与 a_0 相邻；由 (iii)，取 t=0（因 |T|=k−2s−1≥3，故 0∈T），得 b_i 与 a_i 相邻。故 u_j—a_0—v、b_i—a_i—v 都是 G3 中的路，所有顶点都在 v 的连通分支内，G3 连通。（依据：stmt:000053）\n15. G3 无桥：反设 e 是 G3 的一条桥，取 G3−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G3−e 中的边都留在 C 内。于是 C 中各点在 G3−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G3−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G3 无桥。（依据：stmt:000053）\n16. G3 的顶点 v 不属于任何三角形：由边的定义，以 v 为端点的边只有 (i) 类的 v a_i，故 N(v)=A={a_i : i∈Z_k}。A 是独立集：四类边 (i)–(iv) 中没有一条两端都在 A 内——(i) 两端为 v 与 a_i（v∉A），(ii) 两端为 u_j 与 a_i（u_j∈U），(iii) 两端为 a_i 与 b_{i+t}（b_{i+t}∈B），(iv) 两端都在 B 内。若 v 属于某个三角形 {v,x,y}，则 x,y∈N(v)=A 且 xy 是 G3 的边，与 A 是独立集矛盾。故 v 不属于 G3 的任何三角形。（依据：stmt:000005、stmt:000047）\n17. 覆盖性：设 n≥4、2≤k≤n/2、nk 为偶数。若 n 为偶数：m=n/2≥2 且 2≤k≤n/2=m，故情形一（G1）适用，给出 n 顶点简单连通无桥 k-正则图且无三角形。若 n 为奇数：由 nk 为偶数得 k 为偶数；由 k≤n/2 与 n 为奇数得 k≤(n−1)/2，即 2k+1≤n。若 n≥3k−2，则情形二（G2）的条件（n 奇、k 偶且 k≥2、n≥3k−2）全部满足，适用；若 n<3k−2，即 n≤3k−3，则 2k+1≤n≤3k−3，由 2k+1≤3k−3 得 k≥4，连同 k 为偶数，情形三（G3）的条件全部满足，适用。子情形 n≥3k−2 与 n≤3k−3 互斥且穷尽。故对一切满足题设的 (n,k)，情形一、二、三中至少有一个适用。（依据：stmt:000053）\n18. 结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情形一、二：G1、G2 不含三角形，任取顶点即可；情形三：取 v）。由 stmt:000064：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。已有一个顶点不属于任何三角形，故右端不成立，从而左端不成立：不存在 G 的定向 D 使 G 的每个顶点属于 D 的某个有向 3-圈，即 G 没有全局三角定向。命题得证。（依据：stmt:000064、stmt:000049、stmt:000002）",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000004.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000002、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000053）\n2. 情形一：n 为偶数。令 m=n/2。由 n≥4 得 m≥2；由 k≤n/2 得 k≤m。取两个互不相交的集合 A={a_i : i∈Z_m} 与 B={b_i : i∈Z_m}，令 G1 的顶点集为 A∪B（|A∪B|=2m=n），边集 E(G1)={{a_i,b_{i+j}} : i∈Z_m，j=0,1,…,k−1}，下标模 m。因 0≤j≤k−1≤m−1，各 j=0,…,k−1 是模 m 两两不同的剩余类，故边集有定义。（依据：stmt:000053）\n3. G1 是简单图且是 k-正则图：若 {a_i,b_{i+j}}={a_{i'},b_{i'+j'}}，由 A∩B=∅ 得 i≡i' 且 i+j≡i'+j' (mod m)，从而 j≡j' (mod m)，再由 0≤j,j'≤m−1 得 j=j'；故不同 (i,j) 给出不同的边，每条边连接 A 与 B 中各一点，无自环、无重边，G1 简单。对每个 i，a_i 的邻点为 b_i,…,b_{i+k−1} 共 k 个互异顶点；对每个 t，b_t 的邻点为 a_{t−j}（j=0,…,k−1）共 k 个互异顶点；故每个顶点度数为 k，G1 是 k-正则图。（依据：stmt:000053）\n4. G1 连通：因 k≥2，j=0 与 j=1 都在取值范围内，故对每个 i∈Z_m 有边 a_i b_i 与 a_i b_{i+1}；于是 a_i—b_{i+1}—a_{i+1} 是连结 a_i 与 a_{i+1} 的路。沿 i=0,1,…,m−1 依次连结，所有 a_i 属于同一连通分支；又每个 b_i 与 a_i 相邻，故全部 2m 个顶点属于同一连通分支，G1 连通。（依据：stmt:000053）\n5. G1 无三角形：G1 的每条边都恰有一个端点在 A、一个端点在 B，故 A 内、B 内都没有边。若三点集 {x,y,z} 两两相邻，则其中至少两点同属 A 或同属 B（三个顶点只落在 A、B 两类中），与 A 内、B 内无边矛盾。故 G1 不含三角形，从而 G1 的每个顶点都不属于任何三角形。（依据：stmt:000005）\n6. G1 无桥：设 e 是 G1 的任一边，可记 e=uv，u∈A，v∈B。反设 e 是桥，则 G1−e 不连通；删去一条边至多使连通分支数增加 1，故 G1−e 恰有两个连通分支。取含 u 的分支 C（顶点集也记为 C），则 v∉C。记 X=C∩A，Y=C∩B。因 C 是 G1−e 的连通分支，C 中顶点在 G1−e 中的邻点都仍在 C 中：每个 x∈X∖{u} 的度数为 k，u 的度数为 k−1，故 X 中各点在 G1−e[C] 中的度数和为 k|X|−1；每个 y∈Y 都有 y≠v，故 Y 中各点在 G1−e[C] 中的度数和为 k|Y|。另一方面 G1−e[C] 的每条边恰有一个端点在 X、一个端点在 Y（G1 的部为 A、B），故这两个度数和都等于 |E(G1−e[C])|。于是 k|X|−1=k|Y|，即 k(|X|−|Y|)=1，与 k≥2 矛盾。故 e 不是桥；由 e 任意，G1 无桥。（依据：stmt:000053）\n7. 情形二：n 为奇数、k 为偶数且 n≥3k−2。令 O={1,3,…,k−1}（k 为偶数，故 |O|=k/2），置 S={±a mod n : a∈O}⊆Z_n。整数集合 {±1,±3,…,±(k−1)} 含 k 个两两不同的非零整数，任意两者的差的绝对值不超过 2(k−1)=2k−2<n（因 n≥3k−2>2k−2）；故这 k 个整数模 n 的剩余类两两不同，且都不等于 0（因 0<|±a|≤k−1<n）；所以 |S|=k 且 0∉S。定义图 G2：顶点集为 Z_n，两顶点 x,y 相邻当且仅当 x−y∈S。由 S=−S 及 0∉S，该关系对称且无自环，给出简单无向图；对每个 x，其邻点为 x+s（s∈S），共 k 个互异顶点，故 G2 是 k-正则图。（依据：stmt:000053）\n8. G2 连通：k 为偶数且 k≥2，故 1∈O，于是 1∈S。对每个 x∈Z_n 有边 x~(x+1)，故 0,1,…,n−1 依次相连，G2 连通。（依据：stmt:000053）\n9. G2 无桥：设 e 是 G2 的任一边，反设 e 是桥，取 G2−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G2−e 中的边都留在 C 内。于是 C 中各点在 G2−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G2−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G2 无桥。（依据：stmt:000053）\n10. G2 无三角形：反设 x,y,z 是 G2 中两两相邻的三个互异顶点。令 α=y−x，β=z−y，γ=x−z（在 Z_n 中），则 α,β,γ∈S 且 α+β+γ=0（在 Z_n 中）。取整数 α',β',γ'，使 α'≡α、β'≡β、γ'≡γ (mod n) 且 α',β',γ'∈{±1,±3,…,±(k−1)}（由 S 的定义可取）。则 α'+β'+γ'≡0 (mod n)；三个奇数之和为奇数；又 |α'+β'+γ'|≤3(k−1)=3k−3<n（因 n≥3k−2）。绝对值小于 n 且模 n 为 0 的整数只有 0，故 α'+β'+γ'=0，与它为奇数矛盾。故 G2 不含三角形，从而 G2 的每个顶点不属于任何三角形。（依据：stmt:000005）\n11. 情形三：n 为奇数、k 为偶数且 k≥4，2k+1≤n≤3k−3。令 r=n−2k，s=(r−1)/2。因 r=n−2k≥1 为奇数（奇数减偶数），故 s≥0 为整数；又 r≤k−3，故 2s=r−1≤k−4，即 2s+1≤k−3<k。构造 G3：顶点集 V={v}⊔A⊔U⊔B，其中 A={a_i : i∈Z_k}，B={b_i : i∈Z_k}，U={u_j : j∈Z_{2s}}（s=0 时 U=∅，指标集 Z_0 为空），四部分两两不交；|V|=1+k+k+2s=2k+2s+1=2k+r=n。边集由四类构成：(i) v a_i（所有 i∈Z_k）；(ii) u_j a_i（所有 j∈Z_{2s}、i∈Z_k；s=0 时此类无边）；(iii) a_i b_{i+t}（所有 i∈Z_k、t=0,1,…,k−2s−2）；(iv) b_i b_{i+ℓ}（所有 i∈Z_k、ℓ∈{1,…,s}∪{−1,…,−s}∪{k/2}；s=0 时只取 ℓ=k/2）。（依据：stmt:000053）\n12. G3 是简单图。四类边的端点类型分别是 v–A、U–A、A–B、B–B，彼此不同，故不同类的边互不重合；各类边的两端都是不同的顶点（类 (iv) 见下），无自环。类 (iii)：t 的取值集合 T={0,1,…,k−2s−2} 含 |T|=k−2s−1≥3 个元素（因 2s≤k−4），且 0≤t≤k−2<k，故 T 中元素模 k 两两不同；于是对每个 i，a_i 在 B 中的邻点 b_{i+t}（t∈T）两两不同；若 a_i b_{i+t}=a_{i'}b_{i'+t'}，则由 A∩B=∅ 得 i≡i' 与 i+t≡i'+t' (mod k)，故 t≡t' (mod k)，再由 0≤t,t'<k 得 t=t'，故类 (iii) 的边两两不同。类 (iv)：记步长集 L={±1,…,±s}∪{k/2}（模 k）。k 为偶数且 k≥4 ⇒ k/2 是满足 0<k/2<k 的整数，故 k/2≢0 (mod k)。当 s=0 时 L={k/2}，是 1 个非零剩余类，|L|=1=2s+1；当 s≥1 时，由 2s≤k−4 得 1≤s≤k/2−2<k/2，故对 1≤ℓ≤s：0<ℓ<k 且 0<2ℓ≤2s<k ⇒ ℓ≢−ℓ (mod k)，ℓ≢0 且 −ℓ≢0 (mod k)，又 0<k/2−ℓ<k/2<k 与 0<k/2+ℓ<k ⇒ k/2≢±ℓ (mod k)；故 ±1,…,±s 与 k/2 是 2s+1 个模 k 两两不同且非零的剩余类，|L|=2s+1。综上，两种情形下 L 都是 2s+1 个模 k 两两不同且非零的剩余类。于是对每个 i，b_i 在 B 中的邻点 b_{i+ℓ}（ℓ∈L）是 2s+1 个互不相同的顶点，且都不等于 b_i（因 ℓ≢0 mod k）；若 {b_i,b_{i+ℓ}}={b_{i'},b_{i'+ℓ'}}（ℓ,ℓ'∈L），则 i'≡i 且 ℓ'≡ℓ，或 i'≡i+ℓ 且 i'+ℓ'≡i 即 ℓ'≡−ℓ；两种情形给出同一对顶点，故类 (iv) 无重边、无自环。综上 G3 是简单图。（依据：stmt:000053）\n13. G3 是 k-正则图。逐点统计度数：v 由 (i) 的邻点恰为所有 a_i（k 个），度数为 k；a_i 的邻点来自 (i) 的 v（1 个）、(ii) 的全体 u_j（2s 个）、(iii) 的 b_{i+t}（t∈T，k−2s−1 个），三组分别落在 {v}、U、B 中，两两不交且组内顶点互异，故度数为 1+2s+(k−2s−1)=k；u_j 由 (ii) 的邻点恰为全体 a_i（k 个），其余三类边端点不含 u_j，度数为 k；b_i 由 (iii) 在 A 中的邻点为 a_{i−t}（t∈T）共 k−2s−1 个互异顶点，由 (iv) 在 B 中的邻点为 b_{i+ℓ}（ℓ∈L）共 2s+1 个互异顶点，且 A∩B=∅，故度数为 (k−2s−1)+(2s+1)=k。故 G3 每个顶点度数都等于 k。（依据：stmt:000053）\n14. G3 连通：由 (i)，v 与每个 a_i 相邻；由 (ii)，每个 u_j 与 a_0 相邻；由 (iii)，取 t=0（因 |T|=k−2s−1≥3，故 0∈T），得 b_i 与 a_i 相邻。故 u_j—a_0—v、b_i—a_i—v 都是 G3 中的路，所有顶点都在 v 的连通分支内，G3 连通。（依据：stmt:000053）\n15. G3 无桥：反设 e 是 G3 的一条桥，取 G3−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G3−e 中的边都留在 C 内。于是 C 中各点在 G3−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G3−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G3 无桥。（依据：stmt:000053）\n16. G3 的顶点 v 不属于任何三角形：由边的定义，以 v 为端点的边只有 (i) 类的 v a_i，故 N(v)=A={a_i : i∈Z_k}。A 是独立集：四类边 (i)–(iv) 中没有一条两端都在 A 内——(i) 两端为 v 与 a_i（v∉A），(ii) 两端为 u_j 与 a_i（u_j∈U），(iii) 两端为 a_i 与 b_{i+t}（b_{i+t}∈B），(iv) 两端都在 B 内。若 v 属于某个三角形 {v,x,y}，则 x,y∈N(v)=A 且 xy 是 G3 的边，与 A 是独立集矛盾。故 v 不属于 G3 的任何三角形。（依据：stmt:000005、stmt:000047）\n17. 覆盖性：设 n≥4、2≤k≤n/2、nk 为偶数。若 n 为偶数：m=n/2≥2 且 2≤k≤n/2=m，故情形一（G1）适用，给出 n 顶点简单连通无桥 k-正则图且无三角形。若 n 为奇数：由 nk 为偶数得 k 为偶数；由 k≤n/2 与 n 为奇数得 k≤(n−1)/2，即 2k+1≤n。若 n≥3k−2，则情形二（G2）的条件（n 奇、k 偶且 k≥2、n≥3k−2）全部满足，适用；若 n<3k−2，即 n≤3k−3，则 2k+1≤n≤3k−3，由 2k+1≤3k−3 得 k≥4，连同 k 为偶数，情形三（G3）的条件全部满足，适用。子情形 n≥3k−2 与 n≤3k−3 互斥且穷尽。故对一切满足题设的 (n,k)，情形一、二、三中至少有一个适用。（依据：stmt:000053）\n18. 结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情形一、二：G1、G2 不含三角形，任取顶点即可；情形三：取 v）。由 stmt:000064：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。已有一个顶点不属于任何三角形，故右端不成立，从而左端不成立：不存在 G 的定向 D 使 G 的每个顶点属于 D 的某个有向 3-圈，即 G 没有全局三角定向。命题得证。（依据：stmt:000064、stmt:000049、stmt:000002）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "u-000013",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/pending/2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f.jsonl#u-000013",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f",
+                "manuscript": "manuscripts/F/f-proof-000004.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "1": false
+              },
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [
+            "000002",
+            "000003",
+            "000005",
+            "000022",
+            "000047",
+            "000049",
+            "000053",
+            "000064"
+          ],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "manuscripts/F/f-proof-000004.md"
+          },
+          "created_at": "2026-12-22T20:51:42+08:00",
+          "created_by": "t-000505",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "存在无全局三角定向的连通无桥 k-正则图",
+            "same_as": "",
+            "basis": "条件：本条为 n≥4、2≤k≤n/2 且 nk 为偶数；候选 000066、000067 为 k>n/2，候选 000000 限定 n∈{4,5,6}，候选 000064 为任意有限简单无向图，均不一致（条件范围或强弱不同）。；结论：本条断言存在一个含不属于任何三角形的顶点的连通无桥 k-正则图，从而不存在全局三角定向；候选 000066 断言每个顶点都在三角形中，候选 000067 断言存在全局三角定向，候选 000000 是计数结论，候选 000064 是全局三角定向存在性的充要刻画，均不一致。；条件与结论均不一致，故判 different。；本条在 2≤k≤n/2 条件下断言存在含非三角形顶点的连通无桥 k-正则图且无全局三角定向，所给候选要么条件为 k>n/2，要么限定 n∈{4,5,6}，要么是任意有限图的一般刻画，条件与结论均不一致。",
+            "reason": "本条在 2≤k≤n/2 条件下断言存在含非三角形顶点的连通无桥 k-正则图且无全局三角定向，所给候选要么条件为 k>n/2，要么限定 n∈{4,5,6}，要么是任意有限图的一般刻画，条件与结论均不一致。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-22T20:51:42+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "F"
+          ],
+          "proof_author_codes": [
+            "t-000467"
+          ],
+          "proof_no": 1,
+          "proof_sha256": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f",
+          "manuscript_id": "000004",
+          "manuscript_family": "f-proof",
+          "manuscripts": {
+            "1": "manuscripts/F/f-proof-000004.md"
+          },
+          "manuscript_sha256": {
+            "1": "67315aabdc15efdf53447ecfd7f28e7811ff5c7a77a695cf846f98fd5083f794"
+          },
+          "_grade_recomputed": {
+            "checked": true,
+            "from": "conjecture",
+            "to": "pre_theorem",
+            "from_kind": "heuristic",
+            "to_kind": "proof_review",
+            "channel": "text",
+            "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+            "basis": "verifications/pending/2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f.jsonl#u-000013",
+            "proof_no": 1,
+            "at": "2026-12-22T20:51:42+08:00"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000068",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 7
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 49664,
+        "prompt_cache_miss_tokens": 4494,
+        "tokens_in": 54158,
+        "tokens_out": 12024,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000958"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000068",
+          "limit": 20
+        },
+        "why": "看这条在册命题的既往审校史（有无 fault / defect_scope 归类），防重送闸"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 2,
+          "items": [
+            {
+              "at": "2026-12-22T20:46:07+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000004.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000004.md",
+              "object_sha256": "8783d337180d358f044b165a1ad149ae992f1f748af2df5a926aefd20838fa7e",
+              "producer_code": "t-000467",
+              "producer_name": "F-low1",
+              "producer_role": "F",
+              "proof_chars": 5982,
+              "proof_sha256": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f",
+              "quote": "",
+              "review_call": "8cd35a0118c5",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000489",
+              "reviewer_task_id": "t-000489",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "沿假设、构造、正则性、连通性、无桥性、顶点不入三角形、情形覆盖与结尾逆否逐条重读，并核过 n=2k+1、s=0、B 内部 k/2 步长等边界，未发现需改之处。",
+                  "findings 为空"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 1486,
+                  "charged": true,
+                  "ledger": "001544",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "6aafec210d51beb5e686ab404a7fd85492b297c611974d1c3201ce61bb355cfa",
+                  "tokens": 2212,
+                  "usd": 0.000515
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"沿假设、构造、正则性、连通性、无桥性、顶点不入三角形、情形覆盖与结尾逆否逐条重读，并核过 n=2k+1、s=0、B 内部 k/2 步长等边界，未发现需改之处。\", \"findings\": [], \"citation_checks\": []}"
+                },
+                "proof_no": 1,
+                "reason": "V 回复称已逐条重读假设、构造、正则性、连通性、无桥性、情形覆盖与结尾逆否并核对边界，未发现需改之处，且 findings 为空，未指出任何缺陷。",
+                "refused": "",
+                "report_gap": "未记录反例尝试的位置与结果",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000068",
+              "stmt_id": "000068",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000012",
+              "verifier": "agent-V-V2",
+              "why": "沿假设、构造、正则性、连通性、无桥性、顶点不入三角形、情形覆盖与结尾逆否逐条重读，并核过 n=2k+1、s=0、B 内部 k/2 步长等边界，未发现需改之处。",
+              "path_group": 1,
+              "claimed_at": "2026-12-22T20:51:42+08:00"
+            },
+            {
+              "at": "2026-12-22T20:47:08+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000004.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000004.md",
+              "object_sha256": "8783d337180d358f044b165a1ad149ae992f1f748af2df5a926aefd20838fa7e",
+              "producer_code": "t-000467",
+              "producer_name": "F-low1",
+              "producer_role": "F",
+              "proof_chars": 5982,
+              "proof_sha256": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f",
+              "quote": "",
+              "review_call": "8cd35a0118c5",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "t-000489",
+              "reviewer_task_id": "t-000489",
+              "round": 2,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "\"逐关重读未发现要改之处\"",
+                  "\"三种构造的简单性、k-正则性、连通性及无桥性均由同段计数或奇偶矛盾推出\"",
+                  "\"边界情形（非偶 n 的 k=2、n=3k−2/3k−3、s=0 时 U 为空、k=m 的完全二部情形）在步骤12–17均被覆盖\"",
+                  "\"尝试在 G3 的 s=0 与步长 k/2 处找反例，核对后度数与顶点数仍相符\"",
+                  "\"findings\": []"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 1499,
+                  "charged": true,
+                  "ledger": "001557",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "76efd59a0fbb0b9d2975d1cf11661e3d70749e8e235d47ae0f2d7f0a5d984ecc",
+                  "tokens": 2133,
+                  "usd": 0.000413
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"逐关重读未发现要改之处：假设与记号在步骤1–2、7、11中均有显式定义；三种构造的简单性、k-正则性、连通性及无桥性均由同段计数或奇偶矛盾推出；边界情形（非偶 n 的 k=2、n=3k−2/3k−3、s=0 时 U 为空、k=m 的完全二部情形）在步骤12–17均被覆盖；步骤18只需“全局三角定向⇒每顶点在三角形中”这一方向，由已列引用成立；类(iv)中正负步长重复参数只表示同一无向边，不产生重边。尝试在 G3 的 s=0 与步长 k/2 处找反例，核对后度数与顶点数仍相符。\", \"findings\": [], \"citation_checks\": []}"
+                },
+                "proof_no": 1,
+                "reason": "回复逐关列出了假设/记号定义、三种构造的性质推出、边界情形覆盖、步骤18引用、类(iv) 重边问题，并记录了反例尝试及其核对结果，未指出任何缺陷，属于真正走查过后的「未发现问题」。",
+                "refused": "",
+                "report_gap": "citation_checks 为空数组，虽然 why 里提到「步骤18只需…由已列引用成立」，但没有记下具体核对了哪些引用条目",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000068",
+              "stmt_id": "000068",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000013",
+              "verifier": "agent-V-V2",
+              "why": "逐关重读未发现要改之处：假设与记号在步骤1–2、7、11中均有显式定义；三种构造的简单性、k-正则性、连通性及无桥性均由同段计数或奇偶矛盾推出；边界情形（非偶 n 的 k=2、n=3k−2/3k−3、s=0 时 U 为空、k=m 的完全二部情形）在步骤12–17均被覆盖；步骤18只需“全局三角定向⇒每顶点在三角形中”这一方向，由已列引用成立；类(iv)中正负步长重复参数只表示同一无向边，不产生重边。尝试在 G3 的 s=0 与步长 k/2 处找反例，核对后度数与顶点数仍相符。",
+              "path_group": 1,
+              "claimed_at": "2026-12-22T20:51:42+08:00"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 2 行验证台账"
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 verify.list_verifications 成功：2。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 7,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 8,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 verify.list_verifications 成功：2。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 7,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              7,
+              8
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000958"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "f-proof-000015",
+          "path": "data",
+          "include": "*.json",
+          "limit": 50
+        },
+        "why": "确认这条在册命题行是否已指向新稿 f-proof-000015.md（决定 verify_proof 带不带 statement_id：带号走 000068 在册档，不带走未在册 pending 签）"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "f-proof-000015",
+          "path": "data",
+          "matches": [
+            {
+              "path": "data/attack_plans.json",
+              "line": 5367,
+              "text": "\"detail\": \"论证（（未声明））：18 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；手稿登记：`manuscripts/F/f-proof-000015.md`（一稿一份，正文 sha 3817b6a52c27…）；在册 `stmt:000068`（档位 `heuristic`）；登记那一刻手上的稿：`manuscript_source=param`、7257 字、依赖段 8 行、正文引用 8 条；V 签：待签（这一份正文还没有一份能算数的签（state=unsigned）：这一版（3817b6a52c27…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\\\"V\\\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000015.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动…"
+            },
+            {
+              "path": "data/attack_plans.json",
+              "line": 5625,
+              "text": "\"manuscript_path\": \"manuscripts/F/f-proof-000015.md\","
+            },
+            {
+              "path": "data/attack_plans.json",
+              "line": 5630,
+              "text": "\"manuscript\": \"manuscripts/F/f-proof-000015.md\","
+            },
+            {
+              "path": "data/attack_plans.json",
+              "line": 5636,
+              "text": "\"why\": \"同一份正文（`manuscripts/F/f-proof-000015.md` / 3817b6a52c27…）共送审 0 次、0 轮；按轮的性质：（没有轮）\","
+            },
+            {
+              "path": "data/conjectures.json",
+              "line": 287,
+              "text": "\"origin\": \"f-manuscript:manuscripts/F/f-proof-000015.md\","
+            },
+            {
+              "path": "data/tasks.json",
+              "line": 34908,
+              "text": "\"detail\": \"时间到：等 V1 对 manuscripts/F/f-proof-000015.md 出「成立」签（verification 结论 + 签块落回该稿）｜等了 6 秒（起于 09:02:20，到于 09:02:25）\","
+            }
+          ],
+          "lines": [
+            "data/attack_plans.json:5367: \"detail\": \"论证（（未声明））：18 步；这一轮是论证不是机器核验 ⇒ 子目标不关闭（FC-22）；手稿登记：`manuscripts/F/f-proof-000015.md`（一稿一份，正文 sha 3817b6a52c27…）；在册 `stmt:000068`（档位 `heuristic`）；登记那一刻手上的稿：`manuscript_source=param`、7257 字、依赖段 8 行、正文引用 8 条；V 签：待签（这一份正文还没有一份能算数的签（state=unsigned）：这一版（3817b6a52c27…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差） —— 没签 ⇒ 这一趟不算交差；下一步：派 V 审这一份（`framework_summon` 形状：`role=\\\"V\\\"`，`task` 写清「审这一份证明稿 manuscripts/F/f-proof-000015.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报；秘书洗稿（secretary-F）：依赖面本来就合规（未改动…",
+            "data/attack_plans.json:5625: \"manuscript_path\": \"manuscripts/F/f-proof-000015.md\",",
+            "data/attack_plans.json:5630: \"manuscript\": \"manuscripts/F/f-proof-000015.md\",",
+            "data/attack_plans.json:5636: \"why\": \"同一份正文（`manuscripts/F/f-proof-000015.md` / 3817b6a52c27…）共送审 0 次、0 轮；按轮的性质：（没有轮）\",",
+            "data/conjectures.json:287: \"origin\": \"f-manuscript:manuscripts/F/f-proof-000015.md\",",
+            "data/tasks.json:34908: \"detail\": \"时间到：等 V1 对 manuscripts/F/f-proof-000015.md 出「成立」签（verification 结论 + 签块落回该稿）｜等了 6 秒（起于 09:02:20，到于 09:02:25）\","
+          ],
+          "total": 6,
+          "truncated": false,
+          "scanned": 53,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 20
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 6,
+          "truncated": false,
+          "scanned": 53,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 20
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 53376,
+        "prompt_cache_miss_tokens": 8255,
+        "tokens_in": 61631,
+        "tokens_out": 9663,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000958"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "status": "active"
+          },
+          "limit": 200,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind"
+          ]
+        },
+        "why": "确认被引面 8 条（000071、000003、000005、000022、000047、000049、000072、000064）都是 active（非 abandoned），不是引到已作废条目"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000000",
+              "label": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k",
+              "kind": "conjecture"
+            },
+            {
+              "stmt_id": "000001",
+              "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "theorem"
+            },
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000005",
+              "label": "triangle",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000022",
+              "label": "strongly connected triangle",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000024",
+              "label": "extremal families",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000025",
+              "label": "compatible orientations",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000026",
+              "label": "D(G, K↻3)",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000030",
+              "label": "clique",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000032",
+              "label": "neighbors of v in W",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000035",
+              "label": "K4-free graph",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000036",
+              "label": "K−4 graph",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000037",
+              "label": "disjoint cliques",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000038",
+              "label": "K↻3-free orientation",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000039",
+              "label": "complete tripartite graph",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000041",
+              "label": "matching",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000042",
+              "label": "vertex-disjoint triangles",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000043",
+              "label": "clique number",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000044",
+              "label": "Mantel’s Theorem",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000045",
+              "label": "Tur´an’s Theorem",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000046",
+              "label": "K3-free graph",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000047",
+              "label": "independent set",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000048",
+              "label": "maximum matching",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000049",
+              "label": "orientations of graphs",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000050",
+              "label": "strongly connected tournaments",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000064",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "kind": "proposition"
+            },
+            {
+              "stmt_id": "000065",
+              "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+              "kind": "theorem"
+            },
+            {
+              "stmt_id": "000066",
+              "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+              "kind": "lemma"
+            },
+            {
+              "stmt_id": "000067",
+              "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+              "kind": "corollary"
+            },
+            {
+              "stmt_id": "000068",
+              "label": "存在无全局三角定向的连通无桥 k-正则图",
+              "kind": "theorem"
+            },
+            {
+              "stmt_id": "000070",
+              "label": "简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画",
+              "kind": "proposition"
+            },
+            {
+              "stmt_id": "000071",
+              "label": "oriented graph（定向图）",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000072",
+              "label": "regular graph（正则图）",
+              "kind": "concept"
+            },
+            {
+              "stmt_id": "000073",
+              "label": "n≤10 连通无桥正则图的三角定向存在性",
+              "kind": "theorem"
+            }
+          ],
+          "total": 34,
+          "returned": 34,
+          "limit": 200,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 34,
+          "returned": 34,
+          "offset": 0,
+          "limit": 200,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 60800,
+        "prompt_cache_miss_tokens": 2851,
+        "tokens_in": 63651,
+        "tokens_out": 11010,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000958"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000068",
+          "proof_manuscript": "manuscripts/F/f-proof-000015.md",
+          "why": "本稿稿号 000015，在册命题对应 stmt:000068（其 statement_full 与稿 ## 命题 逐字一致）；按写成的样子逐行走查完 18 步证明与 ## 依赖 表（假设/记号、三种构造的简单性-正则性-连通性-无桥性-无三角形性、情形覆盖与结尾逆否，边界 n=2k+1、s=0、k/2 步长、k=m 均核过），被引面 8 条在册（7 条 concept + 000064 pre_theorem active）。给两态结论并把签落回这一份稿（正文 sha=3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8）。"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": false,
+          "kind": "statement_manuscript_mismatch",
+          "statement_id": "000068",
+          "verification_id": "",
+          "verdict": "",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "",
+          "reason": "statement_manuscript_mismatch",
+          "detail": "stmt:000068 的第 1 份稿按这一行记的是 'manuscripts/F/f-proof-000004.md'，而这一趟传的 `proof_manuscript` 是 `manuscripts/F/f-proof-000015.md` ⇒ 不是同一份稿，不审、不落签（一个字节都不写）。V 签只能钉在稿文件上：号的归属是读数，签的对象必须是这一行自己记着的那一份稿（`statements.manuscripts[证明号]` 或 `manuscript_id` + `manuscript_family`）。处置：① 如果送审的是另一条命题的稿，请用那一条的 `statement_id` 重送；② 如果这一行确实该收这份稿，先让 B 把这一份稿收录进这一行（写对它那一格）再送。不要拿稿号相同但族不同的另一份稿来签（`b-proof-000002` 与 `f-proof-000002` 是两个不同的号）。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {},
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": "000068"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "000068",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 62848,
+        "prompt_cache_miss_tokens": 2714,
+        "tokens_in": 65562,
+        "tokens_out": 14205,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000958"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000015.md",
+          "why": "上一调用带 statement_id=000068 被 statement_manuscript_mismatch 挡下（那一行记的稿是 f-proof-000004.md）⇒ 本稿按未在册那一档送审（不给 statement_id），正文 sha=3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8，签按正文 sha 落 verifications/pending/；逐行走查 18 步证明与 ## 依赖 表已完成，两态结论：成立（findings 为空）"
+        },
+        "why": "已按写成的样子整体重读 18 步证明，六条角度逐条核过，无一处要改；走未在册路径让签得以按正文 sha 落位"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_unregistered_signed",
+          "statement_id": "",
+          "verification_id": "u-000047",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "manuscript_signed": true,
+            "manuscript_write": {
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "state": "written",
+              "path": "manuscripts/F/f-proof-000015.md",
+              "line": 4,
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 3,
+                "need": 3,
+                "proof_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+                "at": "2026-12-23T09:09:35+08:00",
+                "signer": "secretary:F",
+                "ledger": "verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8；时间=2026-12-23T09:09:35+08:00；签名者=secretary:F；台账=verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047；手稿号=000015",
+                "problem": "",
+                "manuscript_id": "000015",
+                "manuscript_key": "000015",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000015 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+              "signed_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+              "why": "签由收方秘书 secretary:F 落进 `manuscripts/F/f-proof-000015.md`（连续 3/3 成立；V 只颁发，不写块）"
+            },
+            "sign_issued": true,
+            "written": false,
+            "filed": "not_read_by_v",
+            "already_signed": false,
+            "reason": "签块在 `manuscripts/F/f-proof-000015.md` 第 4 行（未在册那一档：块上命题号=未在册、手稿号=这一份稿的稿号）",
+            "v_review": {},
+            "registration": {
+              "checked": true,
+              "state": "opened",
+              "key": "b-register@000015@3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+              "item_id": "t-000989",
+              "owner": "",
+              "owner_known": false,
+              "code": "",
+              "reason": "新开「必须收录」义务 t-000989（没有可判定的收件实例 ⇒ 按角色地址，由该角色的实例领取）",
+              "wake": {
+                "checked": true,
+                "state": "role_addressed",
+                "task_id": "",
+                "at": "",
+                "key": "b-awake@000015@3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+                "instance": "",
+                "instance_code": "",
+                "reason": "这一条按角色地址落在板上（b-awake@000015@3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8）：盘上有 35 趟 B 的台账号，而没有点名收件实例 ⇒ 不按「唯一在飞 / 最近开始」挑一趟（该角色任一实例都能领，见 `Conductor.open_items_for`）"
+              },
+              "owner_instance": "",
+              "owner_source": "role",
+              "owner_instance_code": "",
+              "recipient_address": "",
+              "recipient_state": "unowned",
+              "owner_why": "没有可判定的收件实例 ⇒ 这一条按角色地址落在板上（不按「唯一在飞 / 最近开始」挑一趟）",
+              "problems": [],
+              "statement_id": ""
+            },
+            "signed_delivery": {
+              "checked": true,
+              "state": "dispatched",
+              "receipt": "delivered",
+              "item_id": "t-000990",
+              "key": "v-signed@e247cf82c43e",
+              "role": "F",
+              "parent_task_id": "t-000954",
+              "reason": "已投给 t-000954 的板项 t-000990",
+              "detail_path": "V 已经把签签进稿里：`manuscripts/F/f-proof-000015.md`\n- 稿路径：`manuscripts/F/f-proof-000015.md`\n- 正文 sha256：`3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8`\n- 签 id：`out/vsigns/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.json`\n- 签于：2026-12-23T09:09:35+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:F；台账：`verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047`\n- 门槛：3/3（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。\n",
+              "existing": false
+            }
+          },
+          "ledger": "verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047",
+          "reason": "（未在册）签由收方秘书 secretary:F 落进 `manuscripts/F/f-proof-000015.md`（连续 3/3 成立；V 只颁发，不写块）",
+          "detail": "签块由收方秘书落进了 `manuscripts/F/f-proof-000015.md`（连续 3/3 成立；背书台账 `verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047`）——B 收录这条命题时从稿上读到它、按正文 sha 认领；这里 `signed_bit3=False` 是诚实的：没有命题行可翻。没有命题号是这一档的常态（业主 2026-11-05：V 不假定有号，全签在稿上）。 收编义务：opened（新开「必须收录」义务 t-000989（没有可判定的收件实例 ⇒ 按角色地址，由该角色的实例领取））；已召唤/叫醒 B：role_addressed （时刻没读到）。这一条按角色地址落在板上（b-awake@000015@3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8）：盘上有 35 趟 B 的台账号，而没有点名收件实例 ⇒ 不按「唯一在飞 / 最近开始」挑一趟（该角色任一实例都能领，见 `Conductor.open_items_for`）",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "没问题",
+            "axis": "clean",
+            "unwired": false,
+            "reason": "V 逐段重读了假设、构造、简单性、正则性、连通性、无桥、无三角形与覆盖性及结论，并核对了情形划分、奇偶性论证与度数账、邻集独立性，未指出任何缺陷。",
+            "basis": [
+              "沿假设、构造、简单性、正则性、连通性、无桥、无三角形/单顶点不在三角形、覆盖性与结论逐段重读",
+              "并核对了三种情形对 n,k 的划分、奇偶性论证、G3 的度数账与 v 的邻集为独立集",
+              "未找到需改的步骤或措辞",
+              "\"findings\": []"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "004641",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 552,
+              "prompt_sha256": "3db5637fdc93d8dedf06933ade6ae097578058c41458dc61c3b5039ac05caa60",
+              "tokens": 2024,
+              "usd": 0.000754
+            },
+            "verdict": "成立",
+            "defect_step": null,
+            "fault_kind": "",
+            "fault_cause": "report_gap",
+            "report_gap": "未记录反例构造或反例尝试的过程",
+            "advisory_kind": "",
+            "statement_id": "",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"沿假设、构造、简单性、正则性、连通性、无桥、无三角形/单顶点不在三角形、覆盖性与结论逐段重读，并核对了三种情形对 n,k 的划分、奇偶性论证、G3 的度数账与 v 的邻集为独立集；未找到需改的步骤或措辞。\", \"findings\": [], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "成立",
+                "defect_step": null
+              }
+            },
+            "defect_scope": "",
+            "defect_step_basis": "",
+            "source": "secretary:v_reply_defect"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "",
+              "verification_id": "u-000045",
+              "at": "2026-12-23T09:07:09+08:00",
+              "proof_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+              "review_call": "e247cf82c43e",
+              "review_pass": 1,
+              "object_sha256": "5f46295f12247328b4660156e6ab4f4e8aef624f26c12fcef9ceec96cdc12866",
+              "object_path": "manuscripts/F/f-proof-000015.md"
+            },
+            {
+              "pass": 2,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "",
+              "verification_id": "u-000046",
+              "at": "2026-12-23T09:07:51+08:00",
+              "proof_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+              "review_call": "e247cf82c43e",
+              "review_pass": 2,
+              "object_sha256": "5f46295f12247328b4660156e6ab4f4e8aef624f26c12fcef9ceec96cdc12866",
+              "object_path": "manuscripts/F/f-proof-000015.md"
+            },
+            {
+              "pass": 3,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "signed",
+              "verification_id": "u-000047",
+              "at": "2026-12-23T09:09:35+08:00",
+              "proof_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+              "review_call": "e247cf82c43e",
+              "review_pass": 3,
+              "object_sha256": "5f46295f12247328b4660156e6ab4f4e8aef624f26c12fcef9ceec96cdc12866",
+              "object_path": "manuscripts/F/f-proof-000015.md"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 64768,
+        "prompt_cache_miss_tokens": 2624,
+        "tokens_in": 67392,
+        "tokens_out": 10155,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000958"
+    },
+    {
+      "index": 13,
+      "shape": "final",
+      "payload": {
+        "final": "审 manuscripts/F/f-proof-000015.md（稿号 000015，正文 sha=3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8）：结论 **成立**，findings 为空，defect_step=null。\n\n逐行走查（六条角度全过）：①前提——n≥4、2≤k≤n/2、nk 偶三条在步 2、7、11、17 均被真正用到，无偷偷加强（步 17 由 nk 偶 + n 奇推出 k 偶，由 k≤n/2 与 n 奇推出 2k+1≤n）；②计算——G1/G2/G3 的度数账、模 m / 模 n / 模 k 剩余类互异性、G3 步长集 L={±1,…,±s}∪{k/2} 的 |L|=2s+1 与两两不同、s=0 时 U=∅ 与 L={k/2} 的退化情形、k=m 的完全二部情形均核过；③逻辑——无桥论证的度数计数（G1 得 k|X|−1=k|Y| 矛盾；G2、G3 得偶/奇矛盾）、G2 无三角形的奇数和 α'+β'+γ'=0 与 |·|≤3k−3<n、G3 中 N(v)=A 为独立集，蕴含方向都对，情形划分 n 偶 / n 奇且 n≥3k−2 / 2k+1≤n≤3k−3 互斥且穷尽；④强度——结论与稿 ## 命题、在册 stmt:000068 statement_full 逐字一致（未更强）；⑤台账一致——被引面 8 条：concept 000071、000003、000005、000022、000047、000049、000072（均 active；已把 f-proof-000004 的两条 abandoned 引用 000002→000071、000053→000072 换成本档现行版）与 proposition 000064（pre_theorem，active），无一条 inadmissible，用法与原文条件结论一致；⑥依赖面——## 依赖 表 8 行覆盖正文所有「依据」标注（含步 1、5、10、16 的 000005、步 1、16 的 000047、步 18 的 000064/000049/000071），无该引未引。\n\n落档：verify.verify_proof(proof_manuscript=manuscripts/F/f-proof-000015.md) → kind=proof_unregistered_signed，verification_id=u-000047，台账 verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047；签块已由收方秘书 secretary:F 落进该稿第 4 行（连续 3/3 成立，signer=secretary:F，时间 2026-12-23T09:09:35+08:00）。\n\n两点须告知收方：1）先前带 statement_id=000068 的调用被 statement_manuscript_mismatch 挡下 —— 该在册行记的稿仍是 manuscripts/F/f-proof-000004.md，并非本稿；已按未在册档送审并签发，B 收录时按正文 sha 认领。2）框架已为新开「必须收录」义务 t-000989（按角色地址落给 B），请 B 把本稿收录进 stmt:000068 那一行。",
+        "evidence": [
+          "manuscripts/F/f-proof-000015.md",
+          "u-000047",
+          "verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047",
+          "u-000045",
+          "u-000046",
+          "stmt:000068",
+          "stmt:000064",
+          "stmt:000071",
+          "stmt:000072",
+          "t-000989"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 66560,
+        "prompt_cache_miss_tokens": 4577,
+        "tokens_in": 71137,
+        "tokens_out": 1312,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000958"
+    }
+  ],
+  "final": "审 manuscripts/F/f-proof-000015.md（稿号 000015，正文 sha=3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8）：结论 **成立**，findings 为空，defect_step=null。\n\n逐行走查（六条角度全过）：①前提——n≥4、2≤k≤n/2、nk 偶三条在步 2、7、11、17 均被真正用到，无偷偷加强（步 17 由 nk 偶 + n 奇推出 k 偶，由 k≤n/2 与 n 奇推出 2k+1≤n）；②计算——G1/G2/G3 的度数账、模 m / 模 n / 模 k 剩余类互异性、G3 步长集 L={±1,…,±s}∪{k/2} 的 |L|=2s+1 与两两不同、s=0 时 U=∅ 与 L={k/2} 的退化情形、k=m 的完全二部情形均核过；③逻辑——无桥论证的度数计数（G1 得 k|X|−1=k|Y| 矛盾；G2、G3 得偶/奇矛盾）、G2 无三角形的奇数和 α'+β'+γ'=0 与 |·|≤3k−3<n、G3 中 N(v)=A 为独立集，蕴含方向都对，情形划分 n 偶 / n 奇且 n≥3k−2 / 2k+1≤n≤3k−3 互斥且穷尽；④强度——结论与稿 ## 命题、在册 stmt:000068 statement_full 逐字一致（未更强）；⑤台账一致——被引面 8 条：concept 000071、000003、000005、000022、000047、000049、000072（均 active；已把 f-proof-000004 的两条 abandoned 引用 000002→000071、000053→000072 换成本档现行版）与 proposition 000064（pre_theorem，active），无一条 inadmissible，用法与原文条件结论一致；⑥依赖面——## 依赖 表 8 行覆盖正文所有「依据」标注（含步 1、5、10、16 的 000005、步 1、16 的 000047、步 18 的 000064/000049/000071），无该引未引。\n\n落档：verify.verify_proof(proof_manuscript=manuscripts/F/f-proof-000015.md) → kind=proof_unregistered_signed，verification_id=u-000047，台账 verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047；签块已由收方秘书 secretary:F 落进该稿第 4 行（连续 3/3 成立，signer=secretary:F，时间 2026-12-23T09:09:35+08:00）。\n\n两点须告知收方：1）先前带 statement_id=000068 的调用被 statement_manuscript_mismatch 挡下 —— 该在册行记的稿仍是 manuscripts/F/f-proof-000004.md，并非本稿；已按未在册档送审并签发，B 收录时按正文 sha 认领。2）框架已为新开「必须收录」义务 t-000989（按角色地址落给 B），请 B 把本稿收录进 stmt:000068 那一行。",
+  "evidence": [
+    "manuscripts/F/f-proof-000015.md",
+    "u-000047",
+    "verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047",
+    "u-000045",
+    "u-000046",
+    "stmt:000068",
+    "stmt:000064",
+    "stmt:000071",
+    "stmt:000072",
+    "t-000989"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 14,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 24,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p409",
+    "role": "V",
+    "prompt_sha256": "068425bd9c2c612068a939af2b1e00222ce11a7bc5a1d46bee7bc7d4975893d9",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 11,
+    "tokens_in": 615070,
+    "tokens_out": 87512,
+    "usd": 0.112735,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 11,
+    "no_request_calls": 0,
+    "hit": 573696,
+    "miss": 41374,
+    "unknown_calls": 0,
+    "tokens_in": 615070,
+    "hit_rate": 0.9327,
+    "mismatched_calls": 0,
+    "saved_usd": 0.150886,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 663.438,
+  "end_ts": "2026-12-23T09:10:09+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 2 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 573696 / 未命中 41374 token，命中率 93.3%（11 次调用）；按 modelcost 口径估算可省 约 0.150886 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000993（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "审 manuscripts/F/f-proof-000015.md（稿号 000015，正文 sha=3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8）：结论 **成立**，findings 为空，defect_step=null。\n\n逐行走查（六条角度全过）：①前提——n≥4、2≤k≤n/2、nk 偶三条在步 2、7、11、17 均被真正用到，无偷偷加强（步 17 由 nk 偶 + n 奇推出 k 偶，由 k≤n/2 与 n 奇推出 2k+1≤n）；②计算——G1/G2/G3 的度数账、模 m / 模 n / 模 k 剩余类互异性、G3 步长集 L={±1,…,±s}∪{k/2} 的 |L|=2s+1 与两两不同、s=0 时 U=∅ 与 L={k/2} 的退化情形、k=m 的完全二部情形均核过；③逻辑——无桥论证的度数计数（G1 得 k|X|−1=k|Y| 矛盾；G2、G3 得偶/奇矛盾）、G2 无三角形的奇数和 α'+β'+γ'=0 与 |·|≤3k−3<n、G3 中 N(v)=A 为独立集，蕴含方向都对，情形划分 n 偶 / n 奇且 n≥3k−2 / 2k+1≤n≤3k−3 互斥且穷尽；④强度——结论与稿 ## 命题、在册 stmt:000068 statement_full 逐字一致（未更强）；⑤台账一致——被引面 8 条：concept 000071、000003、000005、000022、000047、000049、000072（均 active；已把 f-proof-000004 的两条 abandoned 引用 000002→000071、000053→000072 换成本档现行版）与 proposition 000064（pre_theorem，active），无一条 inadmissible，用法与原文条件结论一致；⑥依赖面——## 依赖 表 8 行覆盖正文所有「依据」标注（含步 1、5、10、16 的 000005、步 1、16 的 000047、步 18 的 000064/000049/000071），无该引未引。\n\n落档：verify.verify_proof(proof_manuscript=manuscripts/F/f-proof-000015.md) → kind=proof_unregistered_signed，verification_id=u-000047，台账 verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047；签块已由收方秘书 secretary:F 落进该稿第 4 行（连续 3/3 成立，signer=secretary:F，时间 2026-12-23T09:09:35+08:00）。\n\n两点须告知收方：1）先前带 statement_id=000068 的调用被 statement_manuscript_mismatch 挡下 —— 该在册行记的稿仍是 manuscripts/F/f-proof-000004.md，并非本稿；已按未在册档送审并签发，B 收录时按正文 sha 认领。2）框架已为新开「必须收录」义务 t-000989（按角色地址落给 B），请 B 把本稿收录进 stmt:000068 那一行。",
+    "evidence": [
+      "manuscripts/F/f-proof-000015.md",
+      "u-000047",
+      "verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000047",
+      "u-000045",
+      "u-000046",
+      "stmt:000068",
+      "stmt:000064",
+      "stmt:000071",
+      "stmt:000072",
+      "t-000989"
+    ]
+  },
+  "task_id": "t-000958"
+}

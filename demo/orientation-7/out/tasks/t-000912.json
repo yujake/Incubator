@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T08:38:45+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 512,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已核实：8 条（不是 7 条）指向 abandoned 概念 000002/000053 的 definition 依赖边已全部改挂到 active 的 stmt:000071（oriented graph）/ stmt:000072（regular graph），旧边已删、新边已落，G 可立即重调 doc.write_mapping + doc.paper_compile。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\D-20261223-083845-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 20, \"stop_reason\": \"final\", \"summons\": [\"B\"]}",
+ "payload_sha256": "ce6ab40855c943f1bda765b593557ee88502128ec142f22acf8909ff42f7e8a7",
+ "readings": {},
+ "role": "D",
+ "status": "done",
+ "task_id": "t-000912"
+}

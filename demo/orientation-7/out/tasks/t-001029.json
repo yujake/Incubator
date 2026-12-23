@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:31:39+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1692,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"stmt:000064（稿 manuscripts/B/b-proof-000097.md，正文 sha 4fb58f557825ed357b4b2bc31009b07a244c77080423a5c8b114a4d12c62e29c）复核完成：判「成立」，findings 为空，defect_step 为 null。逐关核对：① 仅当方向——由 D 中有向 3-圈 v→a→b→v 的三条边 va,ab,bv∈E 直接得 {v,a,b} 是 G 的三角形，逐顶点成立；② 当方向——贪心不变式 (I) 初始空真；扩充步中未覆盖顶点 v 不在任何 T∈𝒯 的顶点集内 ⇒ 与 v 关联的边都不在 F（va,vb∉F），情形 i（ab∉F）与情形 ii（ab∈F，交换 a,b 后可设 a→b，定 v→a、b→v，得 a→b→v→a）两种情形都保持 (I) 且新增覆盖 v；③ 终止——覆盖顶点集严格增大且 V 有限，至多 |V| 步，终止时必全覆盖（否则仍可扩充）；④ 定向延拓——F 沿用 (I) 的方向，E∖F 任取方向不影响任一 T∈𝒯 的有向 3-圈；⑤ 依赖面——4 条被引（stmt:000005/000071/000003/000022）都是 concept 类定义，用法与定义一致，四项 citation_checks 全 consistent，citation_gate ok；statement_scope_gate 不适用（台账无 defect_scope=statement 的 fault 行），无重送闸阻挡；重送闸/命题层 fault：无。验证记录落 verifications/000064.jsonl#v-000003；台账读数 sign_issuance 显示 decision=签发、issued=true、landed=true，签块已落回 manuscripts/B/b-proof-000097.md（落盘后重登记 sha 12e6cf2b…）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-093139-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 7, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "639197bc1c581bda55e5ae2c37f0dca184fe8856c9cc97998576c1eacfb678d2",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-001029"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:22:58+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3613,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"算完了：重出一份 proof_chain 报告 **report:000008**（manuscripts/C/c-analysis-000008.md，kind=proof_chain，created_by agent-C，payload.stats: targets=5 / nodes=12 / roots=7 / choices=0 / bad_used_by=0 / max_depth=64，checked=true）。\\n\\n**payload.order（原样节点序列，12 项）**：\\n[\\\"stmt:000003\\\",\\\"stmt:000005\\\",\\\"stmt:000022\\\",\\\"stmt:000071\\\",\\\"stmt:000064\\\",\\\"stmt:000065\\\",\\\"stmt:000072\\\",\\\"stmt:000066\\\",\\\"stmt:000067\\\",\\\"stmt:000047\\\",\\\"stmt:000049\\\",\\\"stmt:000068\\\"]\\n\\n**与你给的 path_order 不一致（同 12 节点、不同序列），按你的指令以我算的为准**。你的那份：000071,000003,000005,000022,000047,000049,000072,000064,000065,000066,000067,000068 —— 集合相同，但它是「全部根在前、目标在后」的排法；我的 order 是算法按「首次被用到的位置」给出的先根后叶拓扑序（例：000072 排在 000066 之前，因为 000066 是 000072 的第一个使用者；000047/000049 排在 000068 之前，因为它们只服务 000068）。两者都是拓扑合法的，但 doc.write_mapping 要逐字对齐 ⇒ 请用上面这一串。\\n\\n**拓扑核对（按当前 dependencies 逐边核过，36 行全表读过）**：\\n- 000064 ← 000005/000003/000022/000071（dep 000000/000002/000003/000037）\\n- 000065 ← 000005/000003/000022/000071（dep 000004/000006/000007/000038）\\n- 000066 ← 000005/000003/000071/000072（dep 000009/000011/000039/000042）\\n- 000067 ← 000066/000064/000072（dep 000013/000014/000043）\\n- 000068 ← 000003/000005/000022/000047/000049/000064/000071/000072（dep 000016/000017/000018/000019/000020/000022/000040/000044）\\n每条依赖的源都在 order 里排在用它之前 ⇒ 拓扑成立。\\n\\n**D1 的改挂已生效**：8 条 definition 边现在挂在 stmt:000071（dep 000037–000041）与 stmt:000072（dep 000042–000044）；旧的 abandoned 号 stmt:000002 / stmt:000053 已不在任何目标的依赖里，也不在新 order 里（两个 concept 行 status 仍为 abandoned，但不再被引用）。stmt:000071「oriented graph（定向图）」与 stmt:000072「regular graph（正则图）」都是 active 的 concept 行（table.get 读回，各带良定义证明、V 判「成立」）。\\n\\n**新旧报告怎么取**：report:000006 是改挂前那一份，已过期别用；我这一趟第 1 次算时因同时传了 target 与 targets 把 000064 记了两次 → 落了 report:000007（6 项 targets 含重复），已用 analysis.edit_report 把 summary 标成「已被 000008 取代」留痕；请一律取 **report:000008**。\\n\\n**逐节点读正文的衔接判（报告正文里已补）**：7 个根全是 definition 档 concept 行（digraph/triangle/strongly connected triangle/oriented graph/regular graph/independent set/orientations o",
+ "payload_sha256": "b67d34b8fc96848d021f2ae372555b3d41f1f4b5fcc6ad4768fb1ac32caf2d0b",
+ "readings": {},
+ "role": "C",
+ "status": "done",
+ "task_id": "t-001021"
+}

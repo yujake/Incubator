@@ -1,0 +1,2 @@
+{"at": "2026-12-23T10:59:20+08:00", "first": true, "kind": "bind", "name": "H1", "owner": "t-001164", "role": "H", "seq": 1, "task_id": "t-001176", "task_text": "repair5 复审（只读，不改一字）：对盘上现行 out/package/main.tex（39941 B，sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e）跑 review.verify_fixes，逐条复核 findings 000004 / 000005 / 000006 是否 fixed/clo"}
+{"at": "2026-12-23T11:33:11+08:00", "kind": "retire", "name": "H1", "owner": "t-001164", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "seq": 2, "task_id": "t-001176", "task_ids": ["t-001176"]}

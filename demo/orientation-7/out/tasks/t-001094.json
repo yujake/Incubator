@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T10:07:16+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3037,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"三条 apply 已按派活指令逐条发出，但三条全部被 ingest 幂等闸判 `unchanged`（一个字节未写），无合规通路可绕过。逐条读数：\\n\\n1) stmt:000065 ← manuscripts/F/f-proof-000014.md（cells=[\\\"proof_text\\\"], conflict=\\\"overwrite\\\", mode=\\\"apply\\\"）→ `cells.proof_text.outcome=\\\"unchanged\\\"`、`reason=\\\"台账正文与稿同一 sha（幂等）\\\"`、`write.written=false`、`write.statements=false`；`target.before.proof_text_sha256 = d71cfc641061…` 等于稿的 `## 证明` 段 sha，但顶层 `proof_text` 仍是旧 #1 正文（含 stmt:000002×3，statements.json 行 5641）。另试 `path_group=2` 显式点名第 2 条路径 → 仍 `unchanged`。\\n2) stmt:000067 ← manuscripts/F/f-proof-000012.md → 同判 `unchanged`；`target.before.proof_text_sha256 = 0da77b79…`；顶层 `proof_text` 仍含 stmt:000053×1（statements.json 行 5930）。\\n3) stmt:000068 ← manuscripts/F/f-proof-000016.md → 同判 `unchanged`；`target.before.proof_text_sha256 = 3817b6a5…`；顶层 `proof_text` 仍含 stmt:000002/stmt:000053（statements.json 行 6065，oldrefs=16）。\\n\\n闸比的是哪一格（已查明）：它拿 `statements.proof_sha256` 顶层字段（现为 proof_no=2 新正文的 sha：65=d71cfc…、67=0da77b…、68=3817b6…）当「台账正文 sha」，与稿 `## 证明` sha 比较 ⇒ 相等 ⇒ 判 unchanged；而真正的顶层 `proof_text` 实文仍是旧号正文。决定性读数：对 000065 传 `if_match_proof_sha256=\\\"7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2\\\"`（#1 路径 body_sha/旧正文 sha）→ 受控拒 `stale_target`，拒信原话「`if_match_proof_sha256` 与盘上不符（盘上现在 d71cfc641061…）⇒ 不覆盖」—— 即闸与 if_match 读的都是 `proof_sha256` 字段，不是 `proof_text` 实文的 sha。\\n这是指针分裂（proof_no=2 / proof_sha256=新，顶层 proof_text=旧）叠加幂等闸只看字段造成的假阳；在本岗权限内没有合规参数能把它翻过来：`cells` 闭集只有 proof_text，`conflict` 的 append 会动 proofs/proof_no（派活明令不许），`table.update` 对 proof_sha256/proof_text 是派生/正文面（受控拒），`own.land_manuscript` 明言「命题行不动」。故按纪律不绕过受控拒，如实回报：三条 oldrefs 现状仍为 3 / 1 / 16（未变），需框架侧自愈或由能改派生格的一方修 `proof_sha256`（或把顶层 proof_text 的实文 sha 纳入闸的比较）后再重发同一笔。\\n\\n另：`conductor.ack(item_ids=[\\\"t-001093\\\"], close=\\\"completed\\\")` 被拒 `not_yours` —— 拒信原话「t-001093 的收件人是 t-000001，不是你 ⇒ 只有收件人自己能确认」，请 t-000001 自行 ack。\\n\\n未新建 statements、未动 V 签、未动 proof_no/proof_sha256。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-100716-001.",
+ "payload_sha256": "1c2004fb49c1e84256f961e8130ec97a95e250535034f011d80dd3ef6b3d1a9f",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-001094"
+}

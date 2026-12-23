@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T08:13:32+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3057,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"000071（oriented graph）的良定义证明已收入台账，V 的签被认领；没有伪造读数，也没有改动 000002 / 000053 / 论文 / MAPPING。\\n\\n做了什么：先 `own.ingest_manuscript(mode=\\\"preview\\\")`（结果：无冲突，`proof_text` 只有这一格待填，取自 `manuscripts/B/b-proof-000095.md` 的 §## 证明 第 16–27 行，块 sha 5458cfeb…）→ 再 `mode=\\\"apply\\\"`（`target_stmt_id=\\\"000071\\\"`，`cells=[\\\"proof_text\\\"]`）→ 回读 `table.get(statements, 000071)` 核对。\\n\\n逐格读数（回读的 statements 行）：\\n- `proof_text`：**非空**（777 字，四件齐全：存在 / 与选择无关 / 范围与类型 / 无循环），与稿 `## 证明` 逐字一致；\\n- `bits.proof` = **true**，`bits.reviewed` = **true**，`bits.grade` = not_applicable（`kind=concept` 没有等级轴，正确）；\\n- `bits.evidence.reviewed_by_proof` = **{\\\"1\\\": true}**；`reviewed_sha_by_proof` = {\\\"1\\\": 5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf}；`reviewed_by` 记 `verifications/000071.jsonl#v-000005`，判定「成立」，manuscript 为 000091 这份稿且 manuscript_checked=true；\\n- `proof_sha256` = **5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf**（与板项所说「被签正文 sha」逐字相符）；`proof_no`=1，`proof_authors`=[\\\"G\\\"]，`manuscripts`={\\\"1\\\":\\\"manuscripts/B/b-proof-000095.md\\\"}，`manuscript_id`=000095；\\n- `bits.evidence.optimized_by_proof` = {\\\"1\\\": true}；\\n- `well_definedness.state` = **signed**（凭据 `out/vsigns/5458cfeb….json`，body_chars 777，next_step 空）；\\n- 收录回执 `b_submission`：稿 000095 已被置为**已提交**，`via=ingested_to_ledger`，`written=true`。\\n\\n板项 t-000899：**已自动收口**。收录回执 `registration_settled.settled` 一条 —— `item_id=t-000899`，key `b-register@000071@5458cfeb…`，`close=completed`，理由「000071#p1 已经入库（有正文、reviewed=true）⇒ 义务已清（按稿 manuscripts/B/b-proof-000095.md 认的）」，`left=[]`。补充说明：我随后 `table.get(tasks, t-000899)` 回 `found=false / hidden_by_scope=1` —— 它存在但不在我的可见面（已被收口后移出我的可见面），不是「查不到」，请以 `registration_settled` 的 completed 为准。\\n\\n一条旁读（未处置、也不属本趟活）：回执 `d_handoff_settled` 有一项 `d-handoff@000007` 仍开着（理由写「statements 有同文命题 000073，但证据不是数值那一档（bits.numeric=pending, evidence_kind=proof）⇒ 不算收录成功」）。我没有动它 —— 它是数值证据那条线上的义务，不是这一趟的良定义证明收录。\\n\\n另外 `stage_two`：`unwashed_count=0`、`blank_count=0`（全表已洗 26/36 份）⇒ 这一批没有欠",
+ "payload_sha256": "f534ce21c986fef2a0fcb540aa986135000994098f62d23ffd21370739ea3b3e",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000904"
+}

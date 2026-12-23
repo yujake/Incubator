@@ -24,28 +24,6 @@
       "created_by": "secretary-B"
     },
     {
-      "dep_id": "000001",
-      "used_by": "stmt:000064",
-      "kind": "definition",
-      "label": "手稿依赖段（第 36 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
-      "status": "closed",
-      "source_lit_id": null,
-      "source_experiment_id": null,
-      "page_range": {
-        "start": null,
-        "end": null,
-        "label": ""
-      },
-      "quote": "设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
-      "status_reason": "",
-      "created_at": "2026-12-22T19:33:29+08:00",
-      "source_doc_id": null,
-      "source_claim_id": null,
-      "path_group": 1,
-      "source_stmt_id": "000002",
-      "created_by": "secretary-B"
-    },
-    {
       "dep_id": "000002",
       "used_by": "stmt:000064",
       "kind": "definition",
@@ -112,28 +90,6 @@
       "created_by": "secretary-B"
     },
     {
-      "dep_id": "000005",
-      "used_by": "stmt:000065",
-      "kind": "definition",
-      "label": "手稿依赖段（第 39 行）：前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
-      "status": "closed",
-      "source_lit_id": null,
-      "source_experiment_id": null,
-      "page_range": {
-        "start": null,
-        "end": null,
-        "label": ""
-      },
-      "quote": "前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
-      "status_reason": "",
-      "created_at": "2026-12-22T19:33:56+08:00",
-      "source_doc_id": null,
-      "source_claim_id": null,
-      "path_group": 1,
-      "source_stmt_id": "000002",
-      "created_by": "secretary-B"
-    },
-    {
       "dep_id": "000006",
       "used_by": "stmt:000065",
       "kind": "definition",
@@ -178,28 +134,6 @@
       "created_by": "secretary-B"
     },
     {
-      "dep_id": "000008",
-      "used_by": "stmt:000066",
-      "kind": "definition",
-      "label": "手稿依赖段（第 34 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
-      "status": "closed",
-      "source_lit_id": null,
-      "source_experiment_id": null,
-      "page_range": {
-        "start": null,
-        "end": null,
-        "label": ""
-      },
-      "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
-      "status_reason": "",
-      "created_at": "2026-12-22T19:34:22+08:00",
-      "source_doc_id": null,
-      "source_claim_id": null,
-      "path_group": 1,
-      "source_stmt_id": "000053",
-      "created_by": "secretary-B"
-    },
-    {
       "dep_id": "000009",
       "used_by": "stmt:000066",
       "kind": "definition",
@@ -222,28 +156,6 @@
       "created_by": "secretary-B"
     },
     {
-      "dep_id": "000010",
-      "used_by": "stmt:000066",
-      "kind": "definition",
-      "label": "手稿依赖段（第 36 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
-      "status": "closed",
-      "source_lit_id": null,
-      "source_experiment_id": null,
-      "page_range": {
-        "start": null,
-        "end": null,
-        "label": ""
-      },
-      "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
-      "status_reason": "",
-      "created_at": "2026-12-22T19:34:22+08:00",
-      "source_doc_id": null,
-      "source_claim_id": null,
-      "path_group": 1,
-      "source_stmt_id": "000002",
-      "created_by": "secretary-B"
-    },
-    {
       "dep_id": "000011",
       "used_by": "stmt:000066",
       "kind": "definition",
@@ -263,28 +175,6 @@
       "source_claim_id": null,
       "path_group": 1,
       "source_stmt_id": "000003",
-      "created_by": "secretary-B"
-    },
-    {
-      "dep_id": "000012",
-      "used_by": "stmt:000067",
-      "kind": "definition",
-      "label": "手稿依赖段（第 30 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。",
-      "status": "closed",
-      "source_lit_id": null,
-      "source_experiment_id": null,
-      "page_range": {
-        "start": null,
-        "end": null,
-        "label": ""
-      },
-      "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。",
-      "status_reason": "",
-      "created_at": "2026-12-22T19:48:16+08:00",
-      "source_doc_id": null,
-      "source_claim_id": null,
-      "path_group": 1,
-      "source_stmt_id": "000053",
       "created_by": "secretary-B"
     },
     {
@@ -329,28 +219,6 @@
       "source_claim_id": null,
       "path_group": 1,
       "source_stmt_id": "000064",
-      "created_by": "secretary-B"
-    },
-    {
-      "dep_id": "000015",
-      "used_by": "stmt:000068",
-      "kind": "definition",
-      "label": "手稿依赖段（第 44 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
-      "status": "closed",
-      "source_lit_id": null,
-      "source_experiment_id": null,
-      "page_range": {
-        "start": null,
-        "end": null,
-        "label": ""
-      },
-      "quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
-      "status_reason": "",
-      "created_at": "2026-12-22T20:51:42+08:00",
-      "source_doc_id": null,
-      "source_claim_id": null,
-      "path_group": 1,
-      "source_stmt_id": "000002",
       "created_by": "secretary-B"
     },
     {
@@ -461,28 +329,6 @@
       "source_claim_id": null,
       "path_group": 1,
       "source_stmt_id": "000049",
-      "created_by": "secretary-B"
-    },
-    {
-      "dep_id": "000021",
-      "used_by": "stmt:000068",
-      "kind": "definition",
-      "label": "手稿依赖段（第 50 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
-      "status": "closed",
-      "source_lit_id": null,
-      "source_experiment_id": null,
-      "page_range": {
-        "start": null,
-        "end": null,
-        "label": ""
-      },
-      "quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
-      "status_reason": "",
-      "created_at": "2026-12-22T20:51:42+08:00",
-      "source_doc_id": null,
-      "source_claim_id": null,
-      "path_group": 1,
-      "source_stmt_id": "000053",
       "created_by": "secretary-B"
     },
     {
@@ -765,28 +611,6 @@
       "created_by": "secretary-B"
     },
     {
-      "dep_id": "000034",
-      "used_by": "stmt:000001",
-      "kind": "definition",
-      "label": "手稿依赖段（第 36 行）：设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
-      "status": "closed",
-      "source_lit_id": null,
-      "source_experiment_id": null,
-      "page_range": {
-        "start": null,
-        "end": null,
-        "label": ""
-      },
-      "quote": "设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
-      "status_reason": "",
-      "created_at": "2026-12-23T00:23:55+08:00",
-      "source_doc_id": null,
-      "source_claim_id": null,
-      "path_group": 1,
-      "source_stmt_id": "000002",
-      "created_by": "secretary-B"
-    },
-    {
       "dep_id": "000035",
       "used_by": "stmt:000001",
       "kind": "definition",
@@ -806,6 +630,382 @@
       "source_claim_id": null,
       "path_group": 1,
       "source_stmt_id": "000049",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000037",
+      "used_by": "stmt:000064",
+      "kind": "definition",
+      "label": "手稿依赖段（第 36 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T08:35:59+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000071",
+      "created_by": "tool",
+      "owner_task": "t-000913",
+      "owner_instance": "B1",
+      "owner_instance_code": "t-000913"
+    },
+    {
+      "dep_id": "000038",
+      "used_by": "stmt:000065",
+      "kind": "definition",
+      "label": "手稿依赖段（第 39 行）：前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T08:36:21+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000071",
+      "created_by": "tool",
+      "owner_task": "t-000913",
+      "owner_instance": "B1",
+      "owner_instance_code": "t-000913"
+    },
+    {
+      "dep_id": "000039",
+      "used_by": "stmt:000066",
+      "kind": "definition",
+      "label": "手稿依赖段（第 36 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T08:36:34+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000071",
+      "created_by": "tool",
+      "owner_task": "t-000913",
+      "owner_instance": "B1",
+      "owner_instance_code": "t-000913"
+    },
+    {
+      "dep_id": "000040",
+      "used_by": "stmt:000068",
+      "kind": "definition",
+      "label": "手稿依赖段（第 44 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+      "status_reason": "",
+      "created_at": "2026-12-23T08:36:36+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000071",
+      "created_by": "tool",
+      "owner_task": "t-000913",
+      "owner_instance": "B1",
+      "owner_instance_code": "t-000913"
+    },
+    {
+      "dep_id": "000041",
+      "used_by": "stmt:000001",
+      "kind": "definition",
+      "label": "手稿依赖段（第 36 行）：设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+      "status_reason": "",
+      "created_at": "2026-12-23T08:36:38+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000071",
+      "created_by": "tool",
+      "owner_task": "t-000913",
+      "owner_instance": "B1",
+      "owner_instance_code": "t-000913"
+    },
+    {
+      "dep_id": "000042",
+      "used_by": "stmt:000066",
+      "kind": "definition",
+      "label": "手稿依赖段（第 34 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T08:36:40+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000072",
+      "created_by": "tool",
+      "owner_task": "t-000913",
+      "owner_instance": "B1",
+      "owner_instance_code": "t-000913"
+    },
+    {
+      "dep_id": "000043",
+      "used_by": "stmt:000067",
+      "kind": "definition",
+      "label": "手稿依赖段（第 30 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。",
+      "status_reason": "",
+      "created_at": "2026-12-23T08:36:41+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000072",
+      "created_by": "tool",
+      "owner_task": "t-000913",
+      "owner_instance": "B1",
+      "owner_instance_code": "t-000913"
+    },
+    {
+      "dep_id": "000044",
+      "used_by": "stmt:000068",
+      "kind": "definition",
+      "label": "手稿依赖段（第 50 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+      "status_reason": "",
+      "created_at": "2026-12-23T08:36:42+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 1,
+      "source_stmt_id": "000072",
+      "created_by": "tool",
+      "owner_task": "t-000913",
+      "owner_instance": "B1",
+      "owner_instance_code": "t-000913"
+    },
+    {
+      "dep_id": "000045",
+      "used_by": "stmt:000066#p2",
+      "kind": "definition",
+      "label": "手稿依赖段（第 34 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T09:30:26+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 2,
+      "source_stmt_id": "000072",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000046",
+      "used_by": "stmt:000066#p2",
+      "kind": "definition",
+      "label": "手稿依赖段（第 35 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T09:30:26+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 2,
+      "source_stmt_id": "000005",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000047",
+      "used_by": "stmt:000066#p2",
+      "kind": "definition",
+      "label": "手稿依赖段（第 36 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T09:30:26+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 2,
+      "source_stmt_id": "000071",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000048",
+      "used_by": "stmt:000066#p2",
+      "kind": "definition",
+      "label": "手稿依赖段（第 37 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T09:30:26+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 2,
+      "source_stmt_id": "000003",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000049",
+      "used_by": "stmt:000064#p2",
+      "kind": "definition",
+      "label": "手稿依赖段（第 35 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T09:49:31+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 2,
+      "source_stmt_id": "000005",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000050",
+      "used_by": "stmt:000064#p2",
+      "kind": "definition",
+      "label": "手稿依赖段（第 36 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T09:49:31+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 2,
+      "source_stmt_id": "000071",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000051",
+      "used_by": "stmt:000064#p2",
+      "kind": "definition",
+      "label": "手稿依赖段（第 37 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T09:49:31+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 2,
+      "source_stmt_id": "000003",
+      "created_by": "secretary-B"
+    },
+    {
+      "dep_id": "000052",
+      "used_by": "stmt:000064#p2",
+      "kind": "definition",
+      "label": "手稿依赖段（第 38 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+      "status": "closed",
+      "source_lit_id": null,
+      "source_experiment_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote": "设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+      "status_reason": "",
+      "created_at": "2026-12-23T09:49:31+08:00",
+      "source_doc_id": null,
+      "source_claim_id": null,
+      "path_group": 2,
+      "source_stmt_id": "000022",
       "created_by": "secretary-B"
     }
   ]

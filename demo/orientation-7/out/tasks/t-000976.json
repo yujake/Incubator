@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:12:26+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4054,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已按派活执行 own.ingest_manuscript(mode=\\\"apply\\\", target_stmt_id=\\\"000066\\\", manuscript=\\\"manuscripts/F/f-proof-000013.md\\\", cells=[\\\"proof_text\\\"], conflict=\\\"overwrite\\\")：成功（ok=true / written=true / reason=逐格回填完成，无拒信）。但有一条必须说清的实情：**顶层 `proof_text` 字段没有变** —— 这次收录按「新正文 sha 与 canonical 不同」被当成**第二条证明路径**（proof_no=2、path_group=2）挂了上去，不是覆盖 canonical 字段。\\n\\n逐项回报：\\n① **proof_text 是否只引用 active 定义 —— 否（顶层 `proof_text` 字段）**。ingest 后 `proof_text` 仍是旧正文，含 stmt:000053（第 1、2、4、6、8 步共 5 处）与 stmt:000002（第 1 步 1 处），两行 status 仍为 abandoned（我复核过：000002 abandoned / 000053 abandoned / 000003 active / 000005 active / 000071 active「oriented graph（定向图）」/ 000072 active「regular graph（正则图）」）。**新正文落在 `proofs[proof_no=2].text` 与 `bits.evidence.proof_process`**，那一份只引 stmt:000072、stmt:000071、stmt:000003、stmt:000005（全 active），不再含 000002 / 000053。`derived_from` 仍是旧数组 [000002,000003,000005,000053]。\\n② **manuscripts 字段**：`manuscripts = {\\\"1\\\": \\\"manuscripts/F/f-proof-000002.md\\\", \\\"2\\\": \\\"manuscripts/F/f-proof-000013.md\\\"}`；`manuscript_id = \\\"000013\\\"`；`manuscript_family = f-proof`；`manuscript_sha256 = {\\\"1\\\": \\\"093545ede61195430cb3220393a4317d007b874d2b9884f267c949ee6816c66b\\\", \\\"2\\\": \\\"b1304ae824603e11f6a72c84c2ddcd63bf89a3e99dfa4dbd49b8afeb092c401d\\\"}`。\\n③ **bits 读数**：`bits.proof = true`；`bits.reviewed = true`；`bits.evidence.reviewed_by_proof = {\\\"1\\\": true, \\\"2\\\": true}`；`reviewed_sha_by_proof = {\\\"1\\\": \\\"568f6f25…a332442\\\", \\\"2\\\": \\\"63c06956…ab5c5b1\\\"}`；`reviewed_by = {verifier: V, verification_id: u-000038, verdict: 成立, findings: [], proof_no: 2, proof_sha256: 63c06956…, manuscript: manuscripts/F/f-proof-000013.md, manuscript_checked: true}`；`grade = pre_theorem`、`kind = lemma`、`status = active`、`proof_no = 2`。\\n④ **proof_sha256**：`63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1`（旧 canonical 那一条是 568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442）。\\n\\n附带读数：ingest 把 pending 台账 `verifications/pending/63c06956….jsonl#u-000038` 绑给 stmt",
+ "payload_sha256": "3b3f9ffdf1748db67a318a64fdb8e354cd0f3fb61deabcee7503a78e36691c6e",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000976"
+}

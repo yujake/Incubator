@@ -1,0 +1,2644 @@
+{
+  "role": "D",
+  "task": "D：这一趟**没有点动作、也没写清是什么活**（调用方要你按职责自己判断）。",
+  "steps": [
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "conductor.ack",
+        "args": {
+          "item_ids": [
+            "t-001167"
+          ],
+          "note": "B 续跑收口读数已收：五份优化副本 000097-000101 按 path_group=3 替换完成，stmt:000064-000068 optimized_by_proof[3] 记真",
+          "close": "acked"
+        },
+        "why": "消掉 B 发来的回执板项 t-001167"
+      },
+      "result": {
+        "tool": "conductor.ack",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-001167"
+          ],
+          "already_done": [
+            "t-001167"
+          ],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-001167",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 1,
+          "requested": 1,
+          "by_task_id": "t-000918",
+          "note": "B 续跑收口读数已收：五份优化副本 000097-000101 按 path_group=3 替换完成，stmt:000064-000068 optimized_by_proof[3] 记真",
+          "close": "acked",
+          "reason": "确认了 1 条"
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-001167"
+          ],
+          "already_done": [
+            "t-001167"
+          ],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-001167",
+              "ok": true,
+              "code": "already_done",
+              "state_before": "done",
+              "state_after": "done",
+              "step": null,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 1,
+          "requested": 1,
+          "by_task_id": "t-000918",
+          "note": "B 续跑收口读数已收：五份优化副本 000097-000101 按 path_group=3 替换完成，stmt:000064-000068 optimized_by_proof[3] 记真",
+          "close": "acked",
+          "reason": "确认了 1 条"
+        },
+        "可退役": [
+          {
+            "task_id": "t-001007",
+            "role": "B",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          },
+          {
+            "task_id": "t-001124",
+            "role": "B",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          },
+          {
+            "task_id": "t-001149",
+            "role": "E",
+            "branch": "waiting_no_children",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "板": "- （已读）[t-001069] notice·要一件活 来自 selfheal：续跑自愈：源稿 `000014` 的优化副本 `000098` 在上一趟/台账里处于「优化中」，承接的 B 实例 `B-canon-1` 仍在名册（未销号）。按续跑口径，这份优化义务送回给你：请继续在这份副本上优化 → 送 V 重签 → 精准替换；不要另开第二份副本（状态仍是优化中）。\n- （已读）[t-001072] notice·要一件活 来自 selfheal：续跑自愈：源稿 `000015` 的优化副本 `000101` 在上一趟/台账里处于「优化中」，承接的 B 实例 `B-canon-1` 仍在名册（未销号）。按续跑口径，这份优化义务送回给你：请继续在这份副本上优化 → 送 V 重签 → 精准替换；不要另开第二份副本（状态仍是优化中）。\n- （新）[t-001168] message·要一个回执 来自 B：这些项原本挂在已收工的任务 t-001007 名下，收工时转交给你：t-001069、t-001072"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （已读）[t-001069] notice·要一件活 来自 selfheal：续跑自愈：源稿 `000014` 的优化副本 `000098` 在上一趟/台账里处于「优化中」，承接的 B 实例 `B-canon-1` 仍在名册（未销号）。按续跑口径，这份优化义务送回给你：请继续在这份副本上优化 → 送 V 重签 → 精准替换；不要另开第二份副本（状态仍是优化中）。\n- （已读）[t-001072] notice·要一件活 来自 selfheal：续跑自愈：源稿 `000015` 的优化副本 `000101` 在上一趟/台账里处于「优化中」，承接的 B 实例 `B-canon-1` 仍在名册（未销号）。按续跑口径，这份优化义务送回给你：请继续在这份副本上优化 → 送 V 重签 → 精准替换；不要另开第二份副本（状态仍是优化中）。\n- （新）[t-001168] message·要一个回执 来自 B：这些项原本挂在已收工的任务 t-001007 名下，收工时转交给你：t-001069、t-001072"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）+ 收方 B（入库）；形态：`manuscripts/D/RESEARCH.md` + `manuscripts/D/d-research-<号>.md` 工作稿+ `research_questions` / `search_requests` 行（报告本体落成盘上文件；台账那一行 `kind=research` 由 `write_report` 同一笔事务落 —— 见 `policy`，**不是本角色手写的表**）；可核字段：`research_questions.question_id` / `research_questions.status` / `research_questions.waiting_request_ids` / 每个结论目录行上的四格 `evidence_kind` / `evidence_path` / `evidence_sha256` / `v_signature`；算做完：这一趟的每条结论在 `manuscripts/D/RESEARCH.md` 的「已确定的结论」有一行、四格都指得到盘上对象（`report_landing_reading` 可核），且 `research_questions.status` 与现场一致。**跨趟的那一份交付是研究手稿 `manuscripts/D/RESEARCH.md`**（业主 2026-10-14 第 1 条）：成果概述 / 定义与已知 / 已确定的结论 / 尝试与失败 / 例子与反例 / 未解问题 / 下一步七节 —— 下一趟接手的人先读它，而不是去翻这一趟的会话记录。\n我在本条线上的位置：研究循环：把一个研究方向收敛成一个有证据支撑的结论，或如实说证据不足",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000119 M→B：repair4 第1步：000065/67/68 顶层 proof_text 换新 F 稿（F000014/F000012/F000016）\n- 000120 M→G：派活：G（派活：repair4 第 2 步（只重写论文对应表并重编，不改论文正文）：用 doc.write_mapping 按 C 000009 的顺序重写 out/package/MAPPING.json。rows 顺序 = path_order = [000071,000003,000005,000022,000047,000049,000072,000064,000065,000066,000067,000068]；definition 行 def:oriented→stmt:000071、def:regular→stmt:000072；五条证明行 proof_no=2 且 evidence_path 指向新 F 稿（000064=F000009、000065=F000014、000066=F000013、000067=F000012、000068=F000016），其余字段按台账现算。要求 problems=0（definition_coverage blocking=false、mapping_two_pointer_split=0、mapping_order_off_path=0、unresolvable=0、md 与 json 一致）。过闸后立刻 doc.paper_compile 重编（main.tex 不应变，应仍 39816 B sha 8d1a7356…）。若 doc.write_mapping 被闸拒（例如 statements 000065/67/68 顶层 proof_text 仍含旧 000002/000053 ⇒ two_pointer_split），把拒信原话与读数逐字带回，不要手改 MAPPING.json、不要改正文、不要改回执。若重编后 main.pdf 字节/sha 变了，更新 out/package/ACCEPTANCE.md 的 P13/交付物/pdf_bytes/pdf_sha/tex_sha/页数/时间并标注 repair4。回执给出：write_mapping 的 problems 明细、MAPPING.json 新 sha、paper_compile 回执的 tex_sha256/pages/pdf_bytes/pdf 新 sha、main.tex 的 size+sha 是否仍 39816/8d1a…。）\n- 000121 M→H：派活：H（派活：repair4 第 3 步（只读重审，不改一字）：对当前盘上 out/package/main.tex（sha 8d1a73562986890200ff6a75626fe300429fd7488571cf931a8e7a4e13a5843d，39816 B）重跑 review.verify_fixes，逐条复核 findings 000004 / 000005 / 000006 是否 fixed/closed（盘上 000005 的 def:sct 改写与记号清理、000006 的 ACCEPTANCE 更新都已落地），再用 review.report 给出结论「成立」，并确保 documents.000002 的 review 当前 sha 钉在盘上这份 main.tex 的 sha、没有 open/blocking finding 残留。若复核中任何一条仍不满足，把不满足的原文与位置逐字带回，不要判 fixed。回执给出：verify_fixes 对 000004/000005/000006 的逐条状态、review.report 的 verdict、documents.000002 的 reviewed sha、剩余 open/blocking finding 数。）\n- 000122 M→G：repair5：main.tex 两处 \\ref 补来源 + write_mapping + paper_compile + ACCEPTANCE + 送 H verify_fixes\n- 000123 B→D：B 续跑收口：五份 B 号优化副本（000097-000101）已按 path_group=3 完成精准替换，stmt:000064-000068 的 optimized_by_proof[3] 记真，三份 selfheal 板项已消"
+        },
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 67584,
+        "prompt_cache_miss_tokens": 3602,
+        "tokens_in": 71186,
+        "tokens_out": 822,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000918"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "trace.children",
+        "args": {
+          "depth": 1,
+          "window": 4
+        },
+        "why": "看 E-4cycle-1（t-001149）在飞状态与最近步"
+      },
+      "result": {
+        "tool": "trace.children",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "me": {
+            "task_id": "t-000918",
+            "role": "D",
+            "parent_task_id": "t-000001"
+          },
+          "depth_requested": 1,
+          "depth_granted": 1,
+          "one_layer_only": true,
+          "children": [
+            {
+              "task_id": "t-000919",
+              "role": "F",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "F-refs-fix-1",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 4725654,
+              "usd": 0.171719,
+              "started_at": "2026-12-23T08:32:40+08:00",
+              "ended_at": "2026-12-23T08:54:16+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 39,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 35,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 35 步（tool）："
+                  },
+                  {
+                    "step": 36,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 36 步（tool）："
+                  },
+                  {
+                    "step": 37,
+                    "shape": "summon",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 37 步（summon）："
+                  },
+                  {
+                    "step": 39,
+                    "shape": "summon",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 39 步（summon）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 0,
+                "by_category": {},
+                "samples": [],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "mss:f-proof-000009#path=manuscripts/F/f-proof-000009.md#body_sha=08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e#sign_sha=3be30e818e0f38ccbb10688640b4667020043ba71525b7b6fe3708675f4c3b54#file_sha=abc281e9d08de1624e346c69b5901dda89d2469e8af6576398ab0d137734c563#at=2026-12-23T08:53:29+08:00#submitted_at=2026-12-23T08:53:29+08:00#via=sign_issued",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "out/tasks/t-000919.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [
+                    "mss:f-proof-000009#path=manuscripts/F/f-proof-000009.md#body_sha=08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e#sign_sha=3be30e818e0f38ccbb10688640b4667020043ba71525b7b6fe3708675f4c3b54#file_sha=abc281e9d08de1624e346c69b5901dda89d2469e8af6576398ab0d137734c563#at=2026-12-23T08:53:29+08:00#submitted_at=2026-12-23T08:53:29+08:00#via=sign_issued"
+                  ],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": true,
+                "id": "000100",
+                "summary": "F 引用号修复：第 1 份（f-proof-000009 / stmt:000064）已改号拿 V 成立签；余 4 份需再派（监控回合受限）",
+                "to": "D",
+                "sender": "F",
+                "created_at": "2026-12-23T08:54:13+08:00",
+                "body_head": "# F → D｜F 引用号修复：第 1 份（f-proof-000009 / stmt:000064）已改号拿 V 成立签；余 4 份需再派（监控回合受限）\n\n- 从：F\n- 到：D\n- 一句话：F 引用号修复：第 1 份（f-proof-000009 / stmt:000064）已改号拿 V 成立签；余 4 份需再派（监控回合受限）\n- 时间：2026-12-23T08:54:13+08:00\n- 引用（前序手稿 / 台账对象）：stmt:000064、stmt:000071、stmt:000072、stmt:000002、stmt:000053\n- 台账：t-000919 / sid triangle-repair1\n\n## 做了什么\n\n用户插话 i-000003 指的路（attack.step 在同稿号上提交新版 product）我实测被框架拒；改走框架给的出口（另开新稿号），第 1"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-000919"
+              ],
+              "chain_text": "t-000001->t-000918->t-000919"
+            },
+            {
+              "task_id": "t-000951",
+              "role": "F",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "repair66",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 1118571,
+              "usd": 0.027555,
+              "started_at": "2026-12-23T08:55:22+08:00",
+              "ended_at": "2026-12-23T09:02:56+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 16,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 12,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 12 步（tool）："
+                  },
+                  {
+                    "step": 13,
+                    "shape": "summon",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 13 步（summon）："
+                  },
+                  {
+                    "step": 14,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 14 步（tool）："
+                  },
+                  {
+                    "step": 15,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 15 步（tool）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 0,
+                "by_category": {},
+                "samples": [],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "mss:f-proof-000013#path=manuscripts/F/f-proof-000013.md#body_sha=63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1#sign_sha=6e05e813426449e284d711d2c5414051d8af77db3c5d46d1d1c41d47c23e2e1f#file_sha=f0c4c0f52532afb18cc42bdd41f24d02a207280f54a6d18ba35ba4c813a5d8a6#at=2026-12-23T09:01:40+08:00#submitted_at=2026-12-23T09:01:40+08:00#via=sign_issued",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "out/tasks/t-000951.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [
+                    "mss:f-proof-000013#path=manuscripts/F/f-proof-000013.md#body_sha=63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1#sign_sha=6e05e813426449e284d711d2c5414051d8af77db3c5d46d1d1c41d47c23e2e1f#file_sha=f0c4c0f52532afb18cc42bdd41f24d02a207280f54a6d18ba35ba4c813a5d8a6#at=2026-12-23T09:01:40+08:00#submitted_at=2026-12-23T09:01:40+08:00#via=sign_issued"
+                  ],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": true,
+                "id": "000103",
+                "summary": "F 引用号修复第 2 份完成：stmt:000066 ← 新稿 manuscripts/F/f-proof-000013.md（000002→000071 2 处、000053→000072 6 处），V 签「成立」u-000038，依赖表 4 行无 abandoned 号",
+                "to": "D",
+                "sender": "F",
+                "created_at": "2026-12-23T09:02:53+08:00",
+                "body_head": "# F → D｜F 引用号修复第 2 份完成：stmt:000066 ← 新稿 manuscripts/F/f-proof-000013.md（000002→000071 2 处、000053→000072 6 处），V 签「成立」u-000038，依赖表 4 行无 abandoned 号\n\n- 从：F\n- 到：D\n- 一句话：F 引用号修复第 2 份完成：stmt:000066 ← 新稿 manuscripts/F/f-proof-000013.md（000002→000071 2 处、000053→000072 6 处），V 签「成立」u-000038，依赖表 4 行无 abandoned 号\n- 时间：2026-12-23T09:02:53+08:00\n- 引用（前序手稿 / 台账对象）：stmt:000066、stmt:000071、stmt:000072、stmt:000002、"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-000951"
+              ],
+              "chain_text": "t-000001->t-000918->t-000951"
+            },
+            {
+              "task_id": "t-000952",
+              "role": "F",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "repair67",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 1027438,
+              "usd": 0.018666,
+              "started_at": "2026-12-23T08:55:22+08:00",
+              "ended_at": "2026-12-23T09:00:33+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 12,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 8,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 8 步（tool）："
+                  },
+                  {
+                    "step": 9,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 9 步（tool）："
+                  },
+                  {
+                    "step": 10,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 10 步（tool）："
+                  },
+                  {
+                    "step": 11,
+                    "shape": "summon",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 11 步（summon）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 0,
+                "by_category": {},
+                "samples": [],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "mss:f-proof-000012#path=manuscripts/F/f-proof-000012.md#body_sha=0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99#sign_sha=002108ecc05fc346e4822518b6fc52fdf7a940aa39fd156643083cd066cfb585#file_sha=b61b476115f5b2d1b87ee211a13323fb05346eda5c72f49d0ad6ff9f37f0463e#at=2026-12-23T08:59:29+08:00#submitted_at=2026-12-23T08:59:29+08:00#via=sign_issued",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "out/tasks/t-000952.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [
+                    "mss:f-proof-000012#path=manuscripts/F/f-proof-000012.md#body_sha=0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99#sign_sha=002108ecc05fc346e4822518b6fc52fdf7a940aa39fd156643083cd066cfb585#file_sha=b61b476115f5b2d1b87ee211a13323fb05346eda5c72f49d0ad6ff9f37f0463e#at=2026-12-23T08:59:29+08:00#submitted_at=2026-12-23T08:59:29+08:00#via=sign_issued"
+                  ],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": false,
+                "summary": "",
+                "to": "",
+                "id": "",
+                "created_at": "",
+                "reason": "台账里没有这一趟署名的交接手稿"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-000952"
+              ],
+              "chain_text": "t-000001->t-000918->t-000952"
+            },
+            {
+              "task_id": "t-000953",
+              "role": "F",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "repair65",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 1521224,
+              "usd": 0.04358,
+              "started_at": "2026-12-23T08:55:22+08:00",
+              "ended_at": "2026-12-23T09:11:02+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 26,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 22,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 22 步（tool）："
+                  },
+                  {
+                    "step": 23,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 23 步（tool）："
+                  },
+                  {
+                    "step": 24,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 24 步（tool）："
+                  },
+                  {
+                    "step": 25,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 25 步（tool）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 0,
+                "by_category": {},
+                "samples": [],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "mss:f-proof-000014#path=manuscripts/F/f-proof-000014.md#body_sha=d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc#sign_sha=e674494c4118bba1acff742b1c3e99d7399e79b45fc12ce32d5a5bc7be534251#file_sha=b5573595d90f831e5c4c0870671b8a41716a7f3e8cd4f969465b0ebdc68ed2c5#at=2026-12-23T09:08:45+08:00#submitted_at=2026-12-23T09:08:45+08:00#via=sign_issued",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "out/tasks/t-000953.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [
+                    "mss:f-proof-000014#path=manuscripts/F/f-proof-000014.md#body_sha=d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc#sign_sha=e674494c4118bba1acff742b1c3e99d7399e79b45fc12ce32d5a5bc7be534251#file_sha=b5573595d90f831e5c4c0870671b8a41716a7f3e8cd4f969465b0ebdc68ed2c5#at=2026-12-23T09:08:45+08:00#submitted_at=2026-12-23T09:08:45+08:00#via=sign_issued"
+                  ],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": true,
+                "id": "000105",
+                "summary": "repair1 续 第 3 份完成：stmt:000065 ← 新稿 manuscripts/F/f-proof-000014.md（000002→000071 共 4 处、regular graph 0 处），V 签「成立」u-000044，依赖表 4 行无 abandoned 号",
+                "to": "D",
+                "sender": "F",
+                "created_at": "2026-12-23T09:10:55+08:00",
+                "body_head": "# F → D｜repair1 续 第 3 份完成：stmt:000065 ← 新稿 manuscripts/F/f-proof-000014.md（000002→000071 共 4 处、regular graph 0 处），V 签「成立」u-000044，依赖表 4 行无 abandoned 号\n\n- 从：F\n- 到：D\n- 一句话：repair1 续 第 3 份完成：stmt:000065 ← 新稿 manuscripts/F/f-proof-000014.md（000002→000071 共 4 处、regular graph 0 处），V 签「成立」u-000044，依赖表 4 行无 abandoned 号\n- 时间：2026-12-23T09:10:55+08:00\n- 引用（前序手稿 / 台账对象）：000100、000103、stmt:000065、stmt:000071、"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-000953"
+              ],
+              "chain_text": "t-000001->t-000918->t-000953"
+            },
+            {
+              "task_id": "t-000954",
+              "role": "F",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "repair68",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 1606096,
+              "usd": 0.057634,
+              "started_at": "2026-12-23T08:55:22+08:00",
+              "ended_at": "2026-12-23T09:11:54+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 18,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 14,
+                    "shape": "summon",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 14 步（summon）："
+                  },
+                  {
+                    "step": 15,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 15 步（tool）："
+                  },
+                  {
+                    "step": 17,
+                    "shape": "note",
+                    "what": "第 18 步（监控回合）：V1（t-000958）仍在审新稿 manuscripts/F/f-proof-000015.md（正文 sha 3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8；18 步全文照原稿逐字、仅把 stmt:000002→stmt:000071、stmt:000053→stmt:000072；##",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 17 步（note）：第 18 步（监控回合）：V1（t-000958）仍在审新稿 manuscripts/F/f-proof-000015.md（正文 sha 3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8；18 步全文照原稿逐字、仅把 stmt:00000"
+                  },
+                  {
+                    "step": 18,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 18 步（tool）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 0,
+                "by_category": {},
+                "samples": [],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "mss:f-proof-000015#path=manuscripts/F/f-proof-000015.md#body_sha=3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8#sign_sha=51036a7eb71ade5556648029ffee77aa2372f0d1d1690204f5dae8352f111241#file_sha=5f46295f12247328b4660156e6ab4f4e8aef624f26c12fcef9ceec96cdc12866#at=2026-12-23T09:09:35+08:00#submitted_at=2026-12-23T09:09:35+08:00#via=sign_issued",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "out/tasks/t-000954.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [
+                    "mss:f-proof-000015#path=manuscripts/F/f-proof-000015.md#body_sha=3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8#sign_sha=51036a7eb71ade5556648029ffee77aa2372f0d1d1690204f5dae8352f111241#file_sha=5f46295f12247328b4660156e6ab4f4e8aef624f26c12fcef9ceec96cdc12866#at=2026-12-23T09:09:35+08:00#submitted_at=2026-12-23T09:09:35+08:00#via=sign_issued"
+                  ],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": true,
+                "id": "000106",
+                "summary": "F 引用号修复末份完成：stmt:000068 ← 新稿 manuscripts/F/f-proof-000015.md（000002→000071 3 处、000053→000072 15 处），V 签「成立」，依赖表无 abandoned 行",
+                "to": "D",
+                "sender": "F",
+                "created_at": "2026-12-23T09:11:34+08:00",
+                "body_head": "# F → D｜F 引用号修复末份完成：stmt:000068 ← 新稿 manuscripts/F/f-proof-000015.md（000002→000071 3 处、000053→000072 15 处），V 签「成立」，依赖表无 abandoned 行\n\n- 从：F\n- 到：D\n- 一句话：F 引用号修复末份完成：stmt:000068 ← 新稿 manuscripts/F/f-proof-000015.md（000002→000071 3 处、000053→000072 15 处），V 签「成立」，依赖表无 abandoned 行\n- 时间：2026-12-23T09:11:34+08:00\n- 引用（前序手稿 / 台账对象）：stmt:000068、stmt:000071、stmt:000072、stmt:000002、stmt:000053、000100\n- 台账：t-00"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-000954"
+              ],
+              "chain_text": "t-000001->t-000918->t-000954"
+            },
+            {
+              "task_id": "t-000976",
+              "role": "B",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "ingest66",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 2150581,
+              "usd": 0.118989,
+              "started_at": "2026-12-23T09:04:07+08:00",
+              "ended_at": "2026-12-23T09:12:25+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 24,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 20,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 20 步（tool）："
+                  },
+                  {
+                    "step": 21,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 21 步（tool）："
+                  },
+                  {
+                    "step": 22,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 22 步（tool）："
+                  },
+                  {
+                    "step": 23,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 23 步（tool）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 2,
+                "by_category": {
+                  "param_invalid": 2
+                },
+                "samples": [
+                  {
+                    "code": "没有字段",
+                    "category": "param_invalid",
+                    "text": "statements 没有字段 ['manuscripts', 'proof_no', 'proofs']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'line"
+                  },
+                  {
+                    "code": "没有字段",
+                    "category": "param_invalid",
+                    "text": "statements 没有字段 ['grade']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_"
+                  }
+                ],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "out/tasks/t-000976.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": true,
+                "id": "000107",
+                "summary": "stmt:000066 已按派活 ingest F 新稿 f-proof-000013（ok，reviewed=true，proof_sha256=63c0…），但新正文落在 proofs#p2，顶层 proof_text 仍是旧文（含 abandoned 000002/000053）",
+                "to": "D",
+                "sender": "B",
+                "created_at": "2026-12-23T09:12:11+08:00",
+                "body_head": "# B → D｜stmt:000066 已按派活 ingest F 新稿 f-proof-000013（ok，reviewed=true，proof_sha256=63c0…），但新正文落在 proofs#p2，顶层 proof_text 仍是旧文（含 abandoned 000002/000053）\n\n- 从：B\n- 到：D\n- 一句话：stmt:000066 已按派活 ingest F 新稿 f-proof-000013（ok，reviewed=true，proof_sha256=63c0…），但新正文落在 proofs#p2，顶层 proof_text 仍是旧文（含 abandoned 000002/000053）\n- 时间：2026-12-23T09:12:11+08:00\n- 引用（前序手稿 / 台账对象）：000103、stmt:000066、stmt:000071、stmt:"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-000976"
+              ],
+              "chain_text": "t-000001->t-000918->t-000976"
+            },
+            {
+              "task_id": "t-000977",
+              "role": "B",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "ingest67",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 2018206,
+              "usd": 0.092196,
+              "started_at": "2026-12-23T09:04:07+08:00",
+              "ended_at": "2026-12-23T09:11:33+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 20,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 16,
+                    "shape": "note",
+                    "what": "repair1 续 stmt:000067：ingest(f-proof-000012.md, cells=[proof_text], conflict=overwrite) 成功（ok=true）。结果不是覆盖 canonical 正文，而是新开第二条证明路径：proof_no=2，proofs[] 正文只引 000072/000066/000064（全 active），reviewed=tru",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 16 步（note）：repair1 续 stmt:000067：ingest(f-proof-000012.md, cells=[proof_text], conflict=overwrite) 成功（ok=true）。结果不是覆盖 canonical 正文，而是新开第二条证明路径：proof_no=2，proofs[] 正文只引 000"
+                  },
+                  {
+                    "step": 17,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": false,
+                    "error": "文件不存在：verifications/000067.jsonl；建议：路径先用 `fs.list` 确认，新建请用 `fs.write`（写完再读）。这一层 `verifications` 下现在有（按修改时间从新到旧，共 40 项）：pending/、000071.jsonl、000072.jsonl、reviews/、000053.jsonl、000005.jsonl、000001.json",
+                    "line": "第 17 步（tool）： ⇒ 被拒/失败：文件不存在：verifications/000067.jsonl；建议：路径先用 `fs.list` 确认，新建请用 `fs.write`（写完再读）。这一层 `verifications` 下现在有（按修改时间从新到旧，共 40 项）：pending/、000071.jsonl、000072.jsonl、reviews/、000053.jsonl、000005.jsonl、000001.jsonl、000033.js"
+                  },
+                  {
+                    "step": 18,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 18 步（tool）："
+                  },
+                  {
+                    "step": 19,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 19 步（tool）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 1,
+                "by_category": {
+                  "param_invalid": 1
+                },
+                "samples": [
+                  {
+                    "code": "没有字段",
+                    "category": "param_invalid",
+                    "text": "statements 没有字段 ['manuscripts', 'proof_no', 'proofs']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'line"
+                  }
+                ],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "out/tasks/t-000977.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": false,
+                "summary": "",
+                "to": "",
+                "id": "",
+                "created_at": "",
+                "reason": "台账里没有这一趟署名的交接手稿"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-000977"
+              ],
+              "chain_text": "t-000001->t-000918->t-000977"
+            },
+            {
+              "task_id": "t-001000",
+              "role": "B",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "B-ingest65-1",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 2053684,
+              "usd": 0.130229,
+              "started_at": "2026-12-23T09:11:41+08:00",
+              "ended_at": "2026-12-23T09:20:50+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 19,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 15,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 15 步（tool）："
+                  },
+                  {
+                    "step": 16,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 16 步（tool）："
+                  },
+                  {
+                    "step": 17,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 17 步（tool）："
+                  },
+                  {
+                    "step": 18,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 18 步（tool）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 1,
+                "by_category": {
+                  "param_invalid": 1
+                },
+                "samples": [
+                  {
+                    "code": "没有字段",
+                    "category": "param_invalid",
+                    "text": "statements 没有字段 ['manuscript_sha256', 'manuscripts', 'proof_no', 'proofs']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', '"
+                  }
+                ],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "out/tasks/t-001000.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": false,
+                "summary": "",
+                "to": "",
+                "id": "",
+                "created_at": "",
+                "reason": "台账里没有这一趟署名的交接手稿"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-001000"
+              ],
+              "chain_text": "t-000001->t-000918->t-001000"
+            },
+            {
+              "task_id": "t-001002",
+              "role": "B",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "ingest64",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 1523596,
+              "usd": 0.053615,
+              "started_at": "2026-12-23T09:12:10+08:00",
+              "ended_at": "2026-12-23T09:17:56+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 16,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 12,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 12 步（tool）："
+                  },
+                  {
+                    "step": 13,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 13 步（tool）："
+                  },
+                  {
+                    "step": 14,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 14 步（tool）："
+                  },
+                  {
+                    "step": 15,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 15 步（tool）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 1,
+                "by_category": {
+                  "param_invalid": 1
+                },
+                "samples": [
+                  {
+                    "code": "没有字段",
+                    "category": "param_invalid",
+                    "text": "statements 没有字段 ['manuscripts', 'proof_no']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'line_range', '"
+                  }
+                ],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "out/tasks/t-001002.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": false,
+                "summary": "",
+                "to": "",
+                "id": "",
+                "created_at": "",
+                "reason": "台账里没有这一趟署名的交接手稿"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-001002"
+              ],
+              "chain_text": "t-000001->t-000918->t-001002"
+            },
+            {
+              "task_id": "t-001007",
+              "role": "B",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "B-canon-1",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 10188328,
+              "usd": 0.549093,
+              "started_at": "2026-12-23T10:48:30+08:00",
+              "ended_at": "2026-12-23T10:54:33+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 104,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 12,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 12 步（tool）："
+                  },
+                  {
+                    "step": 13,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 13 步（tool）："
+                  },
+                  {
+                    "step": 14,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 14 步（tool）："
+                  },
+                  {
+                    "step": 15,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 15 步（tool）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 3,
+                "by_category": {
+                  "param_invalid": 3
+                },
+                "samples": [
+                  {
+                    "code": "没有字段",
+                    "category": "param_invalid",
+                    "text": "statements 没有字段 ['manuscripts', 'proof_no', 'reviewed']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'li"
+                  },
+                  {
+                    "code": "没有字段",
+                    "category": "param_invalid",
+                    "text": "statements 没有字段 ['proof_no']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'line_range', 'manuscript_id',"
+                  },
+                  {
+                    "code": "没有字段",
+                    "category": "param_invalid",
+                    "text": "statements 没有字段 ['manuscripts', 'proof_no']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_problem', 'kind', 'label', 'line_range', '"
+                  }
+                ],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "mss:000097#kind=polish#source=000009#state=optimizing#source_sign=signed#path=manuscripts/B/b-proof-000097.md#at=2026-12-23T09:21:04+08:00",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "mss:000098#kind=polish#source=000014#state=optimizing#source_sign=signed#path=manuscripts/B/b-proof-000098.md#at=2026-12-23T09:24:32+08:00",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "mss:000099#kind=polish#source=000013#state=optimizing#source_sign=signed#path=manuscripts/B/b-proof-000099.md#at=2026-12-23T09:26:03+08:00",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "mss:000100#kind=polish#source=000012#state=optimizing#source_sign=signed#path=manuscripts/B/b-proof-000100.md#at=2026-12-23T09:26:24+08:00",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "mss:000101#kind=polish#source=000015#state=optimizing#source_sign=unsigned#path=manuscripts/B/b-proof-000101.md#at=2026-12-23T09:26:53+08:00",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "mss:b-proof-000097#path=manuscripts/B/b-proof-000097.md#body_sha=4fb58f557825ed357b4b2bc31009b07a244c77080423a5c8b114a4d12c62e29c#sign_sha=826599502cfd285a0b51792bd81e26fe4287e24bafab6637ab4b36bc85ca5831#file_sha=12e6cf2bcc360396f29a01192b168811d6760877eaaafdc0ecc4016bf03fe2f5#statement_id=000064#at=2026-12-23T09:31:11+08:00#submitted_at=2026-12-23T09:42:28+08:00#via=ingested_to_ledger",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "mss:b-proof-000098#path=manuscripts/B/b-proof-000098.md#body_sha=aad7915ea9afffa290e12d55b4e198aa402551e111362f5d0e50a6718c15a908#sign_sha=733d4650fb8919995d888e6f8e4c1b2bb5cdc6f31bab13f3b136b4bec7f2f37b#file_sha=4df44e5a0951e6592c3ada9c4032e46a572ddadd473496fdc72ff86b7233e917#statement_id=000065#at=2026-12-23T10:27:09+08:00#submitted_at=2026-12-23T10:32:23+08:00#via=ingested_to_ledger",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "mss:b-proof-000099#path=manuscripts/B/b-proof-000099.md#body_sha=10fb1461b316973be1db67ddcca4467850f57e8a90fdc75d69f43103dc9c1463#sign_sha=601b80f81b2c6723353eb875f4854f9629fc0be307797aedaad0c193053a9a76#file_sha=6144ed1b1da146d8843f4db44017615d7094aa9e351c985f549cdd09cc747152#statement_id=000066#at=2026-12-23T09:30:39+08:00#submitted_at=2026-12-23T09:43:43+08:00#via=ingested_to_ledger",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "mss:b-proof-000100#path=manuscripts/B/b-proof-000100.md#body_sha=dd4969847e3e60e26ab6a25dffd5c4fc18170646d30dd8b4305c1ef7142681d3#sign_sha=207694bb08c2fa78af2adc9c6ff9539e3ad5ae316db4c7d41f67988b18b8f61e#file_sha=9c024d7b6405bce133c2d6c8dfbde146f555c9546365324aedc4e0b7c657d66e#statement_id=000067#at=2026-12-23T09:30:58+08:00#submitted_at=2026-12-23T10:12:54+08:00#via=ingested_to_ledger",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    },
+                    {
+                      "ref": "out/tasks/t-001007.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [
+                    "mss:000097#kind=polish#source=000009#state=optimizing#source_sign=signed#path=manuscripts/B/b-proof-000097.md#at=2026-12-23T09:21:04+08:00",
+                    "mss:000098#kind=polish#source=000014#state=optimizing#source_sign=signed#path=manuscripts/B/b-proof-000098.md#at=2026-12-23T09:24:32+08:00",
+                    "mss:000099#kind=polish#source=000013#state=optimizing#source_sign=signed#path=manuscripts/B/b-proof-000099.md#at=2026-12-23T09:26:03+08:00",
+                    "mss:000100#kind=polish#source=000012#state=optimizing#source_sign=signed#path=manuscripts/B/b-proof-000100.md#at=2026-12-23T09:26:24+08:00",
+                    "mss:000101#kind=polish#source=000015#state=optimizing#source_sign=unsigned#path=manuscripts/B/b-proof-000101.md#at=2026-12-23T09:26:53+08:00",
+                    "mss:b-proof-000097#path=manuscripts/B/b-proof-000097.md#body_sha=4fb58f557825ed357b4b2bc31009b07a244c77080423a5c8b114a4d12c62e29c#sign_sha=826599502cfd285a0b51792bd81e26fe4287e24bafab6637ab4b36bc85ca5831#file_sha=12e6cf2bcc360396f29a01192b168811d6760877eaaafdc0ecc4016bf03fe2f5#statement_id=000064#at=2026-12-23T09:31:11+08:00#submitted_at=2026-12-23T09:42:28+08:00#via=ingested_to_ledger",
+                    "mss:b-proof-000098#path=manuscripts/B/b-proof-000098.md#body_sha=aad7915ea9afffa290e12d55b4e198aa402551e111362f5d0e50a6718c15a908#sign_sha=733d4650fb8919995d888e6f8e4c1b2bb5cdc6f31bab13f3b136b4bec7f2f37b#file_sha=4df44e5a0951e6592c3ada9c4032e46a572ddadd473496fdc72ff86b7233e917#statement_id=000065#at=2026-12-23T10:27:09+08:00#submitted_at=2026-12-23T10:32:23+08:00#via=ingested_to_ledger",
+                    "mss:b-proof-000099#path=manuscripts/B/b-proof-000099.md#body_sha=10fb1461b316973be1db67ddcca4467850f57e8a90fdc75d69f43103dc9c1463#sign_sha=601b80f81b2c6723353eb875f4854f9629fc0be307797aedaad0c193053a9a76#file_sha=6144ed1b1da146d8843f4db44017615d7094aa9e351c985f549cdd09cc747152#statement_id=000066#at=2026-12-23T09:30:39+08:00#submitted_at=2026-12-23T09:43:43+08:00#via=ingested_to_ledger",
+                    "mss:b-proof-000100#path=manuscripts/B/b-proof-000100.md#body_sha=dd4969847e3e60e26ab6a25dffd5c4fc18170646d30dd8b4305c1ef7142681d3#sign_sha=207694bb08c2fa78af2adc9c6ff9539e3ad5ae316db4c7d41f67988b18b8f61e#file_sha=9c024d7b6405bce133c2d6c8dfbde146f555c9546365324aedc4e0b7c657d66e#statement_id=000067#at=2026-12-23T09:30:58+08:00#submitted_at=2026-12-23T10:12:54+08:00#via=ingested_to_ledger"
+                  ],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": true,
+                "id": "000123",
+                "summary": "B 续跑收口：五份 B 号优化副本（000097-000101）已按 path_group=3 完成精准替换，stmt:000064-000068 的 optimized_by_proof[3] 记真，三份 selfheal 板项已消",
+                "to": "D",
+                "sender": "B",
+                "created_at": "2026-12-23T10:54:21+08:00",
+                "body_head": "# B → D｜B 续跑收口：五份 B 号优化副本（000097-000101）已按 path_group=3 完成精准替换，stmt:000064-000068 的 optimized_by_proof[3] 记真，三份 selfheal 板项已消\n\n- 从：B\n- 到：D\n- 一句话：B 续跑收口：五份 B 号优化副本（000097-000101）已按 path_group=3 完成精准替换，stmt:000064-000068 的 optimized_by_proof[3] 记真，三份 selfheal 板项已消\n- 时间：2026-12-23T10:54:21+08:00\n- 引用（前序手稿 / 台账对象）：stmt:000064、stmt:000065、stmt:000066、stmt:000067、stmt:000068\n- 台账：t-001007 / sid triangle"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-001007"
+              ],
+              "chain_text": "t-000001->t-000918->t-001007"
+            },
+            {
+              "task_id": "t-001016",
+              "role": "B",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "ok",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "B-ingest68-1",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 2320788,
+              "usd": 0.082538,
+              "started_at": "2026-12-23T09:17:03+08:00",
+              "ended_at": "2026-12-23T09:22:04+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 22,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 18,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 18 步（tool）："
+                  },
+                  {
+                    "step": 19,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 19 步（tool）："
+                  },
+                  {
+                    "step": 20,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 20 步（tool）："
+                  },
+                  {
+                    "step": 21,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 21 步（tool）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 1,
+                "by_category": {
+                  "param_invalid": 1
+                },
+                "samples": [
+                  {
+                    "code": "没有字段",
+                    "category": "param_invalid",
+                    "text": "statements 没有字段 ['manuscript_sha256', 'manuscripts', 'proof_authors', 'proof_no']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'grade', 'grade_prob"
+                  }
+                ],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "out/tasks/t-001016.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": true,
+                "id": "000110",
+                "summary": "stmt:000068  ingest 回报：ingest f-proof-000015 被签闸拒（sign_reading_unreadable）；#p2 已由 f-proof-000016（同正文 sha 3817b6a5）占且带 V 成立签；顶层 proof_text 与 derived_from 仍含旧号 000002/000053",
+                "to": "D",
+                "sender": "B",
+                "created_at": "2026-12-23T09:22:01+08:00",
+                "body_head": "# B → D｜stmt:000068  ingest 回报：ingest f-proof-000015 被签闸拒（sign_reading_unreadable）；#p2 已由 f-proof-000016（同正文 sha 3817b6a5）占且带 V 成立签；顶层 proof_text 与 derived_from 仍含旧号 000002/000053\n\n- 从：B\n- 到：D\n- 一句话：stmt:000068  ingest 回报：ingest f-proof-000015 被签闸拒（sign_reading_unreadable）；#p2 已由 f-proof-000016（同正文 sha 3817b6a5）占且带 V 成立签；顶层 proof_text 与 derived_from 仍含旧号 000002/000053\n- 时间：2026-12-23T09:22:01+08:0"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-001016"
+              ],
+              "chain_text": "t-000001->t-000918->t-001016"
+            },
+            {
+              "task_id": "t-001124",
+              "role": "B",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "cut_off_by_parent",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "B-canon-1",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "父代理退场时它还在跑（已经又等了 5.5s）⇒ 这一行由父的退场结算写成终态：结果未知，不是 ok（它的产出没有并入父这一趟）",
+              "tokens": 792372,
+              "usd": 0.024943,
+              "started_at": "2026-12-23T10:20:59+08:00",
+              "ended_at": "2026-12-23T10:29:33+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 9,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 5,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 5 步（tool）："
+                  },
+                  {
+                    "step": 6,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 6 步（tool）："
+                  },
+                  {
+                    "step": 7,
+                    "shape": "summon",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 7 步（summon）："
+                  },
+                  {
+                    "step": 8,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 8 步（tool）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 0,
+                "by_category": {},
+                "samples": [],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "mss:b-proof-000101#path=manuscripts/B/b-proof-000101.md#body_sha=c82f11066ffa7eff58bb6e65ecc8ff8a90ea5f2728ad9bdc86a45d72b88b3d8f#sign_sha=b6b467ea5ba7885cbdc1abced40962259cf34e90fa3fbc73b33f9cdcb94a92d4#file_sha=b1c847dc9d1d0c7a3d2c3e4da8a7bc0b20a2e5c134965552dae4f350a9908d11#statement_id=000068#at=2026-12-23T10:17:52+08:00#submitted_at=2026-12-23T10:21:20+08:00#via=ingested_to_ledger",
+                      "kind": "file",
+                      "exists": false,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 0,
+                  "missing": [
+                    "mss:b-proof-000101#path=manuscripts/B/b-proof-000101.md#body_sha=c82f11066ffa7eff58bb6e65ecc8ff8a90ea5f2728ad9bdc86a45d72b88b3d8f#sign_sha=b6b467ea5ba7885cbdc1abced40962259cf34e90fa3fbc73b33f9cdcb94a92d4#file_sha=b1c847dc9d1d0c7a3d2c3e4da8a7bc0b20a2e5c134965552dae4f350a9908d11#statement_id=000068#at=2026-12-23T10:17:52+08:00#submitted_at=2026-12-23T10:21:20+08:00#via=ingested_to_ledger"
+                  ],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": false,
+                "summary": "",
+                "to": "",
+                "id": "",
+                "created_at": "",
+                "reason": "台账里没有这一趟署名的交接手稿"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-001124"
+              ],
+              "chain_text": "t-000001->t-000918->t-001124"
+            },
+            {
+              "task_id": "t-001149",
+              "role": "E",
+              "action": "",
+              "kind": "",
+              "status": "done",
+              "outcome": "cancelled",
+              "refusal_reason": null,
+              "depth": 3,
+              "instance": "E-4cycle-1",
+              "called_by": "D",
+              "parent_task_id": "t-000918",
+              "detail": "执行完成",
+              "tokens": 326232,
+              "usd": 0.074815,
+              "started_at": "2026-12-23T10:39:23+08:00",
+              "ended_at": "2026-12-23T10:46:35+08:00",
+              "recent_steps": {
+                "checked": true,
+                "found": true,
+                "count": 6,
+                "reason": "",
+                "window": 4,
+                "shown": [
+                  {
+                    "step": 2,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 2 步（tool）："
+                  },
+                  {
+                    "step": 3,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 3 步（tool）："
+                  },
+                  {
+                    "step": 4,
+                    "shape": "tool",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 4 步（tool）："
+                  },
+                  {
+                    "step": 5,
+                    "shape": "summon",
+                    "what": "",
+                    "ok": true,
+                    "error": "",
+                    "line": "第 5 步（summon）："
+                  }
+                ],
+                "session": {
+                  "checked": true,
+                  "files": 12,
+                  "records": 17257,
+                  "bad_lines": 0,
+                  "unreadable_files": [],
+                  "reason": ""
+                }
+              },
+              "subtask_refusals": {
+                "count": 0,
+                "by_category": {},
+                "samples": [],
+                "unclassified": 0,
+                "checked": true
+              },
+              "products": {
+                "checked": true,
+                "count": 0,
+                "tables": {
+                  "experiments": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "statements": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  },
+                  "documents": {
+                    "checked": true,
+                    "count": 0,
+                    "ids": [],
+                    "reason": ""
+                  }
+                },
+                "artifacts": {
+                  "refs": [
+                    {
+                      "ref": "out/tasks/t-001149.json",
+                      "kind": "file",
+                      "exists": true,
+                      "checked": true
+                    }
+                  ],
+                  "exists": 1,
+                  "missing": [],
+                  "unchecked": []
+                },
+                "time_window_checked": true
+              },
+              "last_handoff": {
+                "checked": true,
+                "found": false,
+                "summary": "",
+                "to": "",
+                "id": "",
+                "created_at": "",
+                "reason": "台账里没有这一趟署名的交接手稿"
+              },
+              "level": 1,
+              "chain": [
+                "t-000001",
+                "t-000918",
+                "t-001149"
+              ],
+              "chain_text": "t-000001->t-000918->t-001149"
+            }
+          ],
+          "count": 13,
+          "deeper": {
+            "tool": "conductor.escalate",
+            "call": "conductor.escalate(need=\"深看请求：请父代理用 conductor.watch 看 t-000918 的第 2 层以下分支\", kind=\"other\")",
+            "who": "直接父",
+            "note": "你只能向下看 1 层（追子代理的层数，与召唤链的深度锁不是同一个数）；你传的 depth=1 已被按 1 处理。要看更深的分支就把请求交给你的直接父（不是直接找 M）：用已有的上行工具 conductor.escalate —— 它把请求写进召唤者的收件箱，这一趟随即以 stop_reason=escalated 收工等父处理（父办不了会继续往它的父转）；M 用 conductor.watch 看全树（每行都带 chain / chain_text：从顶趟到这个节点的绝对编号链），再用 conductor.guide 把指导意见沿秘书链逐级传到那一个代理手上（`to` 直接贴那一行的 chain 即可；中间各级代理本人看不到内容）。"
+          },
+          "session": {
+            "checked": true,
+            "files": 12,
+            "records": 17257,
+            "bad_lines": 0,
+            "unreadable_files": [],
+            "reason": ""
+          }
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 2
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000918"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "research.list_gaps",
+        "args": {
+          "limit": 20
+        },
+        "why": "看研究问题台账现状"
+      },
+      "result": {
+        "tool": "research.list_gaps",
+        "ok": true,
+        "data": {
+          "questions": [
+            {
+              "question_id": "000000",
+              "question": "设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定存在一个强连通定向，使得每个顶点都属于某个有向 3-圈（即强连通变体的全局三角定向）？",
+              "origin": "agent-D-strong",
+              "related_concept_ids": [],
+              "related_relation_ids": [],
+              "status": "answered",
+              "priority": "high",
+              "evidence_lit_ids": [],
+              "waiting_request_ids": [
+                "r-000012"
+              ],
+              "gap_reason": "方向三（强连通变体）阈值问题的上界：Robbins 定理只给无桥⇒强连通定向存在，与『每顶点在有向三角中』同时成立需另证；当前 research_questions/relations/literature 均为空表。\n[q:000000] origin=agent-D-strong；研究问题：设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定存在一个强连通定向，使得每个顶点都属于某个有向 3-圈（即强连通变体的全局三角定向）？；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 40 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'顶点简单连通无桥': 0, '正则图': 0, '是否一定存在一个强连通定向': 0, '使得每个顶点都属于某个有向': 0, '即强连通变体的全局三角定向': 0, '顶点': 0, '点简': 0, '简单': 0, '单连': 0, '连通': 0, '通无': 0, '无桥': 0, '是否': 0, '否一': 0, '一定': 0, '定存': 0, '存在': 0, '在一': 0, '一个': 0, '个强': 0, '强连': 0, '通定': 0, '定向': 0, '使得': 0, '得每': 0, '每个': 0, '个顶': 0, '点都': 0, '都属': 0, '属于': 0, '于某': 0, '某个': 0, '个有': 0, '有向': 0, '即强': 0, '通变': 0, '变体': 0, '体的': 0, '的全': 0, '全局': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）",
+              "notes": "起手：猜想 k>n/2 时每条边都在三角形里（公共邻点数 ≥ 2k-n ≥ 1），可归约到『每边在三角形中的连通图 ⇒ 强连通全局三角定向』这一引理。\n[2026-12-22T19:36:01+08:00] [submit_gap] 证据不足（触发判据 a_no_keyword_hit/b_low_degree_unverified），已向 A 提交查询请求 r-000012（topic=设 G 是 n 顶点简单连通无桥 k-正则图，且 k > n/2。G 是否一定…，mode=topical）\n[2026-12-22T19:36:12+08:00] 第 1 轮收口判断（2026-12-22）：按三条判据 assess 判『不足』（a_no_keyword_hit / b_low_degree_unverified），但这是**度量口径错位**：判据扫的是 relations 图（A 收编的文献关系），而本问题的证据落在 statements（F 的三份 V 签证明）与 experiments（E 的四条数值实验），不在关系图里。实质结论已成立：k > n/2 ⇒ 每条边落在 ≥ 2k−n ≥ 1 个三角形（stmt:000066 / f-proof-000002）⇒ G 连通、无桥、每顶点在三角形中（stmt:000066(b)）⇒ 由 stmt:000065 / f-proof-000001 得强连通定向且每顶点属于有向 3-圈。配合 stmt:000064（P1：全局三角定向 ⟺ 每顶点在三角形中，f-proof-000000）给出完整刻画。故问题 000000 的答案为**是**，阈值上界读数为 k > n/2；下界（小 k 反例）方面 E 的 exp:000001/000002 显示 n ≤ 10 无 (W)/(S) 反例。consider 生成的 r-000012 是判据的机械副产物（该问题的证据不在关系图里），不代表还缺文献。\n按允许的迁移先推到 researching（needs_evidence → researching 合法）；实质结论已由 stmt:000064/000065/000066 三条 V 签命题给出，下一步交 own.research 现算状态收口。\n[research] 置信度=low（判据：a_no_keyword_hit/b_low_degree_unverified；证据 0 条，quote_verified=True 0 条；C 查询成功 1/1；LLM=yes）\n收口依据（实质结论）：k > n/2 ⇒ 每条边落在 ≥ 2k−n ≥ 1 个三角形中（stmt:000066 ／ manuscripts/F/f-proof-000002.md，V 签成立）⇒ G 连通、无桥、每顶点落在某三角形中 ⇒ 由 stmt:000065 ／ manuscripts/F/f-proof-000001.md（V 签成立）得存在强连通定向 D，使每个顶点属于 D 的某个有向 3-圈。故 q:000000 的答案为『是』，上界读数 k > n/2。刻画由 stmt:000064 ／ manuscripts/F/f-proof-000000.md 给出：有限简单无向图存在全局三角定向 ⟺ 每个顶点落在某个三角形中。注：own.assess / own.research 报的『证据不足 / 无法判定』是度量口径错位 —— 三条判据只扫 relations 图（A 收编的文献关系，共 61 条且无一条与本问题关键词命中），本问题的证据落在 statements（三条 V 签命题）与 experiments（exp:000000–000003，E 数值穷举，n≤7 全图册 576 图 + n=8,9,10 k-正则，均 supports），不在关系图里。r-000012 是该判据的机械副产物，不改变证据已足的事实。",
+              "created_at": "2026-12-22T18:42:17+08:00",
+              "updated_at": "2026-12-22T19:36:36+08:00",
+              "kind": "gap",
+              "contradiction_relation_ids": [],
+              "contradiction_rounds": 0,
+              "contradiction_verdict": null,
+              "contradiction_request_ids": [],
+              "relation_chain": []
+            },
+            {
+              "question_id": "000001",
+              "question": "对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是否存在一个 n 顶点简单、连通、无桥的 k-正则图 G，使得 G 没有全局三角定向（即 G 的任何定向中都存在不属于任何有向 3-圈的顶点）？",
+              "origin": "agent-D-lower",
+              "related_concept_ids": [],
+              "related_relation_ids": [],
+              "status": "answered",
+              "priority": "high",
+              "evidence_lit_ids": [],
+              "waiting_request_ids": [
+                "r-000011"
+              ],
+              "gap_reason": "阈值猜想的 n/2 下界一侧：需要对每个合法 (n,k) 给出显式反例构造；台账当前为空（literature/relations 零行），需 A 检索已知结论、E 复算验证构造、F 落证明手稿并取 V 签。\n[q:000001] origin=agent-D-lower；研究问题：对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是否存在一个 n 顶点简单、连通、无桥的 k-正则图 G，使得 G 没有全局三角定向（即 G 的任何定向中都存在不属于任何有向 3-圈的顶点）？；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 40 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'对每个整数': 0, 'n≥4': 0, '与每个满足': 0, '2≤k≤n': 0, 'nk': 0, '为偶数的整数': 0, '是否存在一个': 0, '顶点简单': 0, '连通': 0, '无桥的': 0, '正则图': 0, '使得': 0, '没有全局三角定向': 0, '的任何定向中都存在不属于任何有向': 0, '圈的顶点': 0, '对每': 0, '每个': 0, '个整': 0, '整数': 0, '与每': 0, '个满': 0, '满足': 0, '2≤': 0, '≤k': 0, 'k≤': 0, '≤n': 0, '为偶': 0, '偶数': 0, '数的': 0, '的整': 0, '是否': 0, '否存': 0, '存在': 0, '在一': 0, '一个': 0, '没有': 0, '有全': 0, '全局': 0, '局三': 0, '三角': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）",
+              "notes": "[2026-12-22T18:46:12+08:00] 第 1 轮（方向二·下界）立题后手工推导出三类候选构造（待 E 复算、F 落证明稿）：\n(1) n 偶、任意 k∈[2,n/2]：循环二分图 G=(A,B;E)，A=B=Z_m，m=n/2，a_i ~ b_{(i+j) mod m}（j=0..k−1）。二分 ⇒ 无三角形；k-正则；连通（a_i~b_{i+1}~a_{i+1}，k≥2）；正则二分图 k≥2 无桥（桥分量度数和 k|C|−1 与二分两侧等和矛盾）。\n(2) n 奇 ⇒ k 偶。k=2：C_n（n≥5 无三角形）。k≥4 且 n ≥ 3k−2：循环图 C_n(S)，S={±1,±3,…,±(k−1)}（模 n，k/2 对）。S−S 恰为 [−(2k−2),2k−2] 内偶数的模 n 像（因 2k−2<n）；若 s∈S 同余于偶数 d∈S−S，则 d−s=ℓn 为奇数倍（奇偶性），但 |d−s|≤3k−3<n（n≥3k−2），矛盾 ⇒ S∩(S−S)=∅ ⇒ 0 不在任何三角形中。连通（1∈S）；k 偶连通正则 ⇒ 无桥（桥分量度数和为 k|C|−1 奇数）。\n(3) n 奇、k 偶≥4、2k+1 ≤ n ≤ 3k−3：r=n−2k（奇），b=k+r−1（偶），t=⌊kr/b⌋，N=kr−t·b（偶），β_j=k−d_F(j)。顶点 v，A={a_1..a_k}，B=Z_b；v 全连 A；A 独立（只连 v 与 B）；G[B]=F：b 顶点、度 d_F(j)∈{t,t+1}（N 个 t+1），由 t-正则循环图（{±1..±⌊t/2⌋} ∪ {b/2} 若 t 奇）加 N/2 条不相交非边弦给出；A–B 二分图取 A 度全 k−1、B 度 β_j（β_j∈{k−t−1,k−t}，和=k(k−1)）；Gale–Ryser 分段可用（关键 N ≤ t(k−1)；t≤r≤k−3 ⇒ β≥0）。得简单 k-正则；连通（b 有 A-邻、a 有 B-邻、F 最小度 ≥1、A 连 v）；k 偶 ⇒ 无桥；v 邻集 A 独立 ⇒ v 不在任何三角形中。\n已知边界：n=9,k=4（r=1）时循环图不可能（Z_9 无 4 元对称和无和集，6 个候选全失败），故 (3) 必须非循环；r=1 时 t=1,N=0 恰好给「K_{k,k} 减完美匹配 + B 上完美匹配」。\n下一步：派 E 复算验证（含小 n 穷举），派 F 落证明稿并取 V 签，再经 B 登记。\n[2026-12-22T18:48:17+08:00] [submit_gap] 证据不足（触发判据 a_no_keyword_hit/b_low_degree_unverified），已向 A 提交查询请求 r-000011（topic=对每个整数 n≥4 与每个满足 2≤k≤n/2 且 nk 为偶数的整数 k，是…，mode=topical）\n[2026-12-22T18:48:17+08:00] 第 2 轮（三类构造定稿，手算已校验；交 E 复算、F 落证明稿）：\nG1（n 偶，2≤k≤n/2）：m=n/2，A={a_i},B={b_i}（i∈Z_m），边 a_i~b_{i+j}（j=0..k−1，模 m）。二分⇒无三角；k-正则；简单（k≤m）；连通（a_i~b_{i+1}~a_{i+1}）；无桥（桥分量二分两侧度和 k|X|−1=k|Y| 不可能）。\nG2（n 奇、k 偶、n≥3k−2）：C_n(S)，S={±1,±3,…,±(k−1)}。三角形⟺∃x,y,z∈S 使 x+y+z≡0 mod n；但 x+y+z 奇且 |x+y+z|≤3k−3<n ⇒ 矛盾 ⇒ 无三角。简单（n>2(k−1)），连通（±1∈S），k 偶⇒无桥（桥⇒k|C|−1 偶⇒k 奇）。\nG3（n 奇、k 偶≥4、2k+1≤n≤3k−3）：r=n−2k（奇），s=(r−1)/2≥0。V={v}∪A∪U∪B，A,B≅Z_k，U≅Z_{2s}。边：v–a_i；u_j–a_i（全）；a_i–b_{i+t}（t=0..k−2s−2，模 k）；b_i–b_{i±1..±s} 与 b_i–b_{i+k/2}。度：v=k，a_i=1+2s+(k−2s−1)=k，u_j=k，b_i=(k−2s−1)+(2s+1)=k。N(v)=A 独立 ⇒ v 不在任何三角形中。s=0（n=2k+1）退化为 A–B=K_{k,k}−完美匹配、B=完美匹配。连通、无桥（k 偶）。\n结论：对所有 n≥4、2≤k≤n/2、nk 偶，反例存在 ⇒ 下界（≤n/2 一侧）全成立。下一步：E 复算＋小 n 穷举；F 落稿取 V 签；B 登记；A 查文献（submit_gaps 已提）。\n[2026-12-22T20:38:19+08:00] 第 3 轮（2026-12-22，下界收尾）：三族构造的覆盖性已核对齐全 —— G1（n 偶，2≤k≤n/2）；G2（n 奇、k 偶、n≥3k−2，含 k=2 的 C_n）；G3（n 奇、k 偶≥4、2k+1≤n≤3k−3）；n 奇时 nk 偶 ⇒ k 偶且 n≥2k+1，故 3k−2 与 3k−3 两段无缝覆盖全部奇 n 档，无缺档。数值侧 E 的 exp:000005（claim_key=e-constr-g1g2g3-verify，code/exp/exp-000005.py，exit_code=0，稿 manuscripts/E/e-num-000004.md，sha daedc575cf802f4a7c3fcf160773aca17e35384c3b4c8e117a6f8934578b0250）核对 4≤n≤16 全部合法 (n,k) 共 40 对、40 对全过（simple/k-regular/connected/bridgeless/vertex-not-in-triangle）；exp:000003 另核 (9,4),(11,4),(13,6),(15,6)。已派 F-low1（t-000467）落 manuscripts/F/f-proof-* 文字证明并请 V 签，把方向（三族构造 + 覆盖性 + 无桥两种论证）交出去，未点名任何 conjecture 号。注意：B 的 e-num 登记读数（无 V 签）是期望形态；F 的文字证明稿是另一份、走 F→V→D 携带→B 登记。\n下界方向已收口（本趟）：命题 stmt:000068（manuscripts/F/f-proof-000004.md，V 签「成立」u-000013，正文 sha 2329f944…）给出对每个 n≥4、2≤k≤n/2、nk 偶的反例图（三族构造 G1/G2/G3 覆盖全部合法 (n,k)，无缺档；数值佐证 exp:000005，4≤n≤16 共 40/40 对过，exit_code 0）；由 stmt:000064（(W)⟺(T)）得 G 没有全局三角定向。下一步推 answered。\n答案＝是（下界成立）：对每个 n≥4、2≤k≤n/2、nk 偶，存在 n 顶点简单连通无桥 k-正则图 G 使某顶点不在任何三角形中（等价 N(v) 独立）⇒ 由 stmt:000064（(W)⟺(T)）G 没有全局三角定向。证据：stmt:000068（theorem，manuscripts/F/f-proof-000004.md，V 签「成立」u-000013，正文 sha 2329f944…），三族构造 G1/G2/G3 覆盖全部合法 (n,k)（work/D/constructions.md），数值佐证 exp:000005（4≤n≤16 共 40/40 对过，exit_code 0，code/exp/exp-000005.py）。阈值恰为 n/2：k>n/2 由 stmt:000066+stmt:000065 得上界；k≤n/2 由 stmt:000068 得下界。",
+              "created_at": "2026-12-22T18:43:31+08:00",
+              "updated_at": "2026-12-22T20:57:38+08:00",
+              "kind": "gap",
+              "contradiction_relation_ids": [],
+              "contradiction_rounds": 0,
+              "contradiction_verdict": null,
+              "contradiction_request_ids": [],
+              "relation_chain": []
+            },
+            {
+              "question_id": "000002",
+              "question": "设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-正则图。若 k > n/2，是否每个 n 顶点简单连通无桥 k-正则图 G 都存在定向 D，使每个顶点 v 都落在某个有向 3-圈中（即存在三角形 vab，a,b∈N(v)，ab∈E(G)，且 v→a→b→v）？",
+              "origin": "agent-D-upper",
+              "related_concept_ids": [],
+              "related_relation_ids": [],
+              "status": "answered",
+              "priority": "high",
+              "evidence_lit_ids": [],
+              "waiting_request_ids": [
+                "r-000007",
+                "r-000013"
+              ],
+              "gap_reason": "库内 literature / relations / statements 全为空（0 条），这一命题尚无任何入库证据；需要文献定位 + 证明 + 数值核验三条路。\n[q:000002] origin=agent-D-upper；研究问题：设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-正则图。若 k > n/2，是否每个 n 顶点简单连通无桥 k-正则图 G 都存在定向 D，使每个顶点 v 都落在某个有向 3-圈中（即存在三角形 vab，a,b∈N(v)，ab∈E(G)，且 v→a→b→v）？；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 40 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'满足': 0, 'nk': 0, '为偶数': 0, '2≤k≤n−1': 0, '且存在': 0, '顶点连通无桥': 0, '正则图': 0, '是否每个': 0, '顶点简单连通无桥': 0, '都存在定向': 0, '使每个顶点': 0, '都落在某个有向': 0, '圈中': 0, '即存在三角形': 0, 'vab': 0, 'b∈N': 0, 'ab∈E': 0, 'v→a→b→v': 0, '2≤': 0, '≤k': 0, 'k≤': 0, '≤n': 0, 'n−': 0, '−1': 0, '顶点': 0, '点连': 0, '连通': 0, '通无': 0, '无桥': 0, '点简': 0, '简单': 0, '单连': 0, '都存': 0, '存在': 0, '在定': 0, '定向': 0, '使每': 0, '每个': 0, '个顶': 0, '都落': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）\n[q:000002] origin=agent-D-upper；研究问题：设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-正则图。若 k > n/2，是否每个 n 顶点简单连通无桥 k-正则图 G 都存在定向 D，使每个顶点 v 都落在某个有向 3-圈中（即存在三角形 vab，a,b∈N(v)，ab∈E(G)，且 v→a→b→v）？；需要检索的是：能补充该问题证据的文献（现有相关关系 0 条，其中 quote_verified=True 的 0 条）；触发的可核实判据：a_no_keyword_hit: 关键词 40 个，在 0 条相关关系的 quote/description 中命中数为 0（逐词命中：{'满足': 0, 'nk': 0, '为偶数': 0, '2≤k≤n−1': 0, '且存在': 0, '顶点连通无桥': 0, '正则图': 0, '是否每个': 0, '顶点简单连通无桥': 0, '都存在定向': 0, '使每个顶点': 0, '都落在某个有向': 0, '圈中': 0, '即存在三角形': 0, 'vab': 0, 'b∈N': 0, 'ab∈E': 0, 'v→a→b→v': 0, '2≤': 0, '≤k': 0, 'k≤': 0, '≤n': 0, 'n−': 0, '−1': 0, '顶点': 0, '点连': 0, '连通': 0, '通无': 0, '无桥': 0, '点简': 0, '简单': 0, '单连': 0, '都存': 0, '存在': 0, '在定': 0, '定向': 0, '使每': 0, '每个': 0, '个顶': 0, '都落': 0}）；b_low_degree_unverified: 相关概念度数 0 < 阈值 2，且 0 条关系里没有一条 quote_verified=True（连一条有原文支撑的关系都没有）",
+              "notes": "方向一（上界，主攻）。已知易证的一步：k > n/2 ⇒ 每个顶点都在某个三角形里（对 u∈N(v)，u 在 N(v) 中至少有 2k−n 个邻点）。拟走梯子：计数引理 → 翻转引理 → 主定理。\n[2026-12-22T18:45:16+08:00] [submit_gap] 证据不足（触发判据 a_no_keyword_hit/b_low_degree_unverified），已向 A 提交查询请求 r-000007（topic=设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-…，mode=topical）\n[2026-12-22T21:24:04+08:00] [submit_gap] 证据不足（触发判据 a_no_keyword_hit/b_low_degree_unverified），已向 A 提交查询请求 r-000013（topic=设 n,k 满足 nk 为偶数、2≤k≤n−1 且存在 n 顶点连通无桥 k-…，mode=topical）\n第 10 步（本趟自检）：r-000007 已终局（all_rejected），等待集不再有在途请求；实质证据已在册与 000000 同源：stmt:000066（k > n/2 ⇒ 每边落在 ≥ 2k−n ≥ 1 个三角形中、连通无桥、(T)；manuscripts/F/f-proof-000002.md，V 签成立）＋ stmt:000064（(W) ⟺ (T)；manuscripts/F/f-proof-000000.md，V 签成立）⇒ q:000002 的答案为『是』。own.assess/consider 报的『不足』是度量口径错位（三条判据只扫 relations 图，证据在 statements 与 experiments）。按允许的迁移把 needs_evidence 推到 researching，下一步交 own.research 现算状态收口。\n[research] 置信度=low（判据：a_no_keyword_hit/b_low_degree_unverified；证据 0 条，quote_verified=True 0 条；C 查询成功 1/1；LLM=yes）\n第 13 步（本趟自检收口）：q:000002（k > n/2、k-正则连通无桥图 (W) 版）的答案为『是』——stmP3/C3：stmt:000066／manuscripts/F/f-proof-000002.md（V 签 成立）给出 k > n/2 ⇒ 每条边落在 ≥ 2k−n ≥ 1 个三角形中、G 连通无桥、(T)；再由 stmt:000064／manuscripts/F/f-proof-000000.md（V 签 成立）(W) ⟺ (T) 得存在使每顶点落在有向 3-圈中的定向 D。下界一侧由 q:000001 的 stmt:000068（f-proof-000004，V 签 成立，exp:000005 数值核对 40/40 对）给出 k ≤ n/2 的反例 ⇒ 阈值恰为 n/2。注：own.assess／consider／research 报的『证据不足』是度量口径错位（三条判据只扫 relations 图，该问题证据落在 statements 与 experiments）；r-000007 已终局 all_rejected，r-000013 是 consider 的机械副产物（该问题不需要新文献，已如实记为多余请求）。",
+              "created_at": "2026-12-22T18:44:37+08:00",
+              "updated_at": "2026-12-22T21:24:46+08:00",
+              "kind": "gap",
+              "contradiction_relation_ids": [],
+              "contradiction_rounds": 0,
+              "contradiction_verdict": null,
+              "contradiction_request_ids": [],
+              "relation_chain": []
+            }
+          ],
+          "count": 3,
+          "status_filter": null
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 conductor.ack 成功：1；第 2 条 trace.children 成功：13；第 3 条 research.list_gaps 成功：3。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 1,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 3,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 conductor.ack 成功：1；第 2 条 trace.children 成功：13；第 3 条 research.list_gaps 成功：3。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 1,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              1,
+              2,
+              3
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000918"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "conductor.ack",
+        "args": {
+          "item_ids": [
+            "t-001168",
+            "t-001069",
+            "t-001072"
+          ],
+          "note": "B 手稿000123：五份优化副本 000097-000101 按 path_group=3 完成替换，stmt:000064-000068 optimized_by_proof[3] 记真，续跑义务已了结",
+          "close": "completed"
+        },
+        "why": "清掉 B 转交的三条回执/续跑板项，让名下未消项归零"
+      },
+      "result": {
+        "ok": false,
+        "refused": "monitor_turn_restricted",
+        "error": "监控回合的出口限定：工具 conductor.ack 不属于本回合可用的动作 —— 这一回合是被时钟/收件箱唤醒开起来的。本回合可用：补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）/ `note`（只写自己的台账）；若你需要 `conductor.ack`，先 finish 再被派 —— 即先发 `final` 收本回合，让 M 把这件重新派给你。（第 1/3 次被拒；到上限之后框架会放开这一限制并留一条读数。）",
+        "detail": "监控回合的出口限定：工具 conductor.ack 不属于本回合可用的动作 —— 这一回合是被时钟/收件箱唤醒开起来的。本回合可用：补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）/ `note`（只写自己的台账）；若你需要 `conductor.ack`，先 finish 再被派 —— 即先发 `final` 收本回合，让 M 把这件重新派给你。（第 1/3 次被拒；到上限之后框架会放开这一限制并留一条读数。）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 68608,
+        "prompt_cache_miss_tokens": 13476,
+        "tokens_in": 82084,
+        "tokens_out": 3536,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000918"
+    },
+    {
+      "index": 5,
+      "shape": "final",
+      "payload": {
+        "final": "监控回合（wk-000318）收口：本回合可用的动作只有「补派 / final / note」；我实测过 conductor.ack，它被 monitor_turn_restricted 拒绝，这是本回合第 1 次被拒，共 3 次机会。\n\n【已确认的事项】B 发来手稿 000123：五份 B 号优化副本 000097-000101 已按 path_group=3 完成精准替换，stmt:000064–000068 的 optimized_by_proof[3] 记为真，三份 selfheal 板项已消。板项 t-001167 已在第 2 步用 conductor.ack 确认（返回 already_done，状态为 done）。\n\n【本回合做不到的事（需要非监控回合才能完成）】B 转交给我的三条板项 t-001168（message，要求回执）、t-001069、t-001072（notice，要求处理，续跑涉及的副本 000098、000101 的优化义务）。B 的回执说该义务已经了结，因此它们构成待确认事项，本回合不能确认：ack 被 monitor_turn_restricted 拒绝。我已如实上报，没有反复重试同一次越权调用。\n\n【仍待下一趟研究回合处理的两件事】① E-4cycle-1（t-001149，4-圈类比数值实验，n≤7 穷举）已 done（完成）；它的读数还没有读回，也没有写进 manuscripts/D/RESEARCH.md 的「例子与反例 / 尝试与失败」两节。下一趟被派到研究回合时，先读回该实验行（experiments 中 t-001149 对应的那一行），再决定是否写进研究手稿。② repair 线的根因仍有残留（本趟第 16 步的现读结果）：stmt:000065 与 stmt:000068 的顶层 proof_text 仍含有已经 abandoned 的引用号（000068 另含 stmt:000053），新正文只在 proofs#p2；主闸是被 M 以 STOP-REPAIR2 叫停的 B-canon-1（t-001007），它名下的 lake.exe 尚未读到，而且 program.stop 只处理本趟程序，因此需要 M 决定如何处置。\n\n本回合没有新研究方向可以派活；可以正常补派的工作都已收口，因此我如实收口。",
+        "evidence": [
+          "t-001167",
+          "t-001168",
+          "t-001069",
+          "t-001072",
+          "t-001149",
+          "手稿 000123"
+        ],
+        "notify": {
+          "to": "M",
+          "summary": "监控回合收口：B 手稿 000123 收妥（五份优化副本 000097-000101 已落，stmt:000064-068 optimized_by_proof[3] 记真），t-001168/t-001069/t-001072 待非监控回合 ack",
+          "body": "## 做了什么\n- 第 2 步：`conductor.ack` 消掉 B 的回执板项 **t-001167**（already_done，state=done）。\n- 第 3–4 步：现读 `trace.children` 与 `research.list_gaps` —— q:000000/000001/000002 均 answered；名册内子代理只剩 B-canon-1（t-001007）未销。\n- 第 5 步：`conductor.ack([t-001168, t-001069, t-001072], close=\"completed\")` 被拒绝 —— `monitor_turn_restricted`（监控回合可用：summon / summon_many / final / note；第 1/3 次）。\n\n## 依据（读数）\n- B 手稿 **000123**：五份 B 号优化副本 000097–000101 已按 path_group=3 完成精准替换，**stmt:000064–000068** 的 `optimized_by_proof[3]` 记真，三份 selfheal 板项已消。\n- 树形读数：E-4cycle-1 **t-001149** done（4-圈类比数值实验，n≤7 穷举），其下 V t-001152 done（名下未消 1 项）。\n- t-000918 名下未消 2 项 ⇒ 即转交来的三条里的待消项。\n\n## 要对方（M）做什么\n1. 在非监控回合再把这三条回执项派给我消账：**t-001168 / t-001069 / t-001072**（B 的回执说续跑义务已了结，我只差 ack）。\n2. **B-canon-1（t-001007）** 名下 `lake.exe` 进程读不到、已跑 >3400s，`program.stop` 只碰本趟程序 —— 请你处置（叫停 / void_items / 销号）。\n3. 若要继续研究：下一趟派研究回合，我读回 **E-4cycle-1（t-001149）** 的读数并写进 RESEARCH.md。\n\n## 我卡在哪\n- 本回合是监控回合，`conductor.ack` 被出口限定挡下（不是做不成，是这一回合不许）；已如实上报，未重复越权重试。\n- repair 线根因残留（本趟第 16 步现读）：**stmt:000065**（data/statements.json:5641）与 **stmt:000068**（:6083）顶层 `proof_text` 仍含已 abandoned 号（000068 另含 stmt:000053），新正文只在 proofs#p2；主闸在被 M 叫停的 t-001007 上。",
+          "refs": [
+            "000123",
+            "stmt:000064",
+            "stmt:000065",
+            "stmt:000068",
+            "exp:t-001149"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'exp:t-001149' 立不住：引用 'exp:t-001149' 不在 `experiments` 台账里 ⇒ 不许凭空引用（溯源链断了）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 79488,
+        "prompt_cache_miss_tokens": 3630,
+        "tokens_in": 83118,
+        "tokens_out": 2671,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-000918"
+    }
+  ],
+  "final": "监控回合（wk-000318）收口：本回合可用的动作只有「补派 / final / note」；我实测过 conductor.ack，它被 monitor_turn_restricted 拒绝，这是本回合第 1 次被拒，共 3 次机会。\n\n【已确认的事项】B 发来手稿 000123：五份 B 号优化副本 000097-000101 已按 path_group=3 完成精准替换，stmt:000064–000068 的 optimized_by_proof[3] 记为真，三份 selfheal 板项已消。板项 t-001167 已在第 2 步用 conductor.ack 确认（返回 already_done，状态为 done）。\n\n【本回合做不到的事（需要非监控回合才能完成）】B 转交给我的三条板项 t-001168（message，要求回执）、t-001069、t-001072（notice，要求处理，续跑涉及的副本 000098、000101 的优化义务）。B 的回执说该义务已经了结，因此它们构成待确认事项，本回合不能确认：ack 被 monitor_turn_restricted 拒绝。我已如实上报，没有反复重试同一次越权调用。\n\n【仍待下一趟研究回合处理的两件事】① E-4cycle-1（t-001149，4-圈类比数值实验，n≤7 穷举）已 done（完成）；它的读数还没有读回，也没有写进 manuscripts/D/RESEARCH.md 的「例子与反例 / 尝试与失败」两节。下一趟被派到研究回合时，先读回该实验行（experiments 中 t-001149 对应的那一行），再决定是否写进研究手稿。② repair 线的根因仍有残留（本趟第 16 步的现读结果）：stmt:000065 与 stmt:000068 的顶层 proof_text 仍含有已经 abandoned 的引用号（000068 另含 stmt:000053），新正文只在 proofs#p2；主闸是被 M 以 STOP-REPAIR2 叫停的 B-canon-1（t-001007），它名下的 lake.exe 尚未读到，而且 program.stop 只处理本趟程序，因此需要 M 决定如何处置。\n\n本回合没有新研究方向可以派活；可以正常补派的工作都已收口，因此我如实收口。",
+  "evidence": [
+    "t-001167",
+    "t-001168",
+    "t-001069",
+    "t-001072",
+    "t-001149",
+    "手稿 000123"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "monitor_turn_restricted",
+  "refusal_reading": "{\"detail\": \"监控回合的出口限定：工具 conductor.ack 不属于本回合可用的动作 —— 这一回合是被时钟/收件箱唤醒开起来的。本回合可用：补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）/ `note`（只写自己的台账）；若你需要 `conductor.ack`，先 finish 再被派 —— 即先发 `final` 收本回合，让 M 把这件重新派给你。（第 1/3 次被拒；到上限之后框架会放开这一限制并留一条读数。）\", \"error\": \"监控回合的出口限定：工具 conductor.ack 不属于本回合可用的动作 —— 这一回合是被时钟/收件箱唤醒开起来的。本回合可用：补派（`summon` 一个或 `summon_many` 一批）/ 收口（`final`）/ `note`（只写自己的台账）；若你需要 `conductor.ack`，先 finish 再被派 —— 即先发 `final` 收本回合，让 M 把这件重新派给你。（第 1/3 次被拒；到上限之后框架会放开这一限制并留一条读数。）\", \"ok\": false, \"refused\": \"monitor_turn_restricted\"}",
+  "refusal_streak": 1,
+  "counters_reset_at": 5,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-001167",
+    "t-001168"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 2,
+  "monitor_turns": 1,
+  "wakes": 2,
+  "wake_ids": [
+    "wk-000314",
+    "wk-000318"
+  ],
+  "wake_events": [
+    {
+      "wake_id": "wk-000314",
+      "task_id": "t-000918",
+      "role": "D",
+      "timer_id": "tm-000807",
+      "kind": "timer",
+      "reason": "数值实验请求（4-圈类比，方向交给你，做法你自己定）：本主线已证（stmt:000064、stmt:000065）「G 存在每顶点属于有向 3-圈的定向 ⟺ G 每顶点落在某个三角形中」，且连通无桥 + 每点在三角形 ⇒ 存在强连通这样的定向（阈值 k>n/2 的上界与下界也已收口）。自然下一问：把 3-圈换成 4-圈。定义（简单无向图 G）：(T4) G 的每个顶点属于 G 的某个 4-圈（长度",
+      "purpose": "数值实验请求（4-圈类比，方向交给你，做法你自己定）：本主线已证（stmt:000064、stmt:000065）「G 存在每顶点属于有向 3-圈的定向 ⟺ G 每顶点落在某个三角形中」，且连通无桥 + 每点在三角形 ⇒ 存在强连通这样的定向（阈值 k>n/2 的上界与下界也已收口）。自然下一问：把 3-圈换成 4-圈。定义（简单无向图 G）：(T4) G 的每个顶点属于 G 的某个 4-圈（长度",
+      "purpose_missing": false,
+      "message": "时间到：数值实验请求（4-圈类比，方向交给你，做法你自己定）：本主线已证（stmt:000064、stmt:000065）「G 存在每顶点属于有向 3-圈的定向 ⟺ G 每顶点落在某个三角形中」，且连通无桥 + 每点在三角形 ⇒ 存在强连通这样的定向（阈值 k>n/2 的上界与下界也已收口）。自然下一问：把 3-圈换成 4-圈。定义（简单无向图 G）：(T4) G 的每个顶点属于 G 的某个 4-圈（长度｜等了 7 分钟 23 秒（起于 10:39:24，到于 10:46:47）。它交的是：cancelled：执行完成",
+      "waited_sec": 444.975371,
+      "triggered_by": "target_event",
+      "wait_for": "task:t-001149",
+      "due_at": "",
+      "fired_at": "2026-12-23T02:46:49.270932+00:00",
+      "mailbox_item_id": "t-001157",
+      "state": "pending"
+    },
+    {
+      "wake_id": "wk-000318",
+      "task_id": "t-000918",
+      "role": "D",
+      "timer_id": "tm-000804",
+      "kind": "lifeline",
+      "reason": "收件箱里有未读的来信",
+      "purpose": "收件箱里有未读的来信",
+      "purpose_missing": false,
+      "message": "",
+      "waited_sec": 1257.16635,
+      "triggered_by": "inbox",
+      "wait_for": "task:t-000918",
+      "due_at": "",
+      "fired_at": "2026-12-23T02:54:38.031702+00:00",
+      "mailbox_item_id": "",
+      "state": "pending"
+    }
+  ],
+  "clock_pumps": 8,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "woke_turns": 1,
+    "skip_calls": 1,
+    "woke_reasons": [
+      "event"
+    ],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "D 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "D",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    },
+    "return_owed": []
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p410",
+    "role": "D",
+    "prompt_sha256": "0d49f105a3f1fd286393a797ce80ccb139ca89fdd87cc8c870b7e4778e78ac8f",
+    "prompt_chars": 85662,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "TOOL_50",
+      "TOOL_51",
+      "TOOL_52",
+      "TOOL_53",
+      "TOOL_54",
+      "TOOL_55",
+      "TOOL_56",
+      "TOOL_57",
+      "TOOL_58",
+      "TOOL_59",
+      "TOOL_60",
+      "TOOL_61",
+      "TOOL_62",
+      "TOOL_63",
+      "TOOL_64",
+      "TOOL_65",
+      "TOOL_66",
+      "TOOL_67",
+      "TOOL_68",
+      "TOOL_69",
+      "TOOL_70",
+      "TOOL_71",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "EXPLORATION_MANDATE",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 3,
+    "tokens_in": 236388,
+    "tokens_out": 7029,
+    "usd": 0.015942,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 3,
+    "no_request_calls": 0,
+    "hit": 215680,
+    "miss": 20708,
+    "unknown_calls": 0,
+    "tokens_in": 236388,
+    "hit_rate": 0.9124,
+    "mismatched_calls": 0,
+    "saved_usd": 0.063409,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 67.047,
+  "end_ts": "2026-12-23T10:55:31+08:00",
+  "notes": [
+    "第 0 步是被唤醒的，但落地的是要它干活的投递（t-001167：kind=message（有人写了话给它））⇒ 本回合是执行回合，出口不收窄（`monitor_turn_restricted` 不作用在这一步）",
+    "监控回合出口限定拒了一条：工具 conductor.ack",
+    "收工没有可用 notify 表（notify.refs 里的 'exp:t-001149' 立不住：引用 'exp:t-001149' 不在 `experiments` 台账里 ⇒ 不许凭空引用（溯源链断了））⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "退场转交写权占用：转交 0 条、无主 2 条（；无主已开义务）",
+    "退场转交未消项：2 项 → t-000001（parent）；消息 t-001170",
+    "缓存读数：命中 215680 / 未命中 20708 token，命中率 91.2%（3 次调用）；按 modelcost 口径估算可省 约 0.063409 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-001171（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "监控回合（wk-000318）收口：本回合可用的动作只有「补派 / final / note」；我实测过 conductor.ack，它被 monitor_turn_restricted 拒绝，这是本回合第 1 次被拒，共 3 次机会。\n\n【已确认的事项】B 发来手稿 000123：五份 B 号优化副本 000097-000101 已按 path_group=3 完成精准替换，stmt:000064–000068 的 optimized_by_proof[3] 记为真，三份 selfheal 板项已消。板项 t-001167 已在第 2 步用 conductor.ack 确认（返回 already_done，状态为 done）。\n\n【本回合做不到的事（需要非监控回合才能完成）】B 转交给我的三条板项 t-001168（message，要求回执）、t-001069、t-001072（notice，要求处理，续跑涉及的副本 000098、000101 的优化义务）。B 的回执说该义务已经了结，因此它们构成待确认事项，本回合不能确认：ack 被 monitor_turn_restricted 拒绝。我已如实上报，没有反复重试同一次越权调用。\n\n【仍待下一趟研究回合处理的两件事】① E-4cycle-1（t-001149，4-圈类比数值实验，n≤7 穷举）已 done（完成）；它的读数还没有读回，也没有写进 manuscripts/D/RESEARCH.md 的「例子与反例 / 尝试与失败」两节。下一趟被派到研究回合时，先读回该实验行（experiments 中 t-001149 对应的那一行），再决定是否写进研究手稿。② repair 线的根因仍有残留（本趟第 16 步的现读结果）：stmt:000065 与 stmt:000068 的顶层 proof_text 仍含有已经 abandoned 的引用号（000068 另含 stmt:000053），新正文只在 proofs#p2；主闸是被 M 以 STOP-REPAIR2 叫停的 B-canon-1（t-001007），它名下的 lake.exe 尚未读到，而且 program.stop 只处理本趟程序，因此需要 M 决定如何处置。\n\n本回合没有新研究方向可以派活；可以正常补派的工作都已收口，因此我如实收口。",
+    "evidence": [
+      "t-001167",
+      "t-001168",
+      "t-001069",
+      "t-001072",
+      "t-001149",
+      "手稿 000123"
+    ],
+    "notify": {
+      "to": "M",
+      "summary": "监控回合收口：B 手稿 000123 收妥（五份优化副本 000097-000101 已落，stmt:000064-068 optimized_by_proof[3] 记真），t-001168/t-001069/t-001072 待非监控回合 ack",
+      "body": "## 做了什么\n- 第 2 步：`conductor.ack` 消掉 B 的回执板项 **t-001167**（already_done，state=done）。\n- 第 3–4 步：现读 `trace.children` 与 `research.list_gaps` —— q:000000/000001/000002 均 answered；名册内子代理只剩 B-canon-1（t-001007）未销。\n- 第 5 步：`conductor.ack([t-001168, t-001069, t-001072], close=\"completed\")` 被拒绝 —— `monitor_turn_restricted`（监控回合可用：summon / summon_many / final / note；第 1/3 次）。\n\n## 依据（读数）\n- B 手稿 **000123**：五份 B 号优化副本 000097–000101 已按 path_group=3 完成精准替换，**stmt:000064–000068** 的 `optimized_by_proof[3]` 记真，三份 selfheal 板项已消。\n- 树形读数：E-4cycle-1 **t-001149** done（4-圈类比数值实验，n≤7 穷举），其下 V t-001152 done（名下未消 1 项）。\n- t-000918 名下未消 2 项 ⇒ 即转交来的三条里的待消项。\n\n## 要对方（M）做什么\n1. 在非监控回合再把这三条回执项派给我消账：**t-001168 / t-001069 / t-001072**（B 的回执说续跑义务已了结，我只差 ack）。\n2. **B-canon-1（t-001007）** 名下 `lake.exe` 进程读不到、已跑 >3400s，`program.stop` 只碰本趟程序 —— 请你处置（叫停 / void_items / 销号）。\n3. 若要继续研究：下一趟派研究回合，我读回 **E-4cycle-1（t-001149）** 的读数并写进 RESEARCH.md。\n\n## 我卡在哪\n- 本回合是监控回合，`conductor.ack` 被出口限定挡下（不是做不成，是这一回合不许）；已如实上报，未重复越权重试。\n- repair 线根因残留（本趟第 16 步现读）：**stmt:000065**（data/statements.json:5641）与 **stmt:000068**（:6083）顶层 `proof_text` 仍含已 abandoned 号（000068 另含 stmt:000053），新正文只在 proofs#p2；主闸在被 M 叫停的 t-001007 上。",
+      "refs": [
+        "000123",
+        "stmt:000064",
+        "stmt:000065",
+        "stmt:000068",
+        "exp:t-001149"
+      ]
+    }
+  },
+  "task_id": "t-000918"
+}

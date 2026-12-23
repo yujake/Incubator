@@ -1,0 +1,2401 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 对命题 stmt:000065 的 B 号优化副本 manuscripts/B/b-proof-000098.md 做证明级验证（V.verify_proof：statement_id=000065，proof_manuscript=manuscripts/B/b-proof-000098.md）。这一份是二阶段的洗后正文，尚无 V 签；请按写成后的正文整体重读，给两态结论并在成立时落签（签要盖在这一份正文的 sha 上）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000098.md"
+        },
+        "why": "读被审的证明手稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：提交改号后的整份证明正文（与 f-proof-000001.md 逐字相同，仅 stmt:000002 → stmt:…\n\n- 计划：000014 · 子目标：s1\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：f-proof\n- 产出者：t-000953\n- 正文sha：d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc\n- 命题指纹：92b1facfa9a892d77c435c621a514eac5cc958b4003c13dd669b9c6244feb44c\n- 命题类型：theorem\n- 登记时间：2026-12-23T08:58:12+08:00\n- 标签：F 攻坚 000014 子目标 s1\n- 版本：2026-12-23T08:58:12+08:00@d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc\n\n## 命题\n\n设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。\n\n## 证明\n\n1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000071）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减：旧三角形不改动，新三角形含 v。因此至多 |V| 轮后不再有未被覆盖的顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000071）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且…（落档截断，原 4393 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000098.md",
+          "encoding": "utf-8",
+          "bytes_read": 8949,
+          "total_bytes": 8949,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 40,
+          "total_lines": 40,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 40 行",
+          "file_chars": 4393,
+          "shown_chars": 4393,
+          "line_range": [
+            1,
+            40
+          ],
+          "sha256": "3b14632d5f0824b13282122c2904c809ba305f45410ec4799edecf29109b1437"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37888,
+        "prompt_cache_miss_tokens": 1241,
+        "tokens_in": 39129,
+        "tokens_out": 185,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001113"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000065"
+        },
+        "why": "读命题 000065 的整行（statement_full / 等级）"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000065",
+          "origin": "own_result",
+          "kind": "theorem",
+          "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+          "statement_text": "设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。",
+          "statement_full": "设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。",
+          "proof_text": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000002）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减（旧三角形不改动、新三角形含 v），故至多 |V| 轮后无未覆盖顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000002）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上，C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000001.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000071）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减（旧三角形不改动、新三角形含 v），故至多 |V| 轮后无未覆盖顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000071）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上，C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "u-000044",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/pending/d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc.jsonl#u-000044",
+                "findings": [],
+                "proof_no": 2,
+                "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+                "manuscript": "manuscripts/F/f-proof-000014.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "v",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "1": false,
+                "2": false
+              },
+              "reviewed_by_proof": {
+                "1": true,
+                "2": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2",
+                "2": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [
+            "000002",
+            "000003",
+            "000005",
+            "000022"
+          ],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "manuscripts/F/f-proof-000001.md"
+          },
+          "created_at": "2026-12-22T19:33:56+08:00",
+          "created_by": "t-000231",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+            "same_as": "",
+            "basis": "条件：本条要求有限简单无向图连通、无桥且每个顶点属于某个三角形；候选限定 n∈{4,5,6}、k 合法且图为 n 顶点连通无桥 k-正则简单图，二者不是同一条件组，也不存在等价改写关系。；结论：本条结论是存在强连通定向且每个顶点属于有向 3-圈；候选结论是给出各 (n,k) 对应的图个数表，二者不同。；候选表 000000 的 statement_full 为计数表，与本条的存在性命题不构成同一『条件⇒结论』。；两条命题的条件与结论均不相同：本条讨论连通无桥且每点在三角形中的图存在强定向，候选讨论小阶连通无桥 k-正则图的计数。",
+            "reason": "两条命题的条件与结论均不相同：本条讨论连通无桥且每点在三角形中的图存在强定向，候选讨论小阶连通无桥 k-正则图的计数。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-22T19:33:56+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "F"
+          ],
+          "proof_author_codes": [
+            "t-000044"
+          ],
+          "proof_no": 2,
+          "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+          "manuscript_id": "000014",
+          "manuscript_family": "f-proof",
+          "manuscripts": {
+            "1": "manuscripts/F/f-proof-000001.md",
+            "2": "manuscripts/F/f-proof-000014.md",
+            "3": "manuscripts/B/b-proof-000098.md"
+          },
+          "manuscript_sha256": {
+            "1": "132c899e449044bd8022cd4e8e48a55d39476554aa996f2581589b6efdf2a4bd",
+            "2": "21b5f4396981075564061a86113c0a93f7ac21e56b88b436ead8ed105c829d23",
+            "3": "b5573595d90f831e5c4c0870671b8a41716a7f3e8cd4f969465b0ebdc68ed2c5"
+          },
+          "_grade_recomputed": {
+            "checked": true,
+            "from": "conjecture",
+            "to": "pre_theorem",
+            "from_kind": "heuristic",
+            "to_kind": "proof_review",
+            "channel": "text",
+            "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+            "basis": "verifications/pending/7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2.jsonl#u-000005",
+            "proof_no": 1,
+            "at": "2026-12-22T19:33:56+08:00"
+          },
+          "proofs": [
+            {
+              "proof_no": 2,
+              "text": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000071）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减（旧三角形不改动、新三角形含 v），故至多 |V| 轮后无未覆盖顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000071）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上，C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
+              "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+              "created_at": "2026-12-23T09:13:16+08:00"
+            }
+          ],
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000065",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001113"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000098.md"
+        },
+        "why": "读这一份稿的被引面：引了哪几条命题、等级够不够、依赖原话"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000098.md",
+          "surface": [
+            {
+              "stmt_id": "000005",
+              "label": "triangle",
+              "statement_text": "A 3-cycle is also called a triangle.",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …"
+            },
+            {
+              "stmt_id": "000071",
+              "label": "oriented graph（定向图）",
+              "statement_text": "设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …"
+            },
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "statement_text": "有向图；本文只考虑不含自环和平行弧的有向图。",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …"
+            },
+            {
+              "stmt_id": "000022",
+              "label": "strongly connected triangle",
+              "statement_text": "The strongly connected tournament on three vertices, denoted by K↻3.",
+              "grade": "not_applicable",
+              "dep_quote": "前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …"
+            }
+          ],
+          "surface_n": 4,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38272,
+        "prompt_cache_miss_tokens": 8618,
+        "tokens_in": 46890,
+        "tokens_out": 4678,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001113"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_verifications",
+        "args": {
+          "statement_id": "000065",
+          "limit": 20
+        },
+        "why": "查这条命题的既往验证台账：有没有过 fault 判定（涉及重送闸与判据）"
+      },
+      "result": {
+        "tool": "verify.list_verifications",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 9,
+          "items": [
+            {
+              "at": "2026-12-22T19:24:31+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000001.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000001.md",
+              "object_sha256": "58ba35aea0f33b403ef1d520bcf03d8f0ecdd0d46daa00cb224bfbcab543bf3f",
+              "producer_code": "t-000044",
+              "producer_name": "F-thm-1",
+              "producer_role": "F",
+              "proof_chars": 3255,
+              "proof_sha256": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2",
+              "quote": "",
+              "review_call": "89cef9108a0c",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000067",
+              "reviewer_task_id": "t-000153",
+              "round": 1,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "v_reply 逐字：\"逐步重读第1–12步：贪心构造保持每个已选三角形为有向3圈且终态覆盖所有顶点\"",
+                  "v_reply 逐字：\"删环收缩所得M'连通且无桥，第9步给出的Robbins多重图证明适用于M'，第10–11步拼回的完整定向强连通，第12步保留每顶点属于有向3圈\"",
+                  "v_reply 逐字：\"未发现需要修改的步骤。\"",
+                  "v_reply 逐字：\"findings\":[]"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 831,
+                  "charged": true,
+                  "ledger": "000875",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "e351ac5466e15c8d48dfb90babb94612e6a68fac816903317e275a9a3383f8b2",
+                  "tokens": 1966,
+                  "usd": 0.000333
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"逐步重读第1–12步：贪心构造保持每个已选三角形为有向3圈且终态覆盖所有顶点，F的每个连通分支在D_F下强连通；删环收缩所得M'连通且无桥，第9步给出的Robbins多重图证明适用于M'，第10–11步拼回的完整定向强连通，第12步保留每顶点属于有向3圈；未发现需要修改的步骤。\",\"findings\":[],\"citation_checks\":[]}"
+                },
+                "proof_no": 1,
+                "reason": "V 逐条重读了第1–12步并给出了各步成立的理由（贪心构造保持每个已选三角形为有向3圈、F 的每个连通分支在 D_F 下强连通、M' 连通且无桥、Robbins 定理适用、拼回后强连通、每顶点仍属于有向3圈），未指出任何缺陷，属于逐条走查后的「未发现问题」。",
+                "refused": "",
+                "report_gap": "未记录任何反例构造尝试的位置，citation_checks 为空；属报告完整性读数，不挡签。",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000065",
+              "stmt_id": "000065",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000004",
+              "verifier": "agent-V-V1",
+              "why": "逐步重读第1–12步：贪心构造保持每个已选三角形为有向3圈且终态覆盖所有顶点，F的每个连通分支在D_F下强连通；删环收缩所得M'连通且无桥，第9步给出的Robbins多重图证明适用于M'，第10–11步拼回的完整定向强连通，第12步保留每顶点属于有向3圈；未发现需要修改的步骤。",
+              "path_group": 1,
+              "claimed_at": "2026-12-22T19:33:57+08:00"
+            },
+            {
+              "at": "2026-12-22T19:25:02+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000001.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000001.md",
+              "object_sha256": "58ba35aea0f33b403ef1d520bcf03d8f0ecdd0d46daa00cb224bfbcab543bf3f",
+              "producer_code": "t-000044",
+              "producer_name": "F-thm-1",
+              "producer_role": "F",
+              "proof_chars": 3255,
+              "proof_sha256": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2",
+              "quote": "",
+              "review_call": "89cef9108a0c",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "t-000067",
+              "reviewer_task_id": "t-000153",
+              "round": 2,
+              "rounds_planned": 2,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "沿审阅清单核对：第1步定义与记号清楚",
+                  "第2—4步贪心构造中新增边均未定向或仅保留已有方向，三角形有向3-圈不变量与终止性成立",
+                  "第5步由共享顶点的有向3-圈链推出分支强连通",
+                  "第6—8步收缩多重图删自环、连通性及无桥性论证成立",
+                  "第9步Robbins引理的多重图/二重边圈及收缩归纳边界已处理"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 840,
+                  "charged": true,
+                  "ledger": "000884",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "cd852781e45052fb14a0a85d656047a2a3c41a6149f5a5b29fbae226de523ecd",
+                  "tokens": 2052,
+                  "usd": 0.000366
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"沿审阅清单核对：第1步定义与记号清楚；第2—4步贪心构造中新增边均未定向或仅保留已有方向，三角形有向3-圈不变量与终止性成立；第5步由共享顶点的有向3-圈链推出分支强连通；第6—8步收缩多重图删自环、连通性及无桥性论证成立；第9步Robbins引理的多重图/二重边圈及收缩归纳边界已处理；第10—12步拼出强连通定向且每个顶点仍在有向3-圈中。未找到需要改动的步骤。\",\"findings\":[],\"citation_checks\":[]}"
+                },
+                "proof_no": 1,
+                "reason": "该回复逐条说明了第1—12步的核对结果，并明确未发现需要修改的步骤，未指出证明中的任何缺陷。",
+                "refused": "",
+                "report_gap": "未写反例尝试记录；citation_checks 为空。",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000065",
+              "stmt_id": "000065",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000005",
+              "verifier": "agent-V-V1",
+              "why": "沿审阅清单核对：第1步定义与记号清楚；第2—4步贪心构造中新增边均未定向或仅保留已有方向，三角形有向3-圈不变量与终止性成立；第5步由共享顶点的有向3-圈链推出分支强连通；第6—8步收缩多重图删自环、连通性及无桥性论证成立；第9步Robbins引理的多重图/二重边圈及收缩归纳边界已处理；第10—12步拼出强连通定向且每个顶点仍在有向3-圈中。未找到需要改动的步骤。",
+              "path_group": 1,
+              "claimed_at": "2026-12-22T19:33:57+08:00"
+            },
+            {
+              "at": "2026-12-23T09:02:39+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000011.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000011.md",
+              "object_sha256": "4994854650b84529a54b58cb102ed2bd66c0e7f61b87ecfcc9b7eaea743f455d",
+              "producer_code": "t-000931",
+              "producer_name": "F-cite1",
+              "producer_role": "F",
+              "proof_chars": 3255,
+              "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+              "quote": "",
+              "review_call": "811ca07008ab",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000950",
+              "reviewer_task_id": "t-000950",
+              "round": 1,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "v_reply：\"逐读全证明：贪心构造中未覆盖顶点与 F 边的关系、共享边 ab 时的定向一致性、归纳不变量、收缩分支所得 M' 的连通性与无桥性、Robbins 多重图归纳（含 2-圈与退化情形）、合并定向后的强连通与有向 3-圈保持均未找到需改处\"",
+                  "v_reply：\"findings\":[]，\"citation_checks\":[]",
+                  "v_reply：\"verdict\":\"成立\"，\"defect_step\":null"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 444,
+                  "charged": true,
+                  "ledger": "004530",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "92c0e0298d805018d515229f35523e560518593f94d9e562bf03cb493d180812",
+                  "tokens": 1814,
+                  "usd": 0.000482
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"逐读全证明：贪心构造中未覆盖顶点与 F 边的关系、共享边 ab 时的定向一致性、归纳不变量、收缩分支所得 M' 的连通性与无桥性、Robbins 多重图归纳（含 2-圈与退化情形）、合并定向后的强连通与有向 3-圈保持均未找到需改处；未发现跳步措辞、无依据步骤、循环或退化情形漏处理。\",\"findings\":[],\"citation_checks\":[]}"
+                },
+                "proof_no": 1,
+                "reason": "V 逐条走查了贪心构造、共享边定向一致性、归纳不变量、Robbins 多重图归纳与合并定向后的强连通性，明确表示未发现需改处，未提出任何缺陷或程序性保留。",
+                "refused": "",
+                "report_gap": "未记录反例构造尝试的具体位置，只写了一句概括性的“未找到需改处”。",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000065",
+              "stmt_id": "000065",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000039",
+              "verifier": "agent-V-V2",
+              "why": "逐读全证明：贪心构造中未覆盖顶点与 F 边的关系、共享边 ab 时的定向一致性、归纳不变量、收缩分支所得 M' 的连通性与无桥性、Robbins 多重图归纳（含 2-圈与退化情形）、合并定向后的强连通与有向 3-圈保持均未找到需改处；未发现跳步措辞、无依据步骤、循环或退化情形漏处理。",
+              "claimed_at": "2026-12-23T09:13:18+08:00",
+              "path_group": 2
+            },
+            {
+              "at": "2026-12-23T09:03:50+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000011.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000011.md",
+              "object_sha256": "4994854650b84529a54b58cb102ed2bd66c0e7f61b87ecfcc9b7eaea743f455d",
+              "producer_code": "t-000931",
+              "producer_name": "F-cite1",
+              "producer_role": "F",
+              "proof_chars": 3255,
+              "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+              "quote": "",
+              "review_call": "811ca07008ab",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "t-000950",
+              "reviewer_task_id": "t-000950",
+              "round": 2,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "沿假设、构造与归纳不变量、分支强连通性、收缩图连通与无桥、多重图版 Robbins 引理及回提定向逐段核对，未找到需改的无依据步骤、跳步或引用错位",
+                  "边界情形（单顶点商图、长度 2 圈、同分支额外边）均已处理",
+                  "findings\":[]"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 459,
+                  "charged": true,
+                  "ledger": "004546",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "f4ddfd4c21fa8a8981fc293f92faca385044ddf99fb8b95a4d371ccfb7b73310",
+                  "tokens": 2039,
+                  "usd": 0.000774
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"沿假设、构造与归纳不变量、分支强连通性、收缩图连通与无桥、多重图版 Robbins 引理及回提定向逐段核对，未找到需改的无依据步骤、跳步或引用错位；边界情形（单顶点商图、长度 2 圈、同分支额外边）均已处理。\",\"findings\":[],\"citation_checks\":[]}"
+                },
+                "proof_no": 1,
+                "reason": "回复逐段核对并明确判定“成立”，未指出任何需改的证明缺陷，仅说明已检查无依据步骤、跳步、引用错位及边界情形。",
+                "refused": "",
+                "report_gap": "未记录反例构造尝试；但已写明逐段核对与边界情形处理。",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000065",
+              "stmt_id": "000065",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000040",
+              "verifier": "agent-V-V2",
+              "why": "沿假设、构造与归纳不变量、分支强连通性、收缩图连通与无桥、多重图版 Robbins 引理及回提定向逐段核对，未找到需改的无依据步骤、跳步或引用错位；边界情形（单顶点商图、长度 2 圈、同分支额外边）均已处理。",
+              "claimed_at": "2026-12-23T09:13:18+08:00",
+              "path_group": 2
+            },
+            {
+              "at": "2026-12-23T09:04:30+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000011.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000011.md",
+              "object_sha256": "4994854650b84529a54b58cb102ed2bd66c0e7f61b87ecfcc9b7eaea743f455d",
+              "producer_code": "t-000931",
+              "producer_name": "F-cite1",
+              "producer_role": "F",
+              "proof_chars": 3255,
+              "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+              "quote": "",
+              "review_call": "811ca07008ab",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "t-000950",
+              "reviewer_task_id": "t-000950",
+              "round": 3,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "\"逐行核对第1–12步：三角形贪心构造与不变量、分支强连通性、收缩多重图的无桥性、Robbins 引理及最终拼装均无缺口，未发现需要改动之处。\"",
+                  "\"findings\": []"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 468,
+                  "charged": true,
+                  "ledger": "004555",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "953d56cb5fb0e3a6cb1fd8c1708981204eb48aadeebbeb0a156de0c0ae5e8c1b",
+                  "tokens": 1813,
+                  "usd": 0.000525
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"逐行核对第1–12步：三角形贪心构造与不变量、分支强连通性、收缩多重图的无桥性、Robbins 引理及最终拼装均无缺口，未发现需要改动之处。\", \"findings\": [], \"citation_checks\": []}"
+                },
+                "proof_no": 1,
+                "reason": "该回复明确声称逐行核对第1–12步、各部分均无缺口，且未指出任何缺陷，属于已作出「没问题」判定的报告。",
+                "refused": "",
+                "report_gap": "未记录反例尝试的位置，也未逐条列出第1–12步的核对记录（findings 与 citation_checks 均为空）。",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000065",
+              "stmt_id": "000065",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000041",
+              "verifier": "agent-V-V2",
+              "why": "逐行核对第1–12步：三角形贪心构造与不变量、分支强连通性、收缩多重图的无桥性、Robbins 引理及最终拼装均无缺口，未发现需要改动之处。",
+              "claimed_at": "2026-12-23T09:13:18+08:00",
+              "path_group": 2
+            },
+            {
+              "at": "2026-12-23T09:07:23+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000014.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000014.md",
+              "object_sha256": "b5573595d90f831e5c4c0870671b8a41716a7f3e8cd4f969465b0ebdc68ed2c5",
+              "producer_code": "t-000953",
+              "producer_name": "F-refs-65",
+              "producer_role": "F",
+              "proof_chars": 3255,
+              "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+              "quote": "",
+              "review_call": "e92df5fbfc19",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-000957",
+              "reviewer_task_id": "t-000957",
+              "round": 4,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "v_reply.why: 「按写成后的样子沿证明逐步核对：假设关、定理链关、记号关、条件性措辞关与依赖面关均未找到需要改动之处。」",
+                  "v_reply.why: 「第2–4步的贪心构造与定向不变量归纳成立；第5–8步的分支强连通性、收缩多重图连通性与无桥性成立，删去自环不影响不同分支的可达性；第9步 Robbins 引理的多重图归纳证明覆盖空边、重边2-圈、收缩后非桥性及路径替换；第10–12步由 M' 的强连通定向补全 G 的方向，并保持每个顶点所在的有向3-圈。」",
+                  "v_reply.findings: []；v_reply.verdict: 成立"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 518,
+                  "charged": true,
+                  "ledger": "004606",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "a0c5482d9f06c45298e6fe3b4ff0309634fc2ddb2ca4437c8ef1b3cfcde8011d",
+                  "tokens": 1918,
+                  "usd": 0.00055
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\": \"成立\", \"defect_step\": null, \"quote\": \"\", \"why\": \"按写成后的样子沿证明逐步核对：假设关、定理链关、记号关、条件性措辞关与依赖面关均未找到需要改动之处。第2–4步的贪心构造与定向不变量归纳成立；第5–8步的分支强连通性、收缩多重图连通性与无桥性成立，删去自环不影响不同分支的可达性；第9步 Robbins 引理的多重图归纳证明覆盖空边、重边2-圈、收缩后非桥性及路径替换；第10–12步由 M' 的强连通定向补全 G 的方向，并保持每个顶点所在的有向3-圈。依赖面未登记指向本证明的被引命题，citation_checks 为空。\", \"findings\": [], \"citation_checks\": []}"
+                },
+                "proof_no": 1,
+                "reason": "V 沿证明第2–12步逐关核对，对贪心构造、不变量归纳、收缩多重图连通性与无桥性、Robbins 引理归纳及补全定向均给出成立判词，findings 为空，未指出任何缺陷。",
+                "refused": "",
+                "report_gap": "未记录反例构造尝试的落点（哪些反例构造被尝试、为何失败）",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000065",
+              "stmt_id": "000065",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000042",
+              "verifier": "agent-V-V1",
+              "why": "按写成后的样子沿证明逐步核对：假设关、定理链关、记号关、条件性措辞关与依赖面关均未找到需要改动之处。第2–4步的贪心构造与定向不变量归纳成立；第5–8步的分支强连通性、收缩多重图连通性与无桥性成立，删去自环不影响不同分支的可达性；第9步 Robbins 引理的多重图归纳证明覆盖空边、重边2-圈、收缩后非桥性及路径替换；第10–12步由 M' 的强连通定向补全 G 的方向，并保持每个顶点所在的有向3-圈。依赖面未登记指向本证明的被引命题，citation_checks 为空。",
+              "claimed_at": "2026-12-23T09:13:18+08:00",
+              "path_group": 2
+            },
+            {
+              "at": "2026-12-23T09:08:11+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000014.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000014.md",
+              "object_sha256": "b5573595d90f831e5c4c0870671b8a41716a7f3e8cd4f969465b0ebdc68ed2c5",
+              "producer_code": "t-000953",
+              "producer_name": "F-refs-65",
+              "producer_role": "F",
+              "proof_chars": 3255,
+              "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+              "quote": "",
+              "review_call": "e92df5fbfc19",
+              "review_mode": "prose_streak",
+              "review_pass": 2,
+              "reviewer_instance_code": "t-000957",
+              "reviewer_task_id": "t-000957",
+              "round": 5,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "沿假设—贪心构造—F分支强连通—删环收缩—M'连通无桥—Robbins引理—回填定向链路核过：每步均有同段推导或所列依据",
+                  "未找到需改处",
+                  "关键可反驳处（共享边三角形方向一致、删环安全性、收缩后无桥、重边二圈及单顶点退化、跨分支路拼接）均已由文中论证覆盖"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 532,
+                  "charged": true,
+                  "ledger": "004620",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "7dfe75171ad4dfb9d706d783e686a58eaa6eefef3a5849f486497b9a4946c43d",
+                  "tokens": 1944,
+                  "usd": 0.000644
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"沿假设—贪心构造—F分支强连通—删环收缩—M'连通无桥—Robbins引理—回填定向链路核过：每步均有同段推导或所列依据；关键可反驳处（共享边三角形方向一致、删环安全性、收缩后无桥、重边二圈及单顶点退化、跨分支路拼接）均已由文中论证覆盖，未找到需改处。\",\"findings\":[],\"citation_checks\":[]}"
+                },
+                "proof_no": 1,
+                "reason": "这段回复明确逐条走查了证明链并称每步均有依据、关键可反驳处均已被文中论证覆盖，未指出任何缺陷。",
+                "refused": "",
+                "report_gap": "未记录所尝试反例的具体构造与失败位置，仅有“关键可反驳处……均已由文中论证覆盖”的笼统说明；不影响判定。",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000065",
+              "stmt_id": "000065",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000043",
+              "verifier": "agent-V-V1",
+              "why": "沿假设—贪心构造—F分支强连通—删环收缩—M'连通无桥—Robbins引理—回填定向链路核过：每步均有同段推导或所列依据；关键可反驳处（共享边三角形方向一致、删环安全性、收缩后无桥、重边二圈及单顶点退化、跨分支路拼接）均已由文中论证覆盖，未找到需改处。",
+              "claimed_at": "2026-12-23T09:13:18+08:00",
+              "path_group": 2
+            },
+            {
+              "at": "2026-12-23T09:08:45+08:00",
+              "citation_checks": [],
+              "defect_step": null,
+              "findings": [],
+              "landed": "pending",
+              "manuscript": "manuscripts/F/f-proof-000014.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/F/f-proof-000014.md",
+              "object_sha256": "b5573595d90f831e5c4c0870671b8a41716a7f3e8cd4f969465b0ebdc68ed2c5",
+              "producer_code": "t-000953",
+              "producer_name": "F-refs-65",
+              "producer_role": "F",
+              "proof_chars": 3255,
+              "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+              "quote": "",
+              "review_call": "e92df5fbfc19",
+              "review_mode": "prose_streak",
+              "review_pass": 3,
+              "reviewer_instance_code": "t-000957",
+              "reviewer_task_id": "t-000957",
+              "round": 6,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "answer": "没问题",
+                "axis": "clean",
+                "basis": [
+                  "沿审阅清单核对：第1步假设与记号定义清楚；第2–8步的贪心构造、终止性、强连通分支、收缩与无桥性均有同段推导，边界情形（m=1、重边、2圈）已处理；第9步 Robbins 引理的归纳证明自足并覆盖多重图；第10–12步的定向拼接与有向3圈收尾一致。",
+                  "未发现无条件前提、无依据步骤、跳步措辞或不干净引用",
+                  "findings\":[]"
+                ],
+                "checked": true,
+                "cost": {
+                  "call_index": 540,
+                  "charged": true,
+                  "ledger": "004628",
+                  "ledger_reason": "charged",
+                  "prompt_sha256": "e0ba680e5406a341ecf8f3845347758f44a73d406b38f20428d66f7f8bdba774",
+                  "tokens": 1832,
+                  "usd": 0.000478
+                },
+                "defect_scope": "",
+                "defect_step": null,
+                "defect_step_basis": "",
+                "fault_cause": "report_gap",
+                "fault_kind": "",
+                "material": {
+                  "ledger_row": {
+                    "defect_step": null,
+                    "verdict": "成立"
+                  },
+                  "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"沿审阅清单核对：第1步假设与记号定义清楚；第2–8步的贪心构造、终止性、强连通分支、收缩与无桥性均有同段推导，边界情形（m=1、重边、2圈）已处理；第9步 Robbins 引理的归纳证明自足并覆盖多重图；第10–12步的定向拼接与有向3圈收尾一致。未发现无条件前提、无依据步骤、跳步措辞或不干净引用；依赖面按只读读数无登记被引命题，citation_checks 为空。\",\"findings\":[],\"citation_checks\":[]}"
+                },
+                "proof_no": 1,
+                "reason": "V 沿审阅清单逐条核对第1–12步，确认每步均有同段推导、边界情形已处理、引理自足，未指出任何缺陷，属于真的逐条走查过并给出判定的好报告。",
+                "refused": "",
+                "report_gap": "未记录尝试过的反例构造及其失败位置（仅给出核对结论，无反例尝试记录）。",
+                "source": "secretary:v_reply_defect",
+                "statement_id": "",
+                "unwired": false,
+                "verdict": "成立"
+              },
+              "statement_id": "000065",
+              "stmt_id": "000065",
+              "submission_id": "",
+              "unresolved_errors": 0,
+              "used_faces": [],
+              "verdict": "成立",
+              "verification_id": "u-000044",
+              "verifier": "agent-V-V1",
+              "why": "沿审阅清单核对：第1步假设与记号定义清楚；第2–8步的贪心构造、终止性、强连通分支、收缩与无桥性均有同段推导，边界情形（m=1、重边、2圈）已处理；第9步 Robbins 引理的归纳证明自足并覆盖多重图；第10–12步的定向拼接与有向3圈收尾一致。未发现无条件前提、无依据步骤、跳步措辞或不干净引用；依赖面按只读读数无登记被引命题，citation_checks 为空。",
+              "claimed_at": "2026-12-23T09:13:18+08:00",
+              "path_group": 2
+            },
+            {
+              "at": "2026-12-23T09:33:20+08:00",
+              "citation_checks": [
+                {
+                  "in_material": true,
+                  "note": "concept 类合法依赖，证明仅按图连通、收缩与桥等定义使用，未把它当作带等级的待证命题。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000003",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "concept 类合法依赖，用于有限简单图及顶点、边等基础记号，与定义性用法一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000005",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "concept 类合法依赖，用于定向、强连通及有向圈的记号，未见超出定义范围的引用。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000022",
+                  "verdict": "consistent"
+                },
+                {
+                  "in_material": true,
+                  "note": "concept 类合法依赖，用于三角形的定义性用法，与第 1、2、4 步一致。",
+                  "quote_verbatim": false,
+                  "stmt_id": "000071",
+                  "verdict": "consistent"
+                }
+              ],
+              "defect_step": 9,
+              "findings": [
+                {
+                  "detail": "一般闭游走可以包含桥（例如沿桥走过去再原路返回），因此不能仅由“含 e 的闭游走”推出 e 落在某个圈上、进而推出 e 非桥。此处应先说明 C_e 收缩后的像删去 C 内边后不含重复边，故是含 e 的闭迹（等价地，e 在该闭游走中只出现一次），再推出 e 在 H/C 的某个圈上。",
+                  "kind": "推理缺口",
+                  "level": "error",
+                  "step": 9
+                }
+              ],
+              "manuscript": "manuscripts/B/b-proof-000098.md",
+              "manuscript_kind": "proof",
+              "object_path": "manuscripts/B/b-proof-000098.md",
+              "object_sha256": "3b14632d5f0824b13282122c2904c809ba305f45410ec4799edecf29109b1437",
+              "producer_code": "t-001007",
+              "producer_name": "B-canon-1",
+              "producer_role": "B",
+              "proof_chars": 3259,
+              "proof_no": 3,
+              "proof_sha256": "31f808e9b74e5159048f9dcc860eb97f402faa813c979d43d422ca131e8a8e7d",
+              "quote": "C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥",
+              "review_call": "8b6316a3d29e",
+              "review_mode": "prose_streak",
+              "review_pass": 1,
+              "reviewer_instance_code": "t-001030",
+              "reviewer_task_id": "t-001030",
+              "round": 1,
+              "rounds_planned": 3,
+              "secretary_judge": {
+                "advisory_kind": "",
+                "axis": "fault",
+                "checked": true,
+                "decision": "",
+                "defect_scope": "proof",
+                "fault_cause": "",
+                "fault_kind": "math",
+                "reason": "V 明确指出第 9 步存在推理缺口：仅由“含 e 的闭游走”不能推出 e 落在圈上，遗漏了“像为闭迹／e 只出现一次”的必要说明。",
+                "report_gap": ""
+              },
+              "statement_id": "000065",
+              "stmt_id": "000065",
+              "submission_id": "",
+              "submission_round": 1,
+              "unresolved_errors": 1,
+              "used_faces": [],
+              "verdict": "有毛病",
+              "verification_id": "v-000001",
+              "verifier": "agent-V-V2",
+              "washed_relay": {
+                "dropped": [],
+                "findings": [
+                  {
+                    "quote": "C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥",
+                    "why": "这是第 9 步被指出的关键断言，原文认为该断言作为推理依据时缺少必要条件。"
+                  },
+                  {
+                    "quote": "命题本身未见问题，但第 9 步把一条对一般闭游走不成立的断言用作 Robbins 归纳中的关键推理，遗漏了“e 在收缩后的像中只出现一次／像是闭迹”这一必要说明。",
+                    "why": "说明问题定位在第 9 步，且缺失的是“只出现一次／像是闭迹”的说明。"
+                  },
+                  {
+                    "quote": "一般闭游走可以包含桥（例如沿桥走过去再原路返回），因此不能仅由“含 e 的闭游走”推出 e 落在某个圈上、进而推出 e 非桥。",
+                    "why": "说明该断言对一般闭游走不成立，需要补足条件后才能推出 e 非桥。"
+                  },
+                  {
+                    "quote": "此处应先说明 C_e 收缩后的像删去 C 内边后不含重复边，故是含 e 的闭迹（等价地，e 在该闭游走中只出现一次），再推出 e 在 H/C 的某个圈上。",
+                    "why": "给出下一步需要补写的具体论证顺序。"
+                  }
+                ],
+                "text": "指到哪一步：第 9 步。\n\n问题是什么：审阅方判定此处有毛病；所依据的命题本身未见问题，问题在于该步把一条对一般闭游走并不成立的断言当作 Robbins 归纳中的关键推理，且没有交代“e 在收缩后的像中只出现一次／像是闭迹”。一般闭游走中桥可以出现（例如沿桥过去再原路返回），所以仅凭闭游走含 e，不能推出 e 在圈上，并进一步推出 e 不是桥。\n\n下一步补什么：先补写 C_e 收缩后的像在去掉 C 内的边后没有重复边，因而它是含 e 的闭迹（等价地，e 在该闭游走中只出现一次）；据此再推出 e 位于 H/C 的某个圈上。"
+              },
+              "why": "命题本身未见问题，但第 9 步把一条对一般闭游走不成立的断言用作 Robbins 归纳中的关键推理，遗漏了“e 在收缩后的像中只出现一次／像是闭迹”这一必要说明。"
+            }
+          ],
+          "problems": [],
+          "truncated": false,
+          "reason": "共 9 行验证台账"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46080,
+        "prompt_cache_miss_tokens": 2078,
+        "tokens_in": 48158,
+        "tokens_out": 10791,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001113"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000005"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "status"
+          ]
+        },
+        "why": "核被引命题 000005 的 kind/grade（定义还是定理，够不够格被引）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000005",
+              "label": "triangle",
+              "kind": "concept",
+              "statement_full": "A 3-cycle is also called a triangle.",
+              "grade": "not_applicable",
+              "status": "active"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "status"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 0,
+          "calls": 5,
+          "step_index": 4
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 47360,
+        "prompt_cache_miss_tokens": 4352,
+        "tokens_in": 51712,
+        "tokens_out": 14908,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001113"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000071"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "status"
+          ]
+        },
+        "why": "核被引命题 000071（改号后的定向图定义）的 kind/grade"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000071",
+              "label": "oriented graph（定向图）",
+              "kind": "concept",
+              "statement_full": "设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。",
+              "grade": "not_applicable",
+              "status": "active"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "status"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 1,
+          "calls": 5,
+          "step_index": 5
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001113"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000003"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "status"
+          ]
+        },
+        "why": "核被引命题 000003（digraph 定义）的 kind/grade"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "kind": "concept",
+              "statement_full": "有向图；本文只考虑不含自环和平行弧的有向图。",
+              "grade": "not_applicable",
+              "status": "active"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "status"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 2,
+          "calls": 5,
+          "step_index": 6
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001113"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000022"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "status"
+          ]
+        },
+        "why": "核被引命题 000022（强连通三角形定义）的 kind/grade"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000022",
+              "label": "strongly connected triangle",
+              "kind": "concept",
+              "statement_full": "The strongly connected tournament on three vertices, denoted by K↻3.",
+              "grade": "not_applicable",
+              "status": "active"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "status"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 3,
+          "calls": 5,
+          "step_index": 7
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001113"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "filter": {
+            "stmt_id": "000002"
+          },
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "status"
+          ]
+        },
+        "why": "看旧号 000002 是什么（本稿已把 000002 改引为 000071）"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000002",
+              "label": "oriented graph",
+              "kind": "concept",
+              "statement_full": "An orientation of a simple graph is referred to as an oriented graph.；A digraph in which there is at most one arc between any pair of vertices; the text uses D as an oriented graph.",
+              "grade": "not_applicable",
+              "status": "abandoned"
+            }
+          ],
+          "total": 1,
+          "returned": 1,
+          "limit": 50,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 1,
+          "returned": 1,
+          "offset": 0,
+          "limit": 50,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "statement_full",
+            "grade",
+            "status"
+          ]
+        },
+        "warn": "这一步给了 5 条调用，已按顺序逐条：第 1 条 table.list 成功：1；第 2 条 table.list 成功：1；第 3 条 table.list 成功：1；第 4 条 table.list 成功：1；第 5 条 table.list 成功：1。（真的执行 5 / 5 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 4,
+          "call_index": 4,
+          "calls": 5,
+          "step_index": 8,
+          "summary": "这一步给了 5 条调用，已按顺序逐条：第 1 条 table.list 成功：1；第 2 条 table.list 成功：1；第 3 条 table.list 成功：1；第 4 条 table.list 成功：1；第 5 条 table.list 成功：1。（真的执行 5 / 5 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 4,
+            "calls": 5,
+            "items": 5,
+            "steps": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "executed": 5,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001113"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.list",
+        "args": {
+          "path": "verifications"
+        },
+        "why": "看验证台账文件位置，以便读全 9 条既往验证（核有无 fault、签认的是哪一版正文）"
+      },
+      "result": {
+        "tool": "fs.list",
+        "ok": true,
+        "data": {
+          "path": "verifications",
+          "entries": [
+            {
+              "name": "000000.jsonl",
+              "path": "verifications/000000.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3155,
+              "mtime": "2026-12-22T19:04:40+08:00"
+            },
+            {
+              "name": "000001.jsonl",
+              "path": "verifications/000001.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 62772,
+              "mtime": "2026-12-23T01:36:34+08:00"
+            },
+            {
+              "name": "000002.jsonl",
+              "path": "verifications/000002.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3847,
+              "mtime": "2026-12-22T19:25:17+08:00"
+            },
+            {
+              "name": "000003.jsonl",
+              "path": "verifications/000003.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6985,
+              "mtime": "2026-12-22T19:17:37+08:00"
+            },
+            {
+              "name": "000005.jsonl",
+              "path": "verifications/000005.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4789,
+              "mtime": "2026-12-23T02:45:50+08:00"
+            },
+            {
+              "name": "000021.jsonl",
+              "path": "verifications/000021.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 8360,
+              "mtime": "2026-12-22T19:35:37+08:00"
+            },
+            {
+              "name": "000022.jsonl",
+              "path": "verifications/000022.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3401,
+              "mtime": "2026-12-22T19:14:41+08:00"
+            },
+            {
+              "name": "000023.jsonl",
+              "path": "verifications/000023.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9390,
+              "mtime": "2026-12-22T20:49:08+08:00"
+            },
+            {
+              "name": "000024.jsonl",
+              "path": "verifications/000024.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6182,
+              "mtime": "2026-12-22T19:39:05+08:00"
+            },
+            {
+              "name": "000025.jsonl",
+              "path": "verifications/000025.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3450,
+              "mtime": "2026-12-22T19:23:20+08:00"
+            },
+            {
+              "name": "000026.jsonl",
+              "path": "verifications/000026.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 16009,
+              "mtime": "2026-12-22T21:33:08+08:00"
+            },
+            {
+              "name": "000027.jsonl",
+              "path": "verifications/000027.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10814,
+              "mtime": "2026-12-22T20:59:55+08:00"
+            },
+            {
+              "name": "000028.jsonl",
+              "path": "verifications/000028.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9667,
+              "mtime": "2026-12-22T19:35:42+08:00"
+            },
+            {
+              "name": "000029.jsonl",
+              "path": "verifications/000029.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9776,
+              "mtime": "2026-12-22T19:37:11+08:00"
+            },
+            {
+              "name": "000030.jsonl",
+              "path": "verifications/000030.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7076,
+              "mtime": "2026-12-22T19:38:16+08:00"
+            },
+            {
+              "name": "000031.jsonl",
+              "path": "verifications/000031.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 2948,
+              "mtime": "2026-12-22T19:17:59+08:00"
+            },
+            {
+              "name": "000032.jsonl",
+              "path": "verifications/000032.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3426,
+              "mtime": "2026-12-22T19:19:57+08:00"
+            },
+            {
+              "name": "000033.jsonl",
+              "path": "verifications/000033.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 15052,
+              "mtime": "2026-12-22T21:35:16+08:00"
+            },
+            {
+              "name": "000034.jsonl",
+              "path": "verifications/000034.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6029,
+              "mtime": "2026-12-22T19:32:14+08:00"
+            },
+            {
+              "name": "000035.jsonl",
+              "path": "verifications/000035.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3572,
+              "mtime": "2026-12-22T19:23:25+08:00"
+            },
+            {
+              "name": "000036.jsonl",
+              "path": "verifications/000036.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 14297,
+              "mtime": "2026-12-22T21:06:20+08:00"
+            },
+            {
+              "name": "000037.jsonl",
+              "path": "verifications/000037.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3431,
+              "mtime": "2026-12-22T19:23:37+08:00"
+            },
+            {
+              "name": "000038.jsonl",
+              "path": "verifications/000038.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7365,
+              "mtime": "2026-12-22T19:37:10+08:00"
+            },
+            {
+              "name": "000039.jsonl",
+              "path": "verifications/000039.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 12809,
+              "mtime": "2026-12-22T20:50:52+08:00"
+            },
+            {
+              "name": "000040.jsonl",
+              "path": "verifications/000040.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7522,
+              "mtime": "2026-12-22T19:35:29+08:00"
+            },
+            {
+              "name": "000041.jsonl",
+              "path": "verifications/000041.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6767,
+              "mtime": "2026-12-22T19:34:25+08:00"
+            },
+            {
+              "name": "000042.jsonl",
+              "path": "verifications/000042.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 12696,
+              "mtime": "2026-12-22T20:57:37+08:00"
+            },
+            {
+              "name": "000043.jsonl",
+              "path": "verifications/000043.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3178,
+              "mtime": "2026-12-22T19:23:43+08:00"
+            },
+            {
+              "name": "000044.jsonl",
+              "path": "verifications/000044.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 15711,
+              "mtime": "2026-12-22T19:47:53+08:00"
+            },
+            {
+              "name": "000045.jsonl",
+              "path": "verifications/000045.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 10882,
+              "mtime": "2026-12-22T20:55:27+08:00"
+            },
+            {
+              "name": "000046.jsonl",
+              "path": "verifications/000046.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3150,
+              "mtime": "2026-12-22T19:23:49+08:00"
+            },
+            {
+              "name": "000047.jsonl",
+              "path": "verifications/000047.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 6897,
+              "mtime": "2026-12-22T20:58:28+08:00"
+            },
+            {
+              "name": "000048.jsonl",
+              "path": "verifications/000048.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3385,
+              "mtime": "2026-12-22T19:23:53+08:00"
+            },
+            {
+              "name": "000049.jsonl",
+              "path": "verifications/000049.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3197,
+              "mtime": "2026-12-22T19:23:57+08:00"
+            },
+            {
+              "name": "000050.jsonl",
+              "path": "verifications/000050.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 3318,
+              "mtime": "2026-12-22T19:24:03+08:00"
+            },
+            {
+              "name": "000053.jsonl",
+              "path": "verifications/000053.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7520,
+              "mtime": "2026-12-23T02:51:38+08:00"
+            },
+            {
+              "name": "000064.jsonl",
+              "path": "verifications/000064.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7528,
+              "mtime": "2026-12-23T09:42:28+08:00"
+            },
+            {
+              "name": "000065.jsonl",
+              "path": "verifications/000065.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 4835,
+              "mtime": "2026-12-23T09:33:20+08:00"
+            },
+            {
+              "name": "000066.jsonl",
+              "path": "verifications/000066.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7278,
+              "mtime": "2026-12-23T09:43:43+08:00"
+            },
+            {
+              "name": "000067.jsonl",
+              "path": "verifications/000067.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 7677,
+              "mtime": "2026-12-23T09:30:58+08:00"
+            },
+            {
+              "name": "000068.jsonl",
+              "path": "verifications/000068.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 12682,
+              "mtime": "2026-12-23T10:16:15+08:00"
+            },
+            {
+              "name": "000071.jsonl",
+              "path": "verifications/000071.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 9136,
+              "mtime": "2026-12-23T08:11:28+08:00"
+            },
+            {
+              "name": "000072.jsonl",
+              "path": "verifications/000072.jsonl",
+              "is_dir": false,
+              "is_file": true,
+              "is_symlink": false,
+              "size": 5489,
+              "mtime": "2026-12-23T08:07:33+08:00"
+            },
+            {
+              "name": "pending",
+              "path": "verifications/pending",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 8192,
+              "mtime": "2026-12-23T09:23:33+08:00"
+            },
+            {
+              "name": "reviews",
+              "path": "verifications/reviews",
+              "is_dir": true,
+              "is_file": false,
+              "is_symlink": false,
+              "size": 12288,
+              "mtime": "2026-12-23T09:33:22+08:00"
+            }
+          ],
+          "total": 45,
+          "returned": 45,
+          "truncated": false
+        },
+        "error": "",
+        "meta": {
+          "total": 45,
+          "returned": 45,
+          "truncated": false
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 50944,
+        "prompt_cache_miss_tokens": 3404,
+        "tokens_in": 54348,
+        "tokens_out": 11245,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001113"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "verifications/000065.jsonl"
+        },
+        "why": "读命题 000065 的全量既往验证台账（确认有无 fault、签认的是哪个正文 sha）"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\"at\": \"2026-12-23T09:33:20+08:00\", \"citation_checks\": [{\"in_material\": true, \"note\": \"concept 类合法依赖，证明仅按图连通、收缩与桥等定义使用，未把它当作带等级的待证命题。\", \"quote_verbatim\": false, \"stmt_id\": \"000003\", \"verdict\": \"consistent\"}, {\"in_material\": true, \"note\": \"concept 类合法依赖，用于有限简单图及顶点、边等基础记号，与定义性用法一致。\", \"quote_verbatim\": false, \"stmt_id\": \"000005\", \"verdict\": \"consistent\"}, {\"in_material\": true, \"note\": \"concept 类合法依赖，用于定向、强连通及有向圈的记号，未见超出定义范围的引用。\", \"quote_verbatim\": false, \"stmt_id\": \"000022\", \"verdict\": \"consistent\"}, {\"in_material\": true, \"note\": \"concept 类合法依赖，用于三角形的定义性用法，与第 1、2、4 步一致。\", \"quote_verbatim\": false, \"stmt_id\": \"000071\", \"verdict\": \"consistent\"}], \"defect_step\": 9, \"findings\": [{\"detail\": \"一般闭游走可以包含桥（例如沿桥走过去再原路返回），因此不能仅由“含 e 的闭游走”推出 e 落在某个圈上、进而推出 e 非桥。此处应先说明 C_e 收缩后的像删去 C 内边后不含重复边，故是含 e 的闭迹（等价地，e 在该闭游走中只出现一次），再推出 e 在 H/C 的某个圈上。\", \"kind\": \"推理缺口\", \"level\": \"error\", \"step\": 9}], \"manuscript\": \"manuscripts/B/b-proof-000098.md\", \"manuscript_kind\": \"proof\", \"object_path\": \"manuscripts/B/b-proof-000098.md\", \"object_sha256\": \"3b14632d5f0824b13282122c2904c809ba305f45410ec4799edecf29109b1437\", \"producer_code\": \"t-001007\", \"producer_name\": \"B-canon-1\", \"producer_role\": \"B\", \"proof_chars\": 3259, \"proof_no\": 3, \"proof_sha256\": \"31f808e9b74e5159048f9dcc860eb97f402faa813c979d43d422ca131e8a8e7d\", \"quote\": \"C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥\", \"review_call\": \"8b6316a3d29e\", \"review_mode\": \"prose_streak\", \"review_pass\": 1, \"reviewer_instance_code\": \"t-001030\", \"reviewer_task_id\": \"t-001030\", \"round\": 1, \"rounds_planned\": 3, \"secretary_judge\": {\"advisory_kind\": \"\", \"axis\": \"fault\", \"checked\": true, \"decision\": \"\", \"defect_scope\": \"proof\", \"fault_cause\": \"\", \"fault_kind\": \"math\", \"reason\": \"V 明确指出第 9 步存在推理缺口：仅由“含 e 的闭游走”不能推出 e 落在圈上，遗漏了“像为闭迹／e 只出现一次”的必要说明。\", \"report_gap\": \"\"}, \"statement_id\": \"000065\", \"stmt_id\": \"000065\", \"submission_id\": \"\", \"submission_round\": 1, \"unresolved_errors\": 1, \"used_faces\": [], \"verdict\": \"有毛病\", \"verification_id\": \"v-000001\", \"verifier\": …（落档截断，原 2937 字）",
+        "error": "",
+        "meta": {
+          "path": "verifications/000065.jsonl",
+          "encoding": "utf-8",
+          "bytes_read": 4835,
+          "total_bytes": 4835,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 1,
+          "total_lines": 1,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "",
+          "file_chars": 2937,
+          "shown_chars": 2937,
+          "line_range": [
+            1,
+            1
+          ],
+          "sha256": "b1e934c1fd4b04e953c4e29906ea2c0735c21af785800f6fd1c96233ca4df60c"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 53504,
+        "prompt_cache_miss_tokens": 4124,
+        "tokens_in": 57628,
+        "tokens_out": 6367,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001113"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000065",
+          "proof_manuscript": "manuscripts/B/b-proof-000098.md",
+          "defect_scope": "proof",
+          "why": "整体重读 manuscripts/B/b-proof-000098.md 的 `## 证明`（12 步）：第 1—8、10—12 步核对无碍；承重的第 9 步（Robbins 多重图版归纳）用「含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥」这一步推理，而一般闭游走可含桥（沿桥往返），须先说明 C_e 收缩后的像是闭迹（e 只出现一次）才能推 e 在圈上——该说明缺失，H/C 的无桥性未证。findings 指到第 9 步，defect_step=9，defect_scope=proof（缺陷在证明层，命题本身无碍）。"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000065",
+          "verification_id": "",
+          "verdict": "有毛病",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "31f808e9b74e5159048f9dcc860eb97f402faa813c979d43d422ca131e8a8e7d",
+          "proof_chars": 3259,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {},
+          "ledger": "verifications/000065.jsonl#v-000001",
+          "reason": "verifications/000065.jsonl#v-000001：打回站住（同一份正文不重复判）",
+          "detail": "这一份正文已经被打回过 ⇒ 这一趟不问模型、不落台账行、不签发。业主 2026-11-06（裁定 3）的口径：判有毛病就立刻打回、不再起新一轮，等下一次提交时重新数 —— 同一份正文（同一个 sha）重送不会把门槛续上：那一份正文在发签之前出现过 fault，框架的累计里它仍然是终止符（**fault 立即终止、跨送审也算**，2026-11-28 业主裁定），所以「另一次送审攒够了门槛」不成立。台账读数：000065#p3 的现行正文（sha 31f808e9b74e…）最近一签是 v-000001：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：命题本身未见问题，但第 9 步把一条对一般闭游走不成立的断言用作 Robbins 归纳中的关键推理，遗漏了“e 在收缩后的像中只出现一次／像是闭迹”这一必要说明。）。处置：按 findings / 洗过的转达改稿；改过字（正文 sha 变了）之后重送，门槛由框架按那一份正文的秘书断言现数；签到位才算过。这一条不是「没查成」，也不是「又签住了」：它是打回。",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "axis": "fault",
+            "decision": "",
+            "reason": "000065#p3 的现行正文（sha 31f808e9b74e…）最近一签是 v-000001：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：命题本身未见问题，但第 9 步把一条对一般闭游走不成立的断言用作 Robbins 归纳中的关键推理，遗漏了“e 在收缩后的像中只出现一次／像是闭迹”这一必要说明。）",
+            "basis": [
+              "台账读数：verifications/000065.jsonl#v-000001"
+            ],
+            "source": "ledger:rejected",
+            "fault_kind": "math",
+            "fault_cause": "",
+            "report_gap": ""
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/3",
+              "row=（没有编号）"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000065",
+              "proof_no": 3,
+              "sha": "31f808e9b74e5159048f9dcc860eb97f402faa813c979d43d422ca131e8a8e7d",
+              "verification_id": "v-000001",
+              "verdict": "有毛病",
+              "round": 1,
+              "unresolved_errors": 1,
+              "rows": 1,
+              "proof_rows": 1,
+              "problems": [],
+              "superseded": [],
+              "superseded_total": 0,
+              "streak": 0,
+              "need": 3,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000065.jsonl",
+              "why": "000065#p3 的现行正文（sha 31f808e9b74e…）最近一签是 v-000001：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：命题本身未见问题，但第 9 步把一条对一般闭游走不成立的断言用作 Robbins 归纳中的关键推理，遗漏了“e 在收缩后的像中只出现一次／像是闭迹”这一必要说明。）",
+              "need_source": "row",
+              "rounds_planned": 3,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000065"
+          },
+          "review_passes": [],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000065",
+            "manuscript_id": "000098",
+            "row_manuscript_id": "000014",
+            "matched_by": "path_manuscript",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 3,
+            "path_group": 3,
+            "path_problem": "",
+            "why": "稿号 000098 在第 3 条逐路径记录上（`manuscripts/B/b-proof-000098.md`） ⇒ 这是 stmt:000065 的稿（行上那一格是 000014，不影响逐路径记录）"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 56832,
+        "prompt_cache_miss_tokens": 3254,
+        "tokens_in": 60086,
+        "tokens_out": 8905,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001113"
+    },
+    {
+      "index": 12,
+      "shape": "final",
+      "payload": {
+        "final": "结论：有毛病（fault），defect_step=9。这一签不签发，本次送审按打回处理。\n\n被审对象：manuscripts/B/b-proof-000098.md（## 证明 的正文 sha 为 31f808e9b74e5159048f9dcc860eb97f402faa813c979d43d422ca131e8a8e7d，3259 字，12 步）。该 sha 与先前的验证台账 verifications/000065.jsonl#v-000001 记录的是同一份正文；当时判定有毛病，这是终局结果。因此 verify.verify_proof 返回 state=rejected、same_sha=true，并说明：“这一份正文已经被打回过，因此这一趟不问模型、不落台账行、不签发”。所以本轮没有新增台账行，也没有签。\n\n独立重读（按写成后的样子整体过一遍）的结论与 v-000001 一致：\n- 第 1—8、10—12 步：前提（有限简单、连通、无桥、每点落在三角形中）在步骤中确实用到了；贪心构造（第 2 步）里，未被覆盖的 v 的边 va、vb 确实不在 F 中，ab∈F 时保留原方向、只定向 b→v、v→a，与已有 D_F 不冲突；第 3 步终止于 ≤|V| 轮；第 4 步不变量归纳成立；第 5 步按“共享顶点的强连通子有向图之并”拼出分支强连通；第 6—8 步删环、连通、无桥成立（C_i 的连通性由 F 实现，e∉F）；第 10—12 步拼回强连通定向，且 F 上方向一致，使每个顶点仍属于有向 3-圈。这些步骤未发现要改之处。\n- 第 9 步（Robbins 引理的多重图版，这一步是承重步）：原文逐字写道“C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥”。一般闭游走可以含桥（沿桥走过去再原路返回），所以该断言对一般闭游走不成立；论证少了一句必要说明：C_e 是圈，e 在其中只出现一次，且 e∉E(C)，所以收缩后的像是一条含 e 的闭迹（e 只出现一次），由此才能推出 e 落在圈上，进而推出 e 不是桥。缺了这一句，H/C 的无桥性没有被证出来。这是证明层的推理缺口，命题本身（stmt:000065 的陈述）未见问题。\n\n下一步给 B / F：第 9 步补写“C_e 收缩后的像删去 C 内边后没有重复边，因此是含 e 的闭迹（e 只出现一次），故 e 在某个圈上，故 e 不是桥”。补完后正文 sha 会变化，届时再送审。门槛由框架按新 sha 重新累计；在签出之前出现过 fault 的这份正文不会再续上门槛。\n\n另有一条读数（不是证明缺陷，不计入 findings）：稿头“正文sha：d71cfc6410…”是继承来的旧字段，与当前 ## 证明 的实际 sha 31f808e9b74e… 不一致；一切以框架现算的 proof_sha256 为准，建议转正时同步该字段。\n\n被引面：stmt:000005 / 000071 / 000003 / 000022 都是 kind=concept（grade=not_applicable）的定义条目，按记号引用合法；旧号 stmt:000002 已 abandoned，本稿已正确改为 000071。",
+        "evidence": [
+          "stmt:000065",
+          "manuscripts/B/b-proof-000098.md",
+          "verifications/000065.jsonl#v-000001",
+          "verify.cited_surface"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 59264,
+        "prompt_cache_miss_tokens": 3417,
+        "tokens_in": 62681,
+        "tokens_out": 4482,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001113"
+    }
+  ],
+  "final": "结论：有毛病（fault），defect_step=9。这一签不签发，本次送审按打回处理。\n\n被审对象：manuscripts/B/b-proof-000098.md（## 证明 的正文 sha 为 31f808e9b74e5159048f9dcc860eb97f402faa813c979d43d422ca131e8a8e7d，3259 字，12 步）。该 sha 与先前的验证台账 verifications/000065.jsonl#v-000001 记录的是同一份正文；当时判定有毛病，这是终局结果。因此 verify.verify_proof 返回 state=rejected、same_sha=true，并说明：“这一份正文已经被打回过，因此这一趟不问模型、不落台账行、不签发”。所以本轮没有新增台账行，也没有签。\n\n独立重读（按写成后的样子整体过一遍）的结论与 v-000001 一致：\n- 第 1—8、10—12 步：前提（有限简单、连通、无桥、每点落在三角形中）在步骤中确实用到了；贪心构造（第 2 步）里，未被覆盖的 v 的边 va、vb 确实不在 F 中，ab∈F 时保留原方向、只定向 b→v、v→a，与已有 D_F 不冲突；第 3 步终止于 ≤|V| 轮；第 4 步不变量归纳成立；第 5 步按“共享顶点的强连通子有向图之并”拼出分支强连通；第 6—8 步删环、连通、无桥成立（C_i 的连通性由 F 实现，e∉F）；第 10—12 步拼回强连通定向，且 F 上方向一致，使每个顶点仍属于有向 3-圈。这些步骤未发现要改之处。\n- 第 9 步（Robbins 引理的多重图版，这一步是承重步）：原文逐字写道“C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥”。一般闭游走可以含桥（沿桥走过去再原路返回），所以该断言对一般闭游走不成立；论证少了一句必要说明：C_e 是圈，e 在其中只出现一次，且 e∉E(C)，所以收缩后的像是一条含 e 的闭迹（e 只出现一次），由此才能推出 e 落在圈上，进而推出 e 不是桥。缺了这一句，H/C 的无桥性没有被证出来。这是证明层的推理缺口，命题本身（stmt:000065 的陈述）未见问题。\n\n下一步给 B / F：第 9 步补写“C_e 收缩后的像删去 C 内边后没有重复边，因此是含 e 的闭迹（e 只出现一次），故 e 在某个圈上，故 e 不是桥”。补完后正文 sha 会变化，届时再送审。门槛由框架按新 sha 重新累计；在签出之前出现过 fault 的这份正文不会再续上门槛。\n\n另有一条读数（不是证明缺陷，不计入 findings）：稿头“正文sha：d71cfc6410…”是继承来的旧字段，与当前 ## 证明 的实际 sha 31f808e9b74e… 不一致；一切以框架现算的 proof_sha256 为准，建议转正时同步该字段。\n\n被引面：stmt:000005 / 000071 / 000003 / 000022 都是 kind=concept（grade=not_applicable）的定义条目，按记号引用合法；旧号 stmt:000002 已 abandoned，本稿已正确改为 000071。",
+  "evidence": [
+    "stmt:000065",
+    "manuscripts/B/b-proof-000098.md",
+    "verifications/000065.jsonl#v-000001",
+    "verify.cited_surface"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 13,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 20,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p409",
+    "role": "V",
+    "prompt_sha256": "068425bd9c2c612068a939af2b1e00222ce11a7bc5a1d46bee7bc7d4975893d9",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 8,
+    "tokens_in": 420632,
+    "tokens_out": 61561,
+    "usd": 0.085361,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 8,
+    "no_request_calls": 0,
+    "hit": 390144,
+    "miss": 30488,
+    "unknown_calls": 0,
+    "tokens_in": 420632,
+    "hit_rate": 0.9275,
+    "mismatched_calls": 0,
+    "saved_usd": 0.114703,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 281.703,
+  "end_ts": "2026-12-23T10:18:20+08:00",
+  "notes": [
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 390144 / 未命中 30488 token，命中率 92.8%（8 次调用）；按 modelcost 口径估算可省 约 0.114703 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-001117（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "结论：有毛病（fault），defect_step=9。这一签不签发，本次送审按打回处理。\n\n被审对象：manuscripts/B/b-proof-000098.md（## 证明 的正文 sha 为 31f808e9b74e5159048f9dcc860eb97f402faa813c979d43d422ca131e8a8e7d，3259 字，12 步）。该 sha 与先前的验证台账 verifications/000065.jsonl#v-000001 记录的是同一份正文；当时判定有毛病，这是终局结果。因此 verify.verify_proof 返回 state=rejected、same_sha=true，并说明：“这一份正文已经被打回过，因此这一趟不问模型、不落台账行、不签发”。所以本轮没有新增台账行，也没有签。\n\n独立重读（按写成后的样子整体过一遍）的结论与 v-000001 一致：\n- 第 1—8、10—12 步：前提（有限简单、连通、无桥、每点落在三角形中）在步骤中确实用到了；贪心构造（第 2 步）里，未被覆盖的 v 的边 va、vb 确实不在 F 中，ab∈F 时保留原方向、只定向 b→v、v→a，与已有 D_F 不冲突；第 3 步终止于 ≤|V| 轮；第 4 步不变量归纳成立；第 5 步按“共享顶点的强连通子有向图之并”拼出分支强连通；第 6—8 步删环、连通、无桥成立（C_i 的连通性由 F 实现，e∉F）；第 10—12 步拼回强连通定向，且 F 上方向一致，使每个顶点仍属于有向 3-圈。这些步骤未发现要改之处。\n- 第 9 步（Robbins 引理的多重图版，这一步是承重步）：原文逐字写道“C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥”。一般闭游走可以含桥（沿桥走过去再原路返回），所以该断言对一般闭游走不成立；论证少了一句必要说明：C_e 是圈，e 在其中只出现一次，且 e∉E(C)，所以收缩后的像是一条含 e 的闭迹（e 只出现一次），由此才能推出 e 落在圈上，进而推出 e 不是桥。缺了这一句，H/C 的无桥性没有被证出来。这是证明层的推理缺口，命题本身（stmt:000065 的陈述）未见问题。\n\n下一步给 B / F：第 9 步补写“C_e 收缩后的像删去 C 内边后没有重复边，因此是含 e 的闭迹（e 只出现一次），故 e 在某个圈上，故 e 不是桥”。补完后正文 sha 会变化，届时再送审。门槛由框架按新 sha 重新累计；在签出之前出现过 fault 的这份正文不会再续上门槛。\n\n另有一条读数（不是证明缺陷，不计入 findings）：稿头“正文sha：d71cfc6410…”是继承来的旧字段，与当前 ## 证明 的实际 sha 31f808e9b74e… 不一致；一切以框架现算的 proof_sha256 为准，建议转正时同步该字段。\n\n被引面：stmt:000005 / 000071 / 000003 / 000022 都是 kind=concept（grade=not_applicable）的定义条目，按记号引用合法；旧号 stmt:000002 已 abandoned，本稿已正确改为 000071。",
+    "evidence": [
+      "stmt:000065",
+      "manuscripts/B/b-proof-000098.md",
+      "verifications/000065.jsonl#v-000001",
+      "verify.cited_surface"
+    ]
+  },
+  "task_id": "t-001113"
+}

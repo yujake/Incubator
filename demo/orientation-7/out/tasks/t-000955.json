@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T08:59:48+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2676,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核完毕：manuscripts/F/f-proof-000012.md（稿号 000012，正文 sha 0da77b79a986…）—— 判「成立」，findings 为空，defect_step=null（验证记录 u-000035，落 verifications/pending/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.jsonl#u-000035）。\\n\\n六条角度逐条走查（都只看这一份稿的写成后的字面）：\\n① 前提：第 1 步把命题里写出的条件（n 顶点、简单、无向、k-正则、n,k 正整数、k>n/2）原样接住；「G 有限」由 n 为正整数直接得出（不是多用的假设），「简单无向」来自命题假设；无隐藏前提、无结论偷强。\\n② 计算：本题无不等式/估计；仅「n 为正整数 ⇒ 顶点有限 ⇒ 图有限」一处，成立。\\n③ 逻辑：第 4 步用的是第 3 步的充分方向（「当」方向），条件恰是第 2 步给出的「每个顶点落在某三角形中」，蕴含方向与量词都没换；四步线性，无循环依赖。\\n④ 强度：第 4 步结论逐字等于命题结论（存在定向 D 使每个顶点属于某个有向 3-圈），无 `stronger_than_source`。\\n⑤ 台账一致：稿上「## 命题」与在册 stmt:000067 的 statement_full 逐字一致；第 1 步依据 stmt:000072（定义，grade=not_applicable，仅作术语「k-正则图」的定义用，不作定理引用）。\\n⑥ 依赖面：## 依赖 三行与正文依据逐条对上（stmt:000072→第 1 步；stmt:000066→第 2、4 步；stmt:000064→第 3、4 步），无「该引没引」；被引两条 grade=pre_theorem（≥ 门槛，可引），措辞与结论与原文一致（consistent），无 stronger/unrelated/inadmissible。\\n无「易证/显然/trivial」缝隙，无边界退化情形需要另处理（命题含「这样的简单图存在」的存在性旁注，不进证明链）。\\n\\n签的落位（照实报，不替我这一侧以外的事说话）：verify_proof 只带 proof_manuscript 走的是未在册那一档 ⇒ 签由收方秘书 secretary:F 落进该稿第 4 行（`- V 签：已签=true；判词=成立；连续=3/3；正文sha=0da77b79a986…`），签块读到手稿号 000012、identity_state=resolved；同时按角色地址开了「必须收录」板项 t-000959 并叫醒 B（b-awake@000012@0da77b79a986…），请 B 按同一 sha 认领到 stmt:000067 名下。`signed_bit3=False` 是这一档的诚实读数（没有命题行可翻），不是我这一签没落。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-085948-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 5, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "c17306067d85173736bb6c58d298f2849cfdf1d415f10de301347d55cc54f55d",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000955"
+}

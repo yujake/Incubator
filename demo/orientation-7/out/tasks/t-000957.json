@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:09:31+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2652,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：成立（findings 为空，defect_step 为空）。对象：manuscripts/F/f-proof-000014.md（稿号 000014，正文 sha d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc）——「## 命题」与在册 stmt:000065 的 statement_full 逐字一致，「## 证明」12 步整篇重读。\\n\\n六条角度逐条过，无一处要改：①前提——第1步只声明了假设是否被用到这些前提（有限简单无向图、连通、无桥、每点在三角形内）；这些假设在第2步（取覆盖三角形）与第8步（G−e 连通⇒M'−e 连通）真正被用到，未偷偷加强，没有隐藏前提；②计算——第3步终止界 |V|、第6步收缩多重图、第9步按 |E| 归纳且 |E(H/C)|<|E(H)| 的量项账都能对上（圈 C 至少 2 条边、收缩产生的环被删去）；③逻辑——蕴含方向与量词无不妥，第2步两情形（ab∉F / ab∈F）划分穷尽，第8步区分「长边 e∈E∖F 不属 F」与「C_i 的连通性由 F 的边实现」无依赖循环；④强度——主定理结论逐字对回第11–12步，未强于源命题；⑤台账字面一致（命题与 stmt:000065 同形）；⑥依赖面（verify.cited_surface 四条）——stmt:000005 triangle、stmt:000071 oriented graph、stmt:000003 digraph、stmt:000022 strongly connected triangle，均为 active 概念（grade=not_applicable，作术语用），与依赖段「用在哪一步」所列（000005：1/2/3/6/12；000071：1/2/4；000003：1/5/6/7/8/9/10/11；000022：1/4/5/11/12）逐条同；该稿内已无 stmt:000002 / stmt:000053（只在标题行提及其改号历史），旧引用修复确已落到位。边界情形（m=1 的平凡强连通、重边与长约 2 的圈、|E(H)|=0）在第7、9步均已单独处理。\\n\\n流程实况：先用 statement_id=000065 + 本稿调 verify_proof 被 statement_manuscript_mismatch 拒（在册行记的是 f-proof-000001.md）；改走未在册档（只给 proof_manuscript），首次遇 sha_in_flight（t-000950 在审同 sha），挂时钟等锁后重试成功：verdict=成立，连续 3/3 成立、axis=clean，签块已由收方秘书 secretary:F 落进 manuscripts/F/f-proof-000014.md 第 4 行，台账 verifications/pending/d71cfc64…jsonl#u-000044；收编义务 t-000985 已为 B 打开（B 收录时按正文 sha 认领）。这里 signed_bit3=False 是诚实的（未在册档，没有命题行可翻）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-090930-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 17, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "699aebbfe8651743534df3603239fd135a1b9fb7370de018283bc458e16e0a0c",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000957"
+}

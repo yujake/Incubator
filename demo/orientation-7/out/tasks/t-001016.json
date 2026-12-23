@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:22:04+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4316,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"stmt:000068 的第 2 槽（#p2）实际已由 F 后落的新稿 f-proof-000016.md（与 000015 正文逐字同 sha）占住并带 V 成立签；我按派活对 f-proof-000015.md 走的 own.ingest_manuscript(mode=apply, cells=[\\\"proof_text\\\"], conflict=\\\"append\\\") 被签闸受控拒（sign_reading_unreadable，拒信原文见下）。顶层 proof_text 仍含两个已 abandoned 旧定义号，我已如实读到并报告。\\n\\n## 做了什么\\n1. manuscripts.read(000106)：F 回报 stmt:000068 ← manuscripts/F/f-proof-000015.md（000002→000071 三处，000053→000072 十五处），V 签「成立」。又读 000109（09:16:34）：五份 F 稿改挂完成，请 B 重新 ingest 刷新 derived_from。\\n2. fs.stat/fs.read 核实盘上：f-proof-000015.md（file sha 4d7dcefa…，正文 sha 3817b6a5…，签块 手稿号=000015，台账 u-000047）与 f-proof-000016.md（file sha 7a51f0ae…，正文 sha 同样是 3817b6a5…，签块 手稿号=000016，台账 u-000050，签时 09:14:31）。\\n3. own.ingest_manuscript(mode=preview, manuscript=000015)：proof_text 一格 outcome=unchanged「台账正文与稿同一 sha（幂等）」⇒ 说明这条正文已在册。\\n4. own.ingest_manuscript(mode=apply, target_stmt_id=000068, manuscript=manuscripts/F/f-proof-000015.md, cells=[\\\"proof_text\\\"], conflict=\\\"append\\\") ⇒ **被拒**，refusal_reason=`sign_reading_unreadable`，拒信原文：「`out/vsigns/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.json` 复算通过，盖的正文 sha 3817b6a52c27… 与本行逐字相同；但签里记的稿路径是 `manuscripts/F/f-proof-000016.md`，本行要认的是 `manuscripts/F/f-proof-000015.md` ⇒ 这是同一段正文的另一份稿，这一份稿没有它自己的签（不算签；这一档不是「借光」）」。一个字节未写。\\n\\n## 逐项读数（all 从 table.get / table.list 现读）\\n- proof_no：**2**\\n- proof_sha256：**3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8**\\n- manuscript_id：**\\\"000016\\\"**\\n- manuscripts 映射：**{\\\"1\\\": \\\"manuscripts/F/f-proof-000004.md\\\", \\\"2\\\": \\\"manuscripts/F/f-proof-000016.md\\\"}**（manuscript_sha256：{\\\"1\\\": \\\"67315aab…\\\", \\\"2\\\": \\\"7a51f0ae…\\\"}）\\n- proofs 数组：2 条，第 2 条 created_at 2026-12-23T09:16:09，sha 3817b6a5…，正文用 stmt:000071 / stmt:000072（fs.search 该稿 stmt:000002|stmt:000053 命中 0）；即 #p2 是在我这趟之前（09:16:09）由另一个 B 实例用 f-proof-000016 落进去的。\\n- bits.evidence：optimized_by_proof **{\\\"1\\\": false, \\\"2\\\": false}**（#p2 未标优化，属遗留读数）；grade=pre_theorem，kind=theorem，status=active。\\n- V 签读数（verifications/p",
+ "payload_sha256": "cb2615c968f75a22690a97b75da89765f1c72213828eace622b46370e90b3208",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-001016"
+}

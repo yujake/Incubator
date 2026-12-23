@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T08:45:53+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2033,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"没改成：statements.derived_from 这一格今天没有可用写口，5 条（000064/000065/000066/000067/000068）的 derived_from 仍是原值，盘上零字节变动（三次调用全是被受控拒，无一次落盘）。\\n\\n试过的三条路（逐条带拒码）：\\n1) table.update(table=\\\"statements\\\", id=\\\"000064\\\", patch={\\\"derived_from\\\":[…]}) → 受控拒 `statement_patch_key_not_allowed`：statements 只允许就地改 ['status','kind','quote_reason']（放弃/错误/难以自证另带那几格），其余格没有就地写口。\\n2) own.register_statement(..., derived_from=[\\\"000071\\\",\\\"000003\\\",\\\"000005\\\",\\\"000022\\\"], proof_manuscript=\\\"manuscripts/F/f-proof-000000.md\\\") → 受控拒 `dependency_source_not_usable`：`stmt:000002`（在哪一步：证明正文第 1 步）status=abandoned（期望 active）。\\n3) own.register_statement(..., derived_from=同, proof_text=<F 原文>，不带稿) → 同一受控拒、同一处（证明正文第 1 步的 stmt:000002）。\\n\\n堵点：这 5 条的 proof_text 正文里的（依据：stmt:000002 / stmt:000053）与 F 稿 `## 依赖` 表仍引那两条 abandoned 概念，own.register_statement 一收到 proof（proof_text 或 proof_manuscript 任一）就对其引用过「必须 active」校验 ⇒ 整笔拒。另：own.ingest_manuscript 的 cells 闭集是 statement_full / proof_text / dependencies / kind / numeric_evidence —— 里面没有 derived_from。\\n\\n出路只有两条，都在这趟任务明令禁止的范围内：改 proof_text（sha 变、V 签作废、要重送 V）或把 000002/000053 改回 active。需要 D / 框架侧定：给 derived_from 开一条只改这一格、不重校验 proof 引用的写口（或开 statements.derived_from 的就地写口），或者点名走改写+重签那条链。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-084553-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 13, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "fef923b97dc4cd95af5bc55bf9edf9067383b5a19f785ad9b369fddac344a0da",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000926"
+}

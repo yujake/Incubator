@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:02:06+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1985,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"对 manuscripts/F/f-proof-000013.md（正文 sha 63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1）逐步走查完毕，结论：成立、findings 为空（defect_step=null）。六条角度逐条核过：①前提：n,k 正整数、简单无向、k-正则、k>n/2 均在第 1 步写明并在第 2、4、6、8 步用到（第 2 步由 k≤n−1 与 k>n/2 得 n>2、k≥1，未偷加假设）；②计算：第 4 步 |N(u)∩N(v)|≥(k−1)+(k−1)−(n−2)=2k−n，第 5 步由 2k−n>0 且为整数得 ≥1，第 6 步 2k−(n−2)=2k−n+2≥3，均核过；③逻辑：第 3 步无自环保证交集元素不等于 u,v 故与含 uv 的三角形一一对应，第 6 步得长 ≤2 的路 x−w−y，第 7 步把 P 中用 e 的那一步换成 u−w−v 得 G−e 中游走（含路），第 8 步由 k≥1 取 u∈N(v) 再用第 5 步，依赖无循环；④强度：结论与命题段逐字对应，不含更强断言；⑤命题段与 stmt:000066 的 statement_full 逐字一致；⑥依赖面：被引四条 stmt:000072（regular graph）、stmt:000071（oriented graph）、stmt:000003（digraph）、stmt:000005（triangle）均经 table.get 核为现行 active（非 abandoned/非猜想），换号修复正确——旧 stmt:000002 确为 abandoned 的 oriented graph 表述，换成 stmt:000071 保持语义一致，stmt:000053→stmt:000072 同理。全程无更强引用（stronger/unrelated/inadmissible 均无），citation_gate.ok=true。verify_proof 读数：verdict=成立、findings=[]、defect_step=null、unresolved_errors=0、ledger=verifications/pending/63c06956…jsonl#u-000038，签块已由收方秘书 secretary:F 落进该稿第 4 行（连续 3/3 成立）；签的落位不在我手上，我只陈述结论。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-090206-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 11, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "c864280b88e5aa42d651595ea9c4163ae1686e1cf9a4859e845b4628c4862d57",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000956"
+}

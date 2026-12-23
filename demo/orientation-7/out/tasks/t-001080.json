@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:57:26+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1176,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"stmt:000064 的现行 canonical 证明已由 B（t-001083）经 normal 程序摆正为 proof_no=2 版：顶层 proof_sha256 = 08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e（= manuscripts/F/f-proof-000009.md 的 ## 证明 正文 sha），顶层 proof_text 已换成该稿正文（1572 字，含 stmt:000071，不再含 abandoned stmt:000002），旧文进 proof_history；proof_no=2，manuscripts[1]=manuscripts[2]=manuscripts/F/f-proof-000009.md。mapping_two_pointer_split 的根（台账顶层 proof_sha256 与 manuscripts[2] 正文 sha 不一致）已消。**一处未达成，如实报**：行上的 derived_from 仍是旧值 [\\\"000002\\\",\\\"000003\\\",\\\"000005\\\",\\\"000022\\\"]（含已 abandoned 的 000002、缺 000071）—— B 报 statements 上 derived_from 没有写口（两条路一条被拒、一条落在旧行上不生效）。同批 000065/000066/000067/000068 按指示未动。板项 t-001086/t-001087 已 ack。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\D-20261223-095726-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 10, \"stop_reason\": \"final\", \"summons\": [\"B\"]}",
+ "payload_sha256": "cb67a45f9ac8058ca514df02d3bc1944660f9cfdd2fdf7915e1368ca6faeff7f",
+ "readings": {},
+ "role": "D",
+ "status": "done",
+ "task_id": "t-001080"
+}

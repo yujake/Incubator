@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:11:33+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4132,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"repair1 续 stmt:000067：已按派活用 own.ingest_manuscript(mode=apply, target_stmt_id=000067, manuscript=manuscripts/F/f-proof-000012.md, cells=[proof_text], conflict=overwrite) 收录成功（ok=true）。\\n\\n【先说要紧的读数（逐项）】\\n① 引用是否只含 active 定义：**新入库的那一份正文（proof_no=2，proofs[].text 与 bits.evidence.proof_process）只引 stmt:000072（regular graph，第 1 步）、stmt:000066（第 2、4 步）、stmt:000064（第 3、4 步）—— 三者台账 status 均为 active，零指向 abandoned 行的 stmt: 引用**。但——**顶层 canonical 的 data.proof_text（proof_no=1 的旧文，来自 f-proof-000003.md）没有被覆盖，仍含「（依据：stmt:000053）」**；data.derived_from 仍为 [\\\"000053\\\",\\\"000064\\\",\\\"000066\\\"]（含 abandoned 的 000053）。工具把我这一笔当成「同一命题的第二份（已签）证明路径」入库（path_group=2），而不是就地覆写 proof_no=1。\\n另外：这份新稿里**没有**引用 stmt:000071（oriented graph）—— 它只引 active 的 000072 这条定义；000071 出现在别的 F 稿（000009/000010/000011/000013）里。\\n② manuscripts 字段：manuscripts={\\\"1\\\":\\\"manuscripts/F/f-proof-000003.md\\\",\\\"2\\\":\\\"manuscripts/F/f-proof-000012.md\\\"}；manuscript_id=\\\"000012\\\"；manuscript_family=\\\"f-proof\\\"；manuscript_sha256[\\\"2\\\"]=97a51c69fce33dccb1da75a793fbd68718bc396d60b364ede08fe1e32f4c3f59（文件 sha）。\\n③ bits 读数：bits.proof=true；bits.reviewed=true；bits.evidence.reviewed_by_proof={\\\"1\\\":true,\\\"2\\\":true}（逐份，两份都 true）；reviewed_sha_by_proof={\\\"1\\\":\\\"3c22bab4…\\\",\\\"2\\\":\\\"0da77b79…\\\"}；bits.evidence.reviewed_by={manuscript: manuscripts/F/f-proof-000012.md, proof_no: 2, proof_sha256: 0da77b79…, verification_id: u-000035, verdict: 成立, verifier: V}；grade=pre_theorem；bits.evidence.optimized_by_proof={\\\"1\\\":false,\\\"2\\\":false}。\\n④ proof_sha256：data.proof_sha256 = 0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99；proof_no=2。\\n\\n【附带落盘读数】\\n- 预览先回受控拒 proof_text_exists_different（「台账已有另一份正文；要覆盖给 overwrite…」），随即按派活带 conflict=overwrite 重发，ok=true。\\n- registration_settled：t-000959 已 completed（b-register@000067@0da77b79…「000067#p2 已经入库（有正文、reviewed=true）」）；pending_claim 把 verifications/pending/0da77b79….jsonl#u-000035 绑到 stmt:000067；path_group_stamp 回写 3 条 verification 行（path_group 2）。\\n- dependencies 里 us",
+ "payload_sha256": "2b91a93f72ab49bfaf3f631d976aa35921d9714b6773cd6b7e679f1477f18f12",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000977"
+}

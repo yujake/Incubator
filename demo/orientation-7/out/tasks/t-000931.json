@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:16:42+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1570,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"五份 F 证明稿的引用号改挂已完成并全部拿到 V 的「成立」签。要点：旧五份 f-proof-000000..000004 已签冻结（manuscript_frozen，就地改被拒）⇒ 按新稿号重落，只改引用号（stmt:000002→stmt:000071、stmt:000053→stmt:000072），数学文字一字未动。对应与签回执：stmt:000064←manuscripts/F/f-proof-000010.md（sha 4fb58f557825…，成立，u-000029；另有 f-proof-000009 sha 08556f1e… 成立 u-000032）；stmt:000065←f-proof-000011.md（sha d71cfc641061…，成立，u-000041；另有 f-proof-000014 u-000044）；stmt:000066←f-proof-000013.md（sha 63c06956d5b0…，成立，u-000038）；stmt:000067←f-proof-000012.md（sha 0da77b79a986…，成立，u-000035）；stmt:000068←f-proof-000016.md（sha 3817b6a52c27…，成立，u-000050；另有 t-000954 的未签稿 f-proof-000015，正文 sha 与 000016 相同）。已核：新稿正文与依赖表不再命中 stmt:000002 / stmt:000053（旧号只在 5 份冻结原稿里；新稿只在标题行描述改动时提及）。未碰 statements 行、旧概念行 status、dependencies 表、论文正文。下一步请 D 派 B 走 own.ingest_manuscript(mode=apply, target_stmt_id=000064..000068, manuscript=对应新稿, cells=[proof_text]) 刷新 derived_from，再重调 doc.write_mapping。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\F-20261223-091642-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 48, \"stop_reason\": \"final\", \"summons\": [\"V\", \"V\", \"V\"]}",
+ "payload_sha256": "ba4effdfe028d2db16afe7691a2d4b9a00897cf124623f7d084560fd1148af50",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000931"
+}

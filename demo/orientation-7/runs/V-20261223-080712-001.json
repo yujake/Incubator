@@ -1,0 +1,1162 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审这一份概念类的良定义证明稿：manuscripts/B/b-proof-000095.md（稿号 000095，正文 sha 365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89），对应在册概念命题 stmt:000071（label：oriented graph（定向图））。请用 verify_proof(statement_id=\"000071\", proof_manuscript=\"manuscripts/B/b-proof-000095.md\") 走查，逐条判它的良定义证明（存在 / 与选择无关 / 范围与类型 / 无循环）是否成立，给出逐条 findings、两态结论与签块读数。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/B/b-proof-000095.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# B 的证明手稿：设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一…\n\n- 标签：oriented graph（定向图）\n- 稿族：b-proof\n- 产出者：t-000882\n- 正文sha：365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89\n- 命题指纹：86a7e605e6ec3a77d22ed86859a43d880fdcd6d98e4a207dcf1576fd96da6588\n- 登记时间：2026-12-23T08:04:18+08:00\n- 版本：2026-12-23T08:04:18+08:00@365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89\n\n## 命题\n\n设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。\n\n## 证明\n\n良定义证明（oriented graph）。\n\n（存在）任取有限简单图 G=(V,E)。对每条边 e={u,v}∈E 选定一个方向，即从有序对 (u,v) 与 (v,u) 中恰取一个，把所选的有序对记作 e 对应的弧；令 A 为全部这样得到的弧之集，则以 V 为顶点集、A 为弧集构成一个有向图 D=(V,A)。于是对任意有限简单图与任意逐边选定方向的选取，所得的有向图 D 都存在，这正是「oriented graph」所指的对象。\n\n（与选择无关）设对同一个 G 做了两次逐边选取，分别得到 D=(V,A) 与 D'=(V,A')。定义只说「D 是某个简单图逐边定向所得的有向图」，并不指定任何一条边的方向，所以无论哪一种选取，所得的 D 都满足这个定义。而且，由于 E 中每条边在 A 中恰对应一条弧，若 A=A' 则两次选取逐边相同；反过来不同的选取给出不同的弧集。因此定义刻画的是「由简单图逐边定向所得的有向图」这一整类对象，不依赖代表元或排序。\n\n（范围与类型）G 是有限简单图，故 G 无自环且任意两顶点之间至多一条边。对每条边 {u,v} 定向后所加的弧，两端 u≠v，所以 D 无自环；又因为简单图的两条不同边不会给出同一对端点，所以 D 也没有平行弧。这与 def:digraph 的约定（有向图无自环、无平行弧）一致。顶点集 V 与弧集 A 都是有限集，故 D 是有限有向图。\n\n（无循环）定义中出现的只有「有限简单图」「边」「给每条边指定一个方向」「有向图」四样：前两样是图论的基本对象，第三样是逐边的二选一，第四样取一般的「顶点集加弧集」含义。整个定义没有反过来引用 oriented graph 或由它导出的概念，所以没有循环定义。\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n\n（正文里一条 `stmt:` 引用都没有 —— 空表是合法声明：「扫了、确实是空」，不是「没扫」。）\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/B/b-proof-000095.md",
+          "encoding": "utf-8",
+          "bytes_read": 3108,
+          "total_bytes": 3108,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 32,
+          "total_lines": 32,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 32 行",
+          "file_chars": 1474,
+          "shown_chars": 1474,
+          "line_range": [
+            1,
+            32
+          ],
+          "sha256": "6a204c63b1a7921998454ad69089c9adee04710b50ce609a3364b30357ac82dd"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37888,
+        "prompt_cache_miss_tokens": 1299,
+        "tokens_in": 39187,
+        "tokens_out": 262,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000884"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000071"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000071",
+          "origin": "own_result",
+          "kind": "concept",
+          "label": "oriented graph（定向图）",
+          "statement_text": "设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。",
+          "statement_full": "设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。",
+          "proof_text": "",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "自产概念（origin=own_result, self_authored=True）：定义正文由我们按论文 def:oriented 与 def:digraph 现行措辞撰写，没有外部文献逐字引文可回验，故 quote_verified 留 None。",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": false,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "",
+              "proof_source": "",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": 53,
+            "end": 55,
+            "label": "out/package/main.tex（def:oriented 与 def:digraph 现行措辞）"
+          },
+          "created_at": "2026-12-23T08:03:50+08:00",
+          "created_by": "t-000882",
+          "_proposition_adjudication": {
+            "checked": false,
+            "attempted": true,
+            "verdict": "",
+            "canonical_name": "",
+            "same_as": "",
+            "basis": "",
+            "reason": "kind='concept' 不在命题性的那几档 ['theorem', 'lemma', 'proposition', 'corollary', 'conjecture', 'example'] 里 ⇒ 不是命题，不参与同一性判定（也不洗它的名字）",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-23T08:03:50+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "G"
+          ],
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000095.md"
+          },
+          "manuscript_sha256": {
+            "1": "6a204c63b1a7921998454ad69089c9adee04710b50ce609a3364b30357ac82dd"
+          },
+          "manuscript_id": "000095",
+          "manuscript_family": "b-proof",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000071",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000884"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/B/b-proof-000095.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/B/b-proof-000095.md",
+          "surface": [],
+          "surface_n": 0,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功；第 3 条 verify.cited_surface 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 2,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 table.get 成功；第 3 条 verify.cited_surface 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              0,
+              1,
+              2
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000884"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "digraph",
+          "limit": 20,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "grade",
+            "status",
+            "manuscripts"
+          ]
+        },
+        "why": "查证明里点名的 def:digraph 是不是在册命题，好判依赖面是否该引而没引"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": false,
+        "data": null,
+        "error": "statements 没有字段 ['grade', 'manuscripts']；可投影的字段：['aliases', 'bits', 'created_at', 'created_by', 'derived_from', 'doc_id', 'evidence_kind', 'kind', 'label', 'line_range', 'origin', 'page_range', 'proof_text', 'quote_call_sha256', 'quote_mode', 'quote_reason', 'quote_span', 'quote_verified', 'source_lit_id', 'statement_full', 'statement_text', 'status', 'stmt_id']（投影只回你点的键，写错一个字就会少一格，所以这里直接拒）。'grade' 是读侧派生列（盘上没有这一列，`table.list` 会现算它）；`table.search` 不派生它 —— 要看它请改用 `table.list`（并把名字写进 `fields`）；这一格不存在为可投影列：稿号用派生列 `manuscript_id`，稿正文用 `manuscripts.read`（按路径读）",
+        "meta": {
+          "table": "statements",
+          "kind": "param_error"
+        },
+        "参数表": "【参数表】被拒的是参数形状/取值，不是这件事不能做。照下面这张声明表重写一次（键名与类型都要对；表里没列的键一律不许传）：\n- table.search 的参数表：table: string，必填，枚举 [search_requests/literature/relations/research_questions/conjectures/analysis_reports/reprocess_requests/experiments]，16 张表之一；query: string，必填，要查找的子串（不做正则解释）。statements 表按内容面匹配：label / statement_full 做归一化后包含（全半角 / 大小写 / 标点 / 空白不敏感）；归一后为空 ⇒ 受控拒绝；fields: array，限定扫描字段；省略时：statements 表 = label / statement_full（与命题查口同一把尺），其它表 = 全部标量字符串字段。statements 上点名这两列之外的字段 ⇒ 受控拒绝（要按其它；select: array，字段投影（与 table.list 的 `fields` 是同一件事）：只回这几个键；键名必须取自 `table.schema` / 真实行键，不要猜别名（未知列会受控拒并列出可投影字段）；省略=整行。注意它不参与搜索：；limit: integer（参数表是封闭集合：多传一个键会被拒）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 3703,
+        "tokens_in": 42103,
+        "tokens_out": 5784,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000884"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "digraph",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": "证明里点名了 def:digraph 的约定，要核它是不是在册的前置、依赖段该不该引"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "digraph",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000002",
+              "label": "oriented graph",
+              "kind": "concept",
+              "status": "abandoned",
+              "statement_full": "An orientation of a simple graph is referred to as an oriented graph.；A digraph in which there is at most one arc between any pair of vertices; the text uses D as an oriented graph."
+            },
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "kind": "concept",
+              "status": "active",
+              "statement_full": "有向图；本文只考虑不含自环和平行弧的有向图。"
+            },
+            {
+              "stmt_id": "000071",
+              "label": "oriented graph（定向图）",
+              "kind": "concept",
+              "status": "active",
+              "statement_full": "设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。"
+            }
+          ],
+          "total": 3,
+          "returned": 3
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 3,
+          "returned": 3,
+          "matched_fields": {
+            "000002": [
+              "statement_full"
+            ],
+            "000003": [
+              "label"
+            ],
+            "000071": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_full"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 41344,
+        "prompt_cache_miss_tokens": 2190,
+        "tokens_in": 43534,
+        "tokens_out": 3322,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000884"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "table.search",
+        "args": {
+          "table": "statements",
+          "query": "简单图",
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_full"
+          ],
+          "limit": 20
+        },
+        "why": "核「有限简单图」是不是在册概念：若在册，则证明正文的依赖面可能还有该引而没引的一条"
+      },
+      "result": {
+        "tool": "table.search",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "query": "简单图",
+          "fields": [
+            "label",
+            "statement_full"
+          ],
+          "rows": [
+            {
+              "stmt_id": "000000",
+              "label": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k",
+              "kind": "conjecture",
+              "status": "active",
+              "statement_full": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k=2→1, k=4→1；n=6: k=2→1, k=3→2, k=4→1, k=5→1。"
+            },
+            {
+              "stmt_id": "000067",
+              "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+              "kind": "corollary",
+              "status": "active",
+              "statement_full": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。"
+            },
+            {
+              "stmt_id": "000070",
+              "label": "简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画",
+              "kind": "proposition",
+              "status": "active",
+              "statement_full": "设 G=(V,E) 是简单无向图（无自环、无重边），V 为任意集合。则 V 上存在线性序；对任一 V 上的线性序 ≤，令 σ(e) 为每条边 e={u,v}∈E 的两个端点中关于 ≤ 的较小者，并令 A={(σ(e), e∖{σ(e)}) : e∈E}，则 D=(V,A) 是不含自环、且任意两个不同顶点之间至多一条弧的有向图；反之，任一不含自环、且任意两个不同顶点之间至多一条弧的有向图 D′ 都是唯一简单无向图 G′ 的定向。因此「简单图的定向」与「不含自环、且任意两个不同顶点之间至多一条弧的有向图」刻画同一个概念，且该刻画不依赖 V 上线性序的选取。"
+            },
+            {
+              "stmt_id": "000071",
+              "label": "oriented graph（定向图）",
+              "kind": "concept",
+              "status": "active",
+              "statement_full": "设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。"
+            },
+            {
+              "stmt_id": "000072",
+              "label": "regular graph（正则图）",
+              "kind": "concept",
+              "status": "active",
+              "statement_full": "设 G 是一个有限简单图，V(G) 为其顶点集，对顶点 v 记 deg_G(v) 为 v 在 G 中的度数（即 N(v) 的大小，N(v) 为与 v 相邻的顶点之集）。若存在整数 k 满足 0 ≤ k ≤ |V(G)| − 1，使得对每个顶点 v ∈ V(G) 都有 deg_G(v) = k（等价地 |N(v)| = k），则称 G 为 k-正则图（k-regular graph）；若存在整数 r 使得 G 是 r-正则图，则称 G 为正则图（regular graph）。"
+            }
+          ],
+          "total": 5,
+          "returned": 5
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 5,
+          "returned": 5,
+          "matched_fields": {
+            "000000": [
+              "label",
+              "statement_full"
+            ],
+            "000067": [
+              "statement_full"
+            ],
+            "000070": [
+              "label",
+              "statement_full"
+            ],
+            "000071": [
+              "statement_full"
+            ],
+            "000072": [
+              "statement_full"
+            ]
+          },
+          "truncated": false,
+          "select": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status",
+            "statement_full"
+          ]
+        },
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 5
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 42752,
+        "prompt_cache_miss_tokens": 1967,
+        "tokens_in": 44719,
+        "tokens_out": 6370,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000884"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "statement_id": "000071",
+          "proof_manuscript": "manuscripts/B/b-proof-000095.md"
+        },
+        "why": "按任务走 verify_proof 入口：审 manuscripts/B/b-proof-000095.md 的良定义证明（存在 / 与选择无关 / 范围与类型 / 无循环）并落验证记录"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "",
+          "statement_id": "000071",
+          "verification_id": "v-000002",
+          "verdict": "有毛病",
+          "defect_step": 3,
+          "findings": [
+            {
+              "level": "error",
+              "step": 3,
+              "kind": "缺必要概念依赖",
+              "detail": "第3步显式援引 def:digraph 的约定来判断 D 符合有向图的范围与类型，而 `## 依赖` 为 0 行，漏登了这项实际用到的概念依赖；应在依赖表补登 def:digraph。"
+            }
+          ],
+          "unresolved_errors": 1,
+          "proof_sha256": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+          "proof_chars": 730,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": false,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "良定义证明（oriented graph）。\n\n（存在）任取有限简单图 G=(V,E)。对每条边 e={u,v}∈E 选定一个方向，即从有序对 (u,v) 与 (v,u) 中恰取一个，把所选的有序对记作 e 对应的弧；令 A 为全部这样得到的弧之集，则以 V 为顶点集、A 为弧集构成一个有向图 D=(V,A)。于是对任意有限简单图与任意逐边选定方向的选取，所得的有向图 D 都存在，这正是「oriented graph」所指的对象。\n\n（与选择无关）设对同一个 G 做了两次逐边选取，分别得到 D=(V,A) 与 D'=(V,A')。定义只说「D 是某个简单图逐边定向所得的有向图」，并不指定任何一条边的方向，所以无论哪一种选取，所得的 D 都满足这个定义。而且，由于 E 中每条边在 A 中恰对应一条弧，若 A=A' 则两次选取逐边相同；反过来不同的选取给出不同的弧集。因此定义刻画的是「由简单图逐边定向所得的有向图」这一整类对象，不依赖代表元或排序。\n\n（范围与类型）G 是有限简单图，故 G 无自环且任意两顶点之间至多一条边。对每条边 {u,v} 定向后所加的弧，两端 u≠v，所以 D 无自环；又因为简单图的两条不同边不会给出同一对端点，所以 D 也没有平行弧。这与 def:digraph 的约定（有向图无自环、无平行弧）一致。顶点集 V 与弧集 A 都是有限集，故 D 是有限有向图。\n\n（无循环）定义中出现的只有「有限简单图」「边」「给每条边指定一个方向」「有向图」四样：前两样是图论的基本对象，第三样是逐边的二选一，第四样取一般的「顶点集加弧集」含义。整个定义没有反过来引用 oriented graph 或由它导出的概念，所以没有循环定义。",
+              "proof_source": "own",
+              "reviewed_by": {},
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {}
+            },
+            "voided_by": {},
+            "grade": "conjecture",
+            "audited_badge": false
+          },
+          "review_write": {
+            "written": false,
+            "rolled_back": false,
+            "append_state": "appended",
+            "re_sign_required": false,
+            "grade": "",
+            "statement_id": "000071",
+            "proof_no": 1,
+            "proof_sha256": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+            "kind_upgrade": {},
+            "upgrade_note": "",
+            "grade_recomputed": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "deferred_to": "secretary",
+            "reason": "发签这一步不在这一支：在册档由 V 的秘书判定并发（业主 2026-10-29），未在册档由 V 自己颁发签信封。台账那一行已落（v-000002）",
+            "manuscript_signed": false,
+            "filed": "not_read_by_v",
+            "v_review": {
+              "checked": true,
+              "review_id": "v-review-000056",
+              "written": true,
+              "idempotent": false,
+              "path": "verifications/reviews/v-review-000056.md",
+              "delivery": {
+                "checked": true,
+                "state": "dispatched",
+                "receipt": "delivered",
+                "item_id": "t-000887",
+                "key": "v-review@v-review-000056",
+                "role": "B",
+                "parent_task_id": "t-000882",
+                "reason": "已投给 t-000882 的板项 t-000887",
+                "detail_path": "V 的审阅报告：`verifications/reviews/v-review-000056.md`\n- 被审稿：`manuscripts/B/b-proof-000095.md`\n- 结论：有毛病（V 的秘书语义判定：fault）\n- 台账锚点：`verifications/000071.jsonl#v-000002`\nV 的原文不转达；这份报告就是给你的审阅意见。改完把同一份稿重新送 V。\n",
+                "existing": false
+              },
+              "reason": "V 稿已落盘：verifications/reviews/v-review-000056.md"
+            },
+            "signed_delivery": {}
+          },
+          "ledger": "verifications/000071.jsonl#v-000002",
+          "reason": "v-000002：有毛病（不签：签没落成）",
+          "detail": "",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "有缺陷要指出",
+            "axis": "fault",
+            "unwired": false,
+            "reason": "回复明确判定「有毛病」并指出第3步漏登了实际援引的 def:digraph 这一必要概念依赖，属于对证明的缺陷指认。",
+            "basis": [
+              "\"verdict\": \"有毛病\"",
+              "\"defect_step\": 3",
+              "\"why\": \"第3步实际引用了 def:digraph，但依赖表为空，未登记这项必要的概念依赖。\"",
+              "\"detail\": \"第3步显式援引 def:digraph 的约定来判断 D 符合有向图的范围与类型，而 `## 依赖` 为 0 行，漏登了这项实际用到的概念依赖；应在依赖表补登 def:digraph。\""
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "004108",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 38,
+              "prompt_sha256": "04cabf5bcf76d7e578f5cc20bf344097becdf3448a8708d12af5d7fb6a9ae84d",
+              "tokens": 2068,
+              "usd": 0.000376
+            },
+            "verdict": "有毛病",
+            "defect_step": 3,
+            "fault_kind": "contract",
+            "fault_cause": "",
+            "report_gap": "",
+            "advisory_kind": "",
+            "statement_id": "000071",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 3, \"quote\": \"这与 def:digraph 的约定（有向图无自环、无平行弧）一致。\", \"why\": \"第3步实际引用了 def:digraph，但依赖表为空，未登记这项必要的概念依赖。\", \"findings\": [{\"level\": \"error\", \"step\": 3, \"kind\": \"缺必要概念依赖\", \"detail\": \"第3步显式援引 def:digraph 的约定来判断 D 符合有向图的范围与类型，而 `## 依赖` 为 0 行，漏登了这项实际用到的概念依赖；应在依赖表补登 def:digraph。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 3
+              }
+            },
+            "defect_scope": "",
+            "defect_step_basis": "回复原文点明第3步（\"step\": 3）并在 findings 中写明第3步显式援引 def:digraph 而依赖表为 0 行。"
+          },
+          "sign_issuance": {
+            "checked": true,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "不签发",
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": true,
+            "state": "rejected",
+            "fault_kind": "contract",
+            "reason": "这一转秘书语义判定说「有毛病」（fault）⇒ 不发签；这一转就是终局：已按 fault 打回 F（错在第几步见洗过的转达与 findings）",
+            "basis": [
+              "秘书判定 checked=True axis=fault",
+              "continuous=0/3",
+              "row=v-000002"
+            ],
+            "reading": {
+              "checked": true,
+              "state": "rejected",
+              "ok": false,
+              "in_sync": true,
+              "ledger_present": true,
+              "statement_id": "000071",
+              "proof_no": 1,
+              "sha": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+              "verification_id": "v-000002",
+              "verdict": "有毛病",
+              "round": 2,
+              "unresolved_errors": 1,
+              "rows": 2,
+              "proof_rows": 2,
+              "problems": [],
+              "superseded": [
+                {
+                  "verification_id": "v-000001",
+                  "verdict": "成立",
+                  "round": 1,
+                  "at": "2026-12-23T08:06:15+08:00",
+                  "proof_no": 1,
+                  "proof_sha256": "365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89",
+                  "signed_bit3": false,
+                  "unresolved_errors": 0,
+                  "why": "按概念/定义良定义证明的四件逐项核过：存在段对任意有限简单图的逐边选向给出构造；选择段说明不同选向只产生同一类对象中的不同有向图，不依赖代表元或排序；范围与类型段核清无自环、无平行弧及有限性；无循环段确认定义未反过来引用 oriented graph 或由其导出的概念；依赖面未登记引用，引用核实为空。未发现需要改动之处。"
+                }
+              ],
+              "superseded_total": 1,
+              "streak": 0,
+              "need": 3,
+              "streak_ok": false,
+              "legacy_rows": 0,
+              "counted_by": "legacy:ledger_tail",
+              "sign_manuscript_mismatch": false,
+              "blocker": "",
+              "scar": {},
+              "ledger": "verifications/000071.jsonl",
+              "why": "000071#p1 的现行正文（sha 365e283183ba…）最近一签是 v-000002：秘书语义判定轴=fault ⇒ 这一份要打回，按缺陷处理（V 写下的陈述：'有毛病'；unresolved_errors=1；why：第3步实际引用了 def:digraph，但依赖表为空，未登记这项必要的概念依赖。）；更早的 1 签已降为历史（见 superseded），不能把它翻回「成立」",
+              "need_source": "row",
+              "rounds_planned": 3,
+              "rounds_actual": 0,
+              "manuscript_kind": "proof",
+              "review_mode": "prose_streak",
+              "hard_ban_markers": [],
+              "secretary_axis": "fault",
+              "secretary_fault": true,
+              "secretary_judged": true,
+              "secretary_unjudged": false
+            },
+            "cost": {},
+            "material": {},
+            "writeback": {},
+            "statement_id": "000071"
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "decision": "不签发",
+              "streak": 1,
+              "need": 3,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "成立",
+              "verification_id": "v-000001",
+              "review_call": "f3f707f49458",
+              "terminal": ""
+            },
+            {
+              "pass": 2,
+              "axis": "fault",
+              "fault_kind": "contract",
+              "fault_cause": "",
+              "decision": "不签发",
+              "streak": 0,
+              "need": 3,
+              "streak_ok": false,
+              "issue": false,
+              "issued": false,
+              "verdict": "有毛病",
+              "verification_id": "v-000002",
+              "review_call": "f3f707f49458",
+              "terminal": "rejected"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": true,
+            "statement_id": "000071",
+            "manuscript_id": "000095",
+            "row_manuscript_id": "000095",
+            "matched_by": "manuscript_id",
+            "fallback": false,
+            "row_checked": true,
+            "found": true,
+            "problem": "",
+            "path_checked": true,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": "稿号 000095 == stmt:000071 行上的 `manuscript_id` ⇒ 这是这一条命题的稿"
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {
+            "checked": true,
+            "blocked": false,
+            "refused": "",
+            "why": "台账里没有「判 fault 且 defect_scope=statement」的行 ⇒ 这道闸不适用（判的是证明层 / 老行没这一格）",
+            "statement_id": "000071",
+            "rows": 0,
+            "problems": [],
+            "incoming_scope": "",
+            "trigger": {},
+            "retraction": {},
+            "amend": {}
+          },
+          "wash_v_reply": {
+            "checked": true,
+            "washed": true,
+            "text": "指向第3步。第3步在判断 D 符合有向图的范围与类型时援引了 def:digraph 的约定，但 `## 依赖` 为 0 行，依赖表未登记这项实际用到的概念依赖。下一步：在依赖表补登 def:digraph。",
+            "findings": [
+              {
+                "quote": "这与 def:digraph 的约定（有向图无自环、无平行弧）一致。",
+                "why": "第3步实际引用了 def:digraph 的约定，而依赖表为空，未登记这项必要的概念依赖。"
+              }
+            ],
+            "dropped": [],
+            "refused": "",
+            "reason": "洗过：1 条 findings 逐字落回原文",
+            "actor": "secretary-V",
+            "changes": [
+              {
+                "field": "text",
+                "from": "（V 的原文，不转达）",
+                "to": "指向第3步。第3步在判断 D 符合有向图的范围与类型时援引了 def:digraph 的约定，但 `## 依赖` 为 0 行，依赖表未登记这项实际用到的概念依赖。下一步：在依赖表补登 def:digraph。",
+                "why": "洗稿转达：原文不外发（业主 2026-10-29 的 C 段）"
+              }
+            ],
+            "cost": {},
+            "material": {
+              "v_reply": "{\"verdict\": \"有毛病\", \"defect_step\": 3, \"quote\": \"这与 def:digraph 的约定（有向图无自环、无平行弧）一致。\", \"why\": \"第3步实际引用了 def:digraph，但依赖表为空，未登记这项必要的概念依赖。\", \"findings\": [{\"level\": \"error\", \"step\": 3, \"kind\": \"缺必要概念依赖\", \"detail\": \"第3步显式援引 def:digraph 的约定来判断 D 符合有向图的范围与类型，而 `## 依赖` 为 0 行，漏登了这项实际用到的概念依赖；应在依赖表补登 def:digraph。\"}], \"citation_checks\": []}",
+              "ledger_row": {
+                "verdict": "有毛病",
+                "defect_step": 3
+              },
+              "label": ""
+            },
+            "statement_id": "000071",
+            "proof_no": 1
+          }
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.search 成功：5；第 2 条 verify.verify_proof 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 6,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.search 成功：5；第 2 条 verify.verify_proof 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 5,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              5,
+              6
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000884"
+    },
+    {
+      "index": 7,
+      "shape": "final",
+      "payload": {
+        "final": "结论：有毛病（fault，不签发）。被审稿：manuscripts/B/b-proof-000095.md（稿号 000095，正文 sha 365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89），对应在册概念命题 stmt:000071（label: oriented graph（定向图），kind=concept，grade=not_applicable）。台账锚点：verifications/000071.jsonl#v-000002；V 的审阅报告：verifications/reviews/v-review-000056.md（秘书已投给被审者 B）。\n\nfindings（1 条，level=error）：\n- step=3｜kind=缺必要概念依赖｜原句逐字：「这与 def:digraph 的约定（有向图无自环、无平行弧）一致。」｜第 3 步（范围与类型）显式援引 def:digraph 的约定来判断 D 符合有向图的范围与类型，而这份稿的 `## 依赖` 段为 0 行（verify.cited_surface 读数 surface_n=0），漏登了这项实际用到的概念依赖。台账上 def:digraph 是在册概念 stmt:000003（active，statement_full：「有向图；本文只考虑不含自环和平行弧的有向图。」）。需补：在依赖表补登 def:digraph（stmt:000003），写明用在哪一步；补上之后这一处即消，其余四处无需改写。\ndefect_step = 3。\n\n其余四条角度核过、未另起 finding：\n- 存在：由有限简单图 G=(V,E) 逐边二选一定向得弧集 A、D=(V,A) —— 有限集上的逐边选择不涉及无穷选择公理，站得住；\n- 与选择无关：A=A' ⟺ 逐边选择相同（每条边在 A 中恰对应一条弧，且 u≠v 使 (u,v)≠(v,u)），两个方向都说了，站得住；\n- 范围与类型（数学部分）：无自环、无平行弧、V 与 A 有限、故 D 有限 —— 论证成立，缺陷只在依赖登记，不在这一步的推理；\n- 无循环：定义只用「有限简单图」「边」「逐边二选一」「有向图」四样，未反过来引用 oriented graph，站得住。\n依赖面/台账一致：命题正文与 statements 000071 的 statement_full 逐字一致；正文无 stmt: 引用，被引面为空表。\n\n签块读数（现算，不是我颁的）：signed_bit3=false，issued=false，decision=不签发，terminal=rejected（streak 0/3，secretary_axis=fault，fault_kind=contract）；data.sign_issuance.landed=false。同一份正文在发签之前出现过 fault（此前 v-000001 为成立、v-000002 为本转有毛病）⇒ 按框架口径这一转即终局，需由 B 在先补齐 def:digraph 的依赖登记后重新送审。",
+        "evidence": [
+          "verifications/000071.jsonl#v-000002",
+          "verifications/reviews/v-review-000056.md",
+          "manuscripts/B/b-proof-000095.md",
+          "stmt:000071",
+          "stmt:000003"
+        ]
+      },
+      "result": {
+        "notify_problem": "没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43904,
+        "prompt_cache_miss_tokens": 6154,
+        "tokens_in": 50058,
+        "tokens_out": 1316,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000884"
+    }
+  ],
+  "final": "结论：有毛病（fault，不签发）。被审稿：manuscripts/B/b-proof-000095.md（稿号 000095，正文 sha 365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89），对应在册概念命题 stmt:000071（label: oriented graph（定向图），kind=concept，grade=not_applicable）。台账锚点：verifications/000071.jsonl#v-000002；V 的审阅报告：verifications/reviews/v-review-000056.md（秘书已投给被审者 B）。\n\nfindings（1 条，level=error）：\n- step=3｜kind=缺必要概念依赖｜原句逐字：「这与 def:digraph 的约定（有向图无自环、无平行弧）一致。」｜第 3 步（范围与类型）显式援引 def:digraph 的约定来判断 D 符合有向图的范围与类型，而这份稿的 `## 依赖` 段为 0 行（verify.cited_surface 读数 surface_n=0），漏登了这项实际用到的概念依赖。台账上 def:digraph 是在册概念 stmt:000003（active，statement_full：「有向图；本文只考虑不含自环和平行弧的有向图。」）。需补：在依赖表补登 def:digraph（stmt:000003），写明用在哪一步；补上之后这一处即消，其余四处无需改写。\ndefect_step = 3。\n\n其余四条角度核过、未另起 finding：\n- 存在：由有限简单图 G=(V,E) 逐边二选一定向得弧集 A、D=(V,A) —— 有限集上的逐边选择不涉及无穷选择公理，站得住；\n- 与选择无关：A=A' ⟺ 逐边选择相同（每条边在 A 中恰对应一条弧，且 u≠v 使 (u,v)≠(v,u)），两个方向都说了，站得住；\n- 范围与类型（数学部分）：无自环、无平行弧、V 与 A 有限、故 D 有限 —— 论证成立，缺陷只在依赖登记，不在这一步的推理；\n- 无循环：定义只用「有限简单图」「边」「逐边二选一」「有向图」四样，未反过来引用 oriented graph，站得住。\n依赖面/台账一致：命题正文与 statements 000071 的 statement_full 逐字一致；正文无 stmt: 引用，被引面为空表。\n\n签块读数（现算，不是我颁的）：signed_bit3=false，issued=false，decision=不签发，terminal=rejected（streak 0/3，secretary_axis=fault，fault_kind=contract）；data.sign_issuance.landed=false。同一份正文在发签之前出现过 fault（此前 v-000001 为成立、v-000002 为本转有毛病）⇒ 按框架口径这一转即终局，需由 B 在先补齐 def:digraph 的依赖登记后重新送审。",
+  "evidence": [
+    "verifications/000071.jsonl#v-000002",
+    "verifications/reviews/v-review-000056.md",
+    "manuscripts/B/b-proof-000095.md",
+    "stmt:000071",
+    "stmt:000003"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 8,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 12,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p409",
+    "role": "V",
+    "prompt_sha256": "068425bd9c2c612068a939af2b1e00222ce11a7bc5a1d46bee7bc7d4975893d9",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 5,
+    "tokens_in": 219601,
+    "tokens_out": 17054,
+    "usd": 0.013142,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 5,
+    "no_request_calls": 0,
+    "hit": 204288,
+    "miss": 15313,
+    "unknown_calls": 0,
+    "tokens_in": 219601,
+    "hit_rate": 0.9303,
+    "mismatched_calls": 0,
+    "saved_usd": 0.03003,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 155.641,
+  "end_ts": "2026-12-23T08:07:09+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000882：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "收工没有可用 notify 表（没有 notify 表（`final` 要给一个 notify 对象，字段：['to', 'summary', 'body', 'refs', 'why']）—— 除主控外每个角色收工都要留一份交接手稿，这是用户点名的强制项）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 204288 / 未命中 15313 token，命中率 93.0%（5 次调用）；按 modelcost 口径估算可省 约 0.030030 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-000891（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "结论：有毛病（fault，不签发）。被审稿：manuscripts/B/b-proof-000095.md（稿号 000095，正文 sha 365e283183ba8425a6a2ba61eda479970afa181cc6cd5280f1857f1af86c7f89），对应在册概念命题 stmt:000071（label: oriented graph（定向图），kind=concept，grade=not_applicable）。台账锚点：verifications/000071.jsonl#v-000002；V 的审阅报告：verifications/reviews/v-review-000056.md（秘书已投给被审者 B）。\n\nfindings（1 条，level=error）：\n- step=3｜kind=缺必要概念依赖｜原句逐字：「这与 def:digraph 的约定（有向图无自环、无平行弧）一致。」｜第 3 步（范围与类型）显式援引 def:digraph 的约定来判断 D 符合有向图的范围与类型，而这份稿的 `## 依赖` 段为 0 行（verify.cited_surface 读数 surface_n=0），漏登了这项实际用到的概念依赖。台账上 def:digraph 是在册概念 stmt:000003（active，statement_full：「有向图；本文只考虑不含自环和平行弧的有向图。」）。需补：在依赖表补登 def:digraph（stmt:000003），写明用在哪一步；补上之后这一处即消，其余四处无需改写。\ndefect_step = 3。\n\n其余四条角度核过、未另起 finding：\n- 存在：由有限简单图 G=(V,E) 逐边二选一定向得弧集 A、D=(V,A) —— 有限集上的逐边选择不涉及无穷选择公理，站得住；\n- 与选择无关：A=A' ⟺ 逐边选择相同（每条边在 A 中恰对应一条弧，且 u≠v 使 (u,v)≠(v,u)），两个方向都说了，站得住；\n- 范围与类型（数学部分）：无自环、无平行弧、V 与 A 有限、故 D 有限 —— 论证成立，缺陷只在依赖登记，不在这一步的推理；\n- 无循环：定义只用「有限简单图」「边」「逐边二选一」「有向图」四样，未反过来引用 oriented graph，站得住。\n依赖面/台账一致：命题正文与 statements 000071 的 statement_full 逐字一致；正文无 stmt: 引用，被引面为空表。\n\n签块读数（现算，不是我颁的）：signed_bit3=false，issued=false，decision=不签发，terminal=rejected（streak 0/3，secretary_axis=fault，fault_kind=contract）；data.sign_issuance.landed=false。同一份正文在发签之前出现过 fault（此前 v-000001 为成立、v-000002 为本转有毛病）⇒ 按框架口径这一转即终局，需由 B 在先补齐 def:digraph 的依赖登记后重新送审。",
+    "evidence": [
+      "verifications/000071.jsonl#v-000002",
+      "verifications/reviews/v-review-000056.md",
+      "manuscripts/B/b-proof-000095.md",
+      "stmt:000071",
+      "stmt:000003"
+    ]
+  },
+  "task_id": "t-000884"
+}

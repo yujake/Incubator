@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:02:56+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2641,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"stmt:000066 的引用号修复已完成：另开新稿 manuscripts/F/f-proof-000013.md（稿号 000013，计划 000011），正文与原稿 manuscripts/F/f-proof-000002.md 逐字相同、只换两组引用号；已由 V 审得「成立」零 finding 并落签（u-000038）。\\n\\n逐项回报：\\n1) 新稿路径与稿号：manuscripts/F/f-proof-000013.md ／ 稿号 000013（旧稿 f-proof-000002.md 未动，其 V 签仍冻结原样）。\\n2) 改动处数：① 旧 oriented graph 定义行 stmt:000002 → stmt:000071：正文 1 处（第 1 步「依据」括注）+ ## 依赖 表 1 行 ＝ 2 处；② 旧 regular graph 定义行 stmt:000053 → stmt:000072：正文 5 处（第 1、2、4、6、8 步「依据」括注）+ ## 依赖 表 1 行 ＝ 6 处。其余一字未动：命题、数学正文、步骤叙述、步骤编号、证明逻辑全同；第 1 步括注的引用顺序保持原序（000053、000005、000002、000003 → 000072、000005、000071、000003）。\\n3) 新正文 sha256：63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1（命题指纹 9d0e86f3a64b89a4bf8496e868e5b2b028730156b9d8df9f0b0a8c3bae928a9f，与 stmt:000066 相同）。\\n4) V 新签：判词=成立（findings 为空，defect_step=null）｜verification_id=u-000038｜被签正文 sha=63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1｜签块已由 secretary:F 落回该稿第 4 行（台账 verifications/pending/63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1.jsonl#u-000038，信封 out/vsigns/63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1.json，时间 2026-12-23T09:01:40+08:00，门槛 3/3）。\\n5) ## 依赖 表已同步：4 行 = stmt:000072（第 1、2、4、6、8 步）／stmt:000005（第 1、3、5、7、8 步）／stmt:000071（第 1 步）／stmt:000003（第 1 步）；无任何指向 abandoned 号（000002/000053）的表行，稿内已不再出现这两个号。\\n\\n边界遵守：未动 statements 表、未动旧稿 f-proof-000002.md、未动任何 abandoned 行、未改论文正文 / data/MAPPING / manuscripts/B / manuscripts/E。收录（own.ingest_manuscript，target_stmt_id=000066，cells=[\\\"proof_text\\\"]）请按计划派 B 完成。\\n\\n未决/交接：本趟只做完 000066 这一份（对应 f-proof-000002）；其余 000064/000065/000067/000068 的改号在其它趟（第 1 份 000064 已见于交接 000100）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\F-20261223-090256-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 17, \"stop_reason\": \"final\", \"summons\": [\"V\"]}",
+ "payload_sha256": "ed7a123dcd793a6ab5eedec1d64c78a4cbe416ccd0ee633ba29fef8db334abd4",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000951"
+}

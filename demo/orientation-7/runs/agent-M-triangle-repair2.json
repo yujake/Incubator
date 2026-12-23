@@ -1,0 +1,33 @@
+{
+  "role": "M",
+  "sid": "triangle-repair2",
+  "task": "triangle 根因修复续跑（repair1b，--resume sid=triangle-repair1；墙钟 1800s）：上一趟被操作者 stop-file 在墙钟 09:32 后优雅停在收工门前；盘上已完成大部分修复，现在只做收尾，不要再开新 F 稿或长探针。\n\n【已核实盘上现状（先复读）】\n- statements：000001 已 active（reopen）、F000006 已收；000064/65/66/67/68 均已收新干净 F 改号稿为 #p2（分别 f-proof-000009/000014/000013/000012/000016），proof_sha256 已更新；000071（oriented graph）/000072（regular graph）active+reviewed；000073（c000007, n≤10）active+reviewed，带 exp:000009。\n- MAPPING.json：def:oriented→000071、def:regular→000072；五证明行 proof_no=2 + 新 evidence_path；path_order 已按 C 的 analysis_reports 000008 order 重写。G 的上一轮 write_mapping 在改 path_order 前报过 mapping_unresolvable 5（旧 #p1 evidence 对不上？）；请 G 基于现 MAPPING 再跑 write_mapping 看最新 problems，若仍有 unresolvable 按现读修正（如 evidence_sha/file/ledger cells 让工具现算），不要手改 MAPPING.json。\n- main.pdf/main.tex 仍是 00:12:01 / 00:09:55 的旧版（mapping-appendix.tex 已 09:29 变）；**尚未 paper_compile、H 未复审新附录/MAPPING**。\n\n【现在按顺序做完】\n1) 读 conductor.state/board/closing(goal_met=False) 与 statements/MAPPING 现状；确认 000064-68 的 #p2 新稿与 MAPPING 对齐。\n2) 立刻让 G 重跑 doc.write_mapping（用当前 MAPPING 的 12 行与 path_order；defs 71/72；五证明行 proof_no=2；其余格由工具现算）→ 看 problems 必须全清（尤其 mapping_unresolvable/definition_coverage/order 必须 0）→ 再 doc.paper_compile 重编 main.pdf（确认 COMPILE-RECEIPT tex_sha/pdf/pages 与新附录一致）。不要再改论文正文定义。\n3) H 对当前 documents.000002 / out/package/main.tex（若 sha 未变，仍复审当前状态含新附录/映射并给出「成立」判词；若 main.tex sha 变必须按新 sha 重审）→ 确认 documents accepted/review 当前。\n4) 收板项/读数：t-000294（d-handoff@000007）应按证据 completed；t-000349/t-000350 按 acked 收口；确认 t-000719/t-000784 为 settled、`v_sign_obligations` 的 open_owed=0/sign_without_row=0/voided_after_sign=0、delivery_risk=[]；确认 mapping 的 definition_coverage blocking=false；statements_unsigned=0；pending/block 清干净、retire 干净、programs 停。\n   - 若还有 G/H 之外的 board/读数残项（如已签未登记重复 F 稿产生的 b-register open_owed），只按真证据收口/登记必要项，不做新的 F 写作；不能靠伪造/放宽。\n5) 先 conductor.closing(goal_met=False) 看 failed/blockers；全清后 conductor.closing(goal_met=True, basis=…) 正常收工并 final。若仍有不可清 blocker，如实回报读数与根因，不要假称收工。\n【禁止】重开 000002/000053；再放弃 000001；把 t-000294 当 expired；手改 MAPPING.json/main.tex/statements；改 agentflow 代码。时间：请优先 G→H→closing，动作短平快。",
+  "fingerprint": "e9633dc059cd383f",
+  "step": 31,
+  "stop_reason": "stop_file",
+  "waiting_for": "",
+  "spend": {
+    "calls": 27,
+    "tokens_in": 3405711,
+    "tokens_out": 36880,
+    "usd": 0.104283,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 27,
+    "no_request_calls": 0,
+    "hit": 3271040,
+    "miss": 134671,
+    "unknown_calls": 0,
+    "tokens_in": 3405711,
+    "hit_rate": 0.9605,
+    "mismatched_calls": 0,
+    "saved_usd": 0.961684,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "started_at": "2026-12-23T09:40:00+08:00",
+  "end_ts": "2026-12-23T10:09:54+08:00",
+  "step_source": "run",
+  "at": "2026-12-23T10:10:29"
+}

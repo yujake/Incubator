@@ -1,0 +1,1 @@
+{"at": "2026-12-23T09:46:54+08:00", "branch": "waiting_no_children", "name": "V1", "owner": "t-000953", "reason": "已交差（stmt:000065 的 F 稿改号并取得 V 签 u-000044），且不再使用；M 已叫停 repair2，现在把名册中的记录清理掉；级联销号：随 F-refs-65（t-000953） 一起退场", "role": "V", "seq": 1, "task_id": "t-000957"}

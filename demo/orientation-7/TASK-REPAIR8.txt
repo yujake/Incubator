@@ -1,0 +1,13 @@
+triangle 最后收工（repair8，sid=triangle-repair8；墙钟 420s）：盘上已清完，只做 `conductor.closing(goal_met=False)` → 全清确认 → `conductor.closing(goal_met=True)` → final；**不要改任何数据/论文/映射，不开子代理**（若 closing 仍报 blocker，只按读数定位；可停/清遗留，但不得改判据或伪造）。
+
+【已由 lead 在 11:19–11:20 直接清理并核实的盘面（11:21 现读）】
+- 强制停了遗留空转任务 t-001007/t-000918（各 conductor.stop(root_task_id=…, force=True) 成功；现 running tasks=[]；程序应随停）；`.agentflow-stop` 已撤掉。
+- 把 000064–000068 五条证明行重规范为 canonical #1 新 F 稿：64 F000009/08556、65 F000014/d71cfc、66 F000013/63c069、67 F000012/0da77b、68 F000016/3817b6；top proof_text 全干净(oldrefs=0)、manus[1]=F 稿、proof_no=1。
+- `papermapping.mapping_reading(root)` 现 **state=pass, problems=[]**；main.tex=39941 B sha 06bc77f2…；main.pdf=253796 B sha 1a6dfe81…；COMPILE-RECEIPT pages=10/pdf_bytes=253796/tex_sha=06bc77f2；ACCEPTANCE=6805 B；H round 6 verdict=**成立**（h-review-ledger 11:12:25）、documents.000002 review_verdict=成立/reviewed sha=06bc77f2…、findings 000004/5/6 fixed/open=0。
+- 已 void 掉 6 条挡 retire 的通知：t-001166/172/174（G relay）、t-001154（V stop-notice）、t-001100/180（G 旧 h-review）。剩余非终态仅 2 条 `b-optimize-resume@000014@000098`（t-001069）与 `@000015@000101`（t-001072），parent=t-000001、expects=work、state=seen——它们是旧 B 优化副本的自愈待办，未阻塞此前 can_close（此前 blocker 仅 mapping/retire/programs）；若 closing 不把它列 blocker 就保持不动并如实记录；若它成为 blocker，按真实证据处理（不要硬造）。
+【步骤】
+1) `conductor.closing(goal_met=False)`：读 can_close/can_close_reason/failed/unknowns/八格/readings（mapping/H/retire/programs/v_sign/delivery_risk/pending）。若有 blocker：
+   - 若 retire 仍列 t-001164/t-001152/t-000661/t-001007/t-000918 等，核对应项已 done/void 或补 void 类通知（why=[不再需要] 三档证据）；若 programs 仍有 1 个，查 program.list，停对应旧任务；
+   - 不要改 mapping/main/ACCEPTANCE；若 mapping 又 fail，核是否又有旧 B 写（读 statements 五条 proof_no/sha），如被旧任务改回再报告（不要重启新 run）。
+2) 全清后 `conductor.closing(goal_met=True, basis="repair8：三条真缺陷根因+数据修复；H round6 成立；mapping pass；retire/programs 清")` → final，报告 can_close/failed/unknowns/八格/verdicts/machine_pass（na 口径）/残余 2 pending 项与 F6 旧工作区未修等。
+【禁止】手改 data/MAPPING/回执/论文；改判据；再开代理；把 fail 当收工。墙钟 420s。

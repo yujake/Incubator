@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T08:54:16+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 1270,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"引用号修复走通了替代路径：5 份旧稿（f-proof-000000..000004）已拿签冻结，fs.edit 与同稿号 attack.step(product, manuscript_id=000000) 均被 manuscript_frozen 拒（第 10、30 步实测，原文已回给 D）。按框架口径另开新稿号落逐字相同正文、只改引用号，已完成第 1 份：manuscripts/F/f-proof-000009.md（对应 stmt:000064，原 f-proof-000000.md；stmt:000002→stmt:000071 共 3 处，stmt:000053 0 处；依赖表 4 行 = stmt:000005 / 000071 / 000003 / 000022，无 abandoned 号），正文 sha 08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e，V2 判「成立」、签 id u-000032（先传 statement_id=000064 被 statement_manuscript_mismatch 拒，只传 proof_manuscript 才通过）。余 4 份（f-proof-000001→stmt:000065、000002→stmt:000066、000003→stmt:000067、000004→stmt:000068）尚未落新稿：本回合为监控回合（monitor_turn_restricted），attack.step 不可用，请 D 重新派我（或派新实例）继续。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\F-20261223-085416-001.json\", \"messages\": [\"D\"], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 40, \"stop_reason\": \"final\", \"summons\": [\"V\", \"V\"]}",
+ "payload_sha256": "85f058c60404a31625c72c64d2ad86bdcb71860ab735477d3b7af8c0f5a4afdd",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000919"
+}

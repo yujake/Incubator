@@ -145,19 +145,19 @@
       },
       "created_by_role": "secretary-B",
       "manuscripts": {
-        "1": "manuscripts/B/b-proof-000001.md",
+        "1": "manuscripts/F/f-proof-000006.md",
         "2": "manuscripts/B/b-proof-000001.md",
         "3": "manuscripts/B/b-proof-000093.md",
         "4": "manuscripts/B/b-proof-000094.md"
       },
       "manuscript_sha256": {
-        "1": "fb96fdb79b8ee272ca711f16fe02d906998416cbfc32db38ebc5cb31c647b2fa",
+        "1": "440395fd5858e3ae1cd058a839e08cfb3031efff2348822c91ec3eef7c102d4a",
         "2": "5b7796b491d417145f361012f4487ead566a79609b01a376cb3cc65d65c3d66f",
         "3": "a69ddffd7d1b29ee09d9a949cb6bb32d8d259eb10a6f4b0310ae229f4b50eec2",
         "4": "c27796ff958f45d1bb8d04eb46ab82cded5749b892f1de40e855100496638dba"
       },
-      "manuscript_id": "000094",
-      "manuscript_family": "b-proof",
+      "manuscript_id": "000006",
+      "manuscript_family": "f-proof",
       "proofs": [
         {
           "proof_no": 3,
@@ -172,8 +172,8 @@
           "created_at": "2026-12-23T01:36:33+08:00"
         }
       ],
-      "proof_no": 4,
-      "proof_sha256": "e391773a18408c31e175ad7c43772e132e0b05068ba89fc84e33b949ba4c7aeb",
+      "proof_no": 1,
+      "proof_sha256": "4977c2481f508a117dce65c6fb4a75872dd24a233ada3a1c06f8111272e5c748",
       "_statement_amend_history": [
         {
           "at": "2026-12-23T02:21:43+08:00",
@@ -189,15 +189,30 @@
               "to": "abandoned@2026-12-23T02:21:43+08:00@{\"abandon_basis\":\"stmt:000001 是 4≤n≤7 顶点的有限图册刻画（(W)/(S) ⟺ 每点属于三角形），已被论文承重的一般刻画 stmt:000064（(W)⟺(T)）与 stmt:000065（强连通全局三角定向存在性）覆盖；它不在 MAPPING path_order 的 12 条承重命题里、论文/文档未引用，对核心理论成果不再需要。命题本身有 v-000013/v-000014/v-000015 三条「成立」的证明路径，故不按数学错误处置；其第 1 份稿 b-proof-000001.md（sha 26d3a2cf）上 v-000005 的缺陷不再修。\",\"abandon_kind\":\"no_longer_needed\"}"
             }
           }
+        },
+        {
+          "at": "2026-12-23T08:03:38+08:00",
+          "by": "secretary-B",
+          "task_id": "t-000881",
+          "changes": {
+            "status": {
+              "from": "abandoned",
+              "to": "active"
+            },
+            "quote_reason": {
+              "from": "abandoned@2026-12-23T02:21:43+08:00@{\"abandon_basis\":\"stmt:000001 是 4≤n≤7 顶点的有限图册刻画（(W)/(S) ⟺ 每点属于三角形），已被论文承重的一般刻画 stmt:000064（(W)⟺(T)）与 stmt:000065（强连通全局三角定向存在性）覆盖；它不在 MAPPING path_order 的 12 条承重命题里、论文/文档未引用，对核心理论成果不再需要。命题本身有 v-000013/v-000014/v-000015 三条「成立」的证明路径，故不按数学错误处置；其第 1 份稿 b-proof-000001.md（sha 26d3a2cf）上 v-000005 的缺陷不再修。\",\"abandon_kind\":\"no_longer_needed\"}",
+              "to": "reopened@2026-12-23T08:10:00+08:00@原 no_longer_needed 放弃系误判：命题已有 V 成立签，恢复 active；签与稿保留，见修订历史"
+            }
+          }
         }
       ],
       "stmt_id": "000001",
       "origin": "own_result",
-      "kind": "conjecture",
+      "kind": "theorem",
       "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
       "statement_text": "e-atlas-n7-ws",
       "statement_full": "设 G 为 4≤n≤7 顶点的简单连通无桥图。则 (W) G 存在全局三角定向（每顶点属于某个有向 3-圈）⟺ G 的每个顶点都属于某个三角形；(S) G 存在强连通全局三角定向 ⟺ G 的每个顶点都属于某个三角形。",
-      "proof_text": "",
+      "proof_text": "1. 设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点都落在某个有向 3-圈 v→a→b→v 上；(S) 说 G 存在这样的定向且该定向强连通。这里「三角形」与「定向」都按已登记的概念来用。（依据：stmt:000005、stmt:000002、stmt:000049）\n2. (W)⟹(c) 与 (S)⟹(c) 由定义直接得到。若 G 有定向使每个顶点落在某个有向 3-圈 v→a→b→v 上，则 a、b 都与 v 相邻且 a 与 b 相邻（a→b），故 v 属于三角形 {v,a,b}；对每个顶点这样做就得 (c)。又强连通定向本身也是定向，故 (S)⟹(W)⟹(c)。（依据：stmt:000005）\n3. 剩下的是 (c)⟹(W) 与 (c)⟹(S)。它们是 n≤7 上的有限命题，由已登记的穷举实验 exp:000008 判定：该行 method=exhaustive_search、exhaustive 顶格布尔 true、result=supports、exit_code=0，脚本 code/exp/exp-000001.py（code_hash 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396），原始输出 out/exp-logs/exp-000008.log，穷举报告 out/experiments/000008/exhaustion.md（design / enumeration / search_bound 三块凭据齐）。（依据：exp:000008）\n4. 穷举覆盖的完备性（exp:000008 的 search_bound / enumeration 栏）：程序用 networkx.graph_atlas_g() 取全部 n≤7 的无向图同构类代表（图册对 n≤7 按同构类完备），再筛 n∈[4,7]、连通、无桥（bridgeless：逐条边删去后 DFS 验连通），得 n=4,5,6,7 分别 3,11,60,502 个，合计 576 个，与日志首行 candidate connected bridgeless graphs (n=4..7): 576 及四条 PROGRESS 的 checked 一致。(c)、(W)、(S) 都是同构不变性质，故按同构类逐一判定与按全部标号图判定等价，这 576 个图覆盖命题所谈的整个图类。（依据：exp:000008）\n5. 程序对每个图先判 (c) 与 (W)（照 code/exp/exp-000001.py 的 decide() 与 vertex_candidates()）：为每个顶点 v 列出所有含 v 的三角形及其两种循环定向，每个候选是一组「边→方向」的部分赋值。若某个顶点不在任何三角形里，则记 a_status=b_status=no_vertex_no_triangle（此时 (c) 假，且 (W)、(S) 必假，因为有向 3-圈必落在某个三角形上）。否则就在「每个顶点取一个含它的三角形及其循环定向、且公共边方向相容」的选择空间上做 MRV 回溯搜索（node_budget=30000、max_solutions=30）：只要找到至少一个覆盖全部顶点的相容选择，便置 a=True、a_status=yes_witness，即 (W) 成立由该见证确证（找到一个见证已足以确证 (W)，解数上限之后是否还有别的解不影响 (W)）；若一个解也没找到，则按是否被节点预算截断分别记 a_status=undetermined_budget 或 no_exhaustive，绝不记成否。（依据：exp:000008）\n6. (S) 的判定与截断的处置（同一 decide() 与 complete_strong()、verify_orientation()）：程序对已找到的每一个选择各做 4 次强连通补全。complete_strong 从该选择给出的部分赋值出发反复求强连通分支：若分支数已为 1，则把尚未定方向的边任意补全成完整定向并返回；否则取一个汇分支（无出边者）给一条离开它的未定边定向，若无此边则取一个源分支给一条进入它的未定边定向，一步也推不动就返回失败。补全结果交 verify_orientation 在完整定向上精确核验：逐顶点检查它是否落在某个有向 3-圈内（三角形边上的定向沿用该选择，故这一项由选择保证），并检查完整定向的强连通分支数为 1。只有核验通过才置 b=True、b_status=yes_witness；若在所有已找到的选择上补全都失败，则记 b_status=undetermined_no_strong_witness_in_K_sols（K 为已找到的选择数，K≤30）——这是 undetermined 而不是否，所以在因 max_solutions=30 提前停止搜索、且这 30 个选择都不强连通时，程序同样把它记成 undetermined，不会把 (S) 误判为不成立。汇总时，任一图的 a_status 或 b_status 以 undetermined 开头，就计入该 n 的 undetermined 栏。（依据：exp:000008）\n7. 读 out/exp-logs/exp-000008.log（退出码 0）的 T2 表，它是按顶点数 n 汇总全部 576 个图的表（另有 T1 表按 (n,k) 只汇总 k-正则的那批图，与这里无关）。记号：nn 是该 n 下被穷举的连通无桥图个数；c、a、b 分别是其中满足 (c)、(W)、(S) 的图数；ce_a、ce_b 分别是 (c) 真而 (W)、(S) 假的图（列 graph6 串）；undetermined 是 a_status 或 b_status 以 undetermined 开头的图的个数。读数：n=4：nn=3，c=a=b=2，ce_a=ce_b 空，undetermined=0；n=5：nn=11，c=a=b=7；n=6：nn=60，c=a=b=36；n=7：nn=502，c=a=b=282；各行 undetermined 均为 0，表末只给汇总的三行读数：counterexample c_true_a_false: 0、counterexample c_true_b_false: 0、undetermined: 0。（依据：exp:000008）\n8. 由 T2 表推出 (c)⟹(W) 与 (c)⟹(S)。第 2 步已证 (S)⟹(W)⟹(c)，故对每个 n，满足 (S) 的图集合含于满足 (W) 的集合、后者又含于满足 (c) 的集合；而 T2 表在每个 n 上都有 c=a=b，三个计数相等，故三个集合同一。再结合 undetermined=0（由第 6 步的口径：没有任何图的 (W) 或 (S) 判定被节点预算或强连通补全失败悬置）与 ce_a、ce_b 为空，得在这 576 个图上 (c)⟹(W) 且 (c)⟹(S)。（依据：exp:000008）\n9. 综上：由第 2 步 (W)⟹(c) 且 (S)⟹(c)；由第 3–8 步，在这 576 个图上 (c)⟹(W) 且 (c)⟹(S)。故 (W)⟺(c) 且 (S)⟺(c)，这正是命题所声称的两个等价式。（依据：exp:000008）",
       "source_lit_id": null,
       "page_range": {
         "start": null,
@@ -206,7 +221,7 @@
       },
       "quote_verified": null,
       "quote_mode": "",
-      "quote_reason": "abandoned@2026-12-23T02:21:43+08:00@{\"abandon_basis\":\"stmt:000001 是 4≤n≤7 顶点的有限图册刻画（(W)/(S) ⟺ 每点属于三角形），已被论文承重的一般刻画 stmt:000064（(W)⟺(T)）与 stmt:000065（强连通全局三角定向存在性）覆盖；它不在 MAPPING path_order 的 12 条承重命题里、论文/文档未引用，对核心理论成果不再需要。命题本身有 v-000013/v-000014/v-000015 三条「成立」的证明路径，故不按数学错误处置；其第 1 份稿 b-proof-000001.md（sha 26d3a2cf）上 v-000005 的缺陷不再修。\",\"abandon_kind\":\"no_longer_needed\"}",
+      "quote_reason": "reopened@2026-12-23T08:10:00+08:00@原 no_longer_needed 放弃系误判：命题已有 V 成立签，恢复 active；签与稿保留，见修订历史",
       "quote_span": "",
       "quote_call_sha256": "",
       "evidence_kind": "cross_check",
@@ -240,18 +255,18 @@
             "certificate": false
           },
           "numeric_reason": "",
-          "proof_process": "1. 设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点都落在某个有向 3-圈 v→a→b→v 上；(S) 说 G 存在这样的定向且该定向强连通。这里「三角形」与「定向」都按已登记的概念来用。（依据：stmt:000005、stmt:000049）\n2. (W)⟹(c) 与 (S)⟹(c) 由定义直接得到。若 G 有定向使每个顶点落在某个有向 3-圈 v→a→b→v 上，则 a、b 都与 v 相邻且 a 与 b 相邻（a→b），故 v 属于三角形 {v,a,b}；对每个顶点这样做就得 (c)。又强连通定向本身也是定向，故 (S)⟹(W)⟹(c)。（依据：stmt:000005）\n3. 剩下的是 (c)⟹(W) 与 (c)⟹(S)。它们是 n≤7 上的有限命题，由已登记的穷举实验 exp:000008 判定：该行 method=exhaustive_search、exhaustive 顶格布尔 true、result=supports、exit_code=0，脚本 code/exp/exp-000001.py（code_hash 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396），原始输出 out/exp-logs/exp-000008.log，穷举报告 out/experiments/000008/exhaustion.md（design / enumeration / search_bound 三块凭据齐）。（依据：exp:000008）\n4. 穷举覆盖的完备性（exp:000008 的 search_bound / enumeration 栏）：程序用 networkx.graph_atlas_g() 取全部 n≤7 的无向图同构类代表（图册对 n≤7 按同构类完备），再筛 n∈[4,7]、连通、无桥（bridgeless：逐条边删去后 DFS 验连通），得 n=4,5,6,7 分别 3,11,60,502 个，合计 576 个，与日志首行 candidate connected bridgeless graphs (n=4..7): 576 及四条 PROGRESS 的 checked 一致。(c)、(W)、(S) 都是同构不变性质，故按同构类逐一判定与按全部标号图判定等价，这 576 个图覆盖命题所谈的整个图类。（依据：exp:000008）\n5. 程序对每个图先判 (c) 与 (W)（照 code/exp/exp-000001.py 的 decide() 与 vertex_candidates()）。rec 的缺省值是 a=False、b=False（a_status=b_status 为字符串 no）。若某个顶点不属于任何三角形（即 uncovered 非空），则记 a_status=b_status=no_vertex_no_triangle，a、b 保持 False，且 c 也为 False（有向 3-圈必落在某个三角形上，故 (W)、(S) 均假；又因 c 假，该图不进 ce_a、ce_b）。否则在「每个顶点取一个含它的三角形及其循环定向、且公共边方向相容」的选择空间上做 MRV 回溯搜索（node_budget=30000、max_solutions=30），得解集 sols 与截断标志 truncated。两种情形：① sols 非空 ⇒ 置 a=True、a_status=yes_witness（一个见证已足以确证 (W)，之后是否还有别的解不影响 (W)）；② sols 为空 ⇒ rec 的 a 保持缺省值 False（程序对 a 只有 True/False 两个取值，没有第三个取值），a_status 按是否截断分别记为：truncated 为真 ⇒ undetermined_budget；truncated 为假（搜索已完整穷尽整个选择空间）⇒ no_exhaustive。此时用到的只是存在性（可满足性/可扩展性）等价、并非一一对应：一方面任一满足 (W) 的全局三角定向都给出一个相容的逐顶点选择（每个顶点取它所在的那个有向 3-圈）；另一方面任一相容的逐顶点选择，把其中已定的边保持原方向、其余边任意定向，就得到 G 的一个定向且每个顶点都落在它选定的那个有向 3-圈上，即一个满足 (W) 的全局三角定向。故存在相容选择当且仅当存在满足 (W) 的定向（一个全局定向可对应多个相容选择，一个相容选择也不决定未涉及边的方向，所以不是一一对应）。于是搜索完整穷尽该选择空间而无解，即不存在满足 (W) 的定向，a=False 正是「(W) 不成立」。（依据：exp:000008）\n6. 汇总口径（照 main() 的 T2 段）：(i) undetermined 栏只数 a_status 或 b_status 以 undetermined 开头的图 —— 所以 undetermined_budget 计入该栏，而 no_exhaustive 不以 undetermined 开头、不计入该栏；(ii) ce_a 与 ce_b 按「c 且非 a」「c 且非 b」无条件收集，不看 a_status/b_status 的任何前缀 —— 所以若存在 c 真且 a_status=undetermined_budget 的图，它既计入 undetermined 栏、又被收进 ce_a；若存在 c 真且 a_status=no_exhaustive 的图，它只进 ce_a；(iii) REPRO_RESULT.result 的判定次序是：ce_a 或 ce_b 非空 ⇒ refutes；否则 undetermined 非空 ⇒ inconclusive；否则 supports。本稿因此不说任何分支「不记成否」或「不进反例表」：a=False 是情形 ② 两支里都保持的取值，是否被当作反例完全由 (ii) 的收集决定。（依据：exp:000008）\n7. (S) 的判定（同一 decide() 与 complete_strong()、verify_orientation()）：当 sols 非空时，程序对每个已找到的选择各做 4 次强连通补全。complete_strong 从该选择给出的部分赋值出发反复求强连通分支：若分支数已为 1，则把尚未定方向的边任意补全成完整定向并返回；否则取一个汇分支（无出边者）给一条离开它的未定边定向，若无此边则取一个源分支给一条进入它的未定边定向，一步也推不动就返回失败。补全结果交 verify_orientation 在完整定向上精确核验：逐顶点检查它是否落在某个有向 3-圈内，并检查强连通分支数为 1。只有核验通过才置 b=True、b_status=yes_witness；若在所有已找到的选择上补全都失败，则 b 保持 False，b_status 记 undetermined_no_strong_witness_in_K_sols（K 为已找到的选择数，K≤30）—— 按第 6 步 (i)(ii)：该状态以 undetermined 开头故计入 undetermined 栏，而 b 仍为 False，故若此时 c 真，该图同时也会被收进 ce_b。当 sols 为空时程序不进入补全，b 保持 False、b_status 保持缺省的字符串 no（若此时 c 真，该图同样会进 ce_b）。（依据：exp:000008）\n8. 读 out/exp-logs/exp-000008.log（退出码 0）的 T2 表（按顶点数 n 汇总全部 576 个图；另有 T1 表按 (n,k) 汇总 k-正则的那批图，k 指图中每个顶点的度，与这里的论证无关）。记号：nn 是该 n 下被穷举的连通无桥图个数；c、a、b 分别是其中满足 (c)、(W)、(S) 的图数（a 由 rec['a'] 计，rec['a']=True 当且仅当 a_status=yes_witness）；ce_a、ce_b 是列 graph6 串的反例表（口径为 c 真而 a 假 / c 真而 b 假）；undetermined 是 a_status 或 b_status 以 undetermined 开头的图的个数。读数：n=4：nn=3，c=a=b=2，ce_a=ce_b 均空，undetermined=0；n=5：nn=11，c=a=b=7；n=6：nn=60，c=a=b=36；n=7：nn=502，c=a=b=282；各行 ce_a、ce_b 均空、undetermined 均为 0；表末三行汇总：counterexample c_true_a_false: 0、counterexample c_true_b_false: 0、undetermined: 0；REPRO_RESULT.result=supports。（依据：exp:000008）\n9. 由 T2 表推出 (c)⟹(W) 与 (c)⟹(S)。第 2 步已证 (S)⟹(W)⟹(c)。任取这 576 个图之一 G 并设 (c) 真。此时 a_status 不可能是 no_vertex_no_triangle（该状态只在有顶点不在任何三角形、即 c 假时置）；由第 5 步情形 ②，c 真图上 a_status 只剩 yes_witness、undetermined_budget、no_exhaustive 三种可能。若 a_status=undetermined_budget，则 G 被计入 undetermined 栏，与该栏全为 0 矛盾；若 a_status=no_exhaustive，则 a=False 而 c 真，G 会被收进 ce_a，与 ce_a 为空矛盾；故 a_status=yes_witness，a=True，即 (W) 成立。同法对 b：c 真图上 b_status 的可能值为 yes_witness、undetermined_no_strong_witness_in_K_sols，或（sols 为空时的）缺省 no；后两种情形下 b=False，分别会使 undetermined 栏或 ce_b 非空，均与读数矛盾；故 b_status=yes_witness、b=True，即 (S) 成立。于是这 576 个图上 (c)⟹(W) 且 (c)⟹(S)。（依据：exp:000008）\n10. 综上：由第 2 步 (W)⟹(c) 且 (S)⟹(c)；由第 3–9 步，在这 576 个图上 (c)⟹(W) 且 (c)⟹(S)。故在 4≤n≤7 的全部 576 个简单连通无桥图上 (W)⟺(c) 且 (S)⟺(c)，这正是命题所声称的两个等价式。（依据：exp:000008）",
+          "proof_process": "1. 设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点都落在某个有向 3-圈 v→a→b→v 上；(S) 说 G 存在这样的定向且该定向强连通。这里「三角形」与「定向」都按已登记的概念来用。（依据：stmt:000005、stmt:000002、stmt:000049）\n2. (W)⟹(c) 与 (S)⟹(c) 由定义直接得到。若 G 有定向使每个顶点落在某个有向 3-圈 v→a→b→v 上，则 a、b 都与 v 相邻且 a 与 b 相邻（a→b），故 v 属于三角形 {v,a,b}；对每个顶点这样做就得 (c)。又强连通定向本身也是定向，故 (S)⟹(W)⟹(c)。（依据：stmt:000005）\n3. 剩下的是 (c)⟹(W) 与 (c)⟹(S)。它们是 n≤7 上的有限命题，由已登记的穷举实验 exp:000008 判定：该行 method=exhaustive_search、exhaustive 顶格布尔 true、result=supports、exit_code=0，脚本 code/exp/exp-000001.py（code_hash 0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396），原始输出 out/exp-logs/exp-000008.log，穷举报告 out/experiments/000008/exhaustion.md（design / enumeration / search_bound 三块凭据齐）。（依据：exp:000008）\n4. 穷举覆盖的完备性（exp:000008 的 search_bound / enumeration 栏）：程序用 networkx.graph_atlas_g() 取全部 n≤7 的无向图同构类代表（图册对 n≤7 按同构类完备），再筛 n∈[4,7]、连通、无桥（bridgeless：逐条边删去后 DFS 验连通），得 n=4,5,6,7 分别 3,11,60,502 个，合计 576 个，与日志首行 candidate connected bridgeless graphs (n=4..7): 576 及四条 PROGRESS 的 checked 一致。(c)、(W)、(S) 都是同构不变性质，故按同构类逐一判定与按全部标号图判定等价，这 576 个图覆盖命题所谈的整个图类。（依据：exp:000008）\n5. 程序对每个图先判 (c) 与 (W)（照 code/exp/exp-000001.py 的 decide() 与 vertex_candidates()）：为每个顶点 v 列出所有含 v 的三角形及其两种循环定向，每个候选是一组「边→方向」的部分赋值。若某个顶点不在任何三角形里，则记 a_status=b_status=no_vertex_no_triangle（此时 (c) 假，且 (W)、(S) 必假，因为有向 3-圈必落在某个三角形上）。否则就在「每个顶点取一个含它的三角形及其循环定向、且公共边方向相容」的选择空间上做 MRV 回溯搜索（node_budget=30000、max_solutions=30）：只要找到至少一个覆盖全部顶点的相容选择，便置 a=True、a_status=yes_witness，即 (W) 成立由该见证确证（找到一个见证已足以确证 (W)，解数上限之后是否还有别的解不影响 (W)）；若一个解也没找到，则按是否被节点预算截断分别记 a_status=undetermined_budget 或 no_exhaustive，绝不记成否。（依据：exp:000008）\n6. (S) 的判定与截断的处置（同一 decide() 与 complete_strong()、verify_orientation()）：程序对已找到的每一个选择各做 4 次强连通补全。complete_strong 从该选择给出的部分赋值出发反复求强连通分支：若分支数已为 1，则把尚未定方向的边任意补全成完整定向并返回；否则取一个汇分支（无出边者）给一条离开它的未定边定向，若无此边则取一个源分支给一条进入它的未定边定向，一步也推不动就返回失败。补全结果交 verify_orientation 在完整定向上精确核验：逐顶点检查它是否落在某个有向 3-圈内（三角形边上的定向沿用该选择，故这一项由选择保证），并检查完整定向的强连通分支数为 1。只有核验通过才置 b=True、b_status=yes_witness；若在所有已找到的选择上补全都失败，则记 b_status=undetermined_no_strong_witness_in_K_sols（K 为已找到的选择数，K≤30）——这是 undetermined 而不是否，所以在因 max_solutions=30 提前停止搜索、且这 30 个选择都不强连通时，程序同样把它记成 undetermined，不会把 (S) 误判为不成立。汇总时，任一图的 a_status 或 b_status 以 undetermined 开头，就计入该 n 的 undetermined 栏。（依据：exp:000008）\n7. 读 out/exp-logs/exp-000008.log（退出码 0）的 T2 表，它是按顶点数 n 汇总全部 576 个图的表（另有 T1 表按 (n,k) 只汇总 k-正则的那批图，与这里无关）。记号：nn 是该 n 下被穷举的连通无桥图个数；c、a、b 分别是其中满足 (c)、(W)、(S) 的图数；ce_a、ce_b 分别是 (c) 真而 (W)、(S) 假的图（列 graph6 串）；undetermined 是 a_status 或 b_status 以 undetermined 开头的图的个数。读数：n=4：nn=3，c=a=b=2，ce_a=ce_b 空，undetermined=0；n=5：nn=11，c=a=b=7；n=6：nn=60，c=a=b=36；n=7：nn=502，c=a=b=282；各行 undetermined 均为 0，表末只给汇总的三行读数：counterexample c_true_a_false: 0、counterexample c_true_b_false: 0、undetermined: 0。（依据：exp:000008）\n8. 由 T2 表推出 (c)⟹(W) 与 (c)⟹(S)。第 2 步已证 (S)⟹(W)⟹(c)，故对每个 n，满足 (S) 的图集合含于满足 (W) 的集合、后者又含于满足 (c) 的集合；而 T2 表在每个 n 上都有 c=a=b，三个计数相等，故三个集合同一。再结合 undetermined=0（由第 6 步的口径：没有任何图的 (W) 或 (S) 判定被节点预算或强连通补全失败悬置）与 ce_a、ce_b 为空，得在这 576 个图上 (c)⟹(W) 且 (c)⟹(S)。（依据：exp:000008）\n9. 综上：由第 2 步 (W)⟹(c) 且 (S)⟹(c)；由第 3–8 步，在这 576 个图上 (c)⟹(W) 且 (c)⟹(S)。故 (W)⟺(c) 且 (S)⟺(c)，这正是命题所声称的两个等价式。（依据：exp:000008）",
           "proof_source": "own",
           "reviewed_by": {
             "verifier": "V",
-            "verification_id": "v-000015",
+            "verification_id": "u-000020",
             "round": null,
             "verdict": "成立",
-            "evidence": "verifications/000001.jsonl#v-000015",
+            "evidence": "verifications/pending/4977c2481f508a117dce65c6fb4a75872dd24a233ada3a1c06f8111272e5c748.jsonl#u-000020",
             "findings": [],
-            "proof_no": 4,
-            "proof_sha256": "e391773a18408c31e175ad7c43772e132e0b05068ba89fc84e33b949ba4c7aeb",
-            "manuscript": "manuscripts/B/b-proof-000094.md",
+            "proof_no": 1,
+            "proof_sha256": "4977c2481f508a117dce65c6fb4a75872dd24a233ada3a1c06f8111272e5c748",
+            "manuscript": "manuscripts/F/f-proof-000006.md",
             "manuscript_checked": true
           },
           "reviewed_source": "v",
@@ -260,22 +275,25 @@
           "audited_by": {},
           "optimized_by_proof": {
             "3": false,
-            "4": false
+            "4": false,
+            "1": true
           },
           "reviewed_by_proof": {
             "3": true,
-            "4": true
+            "4": true,
+            "1": true
           },
           "reviewed_sha_by_proof": {
             "3": "639c3e04143f2fd7096ea370c8b5eaea31a895207d7f79cf12da6a36ae22853a",
-            "4": "e391773a18408c31e175ad7c43772e132e0b05068ba89fc84e33b949ba4c7aeb"
+            "4": "e391773a18408c31e175ad7c43772e132e0b05068ba89fc84e33b949ba4c7aeb",
+            "1": "4977c2481f508a117dce65c6fb4a75872dd24a233ada3a1c06f8111272e5c748"
           }
         },
         "voided_by": {},
         "grade": "pre_theorem",
         "audited_badge": false
       },
-      "status": "abandoned",
+      "status": "active",
       "derived_from": [],
       "aliases": [],
       "doc_id": null,
@@ -285,7 +303,27 @@
         "label": "exp:000001"
       },
       "created_at": "2026-12-22T18:52:04+08:00",
-      "created_by": "t-000014"
+      "created_by": "t-000014",
+      "_grade_recomputed": {
+        "checked": true,
+        "from": "strong_conjecture",
+        "to": "pre_theorem",
+        "from_kind": "cross_check",
+        "to_kind": "proof_review",
+        "channel": "text",
+        "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=cross_check 只是读数，判定面读 `pre_theorem`",
+        "basis": "verifications/000001.jsonl#v-000013",
+        "proof_no": 3,
+        "at": "2026-12-23T08:03:56+08:00"
+      },
+      "_kind_upgrade": {
+        "from": "conjecture",
+        "to": "theorem",
+        "basis": "out/vsigns/4977c2481f508a117dce65c6fb4a75872dd24a233ada3a1c06f8111272e5c748.json#v-000013 · 台账 verifications/000001.jsonl#v-000013",
+        "grade": "pre_theorem",
+        "by": "agent-B",
+        "at": "2026-12-23T08:03:56+08:00"
+      }
     },
     {
       "manuscripts": {
@@ -5447,7 +5485,7 @@
       "label": "有限简单无向图的全局三角定向存在性刻画",
       "statement_text": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。",
       "statement_full": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。",
-      "proof_text": "1. 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 3-圈，若这三条边按 x→y→z→x 这一循环方向定向（即与 K↻3 同构）。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）\n2. 仅当方向：设 D 是 G 的一个定向，且 G 的每个顶点都包含在 D 的某个有向 3-圈 v→a→b→v 中。则 v,a,b 是 G 中三个两两相邻的不同顶点（边 va,ab,bv 都在 G 中），故 {v,a,b} 是 G 的一个三角形。对每个顶点如此，故 G 的每个顶点都落在某个三角形中。（依据：stmt:000005）\n3. 当方向（贪心构造）：维护三角形族 𝒯（每个 T∈𝒯 是 G 的三角形）与边集 F=∪_{T∈𝒯}E(T) 上的定向，使不变式 (I) 成立：F 中每条边已有唯一方向，且每个 T∈𝒯 的三条边按某个循环方向构成有向 3-圈。初始 𝒯=∅、F=∅，(I) 空真。（依据：stmt:000005、stmt:000022）\n4. 扩充步：若存在顶点 v 未被 𝒯 中任何三角形覆盖，则由假设存在包含 v 的三角形 T={v,a,b}⊆V（a≠b，va,vb,ab∈E）。因 v 不在任何 T'∈𝒯 的顶点集中，任何与 v 关联的边都不属于 F；特别 va∉F 且 vb∉F。（依据：stmt:000005）\n5. 情形 i：若 ab∉F，则 va,vb,ab 三条边都不在 F 中。给它们定向 v→a、a→b、b→v，并把 T 加入 𝒯。新定向的边不与 F 的既有方向冲突（三条边原都不在 F），而 T 按此定向是有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n6. 情形 ii：若 ab∈F，则由 (I) 边 ab 已有唯一方向；必要时交换 a 与 b 的名字（T 关于 a,b 对称），可设其方向为 a→b。给 va 定方向 v→a，给 vb 定方向 b→v。这两条边不在 F 中，不与既有方向冲突；此时 a→b→v→a 是 T 上的有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n7. 终止：每次扩充都使被 𝒯 覆盖的顶点集合严格增大（至少新增未覆盖的 v），而 V 有限，故过程经至多 |V| 步终止。终止时 𝒯 覆盖 V 的全部顶点（否则还可按上面两步继续扩充），且 (I) 成立。（依据：stmt:000005）\n8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000002、stmt:000022）\n9. 结合仅当方向与当方向，G 存在使每个顶点属于某个有向 3-圈的定向，当且仅当 G 的每个顶点落在某个三角形中。命题得证。（依据：stmt:000005）",
+      "proof_text": "1. 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 3-圈，若这三条边按 x→y→z→x 这一循环方向定向（即与 K↻3 同构）。（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）\n2. 仅当方向：设 D 是 G 的一个定向，且 G 的每个顶点都包含在 D 的某个有向 3-圈 v→a→b→v 中。则 v,a,b 是 G 中三个两两相邻的不同顶点（边 va,ab,bv 都在 G 中），故 {v,a,b} 是 G 的一个三角形。对每个顶点如此，故 G 的每个顶点都落在某个三角形中。（依据：stmt:000005）（依据：stmt:000005）\n3. 当方向（贪心构造）：维护三角形族 𝒯（每个 T∈𝒯 是 G 的三角形）与边集 F=∪_{T∈𝒯}E(T) 上的定向，使不变式 (I) 成立：F 中每条边已有唯一方向，且每个 T∈𝒯 的三条边按某个循环方向构成有向 3-圈。初始 𝒯=∅、F=∅，(I) 空真。（依据：stmt:000005、stmt:000022）（依据：stmt:000005、stmt:000022）\n4. 扩充步：若存在顶点 v 未被 𝒯 中任何三角形覆盖，则由假设存在包含 v 的三角形 T={v,a,b}⊆V（a≠b，va,vb,ab∈E）。因 v 不在任何 T'∈𝒯 的顶点集中，任何与 v 关联的边都不属于 F；特别 va∉F 且 vb∉F。（依据：stmt:000005）（依据：stmt:000005）\n5. 情形 i：若 ab∉F，则 va,vb,ab 三条边都不在 F 中。给它们定向 v→a、a→b、b→v，并把 T 加入 𝒯。新定向的边不与 F 的既有方向冲突（三条边原都不在 F），而 T 按此定向是有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）（依据：stmt:000005、stmt:000022）\n6. 情形 ii：若 ab∈F，则由 (I) 边 ab 已有唯一方向；必要时交换 a 与 b 的名字（T 关于 a,b 对称），可设其方向为 a→b。给 va 定方向 v→a，给 vb 定方向 b→v。这两条边不在 F 中，不与既有方向冲突；此时 a→b→v→a 是 T 上的有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）（依据：stmt:000005、stmt:000022）\n7. 终止：每次扩充都使被 𝒯 覆盖的顶点集合严格增大（至少新增未覆盖的 v），而 V 有限，故过程经至多 |V| 步终止。终止时 𝒯 覆盖 V 的全部顶点（否则还可按上面两步继续扩充），且 (I) 成立。（依据：stmt:000005）（依据：stmt:000005）\n8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000071、stmt:000022）（依据：stmt:000071、stmt:000022）\n9. 结合仅当方向与当方向，G 存在使每个顶点属于某个有向 3-圈的定向，当且仅当 G 的每个顶点落在某个三角形中。命题得证。（依据：stmt:000005）（依据：stmt:000005）",
       "source_lit_id": null,
       "page_range": {
         "start": null,
@@ -5470,32 +5508,38 @@
         "evidence": {
           "numeric": {},
           "numeric_reason": "",
-          "proof_process": "1. 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 3-圈，若这三条边按 x→y→z→x 这一循环方向定向（即与 K↻3 同构）。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）\n2. 仅当方向：设 D 是 G 的一个定向，且 G 的每个顶点都包含在 D 的某个有向 3-圈 v→a→b→v 中。则 v,a,b 是 G 中三个两两相邻的不同顶点（边 va,ab,bv 都在 G 中），故 {v,a,b} 是 G 的一个三角形。对每个顶点如此，故 G 的每个顶点都落在某个三角形中。（依据：stmt:000005）\n3. 当方向（贪心构造）：维护三角形族 𝒯（每个 T∈𝒯 是 G 的三角形）与边集 F=∪_{T∈𝒯}E(T) 上的定向，使不变式 (I) 成立：F 中每条边已有唯一方向，且每个 T∈𝒯 的三条边按某个循环方向构成有向 3-圈。初始 𝒯=∅、F=∅，(I) 空真。（依据：stmt:000005、stmt:000022）\n4. 扩充步：若存在顶点 v 未被 𝒯 中任何三角形覆盖，则由假设存在包含 v 的三角形 T={v,a,b}⊆V（a≠b，va,vb,ab∈E）。因 v 不在任何 T'∈𝒯 的顶点集中，任何与 v 关联的边都不属于 F；特别 va∉F 且 vb∉F。（依据：stmt:000005）\n5. 情形 i：若 ab∉F，则 va,vb,ab 三条边都不在 F 中。给它们定向 v→a、a→b、b→v，并把 T 加入 𝒯。新定向的边不与 F 的既有方向冲突（三条边原都不在 F），而 T 按此定向是有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n6. 情形 ii：若 ab∈F，则由 (I) 边 ab 已有唯一方向；必要时交换 a 与 b 的名字（T 关于 a,b 对称），可设其方向为 a→b。给 va 定方向 v→a，给 vb 定方向 b→v。这两条边不在 F 中，不与既有方向冲突；此时 a→b→v→a 是 T 上的有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n7. 终止：每次扩充都使被 𝒯 覆盖的顶点集合严格增大（至少新增未覆盖的 v），而 V 有限，故过程经至多 |V| 步终止。终止时 𝒯 覆盖 V 的全部顶点（否则还可按上面两步继续扩充），且 (I) 成立。（依据：stmt:000005）\n8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000002、stmt:000022）\n9. 结合仅当方向与当方向，G 存在使每个顶点属于某个有向 3-圈的定向，当且仅当 G 的每个顶点落在某个三角形中。命题得证。（依据：stmt:000005）",
+          "proof_process": "1. 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 3-圈，若这三条边按 x→y→z→x 这一循环方向定向（即与 K↻3 同构）。（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）\n2. 仅当方向：设 D 是 G 的一个定向，且 G 的每个顶点都包含在 D 的某个有向 3-圈 v→a→b→v 中。则 v,a,b 是 G 中三个两两相邻的不同顶点（边 va,ab,bv 都在 G 中），故 {v,a,b} 是 G 的一个三角形。对每个顶点如此，故 G 的每个顶点都落在某个三角形中。（依据：stmt:000005）（依据：stmt:000005）\n3. 当方向（贪心构造）：维护三角形族 𝒯（每个 T∈𝒯 是 G 的三角形）与边集 F=∪_{T∈𝒯}E(T) 上的定向，使不变式 (I) 成立：F 中每条边已有唯一方向，且每个 T∈𝒯 的三条边按某个循环方向构成有向 3-圈。初始 𝒯=∅、F=∅，(I) 空真。（依据：stmt:000005、stmt:000022）（依据：stmt:000005、stmt:000022）\n4. 扩充步：若存在顶点 v 未被 𝒯 中任何三角形覆盖，则由假设存在包含 v 的三角形 T={v,a,b}⊆V（a≠b，va,vb,ab∈E）。因 v 不在任何 T'∈𝒯 的顶点集中，任何与 v 关联的边都不属于 F；特别 va∉F 且 vb∉F。（依据：stmt:000005）（依据：stmt:000005）\n5. 情形 i：若 ab∉F，则 va,vb,ab 三条边都不在 F 中。给它们定向 v→a、a→b、b→v，并把 T 加入 𝒯。新定向的边不与 F 的既有方向冲突（三条边原都不在 F），而 T 按此定向是有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）（依据：stmt:000005、stmt:000022）\n6. 情形 ii：若 ab∈F，则由 (I) 边 ab 已有唯一方向；必要时交换 a 与 b 的名字（T 关于 a,b 对称），可设其方向为 a→b。给 va 定方向 v→a，给 vb 定方向 b→v。这两条边不在 F 中，不与既有方向冲突；此时 a→b→v→a 是 T 上的有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）（依据：stmt:000005、stmt:000022）\n7. 终止：每次扩充都使被 𝒯 覆盖的顶点集合严格增大（至少新增未覆盖的 v），而 V 有限，故过程经至多 |V| 步终止。终止时 𝒯 覆盖 V 的全部顶点（否则还可按上面两步继续扩充），且 (I) 成立。（依据：stmt:000005）（依据：stmt:000005）\n8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000071、stmt:000022）（依据：stmt:000071、stmt:000022）\n9. 结合仅当方向与当方向，G 存在使每个顶点属于某个有向 3-圈的定向，当且仅当 G 的每个顶点落在某个三角形中。命题得证。（依据：stmt:000005）（依据：stmt:000005）",
           "proof_source": "own",
           "reviewed_by": {
             "verifier": "V",
-            "verification_id": "u-000003",
+            "verification_id": "u-000032",
             "round": null,
             "verdict": "成立",
-            "evidence": "verifications/pending/e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963.jsonl#u-000003",
+            "evidence": "verifications/pending/08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e.jsonl#u-000032",
             "findings": [],
             "proof_no": 1,
-            "proof_sha256": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963",
-            "manuscript": "manuscripts/F/f-proof-000000.md",
+            "proof_sha256": "08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e",
+            "manuscript": "manuscripts/F/f-proof-000009.md",
             "manuscript_checked": true
           },
-          "reviewed_source": "",
+          "reviewed_source": "v",
           "formal": {},
           "formal_reason": "",
           "audited_by": {},
           "optimized_by_proof": {
-            "1": false
+            "1": true,
+            "2": false,
+            "3": false
           },
           "reviewed_by_proof": {
-            "1": true
+            "1": true,
+            "2": true,
+            "3": true
           },
           "reviewed_sha_by_proof": {
-            "1": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963"
+            "1": "08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e",
+            "2": "08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e",
+            "3": "4fb58f557825ed357b4b2bc31009b07a244c77080423a5c8b114a4d12c62e29c"
           }
         },
         "voided_by": {},
@@ -5539,14 +5583,18 @@
         "t-000044"
       ],
       "proof_no": 1,
-      "proof_sha256": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963",
-      "manuscript_id": "000000",
+      "proof_sha256": "08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e",
+      "manuscript_id": "000009",
       "manuscript_family": "f-proof",
       "manuscripts": {
-        "1": "manuscripts/F/f-proof-000000.md"
+        "1": "manuscripts/F/f-proof-000009.md",
+        "2": "manuscripts/F/f-proof-000009.md",
+        "3": "manuscripts/B/b-proof-000097.md"
       },
       "manuscript_sha256": {
-        "1": "9f51ab567a0e9a1cc2d57d6032e1eb17b1308446e972fc0f553d1842d75432b1"
+        "1": "b46004e6f5f29cc7abbdfdc3b2547516aa9114e0afc1a87ee63be00eab6c062d",
+        "2": "b46004e6f5f29cc7abbdfdc3b2547516aa9114e0afc1a87ee63be00eab6c062d",
+        "3": "abc281e9d08de1624e346c69b5901dda89d2469e8af6576398ab0d137734c563"
       },
       "_grade_recomputed": {
         "checked": true,
@@ -5559,7 +5607,29 @@
         "basis": "verifications/pending/e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963.jsonl#u-000003",
         "proof_no": 1,
         "at": "2026-12-22T19:33:29+08:00"
-      }
+      },
+      "proofs": [
+        {
+          "proof_no": 2,
+          "text": "1. 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 3-圈，若这三条边按 x→y→z→x 这一循环方向定向（即与 K↻3 同构）。（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）\n2. 仅当方向：设 D 是 G 的一个定向，且 G 的每个顶点都包含在 D 的某个有向 3-圈 v→a→b→v 中。则 v,a,b 是 G 中三个两两相邻的不同顶点（边 va,ab,bv 都在 G 中），故 {v,a,b} 是 G 的一个三角形。对每个顶点如此，故 G 的每个顶点都落在某个三角形中。（依据：stmt:000005）（依据：stmt:000005）\n3. 当方向（贪心构造）：维护三角形族 𝒯（每个 T∈𝒯 是 G 的三角形）与边集 F=∪_{T∈𝒯}E(T) 上的定向，使不变式 (I) 成立：F 中每条边已有唯一方向，且每个 T∈𝒯 的三条边按某个循环方向构成有向 3-圈。初始 𝒯=∅、F=∅，(I) 空真。（依据：stmt:000005、stmt:000022）（依据：stmt:000005、stmt:000022）\n4. 扩充步：若存在顶点 v 未被 𝒯 中任何三角形覆盖，则由假设存在包含 v 的三角形 T={v,a,b}⊆V（a≠b，va,vb,ab∈E）。因 v 不在任何 T'∈𝒯 的顶点集中，任何与 v 关联的边都不属于 F；特别 va∉F 且 vb∉F。（依据：stmt:000005）（依据：stmt:000005）\n5. 情形 i：若 ab∉F，则 va,vb,ab 三条边都不在 F 中。给它们定向 v→a、a→b、b→v，并把 T 加入 𝒯。新定向的边不与 F 的既有方向冲突（三条边原都不在 F），而 T 按此定向是有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）（依据：stmt:000005、stmt:000022）\n6. 情形 ii：若 ab∈F，则由 (I) 边 ab 已有唯一方向；必要时交换 a 与 b 的名字（T 关于 a,b 对称），可设其方向为 a→b。给 va 定方向 v→a，给 vb 定方向 b→v。这两条边不在 F 中，不与既有方向冲突；此时 a→b→v→a 是 T 上的有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）（依据：stmt:000005、stmt:000022）\n7. 终止：每次扩充都使被 𝒯 覆盖的顶点集合严格增大（至少新增未覆盖的 v），而 V 有限，故过程经至多 |V| 步终止。终止时 𝒯 覆盖 V 的全部顶点（否则还可按上面两步继续扩充），且 (I) 成立。（依据：stmt:000005）（依据：stmt:000005）\n8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000071、stmt:000022）（依据：stmt:000071、stmt:000022）\n9. 结合仅当方向与当方向，G 存在使每个顶点属于某个有向 3-圈的定向，当且仅当 G 的每个顶点落在某个三角形中。命题得证。（依据：stmt:000005）（依据：stmt:000005）",
+          "proof_sha256": "08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e",
+          "created_at": "2026-12-23T09:13:40+08:00"
+        },
+        {
+          "proof_no": 3,
+          "text": "1. 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 3-圈，若这三条边按 x→y→z→x 这一循环方向定向（即与 K↻3 同构）。（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）\n2. 仅当方向：设 D 是 G 的一个定向，且 G 的每个顶点都包含在 D 的某个有向 3-圈 v→a→b→v 中。则 v,a,b 是 G 中三个两两相邻的不同顶点（边 va,ab,bv 都在 G 中），故 {v,a,b} 是 G 的一个三角形。对每个顶点如此，故 G 的每个顶点都落在某个三角形中。（依据：stmt:000005）\n3. 当方向（贪心构造）：维护三角形族 𝒯（每个 T∈𝒯 是 G 的三角形）与边集 F=∪_{T∈𝒯}E(T) 上的定向，使不变式 (I) 成立：F 中每条边已有唯一方向，且每个 T∈𝒯 的三条边按某个循环方向构成有向 3-圈。初始 𝒯=∅、F=∅，(I) 空真。（依据：stmt:000005、stmt:000022）\n4. 扩充步：若存在顶点 v 未被 𝒯 中任何三角形覆盖，则由假设存在包含 v 的三角形 T={v,a,b}⊆V（a≠b，va,vb,ab∈E）。因 v 不在任何 T'∈𝒯 的顶点集中，任何与 v 关联的边都不属于 F；特别 va∉F 且 vb∉F。（依据：stmt:000005）\n5. 情形 i：若 ab∉F，则 va,vb,ab 三条边都不在 F 中。给它们定向 v→a、a→b、b→v，并把 T 加入 𝒯。新定向的边不与 F 的既有方向冲突（三条边原都不在 F），而 T 按此定向是有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n6. 情形 ii：若 ab∈F，则由 (I) 边 ab 已有唯一方向；必要时交换 a 与 b 的名字（T 关于 a,b 对称），可设其方向为 a→b。给 va 定方向 v→a，给 vb 定方向 b→v。这两条边不在 F 中，不与既有方向冲突；此时 a→b→v→a 是 T 上的有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n7. 终止：每次扩充都使被 𝒯 覆盖的顶点集合严格增大（至少新增未覆盖的 v），而 V 有限，故过程经至多 |V| 步终止。终止时 𝒯 覆盖 V 的全部顶点（否则还可按上面两步继续扩充），且 (I) 成立。（依据：stmt:000005）\n8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000071、stmt:000022）\n9. 结合仅当方向与当方向，G 存在使每个顶点属于某个有向 3-圈的定向，当且仅当 G 的每个顶点落在某个三角形中。命题得证。（依据：stmt:000005）",
+          "proof_sha256": "4fb58f557825ed357b4b2bc31009b07a244c77080423a5c8b114a4d12c62e29c",
+          "created_at": "2026-12-23T09:42:27+08:00"
+        }
+      ],
+      "proof_history": [
+        {
+          "text": "1. 设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 3-圈，若这三条边按 x→y→z→x 这一循环方向定向（即与 K↻3 同构）。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）\n2. 仅当方向：设 D 是 G 的一个定向，且 G 的每个顶点都包含在 D 的某个有向 3-圈 v→a→b→v 中。则 v,a,b 是 G 中三个两两相邻的不同顶点（边 va,ab,bv 都在 G 中），故 {v,a,b} 是 G 的一个三角形。对每个顶点如此，故 G 的每个顶点都落在某个三角形中。（依据：stmt:000005）\n3. 当方向（贪心构造）：维护三角形族 𝒯（每个 T∈𝒯 是 G 的三角形）与边集 F=∪_{T∈𝒯}E(T) 上的定向，使不变式 (I) 成立：F 中每条边已有唯一方向，且每个 T∈𝒯 的三条边按某个循环方向构成有向 3-圈。初始 𝒯=∅、F=∅，(I) 空真。（依据：stmt:000005、stmt:000022）\n4. 扩充步：若存在顶点 v 未被 𝒯 中任何三角形覆盖，则由假设存在包含 v 的三角形 T={v,a,b}⊆V（a≠b，va,vb,ab∈E）。因 v 不在任何 T'∈𝒯 的顶点集中，任何与 v 关联的边都不属于 F；特别 va∉F 且 vb∉F。（依据：stmt:000005）\n5. 情形 i：若 ab∉F，则 va,vb,ab 三条边都不在 F 中。给它们定向 v→a、a→b、b→v，并把 T 加入 𝒯。新定向的边不与 F 的既有方向冲突（三条边原都不在 F），而 T 按此定向是有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n6. 情形 ii：若 ab∈F，则由 (I) 边 ab 已有唯一方向；必要时交换 a 与 b 的名字（T 关于 a,b 对称），可设其方向为 a→b。给 va 定方向 v→a，给 vb 定方向 b→v。这两条边不在 F 中，不与既有方向冲突；此时 a→b→v→a 是 T 上的有向 3-圈，故 (I) 保持，且 v 被 T 覆盖。（依据：stmt:000005、stmt:000022）\n7. 终止：每次扩充都使被 𝒯 覆盖的顶点集合严格增大（至少新增未覆盖的 v），而 V 有限，故过程经至多 |V| 步终止。终止时 𝒯 覆盖 V 的全部顶点（否则还可按上面两步继续扩充），且 (I) 成立。（依据：stmt:000005）\n8. 取 G 的一个定向 D：F 中的边沿用 (I) 所定的方向，E∖F 中的每条边任取一个方向。由 (I)，每个 T∈𝒯 在 D 中仍是有向 3-圈；又 𝒯 覆盖全部顶点，故 D 的每个顶点都落在某个有向 3-圈上。这证明了“当”方向。（依据：stmt:000002、stmt:000022）\n9. 结合仅当方向与当方向，G 存在使每个顶点属于某个有向 3-圈的定向，当且仅当 G 的每个顶点落在某个三角形中。命题得证。（依据：stmt:000005）",
+          "sha": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963",
+          "at": "2026-12-23T09:54:05+08:00",
+          "replaced_by": "08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e"
+        }
+      ]
     },
     {
       "stmt_id": "000065",
@@ -5568,7 +5638,7 @@
       "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
       "statement_text": "设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。",
       "statement_full": "设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。",
-      "proof_text": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000002）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减（旧三角形不改动、新三角形含 v），故至多 |V| 轮后无未覆盖顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000002）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上，C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
+      "proof_text": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000071）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减（旧三角形不改动、新三角形含 v），故至多 |V| 轮后无未覆盖顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000071）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上，C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
       "source_lit_id": null,
       "page_range": {
         "start": null,
@@ -5591,32 +5661,38 @@
         "evidence": {
           "numeric": {},
           "numeric_reason": "",
-          "proof_process": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000002）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减（旧三角形不改动、新三角形含 v），故至多 |V| 轮后无未覆盖顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000002）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上，C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
+          "proof_process": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000071）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减（旧三角形不改动、新三角形含 v），故至多 |V| 轮后无未覆盖顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000071）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上，C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
           "proof_source": "own",
           "reviewed_by": {
             "verifier": "V",
-            "verification_id": "u-000005",
+            "verification_id": "u-000044",
             "round": null,
             "verdict": "成立",
-            "evidence": "verifications/pending/7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2.jsonl#u-000005",
+            "evidence": "verifications/pending/d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc.jsonl#u-000044",
             "findings": [],
             "proof_no": 1,
-            "proof_sha256": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2",
-            "manuscript": "manuscripts/F/f-proof-000001.md",
+            "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+            "manuscript": "manuscripts/F/f-proof-000014.md",
             "manuscript_checked": true
           },
-          "reviewed_source": "",
+          "reviewed_source": "v",
           "formal": {},
           "formal_reason": "",
           "audited_by": {},
           "optimized_by_proof": {
-            "1": false
+            "1": true,
+            "2": false,
+            "3": false
           },
           "reviewed_by_proof": {
-            "1": true
+            "1": true,
+            "2": true,
+            "3": true
           },
           "reviewed_sha_by_proof": {
-            "1": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2"
+            "1": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+            "2": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+            "3": "aad7915ea9afffa290e12d55b4e198aa402551e111362f5d0e50a6718c15a908"
           }
         },
         "voided_by": {},
@@ -5660,14 +5736,18 @@
         "t-000044"
       ],
       "proof_no": 1,
-      "proof_sha256": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2",
-      "manuscript_id": "000001",
+      "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+      "manuscript_id": "000014",
       "manuscript_family": "f-proof",
       "manuscripts": {
-        "1": "manuscripts/F/f-proof-000001.md"
+        "1": "manuscripts/F/f-proof-000014.md",
+        "2": "manuscripts/F/f-proof-000014.md",
+        "3": "manuscripts/B/b-proof-000098.md"
       },
       "manuscript_sha256": {
-        "1": "132c899e449044bd8022cd4e8e48a55d39476554aa996f2581589b6efdf2a4bd"
+        "1": "21b5f4396981075564061a86113c0a93f7ac21e56b88b436ead8ed105c829d23",
+        "2": "21b5f4396981075564061a86113c0a93f7ac21e56b88b436ead8ed105c829d23",
+        "3": "b5573595d90f831e5c4c0870671b8a41716a7f3e8cd4f969465b0ebdc68ed2c5"
       },
       "_grade_recomputed": {
         "checked": true,
@@ -5680,7 +5760,29 @@
         "basis": "verifications/pending/7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2.jsonl#u-000005",
         "proof_no": 1,
         "at": "2026-12-22T19:33:56+08:00"
-      }
+      },
+      "proofs": [
+        {
+          "proof_no": 2,
+          "text": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000071）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减（旧三角形不改动、新三角形含 v），故至多 |V| 轮后无未覆盖顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000071）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上，C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
+          "proof_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+          "created_at": "2026-12-23T09:13:16+08:00"
+        },
+        {
+          "proof_no": 3,
+          "text": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000071、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000071）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减：旧三角形不改动，新三角形含 v。因此至多 |V| 轮后不再有未被覆盖的顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000071）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上。把 C_e 在收缩映射下取像并删去两端都在 C 内的边：C_e 的边互不相同，而 H/C 的边是 E(H) 中两端不全在 C 内的边在收缩下的像（仍是互不相同的边，重边各算一条），故像中不含重复边；e 是 C_e 的一条边且两端不全在 C 内，所以在像中恰好出现一次。相邻两边的公共端点在收缩下的像仍是公共端点，故像是 H/C 中含 e 的一条闭迹。把 e 从这条闭迹中删去，得一条从 e 的一端到另一端的迹且不含 e；在其中取连接 e 两端的最短路，与 e 合起来就是 H/C 的一个含 e 的圈。于是 e 落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
+          "proof_sha256": "aad7915ea9afffa290e12d55b4e198aa402551e111362f5d0e50a6718c15a908",
+          "created_at": "2026-12-23T10:32:22+08:00"
+        }
+      ],
+      "proof_history": [
+        {
+          "text": "1. 前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 xy,yz,zx∈E；G 的定向指给每条边指定一个方向所得的有向图；有向 3-圈指 3 个顶点的有向圈（与强连通三角形同构），它作为有向图是强连通的。（依据：stmt:000005、stmt:000002、stmt:000003、stmt:000022）\n2. 贪心构造：置 𝒯=∅、F=∅，D_F 为 F 上的空定向。当存在未被覆盖的顶点（v 被覆盖指 v∈⋃_{T'∈𝒯}V(T')）时，取未被覆盖的 v，由假设取三角形 T={v,a,b}⊆G。因 v∉⋃_{T'∈𝒯}V(T')，边 va、vb 不属于 F=⋃_{T'∈𝒯}E(T')：F 中每条边都落在某个 T'∈𝒯 内，若 va∈F 则存在 T' 含 v，与 v 未被覆盖矛盾；vb 同理。若 ab∉F，则定向 v→a、a→b、b→v（得有向 3-圈 v→a→b→v）；若 ab∈F，则 D_F 已给它一个方向，不妨记作 a→b，此时定向 b→v、v→a（得有向 3-圈 a→b→v→a）。两种情形下新定方向的边（va、vb，以及 ab∉F 时的 ab）此前无方向，而 ab∈F 时其方向被保留，故与已有 D_F 不冲突；再把 T 加入 𝒯。（依据：stmt:000005、stmt:000002）\n3. 终止：每轮至少新覆盖顶点 v，且已覆盖集合只增不减（旧三角形不改动、新三角形含 v），故至多 |V| 轮后无未覆盖顶点。终止时 𝒯 是有限三角形族，F=⋃_{T∈𝒯}E(T) 上带有一个定向 D_F，且 V=⋃_{T∈𝒯}V(T)。（依据：stmt:000005）\n4. 不变量（按轮归纳）：D_F 是 F 的良定义定向（每条边恰有一个方向），且每个 T∈𝒯 的三条边在 D_F 下构成一个有向 3-圈。归纳步由第 2 步直接给出：新定方向的边此前无方向；ab∈F 时保留原方向而得 a→b→v→a，ab∉F 时得 v→a→b→v；旧三角形未被触碰。（依据：stmt:000022、stmt:000002）\n5. (V,F) 的每个连通分支作为 D_F 的子有向图是强连通的。设 C 是 (V,F) 的一个连通分支。每个 T∈𝒯 的三条边是 D_F 下的有向 3-圈，故 T 上任意两顶点在 D_F 中互达（沿圈走）。若 T∈𝒯 有一条边落在 E(C) 内，则 T 的三个顶点由 F-边两两相连，故三顶点都在同一个 (V,F)-分支内，即都在 C 中。任取 x,y∈V(C)，取 (V,F) 中的 x–y 路 e_1,…,e_k；每个 e_i 属于某个 T_i∈𝒯，相邻的 e_i,e_{i+1} 有公共端点，故 T_i 与 T_{i+1} 有公共顶点；共享一个顶点的两个强连通子有向图之并仍强连通（从任一点在各自子图内走到公共顶点再走到目标），故沿链 T_1,…,T_k 的并强连通，于是 x 在 D_F 中可达 y，同理 y 可达 x，C 强连通。（依据：stmt:000022、stmt:000003）\n6. 收缩得多重图：令 C_1,…,C_m 为 (V,F) 的全部连通分支（第 3 步给出每个顶点被某个三角形覆盖，故每个顶点属于某个 C_i，且每个 C_i 至少含一个三角形）。令多重图 M 的顶点集为 {C_1,…,C_m}，对每条 e=xy∈E∖F 放入一条连接 C(x) 与 C(y) 的边（若 C(x)=C(y) 则该边为环）。删去 M 的全部环，得无环多重图 M'（允许重边）。环不提供不同顶点之间的可达性，故对强连通性无贡献，删去是安全的。（依据：stmt:000005、stmt:000003）\n7. M' 连通：G 连通，把每个连通子图 C_i 收缩成一点所得的商图仍连通（G 中任一连通路在商图中映为一条路，落成环的部分略去即可），故 M' 连通；若 m=1，则 M' 是单顶点无边多重图，平凡强连通。（依据：stmt:000003）\n8. M' 无桥：任取 M' 的一条边 e，它来自唯一的 xy∈E∖F 且 C(x)≠C(y)。G 无桥 ⇒ G−e 连通。每个 C_i 在 G−e 中仍连通（C_i 的连通性由 F 中的边实现，而 e∉F）。把 {C_i} 在 G−e 中收缩，得到顶点集 {C_1,…,C_m} 上的连通商图，其边全都来自 E∖F∖{e}（映到 M 的边，允许重边与环）；略去环不改变不同顶点之间的连通性，故 M'−e 连通。即 e 不是 M' 的桥；由 e 任意，M' 无桥。（依据：stmt:000003）\n9. Robbins 引理（多重图版）：每个有限连通无桥的无环多重图 H 都有强连通定向。证明对 |E(H)| 归纳：|E(H)|=0 时 H 为单顶点，空定向即强连通。|E(H)|≥1 时，每条边 e 非桥 ⇒ H−e 连通 ⇒ e 的两端在 H−e 中有路 ⇒ e 落在 H 的某个圈上；取一个圈 C（重边时允许长为 2 的圈，即两条重边）。把 C 的顶点收缩成一点 w 并删去收缩产生的环，得 H/C：它连通；对 H/C 的任一边 e（来自 e∈E(H)∖E(C) 且 e 的两端不同时属于 C 的顶点），e 在 H 的某个圈 C_e 上，C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥；又 |E(H/C)|<|E(H)|（C 至少有 2 条边被删去，收缩产生的环也被删去）。由归纳假设 H/C 有强连通定向 D'。把 C 按圈序定向成有向圈；两端都在 C 内的非 C 边（即被删去的环）任意定向，它们不影响 C 上的强连通。合并后 H 强连通：C 上的顶点彼此沿有向圈 C 互达；若 u,v 都在 H/C 的顶点里，取 H/C 中 u 到 v 的有向游走，把每次经过 w（进入点 p、离开点 q）替换为 C 上从 p 到 q 的有向路（C 是有向圈，任意两点间有沿圈的有向路），即得 H 中 u 到 v 的有向游走；u∈C 或 v∈C 的情形同理（先沿 C 走到离开 C 的起点、或最后沿 C 走到终点）。（依据：stmt:000003）\n10. 对 M' 用上一步：由第 7、8 步 M' 有限连通无桥 ⇒ M' 有强连通定向 D'。定义 G 的完整定向 D：F 中的边用 D_F；E∖F 中两端分属不同分支的边用 D' 中对应边的方向；E∖F 中两端在同一分支内的边（它们在 M 中为环、已被删去）任意定向。三类边互不相交且穷尽 E，故 D 是 G 的定向。（依据：stmt:000003）\n11. D 强连通：任取 u,v∈V。若 u,v 同属 C_i，由第 5 步 C_i 在 D_F 中强连通 ⇒ u 在 D 中可达 v，同理反向。若 u∈V(C_i)、v∈V(C_j) 且 i≠j，由 D' 强连通，M' 中有向路 C_i=K_0→K_1→…→K_l=C_j；每步跨边 e_t∈E∖F 从 C_{i_t} 到 C_{i_{t+1}} 在 D 中方向一致；相邻两条跨边在中间分支内的落点与下一条跨边的起点，由第 5 步可在 D_F 中互达，故可在 D 中逐段拼出 u 到 v 的有向游走。由 u,v 任意，D 强连通。（依据：stmt:000003、stmt:000022）\n12. 每顶点落在有向 3-圈且收尾：由第 3 步 V=⋃_{T∈𝒯}V(T)；由第 4 步每个 T∈𝒯 是 D_F 下的有向 3-圈；由第 10 步 D 与 D_F 在 F⊇E(T) 上一致，故每个顶点属于 D 的某个有向 3-圈。结合第 11 步，D 既强连通又使每顶点属于有向 3-圈。（依据：stmt:000005、stmt:000022）",
+          "sha": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2",
+          "at": "2026-12-23T10:41:49+08:00",
+          "replaced_by": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc"
+        }
+      ]
     },
     {
       "stmt_id": "000066",
@@ -5689,7 +5791,7 @@
       "label": "k>n/2 正则图的三角形存在性及连通无桥性",
       "statement_text": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。则：(a) 对每条边 uv∈E，含 uv 的三角形个数等于 |N(u)∩N(v)|，且 |N(u)∩N(v)| ≥ 2(k−1)−(n−2) = 2k−n ≥ 1；(b) G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。",
       "statement_full": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。则：(a) 对每条边 uv∈E，含 uv 的三角形个数等于 |N(u)∩N(v)|，且 |N(u)∩N(v)| ≥ 2(k−1)−(n−2) = 2k−n ≥ 1；(b) G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。",
-      "proof_text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 |N(v)|=k；称 {x,y,z}⊆V 为一个三角形，若 xy、yz、zx 都是 E 的边。（依据：stmt:000053、stmt:000005、stmt:000002、stmt:000003）\n2. 范围：简单图每个顶点至多有 n−1 个邻点，故 k ≤ n−1；与 k > n/2 合起来得 n/2 < n−1，即 n > 2，故 n ≥ 3，且因 k 为正整数有 k ≥ 1。（依据：stmt:000053）\n3. 对边 uv∈E：w∈N(u)∩N(v) 当且仅当 uw∈E、vw∈E，即 {u,v,w} 三边齐。又因 G 无自环，u∉N(u)、v∉N(v)，故 N(u)∩N(v) 中的元素都不等于 u、v，且 uv∈E 蕴含 u≠v。于是含 uv 的三角形与集合 N(u)∩N(v) 一一对应，含 uv 的三角形个数等于 |N(u)∩N(v)|。（依据：stmt:000005）\n4. 对边 uv∈E：由 uv∈E 有 v∈N(u)、u∈N(v)，故 N(u)∩N(v) = (N(u)∖{v}) ∩ (N(v)∖{u})。两边集合 N(u)∖{v} 与 N(v)∖{u} 都是 V∖{u,v} 的子集，而 |V∖{u,v}| = n−2，且 |N(u)∖{v}| = |N(v)∖{u}| = k−1。两个子集之交至少 (k−1)+(k−1)−(n−2) = 2k−n 个元素，即 |N(u)∩N(v)| ≥ 2k−n。（依据：stmt:000053）\n5. 由 k > n/2 得 2k−n > 0；2k−n 是整数，故 2k−n ≥ 1。结合第 3、4 步：每条边 uv∈E 落在至少 2k−n ≥ 1 个三角形中，这就证明了 (a)。（依据：stmt:000005）\n6. 连通性：任取不同顶点 x,y∈V。若 xy∈E 则 x,y 由长 1 的路相连；若 xy∉E，则 x∉N(x)、y∉N(y)、y∉N(x)、x∉N(y)，故 N(x)、N(y) 都是 V∖{x,y}（n−2 个元素）的子集，各含 k 个元素，于是 |N(x)∩N(y)| ≥ 2k−(n−2) = 2k−n+2 ≥ 3 > 0。取 w∈N(x)∩N(y)，得长 2 的路 x−w−y。所以任意两点都能由长度至多 2 的路相连，G 连通。（依据：stmt:000053）\n7. 无桥：设 e=uv∈E。由第 5 步存在 w∈N(u)∩N(v)（即 {u,v,w} 为三角形，且 w∉{u,v}）。任取 x,y∈V 及 G 中一条 x-y 路 P：若 P 不使用 e，则 P 已在 G−e 中；若 P 使用 e，则把其中使用 e 的那一步（u→v 或 v→u）替换为 u−w−v（或 v−w−u），得到一条不含 e 的 x-y 游走，游走中含一条 x-y 路，故 x、y 在 G−e 中仍连通。于是 G−e 连通对每条 e 成立，即 G 无桥。（依据：stmt:000005）\n8. 每顶点在三角形中：设 v∈V。由第 2 步 k ≥ 1，故存在 u∈N(v)，即 uv∈E；由第 5 步 uv 落在某个三角形 {u,v,w} 中，于是 v 属于该三角形。这就证明了 (b)。（依据：stmt:000005、stmt:000053）",
+      "proof_text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 |N(v)|=k；称 {x,y,z}⊆V 为一个三角形，若 xy、yz、zx 都是 E 的边。（依据：stmt:000072、stmt:000005、stmt:000071、stmt:000003）\n2. 范围：简单图每个顶点至多有 n−1 个邻点，故 k ≤ n−1；与 k > n/2 合起来得 n/2 < n−1，即 n > 2，故 n ≥ 3，且因 k 为正整数有 k ≥ 1。（依据：stmt:000072）\n3. 对边 uv∈E：w∈N(u)∩N(v) 当且仅当 uw∈E、vw∈E，即 {u,v,w} 三边齐。又因 G 无自环，u∉N(u)、v∉N(v)，故 N(u)∩N(v) 中的元素都不等于 u、v，且 uv∈E 蕴含 u≠v。于是含 uv 的三角形与集合 N(u)∩N(v) 一一对应，含 uv 的三角形个数等于 |N(u)∩N(v)|。（依据：stmt:000005）\n4. 对边 uv∈E：由 uv∈E 有 v∈N(u)、u∈N(v)，故 N(u)∩N(v) = (N(u)∖{v}) ∩ (N(v)∖{u})。两边集合 N(u)∖{v} 与 N(v)∖{u} 都是 V∖{u,v} 的子集，而 |V∖{u,v}| = n−2，且 |N(u)∖{v}| = |N(v)∖{u}| = k−1。两个子集之交至少 (k−1)+(k−1)−(n−2) = 2k−n 个元素，即 |N(u)∩N(v)| ≥ 2k−n。（依据：stmt:000072）\n5. 由 k > n/2 得 2k−n > 0；2k−n 是整数，故 2k−n ≥ 1。结合第 3、4 步：每条边 uv∈E 落在至少 2k−n ≥ 1 个三角形中，这就证明了 (a)。（依据：stmt:000005）\n6. 连通性：任取不同顶点 x,y∈V。若 xy∈E 则 x,y 由长 1 的路相连；若 xy∉E，则 x∉N(x)、y∉N(y)、y∉N(x)、x∉N(y)，故 N(x)、N(y) 都是 V∖{x,y}（n−2 个元素）的子集，各含 k 个元素，于是 |N(x)∩N(y)| ≥ 2k−(n−2) = 2k−n+2 ≥ 3 > 0。取 w∈N(x)∩N(y)，得长 2 的路 x−w−y。所以任意两点都能由长度至多 2 的路相连，G 连通。（依据：stmt:000072）\n7. 无桥：设 e=uv∈E。由第 5 步存在 w∈N(u)∩N(v)（即 {u,v,w} 为三角形，且 w∉{u,v}）。任取 x,y∈V 及 G 中一条 x-y 路 P：若 P 不使用 e，则 P 已在 G−e 中；若 P 使用 e，则把其中使用 e 的那一步（u→v 或 v→u）替换为 u−w−v（或 v−w−u），得到一条不含 e 的 x-y 游走，游走中含一条 x-y 路，故 x、y 在 G−e 中仍连通。于是 G−e 连通对每条 e 成立，即 G 无桥。（依据：stmt:000005）\n8. 每顶点在三角形中：设 v∈V。由第 2 步 k ≥ 1，故存在 u∈N(v)，即 uv∈E；由第 5 步 uv 落在某个三角形 {u,v,w} 中，于是 v 属于该三角形。这就证明了 (b)。（依据：stmt:000005、stmt:000072）",
       "source_lit_id": null,
       "page_range": {
         "start": null,
@@ -5712,32 +5814,38 @@
         "evidence": {
           "numeric": {},
           "numeric_reason": "",
-          "proof_process": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 |N(v)|=k；称 {x,y,z}⊆V 为一个三角形，若 xy、yz、zx 都是 E 的边。（依据：stmt:000053、stmt:000005、stmt:000002、stmt:000003）\n2. 范围：简单图每个顶点至多有 n−1 个邻点，故 k ≤ n−1；与 k > n/2 合起来得 n/2 < n−1，即 n > 2，故 n ≥ 3，且因 k 为正整数有 k ≥ 1。（依据：stmt:000053）\n3. 对边 uv∈E：w∈N(u)∩N(v) 当且仅当 uw∈E、vw∈E，即 {u,v,w} 三边齐。又因 G 无自环，u∉N(u)、v∉N(v)，故 N(u)∩N(v) 中的元素都不等于 u、v，且 uv∈E 蕴含 u≠v。于是含 uv 的三角形与集合 N(u)∩N(v) 一一对应，含 uv 的三角形个数等于 |N(u)∩N(v)|。（依据：stmt:000005）\n4. 对边 uv∈E：由 uv∈E 有 v∈N(u)、u∈N(v)，故 N(u)∩N(v) = (N(u)∖{v}) ∩ (N(v)∖{u})。两边集合 N(u)∖{v} 与 N(v)∖{u} 都是 V∖{u,v} 的子集，而 |V∖{u,v}| = n−2，且 |N(u)∖{v}| = |N(v)∖{u}| = k−1。两个子集之交至少 (k−1)+(k−1)−(n−2) = 2k−n 个元素，即 |N(u)∩N(v)| ≥ 2k−n。（依据：stmt:000053）\n5. 由 k > n/2 得 2k−n > 0；2k−n 是整数，故 2k−n ≥ 1。结合第 3、4 步：每条边 uv∈E 落在至少 2k−n ≥ 1 个三角形中，这就证明了 (a)。（依据：stmt:000005）\n6. 连通性：任取不同顶点 x,y∈V。若 xy∈E 则 x,y 由长 1 的路相连；若 xy∉E，则 x∉N(x)、y∉N(y)、y∉N(x)、x∉N(y)，故 N(x)、N(y) 都是 V∖{x,y}（n−2 个元素）的子集，各含 k 个元素，于是 |N(x)∩N(y)| ≥ 2k−(n−2) = 2k−n+2 ≥ 3 > 0。取 w∈N(x)∩N(y)，得长 2 的路 x−w−y。所以任意两点都能由长度至多 2 的路相连，G 连通。（依据：stmt:000053）\n7. 无桥：设 e=uv∈E。由第 5 步存在 w∈N(u)∩N(v)（即 {u,v,w} 为三角形，且 w∉{u,v}）。任取 x,y∈V 及 G 中一条 x-y 路 P：若 P 不使用 e，则 P 已在 G−e 中；若 P 使用 e，则把其中使用 e 的那一步（u→v 或 v→u）替换为 u−w−v（或 v−w−u），得到一条不含 e 的 x-y 游走，游走中含一条 x-y 路，故 x、y 在 G−e 中仍连通。于是 G−e 连通对每条 e 成立，即 G 无桥。（依据：stmt:000005）\n8. 每顶点在三角形中：设 v∈V。由第 2 步 k ≥ 1，故存在 u∈N(v)，即 uv∈E；由第 5 步 uv 落在某个三角形 {u,v,w} 中，于是 v 属于该三角形。这就证明了 (b)。（依据：stmt:000005、stmt:000053）",
+          "proof_process": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 |N(v)|=k；称 {x,y,z}⊆V 为一个三角形，若 xy、yz、zx 都是 E 的边。（依据：stmt:000072、stmt:000005、stmt:000071、stmt:000003）\n2. 范围：简单图每个顶点至多有 n−1 个邻点，故 k ≤ n−1；与 k > n/2 合起来得 n/2 < n−1，即 n > 2，故 n ≥ 3，且因 k 为正整数有 k ≥ 1。（依据：stmt:000072）\n3. 对边 uv∈E：w∈N(u)∩N(v) 当且仅当 uw∈E、vw∈E，即 {u,v,w} 三边齐。又因 G 无自环，u∉N(u)、v∉N(v)，故 N(u)∩N(v) 中的元素都不等于 u、v，且 uv∈E 蕴含 u≠v。于是含 uv 的三角形与集合 N(u)∩N(v) 一一对应，含 uv 的三角形个数等于 |N(u)∩N(v)|。（依据：stmt:000005）\n4. 对边 uv∈E：由 uv∈E 有 v∈N(u)、u∈N(v)，故 N(u)∩N(v) = (N(u)∖{v}) ∩ (N(v)∖{u})。两边集合 N(u)∖{v} 与 N(v)∖{u} 都是 V∖{u,v} 的子集，而 |V∖{u,v}| = n−2，且 |N(u)∖{v}| = |N(v)∖{u}| = k−1。两个子集之交至少 (k−1)+(k−1)−(n−2) = 2k−n 个元素，即 |N(u)∩N(v)| ≥ 2k−n。（依据：stmt:000072）\n5. 由 k > n/2 得 2k−n > 0；2k−n 是整数，故 2k−n ≥ 1。结合第 3、4 步：每条边 uv∈E 落在至少 2k−n ≥ 1 个三角形中，这就证明了 (a)。（依据：stmt:000005）\n6. 连通性：任取不同顶点 x,y∈V。若 xy∈E 则 x,y 由长 1 的路相连；若 xy∉E，则 x∉N(x)、y∉N(y)、y∉N(x)、x∉N(y)，故 N(x)、N(y) 都是 V∖{x,y}（n−2 个元素）的子集，各含 k 个元素，于是 |N(x)∩N(y)| ≥ 2k−(n−2) = 2k−n+2 ≥ 3 > 0。取 w∈N(x)∩N(y)，得长 2 的路 x−w−y。所以任意两点都能由长度至多 2 的路相连，G 连通。（依据：stmt:000072）\n7. 无桥：设 e=uv∈E。由第 5 步存在 w∈N(u)∩N(v)（即 {u,v,w} 为三角形，且 w∉{u,v}）。任取 x,y∈V 及 G 中一条 x-y 路 P：若 P 不使用 e，则 P 已在 G−e 中；若 P 使用 e，则把其中使用 e 的那一步（u→v 或 v→u）替换为 u−w−v（或 v−w−u），得到一条不含 e 的 x-y 游走，游走中含一条 x-y 路，故 x、y 在 G−e 中仍连通。于是 G−e 连通对每条 e 成立，即 G 无桥。（依据：stmt:000005）\n8. 每顶点在三角形中：设 v∈V。由第 2 步 k ≥ 1，故存在 u∈N(v)，即 uv∈E；由第 5 步 uv 落在某个三角形 {u,v,w} 中，于是 v 属于该三角形。这就证明了 (b)。（依据：stmt:000005、stmt:000072）",
           "proof_source": "own",
           "reviewed_by": {
             "verifier": "V",
-            "verification_id": "u-000007",
+            "verification_id": "u-000038",
             "round": null,
             "verdict": "成立",
-            "evidence": "verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl#u-000007",
+            "evidence": "verifications/pending/63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1.jsonl#u-000038",
             "findings": [],
             "proof_no": 1,
-            "proof_sha256": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
-            "manuscript": "manuscripts/F/f-proof-000002.md",
+            "proof_sha256": "63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1",
+            "manuscript": "manuscripts/F/f-proof-000013.md",
             "manuscript_checked": true
           },
-          "reviewed_source": "",
+          "reviewed_source": "v",
           "formal": {},
           "formal_reason": "",
           "audited_by": {},
           "optimized_by_proof": {
-            "1": false
+            "1": true,
+            "2": false,
+            "3": false
           },
           "reviewed_by_proof": {
-            "1": true
+            "1": true,
+            "2": true,
+            "3": true
           },
           "reviewed_sha_by_proof": {
-            "1": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442"
+            "1": "63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1",
+            "2": "63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1",
+            "3": "10fb1461b316973be1db67ddcca4467850f57e8a90fdc75d69f43103dc9c1463"
           }
         },
         "voided_by": {},
@@ -5781,14 +5889,18 @@
         "t-000044"
       ],
       "proof_no": 1,
-      "proof_sha256": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
-      "manuscript_id": "000002",
+      "proof_sha256": "63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1",
+      "manuscript_id": "000013",
       "manuscript_family": "f-proof",
       "manuscripts": {
-        "1": "manuscripts/F/f-proof-000002.md"
+        "1": "manuscripts/F/f-proof-000013.md",
+        "2": "manuscripts/F/f-proof-000013.md",
+        "3": "manuscripts/B/b-proof-000099.md"
       },
       "manuscript_sha256": {
-        "1": "093545ede61195430cb3220393a4317d007b874d2b9884f267c949ee6816c66b"
+        "1": "b1304ae824603e11f6a72c84c2ddcd63bf89a3e99dfa4dbd49b8afeb092c401d",
+        "2": "b1304ae824603e11f6a72c84c2ddcd63bf89a3e99dfa4dbd49b8afeb092c401d",
+        "3": "f0c4c0f52532afb18cc42bdd41f24d02a207280f54a6d18ba35ba4c813a5d8a6"
       },
       "_grade_recomputed": {
         "checked": true,
@@ -5801,7 +5913,29 @@
         "basis": "verifications/pending/568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442.jsonl#u-000007",
         "proof_no": 1,
         "at": "2026-12-22T19:34:22+08:00"
-      }
+      },
+      "proofs": [
+        {
+          "proof_no": 2,
+          "text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 |N(v)|=k；称 {x,y,z}⊆V 为一个三角形，若 xy、yz、zx 都是 E 的边。（依据：stmt:000072、stmt:000005、stmt:000071、stmt:000003）\n2. 范围：简单图每个顶点至多有 n−1 个邻点，故 k ≤ n−1；与 k > n/2 合起来得 n/2 < n−1，即 n > 2，故 n ≥ 3，且因 k 为正整数有 k ≥ 1。（依据：stmt:000072）\n3. 对边 uv∈E：w∈N(u)∩N(v) 当且仅当 uw∈E、vw∈E，即 {u,v,w} 三边齐。又因 G 无自环，u∉N(u)、v∉N(v)，故 N(u)∩N(v) 中的元素都不等于 u、v，且 uv∈E 蕴含 u≠v。于是含 uv 的三角形与集合 N(u)∩N(v) 一一对应，含 uv 的三角形个数等于 |N(u)∩N(v)|。（依据：stmt:000005）\n4. 对边 uv∈E：由 uv∈E 有 v∈N(u)、u∈N(v)，故 N(u)∩N(v) = (N(u)∖{v}) ∩ (N(v)∖{u})。两边集合 N(u)∖{v} 与 N(v)∖{u} 都是 V∖{u,v} 的子集，而 |V∖{u,v}| = n−2，且 |N(u)∖{v}| = |N(v)∖{u}| = k−1。两个子集之交至少 (k−1)+(k−1)−(n−2) = 2k−n 个元素，即 |N(u)∩N(v)| ≥ 2k−n。（依据：stmt:000072）\n5. 由 k > n/2 得 2k−n > 0；2k−n 是整数，故 2k−n ≥ 1。结合第 3、4 步：每条边 uv∈E 落在至少 2k−n ≥ 1 个三角形中，这就证明了 (a)。（依据：stmt:000005）\n6. 连通性：任取不同顶点 x,y∈V。若 xy∈E 则 x,y 由长 1 的路相连；若 xy∉E，则 x∉N(x)、y∉N(y)、y∉N(x)、x∉N(y)，故 N(x)、N(y) 都是 V∖{x,y}（n−2 个元素）的子集，各含 k 个元素，于是 |N(x)∩N(y)| ≥ 2k−(n−2) = 2k−n+2 ≥ 3 > 0。取 w∈N(x)∩N(y)，得长 2 的路 x−w−y。所以任意两点都能由长度至多 2 的路相连，G 连通。（依据：stmt:000072）\n7. 无桥：设 e=uv∈E。由第 5 步存在 w∈N(u)∩N(v)（即 {u,v,w} 为三角形，且 w∉{u,v}）。任取 x,y∈V 及 G 中一条 x-y 路 P：若 P 不使用 e，则 P 已在 G−e 中；若 P 使用 e，则把其中使用 e 的那一步（u→v 或 v→u）替换为 u−w−v（或 v−w−u），得到一条不含 e 的 x-y 游走，游走中含一条 x-y 路，故 x、y 在 G−e 中仍连通。于是 G−e 连通对每条 e 成立，即 G 无桥。（依据：stmt:000005）\n8. 每顶点在三角形中：设 v∈V。由第 2 步 k ≥ 1，故存在 u∈N(v)，即 uv∈E；由第 5 步 uv 落在某个三角形 {u,v,w} 中，于是 v 属于该三角形。这就证明了 (b)。（依据：stmt:000005、stmt:000072）",
+          "proof_sha256": "63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1",
+          "created_at": "2026-12-23T09:04:59+08:00"
+        },
+        {
+          "proof_no": 3,
+          "text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 |N(v)|=k；称 {x,y,z}⊆V 为一个三角形，若 xy、yz、zx 都是 E 的边。（依据：stmt:000072、stmt:000005、stmt:000071、stmt:000003）\n2. 范围：简单图每个顶点至多有 n−1 个邻点，故 k ≤ n−1；与 k > n/2 合起来得 n/2 < n−1，即 n > 2，故 n ≥ 3，且因 k 为正整数有 k ≥ 1。（依据：stmt:000072）\n3. 对边 uv∈E：w∈N(u)∩N(v) 当且仅当 uw∈E、vw∈E，即 {u,v,w} 三边齐。又因 G 无自环，u∉N(u)、v∉N(v)，故 N(u)∩N(v) 中的元素都不等于 u、v，且 uv∈E 蕴含 u≠v。于是含 uv 的三角形与集合 N(u)∩N(v) 一一对应，含 uv 的三角形个数等于 |N(u)∩N(v)|。（依据：stmt:000005）\n4. 对边 uv∈E：由 uv∈E 有 v∈N(u)、u∈N(v)，故 N(u)∩N(v) = (N(u)∖{v}) ∩ (N(v)∖{u})。两边集合 N(u)∖{v} 与 N(v)∖{u} 都是 V∖{u,v} 的子集，而 |V∖{u,v}| = n−2，且 |N(u)∖{v}| = |N(v)∖{u}| = k−1。两个子集之交至少 (k−1)+(k−1)−(n−2) = 2k−n 个元素，即 |N(u)∩N(v)| ≥ 2k−n。（依据：stmt:000072）\n5. 由 k > n/2 两边乘 2 得 2k > n，故 2k−n > 0；又 2k−n 是整数，所以 2k−n ≥ 1。结合第 3、4 步即得：每条边 uv∈E 都落在至少 2k−n ≥ 1 个三角形中，这就证明了 (a)。（依据：stmt:000005）\n6. 连通性：任取不同顶点 x,y∈V。若 xy∈E 则 x,y 由长 1 的路相连；若 xy∉E，则 x∉N(x)、y∉N(y)、y∉N(x)、x∉N(y)，故 N(x)、N(y) 都是 V∖{x,y}（n−2 个元素）的子集，各含 k 个元素，于是 |N(x)∩N(y)| ≥ 2k−(n−2) = 2k−n+2 ≥ 3 > 0。取 w∈N(x)∩N(y)，得长 2 的路 x−w−y。所以任意两点都能由长度至多 2 的路相连，G 连通。（依据：stmt:000072）\n7. 无桥：设 e=uv∈E。由第 5 步存在 w∈N(u)∩N(v)（即 {u,v,w} 为三角形，且 w∉{u,v}）。任取 x,y∈V 及 G 中一条 x-y 路 P：若 P 不使用 e，则 P 已在 G−e 中；若 P 使用 e，则把其中使用 e 的那一步（u→v 或 v→u）替换为 u−w−v（或 v−w−u），得到一条不含 e 的 x-y 游走，游走中含一条 x-y 路，故 x、y 在 G−e 中仍连通。于是 G−e 连通对每条 e 成立，即 G 无桥。（依据：stmt:000005）\n8. 每顶点在三角形中：设 v∈V。由第 2 步 k ≥ 1，故存在 u∈N(v)，即 uv∈E；由第 5 步 uv 落在某个三角形 {u,v,w} 中，于是 v 属于该三角形。这就证明了 (b)。（依据：stmt:000005、stmt:000072）",
+          "proof_sha256": "10fb1461b316973be1db67ddcca4467850f57e8a90fdc75d69f43103dc9c1463",
+          "created_at": "2026-12-23T09:43:42+08:00"
+        }
+      ],
+      "proof_history": [
+        {
+          "text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 |N(v)|=k；称 {x,y,z}⊆V 为一个三角形，若 xy、yz、zx 都是 E 的边。（依据：stmt:000053、stmt:000005、stmt:000002、stmt:000003）\n2. 范围：简单图每个顶点至多有 n−1 个邻点，故 k ≤ n−1；与 k > n/2 合起来得 n/2 < n−1，即 n > 2，故 n ≥ 3，且因 k 为正整数有 k ≥ 1。（依据：stmt:000053）\n3. 对边 uv∈E：w∈N(u)∩N(v) 当且仅当 uw∈E、vw∈E，即 {u,v,w} 三边齐。又因 G 无自环，u∉N(u)、v∉N(v)，故 N(u)∩N(v) 中的元素都不等于 u、v，且 uv∈E 蕴含 u≠v。于是含 uv 的三角形与集合 N(u)∩N(v) 一一对应，含 uv 的三角形个数等于 |N(u)∩N(v)|。（依据：stmt:000005）\n4. 对边 uv∈E：由 uv∈E 有 v∈N(u)、u∈N(v)，故 N(u)∩N(v) = (N(u)∖{v}) ∩ (N(v)∖{u})。两边集合 N(u)∖{v} 与 N(v)∖{u} 都是 V∖{u,v} 的子集，而 |V∖{u,v}| = n−2，且 |N(u)∖{v}| = |N(v)∖{u}| = k−1。两个子集之交至少 (k−1)+(k−1)−(n−2) = 2k−n 个元素，即 |N(u)∩N(v)| ≥ 2k−n。（依据：stmt:000053）\n5. 由 k > n/2 得 2k−n > 0；2k−n 是整数，故 2k−n ≥ 1。结合第 3、4 步：每条边 uv∈E 落在至少 2k−n ≥ 1 个三角形中，这就证明了 (a)。（依据：stmt:000005）\n6. 连通性：任取不同顶点 x,y∈V。若 xy∈E 则 x,y 由长 1 的路相连；若 xy∉E，则 x∉N(x)、y∉N(y)、y∉N(x)、x∉N(y)，故 N(x)、N(y) 都是 V∖{x,y}（n−2 个元素）的子集，各含 k 个元素，于是 |N(x)∩N(y)| ≥ 2k−(n−2) = 2k−n+2 ≥ 3 > 0。取 w∈N(x)∩N(y)，得长 2 的路 x−w−y。所以任意两点都能由长度至多 2 的路相连，G 连通。（依据：stmt:000053）\n7. 无桥：设 e=uv∈E。由第 5 步存在 w∈N(u)∩N(v)（即 {u,v,w} 为三角形，且 w∉{u,v}）。任取 x,y∈V 及 G 中一条 x-y 路 P：若 P 不使用 e，则 P 已在 G−e 中；若 P 使用 e，则把其中使用 e 的那一步（u→v 或 v→u）替换为 u−w−v（或 v−w−u），得到一条不含 e 的 x-y 游走，游走中含一条 x-y 路，故 x、y 在 G−e 中仍连通。于是 G−e 连通对每条 e 成立，即 G 无桥。（依据：stmt:000005）\n8. 每顶点在三角形中：设 v∈V。由第 2 步 k ≥ 1，故存在 u∈N(v)，即 uv∈E；由第 5 步 uv 落在某个三角形 {u,v,w} 中，于是 v 属于该三角形。这就证明了 (b)。（依据：stmt:000005、stmt:000053）",
+          "sha": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
+          "at": "2026-12-23T09:29:48+08:00",
+          "replaced_by": "63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1"
+        }
+      ]
     },
     {
       "stmt_id": "000067",
@@ -5810,7 +5944,7 @@
       "label": "k>n/2 的 k-正则图的全局三角定向存在性",
       "statement_text": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。",
       "statement_full": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。",
-      "proof_text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）",
+      "proof_text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000072）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）",
       "source_lit_id": null,
       "page_range": {
         "start": null,
@@ -5833,32 +5967,38 @@
         "evidence": {
           "numeric": {},
           "numeric_reason": "",
-          "proof_process": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）",
+          "proof_process": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000072）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）",
           "proof_source": "own",
           "reviewed_by": {
             "verifier": "V",
-            "verification_id": "u-000009",
+            "verification_id": "u-000035",
             "round": null,
             "verdict": "成立",
-            "evidence": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+            "evidence": "verifications/pending/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.jsonl#u-000035",
             "findings": [],
             "proof_no": 1,
-            "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
-            "manuscript": "manuscripts/F/f-proof-000003.md",
+            "proof_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+            "manuscript": "manuscripts/F/f-proof-000012.md",
             "manuscript_checked": true
           },
-          "reviewed_source": "",
+          "reviewed_source": "v",
           "formal": {},
           "formal_reason": "",
           "audited_by": {},
           "optimized_by_proof": {
-            "1": false
+            "1": true,
+            "2": false,
+            "3": false
           },
           "reviewed_by_proof": {
-            "1": true
+            "1": true,
+            "2": true,
+            "3": true
           },
           "reviewed_sha_by_proof": {
-            "1": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8"
+            "1": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+            "2": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+            "3": "dd4969847e3e60e26ab6a25dffd5c4fc18170646d30dd8b4305c1ef7142681d3"
           }
         },
         "voided_by": {},
@@ -5901,14 +6041,18 @@
         "t-000276"
       ],
       "proof_no": 1,
-      "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
-      "manuscript_id": "000003",
+      "proof_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+      "manuscript_id": "000012",
       "manuscript_family": "f-proof",
       "manuscripts": {
-        "1": "manuscripts/F/f-proof-000003.md"
+        "1": "manuscripts/F/f-proof-000012.md",
+        "2": "manuscripts/F/f-proof-000012.md",
+        "3": "manuscripts/B/b-proof-000100.md"
       },
       "manuscript_sha256": {
-        "1": "6d6769c94ede51745dc2912578d66cb63c218bbc6e84790f296b4f45e7047f44"
+        "1": "97a51c69fce33dccb1da75a793fbd68718bc396d60b364ede08fe1e32f4c3f59",
+        "2": "97a51c69fce33dccb1da75a793fbd68718bc396d60b364ede08fe1e32f4c3f59",
+        "3": "b61b476115f5b2d1b87ee211a13323fb05346eda5c72f49d0ad6ff9f37f0463e"
       },
       "_grade_recomputed": {
         "checked": true,
@@ -5921,7 +6065,29 @@
         "basis": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
         "proof_no": 1,
         "at": "2026-12-22T19:48:16+08:00"
-      }
+      },
+      "proofs": [
+        {
+          "proof_no": 2,
+          "text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000072）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）",
+          "proof_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+          "created_at": "2026-12-23T09:06:28+08:00"
+        },
+        {
+          "proof_no": 3,
+          "text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。由于 n 是正整数，G 的顶点集 V 有限，故 G 是有限图；又由假设，G 是无向简单图。（依据：stmt:000072）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）",
+          "proof_sha256": "dd4969847e3e60e26ab6a25dffd5c4fc18170646d30dd8b4305c1ef7142681d3",
+          "created_at": "2026-12-23T10:12:52+08:00"
+        }
+      ],
+      "proof_history": [
+        {
+          "text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）",
+          "sha": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+          "at": "2026-12-23T10:41:59+08:00",
+          "replaced_by": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99"
+        }
+      ]
     },
     {
       "stmt_id": "000068",
@@ -5930,7 +6096,7 @@
       "label": "存在无全局三角定向的连通无桥 k-正则图",
       "statement_text": "设 n 为整数且 n ≥ 4，k 为整数满足 2 ≤ k ≤ n/2 且 nk 为偶数。则存在 n 个顶点的简单、连通、无桥的 k-正则无向图 G，使 G 的某个顶点不属于 G 的任何三角形（等价地，该顶点的邻集是独立集）；从而 G 没有全局三角定向，即不存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。",
       "statement_full": "设 n 为整数且 n ≥ 4，k 为整数满足 2 ≤ k ≤ n/2 且 nk 为偶数。则存在 n 个顶点的简单、连通、无桥的 k-正则无向图 G，使 G 的某个顶点不属于 G 的任何三角形（等价地，该顶点的邻集是独立集）；从而 G 没有全局三角定向，即不存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。",
-      "proof_text": "1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000002、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000053）\n2. 情形一：n 为偶数。令 m=n/2。由 n≥4 得 m≥2；由 k≤n/2 得 k≤m。取两个互不相交的集合 A={a_i : i∈Z_m} 与 B={b_i : i∈Z_m}，令 G1 的顶点集为 A∪B（|A∪B|=2m=n），边集 E(G1)={{a_i,b_{i+j}} : i∈Z_m，j=0,1,…,k−1}，下标模 m。因 0≤j≤k−1≤m−1，各 j=0,…,k−1 是模 m 两两不同的剩余类，故边集有定义。（依据：stmt:000053）\n3. G1 是简单图且是 k-正则图：若 {a_i,b_{i+j}}={a_{i'},b_{i'+j'}}，由 A∩B=∅ 得 i≡i' 且 i+j≡i'+j' (mod m)，从而 j≡j' (mod m)，再由 0≤j,j'≤m−1 得 j=j'；故不同 (i,j) 给出不同的边，每条边连接 A 与 B 中各一点，无自环、无重边，G1 简单。对每个 i，a_i 的邻点为 b_i,…,b_{i+k−1} 共 k 个互异顶点；对每个 t，b_t 的邻点为 a_{t−j}（j=0,…,k−1）共 k 个互异顶点；故每个顶点度数为 k，G1 是 k-正则图。（依据：stmt:000053）\n4. G1 连通：因 k≥2，j=0 与 j=1 都在取值范围内，故对每个 i∈Z_m 有边 a_i b_i 与 a_i b_{i+1}；于是 a_i—b_{i+1}—a_{i+1} 是连结 a_i 与 a_{i+1} 的路。沿 i=0,1,…,m−1 依次连结，所有 a_i 属于同一连通分支；又每个 b_i 与 a_i 相邻，故全部 2m 个顶点属于同一连通分支，G1 连通。（依据：stmt:000053）\n5. G1 无三角形：G1 的每条边都恰有一个端点在 A、一个端点在 B，故 A 内、B 内都没有边。若三点集 {x,y,z} 两两相邻，则其中至少两点同属 A 或同属 B（三个顶点只落在 A、B 两类中），与 A 内、B 内无边矛盾。故 G1 不含三角形，从而 G1 的每个顶点都不属于任何三角形。（依据：stmt:000005）\n6. G1 无桥：设 e 是 G1 的任一边，可记 e=uv，u∈A，v∈B。反设 e 是桥，则 G1−e 不连通；删去一条边至多使连通分支数增加 1，故 G1−e 恰有两个连通分支。取含 u 的分支 C（顶点集也记为 C），则 v∉C。记 X=C∩A，Y=C∩B。因 C 是 G1−e 的连通分支，C 中顶点在 G1−e 中的邻点都仍在 C 中：每个 x∈X∖{u} 的度数为 k，u 的度数为 k−1，故 X 中各点在 G1−e[C] 中的度数和为 k|X|−1；每个 y∈Y 都有 y≠v，故 Y 中各点在 G1−e[C] 中的度数和为 k|Y|。另一方面 G1−e[C] 的每条边恰有一个端点在 X、一个端点在 Y（G1 的部为 A、B），故这两个度数和都等于 |E(G1−e[C])|。于是 k|X|−1=k|Y|，即 k(|X|−|Y|)=1，与 k≥2 矛盾。故 e 不是桥；由 e 任意，G1 无桥。（依据：stmt:000053）\n7. 情形二：n 为奇数、k 为偶数且 n≥3k−2。令 O={1,3,…,k−1}（k 为偶数，故 |O|=k/2），置 S={±a mod n : a∈O}⊆Z_n。整数集合 {±1,±3,…,±(k−1)} 含 k 个两两不同的非零整数，任意两者的差的绝对值不超过 2(k−1)=2k−2<n（因 n≥3k−2>2k−2）；故这 k 个整数模 n 的剩余类两两不同，且都不等于 0（因 0<|±a|≤k−1<n）；所以 |S|=k 且 0∉S。定义图 G2：顶点集为 Z_n，两顶点 x,y 相邻当且仅当 x−y∈S。由 S=−S 及 0∉S，该关系对称且无自环，给出简单无向图；对每个 x，其邻点为 x+s（s∈S），共 k 个互异顶点，故 G2 是 k-正则图。（依据：stmt:000053）\n8. G2 连通：k 为偶数且 k≥2，故 1∈O，于是 1∈S。对每个 x∈Z_n 有边 x~(x+1)，故 0,1,…,n−1 依次相连，G2 连通。（依据：stmt:000053）\n9. G2 无桥：设 e 是 G2 的任一边，反设 e 是桥，取 G2−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G2−e 中的边都留在 C 内。于是 C 中各点在 G2−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G2−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G2 无桥。（依据：stmt:000053）\n10. G2 无三角形：反设 x,y,z 是 G2 中两两相邻的三个互异顶点。令 α=y−x，β=z−y，γ=x−z（在 Z_n 中），则 α,β,γ∈S 且 α+β+γ=0（在 Z_n 中）。取整数 α',β',γ'，使 α'≡α、β'≡β、γ'≡γ (mod n) 且 α',β',γ'∈{±1,±3,…,±(k−1)}（由 S 的定义可取）。则 α'+β'+γ'≡0 (mod n)；三个奇数之和为奇数；又 |α'+β'+γ'|≤3(k−1)=3k−3<n（因 n≥3k−2）。绝对值小于 n 且模 n 为 0 的整数只有 0，故 α'+β'+γ'=0，与它为奇数矛盾。故 G2 不含三角形，从而 G2 的每个顶点不属于任何三角形。（依据：stmt:000005）\n11. 情形三：n 为奇数、k 为偶数且 k≥4，2k+1≤n≤3k−3。令 r=n−2k，s=(r−1)/2。因 r=n−2k≥1 为奇数（奇数减偶数），故 s≥0 为整数；又 r≤k−3，故 2s=r−1≤k−4，即 2s+1≤k−3<k。构造 G3：顶点集 V={v}⊔A⊔U⊔B，其中 A={a_i : i∈Z_k}，B={b_i : i∈Z_k}，U={u_j : j∈Z_{2s}}（s=0 时 U=∅，指标集 Z_0 为空），四部分两两不交；|V|=1+k+k+2s=2k+2s+1=2k+r=n。边集由四类构成：(i) v a_i（所有 i∈Z_k）；(ii) u_j a_i（所有 j∈Z_{2s}、i∈Z_k；s=0 时此类无边）；(iii) a_i b_{i+t}（所有 i∈Z_k、t=0,1,…,k−2s−2）；(iv) b_i b_{i+ℓ}（所有 i∈Z_k、ℓ∈{1,…,s}∪{−1,…,−s}∪{k/2}；s=0 时只取 ℓ=k/2）。（依据：stmt:000053）\n12. G3 是简单图。四类边的端点类型分别是 v–A、U–A、A–B、B–B，彼此不同，故不同类的边互不重合；各类边的两端都是不同的顶点（类 (iv) 见下），无自环。类 (iii)：t 的取值集合 T={0,1,…,k−2s−2} 含 |T|=k−2s−1≥3 个元素（因 2s≤k−4），且 0≤t≤k−2<k，故 T 中元素模 k 两两不同；于是对每个 i，a_i 在 B 中的邻点 b_{i+t}（t∈T）两两不同；若 a_i b_{i+t}=a_{i'}b_{i'+t'}，则由 A∩B=∅ 得 i≡i' 与 i+t≡i'+t' (mod k)，故 t≡t' (mod k)，再由 0≤t,t'<k 得 t=t'，故类 (iii) 的边两两不同。类 (iv)：记步长集 L={±1,…,±s}∪{k/2}（模 k）。k 为偶数且 k≥4 ⇒ k/2 是满足 0<k/2<k 的整数，故 k/2≢0 (mod k)。当 s=0 时 L={k/2}，是 1 个非零剩余类，|L|=1=2s+1；当 s≥1 时，由 2s≤k−4 得 1≤s≤k/2−2<k/2，故对 1≤ℓ≤s：0<ℓ<k 且 0<2ℓ≤2s<k ⇒ ℓ≢−ℓ (mod k)，ℓ≢0 且 −ℓ≢0 (mod k)，又 0<k/2−ℓ<k/2<k 与 0<k/2+ℓ<k ⇒ k/2≢±ℓ (mod k)；故 ±1,…,±s 与 k/2 是 2s+1 个模 k 两两不同且非零的剩余类，|L|=2s+1。综上，两种情形下 L 都是 2s+1 个模 k 两两不同且非零的剩余类。于是对每个 i，b_i 在 B 中的邻点 b_{i+ℓ}（ℓ∈L）是 2s+1 个互不相同的顶点，且都不等于 b_i（因 ℓ≢0 mod k）；若 {b_i,b_{i+ℓ}}={b_{i'},b_{i'+ℓ'}}（ℓ,ℓ'∈L），则 i'≡i 且 ℓ'≡ℓ，或 i'≡i+ℓ 且 i'+ℓ'≡i 即 ℓ'≡−ℓ；两种情形给出同一对顶点，故类 (iv) 无重边、无自环。综上 G3 是简单图。（依据：stmt:000053）\n13. G3 是 k-正则图。逐点统计度数：v 由 (i) 的邻点恰为所有 a_i（k 个），度数为 k；a_i 的邻点来自 (i) 的 v（1 个）、(ii) 的全体 u_j（2s 个）、(iii) 的 b_{i+t}（t∈T，k−2s−1 个），三组分别落在 {v}、U、B 中，两两不交且组内顶点互异，故度数为 1+2s+(k−2s−1)=k；u_j 由 (ii) 的邻点恰为全体 a_i（k 个），其余三类边端点不含 u_j，度数为 k；b_i 由 (iii) 在 A 中的邻点为 a_{i−t}（t∈T）共 k−2s−1 个互异顶点，由 (iv) 在 B 中的邻点为 b_{i+ℓ}（ℓ∈L）共 2s+1 个互异顶点，且 A∩B=∅，故度数为 (k−2s−1)+(2s+1)=k。故 G3 每个顶点度数都等于 k。（依据：stmt:000053）\n14. G3 连通：由 (i)，v 与每个 a_i 相邻；由 (ii)，每个 u_j 与 a_0 相邻；由 (iii)，取 t=0（因 |T|=k−2s−1≥3，故 0∈T），得 b_i 与 a_i 相邻。故 u_j—a_0—v、b_i—a_i—v 都是 G3 中的路，所有顶点都在 v 的连通分支内，G3 连通。（依据：stmt:000053）\n15. G3 无桥：反设 e 是 G3 的一条桥，取 G3−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G3−e 中的边都留在 C 内。于是 C 中各点在 G3−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G3−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G3 无桥。（依据：stmt:000053）\n16. G3 的顶点 v 不属于任何三角形：由边的定义，以 v 为端点的边只有 (i) 类的 v a_i，故 N(v)=A={a_i : i∈Z_k}。A 是独立集：四类边 (i)–(iv) 中没有一条两端都在 A 内——(i) 两端为 v 与 a_i（v∉A），(ii) 两端为 u_j 与 a_i（u_j∈U），(iii) 两端为 a_i 与 b_{i+t}（b_{i+t}∈B），(iv) 两端都在 B 内。若 v 属于某个三角形 {v,x,y}，则 x,y∈N(v)=A 且 xy 是 G3 的边，与 A 是独立集矛盾。故 v 不属于 G3 的任何三角形。（依据：stmt:000005、stmt:000047）\n17. 覆盖性：设 n≥4、2≤k≤n/2、nk 为偶数。若 n 为偶数：m=n/2≥2 且 2≤k≤n/2=m，故情形一（G1）适用，给出 n 顶点简单连通无桥 k-正则图且无三角形。若 n 为奇数：由 nk 为偶数得 k 为偶数；由 k≤n/2 与 n 为奇数得 k≤(n−1)/2，即 2k+1≤n。若 n≥3k−2，则情形二（G2）的条件（n 奇、k 偶且 k≥2、n≥3k−2）全部满足，适用；若 n<3k−2，即 n≤3k−3，则 2k+1≤n≤3k−3，由 2k+1≤3k−3 得 k≥4，连同 k 为偶数，情形三（G3）的条件全部满足，适用。子情形 n≥3k−2 与 n≤3k−3 互斥且穷尽。故对一切满足题设的 (n,k)，情形一、二、三中至少有一个适用。（依据：stmt:000053）\n18. 结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情形一、二：G1、G2 不含三角形，任取顶点即可；情形三：取 v）。由 stmt:000064：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。已有一个顶点不属于任何三角形，故右端不成立，从而左端不成立：不存在 G 的定向 D 使 G 的每个顶点属于 D 的某个有向 3-圈，即 G 没有全局三角定向。命题得证。（依据：stmt:000064、stmt:000049、stmt:000002）",
+      "proof_text": "1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000071、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000072）\n2. 情形一：n 为偶数。令 m=n/2。由 n≥4 得 m≥2；由 k≤n/2 得 k≤m。取两个互不相交的集合 A={a_i : i∈Z_m} 与 B={b_i : i∈Z_m}，令 G1 的顶点集为 A∪B（|A∪B|=2m=n），边集 E(G1)={{a_i,b_{i+j}} : i∈Z_m，j=0,1,…,k−1}，下标模 m。因 0≤j≤k−1≤m−1，各 j=0,…,k−1 是模 m 两两不同的剩余类，故边集有定义。（依据：stmt:000072）\n3. G1 是简单图且是 k-正则图：若 {a_i,b_{i+j}}={a_{i'},b_{i'+j'}}，由 A∩B=∅ 得 i≡i' 且 i+j≡i'+j' (mod m)，从而 j≡j' (mod m)，再由 0≤j,j'≤m−1 得 j=j'；故不同 (i,j) 给出不同的边，每条边连接 A 与 B 中各一点，无自环、无重边，G1 简单。对每个 i，a_i 的邻点为 b_i,…,b_{i+k−1} 共 k 个互异顶点；对每个 t，b_t 的邻点为 a_{t−j}（j=0,…,k−1）共 k 个互异顶点；故每个顶点度数为 k，G1 是 k-正则图。（依据：stmt:000072）\n4. G1 连通：因 k≥2，j=0 与 j=1 都在取值范围内，故对每个 i∈Z_m 有边 a_i b_i 与 a_i b_{i+1}；于是 a_i—b_{i+1}—a_{i+1} 是连结 a_i 与 a_{i+1} 的路。沿 i=0,1,…,m−1 依次连结，所有 a_i 属于同一连通分支；又每个 b_i 与 a_i 相邻，故全部 2m 个顶点属于同一连通分支，G1 连通。（依据：stmt:000072）\n5. G1 无三角形：G1 的每条边都恰有一个端点在 A、一个端点在 B，故 A 内、B 内都没有边。若三点集 {x,y,z} 两两相邻，则其中至少两点同属 A 或同属 B（三个顶点只落在 A、B 两类中），与 A 内、B 内无边矛盾。故 G1 不含三角形，从而 G1 的每个顶点都不属于任何三角形。（依据：stmt:000005）\n6. G1 无桥：设 e 是 G1 的任一边，可记 e=uv，u∈A，v∈B。反设 e 是桥，则 G1−e 不连通；删去一条边至多使连通分支数增加 1，故 G1−e 恰有两个连通分支。取含 u 的分支 C（顶点集也记为 C），则 v∉C。记 X=C∩A，Y=C∩B。因 C 是 G1−e 的连通分支，C 中顶点在 G1−e 中的邻点都仍在 C 中：每个 x∈X∖{u} 的度数为 k，u 的度数为 k−1，故 X 中各点在 G1−e[C] 中的度数和为 k|X|−1；每个 y∈Y 都有 y≠v，故 Y 中各点在 G1−e[C] 中的度数和为 k|Y|。另一方面 G1−e[C] 的每条边恰有一个端点在 X、一个端点在 Y（G1 的部为 A、B），故这两个度数和都等于 |E(G1−e[C])|。于是 k|X|−1=k|Y|，即 k(|X|−|Y|)=1，与 k≥2 矛盾。故 e 不是桥；由 e 任意，G1 无桥。（依据：stmt:000072）\n7. 情形二：n 为奇数、k 为偶数且 n≥3k−2。令 O={1,3,…,k−1}（k 为偶数，故 |O|=k/2），置 S={±a mod n : a∈O}⊆Z_n。整数集合 {±1,±3,…,±(k−1)} 含 k 个两两不同的非零整数，任意两者的差的绝对值不超过 2(k−1)=2k−2<n（因 n≥3k−2>2k−2）；故这 k 个整数模 n 的剩余类两两不同，且都不等于 0（因 0<|±a|≤k−1<n）；所以 |S|=k 且 0∉S。定义图 G2：顶点集为 Z_n，两顶点 x,y 相邻当且仅当 x−y∈S。由 S=−S 及 0∉S，该关系对称且无自环，给出简单无向图；对每个 x，其邻点为 x+s（s∈S），共 k 个互异顶点，故 G2 是 k-正则图。（依据：stmt:000072）\n8. G2 连通：k 为偶数且 k≥2，故 1∈O，于是 1∈S。对每个 x∈Z_n 有边 x~(x+1)，故 0,1,…,n−1 依次相连，G2 连通。（依据：stmt:000072）\n9. G2 无桥：设 e 是 G2 的任一边，反设 e 是桥，取 G2−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G2−e 中的边都留在 C 内。于是 C 中各点在 G2−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G2−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G2 无桥。（依据：stmt:000072）\n10. G2 无三角形：反设 x,y,z 是 G2 中两两相邻的三个互异顶点。令 α=y−x，β=z−y，γ=x−z（在 Z_n 中），则 α,β,γ∈S 且 α+β+γ=0（在 Z_n 中）。取整数 α',β',γ'，使 α'≡α、β'≡β、γ'≡γ (mod n) 且 α',β',γ'∈{±1,±3,…,±(k−1)}（由 S 的定义可取）。则 α'+β'+γ'≡0 (mod n)；三个奇数之和为奇数；又 |α'+β'+γ'|≤3(k−1)=3k−3<n（因 n≥3k−2）。绝对值小于 n 且模 n 为 0 的整数只有 0，故 α'+β'+γ'=0，与它为奇数矛盾。故 G2 不含三角形，从而 G2 的每个顶点不属于任何三角形。（依据：stmt:000005）\n11. 情形三：n 为奇数、k 为偶数且 k≥4，2k+1≤n≤3k−3。令 r=n−2k，s=(r−1)/2。因 r=n−2k≥1 为奇数（奇数减偶数），故 s≥0 为整数；又 r≤k−3，故 2s=r−1≤k−4，即 2s+1≤k−3<k。构造 G3：顶点集 V={v}⊔A⊔U⊔B，其中 A={a_i : i∈Z_k}，B={b_i : i∈Z_k}，U={u_j : j∈Z_{2s}}（s=0 时 U=∅，指标集 Z_0 为空），四部分两两不交；|V|=1+k+k+2s=2k+2s+1=2k+r=n。边集由四类构成：(i) v a_i（所有 i∈Z_k）；(ii) u_j a_i（所有 j∈Z_{2s}、i∈Z_k；s=0 时此类无边）；(iii) a_i b_{i+t}（所有 i∈Z_k、t=0,1,…,k−2s−2）；(iv) b_i b_{i+ℓ}（所有 i∈Z_k、ℓ∈{1,…,s}∪{−1,…,−s}∪{k/2}；s=0 时只取 ℓ=k/2）。（依据：stmt:000072）\n12. G3 是简单图。四类边的端点类型分别是 v–A、U–A、A–B、B–B，彼此不同，故不同类的边互不重合；各类边的两端都是不同的顶点（类 (iv) 见下），无自环。类 (iii)：t 的取值集合 T={0,1,…,k−2s−2} 含 |T|=k−2s−1≥3 个元素（因 2s≤k−4），且 0≤t≤k−2<k，故 T 中元素模 k 两两不同；于是对每个 i，a_i 在 B 中的邻点 b_{i+t}（t∈T）两两不同；若 a_i b_{i+t}=a_{i'}b_{i'+t'}，则由 A∩B=∅ 得 i≡i' 与 i+t≡i'+t' (mod k)，故 t≡t' (mod k)，再由 0≤t,t'<k 得 t=t'，故类 (iii) 的边两两不同。类 (iv)：记步长集 L={±1,…,±s}∪{k/2}（模 k）。k 为偶数且 k≥4 ⇒ k/2 是满足 0<k/2<k 的整数，故 k/2≢0 (mod k)。当 s=0 时 L={k/2}，是 1 个非零剩余类，|L|=1=2s+1；当 s≥1 时，由 2s≤k−4 得 1≤s≤k/2−2<k/2，故对 1≤ℓ≤s：0<ℓ<k 且 0<2ℓ≤2s<k ⇒ ℓ≢−ℓ (mod k)，ℓ≢0 且 −ℓ≢0 (mod k)，又 0<k/2−ℓ<k/2<k 与 0<k/2+ℓ<k ⇒ k/2≢±ℓ (mod k)；故 ±1,…,±s 与 k/2 是 2s+1 个模 k 两两不同且非零的剩余类，|L|=2s+1。综上，两种情形下 L 都是 2s+1 个模 k 两两不同且非零的剩余类。于是对每个 i，b_i 在 B 中的邻点 b_{i+ℓ}（ℓ∈L）是 2s+1 个互不相同的顶点，且都不等于 b_i（因 ℓ≢0 mod k）；若 {b_i,b_{i+ℓ}}={b_{i'},b_{i'+ℓ'}}（ℓ,ℓ'∈L），则 i'≡i 且 ℓ'≡ℓ，或 i'≡i+ℓ 且 i'+ℓ'≡i 即 ℓ'≡−ℓ；两种情形给出同一对顶点，故类 (iv) 无重边、无自环。综上 G3 是简单图。（依据：stmt:000072）\n13. G3 是 k-正则图。逐点统计度数：v 由 (i) 的邻点恰为所有 a_i（k 个），度数为 k；a_i 的邻点来自 (i) 的 v（1 个）、(ii) 的全体 u_j（2s 个）、(iii) 的 b_{i+t}（t∈T，k−2s−1 个），三组分别落在 {v}、U、B 中，两两不交且组内顶点互异，故度数为 1+2s+(k−2s−1)=k；u_j 由 (ii) 的邻点恰为全体 a_i（k 个），其余三类边端点不含 u_j，度数为 k；b_i 由 (iii) 在 A 中的邻点为 a_{i−t}（t∈T）共 k−2s−1 个互异顶点，由 (iv) 在 B 中的邻点为 b_{i+ℓ}（ℓ∈L）共 2s+1 个互异顶点，且 A∩B=∅，故度数为 (k−2s−1)+(2s+1)=k。故 G3 每个顶点度数都等于 k。（依据：stmt:000072）\n14. G3 连通：由 (i)，v 与每个 a_i 相邻；由 (ii)，每个 u_j 与 a_0 相邻；由 (iii)，取 t=0（因 |T|=k−2s−1≥3，故 0∈T），得 b_i 与 a_i 相邻。故 u_j—a_0—v、b_i—a_i—v 都是 G3 中的路，所有顶点都在 v 的连通分支内，G3 连通。（依据：stmt:000072）\n15. G3 无桥：反设 e 是 G3 的一条桥，取 G3−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G3−e 中的边都留在 C 内。于是 C 中各点在 G3−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G3−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G3 无桥。（依据：stmt:000072）\n16. G3 的顶点 v 不属于任何三角形：由边的定义，以 v 为端点的边只有 (i) 类的 v a_i，故 N(v)=A={a_i : i∈Z_k}。A 是独立集：四类边 (i)–(iv) 中没有一条两端都在 A 内——(i) 两端为 v 与 a_i（v∉A），(ii) 两端为 u_j 与 a_i（u_j∈U），(iii) 两端为 a_i 与 b_{i+t}（b_{i+t}∈B），(iv) 两端都在 B 内。若 v 属于某个三角形 {v,x,y}，则 x,y∈N(v)=A 且 xy 是 G3 的边，与 A 是独立集矛盾。故 v 不属于 G3 的任何三角形。（依据：stmt:000005、stmt:000047）\n17. 覆盖性：设 n≥4、2≤k≤n/2、nk 为偶数。若 n 为偶数：m=n/2≥2 且 2≤k≤n/2=m，故情形一（G1）适用，给出 n 顶点简单连通无桥 k-正则图且无三角形。若 n 为奇数：由 nk 为偶数得 k 为偶数；由 k≤n/2 与 n 为奇数得 k≤(n−1)/2，即 2k+1≤n。若 n≥3k−2，则情形二（G2）的条件（n 奇、k 偶且 k≥2、n≥3k−2）全部满足，适用；若 n<3k−2，即 n≤3k−3，则 2k+1≤n≤3k−3，由 2k+1≤3k−3 得 k≥4，连同 k 为偶数，情形三（G3）的条件全部满足，适用。子情形 n≥3k−2 与 n≤3k−3 互斥且穷尽。故对一切满足题设的 (n,k)，情形一、二、三中至少有一个适用。（依据：stmt:000072）\n18. 结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情形一、二：G1、G2 不含三角形，任取顶点即可；情形三：取 v）。由 stmt:000064：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。已有一个顶点不属于任何三角形，故右端不成立，从而左端不成立：不存在 G 的定向 D 使 G 的每个顶点属于 D 的某个有向 3-圈，即 G 没有全局三角定向。命题得证。（依据：stmt:000064、stmt:000049、stmt:000071）",
       "source_lit_id": null,
       "page_range": {
         "start": null,
@@ -5953,32 +6119,38 @@
         "evidence": {
           "numeric": {},
           "numeric_reason": "",
-          "proof_process": "1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000002、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000053）\n2. 情形一：n 为偶数。令 m=n/2。由 n≥4 得 m≥2；由 k≤n/2 得 k≤m。取两个互不相交的集合 A={a_i : i∈Z_m} 与 B={b_i : i∈Z_m}，令 G1 的顶点集为 A∪B（|A∪B|=2m=n），边集 E(G1)={{a_i,b_{i+j}} : i∈Z_m，j=0,1,…,k−1}，下标模 m。因 0≤j≤k−1≤m−1，各 j=0,…,k−1 是模 m 两两不同的剩余类，故边集有定义。（依据：stmt:000053）\n3. G1 是简单图且是 k-正则图：若 {a_i,b_{i+j}}={a_{i'},b_{i'+j'}}，由 A∩B=∅ 得 i≡i' 且 i+j≡i'+j' (mod m)，从而 j≡j' (mod m)，再由 0≤j,j'≤m−1 得 j=j'；故不同 (i,j) 给出不同的边，每条边连接 A 与 B 中各一点，无自环、无重边，G1 简单。对每个 i，a_i 的邻点为 b_i,…,b_{i+k−1} 共 k 个互异顶点；对每个 t，b_t 的邻点为 a_{t−j}（j=0,…,k−1）共 k 个互异顶点；故每个顶点度数为 k，G1 是 k-正则图。（依据：stmt:000053）\n4. G1 连通：因 k≥2，j=0 与 j=1 都在取值范围内，故对每个 i∈Z_m 有边 a_i b_i 与 a_i b_{i+1}；于是 a_i—b_{i+1}—a_{i+1} 是连结 a_i 与 a_{i+1} 的路。沿 i=0,1,…,m−1 依次连结，所有 a_i 属于同一连通分支；又每个 b_i 与 a_i 相邻，故全部 2m 个顶点属于同一连通分支，G1 连通。（依据：stmt:000053）\n5. G1 无三角形：G1 的每条边都恰有一个端点在 A、一个端点在 B，故 A 内、B 内都没有边。若三点集 {x,y,z} 两两相邻，则其中至少两点同属 A 或同属 B（三个顶点只落在 A、B 两类中），与 A 内、B 内无边矛盾。故 G1 不含三角形，从而 G1 的每个顶点都不属于任何三角形。（依据：stmt:000005）\n6. G1 无桥：设 e 是 G1 的任一边，可记 e=uv，u∈A，v∈B。反设 e 是桥，则 G1−e 不连通；删去一条边至多使连通分支数增加 1，故 G1−e 恰有两个连通分支。取含 u 的分支 C（顶点集也记为 C），则 v∉C。记 X=C∩A，Y=C∩B。因 C 是 G1−e 的连通分支，C 中顶点在 G1−e 中的邻点都仍在 C 中：每个 x∈X∖{u} 的度数为 k，u 的度数为 k−1，故 X 中各点在 G1−e[C] 中的度数和为 k|X|−1；每个 y∈Y 都有 y≠v，故 Y 中各点在 G1−e[C] 中的度数和为 k|Y|。另一方面 G1−e[C] 的每条边恰有一个端点在 X、一个端点在 Y（G1 的部为 A、B），故这两个度数和都等于 |E(G1−e[C])|。于是 k|X|−1=k|Y|，即 k(|X|−|Y|)=1，与 k≥2 矛盾。故 e 不是桥；由 e 任意，G1 无桥。（依据：stmt:000053）\n7. 情形二：n 为奇数、k 为偶数且 n≥3k−2。令 O={1,3,…,k−1}（k 为偶数，故 |O|=k/2），置 S={±a mod n : a∈O}⊆Z_n。整数集合 {±1,±3,…,±(k−1)} 含 k 个两两不同的非零整数，任意两者的差的绝对值不超过 2(k−1)=2k−2<n（因 n≥3k−2>2k−2）；故这 k 个整数模 n 的剩余类两两不同，且都不等于 0（因 0<|±a|≤k−1<n）；所以 |S|=k 且 0∉S。定义图 G2：顶点集为 Z_n，两顶点 x,y 相邻当且仅当 x−y∈S。由 S=−S 及 0∉S，该关系对称且无自环，给出简单无向图；对每个 x，其邻点为 x+s（s∈S），共 k 个互异顶点，故 G2 是 k-正则图。（依据：stmt:000053）\n8. G2 连通：k 为偶数且 k≥2，故 1∈O，于是 1∈S。对每个 x∈Z_n 有边 x~(x+1)，故 0,1,…,n−1 依次相连，G2 连通。（依据：stmt:000053）\n9. G2 无桥：设 e 是 G2 的任一边，反设 e 是桥，取 G2−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G2−e 中的边都留在 C 内。于是 C 中各点在 G2−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G2−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G2 无桥。（依据：stmt:000053）\n10. G2 无三角形：反设 x,y,z 是 G2 中两两相邻的三个互异顶点。令 α=y−x，β=z−y，γ=x−z（在 Z_n 中），则 α,β,γ∈S 且 α+β+γ=0（在 Z_n 中）。取整数 α',β',γ'，使 α'≡α、β'≡β、γ'≡γ (mod n) 且 α',β',γ'∈{±1,±3,…,±(k−1)}（由 S 的定义可取）。则 α'+β'+γ'≡0 (mod n)；三个奇数之和为奇数；又 |α'+β'+γ'|≤3(k−1)=3k−3<n（因 n≥3k−2）。绝对值小于 n 且模 n 为 0 的整数只有 0，故 α'+β'+γ'=0，与它为奇数矛盾。故 G2 不含三角形，从而 G2 的每个顶点不属于任何三角形。（依据：stmt:000005）\n11. 情形三：n 为奇数、k 为偶数且 k≥4，2k+1≤n≤3k−3。令 r=n−2k，s=(r−1)/2。因 r=n−2k≥1 为奇数（奇数减偶数），故 s≥0 为整数；又 r≤k−3，故 2s=r−1≤k−4，即 2s+1≤k−3<k。构造 G3：顶点集 V={v}⊔A⊔U⊔B，其中 A={a_i : i∈Z_k}，B={b_i : i∈Z_k}，U={u_j : j∈Z_{2s}}（s=0 时 U=∅，指标集 Z_0 为空），四部分两两不交；|V|=1+k+k+2s=2k+2s+1=2k+r=n。边集由四类构成：(i) v a_i（所有 i∈Z_k）；(ii) u_j a_i（所有 j∈Z_{2s}、i∈Z_k；s=0 时此类无边）；(iii) a_i b_{i+t}（所有 i∈Z_k、t=0,1,…,k−2s−2）；(iv) b_i b_{i+ℓ}（所有 i∈Z_k、ℓ∈{1,…,s}∪{−1,…,−s}∪{k/2}；s=0 时只取 ℓ=k/2）。（依据：stmt:000053）\n12. G3 是简单图。四类边的端点类型分别是 v–A、U–A、A–B、B–B，彼此不同，故不同类的边互不重合；各类边的两端都是不同的顶点（类 (iv) 见下），无自环。类 (iii)：t 的取值集合 T={0,1,…,k−2s−2} 含 |T|=k−2s−1≥3 个元素（因 2s≤k−4），且 0≤t≤k−2<k，故 T 中元素模 k 两两不同；于是对每个 i，a_i 在 B 中的邻点 b_{i+t}（t∈T）两两不同；若 a_i b_{i+t}=a_{i'}b_{i'+t'}，则由 A∩B=∅ 得 i≡i' 与 i+t≡i'+t' (mod k)，故 t≡t' (mod k)，再由 0≤t,t'<k 得 t=t'，故类 (iii) 的边两两不同。类 (iv)：记步长集 L={±1,…,±s}∪{k/2}（模 k）。k 为偶数且 k≥4 ⇒ k/2 是满足 0<k/2<k 的整数，故 k/2≢0 (mod k)。当 s=0 时 L={k/2}，是 1 个非零剩余类，|L|=1=2s+1；当 s≥1 时，由 2s≤k−4 得 1≤s≤k/2−2<k/2，故对 1≤ℓ≤s：0<ℓ<k 且 0<2ℓ≤2s<k ⇒ ℓ≢−ℓ (mod k)，ℓ≢0 且 −ℓ≢0 (mod k)，又 0<k/2−ℓ<k/2<k 与 0<k/2+ℓ<k ⇒ k/2≢±ℓ (mod k)；故 ±1,…,±s 与 k/2 是 2s+1 个模 k 两两不同且非零的剩余类，|L|=2s+1。综上，两种情形下 L 都是 2s+1 个模 k 两两不同且非零的剩余类。于是对每个 i，b_i 在 B 中的邻点 b_{i+ℓ}（ℓ∈L）是 2s+1 个互不相同的顶点，且都不等于 b_i（因 ℓ≢0 mod k）；若 {b_i,b_{i+ℓ}}={b_{i'},b_{i'+ℓ'}}（ℓ,ℓ'∈L），则 i'≡i 且 ℓ'≡ℓ，或 i'≡i+ℓ 且 i'+ℓ'≡i 即 ℓ'≡−ℓ；两种情形给出同一对顶点，故类 (iv) 无重边、无自环。综上 G3 是简单图。（依据：stmt:000053）\n13. G3 是 k-正则图。逐点统计度数：v 由 (i) 的邻点恰为所有 a_i（k 个），度数为 k；a_i 的邻点来自 (i) 的 v（1 个）、(ii) 的全体 u_j（2s 个）、(iii) 的 b_{i+t}（t∈T，k−2s−1 个），三组分别落在 {v}、U、B 中，两两不交且组内顶点互异，故度数为 1+2s+(k−2s−1)=k；u_j 由 (ii) 的邻点恰为全体 a_i（k 个），其余三类边端点不含 u_j，度数为 k；b_i 由 (iii) 在 A 中的邻点为 a_{i−t}（t∈T）共 k−2s−1 个互异顶点，由 (iv) 在 B 中的邻点为 b_{i+ℓ}（ℓ∈L）共 2s+1 个互异顶点，且 A∩B=∅，故度数为 (k−2s−1)+(2s+1)=k。故 G3 每个顶点度数都等于 k。（依据：stmt:000053）\n14. G3 连通：由 (i)，v 与每个 a_i 相邻；由 (ii)，每个 u_j 与 a_0 相邻；由 (iii)，取 t=0（因 |T|=k−2s−1≥3，故 0∈T），得 b_i 与 a_i 相邻。故 u_j—a_0—v、b_i—a_i—v 都是 G3 中的路，所有顶点都在 v 的连通分支内，G3 连通。（依据：stmt:000053）\n15. G3 无桥：反设 e 是 G3 的一条桥，取 G3−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G3−e 中的边都留在 C 内。于是 C 中各点在 G3−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G3−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G3 无桥。（依据：stmt:000053）\n16. G3 的顶点 v 不属于任何三角形：由边的定义，以 v 为端点的边只有 (i) 类的 v a_i，故 N(v)=A={a_i : i∈Z_k}。A 是独立集：四类边 (i)–(iv) 中没有一条两端都在 A 内——(i) 两端为 v 与 a_i（v∉A），(ii) 两端为 u_j 与 a_i（u_j∈U），(iii) 两端为 a_i 与 b_{i+t}（b_{i+t}∈B），(iv) 两端都在 B 内。若 v 属于某个三角形 {v,x,y}，则 x,y∈N(v)=A 且 xy 是 G3 的边，与 A 是独立集矛盾。故 v 不属于 G3 的任何三角形。（依据：stmt:000005、stmt:000047）\n17. 覆盖性：设 n≥4、2≤k≤n/2、nk 为偶数。若 n 为偶数：m=n/2≥2 且 2≤k≤n/2=m，故情形一（G1）适用，给出 n 顶点简单连通无桥 k-正则图且无三角形。若 n 为奇数：由 nk 为偶数得 k 为偶数；由 k≤n/2 与 n 为奇数得 k≤(n−1)/2，即 2k+1≤n。若 n≥3k−2，则情形二（G2）的条件（n 奇、k 偶且 k≥2、n≥3k−2）全部满足，适用；若 n<3k−2，即 n≤3k−3，则 2k+1≤n≤3k−3，由 2k+1≤3k−3 得 k≥4，连同 k 为偶数，情形三（G3）的条件全部满足，适用。子情形 n≥3k−2 与 n≤3k−3 互斥且穷尽。故对一切满足题设的 (n,k)，情形一、二、三中至少有一个适用。（依据：stmt:000053）\n18. 结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情形一、二：G1、G2 不含三角形，任取顶点即可；情形三：取 v）。由 stmt:000064：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。已有一个顶点不属于任何三角形，故右端不成立，从而左端不成立：不存在 G 的定向 D 使 G 的每个顶点属于 D 的某个有向 3-圈，即 G 没有全局三角定向。命题得证。（依据：stmt:000064、stmt:000049、stmt:000002）",
+          "proof_process": "1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000071、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000072）\n2. 情形一：n 为偶数。令 m=n/2。由 n≥4 得 m≥2；由 k≤n/2 得 k≤m。取两个互不相交的集合 A={a_i : i∈Z_m} 与 B={b_i : i∈Z_m}，令 G1 的顶点集为 A∪B（|A∪B|=2m=n），边集 E(G1)={{a_i,b_{i+j}} : i∈Z_m，j=0,1,…,k−1}，下标模 m。因 0≤j≤k−1≤m−1，各 j=0,…,k−1 是模 m 两两不同的剩余类，故边集有定义。（依据：stmt:000072）\n3. G1 是简单图且是 k-正则图：若 {a_i,b_{i+j}}={a_{i'},b_{i'+j'}}，由 A∩B=∅ 得 i≡i' 且 i+j≡i'+j' (mod m)，从而 j≡j' (mod m)，再由 0≤j,j'≤m−1 得 j=j'；故不同 (i,j) 给出不同的边，每条边连接 A 与 B 中各一点，无自环、无重边，G1 简单。对每个 i，a_i 的邻点为 b_i,…,b_{i+k−1} 共 k 个互异顶点；对每个 t，b_t 的邻点为 a_{t−j}（j=0,…,k−1）共 k 个互异顶点；故每个顶点度数为 k，G1 是 k-正则图。（依据：stmt:000072）\n4. G1 连通：因 k≥2，j=0 与 j=1 都在取值范围内，故对每个 i∈Z_m 有边 a_i b_i 与 a_i b_{i+1}；于是 a_i—b_{i+1}—a_{i+1} 是连结 a_i 与 a_{i+1} 的路。沿 i=0,1,…,m−1 依次连结，所有 a_i 属于同一连通分支；又每个 b_i 与 a_i 相邻，故全部 2m 个顶点属于同一连通分支，G1 连通。（依据：stmt:000072）\n5. G1 无三角形：G1 的每条边都恰有一个端点在 A、一个端点在 B，故 A 内、B 内都没有边。若三点集 {x,y,z} 两两相邻，则其中至少两点同属 A 或同属 B（三个顶点只落在 A、B 两类中），与 A 内、B 内无边矛盾。故 G1 不含三角形，从而 G1 的每个顶点都不属于任何三角形。（依据：stmt:000005）\n6. G1 无桥：设 e 是 G1 的任一边，可记 e=uv，u∈A，v∈B。反设 e 是桥，则 G1−e 不连通；删去一条边至多使连通分支数增加 1，故 G1−e 恰有两个连通分支。取含 u 的分支 C（顶点集也记为 C），则 v∉C。记 X=C∩A，Y=C∩B。因 C 是 G1−e 的连通分支，C 中顶点在 G1−e 中的邻点都仍在 C 中：每个 x∈X∖{u} 的度数为 k，u 的度数为 k−1，故 X 中各点在 G1−e[C] 中的度数和为 k|X|−1；每个 y∈Y 都有 y≠v，故 Y 中各点在 G1−e[C] 中的度数和为 k|Y|。另一方面 G1−e[C] 的每条边恰有一个端点在 X、一个端点在 Y（G1 的部为 A、B），故这两个度数和都等于 |E(G1−e[C])|。于是 k|X|−1=k|Y|，即 k(|X|−|Y|)=1，与 k≥2 矛盾。故 e 不是桥；由 e 任意，G1 无桥。（依据：stmt:000072）\n7. 情形二：n 为奇数、k 为偶数且 n≥3k−2。令 O={1,3,…,k−1}（k 为偶数，故 |O|=k/2），置 S={±a mod n : a∈O}⊆Z_n。整数集合 {±1,±3,…,±(k−1)} 含 k 个两两不同的非零整数，任意两者的差的绝对值不超过 2(k−1)=2k−2<n（因 n≥3k−2>2k−2）；故这 k 个整数模 n 的剩余类两两不同，且都不等于 0（因 0<|±a|≤k−1<n）；所以 |S|=k 且 0∉S。定义图 G2：顶点集为 Z_n，两顶点 x,y 相邻当且仅当 x−y∈S。由 S=−S 及 0∉S，该关系对称且无自环，给出简单无向图；对每个 x，其邻点为 x+s（s∈S），共 k 个互异顶点，故 G2 是 k-正则图。（依据：stmt:000072）\n8. G2 连通：k 为偶数且 k≥2，故 1∈O，于是 1∈S。对每个 x∈Z_n 有边 x~(x+1)，故 0,1,…,n−1 依次相连，G2 连通。（依据：stmt:000072）\n9. G2 无桥：设 e 是 G2 的任一边，反设 e 是桥，取 G2−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G2−e 中的边都留在 C 内。于是 C 中各点在 G2−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G2−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G2 无桥。（依据：stmt:000072）\n10. G2 无三角形：反设 x,y,z 是 G2 中两两相邻的三个互异顶点。令 α=y−x，β=z−y，γ=x−z（在 Z_n 中），则 α,β,γ∈S 且 α+β+γ=0（在 Z_n 中）。取整数 α',β',γ'，使 α'≡α、β'≡β、γ'≡γ (mod n) 且 α',β',γ'∈{±1,±3,…,±(k−1)}（由 S 的定义可取）。则 α'+β'+γ'≡0 (mod n)；三个奇数之和为奇数；又 |α'+β'+γ'|≤3(k−1)=3k−3<n（因 n≥3k−2）。绝对值小于 n 且模 n 为 0 的整数只有 0，故 α'+β'+γ'=0，与它为奇数矛盾。故 G2 不含三角形，从而 G2 的每个顶点不属于任何三角形。（依据：stmt:000005）\n11. 情形三：n 为奇数、k 为偶数且 k≥4，2k+1≤n≤3k−3。令 r=n−2k，s=(r−1)/2。因 r=n−2k≥1 为奇数（奇数减偶数），故 s≥0 为整数；又 r≤k−3，故 2s=r−1≤k−4，即 2s+1≤k−3<k。构造 G3：顶点集 V={v}⊔A⊔U⊔B，其中 A={a_i : i∈Z_k}，B={b_i : i∈Z_k}，U={u_j : j∈Z_{2s}}（s=0 时 U=∅，指标集 Z_0 为空），四部分两两不交；|V|=1+k+k+2s=2k+2s+1=2k+r=n。边集由四类构成：(i) v a_i（所有 i∈Z_k）；(ii) u_j a_i（所有 j∈Z_{2s}、i∈Z_k；s=0 时此类无边）；(iii) a_i b_{i+t}（所有 i∈Z_k、t=0,1,…,k−2s−2）；(iv) b_i b_{i+ℓ}（所有 i∈Z_k、ℓ∈{1,…,s}∪{−1,…,−s}∪{k/2}；s=0 时只取 ℓ=k/2）。（依据：stmt:000072）\n12. G3 是简单图。四类边的端点类型分别是 v–A、U–A、A–B、B–B，彼此不同，故不同类的边互不重合；各类边的两端都是不同的顶点（类 (iv) 见下），无自环。类 (iii)：t 的取值集合 T={0,1,…,k−2s−2} 含 |T|=k−2s−1≥3 个元素（因 2s≤k−4），且 0≤t≤k−2<k，故 T 中元素模 k 两两不同；于是对每个 i，a_i 在 B 中的邻点 b_{i+t}（t∈T）两两不同；若 a_i b_{i+t}=a_{i'}b_{i'+t'}，则由 A∩B=∅ 得 i≡i' 与 i+t≡i'+t' (mod k)，故 t≡t' (mod k)，再由 0≤t,t'<k 得 t=t'，故类 (iii) 的边两两不同。类 (iv)：记步长集 L={±1,…,±s}∪{k/2}（模 k）。k 为偶数且 k≥4 ⇒ k/2 是满足 0<k/2<k 的整数，故 k/2≢0 (mod k)。当 s=0 时 L={k/2}，是 1 个非零剩余类，|L|=1=2s+1；当 s≥1 时，由 2s≤k−4 得 1≤s≤k/2−2<k/2，故对 1≤ℓ≤s：0<ℓ<k 且 0<2ℓ≤2s<k ⇒ ℓ≢−ℓ (mod k)，ℓ≢0 且 −ℓ≢0 (mod k)，又 0<k/2−ℓ<k/2<k 与 0<k/2+ℓ<k ⇒ k/2≢±ℓ (mod k)；故 ±1,…,±s 与 k/2 是 2s+1 个模 k 两两不同且非零的剩余类，|L|=2s+1。综上，两种情形下 L 都是 2s+1 个模 k 两两不同且非零的剩余类。于是对每个 i，b_i 在 B 中的邻点 b_{i+ℓ}（ℓ∈L）是 2s+1 个互不相同的顶点，且都不等于 b_i（因 ℓ≢0 mod k）；若 {b_i,b_{i+ℓ}}={b_{i'},b_{i'+ℓ'}}（ℓ,ℓ'∈L），则 i'≡i 且 ℓ'≡ℓ，或 i'≡i+ℓ 且 i'+ℓ'≡i 即 ℓ'≡−ℓ；两种情形给出同一对顶点，故类 (iv) 无重边、无自环。综上 G3 是简单图。（依据：stmt:000072）\n13. G3 是 k-正则图。逐点统计度数：v 由 (i) 的邻点恰为所有 a_i（k 个），度数为 k；a_i 的邻点来自 (i) 的 v（1 个）、(ii) 的全体 u_j（2s 个）、(iii) 的 b_{i+t}（t∈T，k−2s−1 个），三组分别落在 {v}、U、B 中，两两不交且组内顶点互异，故度数为 1+2s+(k−2s−1)=k；u_j 由 (ii) 的邻点恰为全体 a_i（k 个），其余三类边端点不含 u_j，度数为 k；b_i 由 (iii) 在 A 中的邻点为 a_{i−t}（t∈T）共 k−2s−1 个互异顶点，由 (iv) 在 B 中的邻点为 b_{i+ℓ}（ℓ∈L）共 2s+1 个互异顶点，且 A∩B=∅，故度数为 (k−2s−1)+(2s+1)=k。故 G3 每个顶点度数都等于 k。（依据：stmt:000072）\n14. G3 连通：由 (i)，v 与每个 a_i 相邻；由 (ii)，每个 u_j 与 a_0 相邻；由 (iii)，取 t=0（因 |T|=k−2s−1≥3，故 0∈T），得 b_i 与 a_i 相邻。故 u_j—a_0—v、b_i—a_i—v 都是 G3 中的路，所有顶点都在 v 的连通分支内，G3 连通。（依据：stmt:000072）\n15. G3 无桥：反设 e 是 G3 的一条桥，取 G3−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G3−e 中的边都留在 C 内。于是 C 中各点在 G3−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G3−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G3 无桥。（依据：stmt:000072）\n16. G3 的顶点 v 不属于任何三角形：由边的定义，以 v 为端点的边只有 (i) 类的 v a_i，故 N(v)=A={a_i : i∈Z_k}。A 是独立集：四类边 (i)–(iv) 中没有一条两端都在 A 内——(i) 两端为 v 与 a_i（v∉A），(ii) 两端为 u_j 与 a_i（u_j∈U），(iii) 两端为 a_i 与 b_{i+t}（b_{i+t}∈B），(iv) 两端都在 B 内。若 v 属于某个三角形 {v,x,y}，则 x,y∈N(v)=A 且 xy 是 G3 的边，与 A 是独立集矛盾。故 v 不属于 G3 的任何三角形。（依据：stmt:000005、stmt:000047）\n17. 覆盖性：设 n≥4、2≤k≤n/2、nk 为偶数。若 n 为偶数：m=n/2≥2 且 2≤k≤n/2=m，故情形一（G1）适用，给出 n 顶点简单连通无桥 k-正则图且无三角形。若 n 为奇数：由 nk 为偶数得 k 为偶数；由 k≤n/2 与 n 为奇数得 k≤(n−1)/2，即 2k+1≤n。若 n≥3k−2，则情形二（G2）的条件（n 奇、k 偶且 k≥2、n≥3k−2）全部满足，适用；若 n<3k−2，即 n≤3k−3，则 2k+1≤n≤3k−3，由 2k+1≤3k−3 得 k≥4，连同 k 为偶数，情形三（G3）的条件全部满足，适用。子情形 n≥3k−2 与 n≤3k−3 互斥且穷尽。故对一切满足题设的 (n,k)，情形一、二、三中至少有一个适用。（依据：stmt:000072）\n18. 结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情形一、二：G1、G2 不含三角形，任取顶点即可；情形三：取 v）。由 stmt:000064：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。已有一个顶点不属于任何三角形，故右端不成立，从而左端不成立：不存在 G 的定向 D 使 G 的每个顶点属于 D 的某个有向 3-圈，即 G 没有全局三角定向。命题得证。（依据：stmt:000064、stmt:000049、stmt:000071）",
           "proof_source": "own",
           "reviewed_by": {
             "verifier": "V",
-            "verification_id": "u-000013",
+            "verification_id": "u-000050",
             "round": null,
             "verdict": "成立",
-            "evidence": "verifications/pending/2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f.jsonl#u-000013",
+            "evidence": "verifications/pending/3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8.jsonl#u-000050",
             "findings": [],
             "proof_no": 1,
-            "proof_sha256": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f",
-            "manuscript": "manuscripts/F/f-proof-000004.md",
+            "proof_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+            "manuscript": "manuscripts/F/f-proof-000016.md",
             "manuscript_checked": true
           },
-          "reviewed_source": "",
+          "reviewed_source": "v",
           "formal": {},
           "formal_reason": "",
           "audited_by": {},
           "optimized_by_proof": {
-            "1": false
+            "1": true,
+            "2": false,
+            "3": false
           },
           "reviewed_by_proof": {
-            "1": true
+            "1": true,
+            "2": true,
+            "3": true
           },
           "reviewed_sha_by_proof": {
-            "1": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f"
+            "1": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+            "2": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+            "3": "c82f11066ffa7eff58bb6e65ecc8ff8a90ea5f2728ad9bdc86a45d72b88b3d8f"
           }
         },
         "voided_by": {},
@@ -6026,14 +6198,18 @@
         "t-000467"
       ],
       "proof_no": 1,
-      "proof_sha256": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f",
-      "manuscript_id": "000004",
+      "proof_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+      "manuscript_id": "000016",
       "manuscript_family": "f-proof",
       "manuscripts": {
-        "1": "manuscripts/F/f-proof-000004.md"
+        "1": "manuscripts/F/f-proof-000016.md",
+        "2": "manuscripts/F/f-proof-000016.md",
+        "3": "manuscripts/B/b-proof-000101.md"
       },
       "manuscript_sha256": {
-        "1": "67315aabdc15efdf53447ecfd7f28e7811ff5c7a77a695cf846f98fd5083f794"
+        "1": "7a51f0ae8ade49f66f76bbd52d94179b32451bdfc7343851414ec69a3d0a6276",
+        "2": "7a51f0ae8ade49f66f76bbd52d94179b32451bdfc7343851414ec69a3d0a6276",
+        "3": "5f46295f12247328b4660156e6ab4f4e8aef624f26c12fcef9ceec96cdc12866"
       },
       "_grade_recomputed": {
         "checked": true,
@@ -6046,7 +6222,29 @@
         "basis": "verifications/pending/2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f.jsonl#u-000013",
         "proof_no": 1,
         "at": "2026-12-22T20:51:42+08:00"
-      }
+      },
+      "proofs": [
+        {
+          "proof_no": 2,
+          "text": "1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000071、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000072）\n2. 情形一：n 为偶数。令 m=n/2。由 n≥4 得 m≥2；由 k≤n/2 得 k≤m。取两个互不相交的集合 A={a_i : i∈Z_m} 与 B={b_i : i∈Z_m}，令 G1 的顶点集为 A∪B（|A∪B|=2m=n），边集 E(G1)={{a_i,b_{i+j}} : i∈Z_m，j=0,1,…,k−1}，下标模 m。因 0≤j≤k−1≤m−1，各 j=0,…,k−1 是模 m 两两不同的剩余类，故边集有定义。（依据：stmt:000072）\n3. G1 是简单图且是 k-正则图：若 {a_i,b_{i+j}}={a_{i'},b_{i'+j'}}，由 A∩B=∅ 得 i≡i' 且 i+j≡i'+j' (mod m)，从而 j≡j' (mod m)，再由 0≤j,j'≤m−1 得 j=j'；故不同 (i,j) 给出不同的边，每条边连接 A 与 B 中各一点，无自环、无重边，G1 简单。对每个 i，a_i 的邻点为 b_i,…,b_{i+k−1} 共 k 个互异顶点；对每个 t，b_t 的邻点为 a_{t−j}（j=0,…,k−1）共 k 个互异顶点；故每个顶点度数为 k，G1 是 k-正则图。（依据：stmt:000072）\n4. G1 连通：因 k≥2，j=0 与 j=1 都在取值范围内，故对每个 i∈Z_m 有边 a_i b_i 与 a_i b_{i+1}；于是 a_i—b_{i+1}—a_{i+1} 是连结 a_i 与 a_{i+1} 的路。沿 i=0,1,…,m−1 依次连结，所有 a_i 属于同一连通分支；又每个 b_i 与 a_i 相邻，故全部 2m 个顶点属于同一连通分支，G1 连通。（依据：stmt:000072）\n5. G1 无三角形：G1 的每条边都恰有一个端点在 A、一个端点在 B，故 A 内、B 内都没有边。若三点集 {x,y,z} 两两相邻，则其中至少两点同属 A 或同属 B（三个顶点只落在 A、B 两类中），与 A 内、B 内无边矛盾。故 G1 不含三角形，从而 G1 的每个顶点都不属于任何三角形。（依据：stmt:000005）\n6. G1 无桥：设 e 是 G1 的任一边，可记 e=uv，u∈A，v∈B。反设 e 是桥，则 G1−e 不连通；删去一条边至多使连通分支数增加 1，故 G1−e 恰有两个连通分支。取含 u 的分支 C（顶点集也记为 C），则 v∉C。记 X=C∩A，Y=C∩B。因 C 是 G1−e 的连通分支，C 中顶点在 G1−e 中的邻点都仍在 C 中：每个 x∈X∖{u} 的度数为 k，u 的度数为 k−1，故 X 中各点在 G1−e[C] 中的度数和为 k|X|−1；每个 y∈Y 都有 y≠v，故 Y 中各点在 G1−e[C] 中的度数和为 k|Y|。另一方面 G1−e[C] 的每条边恰有一个端点在 X、一个端点在 Y（G1 的部为 A、B），故这两个度数和都等于 |E(G1−e[C])|。于是 k|X|−1=k|Y|，即 k(|X|−|Y|)=1，与 k≥2 矛盾。故 e 不是桥；由 e 任意，G1 无桥。（依据：stmt:000072）\n7. 情形二：n 为奇数、k 为偶数且 n≥3k−2。令 O={1,3,…,k−1}（k 为偶数，故 |O|=k/2），置 S={±a mod n : a∈O}⊆Z_n。整数集合 {±1,±3,…,±(k−1)} 含 k 个两两不同的非零整数，任意两者的差的绝对值不超过 2(k−1)=2k−2<n（因 n≥3k−2>2k−2）；故这 k 个整数模 n 的剩余类两两不同，且都不等于 0（因 0<|±a|≤k−1<n）；所以 |S|=k 且 0∉S。定义图 G2：顶点集为 Z_n，两顶点 x,y 相邻当且仅当 x−y∈S。由 S=−S 及 0∉S，该关系对称且无自环，给出简单无向图；对每个 x，其邻点为 x+s（s∈S），共 k 个互异顶点，故 G2 是 k-正则图。（依据：stmt:000072）\n8. G2 连通：k 为偶数且 k≥2，故 1∈O，于是 1∈S。对每个 x∈Z_n 有边 x~(x+1)，故 0,1,…,n−1 依次相连，G2 连通。（依据：stmt:000072）\n9. G2 无桥：设 e 是 G2 的任一边，反设 e 是桥，取 G2−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G2−e 中的边都留在 C 内。于是 C 中各点在 G2−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G2−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G2 无桥。（依据：stmt:000072）\n10. G2 无三角形：反设 x,y,z 是 G2 中两两相邻的三个互异顶点。令 α=y−x，β=z−y，γ=x−z（在 Z_n 中），则 α,β,γ∈S 且 α+β+γ=0（在 Z_n 中）。取整数 α',β',γ'，使 α'≡α、β'≡β、γ'≡γ (mod n) 且 α',β',γ'∈{±1,±3,…,±(k−1)}（由 S 的定义可取）。则 α'+β'+γ'≡0 (mod n)；三个奇数之和为奇数；又 |α'+β'+γ'|≤3(k−1)=3k−3<n（因 n≥3k−2）。绝对值小于 n 且模 n 为 0 的整数只有 0，故 α'+β'+γ'=0，与它为奇数矛盾。故 G2 不含三角形，从而 G2 的每个顶点不属于任何三角形。（依据：stmt:000005）\n11. 情形三：n 为奇数、k 为偶数且 k≥4，2k+1≤n≤3k−3。令 r=n−2k，s=(r−1)/2。因 r=n−2k≥1 为奇数（奇数减偶数），故 s≥0 为整数；又 r≤k−3，故 2s=r−1≤k−4，即 2s+1≤k−3<k。构造 G3：顶点集 V={v}⊔A⊔U⊔B，其中 A={a_i : i∈Z_k}，B={b_i : i∈Z_k}，U={u_j : j∈Z_{2s}}（s=0 时 U=∅，指标集 Z_0 为空），四部分两两不交；|V|=1+k+k+2s=2k+2s+1=2k+r=n。边集由四类构成：(i) v a_i（所有 i∈Z_k）；(ii) u_j a_i（所有 j∈Z_{2s}、i∈Z_k；s=0 时此类无边）；(iii) a_i b_{i+t}（所有 i∈Z_k、t=0,1,…,k−2s−2）；(iv) b_i b_{i+ℓ}（所有 i∈Z_k、ℓ∈{1,…,s}∪{−1,…,−s}∪{k/2}；s=0 时只取 ℓ=k/2）。（依据：stmt:000072）\n12. G3 是简单图。四类边的端点类型分别是 v–A、U–A、A–B、B–B，彼此不同，故不同类的边互不重合；各类边的两端都是不同的顶点（类 (iv) 见下），无自环。类 (iii)：t 的取值集合 T={0,1,…,k−2s−2} 含 |T|=k−2s−1≥3 个元素（因 2s≤k−4），且 0≤t≤k−2<k，故 T 中元素模 k 两两不同；于是对每个 i，a_i 在 B 中的邻点 b_{i+t}（t∈T）两两不同；若 a_i b_{i+t}=a_{i'}b_{i'+t'}，则由 A∩B=∅ 得 i≡i' 与 i+t≡i'+t' (mod k)，故 t≡t' (mod k)，再由 0≤t,t'<k 得 t=t'，故类 (iii) 的边两两不同。类 (iv)：记步长集 L={±1,…,±s}∪{k/2}（模 k）。k 为偶数且 k≥4 ⇒ k/2 是满足 0<k/2<k 的整数，故 k/2≢0 (mod k)。当 s=0 时 L={k/2}，是 1 个非零剩余类，|L|=1=2s+1；当 s≥1 时，由 2s≤k−4 得 1≤s≤k/2−2<k/2，故对 1≤ℓ≤s：0<ℓ<k 且 0<2ℓ≤2s<k ⇒ ℓ≢−ℓ (mod k)，ℓ≢0 且 −ℓ≢0 (mod k)，又 0<k/2−ℓ<k/2<k 与 0<k/2+ℓ<k ⇒ k/2≢±ℓ (mod k)；故 ±1,…,±s 与 k/2 是 2s+1 个模 k 两两不同且非零的剩余类，|L|=2s+1。综上，两种情形下 L 都是 2s+1 个模 k 两两不同且非零的剩余类。于是对每个 i，b_i 在 B 中的邻点 b_{i+ℓ}（ℓ∈L）是 2s+1 个互不相同的顶点，且都不等于 b_i（因 ℓ≢0 mod k）；若 {b_i,b_{i+ℓ}}={b_{i'},b_{i'+ℓ'}}（ℓ,ℓ'∈L），则 i'≡i 且 ℓ'≡ℓ，或 i'≡i+ℓ 且 i'+ℓ'≡i 即 ℓ'≡−ℓ；两种情形给出同一对顶点，故类 (iv) 无重边、无自环。综上 G3 是简单图。（依据：stmt:000072）\n13. G3 是 k-正则图。逐点统计度数：v 由 (i) 的邻点恰为所有 a_i（k 个），度数为 k；a_i 的邻点来自 (i) 的 v（1 个）、(ii) 的全体 u_j（2s 个）、(iii) 的 b_{i+t}（t∈T，k−2s−1 个），三组分别落在 {v}、U、B 中，两两不交且组内顶点互异，故度数为 1+2s+(k−2s−1)=k；u_j 由 (ii) 的邻点恰为全体 a_i（k 个），其余三类边端点不含 u_j，度数为 k；b_i 由 (iii) 在 A 中的邻点为 a_{i−t}（t∈T）共 k−2s−1 个互异顶点，由 (iv) 在 B 中的邻点为 b_{i+ℓ}（ℓ∈L）共 2s+1 个互异顶点，且 A∩B=∅，故度数为 (k−2s−1)+(2s+1)=k。故 G3 每个顶点度数都等于 k。（依据：stmt:000072）\n14. G3 连通：由 (i)，v 与每个 a_i 相邻；由 (ii)，每个 u_j 与 a_0 相邻；由 (iii)，取 t=0（因 |T|=k−2s−1≥3，故 0∈T），得 b_i 与 a_i 相邻。故 u_j—a_0—v、b_i—a_i—v 都是 G3 中的路，所有顶点都在 v 的连通分支内，G3 连通。（依据：stmt:000072）\n15. G3 无桥：反设 e 是 G3 的一条桥，取 G3−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G3−e 中的边都留在 C 内。于是 C 中各点在 G3−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G3−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G3 无桥。（依据：stmt:000072）\n16. G3 的顶点 v 不属于任何三角形：由边的定义，以 v 为端点的边只有 (i) 类的 v a_i，故 N(v)=A={a_i : i∈Z_k}。A 是独立集：四类边 (i)–(iv) 中没有一条两端都在 A 内——(i) 两端为 v 与 a_i（v∉A），(ii) 两端为 u_j 与 a_i（u_j∈U），(iii) 两端为 a_i 与 b_{i+t}（b_{i+t}∈B），(iv) 两端都在 B 内。若 v 属于某个三角形 {v,x,y}，则 x,y∈N(v)=A 且 xy 是 G3 的边，与 A 是独立集矛盾。故 v 不属于 G3 的任何三角形。（依据：stmt:000005、stmt:000047）\n17. 覆盖性：设 n≥4、2≤k≤n/2、nk 为偶数。若 n 为偶数：m=n/2≥2 且 2≤k≤n/2=m，故情形一（G1）适用，给出 n 顶点简单连通无桥 k-正则图且无三角形。若 n 为奇数：由 nk 为偶数得 k 为偶数；由 k≤n/2 与 n 为奇数得 k≤(n−1)/2，即 2k+1≤n。若 n≥3k−2，则情形二（G2）的条件（n 奇、k 偶且 k≥2、n≥3k−2）全部满足，适用；若 n<3k−2，即 n≤3k−3，则 2k+1≤n≤3k−3，由 2k+1≤3k−3 得 k≥4，连同 k 为偶数，情形三（G3）的条件全部满足，适用。子情形 n≥3k−2 与 n≤3k−3 互斥且穷尽。故对一切满足题设的 (n,k)，情形一、二、三中至少有一个适用。（依据：stmt:000072）\n18. 结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情形一、二：G1、G2 不含三角形，任取顶点即可；情形三：取 v）。由 stmt:000064：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。已有一个顶点不属于任何三角形，故右端不成立，从而左端不成立：不存在 G 的定向 D 使 G 的每个顶点属于 D 的某个有向 3-圈，即 G 没有全局三角定向。命题得证。（依据：stmt:000064、stmt:000049、stmt:000071）",
+          "proof_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+          "created_at": "2026-12-23T09:16:09+08:00"
+        },
+        {
+          "proof_no": 3,
+          "text": "1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000071、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000072）\n2. 情形一：n 为偶数。令 m=n/2。由 n≥4 得 m≥2；由 k≤n/2 得 k≤m。取两个互不相交的集合 A={a_i : i∈Z_m} 与 B={b_i : i∈Z_m}，令 G1 的顶点集为 A∪B（|A∪B|=2m=n），边集 E(G1)={{a_i,b_{i+j}} : i∈Z_m，j=0,1,…,k−1}，下标模 m。因 0≤j≤k−1≤m−1，各 j=0,…,k−1 是模 m 两两不同的剩余类，故边集有定义。（依据：stmt:000072）\n3. G1 是简单图且是 k-正则图：若 {a_i,b_{i+j}}={a_{i'},b_{i'+j'}}，由 A∩B=∅ 得 i≡i' 且 i+j≡i'+j' (mod m)，从而 j≡j' (mod m)，再由 0≤j,j'≤m−1 得 j=j'；故不同 (i,j) 给出不同的边，每条边连接 A 与 B 中各一点，无自环、无重边，G1 简单。对每个 i，a_i 的邻点为 b_i,…,b_{i+k−1} 共 k 个互异顶点；对每个 t，b_t 的邻点为 a_{t−j}（j=0,…,k−1）共 k 个互异顶点；故每个顶点度数为 k，G1 是 k-正则图。（依据：stmt:000072）\n4. G1 连通：因为 k≥2，所以 j=0 与 j=1 都落在取值范围内，于是对每个 i∈Z_m 都有边 a_i b_i 与 a_i b_{i+1}；由此 a_i—b_{i+1}—a_{i+1} 是一条连结 a_i 与 a_{i+1} 的路。沿 i=0,1,…,m−1 依次连结，所有 a_i 属于同一连通分支；又每个 b_i 与 a_i 相邻，故全部 2m 个顶点属于同一连通分支，G1 连通。（依据：stmt:000072）\n5. G1 无三角形：G1 的每条边都恰有一个端点在 A、一个端点在 B，故 A 内、B 内都没有边。若三点集 {x,y,z} 两两相邻，则其中至少两点同属 A 或同属 B（三个顶点只落在 A、B 两类中），与 A 内、B 内无边矛盾。故 G1 不含三角形，从而 G1 的每个顶点都不属于任何三角形。（依据：stmt:000005）\n6. G1 无桥：设 e 是 G1 的任一边，可记 e=uv，u∈A，v∈B。反设 e 是桥，则 G1−e 不连通；删去一条边至多使连通分支数增加 1，故 G1−e 恰有两个连通分支。取含 u 的分支 C（顶点集也记为 C），则 v∉C。记 X=C∩A，Y=C∩B。因 C 是 G1−e 的连通分支，C 中顶点在 G1−e 中的邻点都仍在 C 中：每个 x∈X∖{u} 的度数为 k，u 的度数为 k−1，故 X 中各点在 G1−e[C] 中的度数和为 k|X|−1；每个 y∈Y 都有 y≠v，故 Y 中各点在 G1−e[C] 中的度数和为 k|Y|。另一方面 G1−e[C] 的每条边恰有一个端点在 X、一个端点在 Y（G1 的部为 A、B），故这两个度数和都等于 |E(G1−e[C])|。于是 k|X|−1=k|Y|，即 k(|X|−|Y|)=1，与 k≥2 矛盾。故 e 不是桥；由 e 任意，G1 无桥。（依据：stmt:000072）\n7. 情形二：n 为奇数、k 为偶数且 n≥3k−2。令 O={1,3,…,k−1}（k 为偶数，故 |O|=k/2），置 S={±a mod n : a∈O}⊆Z_n。整数集合 {±1,±3,…,±(k−1)} 含 k 个两两不同的非零整数，任意两者的差的绝对值不超过 2(k−1)=2k−2<n（因 n≥3k−2>2k−2）；故这 k 个整数模 n 的剩余类两两不同，且都不等于 0（因 0<|±a|≤k−1<n）；所以 |S|=k 且 0∉S。定义图 G2：顶点集为 Z_n，两顶点 x,y 相邻当且仅当 x−y∈S。由 S=−S 及 0∉S，该关系对称且无自环，给出简单无向图；对每个 x，其邻点为 x+s（s∈S），共 k 个互异顶点，故 G2 是 k-正则图。（依据：stmt:000072）\n8. G2 连通：k 为偶数且 k≥2，故 1∈O，于是 1∈S。对每个 x∈Z_n 有边 x~(x+1)，故 0,1,…,n−1 依次相连，G2 连通。（依据：stmt:000072）\n9. G2 无桥：设 e 是 G2 的任一边，反设 e 是桥，取 G2−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G2−e 中的边都留在 C 内。于是 C 中各点在 G2−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G2−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G2 无桥。（依据：stmt:000072）\n10. G2 无三角形：反设 x,y,z 是 G2 中两两相邻的三个互异顶点。令 α=y−x，β=z−y，γ=x−z（在 Z_n 中），则 α,β,γ∈S 且 α+β+γ=0（在 Z_n 中）。取整数 α',β',γ'，使 α'≡α、β'≡β、γ'≡γ (mod n) 且 α',β',γ'∈{±1,±3,…,±(k−1)}（由 S 的定义可取）。则 α'+β'+γ'≡0 (mod n)；三个奇数之和为奇数；又 |α'+β'+γ'|≤3(k−1)=3k−3<n（因 n≥3k−2）。绝对值小于 n 且模 n 为 0 的整数只有 0，故 α'+β'+γ'=0，与它为奇数矛盾。故 G2 不含三角形，从而 G2 的每个顶点不属于任何三角形。（依据：stmt:000005）\n11. 情形三：n 为奇数、k 为偶数且 k≥4，2k+1≤n≤3k−3。令 r=n−2k，s=(r−1)/2。因 r=n−2k≥1 为奇数（奇数减偶数），故 s≥0 为整数；又 r≤k−3，故 2s=r−1≤k−4，即 2s+1≤k−3<k。构造 G3：顶点集 V={v}⊔A⊔U⊔B，其中 A={a_i : i∈Z_k}，B={b_i : i∈Z_k}，U={u_j : j∈Z_{2s}}（s=0 时 U=∅，指标集 Z_0 为空），四部分两两不交；|V|=1+k+k+2s=2k+2s+1=2k+r=n。边集由四类构成：(i) v a_i（所有 i∈Z_k）；(ii) u_j a_i（所有 j∈Z_{2s}、i∈Z_k；s=0 时此类无边）；(iii) a_i b_{i+t}（所有 i∈Z_k、t=0,1,…,k−2s−2）；(iv) b_i b_{i+ℓ}（所有 i∈Z_k、ℓ∈{1,…,s}∪{−1,…,−s}∪{k/2}；s=0 时只取 ℓ=k/2）。（依据：stmt:000072）\n12. G3 是简单图。四类边的端点类型分别是 v–A、U–A、A–B、B–B，彼此不同，故不同类的边互不重合；各类边的两端都是不同的顶点（类 (iv) 见下），无自环。类 (iii)：t 的取值集合 T={0,1,…,k−2s−2} 含 |T|=k−2s−1≥3 个元素（因 2s≤k−4），且 0≤t≤k−2<k，故 T 中元素模 k 两两不同；于是对每个 i，a_i 在 B 中的邻点 b_{i+t}（t∈T）两两不同；若 a_i b_{i+t}=a_{i'}b_{i'+t'}，则由 A∩B=∅ 得 i≡i' 与 i+t≡i'+t' (mod k)，故 t≡t' (mod k)，再由 0≤t,t'<k 得 t=t'，故类 (iii) 的边两两不同。类 (iv)：记步长集 L={±1,…,±s}∪{k/2}（模 k）。k 为偶数且 k≥4 ⇒ k/2 是满足 0<k/2<k 的整数，故 k/2≢0 (mod k)。当 s=0 时 L={k/2}，是 1 个非零剩余类，|L|=1=2s+1；当 s≥1 时，由 2s≤k−4 得 1≤s≤k/2−2<k/2，故对 1≤ℓ≤s：0<ℓ<k 且 0<2ℓ≤2s<k ⇒ ℓ≢−ℓ (mod k)，ℓ≢0 且 −ℓ≢0 (mod k)，又 0<k/2−ℓ<k/2<k 与 0<k/2+ℓ<k ⇒ k/2≢±ℓ (mod k)；故 ±1,…,±s 与 k/2 是 2s+1 个模 k 两两不同且非零的剩余类，|L|=2s+1。综上，两种情形下 L 都是 2s+1 个模 k 两两不同且非零的剩余类。于是对每个 i，b_i 在 B 中的邻点 b_{i+ℓ}（ℓ∈L）是 2s+1 个互不相同的顶点，且都不等于 b_i（因 ℓ≢0 mod k）；若 {b_i,b_{i+ℓ}}={b_{i'},b_{i'+ℓ'}}（ℓ,ℓ'∈L），则 i'≡i 且 ℓ'≡ℓ，或 i'≡i+ℓ 且 i'+ℓ'≡i 即 ℓ'≡−ℓ；两种情形给出同一对顶点，故类 (iv) 无重边、无自环。综上 G3 是简单图。（依据：stmt:000072）\n13. G3 是 k-正则图。逐点统计度数：v 由 (i) 的邻点恰为所有 a_i（k 个），度数为 k；a_i 的邻点来自 (i) 的 v（1 个）、(ii) 的全体 u_j（2s 个）、(iii) 的 b_{i+t}（t∈T，k−2s−1 个），三组分别落在 {v}、U、B 中，两两不交且组内顶点互异，故度数为 1+2s+(k−2s−1)=k；u_j 由 (ii) 的邻点恰为全体 a_i（k 个），其余三类边端点不含 u_j，度数为 k；b_i 由 (iii) 在 A 中的邻点为 a_{i−t}（t∈T）共 k−2s−1 个互异顶点，由 (iv) 在 B 中的邻点为 b_{i+ℓ}（ℓ∈L）共 2s+1 个互异顶点，且 A∩B=∅，故度数为 (k−2s−1)+(2s+1)=k。故 G3 每个顶点度数都等于 k。（依据：stmt:000072）\n14. G3 连通：由 (i)，v 与每个 a_i 相邻；由 (ii)，每个 u_j 与 a_0 相邻；由 (iii)，取 t=0（因 |T|=k−2s−1≥3，故 0∈T），得 b_i 与 a_i 相邻。故 u_j—a_0—v、b_i—a_i—v 都是 G3 中的路，所有顶点都在 v 的连通分支内，G3 连通。（依据：stmt:000072）\n15. G3 无桥：反设 e 是 G3 的一条桥，取 G3−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G3−e 中的边都留在 C 内。于是 C 中各点在 G3−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G3−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G3 无桥。（依据：stmt:000072）\n16. G3 的顶点 v 不属于任何三角形：由边的定义，以 v 为端点的边只有 (i) 类的 v a_i，故 N(v)=A={a_i : i∈Z_k}。A 是独立集：四类边 (i)–(iv) 中没有一条两端都在 A 内——(i) 两端为 v 与 a_i（v∉A），(ii) 两端为 u_j 与 a_i（u_j∈U），(iii) 两端为 a_i 与 b_{i+t}（b_{i+t}∈B），(iv) 两端都在 B 内。若 v 属于某个三角形 {v,x,y}，则 x,y∈N(v)=A 且 xy 是 G3 的边，与 A 是独立集矛盾。故 v 不属于 G3 的任何三角形。（依据：stmt:000005、stmt:000047）\n17. 覆盖性：设 n≥4、2≤k≤n/2、nk 为偶数。若 n 为偶数：m=n/2≥2 且 2≤k≤n/2=m，故情形一（G1）适用，给出 n 顶点简单连通无桥 k-正则图且无三角形。若 n 为奇数：由 nk 为偶数得 k 为偶数；由 k≤n/2 与 n 为奇数得 k≤(n−1)/2，即 2k+1≤n。若 n≥3k−2，则情形二（G2）的条件（n 奇、k 偶且 k≥2、n≥3k−2）全部满足，适用；若 n<3k−2，即 n≤3k−3，则 2k+1≤n≤3k−3，由 2k+1≤3k−3 得 k≥4，连同 k 为偶数，情形三（G3）的条件全部满足，适用。子情形 n≥3k−2 与 n≤3k−3 互斥且穷尽。故对一切满足题设的 (n,k)，情形一、二、三中至少有一个适用。（依据：stmt:000072）\n18. 结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情形一、二：G1、G2 不含三角形，任取顶点即可；情形三：取 v）。由 stmt:000064：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。已有一个顶点不属于任何三角形，故右端不成立，从而左端不成立：不存在 G 的定向 D 使 G 的每个顶点属于 D 的某个有向 3-圈，即 G 没有全局三角定向。命题得证。（依据：stmt:000064、stmt:000049、stmt:000071）",
+          "proof_sha256": "c82f11066ffa7eff58bb6e65ecc8ff8a90ea5f2728ad9bdc86a45d72b88b3d8f",
+          "created_at": "2026-12-23T10:21:19+08:00"
+        }
+      ],
+      "proof_history": [
+        {
+          "text": "1. 前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都是 G 的边；G 称为 k-正则的，若 G 的每个顶点度数都等于 k；顶点集 W 称为独立集，若 W 中任意两个顶点都不相邻；边 e 称为 G 的桥，若 G 连通而 G−e 不连通；G 的定向指给 G 的每条边指定一个方向所得的有向图；G 有全局三角定向，指存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。本稿中下标一律在相应模数下取值。注：「顶点 v 不属于任何三角形」等价于「v 的邻集 N(v) 是独立集」：若 {v,x,y} 是含 v 的三角形，则 x,y∈N(v) 且 xy 是 G 的边；反之若 x,y∈N(v) 相邻，则 {v,x,y} 是含 v 的三角形。（依据：stmt:000002、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000053）\n2. 情形一：n 为偶数。令 m=n/2。由 n≥4 得 m≥2；由 k≤n/2 得 k≤m。取两个互不相交的集合 A={a_i : i∈Z_m} 与 B={b_i : i∈Z_m}，令 G1 的顶点集为 A∪B（|A∪B|=2m=n），边集 E(G1)={{a_i,b_{i+j}} : i∈Z_m，j=0,1,…,k−1}，下标模 m。因 0≤j≤k−1≤m−1，各 j=0,…,k−1 是模 m 两两不同的剩余类，故边集有定义。（依据：stmt:000053）\n3. G1 是简单图且是 k-正则图：若 {a_i,b_{i+j}}={a_{i'},b_{i'+j'}}，由 A∩B=∅ 得 i≡i' 且 i+j≡i'+j' (mod m)，从而 j≡j' (mod m)，再由 0≤j,j'≤m−1 得 j=j'；故不同 (i,j) 给出不同的边，每条边连接 A 与 B 中各一点，无自环、无重边，G1 简单。对每个 i，a_i 的邻点为 b_i,…,b_{i+k−1} 共 k 个互异顶点；对每个 t，b_t 的邻点为 a_{t−j}（j=0,…,k−1）共 k 个互异顶点；故每个顶点度数为 k，G1 是 k-正则图。（依据：stmt:000053）\n4. G1 连通：因 k≥2，j=0 与 j=1 都在取值范围内，故对每个 i∈Z_m 有边 a_i b_i 与 a_i b_{i+1}；于是 a_i—b_{i+1}—a_{i+1} 是连结 a_i 与 a_{i+1} 的路。沿 i=0,1,…,m−1 依次连结，所有 a_i 属于同一连通分支；又每个 b_i 与 a_i 相邻，故全部 2m 个顶点属于同一连通分支，G1 连通。（依据：stmt:000053）\n5. G1 无三角形：G1 的每条边都恰有一个端点在 A、一个端点在 B，故 A 内、B 内都没有边。若三点集 {x,y,z} 两两相邻，则其中至少两点同属 A 或同属 B（三个顶点只落在 A、B 两类中），与 A 内、B 内无边矛盾。故 G1 不含三角形，从而 G1 的每个顶点都不属于任何三角形。（依据：stmt:000005）\n6. G1 无桥：设 e 是 G1 的任一边，可记 e=uv，u∈A，v∈B。反设 e 是桥，则 G1−e 不连通；删去一条边至多使连通分支数增加 1，故 G1−e 恰有两个连通分支。取含 u 的分支 C（顶点集也记为 C），则 v∉C。记 X=C∩A，Y=C∩B。因 C 是 G1−e 的连通分支，C 中顶点在 G1−e 中的邻点都仍在 C 中：每个 x∈X∖{u} 的度数为 k，u 的度数为 k−1，故 X 中各点在 G1−e[C] 中的度数和为 k|X|−1；每个 y∈Y 都有 y≠v，故 Y 中各点在 G1−e[C] 中的度数和为 k|Y|。另一方面 G1−e[C] 的每条边恰有一个端点在 X、一个端点在 Y（G1 的部为 A、B），故这两个度数和都等于 |E(G1−e[C])|。于是 k|X|−1=k|Y|，即 k(|X|−|Y|)=1，与 k≥2 矛盾。故 e 不是桥；由 e 任意，G1 无桥。（依据：stmt:000053）\n7. 情形二：n 为奇数、k 为偶数且 n≥3k−2。令 O={1,3,…,k−1}（k 为偶数，故 |O|=k/2），置 S={±a mod n : a∈O}⊆Z_n。整数集合 {±1,±3,…,±(k−1)} 含 k 个两两不同的非零整数，任意两者的差的绝对值不超过 2(k−1)=2k−2<n（因 n≥3k−2>2k−2）；故这 k 个整数模 n 的剩余类两两不同，且都不等于 0（因 0<|±a|≤k−1<n）；所以 |S|=k 且 0∉S。定义图 G2：顶点集为 Z_n，两顶点 x,y 相邻当且仅当 x−y∈S。由 S=−S 及 0∉S，该关系对称且无自环，给出简单无向图；对每个 x，其邻点为 x+s（s∈S），共 k 个互异顶点，故 G2 是 k-正则图。（依据：stmt:000053）\n8. G2 连通：k 为偶数且 k≥2，故 1∈O，于是 1∈S。对每个 x∈Z_n 有边 x~(x+1)，故 0,1,…,n−1 依次相连，G2 连通。（依据：stmt:000053）\n9. G2 无桥：设 e 是 G2 的任一边，反设 e 是桥，取 G2−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G2−e 中的边都留在 C 内。于是 C 中各点在 G2−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G2−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G2 无桥。（依据：stmt:000053）\n10. G2 无三角形：反设 x,y,z 是 G2 中两两相邻的三个互异顶点。令 α=y−x，β=z−y，γ=x−z（在 Z_n 中），则 α,β,γ∈S 且 α+β+γ=0（在 Z_n 中）。取整数 α',β',γ'，使 α'≡α、β'≡β、γ'≡γ (mod n) 且 α',β',γ'∈{±1,±3,…,±(k−1)}（由 S 的定义可取）。则 α'+β'+γ'≡0 (mod n)；三个奇数之和为奇数；又 |α'+β'+γ'|≤3(k−1)=3k−3<n（因 n≥3k−2）。绝对值小于 n 且模 n 为 0 的整数只有 0，故 α'+β'+γ'=0，与它为奇数矛盾。故 G2 不含三角形，从而 G2 的每个顶点不属于任何三角形。（依据：stmt:000005）\n11. 情形三：n 为奇数、k 为偶数且 k≥4，2k+1≤n≤3k−3。令 r=n−2k，s=(r−1)/2。因 r=n−2k≥1 为奇数（奇数减偶数），故 s≥0 为整数；又 r≤k−3，故 2s=r−1≤k−4，即 2s+1≤k−3<k。构造 G3：顶点集 V={v}⊔A⊔U⊔B，其中 A={a_i : i∈Z_k}，B={b_i : i∈Z_k}，U={u_j : j∈Z_{2s}}（s=0 时 U=∅，指标集 Z_0 为空），四部分两两不交；|V|=1+k+k+2s=2k+2s+1=2k+r=n。边集由四类构成：(i) v a_i（所有 i∈Z_k）；(ii) u_j a_i（所有 j∈Z_{2s}、i∈Z_k；s=0 时此类无边）；(iii) a_i b_{i+t}（所有 i∈Z_k、t=0,1,…,k−2s−2）；(iv) b_i b_{i+ℓ}（所有 i∈Z_k、ℓ∈{1,…,s}∪{−1,…,−s}∪{k/2}；s=0 时只取 ℓ=k/2）。（依据：stmt:000053）\n12. G3 是简单图。四类边的端点类型分别是 v–A、U–A、A–B、B–B，彼此不同，故不同类的边互不重合；各类边的两端都是不同的顶点（类 (iv) 见下），无自环。类 (iii)：t 的取值集合 T={0,1,…,k−2s−2} 含 |T|=k−2s−1≥3 个元素（因 2s≤k−4），且 0≤t≤k−2<k，故 T 中元素模 k 两两不同；于是对每个 i，a_i 在 B 中的邻点 b_{i+t}（t∈T）两两不同；若 a_i b_{i+t}=a_{i'}b_{i'+t'}，则由 A∩B=∅ 得 i≡i' 与 i+t≡i'+t' (mod k)，故 t≡t' (mod k)，再由 0≤t,t'<k 得 t=t'，故类 (iii) 的边两两不同。类 (iv)：记步长集 L={±1,…,±s}∪{k/2}（模 k）。k 为偶数且 k≥4 ⇒ k/2 是满足 0<k/2<k 的整数，故 k/2≢0 (mod k)。当 s=0 时 L={k/2}，是 1 个非零剩余类，|L|=1=2s+1；当 s≥1 时，由 2s≤k−4 得 1≤s≤k/2−2<k/2，故对 1≤ℓ≤s：0<ℓ<k 且 0<2ℓ≤2s<k ⇒ ℓ≢−ℓ (mod k)，ℓ≢0 且 −ℓ≢0 (mod k)，又 0<k/2−ℓ<k/2<k 与 0<k/2+ℓ<k ⇒ k/2≢±ℓ (mod k)；故 ±1,…,±s 与 k/2 是 2s+1 个模 k 两两不同且非零的剩余类，|L|=2s+1。综上，两种情形下 L 都是 2s+1 个模 k 两两不同且非零的剩余类。于是对每个 i，b_i 在 B 中的邻点 b_{i+ℓ}（ℓ∈L）是 2s+1 个互不相同的顶点，且都不等于 b_i（因 ℓ≢0 mod k）；若 {b_i,b_{i+ℓ}}={b_{i'},b_{i'+ℓ'}}（ℓ,ℓ'∈L），则 i'≡i 且 ℓ'≡ℓ，或 i'≡i+ℓ 且 i'+ℓ'≡i 即 ℓ'≡−ℓ；两种情形给出同一对顶点，故类 (iv) 无重边、无自环。综上 G3 是简单图。（依据：stmt:000053）\n13. G3 是 k-正则图。逐点统计度数：v 由 (i) 的邻点恰为所有 a_i（k 个），度数为 k；a_i 的邻点来自 (i) 的 v（1 个）、(ii) 的全体 u_j（2s 个）、(iii) 的 b_{i+t}（t∈T，k−2s−1 个），三组分别落在 {v}、U、B 中，两两不交且组内顶点互异，故度数为 1+2s+(k−2s−1)=k；u_j 由 (ii) 的邻点恰为全体 a_i（k 个），其余三类边端点不含 u_j，度数为 k；b_i 由 (iii) 在 A 中的邻点为 a_{i−t}（t∈T）共 k−2s−1 个互异顶点，由 (iv) 在 B 中的邻点为 b_{i+ℓ}（ℓ∈L）共 2s+1 个互异顶点，且 A∩B=∅，故度数为 (k−2s−1)+(2s+1)=k。故 G3 每个顶点度数都等于 k。（依据：stmt:000053）\n14. G3 连通：由 (i)，v 与每个 a_i 相邻；由 (ii)，每个 u_j 与 a_0 相邻；由 (iii)，取 t=0（因 |T|=k−2s−1≥3，故 0∈T），得 b_i 与 a_i 相邻。故 u_j—a_0—v、b_i—a_i—v 都是 G3 中的路，所有顶点都在 v 的连通分支内，G3 连通。（依据：stmt:000053）\n15. G3 无桥：反设 e 是 G3 的一条桥，取 G3−e 的一个连通分支 C（顶点集也记 C）。因 e 是桥，e 的两端点分属不同分支，故 C 恰含 e 的一个端点；C 是分支，故 C 中顶点在 G3−e 中的边都留在 C 内。于是 C 中各点在 G3−e 中的度数和为 k|C|−1（一个端点度数为 k−1，其余为 k）；另一方面该度数和等于 2|E(G3−e[C])|，是偶数；而 k 为偶数 ⇒ k|C| 为偶数 ⇒ k|C|−1 为奇数，矛盾。故 e 不是桥，G3 无桥。（依据：stmt:000053）\n16. G3 的顶点 v 不属于任何三角形：由边的定义，以 v 为端点的边只有 (i) 类的 v a_i，故 N(v)=A={a_i : i∈Z_k}。A 是独立集：四类边 (i)–(iv) 中没有一条两端都在 A 内——(i) 两端为 v 与 a_i（v∉A），(ii) 两端为 u_j 与 a_i（u_j∈U），(iii) 两端为 a_i 与 b_{i+t}（b_{i+t}∈B），(iv) 两端都在 B 内。若 v 属于某个三角形 {v,x,y}，则 x,y∈N(v)=A 且 xy 是 G3 的边，与 A 是独立集矛盾。故 v 不属于 G3 的任何三角形。（依据：stmt:000005、stmt:000047）\n17. 覆盖性：设 n≥4、2≤k≤n/2、nk 为偶数。若 n 为偶数：m=n/2≥2 且 2≤k≤n/2=m，故情形一（G1）适用，给出 n 顶点简单连通无桥 k-正则图且无三角形。若 n 为奇数：由 nk 为偶数得 k 为偶数；由 k≤n/2 与 n 为奇数得 k≤(n−1)/2，即 2k+1≤n。若 n≥3k−2，则情形二（G2）的条件（n 奇、k 偶且 k≥2、n≥3k−2）全部满足，适用；若 n<3k−2，即 n≤3k−3，则 2k+1≤n≤3k−3，由 2k+1≤3k−3 得 k≥4，连同 k 为偶数，情形三（G3）的条件全部满足，适用。子情形 n≥3k−2 与 n≤3k−3 互斥且穷尽。故对一切满足题设的 (n,k)，情形一、二、三中至少有一个适用。（依据：stmt:000053）\n18. 结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情形一、二：G1、G2 不含三角形，任取顶点即可；情形三：取 v）。由 stmt:000064：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。已有一个顶点不属于任何三角形，故右端不成立，从而左端不成立：不存在 G 的定向 D 使 G 的每个顶点属于 D 的某个有向 3-圈，即 G 没有全局三角定向。命题得证。（依据：stmt:000064、stmt:000049、stmt:000002）",
+          "sha": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f",
+          "at": "2026-12-23T10:42:02+08:00",
+          "replaced_by": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8"
+        }
+      ]
     },
     {
       "_proposition_adjudication": {
@@ -6278,6 +6476,318 @@
         "basis": "verifications/pending/42a66f7746c407b5281bbb24d536f71570b25a378b1782225364c3e933013064.jsonl#u-000017",
         "proof_no": 1,
         "at": "2026-12-23T00:10:10+08:00"
+      }
+    },
+    {
+      "stmt_id": "000071",
+      "origin": "own_result",
+      "kind": "concept",
+      "label": "oriented graph（定向图）",
+      "statement_text": "设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。",
+      "statement_full": "设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。",
+      "proof_text": "良定义证明（oriented graph）。\n\n（存在）任取有限简单图 G=(V,E)。对每条边 e={u,v}∈E 选定一个方向，即从有序对 (u,v) 与 (v,u) 中恰取一个，把所选的有序对记作 e 对应的弧；令 A 为全部这样得到的弧之集，则以 V 为顶点集、A 为弧集构成一个有向图 D=(V,A)。于是对任意有限简单图与任意逐边选定方向的选取，所得的有向图 D 都存在，这正是「oriented graph」所指的对象。\n\n（与选择无关）设对同一个 G 做了两次逐边选取，分别得到 D=(V,A) 与 D'=(V,A')。定义只说「D 是某个简单图逐边定向所得的有向图」，并不指定任何一条边的方向，所以无论哪一种选取，所得的 D 都满足这个定义。而且，由于 E 中每条边在 A 中恰对应一条弧，若 A=A' 则两次选取逐边相同；反过来不同的选取给出不同的弧集。因此定义刻画的是「由简单图逐边定向所得的有向图」这一整类对象，不依赖代表元或排序。\n\n（范围与类型）G 是有限简单图，故 G 没有自环，且任意两个不同顶点之间至多一条边。对每条边 {u,v} 定向后所加的弧以 u 与 v 为两端，且 u 与 v 互异，所以 D 中没有两端重合的弧，即 D 无自环；又因为简单图的两条不同边不会给出同一对端点，所以 D 中任意两个顶点之间至多有一条弧，即 D 没有平行弧。由此可见，定义所描述的对象落在一般有向图的范围之内；又因顶点集 V 与弧集 A 都是有限集，故 D 是有限有向图。\n\n（无循环）定义中出现的只有「有限简单图」「边」「给每条边指定一个方向」「有向图」四样：前两样是图论的基本对象，第三样是逐边的二选一，第四样取一般的「顶点集加弧集」含义。整个定义没有反过来引用 oriented graph 或由它导出的概念，所以没有循环定义。",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": null,
+      "quote_mode": "",
+      "quote_reason": "自产概念（origin=own_result, self_authored=True）：定义正文由我们按论文 def:oriented 与 def:digraph 现行措辞撰写，没有外部文献逐字引文可回验，故 quote_verified 留 None。",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "heuristic",
+      "bits": {
+        "numeric": "pending",
+        "proof": true,
+        "reviewed": true,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "良定义证明（oriented graph）。\n\n（存在）任取有限简单图 G=(V,E)。对每条边 e={u,v}∈E 选定一个方向，即从有序对 (u,v) 与 (v,u) 中恰取一个，把所选的有序对记作 e 对应的弧；令 A 为全部这样得到的弧之集，则以 V 为顶点集、A 为弧集构成一个有向图 D=(V,A)。于是对任意有限简单图与任意逐边选定方向的选取，所得的有向图 D 都存在，这正是「oriented graph」所指的对象。\n\n（与选择无关）设对同一个 G 做了两次逐边选取，分别得到 D=(V,A) 与 D'=(V,A')。定义只说「D 是某个简单图逐边定向所得的有向图」，并不指定任何一条边的方向，所以无论哪一种选取，所得的 D 都满足这个定义。而且，由于 E 中每条边在 A 中恰对应一条弧，若 A=A' 则两次选取逐边相同；反过来不同的选取给出不同的弧集。因此定义刻画的是「由简单图逐边定向所得的有向图」这一整类对象，不依赖代表元或排序。\n\n（范围与类型）G 是有限简单图，故 G 没有自环，且任意两个不同顶点之间至多一条边。对每条边 {u,v} 定向后所加的弧以 u 与 v 为两端，且 u 与 v 互异，所以 D 中没有两端重合的弧，即 D 无自环；又因为简单图的两条不同边不会给出同一对端点，所以 D 中任意两个顶点之间至多有一条弧，即 D 没有平行弧。由此可见，定义所描述的对象落在一般有向图的范围之内；又因顶点集 V 与弧集 A 都是有限集，故 D 是有限有向图。\n\n（无循环）定义中出现的只有「有限简单图」「边」「给每条边指定一个方向」「有向图」四样：前两样是图论的基本对象，第三样是逐边的二选一，第四样取一般的「顶点集加弧集」含义。整个定义没有反过来引用 oriented graph 或由它导出的概念，所以没有循环定义。",
+          "proof_source": "own",
+          "reviewed_by": {
+            "verifier": "V",
+            "verification_id": "v-000005",
+            "round": null,
+            "verdict": "成立",
+            "evidence": "verifications/000071.jsonl#v-000005",
+            "findings": [],
+            "proof_no": 1,
+            "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+            "manuscript": "manuscripts/B/b-proof-000095.md",
+            "manuscript_checked": true
+          },
+          "reviewed_source": "",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {},
+          "reviewed_by_proof": {
+            "1": true
+          },
+          "reviewed_sha_by_proof": {
+            "1": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf"
+          },
+          "optimized_by_proof": {
+            "1": true
+          }
+        },
+        "voided_by": {},
+        "grade": "not_applicable",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": 53,
+        "end": 55,
+        "label": "out/package/main.tex（def:oriented 与 def:digraph 现行措辞）"
+      },
+      "created_at": "2026-12-23T08:03:50+08:00",
+      "created_by": "t-000882",
+      "_proposition_adjudication": {
+        "checked": false,
+        "attempted": true,
+        "verdict": "",
+        "canonical_name": "",
+        "same_as": "",
+        "basis": "",
+        "reason": "kind='concept' 不在命题性的那几档 ['theorem', 'lemma', 'proposition', 'corollary', 'conjecture', 'example'] 里 ⇒ 不是命题，不参与同一性判定（也不洗它的名字）",
+        "reused": false,
+        "seam_source": "secretary（LlmSeam.for_secretary）",
+        "seam_attempted": true,
+        "at": "2026-12-23T08:03:50+08:00"
+      },
+      "created_by_role": "secretary-B",
+      "proof_authors": [
+        "G"
+      ],
+      "manuscripts": {
+        "1": "manuscripts/B/b-proof-000095.md"
+      },
+      "manuscript_sha256": {
+        "1": "6a204c63b1a7921998454ad69089c9adee04710b50ce609a3364b30357ac82dd"
+      },
+      "manuscript_id": "000095",
+      "manuscript_family": "b-proof",
+      "proof_no": 1,
+      "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf"
+    },
+    {
+      "stmt_id": "000072",
+      "origin": "own_result",
+      "kind": "concept",
+      "label": "regular graph（正则图）",
+      "statement_text": "设 G 是一个有限简单图，V(G) 为其顶点集，对顶点 v 记 deg_G(v) 为 v 在 G 中的度数（即 N(v) 的大小，N(v) 为与 v 相邻的顶点之集）。若存在整数 k 满足 0 ≤ k ≤ |V(G)| − 1，使得对每个顶点 v ∈ V(G) 都有 deg_G(v) = k（等价地 |N(v)| = k），则称 G 为 k-正则图（k-regular graph）；若存在整数 r 使得 G 是 r-正则图，则称 G 为正则图（regular graph）。",
+      "statement_full": "设 G 是一个有限简单图，V(G) 为其顶点集，对顶点 v 记 deg_G(v) 为 v 在 G 中的度数（即 N(v) 的大小，N(v) 为与 v 相邻的顶点之集）。若存在整数 k 满足 0 ≤ k ≤ |V(G)| − 1，使得对每个顶点 v ∈ V(G) 都有 deg_G(v) = k（等价地 |N(v)| = k），则称 G 为 k-正则图（k-regular graph）；若存在整数 r 使得 G 是 r-正则图，则称 G 为正则图（regular graph）。",
+      "proof_text": "良定义证明（regular graph）。\n\n（存在）设 G 是有限简单图，V=V(G) 为有限顶点集，对每个 v∈V 记 N(v) 为与 v 相邻的顶点之集，deg_G(v)=|N(v)|。因为 N(v)⊆V∖{v}，所以对每个 v 都有 0 ≤ deg_G(v) ≤ |V|−1；因而谓词「存在整数 k，0 ≤ k ≤ |V|−1，使每个顶点的度数都等于 k」对 G 是确定的，满足它的整数 k 也确实落在允许范围之内。于是「k-正则图」「正则图」这两个称谓对每个有限简单图都有明确的真值。\n\n（与选择无关）定义只谈每个顶点的度数，而 deg_G(v)=|N(v)| 是顶点集 V 的子集大小，与顶点的排序、编号或代表元的选取无关。\n\n（r 的唯一性）若 G 既是 r-正则图又是 r'-正则图，取任一顶点 v（V 非空时），则 r=deg_G(v)=r'，故 r 唯一；当 V 为空时，任何整数 r 都满足条件，但此时 |V|−1=−1，条件 0 ≤ r ≤ |V|−1 无解，故 k-正则图不存在，「G 是正则图」为假，r 不存在的结论与定义一致。\n\n（范围与类型）k 取整数且满足 0 ≤ k ≤ |V(G)|−1；|V|≥1 时 k 的取值范围有限且非空，恰为 0,1,…,|V|−1。正则图定义为「存在整数 r 使 G 是 r-正则图」，r 由上述唯一性确定。\n\n（无循环）定义只用到有限简单图、边、相邻、顶点度数这些基本对象与记号，不引用正则图本身或由它导出的任何概念，因此没有循环定义。",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": null,
+      "quote_mode": "",
+      "quote_reason": "自产概念（origin=own_result, self_authored=True）：定义正文由我们按论文 def:regular 现行措辞撰写，没有外部文献逐字引文可回验，故 quote_verified 留 None。",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "heuristic",
+      "bits": {
+        "numeric": "pending",
+        "proof": true,
+        "reviewed": true,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "良定义证明（regular graph）。\n\n（存在）设 G 是有限简单图，V=V(G) 为有限顶点集，对每个 v∈V 记 N(v) 为与 v 相邻的顶点之集，deg_G(v)=|N(v)|。因为 N(v)⊆V∖{v}，所以对每个 v 都有 0 ≤ deg_G(v) ≤ |V|−1；因而谓词「存在整数 k，0 ≤ k ≤ |V|−1，使每个顶点的度数都等于 k」对 G 是确定的，满足它的整数 k 也确实落在允许范围之内。于是「k-正则图」「正则图」这两个称谓对每个有限简单图都有明确的真值。\n\n（与选择无关）定义只谈每个顶点的度数，而 deg_G(v)=|N(v)| 是顶点集 V 的子集大小，与顶点的排序、编号或代表元的选取无关。\n\n（r 的唯一性）若 G 既是 r-正则图又是 r'-正则图，取任一顶点 v（V 非空时），则 r=deg_G(v)=r'，故 r 唯一；当 V 为空时，任何整数 r 都满足条件，但此时 |V|−1=−1，条件 0 ≤ r ≤ |V|−1 无解，故 k-正则图不存在，「G 是正则图」为假，r 不存在的结论与定义一致。\n\n（范围与类型）k 取整数且满足 0 ≤ k ≤ |V(G)|−1；|V|≥1 时 k 的取值范围有限且非空，恰为 0,1,…,|V|−1。正则图定义为「存在整数 r 使 G 是 r-正则图」，r 由上述唯一性确定。\n\n（无循环）定义只用到有限简单图、边、相邻、顶点度数这些基本对象与记号，不引用正则图本身或由它导出的任何概念，因此没有循环定义。",
+          "proof_source": "own",
+          "reviewed_by": {
+            "verifier": "V",
+            "verification_id": "v-000003",
+            "round": null,
+            "verdict": "成立",
+            "evidence": "verifications/000072.jsonl#v-000003",
+            "findings": [],
+            "proof_no": 1,
+            "proof_sha256": "9222dd9e4de26051b47b70c77e461e052e7069d471905b6620093133dc7c7252",
+            "manuscript": "manuscripts/B/b-proof-000096.md",
+            "manuscript_checked": true
+          },
+          "reviewed_source": "",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {},
+          "reviewed_by_proof": {
+            "1": true
+          },
+          "reviewed_sha_by_proof": {
+            "1": "9222dd9e4de26051b47b70c77e461e052e7069d471905b6620093133dc7c7252"
+          },
+          "optimized_by_proof": {
+            "1": true
+          }
+        },
+        "voided_by": {},
+        "grade": "not_applicable",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": 77,
+        "end": 79,
+        "label": "out/package/main.tex（def:regular 现行措辞）"
+      },
+      "created_at": "2026-12-23T08:04:02+08:00",
+      "created_by": "t-000882",
+      "_proposition_adjudication": {
+        "checked": false,
+        "attempted": true,
+        "verdict": "",
+        "canonical_name": "",
+        "same_as": "",
+        "basis": "",
+        "reason": "kind='concept' 不在命题性的那几档 ['theorem', 'lemma', 'proposition', 'corollary', 'conjecture', 'example'] 里 ⇒ 不是命题，不参与同一性判定（也不洗它的名字）",
+        "reused": false,
+        "seam_source": "secretary（LlmSeam.for_secretary）",
+        "seam_attempted": true,
+        "at": "2026-12-23T08:04:02+08:00"
+      },
+      "created_by_role": "secretary-B",
+      "proof_authors": [
+        "G"
+      ],
+      "manuscripts": {
+        "1": "manuscripts/B/b-proof-000096.md"
+      },
+      "manuscript_sha256": {
+        "1": "147d82853a39f3a0cbfe766df36f80c3365d4d85198be042a2281af5a33ed31a"
+      },
+      "manuscript_id": "000096",
+      "manuscript_family": "b-proof",
+      "proof_no": 1,
+      "proof_sha256": "9222dd9e4de26051b47b70c77e461e052e7069d471905b6620093133dc7c7252"
+    },
+    {
+      "stmt_id": "000073",
+      "origin": "own_result",
+      "kind": "theorem",
+      "label": "n≤10 连通无桥正则图的三角定向存在性",
+      "statement_text": "E-global-triangle-orientation-k-gt-n-half-n-le-10",
+      "statement_full": "设 G 是 n≤10 顶点的简单连通无桥 k-正则图，2≤k≤n−1，nk 为偶数，且 2k>n；则存在 G 的一个定向，使得每个顶点都属于某个有向 3-圈。",
+      "proof_text": "穷举论证：穷举论证：搜索空间 = 所有 (n,k) 满足 3<=n<=10、2<=k<=n-1、nk 偶数且 2k>n，以及每个 (n,k) 的全部同构类。完备性依据：(a) 固定 N(0)={1..d} 不丢类——任一 d-正则图都可把 0 的邻点重标为 1..d；(b) 取补是 k-正则 <-> (n-1-k)-正则的同构类双射；(c) 典范证书按同构不变规则取最小值，同构 <=> 证书相等，每个类恰好留一个代表。剪枝只删『剩余度数超过可能』与『度数和为奇 / 超过 c(c-1) 上限』的状态，这些状态补不成 d-正则图，故不丢解；无其它剪枝。生成的带标号图个数、同构类数、连通无桥类数逐 (n,k) 印在 PROGRESS 与 REPRO_RESULT 的 scaling 表里（generated / iso_classes / connected_bridgeless）。边界：n 上界是 10；n=10 只枚举 k>n/2 的 k in {6,7,8,9}，n<=9 枚举全部合法 k（其中 k<=n/2 的图只作额外读数，不进本 claim）；k=n-1 时 d=0 退化为 K_n；k=2 时是圈；判定对 m<=16 另有 2^m 全定向穷举交叉验证。",
+      "source_lit_id": null,
+      "page_range": {
+        "start": null,
+        "end": null,
+        "label": ""
+      },
+      "quote_verified": null,
+      "quote_mode": "",
+      "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/E/e-proof-000004.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+      "quote_span": "",
+      "quote_call_sha256": "",
+      "evidence_kind": "proof",
+      "bits": {
+        "numeric": "pending",
+        "proof": true,
+        "reviewed": true,
+        "formal": "pending",
+        "audited": false,
+        "origin": "own_result",
+        "evidence": {
+          "numeric": {},
+          "numeric_reason": "",
+          "proof_process": "穷举论证：穷举论证：搜索空间 = 所有 (n,k) 满足 3<=n<=10、2<=k<=n-1、nk 偶数且 2k>n，以及每个 (n,k) 的全部同构类。完备性依据：(a) 固定 N(0)={1..d} 不丢类——任一 d-正则图都可把 0 的邻点重标为 1..d；(b) 取补是 k-正则 <-> (n-1-k)-正则的同构类双射；(c) 典范证书按同构不变规则取最小值，同构 <=> 证书相等，每个类恰好留一个代表。剪枝只删『剩余度数超过可能』与『度数和为奇 / 超过 c(c-1) 上限』的状态，这些状态补不成 d-正则图，故不丢解；无其它剪枝。生成的带标号图个数、同构类数、连通无桥类数逐 (n,k) 印在 PROGRESS 与 REPRO_RESULT 的 scaling 表里（generated / iso_classes / connected_bridgeless）。边界：n 上界是 10；n=10 只枚举 k>n/2 的 k in {6,7,8,9}，n<=9 枚举全部合法 k（其中 k<=n/2 的图只作额外读数，不进本 claim）；k=n-1 时 d=0 退化为 K_n；k=2 时是圈；判定对 m<=16 另有 2^m 全定向穷举交叉验证。",
+          "proof_source": "own",
+          "reviewed_by": {
+            "verifier": "V",
+            "verification_id": "u-000021",
+            "round": null,
+            "verdict": "成立",
+            "evidence": "verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl#u-000021",
+            "findings": [],
+            "proof_no": 1,
+            "proof_sha256": "9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3",
+            "manuscript": "manuscripts/E/e-proof-000004.md",
+            "manuscript_checked": true
+          },
+          "reviewed_source": "v",
+          "formal": {},
+          "formal_reason": "",
+          "audited_by": {},
+          "optimized_by_proof": {
+            "1": false
+          },
+          "reviewed_by_proof": {
+            "1": true
+          },
+          "reviewed_sha_by_proof": {
+            "1": "9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3"
+          }
+        },
+        "voided_by": {},
+        "grade": "pre_theorem",
+        "audited_badge": false
+      },
+      "status": "active",
+      "derived_from": [],
+      "aliases": [],
+      "doc_id": null,
+      "line_range": {
+        "start": null,
+        "end": null,
+        "label": "exp:000009"
+      },
+      "created_at": "2026-12-23T08:04:08+08:00",
+      "created_by": "t-000881",
+      "_proposition_adjudication": {
+        "checked": true,
+        "attempted": true,
+        "verdict": "different",
+        "canonical_name": "n≤10 连通无桥正则图的三角定向存在性",
+        "same_as": "",
+        "basis": "条件：本条要求 G 为 n≤10 顶点的简单连通无桥 k-正则图且 2≤k≤n−1、nk 为偶数、2k>n；候选 000063 限定于 (n,k)∈{(9,4),(11,4),(13,6),(15,6)} 的 D 的奇 n 构造图，条件组不同。；结论：本条结论是存在 G 的一个定向，使每个顶点属于某个有向 3-圈；候选 000063 的结论是所构造图无桥且顶点 v 不属于任何三角形（无全局三角定向），结论不同。；条件：对比候选 000066，本条另有限定 n≤10、2≤k≤n−1、连通无桥及 nk 为偶数等，而 000066 只设简单无向 k-正则图且 k>n/2，条件强弱不同。；结论：本条结论是有向 3-圈的定向存在性；候选 000066 的结论是三角形计数下界、连通无桥以及每个顶点落在某个无向三角形中，结论不同。；本条与两条候选的条件组和结论均不一致，不是同一个定理。",
+        "reason": "这些词覆盖了命题的图类、顶点数与密度条件，以及“存在定向使每个顶点位于有向三角形中”的结论形态，同义改写通常也会保留这些数学对象和结论。",
+        "reused": true,
+        "seam_source": "secretary（LlmSeam.for_secretary）",
+        "seam_attempted": true,
+        "at": "2026-12-23T08:04:08+08:00"
+      },
+      "created_by_role": "secretary-B",
+      "proof_no": 1,
+      "proof_sha256": "9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3",
+      "manuscript_id": "000004",
+      "manuscript_family": "e-proof",
+      "manuscripts": {
+        "1": "manuscripts/E/e-proof-000004.md"
+      },
+      "manuscript_sha256": {
+        "1": "eb3bb6191965aa007dd05c2b4294b215623b99dd6225962074595efaf96a5cad"
+      },
+      "_grade_recomputed": {
+        "checked": true,
+        "from": "theorem",
+        "to": "pre_theorem",
+        "from_kind": "proof",
+        "to_kind": "proof_review",
+        "channel": "text",
+        "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=proof 只是读数，判定面读 `pre_theorem`",
+        "basis": "verifications/pending/9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3.jsonl#u-000021",
+        "proof_no": 1,
+        "at": "2026-12-23T08:04:09+08:00"
       }
     }
   ]

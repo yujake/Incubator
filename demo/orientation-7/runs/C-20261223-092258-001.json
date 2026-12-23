@@ -1,0 +1,3176 @@
+{
+  "role": "C",
+  "task": "C：这一趟派给你的活是 —— 请对 repair 后的台账重出一份 proof_chain 报告（analysis_reports 新行），供 G 的 doc.write_mapping 的 path_order 逐字对齐。背景：D1 已把 dependencies 里 8 条 definition 边从 abandoned 的 stmt:000002（oriented graph）/ stmt:000053（regular graph）改挂到 active 的 stmt:000071 / stmt:000072；G 在 doc.write_mapping 上被 mapping_order_off_path 卡住 —— 表里 path_order 的 12 个节点（000071,000003,000005,000022,000047,000049,000072,000064,000065,000066,000067,000068）在台账里对不上任何一份 C 的路径报告，最近的一份 report:000006 仍含旧号 stmt:000002/stmt:000053。请算：以 stmt:000064、stmt:000065、stmt:000066、stmt:000067、stmt:000068 为叶，沿当前 dependencies 的最短证明依赖链展开到根（definition/concept 节点），落成一份新的 proof_chain 报告，并把 payload.order（原样节点序列）在回报里贴给我。若你算出的顺序与上面 12 个节点一致，请照原样登记；若不一致，以你算的为准并把确切数组给我。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "own.proof_chain",
+        "args": {
+          "target": "stmt:000064",
+          "targets": [
+            "stmt:000064",
+            "stmt:000065",
+            "stmt:000066",
+            "stmt:000067",
+            "stmt:000068"
+          ],
+          "max_depth": 6
+        },
+        "why": "以 5 个叶节点沿当前 dependencies 算最短证明依赖链，供 G 的 path_order 对齐"
+      },
+      "result": {
+        "tool": "own.proof_chain",
+        "ok": true,
+        "data": "AnalysisReport(kind='proof_chain', request='stmt:000064', params={'targets': ['stmt:000064', 'stmt:000064', 'stmt:000065', 'stmt:000066', 'stmt:000067', 'stmt:000068'], 'max_depth': 6, 'k': 1, 'weights': {}}, summary='「有限简单无向图的全局三角定向存在性刻画」、「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）', payload={'checked': True, 'targets': [{'request': 'stmt:000064', 'stmt_id': '000064', 'label': '有限简单无向图的全局三角定向存在性刻画', 'matched_by': 'stmt_id'}, {'request': 'stmt:000064', 'stmt_id': '000064', 'label': '有限简单无向图的全局三角定向存在性刻画', 'matched_by': 'stmt_id'}, {'request': 'stmt:000065', 'stmt_id': '000065', 'label': '连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向', 'matched_by': 'stmt_id'}, {'request': 'stmt:000066', 'stmt_id': '000066', 'label': 'k>n/2 正则图的三角形存在性及连通无桥性', 'matched_by': 'stmt_id'}, {'request': 'stmt:000067', 'stmt_id': '000067', 'label': 'k>n/2 的 k-正则图的全局三角定向存在性', 'matched_by': 'stmt_id'}, {'request': 'stmt:000068', 'stmt_id': '000068', 'label': '存在无全局三角定向的连通无桥 k-正则图', 'matched_by': 'stmt_id'}], 'order': [{'node': 'stmt:000003', 'kind': 'concept', 'label': 'digraph', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000005', 'kind': 'concept', 'label': 'triangle', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000022', 'kind': 'concept', 'label': 'strongly connected triangle', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000071', 'kind': 'concept', 'label': 'oriented graph（定向图）', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000064', 'kind': 'proposition', 'label': '有限简单无向图的全局三角定向存在性刻画', 'why': '首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「strongly connected triangle」、「oriented graph（定向图）」'}, {'node': 'stmt:000065', 'kind': 'theorem', 'label': '连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向', 'why': '没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后'}, {'node': 'stmt:000072', 'kind': 'concept', 'label': 'regular graph（正则图）', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000066', 'kind': 'lemma', 'label': 'k>n/2 正则图的三角形存在性及连通无桥性', 'why': '首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「oriented graph（定向图）」、「regular graph（正则图）」'}, {'node': 'stmt:000067', 'kind': 'corollary', 'label': 'k>n/2 的 k-正则图的全局三角定向存在性', 'why': '没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后'}, {'node': 'stmt:000047', 'kind': 'concept', 'label': 'independent set', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000049', 'kind': 'concept', 'label': 'orientations of graphs', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000068', 'kind': 'theorem', 'label': '存在无全局三角定向的连通无桥 k-正则图', 'why': '没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后'}], 'roots': [{'node': 'stmt:000003', 'kind': 'definition', 'node_kind': 'concept', 'label': 'digraph', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000005', 'kind': 'definition', 'node_kind': 'concept', 'label': 'triangle', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000022', 'kind': 'definition', 'node_kind': 'concept', 'label': 'strongly connected triangle', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000071', 'kind': 'definition', 'node_kind': 'concept', 'label': 'oriented graph（定向图）', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000072', 'kind': 'definition', 'node_kind': 'concept', 'label': 'regular graph（正则图）', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000047', 'kind': 'definition', 'node_kind': 'concept', 'label': 'independent set', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000049', 'kind': 'definition', 'node_kind': 'concept', 'label': 'orientations of graphs', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}], 'excluded': [{'node': 'doc:000002', 'kind': 'doc', 'label': 'On short cycles in triangle-free oriented graphs', 'why': '不是任何目标的前提：它反过来引用了路径上的 有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图，但没有任何目标用到它'}, {'node': 'stmt:000001', 'kind': 'theorem', 'label': '4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画', 'why': '不是任何目标的前提：它反过来引用了路径上的 triangle、oriented graph（定向图）、orientations of graphs，但没有任何目标用到它'}, {'node': 'stmt:000026', 'kind': 'concept', 'label': 'D(G, K↻3)', 'why': '不是任何目标的前提：它反过来引用了路径上的 orientations of graphs，但没有任何目标用到它'}, {'node': 'stmt:000038', 'kind': 'concept', 'label': 'K↻3-free orientation', 'why': '只服务 D(G, K↻3)（D(G, K↻3) 不在路径上）'}, {'node': 'stmt:000070', 'kind': 'proposition', 'label': '简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画', 'why': '不是任何目标的前提：它反过来引用了路径上的 digraph、orientations of graphs，但没有任何目标用到它'}], 'choices': [], 'missing': [], 'bad_used_by': [], 'excluded_note': '', 'note': '', 'stats': {'targets': 6, 'nodes': 12, 'roots': 7, 'excluded': 5, 'choices': 0, 'bad_used_by': 0, 'max_depth': 64}, 'max_depth': 6, 'k': 1, 'weights': {}}, markdown='# C 分析报告：proof_chain（去重自足路径）\\n\\n- 标题摘要：「有限简单无向图的全局三角定向存在性刻画」、「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）\\n\\n- 三态（checked）：算成了\\n- 目标：有限简单无向图的全局三角定向存在性刻画、有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图\\n\\n## 路径（逐位：条目 · 种类 · 为什么在这里）\\n\\n1. `stmt:000003` · digraph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n2. `stmt:000005` · triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n3. `stmt:000022` · strongly connected triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n4. `stmt:000071` · oriented graph（定向图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n5. `stmt:000064` · 有限简单无向图的全局三角定向存在性刻画 · proposition —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「strongly connected triangle」、「oriented graph（定向图）」\\n6. `stmt:000065` · 连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\\n7. `stmt:000072` · regular graph（正则图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n8. `stmt:000066` · k>n/2 正则图的三角形存在性及连通无桥性 · lemma —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「oriented graph（定向图）」、「regular graph（正则图）」\\n9. `stmt:000067` · k>n/2 的 k-正则图的全局三角定向存在性 · corollary —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\\n10. `stmt:000047` · independent set · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n11. `stmt:000049` · orientations of graphs · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n12. `stmt:000068` · 存在无全局三角定向的连通无桥 k-正则图 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\\n\\n## 根（四档逐档可区分）\\n\\n| 节点 | 档 | 标签 | 为什么是根 |\\n|---|---|---|---|\\n| `stmt:000003` | definition | digraph | 概念行有定义（定义性的根） |\\n| `stmt:000005` | definition | triangle | 概念行有定义（定义性的根） |\\n| `stmt:000022` | definition | strongly connected triangle | 概念行有定义（定义性的根） |\\n| `stmt:000071` | definition | oriented graph（定向图） | 概念行有定义（定义性的根） |\\n| `stmt:000072` | definition | regular graph（正则图） | 概念行有定义（定义性的根） |\\n| `stmt:000047` | definition | independent set | 概念行有定义（定义性的根） |\\n| `stmt:000049` | definition | orientations of graphs | 概念行有定义（定义性的根） |\\n\\n## 没进路径的节点（与原因）\\n\\n- `doc:000002` · On short cycles in triangle-free oriented graphs：不是任何目标的前提：它反过来引用了路径上的 有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图，但没有任何目标用到它\\n- `stmt:000001` · 4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画：不是任何目标的前提：它反过来引用了路径上的 triangle、oriented graph（定向图）、orientations of graphs，但没有任何目标用到它\\n- `stmt:000026` · D(G, K↻3)：不是任何目标的前提：它反过来引用了路径上的 orientations of graphs，但没有任何目标用到它\\n- `stmt:000038` · K↻3-free orientation：只服务 D(G, K↻3)（D(G, K↻3) 不在路径上）\\n- `stmt:000070` · 简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画：不是任何目标的前提：它反过来引用了路径上的 digraph、orientations of graphs，但没有任何目标用到它\\n\\n## 同一命题多条路径时的选择\\n\\n（没有分叉：每个命题只有一条候选证明路径。）\\n\\n## 边界（三态）\\n\\n- 没有缺读：目标、依赖边、四档根都读到了。\\n', warnings=[], truncated=False, ok=True, error=None, report_id='000007', markdown_path='manuscripts/C/c-analysis-000007.md', created_at='2026-12-23T09:20:17+08:00', created_by='agent-C')",
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 0,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              0
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 29440,
+        "prompt_cache_miss_tokens": 17788,
+        "tokens_in": 47228,
+        "tokens_out": 222,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "table_list",
+        "args": {
+          "table": "analysis_reports",
+          "limit": 20,
+          "fields": [
+            "report_id",
+            "kind",
+            "summary",
+            "markdown_path",
+            "created_by"
+          ]
+        },
+        "why": "刚由 own.proof_chain 落库的报告要拿到 report_id / markdown_path，才能在回报里交给 G 对齐"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "analysis_reports",
+          "rows": [
+            {
+              "report_id": "000000",
+              "kind": "proof_chain",
+              "summary": "有限简单无向图的全局三角定向存在性刻画：1 组可选路径，最短是第 1 组（1 跳）",
+              "markdown_path": "manuscripts/C/c-analysis-000000.md",
+              "created_by": "agent-C-C1"
+            },
+            {
+              "report_id": "000001",
+              "kind": "proof_chain",
+              "summary": "「有限简单无向图的全局三角定向存在性刻画」、「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）",
+              "markdown_path": "manuscripts/C/c-analysis-000001.md",
+              "created_by": "agent-C-C1"
+            },
+            {
+              "report_id": "000002",
+              "kind": "proof_chain",
+              "summary": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向：1 组可选路径，最短是第 1 组（1 跳）",
+              "markdown_path": "manuscripts/C/c-analysis-000002.md",
+              "created_by": "agent-C-C1"
+            },
+            {
+              "report_id": "000003",
+              "kind": "proof_chain",
+              "summary": "k>n/2 正则图的三角形存在性及连通无桥性：1 组可选路径，最短是第 1 组（1 跳）",
+              "markdown_path": "manuscripts/C/c-analysis-000003.md",
+              "created_by": "agent-C-C1"
+            },
+            {
+              "report_id": "000004",
+              "kind": "proof_chain",
+              "summary": "k>n/2 的 k-正则图的全局三角定向存在性：1 组可选路径，最短是第 1 组（2 跳）",
+              "markdown_path": "manuscripts/C/c-analysis-000004.md",
+              "created_by": "agent-C-C1"
+            },
+            {
+              "report_id": "000005",
+              "kind": "proof_chain",
+              "summary": "存在无全局三角定向的连通无桥 k-正则图：1 组可选路径，最短是第 1 组（2 跳）",
+              "markdown_path": "manuscripts/C/c-analysis-000005.md",
+              "created_by": "agent-C-C1"
+            },
+            {
+              "report_id": "000006",
+              "kind": "proof_chain",
+              "summary": "五条 V 已签命题 stmt:000064/000065/000066/000067/000068 的 proof_chain 全部 closed、gaps=0、0 处绕弯、0 个前沿：去重后 12 个节点、7 个定义根，已给出先根后叶 order（根 000002/000003/000005/000022/000047/000049/000053 → 000064/000065/000066/000067/000068）；三篇文献全由概念行引到（lit:000000→000022/000047/000049，lit:000002→000002/000003/000005，lit:000003→000053），experiments rows=[]",
+              "markdown_path": "manuscripts/C/c-analysis-000006.md",
+              "created_by": "agent-C"
+            },
+            {
+              "report_id": "000007",
+              "kind": "proof_chain",
+              "summary": "「有限简单无向图的全局三角定向存在性刻画」、「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）",
+              "markdown_path": "manuscripts/C/c-analysis-000007.md",
+              "created_by": "agent-C"
+            }
+          ],
+          "total": 8,
+          "returned": 8,
+          "limit": 20,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "analysis_reports",
+          "total": 8,
+          "returned": 8,
+          "offset": 0,
+          "limit": 20,
+          "fields": [
+            "report_id",
+            "kind",
+            "summary",
+            "markdown_path",
+            "created_by"
+          ]
+        },
+        "aliased_from": "table_list"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 46464,
+        "prompt_cache_miss_tokens": 3781,
+        "tokens_in": 50245,
+        "tokens_out": 892,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table.schema",
+        "args": {
+          "table": "dependencies"
+        },
+        "why": "要看 dependencies 的字段名，才能核对 12 个节点的边是否与算出的 order 拓扑一致"
+      },
+      "result": {
+        "tool": "table.schema",
+        "ok": true,
+        "data": {
+          "tables": {
+            "dependencies": {
+              "file": "dependencies.json",
+              "primary_key": "dep_id",
+              "id_kind": "dep",
+              "uses_id_counter": true,
+              "fields": [
+                {
+                  "name": "dep_id",
+                  "type": "str",
+                  "required": true,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "used_by",
+                  "type": "str",
+                  "required": true,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "kind",
+                  "type": "str",
+                  "required": true,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "label",
+                  "type": "str",
+                  "required": true,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "status",
+                  "type": "str",
+                  "required": false,
+                  "default": "dangling",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": "DEP_STATUSES",
+                  "enum": [
+                    "closed",
+                    "dangling",
+                    "external_unavailable",
+                    "refuted",
+                    "disputed"
+                  ]
+                },
+                {
+                  "name": "source_lit_id",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "source_experiment_id",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "page_range",
+                  "type": "PageRange",
+                  "required": false,
+                  "default": {
+                    "start": null,
+                    "end": null,
+                    "label": ""
+                  },
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "quote",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "status_reason",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "created_at",
+                  "type": "str",
+                  "required": false,
+                  "default": "",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "source_doc_id",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "source_claim_id",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "path_group",
+                  "type": "int",
+                  "required": false,
+                  "default": 1,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "source_stmt_id",
+                  "type": "str | null",
+                  "required": false,
+                  "default": null,
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                },
+                {
+                  "name": "created_by",
+                  "type": "str",
+                  "required": false,
+                  "default": "agent-G",
+                  "format": null,
+                  "example": null,
+                  "literal_values": [],
+                  "vocabulary": null,
+                  "enum": []
+                }
+              ],
+              "required": [
+                "dep_id",
+                "used_by",
+                "kind",
+                "label"
+              ],
+              "vocabularies": {
+                "status": {
+                  "vocabulary": "DEP_STATUSES",
+                  "values": [
+                    "closed",
+                    "dangling",
+                    "external_unavailable",
+                    "refuted",
+                    "disputed"
+                  ]
+                }
+              }
+            }
+          },
+          "vocabularies": {
+            "SEARCH_MODES": [
+              "broad",
+              "topical",
+              "precise"
+            ],
+            "PRIORITIES": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "LIT_TYPES": [
+              "J",
+              "M",
+              "C",
+              "D",
+              "R",
+              "S",
+              "P",
+              "N",
+              "EB",
+              "Z"
+            ],
+            "RELATION_STATUS": [
+              "active",
+              "suspect",
+              "rejected"
+            ],
+            "SEARCH_OUTCOMES": [
+              "ok",
+              "all_rejected",
+              "search_failed",
+              "query_not_applicable"
+            ],
+            "LOCATION_VERDICTS": [
+              "matched",
+              "none"
+            ],
+            "REFUTATION_VERDICTS": [
+              "refuted",
+              "not_refuted",
+              "unresolved"
+            ],
+            "DOWNLOAD_STATUSES": [
+              "ok",
+              "content_mismatch",
+              "failed",
+              "skipped"
+            ],
+            "CANDIDATE_STATUSES": [
+              "pending",
+              "withdrawn",
+              "rejected",
+              "qualified",
+              "admitted",
+              "cleared"
+            ],
+            "CANDIDATE_REASON_CODES": [
+              "withdrawn_by_reviewer",
+              "rejected_off_topic",
+              "rejected_low_quality",
+              "duplicate_doi",
+              "overlap_without_new_content",
+              "overlap_ok_false",
+              "registration_failed",
+              "over_cap",
+              "not_screened",
+              "no_fulltext",
+              "extract_failed",
+              "metadata_only"
+            ],
+            "LIT_MATCH_STATUSES": [
+              "exact",
+              "partial",
+              "mismatch"
+            ],
+            "QUOTE_MODES": [
+              "verbatim",
+              "semantic"
+            ],
+            "REPORT_KINDS": [
+              "hottest",
+              "paths",
+              "cold",
+              "gaps",
+              "proof_chain"
+            ],
+            "QUESTION_STATUSES": [
+              "open",
+              "needs_evidence",
+              "researching",
+              "answered",
+              "dropped"
+            ],
+            "CONTRADICTION_VERDICTS": [
+              "resolved",
+              "unresolved",
+              "new_contradiction",
+              "persistent"
+            ],
+            "QUESTION_KINDS": [
+              "gap",
+              "contradiction"
+            ],
+            "CONJECTURE_STATUSES": [
+              "proposed",
+              "needs_evidence",
+              "testing",
+              "supported_not_proved",
+              "refuted",
+              "proved",
+              "promoted",
+              "known_in_literature",
+              "withdrawn"
+            ],
+            "CONJECTURE_FORMS": [
+              "universal",
+              "existential",
+              "identity",
+              "bound",
+              "structural"
+            ],
+            "CONJECTURE_QUESTION_MARKS": [
+              "?",
+              "？",
+              "是否",
+              "吗"
+            ],
+            "CONJECTURE_QUESTION_PATTERNS": [
+              "^\\s*(谁|什么|哪些|哪类|如何|怎么|为什么)",
+              "(?i)^\\s*(which|what|whether|who|whom|whose|when|where|why|how)\\b",
+              "(?i)^\\s*(is|are|does|do|can|could|should|would|will|has|have)\\b"
+            ],
+            "REPROCESS_REASONS": [
+              "quote_unverifiable",
+              "low_information",
+              "need_context",
+              "structural_duplicate"
+            ],
+            "REPROCESS_STATUSES": [
+              "pending",
+              "done",
+              "rejected"
+            ],
+            "EXPERIMENT_METHODS": [
+              "numeric",
+              "symbolic",
+              "exhaustive_search",
+              "formal"
+            ],
+            "EVIDENCE_KINDS": [
+              "proof",
+              "proof_review",
+              "cross_check",
+              "heuristic"
+            ],
+            "EXPERIMENT_EVIDENCE_KINDS": [
+              "proof",
+              "cross_check",
+              "heuristic"
+            ],
+            "EXPERIMENT_RESULTS": [
+              "supports",
+              "refutes",
+              "inconclusive"
+            ],
+            "EXPERIMENT_STATUSES": [
+              "active",
+              "voided"
+            ],
+            "VOID_REASON_CODES": [
+              "code_changed",
+              "duplicate_registration",
+              "superseded",
+              "no_longer_needed",
+              "run_failed",
+              "refuted_by_v"
+            ],
+            "NEGATION_KINDS": [
+              "disproved",
+              "not_proved",
+              "not_searched_here",
+              "no_local_evidence"
+            ],
+            "ATTACK_STATUSES": [
+              "open",
+              "attacking",
+              "supported_not_proved",
+              "stalled",
+              "resolved",
+              "abandoned"
+            ],
+            "ATTACK_TERMINAL_STATUSES": [
+              "resolved",
+              "abandoned",
+              "stalled",
+              "supported_not_proved"
+            ],
+            "SUBGOAL_STATUSES": [
+              "todo",
+              "in_progress",
+              "supported_not_proved",
+              "closed",
+              "blocked",
+              "dropped"
+            ],
+            "SUBGOAL_OWNERS": [
+              "F",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "G"
+            ],
+            "DOC_KINDS": [
+              "survey",
+              "paper",
+              "note",
+              "research"
+            ],
+            "DOC_STATUSES": [
+              "draft",
+              "in_review",
+              "revised",
+              "accepted",
+              "rejected",
+              "unresolved_review"
+            ],
+            "REVIEW_VERDICTS": [
+              "",
+              "成立",
+              "有毛病"
+            ],
+            "REVIEW_LEGACY_VERDICTS": [
+              "看不出来"
+            ],
+            "DEP_KINDS": [
+              "theorem",
+              "definition",
+              "lemma",
+              "proposition",
+              "experiment",
+              "prior_art"
+            ],
+            "DEP_STATUSES": [
+              "closed",
+              "dangling",
+              "external_unavailable",
+              "refuted",
+              "disputed"
+            ],
+            "STATEMENT_ORIGINS": [
+              "external_lit",
+              "own_result"
+            ],
+            "STATEMENT_STATUSES": [
+              "active",
+              "disputed",
+              "refuted",
+              "superseded",
+              "pending_definition",
+              "abandoned"
+            ],
+            "STATEMENT_UNUSABLE_STATUSES": [
+              "disputed",
+              "refuted",
+              "superseded",
+              "pending_definition",
+              "abandoned"
+            ],
+            "STATEMENT_PROPOSITION_KINDS": [
+              "theorem",
+              "lemma",
+              "proposition",
+              "corollary",
+              "conjecture",
+              "example"
+            ],
+            "STATEMENT_NON_PROPOSITION_KINDS": [
+              "concept",
+              "definition"
+            ],
+            "STATEMENT_KINDS": [
+              "theorem",
+              "lemma",
+              "proposition",
+              "corollary",
+              "conjecture",
+              "example",
+              "concept",
+              "definition"
+            ],
+            "CLAIM_KINDS": [
+              "定义",
+              "定理",
+              "命题",
+              "引理",
+              "推论",
+              "例",
+              "注",
+              "反例"
+            ],
+            "CLAIM_STATUSES": [
+              "证",
+              "验",
+              "待精化",
+              "作废"
+            ],
+            "ALLOWED_USE_KINDS": [
+              "主结果",
+              "Remark only",
+              "移入 open"
+            ],
+            "NUMERIC_EVIDENCE_KEYS": [
+              "script",
+              "range",
+              "n_cases",
+              "n_counterexamples"
+            ],
+            "CLAIM_SOURCE_KINDS": [
+              "文献"
+            ],
+            "CLAIM_CHECK_KINDS": [
+              "证明",
+              "数值",
+              "只读了陈述"
+            ],
+            "FINDING_KINDS": [
+              "unsupported_claim",
+              "dangling_dep",
+              "overclaim",
+              "missing_negation_kind",
+              "scope_drift",
+              "garbled",
+              "inconsistent_number"
+            ],
+            "FINDING_LEVELS": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "FINDING_STATUSES": [
+              "open",
+              "fixed",
+              "wontfix",
+              "disputed",
+              "superseded"
+            ],
+            "FINDING_MATHS_VALUES": [
+              "yes",
+              "no"
+            ],
+            "ROLES": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "V",
+              "L"
+            ],
+            "ITEM_KINDS": [
+              "delegation",
+              "message",
+              "report",
+              "notice"
+            ],
+            "ITEM_EXPECTS": [
+              "ack",
+              "work"
+            ],
+            "ITEM_STATES": [
+              "queued",
+              "claimed",
+              "seen",
+              "done",
+              "block"
+            ],
+            "ITEM_CLOSES": [
+              "acked",
+              "completed",
+              "expired"
+            ],
+            "TASK_STATUSES": [
+              "pending",
+              "running",
+              "done",
+              "cancelled",
+              "failed",
+              "block"
+            ],
+            "TASK_OUTCOMES": [
+              "ok",
+              "no_result",
+              "not_applicable",
+              "refused",
+              "failed",
+              "cancelled",
+              "cut_off_by_parent",
+              "voided"
+            ],
+            "CHILD_ENDINGS": [
+              "delivered",
+              "cut_off_by_parent",
+              "stopped"
+            ],
+            "FRAMEWORK_ONLY_OUTCOMES": [
+              "cut_off_by_parent"
+            ],
+            "REFUSAL_REASONS": [
+              "unknown_role",
+              "unknown_action",
+              "forbidden_edge",
+              "invalid_params",
+              "depth_exceeded",
+              "fanout_exceeded",
+              "concurrency_exceeded",
+              "budget_exceeded",
+              "deadline_exceeded",
+              "cycle_detected",
+              "not_wired"
+            ],
+            "USAGE_SCOPES": [
+              "summon",
+              "extract",
+              "reason"
+            ],
+            "EVAL_REQUIRED_FIELDS": [
+              "benchmark",
+              "benchmark_version",
+              "split",
+              "k",
+              "decontamination",
+              "date",
+              "source"
+            ]
+          }
+        },
+        "error": "",
+        "meta": {
+          "table_count": 1,
+          "vocabulary_count": 67
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 49408,
+        "prompt_cache_miss_tokens": 2596,
+        "tokens_in": 52004,
+        "tokens_out": 820,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "dependencies",
+          "fields": [
+            "dep_id",
+            "used_by",
+            "kind",
+            "label",
+            "status",
+            "source_stmt_id",
+            "path_group",
+            "created_by"
+          ],
+          "limit": 500
+        },
+        "why": "核对报告 000007 的 12 个节点之间的依赖边，确认算出的 order 拓扑成立、且 8 条 definition 边已改挂到 000071/000072"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "dependencies",
+          "rows": [
+            {
+              "dep_id": "000000",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "label": "手稿依赖段（第 35 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status": "closed",
+              "source_stmt_id": "000005",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000002",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "label": "手稿依赖段（第 37 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status": "closed",
+              "source_stmt_id": "000003",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000003",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "label": "手稿依赖段（第 38 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status": "closed",
+              "source_stmt_id": "000022",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000004",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "label": "手稿依赖段（第 38 行）：前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status": "closed",
+              "source_stmt_id": "000005",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000006",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "label": "手稿依赖段（第 40 行）：前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status": "closed",
+              "source_stmt_id": "000003",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000007",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "label": "手稿依赖段（第 41 行）：前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status": "closed",
+              "source_stmt_id": "000022",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000009",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "label": "手稿依赖段（第 35 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status": "closed",
+              "source_stmt_id": "000005",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000011",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "label": "手稿依赖段（第 37 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status": "closed",
+              "source_stmt_id": "000003",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000013",
+              "used_by": "stmt:000067",
+              "kind": "lemma",
+              "label": "手稿依赖段（第 31 行）：由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。",
+              "status": "closed",
+              "source_stmt_id": "000066",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000014",
+              "used_by": "stmt:000067",
+              "kind": "proposition",
+              "label": "手稿依赖段（第 32 行）：由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向…",
+              "status": "closed",
+              "source_stmt_id": "000064",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000016",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 45 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_stmt_id": "000003",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000017",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 46 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_stmt_id": "000005",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000018",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 47 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_stmt_id": "000022",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000019",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 48 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_stmt_id": "000047",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000020",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 49 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_stmt_id": "000049",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000022",
+              "used_by": "stmt:000068",
+              "kind": "proposition",
+              "label": "手稿依赖段（第 51 行）：结论：在每个适用的情形中，所构造的图 G（G1、G2 或 G3）都是 n 顶点简单无向图，连通、无桥、k-正则，且 G 有一个顶点不属于 G 的任何三角形（情…",
+              "status": "closed",
+              "source_stmt_id": "000064",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000023",
+              "used_by": "stmt:000026",
+              "kind": "definition",
+              "label": "手稿依赖段（第 24 行）：第 4 步原句「只用到「图」「定向」「K↻3-free orientation」等先行概念」中的「定向」",
+              "status": "closed",
+              "source_stmt_id": "000049",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000024",
+              "used_by": "stmt:000026",
+              "kind": "definition",
+              "label": "手稿依赖段（第 25 行）：第 4 步原句「只用到「图」「定向」「K↻3-free orientation」等先行概念」中的「K↻3-free orientation」",
+              "status": "closed",
+              "source_stmt_id": "000038",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000025",
+              "used_by": "stmt:000033",
+              "kind": "definition",
+              "label": "手稿依赖段（第 24 行）：第 1 步原句「G 的团全体是 V(G) 幂集的子集，有限且非空（空集是团，见在册概念 clique，stmt:000030）」中的「空集是团」",
+              "status": "closed",
+              "source_stmt_id": "000030",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000026",
+              "used_by": "doc:000002",
+              "kind": "proposition",
+              "label": "Proposition 3.1: (W) iff (T)",
+              "status": "closed",
+              "source_stmt_id": "000064",
+              "path_group": 1,
+              "created_by": "agent-G"
+            },
+            {
+              "dep_id": "000027",
+              "used_by": "doc:000002",
+              "kind": "theorem",
+              "label": "Theorem 3.2: strongly connected version",
+              "status": "closed",
+              "source_stmt_id": "000065",
+              "path_group": 1,
+              "created_by": "agent-G"
+            },
+            {
+              "dep_id": "000028",
+              "used_by": "doc:000002",
+              "kind": "lemma",
+              "label": "Lemma 3.3: density lemma for k > n/2",
+              "status": "closed",
+              "source_stmt_id": "000066",
+              "path_group": 1,
+              "created_by": "agent-G"
+            },
+            {
+              "dep_id": "000029",
+              "used_by": "doc:000002",
+              "kind": "theorem",
+              "label": "Corollary 3.4: (W) for k > n/2",
+              "status": "closed",
+              "source_stmt_id": "000067",
+              "path_group": 1,
+              "created_by": "agent-G"
+            },
+            {
+              "dep_id": "000030",
+              "used_by": "doc:000002",
+              "kind": "theorem",
+              "label": "Theorem 3.5: three counterexample families for k <= n/2",
+              "status": "closed",
+              "source_stmt_id": "000068",
+              "path_group": 1,
+              "created_by": "agent-G"
+            },
+            {
+              "dep_id": "000031",
+              "used_by": "stmt:000070",
+              "kind": "definition",
+              "label": "手稿依赖段（第 30 行）：前提与约定：设 G=(V,E) 是简单无向图，即 E 是 V 的二元子集族（无自环、无重边），V 为任意集合（可为空集）。按 stmt:000003 的约定，…",
+              "status": "closed",
+              "source_stmt_id": "000003",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000032",
+              "used_by": "stmt:000070",
+              "kind": "definition",
+              "label": "手稿依赖段（第 31 行）：前提与约定：设 G=(V,E) 是简单无向图，即 E 是 V 的二元子集族（无自环、无重边），V 为任意集合（可为空集）。按 stmt:000003 的约定，…",
+              "status": "closed",
+              "source_stmt_id": "000049",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000033",
+              "used_by": "stmt:000001",
+              "kind": "definition",
+              "label": "手稿依赖段（第 35 行）：设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+              "status": "closed",
+              "source_stmt_id": "000005",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000035",
+              "used_by": "stmt:000001",
+              "kind": "definition",
+              "label": "手稿依赖段（第 37 行）：设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+              "status": "closed",
+              "source_stmt_id": "000049",
+              "path_group": 1,
+              "created_by": "secretary-B"
+            },
+            {
+              "dep_id": "000037",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "label": "手稿依赖段（第 36 行）：设 G=(V,E) 为有限简单无向图。称 {x,y,z}⊆V 为一个三角形，若 xy,yz,zx∈E；称 G 的一个定向 D 中三顶点 x,y,z 构成有向 …",
+              "status": "closed",
+              "source_stmt_id": "000071",
+              "path_group": 1,
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000038",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "label": "手稿依赖段（第 39 行）：前提与记号：G=(V,E) 为有限简单无向图，连通且无桥（对每条 e∈E，G−e 仍连通），且每个顶点落在某个三角形中。称 {x,y,z}⊆V 为三角形，指 …",
+              "status": "closed",
+              "source_stmt_id": "000071",
+              "path_group": 1,
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000039",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "label": "手稿依赖段（第 36 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status": "closed",
+              "source_stmt_id": "000071",
+              "path_group": 1,
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000040",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 44 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_stmt_id": "000071",
+              "path_group": 1,
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000041",
+              "used_by": "stmt:000001",
+              "kind": "definition",
+              "label": "手稿依赖段（第 36 行）：设 G 为 4≤n≤7 顶点的简单连通无桥图。记号：(c) 说 G 的每个顶点都属于某个三角形（三个两两相邻的顶点）；(W) 说 G 存在一个定向，使每个顶点…",
+              "status": "closed",
+              "source_stmt_id": "000071",
+              "path_group": 1,
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000042",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "label": "手稿依赖段（第 34 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2。记 N(v)={w∈V: vw∈E} 为 v 的邻域，由 k-正则性 …",
+              "status": "closed",
+              "source_stmt_id": "000072",
+              "path_group": 1,
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000043",
+              "used_by": "stmt:000067",
+              "kind": "definition",
+              "label": "手稿依赖段（第 30 行）：设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。",
+              "status": "closed",
+              "source_stmt_id": "000072",
+              "path_group": 1,
+              "created_by": "tool"
+            },
+            {
+              "dep_id": "000044",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "label": "手稿依赖段（第 50 行）：前提与记号：设 n 为整数且 n≥4，k 为整数满足 2≤k≤n/2 且 nk 为偶数。三点集 {x,y,z} 称为图 G 的三角形，若 xy,yz,zx 都…",
+              "status": "closed",
+              "source_stmt_id": "000072",
+              "path_group": 1,
+              "created_by": "tool"
+            }
+          ],
+          "total": 36,
+          "returned": 36,
+          "limit": 500,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 36,
+          "returned": 36,
+          "offset": 0,
+          "limit": 500,
+          "fields": [
+            "dep_id",
+            "used_by",
+            "kind",
+            "label",
+            "status",
+            "source_stmt_id",
+            "path_group",
+            "created_by"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 51200,
+        "prompt_cache_miss_tokens": 3613,
+        "tokens_in": 54813,
+        "tokens_out": 266,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "dependencies",
+          "fields": [
+            "dep_id",
+            "used_by",
+            "kind",
+            "source_stmt_id",
+            "status"
+          ],
+          "limit": 500
+        },
+        "why": "要一份紧凑的依赖边清单，核对 000071/000072 的 definition 边改挂是否生效、以及 12 节点 order 的拓扑性"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "dependencies",
+          "rows": [
+            {
+              "dep_id": "000000",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "source_stmt_id": "000005",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000002",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "source_stmt_id": "000003",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000003",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "source_stmt_id": "000022",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000004",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "source_stmt_id": "000005",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000006",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "source_stmt_id": "000003",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000007",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "source_stmt_id": "000022",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000009",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "source_stmt_id": "000005",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000011",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "source_stmt_id": "000003",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000013",
+              "used_by": "stmt:000067",
+              "kind": "lemma",
+              "source_stmt_id": "000066",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000014",
+              "used_by": "stmt:000067",
+              "kind": "proposition",
+              "source_stmt_id": "000064",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000016",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "source_stmt_id": "000003",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000017",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "source_stmt_id": "000005",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000018",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "source_stmt_id": "000022",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000019",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "source_stmt_id": "000047",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000020",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "source_stmt_id": "000049",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000022",
+              "used_by": "stmt:000068",
+              "kind": "proposition",
+              "source_stmt_id": "000064",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000023",
+              "used_by": "stmt:000026",
+              "kind": "definition",
+              "source_stmt_id": "000049",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000024",
+              "used_by": "stmt:000026",
+              "kind": "definition",
+              "source_stmt_id": "000038",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000025",
+              "used_by": "stmt:000033",
+              "kind": "definition",
+              "source_stmt_id": "000030",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000026",
+              "used_by": "doc:000002",
+              "kind": "proposition",
+              "source_stmt_id": "000064",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000027",
+              "used_by": "doc:000002",
+              "kind": "theorem",
+              "source_stmt_id": "000065",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000028",
+              "used_by": "doc:000002",
+              "kind": "lemma",
+              "source_stmt_id": "000066",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000029",
+              "used_by": "doc:000002",
+              "kind": "theorem",
+              "source_stmt_id": "000067",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000030",
+              "used_by": "doc:000002",
+              "kind": "theorem",
+              "source_stmt_id": "000068",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000031",
+              "used_by": "stmt:000070",
+              "kind": "definition",
+              "source_stmt_id": "000003",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000032",
+              "used_by": "stmt:000070",
+              "kind": "definition",
+              "source_stmt_id": "000049",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000033",
+              "used_by": "stmt:000001",
+              "kind": "definition",
+              "source_stmt_id": "000005",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000035",
+              "used_by": "stmt:000001",
+              "kind": "definition",
+              "source_stmt_id": "000049",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000037",
+              "used_by": "stmt:000064",
+              "kind": "definition",
+              "source_stmt_id": "000071",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000038",
+              "used_by": "stmt:000065",
+              "kind": "definition",
+              "source_stmt_id": "000071",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000039",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "source_stmt_id": "000071",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000040",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "source_stmt_id": "000071",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000041",
+              "used_by": "stmt:000001",
+              "kind": "definition",
+              "source_stmt_id": "000071",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000042",
+              "used_by": "stmt:000066",
+              "kind": "definition",
+              "source_stmt_id": "000072",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000043",
+              "used_by": "stmt:000067",
+              "kind": "definition",
+              "source_stmt_id": "000072",
+              "status": "closed"
+            },
+            {
+              "dep_id": "000044",
+              "used_by": "stmt:000068",
+              "kind": "definition",
+              "source_stmt_id": "000072",
+              "status": "closed"
+            }
+          ],
+          "total": 36,
+          "returned": 36,
+          "limit": 500,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "dependencies",
+          "total": 36,
+          "returned": 36,
+          "offset": 0,
+          "limit": 500,
+          "fields": [
+            "dep_id",
+            "used_by",
+            "kind",
+            "source_stmt_id",
+            "status"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 54016,
+        "prompt_cache_miss_tokens": 3907,
+        "tokens_in": 57923,
+        "tokens_out": 497,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "own.proof_chain",
+        "args": {
+          "target": "stmt:000064",
+          "targets": [
+            "stmt:000065",
+            "stmt:000066",
+            "stmt:000067",
+            "stmt:000068"
+          ],
+          "max_depth": 6
+        },
+        "why": "上一份 000007 的 targets 因同时给 target 与 targets 而把 000064 记了两次（6 项、含重复）；用 5 个互异目标重算，落一份干净的 proof_chain 报告供 G 的 doc.write_mapping path_order 逐字对齐"
+      },
+      "result": {
+        "tool": "own.proof_chain",
+        "ok": true,
+        "data": "AnalysisReport(kind='proof_chain', request='stmt:000064', params={'targets': ['stmt:000064', 'stmt:000065', 'stmt:000066', 'stmt:000067', 'stmt:000068'], 'max_depth': 6, 'k': 1, 'weights': {}}, summary='「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）', payload={'checked': True, 'targets': [{'request': 'stmt:000064', 'stmt_id': '000064', 'label': '有限简单无向图的全局三角定向存在性刻画', 'matched_by': 'stmt_id'}, {'request': 'stmt:000065', 'stmt_id': '000065', 'label': '连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向', 'matched_by': 'stmt_id'}, {'request': 'stmt:000066', 'stmt_id': '000066', 'label': 'k>n/2 正则图的三角形存在性及连通无桥性', 'matched_by': 'stmt_id'}, {'request': 'stmt:000067', 'stmt_id': '000067', 'label': 'k>n/2 的 k-正则图的全局三角定向存在性', 'matched_by': 'stmt_id'}, {'request': 'stmt:000068', 'stmt_id': '000068', 'label': '存在无全局三角定向的连通无桥 k-正则图', 'matched_by': 'stmt_id'}], 'order': [{'node': 'stmt:000003', 'kind': 'concept', 'label': 'digraph', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000005', 'kind': 'concept', 'label': 'triangle', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000022', 'kind': 'concept', 'label': 'strongly connected triangle', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000071', 'kind': 'concept', 'label': 'oriented graph（定向图）', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000064', 'kind': 'proposition', 'label': '有限简单无向图的全局三角定向存在性刻画', 'why': '首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「strongly connected triangle」、「oriented graph（定向图）」'}, {'node': 'stmt:000065', 'kind': 'theorem', 'label': '连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向', 'why': '没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后'}, {'node': 'stmt:000072', 'kind': 'concept', 'label': 'regular graph（正则图）', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000066', 'kind': 'lemma', 'label': 'k>n/2 正则图的三角形存在性及连通无桥性', 'why': '首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「oriented graph（定向图）」、「regular graph（正则图）」'}, {'node': 'stmt:000067', 'kind': 'corollary', 'label': 'k>n/2 的 k-正则图的全局三角定向存在性', 'why': '没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后'}, {'node': 'stmt:000047', 'kind': 'concept', 'label': 'independent set', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000049', 'kind': 'concept', 'label': 'orientations of graphs', 'why': '根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端', 'root_tier': 'definition'}, {'node': 'stmt:000068', 'kind': 'theorem', 'label': '存在无全局三角定向的连通无桥 k-正则图', 'why': '没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后'}], 'roots': [{'node': 'stmt:000003', 'kind': 'definition', 'node_kind': 'concept', 'label': 'digraph', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000005', 'kind': 'definition', 'node_kind': 'concept', 'label': 'triangle', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000022', 'kind': 'definition', 'node_kind': 'concept', 'label': 'strongly connected triangle', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000071', 'kind': 'definition', 'node_kind': 'concept', 'label': 'oriented graph（定向图）', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000072', 'kind': 'definition', 'node_kind': 'concept', 'label': 'regular graph（正则图）', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000047', 'kind': 'definition', 'node_kind': 'concept', 'label': 'independent set', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}, {'node': 'stmt:000049', 'kind': 'definition', 'node_kind': 'concept', 'label': 'orientations of graphs', 'why': '概念行有定义（定义性的根）', 'proof_grade': False}], 'excluded': [{'node': 'doc:000002', 'kind': 'doc', 'label': 'On short cycles in triangle-free oriented graphs', 'why': '不是任何目标的前提：它反过来引用了路径上的 有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图，但没有任何目标用到它'}, {'node': 'stmt:000001', 'kind': 'theorem', 'label': '4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画', 'why': '不是任何目标的前提：它反过来引用了路径上的 triangle、oriented graph（定向图）、orientations of graphs，但没有任何目标用到它'}, {'node': 'stmt:000026', 'kind': 'concept', 'label': 'D(G, K↻3)', 'why': '不是任何目标的前提：它反过来引用了路径上的 orientations of graphs，但没有任何目标用到它'}, {'node': 'stmt:000038', 'kind': 'concept', 'label': 'K↻3-free orientation', 'why': '只服务 D(G, K↻3)（D(G, K↻3) 不在路径上）'}, {'node': 'stmt:000070', 'kind': 'proposition', 'label': '简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画', 'why': '不是任何目标的前提：它反过来引用了路径上的 digraph、orientations of graphs，但没有任何目标用到它'}], 'choices': [], 'missing': [], 'bad_used_by': [], 'excluded_note': '', 'note': '', 'stats': {'targets': 5, 'nodes': 12, 'roots': 7, 'excluded': 5, 'choices': 0, 'bad_used_by': 0, 'max_depth': 64}, 'max_depth': 6, 'k': 1, 'weights': {}}, markdown='# C 分析报告：proof_chain（去重自足路径）\\n\\n- 标题摘要：「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）\\n\\n- 三态（checked）：算成了\\n- 目标：有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图\\n\\n## 路径（逐位：条目 · 种类 · 为什么在这里）\\n\\n1. `stmt:000003` · digraph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n2. `stmt:000005` · triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n3. `stmt:000022` · strongly connected triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n4. `stmt:000071` · oriented graph（定向图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n5. `stmt:000064` · 有限简单无向图的全局三角定向存在性刻画 · proposition —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「strongly connected triangle」、「oriented graph（定向图）」\\n6. `stmt:000065` · 连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\\n7. `stmt:000072` · regular graph（正则图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n8. `stmt:000066` · k>n/2 正则图的三角形存在性及连通无桥性 · lemma —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「oriented graph（定向图）」、「regular graph（正则图）」\\n9. `stmt:000067` · k>n/2 的 k-正则图的全局三角定向存在性 · corollary —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\\n10. `stmt:000047` · independent set · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n11. `stmt:000049` · orientations of graphs · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\\n12. `stmt:000068` · 存在无全局三角定向的连通无桥 k-正则图 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\\n\\n## 根（四档逐档可区分）\\n\\n| 节点 | 档 | 标签 | 为什么是根 |\\n|---|---|---|---|\\n| `stmt:000003` | definition | digraph | 概念行有定义（定义性的根） |\\n| `stmt:000005` | definition | triangle | 概念行有定义（定义性的根） |\\n| `stmt:000022` | definition | strongly connected triangle | 概念行有定义（定义性的根） |\\n| `stmt:000071` | definition | oriented graph（定向图） | 概念行有定义（定义性的根） |\\n| `stmt:000072` | definition | regular graph（正则图） | 概念行有定义（定义性的根） |\\n| `stmt:000047` | definition | independent set | 概念行有定义（定义性的根） |\\n| `stmt:000049` | definition | orientations of graphs | 概念行有定义（定义性的根） |\\n\\n## 没进路径的节点（与原因）\\n\\n- `doc:000002` · On short cycles in triangle-free oriented graphs：不是任何目标的前提：它反过来引用了路径上的 有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图，但没有任何目标用到它\\n- `stmt:000001` · 4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画：不是任何目标的前提：它反过来引用了路径上的 triangle、oriented graph（定向图）、orientations of graphs，但没有任何目标用到它\\n- `stmt:000026` · D(G, K↻3)：不是任何目标的前提：它反过来引用了路径上的 orientations of graphs，但没有任何目标用到它\\n- `stmt:000038` · K↻3-free orientation：只服务 D(G, K↻3)（D(G, K↻3) 不在路径上）\\n- `stmt:000070` · 简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画：不是任何目标的前提：它反过来引用了路径上的 digraph、orientations of graphs，但没有任何目标用到它\\n\\n## 同一命题多条路径时的选择\\n\\n（没有分叉：每个命题只有一条候选证明路径。）\\n\\n## 边界（三态）\\n\\n- 没有缺读：目标、依赖边、四档根都读到了。\\n', warnings=[], truncated=False, ok=True, error=None, report_id='000008', markdown_path='manuscripts/C/c-analysis-000008.md', created_at='2026-12-23T09:21:33+08:00', created_by='agent-C')",
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 5,
+          "call_index": 0,
+          "calls": 1,
+          "step_index": 5,
+          "summary": "这一步给了 1 条调用，已按顺序逐条：第 1 条 own.proof_chain 成功。（真的执行 1 / 1 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 5,
+            "calls": 1,
+            "items": 1,
+            "steps": [
+              5
+            ],
+            "executed": 1,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 57088,
+        "prompt_cache_miss_tokens": 2842,
+        "tokens_in": 59930,
+        "tokens_out": 3714,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "analysis_reports",
+          "fields": [
+            "report_id",
+            "kind",
+            "summary",
+            "markdown_path",
+            "created_by"
+          ],
+          "limit": 5,
+          "offset": 6
+        },
+        "why": "第 6 步用 5 个互异目标重算落了一份干净报告，要拿到它的 report_id / markdown_path 才能交给 G"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "analysis_reports",
+          "rows": [
+            {
+              "report_id": "000006",
+              "kind": "proof_chain",
+              "summary": "五条 V 已签命题 stmt:000064/000065/000066/000067/000068 的 proof_chain 全部 closed、gaps=0、0 处绕弯、0 个前沿：去重后 12 个节点、7 个定义根，已给出先根后叶 order（根 000002/000003/000005/000022/000047/000049/000053 → 000064/000065/000066/000067/000068）；三篇文献全由概念行引到（lit:000000→000022/000047/000049，lit:000002→000002/000003/000005，lit:000003→000053），experiments rows=[]",
+              "markdown_path": "manuscripts/C/c-analysis-000006.md",
+              "created_by": "agent-C"
+            },
+            {
+              "report_id": "000007",
+              "kind": "proof_chain",
+              "summary": "「有限简单无向图的全局三角定向存在性刻画」、「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）",
+              "markdown_path": "manuscripts/C/c-analysis-000007.md",
+              "created_by": "agent-C"
+            },
+            {
+              "report_id": "000008",
+              "kind": "proof_chain",
+              "summary": "「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）",
+              "markdown_path": "manuscripts/C/c-analysis-000008.md",
+              "created_by": "agent-C"
+            }
+          ],
+          "total": 9,
+          "returned": 3,
+          "limit": 5,
+          "offset": 6
+        },
+        "error": "",
+        "meta": {
+          "table": "analysis_reports",
+          "total": 9,
+          "returned": 3,
+          "offset": 6,
+          "limit": 5,
+          "fields": [
+            "report_id",
+            "kind",
+            "summary",
+            "markdown_path",
+            "created_by"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 59136,
+        "prompt_cache_miss_tokens": 4454,
+        "tokens_in": 63590,
+        "tokens_out": 169,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "table.list",
+        "args": {
+          "table": "statements",
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status"
+          ],
+          "limit": 200
+        },
+        "why": "收口前核一遍：报告 000008 的 12 个节点在台账里都是 active（尤其改挂后的 stmt:000071 / stmt:000072），而旧号 stmt:000002 / stmt:000053 已不在路径上"
+      },
+      "result": {
+        "tool": "table.list",
+        "ok": true,
+        "data": {
+          "table": "statements",
+          "rows": [
+            {
+              "stmt_id": "000000",
+              "label": "对 n ∈ {4,5,6} 与合法的 k（2≤k≤n−1，nk 偶），n 顶点连通无桥 k-正则简单图的个数为：n=4: k=2→1, k=3→1；n=5: k",
+              "kind": "conjecture",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000001",
+              "label": "4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "theorem",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000002",
+              "label": "oriented graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000003",
+              "label": "digraph",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000004",
+              "label": "triangle-free oriented graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000005",
+              "label": "triangle",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000006",
+              "label": "minimum outdegree",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000007",
+              "label": "minimum indegree",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000008",
+              "label": "minimum semidegree",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000009",
+              "label": "l-cycle",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000010",
+              "label": "Caccetta-Häggkvist conjecture",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000011",
+              "label": "distance",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000012",
+              "label": "diameter",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000013",
+              "label": "transitive triangle",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000014",
+              "label": "xy-butterfly",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000015",
+              "label": "4-cycle",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000016",
+              "label": "5-cycle",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000017",
+              "label": "6-cycle",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000018",
+              "label": "outneighbourhood",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000019",
+              "label": "inneighbourhood",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000020",
+              "label": "vertex",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000021",
+              "label": "H-free orientation",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000022",
+              "label": "strongly connected triangle",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000023",
+              "label": "balanced complete bipartite graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000024",
+              "label": "extremal families",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000025",
+              "label": "compatible orientations",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000026",
+              "label": "D(G, K↻3)",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000027",
+              "label": "extG(A, B)",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000028",
+              "label": "transitive orientation",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000029",
+              "label": "transitive ordering",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000030",
+              "label": "clique",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000031",
+              "label": "dG(v, W)",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000032",
+              "label": "neighbors of v in W",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000033",
+              "label": "maximum clique",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000034",
+              "label": "Kr+1-free graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000035",
+              "label": "K4-free graph",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000036",
+              "label": "K−4 graph",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000037",
+              "label": "disjoint cliques",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000038",
+              "label": "K↻3-free orientation",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000039",
+              "label": "complete tripartite graph",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000040",
+              "label": "K1,ℓ,ℓ",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000041",
+              "label": "matching",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000042",
+              "label": "vertex-disjoint triangles",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000043",
+              "label": "clique number",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000044",
+              "label": "Mantel’s Theorem",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000045",
+              "label": "Tur´an’s Theorem",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000046",
+              "label": "K3-free graph",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000047",
+              "label": "independent set",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000048",
+              "label": "maximum matching",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000049",
+              "label": "orientations of graphs",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000050",
+              "label": "strongly connected tournaments",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000051",
+              "label": "triangle-degree",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000052",
+              "label": "triangle-distinct graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000053",
+              "label": "regular graph",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000054",
+              "label": "adjacency matrix",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000055",
+              "label": "RGn,r",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000056",
+              "label": "f1(G)",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000057",
+              "label": "f2(G)",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000058",
+              "label": "edge switching",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000059",
+              "label": "neighbourhood relation",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000060",
+              "label": "greedy search",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000061",
+              "label": "variable neighbourhood search",
+              "kind": "concept",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000062",
+              "label": "n∈{8,9,10} 上特定 k-正则简单连通无桥图的全局三角定向与强连通全局三角定向刻画",
+              "kind": "conjecture",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000063",
+              "label": "D 的奇 n 构造图的无桥性与无三角形性",
+              "kind": "conjecture",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000064",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "kind": "proposition",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000065",
+              "label": "连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向",
+              "kind": "theorem",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000066",
+              "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+              "kind": "lemma",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000067",
+              "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+              "kind": "corollary",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000068",
+              "label": "存在无全局三角定向的连通无桥 k-正则图",
+              "kind": "theorem",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000069",
+              "label": "D 的 G1–G3 构造图性质定理",
+              "kind": "conjecture",
+              "status": "abandoned"
+            },
+            {
+              "stmt_id": "000070",
+              "label": "简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画",
+              "kind": "proposition",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000071",
+              "label": "oriented graph（定向图）",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000072",
+              "label": "regular graph（正则图）",
+              "kind": "concept",
+              "status": "active"
+            },
+            {
+              "stmt_id": "000073",
+              "label": "n≤10 连通无桥正则图的三角定向存在性",
+              "kind": "theorem",
+              "status": "active"
+            }
+          ],
+          "total": 74,
+          "returned": 74,
+          "limit": 200,
+          "offset": 0
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "total": 74,
+          "returned": 74,
+          "offset": 0,
+          "limit": 200,
+          "fields": [
+            "stmt_id",
+            "label",
+            "kind",
+            "status"
+          ]
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 62720,
+        "prompt_cache_miss_tokens": 1728,
+        "tokens_in": 64448,
+        "tokens_out": 1079,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000071"
+        },
+        "why": "确认改挂目标 stmt:000071 的 label / kind / status，作为报告 000008 的根节点依据"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000071",
+          "origin": "own_result",
+          "kind": "concept",
+          "label": "oriented graph（定向图）",
+          "statement_text": "设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。",
+          "statement_full": "设 G 是一个有限简单图。给 G 的每条边指定一个方向（即对每条边 uv∈E(G)，恰好在 u→v 与 v→u 中选一个），所得的有向图 D 称为 G 的一个定向；若 D 是某个简单图 G 的定向，则称 D 为一个 oriented graph（定向图）。按本文约定，这里的 digraph 均不含自环，也不含平行弧，即同一对顶点之间至多有一条弧。等价地说，oriented graph 就是可由简单图逐边定向得到的有向图。",
+          "proof_text": "良定义证明（oriented graph）。\n\n（存在）任取有限简单图 G=(V,E)。对每条边 e={u,v}∈E 选定一个方向，即从有序对 (u,v) 与 (v,u) 中恰取一个，把所选的有序对记作 e 对应的弧；令 A 为全部这样得到的弧之集，则以 V 为顶点集、A 为弧集构成一个有向图 D=(V,A)。于是对任意有限简单图与任意逐边选定方向的选取，所得的有向图 D 都存在，这正是「oriented graph」所指的对象。\n\n（与选择无关）设对同一个 G 做了两次逐边选取，分别得到 D=(V,A) 与 D'=(V,A')。定义只说「D 是某个简单图逐边定向所得的有向图」，并不指定任何一条边的方向，所以无论哪一种选取，所得的 D 都满足这个定义。而且，由于 E 中每条边在 A 中恰对应一条弧，若 A=A' 则两次选取逐边相同；反过来不同的选取给出不同的弧集。因此定义刻画的是「由简单图逐边定向所得的有向图」这一整类对象，不依赖代表元或排序。\n\n（范围与类型）G 是有限简单图，故 G 没有自环，且任意两个不同顶点之间至多一条边。对每条边 {u,v} 定向后所加的弧以 u 与 v 为两端，且 u 与 v 互异，所以 D 中没有两端重合的弧，即 D 无自环；又因为简单图的两条不同边不会给出同一对端点，所以 D 中任意两个顶点之间至多有一条弧，即 D 没有平行弧。由此可见，定义所描述的对象落在一般有向图的范围之内；又因顶点集 V 与弧集 A 都是有限集，故 D 是有限有向图。\n\n（无循环）定义中出现的只有「有限简单图」「边」「给每条边指定一个方向」「有向图」四样：前两样是图论的基本对象，第三样是逐边的二选一，第四样取一般的「顶点集加弧集」含义。整个定义没有反过来引用 oriented graph 或由它导出的概念，所以没有循环定义。",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "自产概念（origin=own_result, self_authored=True）：定义正文由我们按论文 def:oriented 与 def:digraph 现行措辞撰写，没有外部文献逐字引文可回验，故 quote_verified 留 None。",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "良定义证明（oriented graph）。\n\n（存在）任取有限简单图 G=(V,E)。对每条边 e={u,v}∈E 选定一个方向，即从有序对 (u,v) 与 (v,u) 中恰取一个，把所选的有序对记作 e 对应的弧；令 A 为全部这样得到的弧之集，则以 V 为顶点集、A 为弧集构成一个有向图 D=(V,A)。于是对任意有限简单图与任意逐边选定方向的选取，所得的有向图 D 都存在，这正是「oriented graph」所指的对象。\n\n（与选择无关）设对同一个 G 做了两次逐边选取，分别得到 D=(V,A) 与 D'=(V,A')。定义只说「D 是某个简单图逐边定向所得的有向图」，并不指定任何一条边的方向，所以无论哪一种选取，所得的 D 都满足这个定义。而且，由于 E 中每条边在 A 中恰对应一条弧，若 A=A' 则两次选取逐边相同；反过来不同的选取给出不同的弧集。因此定义刻画的是「由简单图逐边定向所得的有向图」这一整类对象，不依赖代表元或排序。\n\n（范围与类型）G 是有限简单图，故 G 没有自环，且任意两个不同顶点之间至多一条边。对每条边 {u,v} 定向后所加的弧以 u 与 v 为两端，且 u 与 v 互异，所以 D 中没有两端重合的弧，即 D 无自环；又因为简单图的两条不同边不会给出同一对端点，所以 D 中任意两个顶点之间至多有一条弧，即 D 没有平行弧。由此可见，定义所描述的对象落在一般有向图的范围之内；又因顶点集 V 与弧集 A 都是有限集，故 D 是有限有向图。\n\n（无循环）定义中出现的只有「有限简单图」「边」「给每条边指定一个方向」「有向图」四样：前两样是图论的基本对象，第三样是逐边的二选一，第四样取一般的「顶点集加弧集」含义。整个定义没有反过来引用 oriented graph 或由它导出的概念，所以没有循环定义。",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000005",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000071.jsonl#v-000005",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+                "manuscript": "manuscripts/B/b-proof-000095.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf"
+              },
+              "optimized_by_proof": {
+                "1": true
+              }
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": 53,
+            "end": 55,
+            "label": "out/package/main.tex（def:oriented 与 def:digraph 现行措辞）"
+          },
+          "created_at": "2026-12-23T08:03:50+08:00",
+          "created_by": "t-000882",
+          "_proposition_adjudication": {
+            "checked": false,
+            "attempted": true,
+            "verdict": "",
+            "canonical_name": "",
+            "same_as": "",
+            "basis": "",
+            "reason": "kind='concept' 不在命题性的那几档 ['theorem', 'lemma', 'proposition', 'corollary', 'conjecture', 'example'] 里 ⇒ 不是命题，不参与同一性判定（也不洗它的名字）",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-23T08:03:50+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "G"
+          ],
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000095.md"
+          },
+          "manuscript_sha256": {
+            "1": "6a204c63b1a7921998454ad69089c9adee04710b50ce609a3364b30357ac82dd"
+          },
+          "manuscript_id": "000095",
+          "manuscript_family": "b-proof",
+          "proof_no": 1,
+          "proof_sha256": "5458cfeb608ace33f4f32a70f0aa7069971c1f416bbfa2dd694566d7d3715adf",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000071",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 8
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 63616,
+        "prompt_cache_miss_tokens": 3835,
+        "tokens_in": 67451,
+        "tokens_out": 435,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "statements",
+          "id": "000072"
+        },
+        "why": "确认改挂目标 stmt:000072 的 label / kind / status，作为报告 000008 的根节点依据"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000072",
+          "origin": "own_result",
+          "kind": "concept",
+          "label": "regular graph（正则图）",
+          "statement_text": "设 G 是一个有限简单图，V(G) 为其顶点集，对顶点 v 记 deg_G(v) 为 v 在 G 中的度数（即 N(v) 的大小，N(v) 为与 v 相邻的顶点之集）。若存在整数 k 满足 0 ≤ k ≤ |V(G)| − 1，使得对每个顶点 v ∈ V(G) 都有 deg_G(v) = k（等价地 |N(v)| = k），则称 G 为 k-正则图（k-regular graph）；若存在整数 r 使得 G 是 r-正则图，则称 G 为正则图（regular graph）。",
+          "statement_full": "设 G 是一个有限简单图，V(G) 为其顶点集，对顶点 v 记 deg_G(v) 为 v 在 G 中的度数（即 N(v) 的大小，N(v) 为与 v 相邻的顶点之集）。若存在整数 k 满足 0 ≤ k ≤ |V(G)| − 1，使得对每个顶点 v ∈ V(G) 都有 deg_G(v) = k（等价地 |N(v)| = k），则称 G 为 k-正则图（k-regular graph）；若存在整数 r 使得 G 是 r-正则图，则称 G 为正则图（regular graph）。",
+          "proof_text": "良定义证明（regular graph）。\n\n（存在）设 G 是有限简单图，V=V(G) 为有限顶点集，对每个 v∈V 记 N(v) 为与 v 相邻的顶点之集，deg_G(v)=|N(v)|。因为 N(v)⊆V∖{v}，所以对每个 v 都有 0 ≤ deg_G(v) ≤ |V|−1；因而谓词「存在整数 k，0 ≤ k ≤ |V|−1，使每个顶点的度数都等于 k」对 G 是确定的，满足它的整数 k 也确实落在允许范围之内。于是「k-正则图」「正则图」这两个称谓对每个有限简单图都有明确的真值。\n\n（与选择无关）定义只谈每个顶点的度数，而 deg_G(v)=|N(v)| 是顶点集 V 的子集大小，与顶点的排序、编号或代表元的选取无关。\n\n（r 的唯一性）若 G 既是 r-正则图又是 r'-正则图，取任一顶点 v（V 非空时），则 r=deg_G(v)=r'，故 r 唯一；当 V 为空时，任何整数 r 都满足条件，但此时 |V|−1=−1，条件 0 ≤ r ≤ |V|−1 无解，故 k-正则图不存在，「G 是正则图」为假，r 不存在的结论与定义一致。\n\n（范围与类型）k 取整数且满足 0 ≤ k ≤ |V(G)|−1；|V|≥1 时 k 的取值范围有限且非空，恰为 0,1,…,|V|−1。正则图定义为「存在整数 r 使 G 是 r-正则图」，r 由上述唯一性确定。\n\n（无循环）定义只用到有限简单图、边、相邻、顶点度数这些基本对象与记号，不引用正则图本身或由它导出的任何概念，因此没有循环定义。",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "自产概念（origin=own_result, self_authored=True）：定义正文由我们按论文 def:regular 现行措辞撰写，没有外部文献逐字引文可回验，故 quote_verified 留 None。",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "良定义证明（regular graph）。\n\n（存在）设 G 是有限简单图，V=V(G) 为有限顶点集，对每个 v∈V 记 N(v) 为与 v 相邻的顶点之集，deg_G(v)=|N(v)|。因为 N(v)⊆V∖{v}，所以对每个 v 都有 0 ≤ deg_G(v) ≤ |V|−1；因而谓词「存在整数 k，0 ≤ k ≤ |V|−1，使每个顶点的度数都等于 k」对 G 是确定的，满足它的整数 k 也确实落在允许范围之内。于是「k-正则图」「正则图」这两个称谓对每个有限简单图都有明确的真值。\n\n（与选择无关）定义只谈每个顶点的度数，而 deg_G(v)=|N(v)| 是顶点集 V 的子集大小，与顶点的排序、编号或代表元的选取无关。\n\n（r 的唯一性）若 G 既是 r-正则图又是 r'-正则图，取任一顶点 v（V 非空时），则 r=deg_G(v)=r'，故 r 唯一；当 V 为空时，任何整数 r 都满足条件，但此时 |V|−1=−1，条件 0 ≤ r ≤ |V|−1 无解，故 k-正则图不存在，「G 是正则图」为假，r 不存在的结论与定义一致。\n\n（范围与类型）k 取整数且满足 0 ≤ k ≤ |V(G)|−1；|V|≥1 时 k 的取值范围有限且非空，恰为 0,1,…,|V|−1。正则图定义为「存在整数 r 使 G 是 r-正则图」，r 由上述唯一性确定。\n\n（无循环）定义只用到有限简单图、边、相邻、顶点度数这些基本对象与记号，不引用正则图本身或由它导出的任何概念，因此没有循环定义。",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "v-000003",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/000072.jsonl#v-000003",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "9222dd9e4de26051b47b70c77e461e052e7069d471905b6620093133dc7c7252",
+                "manuscript": "manuscripts/B/b-proof-000096.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "9222dd9e4de26051b47b70c77e461e052e7069d471905b6620093133dc7c7252"
+              },
+              "optimized_by_proof": {
+                "1": true
+              }
+            },
+            "voided_by": {},
+            "grade": "not_applicable",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": 77,
+            "end": 79,
+            "label": "out/package/main.tex（def:regular 现行措辞）"
+          },
+          "created_at": "2026-12-23T08:04:02+08:00",
+          "created_by": "t-000882",
+          "_proposition_adjudication": {
+            "checked": false,
+            "attempted": true,
+            "verdict": "",
+            "canonical_name": "",
+            "same_as": "",
+            "basis": "",
+            "reason": "kind='concept' 不在命题性的那几档 ['theorem', 'lemma', 'proposition', 'corollary', 'conjecture', 'example'] 里 ⇒ 不是命题，不参与同一性判定（也不洗它的名字）",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-23T08:04:02+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "G"
+          ],
+          "manuscripts": {
+            "1": "manuscripts/B/b-proof-000096.md"
+          },
+          "manuscript_sha256": {
+            "1": "147d82853a39f3a0cbfe766df36f80c3365d4d85198be042a2281af5a33ed31a"
+          },
+          "manuscript_id": "000096",
+          "manuscript_family": "b-proof",
+          "proof_no": 1,
+          "proof_sha256": "9222dd9e4de26051b47b70c77e461e052e7069d471905b6620093133dc7c7252",
+          "proof_routes": {},
+          "route": "",
+          "grade": "not_applicable"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000072",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 8,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 9,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 table.get 成功；第 2 条 table.get 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 8,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              8,
+              9
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001021"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "analysis.edit_report",
+        "args": {
+          "report_id": "000007",
+          "reason": "report:000007 的 params.targets 里 stmt:000064 出现两次（同时传了 target 与 targets），stats.targets=6 与实际 5 个互异叶节点矛盾；第 6 步已用 5 个互异目标重算并落 report:000008。这里只改 summary 指向 000008，正文/payload 保留原样以留痕。",
+          "summary": "【已被 report:000008 取代】proof_chain（6 项 targets 含重复 stmt:000064，因同时给 target 与 targets）；12 节点 order 与 000008 相同，请 G 用 000008"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "analysis.edit_report",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "edited": true,
+          "refused": "",
+          "report_id": "000007",
+          "changed": [
+            "summary"
+          ],
+          "before": {
+            "summary": "「有限简单无向图的全局三角定向存在性刻画」、「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）"
+          },
+          "after": {
+            "summary": "【已被 report:000008 取代】proof_chain（6 项 targets 含重复 stmt:000064，因同时给 target 与 targets）；12 节点 order 与 000008 相同，请 G 用 000008"
+          },
+          "revision": 1,
+          "amendments": 1,
+          "markdown_path": "manuscripts/C/c-analysis-000007.md",
+          "reason": "改了 ['summary']（理由：report:000007 的 params.targets 里 stmt:000064 出现两次（同时传了 target 与 targets），stats.targets=6 与实际 5 个互异叶节点矛盾；第 6 步已用 5 个互异目标重算并落 report:000008。这里只改 summary 指向 000008，正文/payload 保留原样以留痕。）；留痕第 1 条，旧正文仍在 manuscripts/C/c-analysis-000007.md",
+          "at": "2026-12-23T09:22:08+08:00"
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "edited": true,
+          "refused": "",
+          "report_id": "000007",
+          "changed": [
+            "summary"
+          ],
+          "before": {
+            "summary": "「有限简单无向图的全局三角定向存在性刻画」、「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）"
+          },
+          "after": {
+            "summary": "【已被 report:000008 取代】proof_chain（6 项 targets 含重复 stmt:000064，因同时给 target 与 targets）；12 节点 order 与 000008 相同，请 G 用 000008"
+          },
+          "revision": 1,
+          "amendments": 1,
+          "markdown_path": "manuscripts/C/c-analysis-000007.md",
+          "reason": "改了 ['summary']（理由：report:000007 的 params.targets 里 stmt:000064 出现两次（同时传了 target 与 targets），stats.targets=6 与实际 5 个互异叶节点矛盾；第 6 步已用 5 个互异目标重算并落 report:000008。这里只改 summary 指向 000008，正文/payload 保留原样以留痕。）；留痕第 1 条，旧正文仍在 manuscripts/C/c-analysis-000007.md",
+          "at": "2026-12-23T09:22:08+08:00"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 66688,
+        "prompt_cache_miss_tokens": 5916,
+        "tokens_in": 72604,
+        "tokens_out": 592,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/C/c-analysis-000008.md",
+          "start_line": 1,
+          "max_lines": 60
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# C 的分析报告（proof_chain）\n\n- 产出者：t-001021\n- 报告号：000008\n- 报告种类：proof_chain\n- 稿号：000008（族 c-analysis）\n\n# C 分析报告：proof_chain（去重自足路径）\n\n- 标题摘要：「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）\n\n- 三态（checked）：算成了\n- 目标：有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图\n\n## 路径（逐位：条目 · 种类 · 为什么在这里）\n\n1. `stmt:000003` · digraph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n2. `stmt:000005` · triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n3. `stmt:000022` · strongly connected triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n4. `stmt:000071` · oriented graph（定向图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n5. `stmt:000064` · 有限简单无向图的全局三角定向存在性刻画 · proposition —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「strongly connected triangle」、「oriented graph（定向图）」\n6. `stmt:000065` · 连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n7. `stmt:000072` · regular graph（正则图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n8. `stmt:000066` · k>n/2 正则图的三角形存在性及连通无桥性 · lemma —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「oriented graph（定向图）」、「regular graph（正则图）」\n9. `stmt:000067` · k>n/2 的 k-正则图的全局三角定向存在性 · corollary —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n10. `stmt:000047` · independent set · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n11. `stmt:000049` · orientations of graphs · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n12. `stmt:000068` · 存在无全局三角定向的连通无桥 k-正则图 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n\n## 根（四档逐档可区分）\n\n| 节点 | 档 | 标签 | 为什么是根 |\n|---|---|---|---|\n| `stmt:000003` | definition | digraph | 概念行有定义（定义性的根） |\n| `stmt:000005` | definition | triangle |…（落档截断，原 3086 字）",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/C/c-analysis-000008.md",
+          "encoding": "utf-8",
+          "bytes_read": 5993,
+          "total_bytes": 5993,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 56,
+          "total_lines": 56,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–56 行（共 56 行）",
+          "file_chars": 3086,
+          "shown_chars": 3086,
+          "line_range": [
+            1,
+            56
+          ],
+          "sha256": "16efe2fb76f95d0563588e78680b1ddfa9579847536311b47439e84e5b956531"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 71808,
+        "prompt_cache_miss_tokens": 2223,
+        "tokens_in": 74031,
+        "tokens_out": 1077,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "analysis.edit_report",
+        "args": {
+          "report_id": "000008",
+          "reason": "原报告由 own.proof_chain 自动渲染，缺少本岗要求的「敲定理由四条」与逐节点衔接核对；补上四条理由（带读数：12 节点 / 7 定义根 / 0 处选路 / max_depth=64 / 0 缺口），并把 12 节点 order 与 dependencies 现行边逐条对账（8 条 definition 边已改挂 000071/000072，旧号 000002/000053 已不在路径上）写进正文；payload/summary 不动。",
+          "markdown": "# C 的分析报告（proof_chain）\n\n- 产出者：t-001021\n- 报告号：000008\n- 报告种类：proof_chain\n- 稿号：000008（族 c-analysis）\n\n# C 分析报告：proof_chain（去重自足路径）\n\n- 标题摘要：「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）\n\n- 三态（checked）：算成了\n- 目标：有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图\n\n## 路径（逐位：条目 · 种类 · 为什么在这里）\n\n1. `stmt:000003` · digraph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n2. `stmt:000005` · triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n3. `stmt:000022` · strongly connected triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n4. `stmt:000071` · oriented graph（定向图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n5. `stmt:000064` · 有限简单无向图的全局三角定向存在性刻画 · proposition —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「strongly connected triangle」、「oriented graph（定向图）」\n6. `stmt:000065` · 连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n7. `stmt:000072` · regular graph（正则图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n8. `stmt:000066` · k>n/2 正则图的三角形存在性及连通无桥性 · lemma —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「oriented graph（定向图）」、「regular graph（正则图）」\n9. `stmt:000067` · k>n/2 的 k-正则图的全局三角定向存在性 · corollary —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n10. `stmt:000047` · independent set · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n11. `stmt:000049` · orientations of graphs · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n12. `stmt:000068` · 存在无全局三角定向的连通无桥 k-正则图 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n\n## 根（四档逐档可区分）\n\n| 节点 | 档 | 标签 | 为什么是根 |\n|---|---|---|---|\n| `stmt:000003` | definition | digraph | 概念行有定义（定义性的根） |\n| `stmt:000005` | definition | triangle | 概念行有定义（定义性的根） |\n| `stmt:000022` | definition | strongly connected triangle | 概念行有定义（定义性的根） |\n| `stmt:000071` | definition | oriented graph（定向图） | 概念行有定义（定义性的根） |\n| `stmt:000072` | definition | regular graph（正则图） | 概念行有定义（定义性的根） |\n| `stmt:000047` | definition | independent set | 概念行有定义（定义性的根） |\n| `stmt:000049` | definition | orientations of graphs | 概念行有定义（定义性的根） |\n\n## 没进路径的节点（与原因）\n\n- `doc:000002` · On short cycles in triangle-free oriented graphs：不是任何目标的前提：它反过来引用了路径上的 有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图，但没有任何目标用到它\n- `stmt:000001` · 4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画：不是任何目标的前提：它反过来引用了路径上的 triangle、oriented graph（定向图）、orientations of graphs，但没有任何目标用到它\n- `stmt:000026` · D(G, K↻3)：不是任何目标的前提：它反过来引用了路径上的 orientations of graphs，但没有任何目标用到它\n- `stmt:000038` · K↻3-free orientation：只服务 D(G, K↻3)（D(G, K↻3) 不在路径上）\n- `stmt:000070` · 简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画：不是任何目标的前提：它反过来引用了路径上的 digraph、orientations of graphs，但没有任何目标用到它\n\n## 同一命题多条路径时的选择\n\n（没有分叉：每个命题只有一条候选证明路径。）\n\n## 与 dependencies 现行边的对账（repair 后）\n\n现行 dependencies（36 行，逐行读过 dep_id / used_by / kind / source_stmt_id / status）在 12 节点内的边：\n\n- `stmt:000064` ← 000005(dep 000000)、000003(dep 000002)、000022(dep 000003)、**000071(dep 000037)**\n- `stmt:000065` ← 000005(dep 000004)、000003(dep 000006)、000022(dep 000007)、**000071(dep 000038)**\n- `stmt:000066` ← 000005(dep 000009)、000003(dep 000011)、**000071(dep 000039)**、**000072(dep 000042)**\n- `stmt:000067` ← 000066(dep 000013, lemma)、000064(dep 000014, proposition)、**000072(dep 000043)**\n- `stmt:000068` ← 000003(dep 000016)、000005(dep 000017)、000022(dep 000018)、000047(dep 000019)、000049(dep 000020)、000064(dep 000022, proposition)、**000071(dep 000040)**、**000072(dep 000044)**\n\n**8 条 definition 边（dep 000037–000044）已挂在 active 的 stmt:000071 / stmt:000072 上**；abandoned 的 `stmt:000002`（oriented graph）与 `stmt:000053`（regular graph）在现行 edges 里一条都不存在，也不在本路径上。上列每条边的 source 节点在这份 order 里都排在它的 used_by 之前（拓扑成立）。\n\n## 敲定理由（四条）\n\n1. **充分且必要**：充分 —— 5 个叶 000064/000065/000066/000067/000068 的每条前提都落在 12 节点之内（上节逐条列出），7 个根全是 concept/definition（无前提可排），payload.checked=true、choices=0、missing=[]；必要 —— 12 个节点每个都被至少一个目标用到（7 个根都被叶的直接边引到，无旁挂节点，off_path 无）。\n2. **认知逻辑**：先根后叶 —— 每个根在它第一次被用到的命题之前（000003/000005/000022/000071 在 000064 之前；000072 在 000066 之前；000047/000049 在 000068 之前），读者先拿到定义再读被定义的命题。\n3. **高非平凡度证明**：本报告是 multi-target 模式，payload 不含逐节点 `nontriviality` 读数（own.proof_chain 该档未回传，读不到 ⇒ 按三态不当作低档）；未给脚手架建议，理由是这条路径 12 节点、7 根、0 处选路、0 缺口，链上没有跳变，不构成「绕远」或「太难」。\n4. **穷举论证**：路径上 5 个叶均为 theorem/lemma/proposition/corollary 的文字证明，`experiments` 行未进入本路径（payload 未列数值实验根），无「穷举 vs 理论」的取舍可判；如需数值读数，归 E 的 experiments 表，不在本报告内。\n\n## 边界（三态）\n\n- 没有缺读：目标、依赖边、四档根都读到了。\n- 逐节点正文核对范围（如实）：本趟读了 `stmt:000071`、`stmt:000072` 的 `statement_full` 与 `bits`（两者 status=active、proof=true、reviewed=true，定义分别是「由简单图逐边定向所得」「存在整数 k 使每点度数=k」），读了 dep 000013/000014/000022 的 label 段（它们写明「由 stmt:000066 …」「由 stmt:000064 …」）；叶 000064/000065/000066/000067 的 `statement_full` 全文未在本趟逐字重读（报告标签取自台账返回值）—— 这一项是「本趟没逐字重读」，不是「读不到」。\n- 与 G 的 path_order 对照：同一 12 节点集合，节点相同、序列不同；G 的那一序列同样拓扑成立，但 `doc.write_mapping` 要与本报告 `payload.order` 逐字对齐时须用本报告的序列。\n"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "analysis.edit_report",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "edited": true,
+          "refused": "",
+          "report_id": "000008",
+          "changed": [
+            "markdown"
+          ],
+          "before": {
+            "markdown": "# C 的分析报告（proof_chain）\n\n- 产出者：t-001021\n- 报告号：000008\n- 报告种类：proof_chain\n- 稿号：000008（族 c-analysis）\n\n# C 分析报告：proof_chain（去重自足路径）\n\n- 标题摘要：「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）\n\n- 三态（checked）：算成了\n- 目标：有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图\n\n## 路径（逐位：条目 · 种类 · 为什么在这里）\n\n1. `stmt:000003` · digraph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n2. `stmt:000005` · triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n3. `stmt:000022` · strongly connected triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n4. `stmt:000071` · oriented graph（定向图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n5. `stmt:000064` · 有限简单无向图的全局三角定向存在性刻画 · proposition —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「strongly connected triangle」、「oriented graph（定向图）」\n6. `stmt:000065` · 连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n7. `stmt:000072` · regular graph（正则图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n8. `stmt:000066` · k>n/2 正则图的三角形存在性及连通无桥性 · lemma —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「oriented graph（定向图）」、「regular graph（正则图）」\n9. `stmt:000067` · k>n/2 的 k-正则图的全局三角定向存在性 · corollary —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n10. `stmt:000047` · independent set · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n11. `stmt:000049` · orientations of graphs · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n12. `stmt:000068` · 存在无全局三角定向的连通无桥 k-正则图 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n\n## 根（四档逐档可区分）\n\n| 节点 | 档 | 标签 | 为什么是根 |\n|---|---|---|---|\n| `stmt:000003` | definition | digraph | 概念行有定义（定义性的根） |\n| `stmt:000005` | definition | triangle | 概念行有定义（定义性的根） |\n| `stmt:000022` | definition | strongly connected triangle | 概念行有定义（定义性的根） |\n| `stmt:000071` | definition | oriented graph（定向图） | 概念行有定义（定义性的根） |\n| `stmt:000072` | definition | regular graph（正则图） | 概念行有定义（定义性的根） |\n| `stmt:000047` | definition | independent set | 概念行有定义（定义性的根） |\n| `stmt:000049` | definition | orientations of graphs | 概念行有定义（定义性的根） |\n\n## 没进路径的节点（与原因）\n\n- `doc:000002` · On short cycles in triangle-free oriented graphs：不是任何目标的前提：它反过来引用了路径上的 有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图，但没有任何目标用到它\n- `stmt:000001` · 4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画：不是任何目标的前提：它反过来引用了路径上的 triangle、oriented graph（定向图）、orientations of graphs，但没有任何目标用到它\n- `stmt:000026` · D(G, K↻3)：不是任何目标的前提：它反过来引用了路径上的 orientations of graphs，但没有任何目标用到它\n- `stmt:000038` · K↻3-free orientation：只服务 D(G, K↻3)（D(G, K↻3) 不在路径上）\n- `stmt:000070` · 简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画：不是任何目标的前提：它反过来引用了路径上的 digraph、orientations of graphs，但没有任何目标用到它\n\n## 同一命题多条路径时的选择\n\n（没有分叉：每个命题只有一条候选证明路径。）\n\n## 边界（三态）\n\n- 没有缺读：目标、依赖边、四档根都读到了。\n"
+          },
+          "after": {
+            "markdown": "# C 的分析报告（proof_chain）\n\n- 产出者：t-001021\n- 报告号：000008\n- 报告种类：proof_chain\n- 稿号：000008（族 c-analysis）\n\n# C 分析报告：proof_chain（去重自足路径）\n\n- 标题摘要：「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）\n\n- 三态（checked）：算成了\n- 目标：有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图\n\n## 路径（逐位：条目 · 种类 · 为什么在这里）\n\n1. `stmt:000003` · digraph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n2. `stmt:000005` · triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n3. `stmt:000022` · strongly connected triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n4. `stmt:000071` · oriented graph（定向图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n5. `stmt:000064` · 有限简单无向图的全局三角定向存在性刻画 · proposition —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「strongly connected triangle」、「oriented graph（定向图）」\n6. `stmt:000065` · 连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n7. `stmt:000072` · regular graph（正则图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n8. `stmt:000066` · k>n/2 正则图的三角形存在性及连通无桥性 · lemma —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「oriented graph（定向图）」、「regular graph（正则图）」\n9. `stmt:000067` · k>n/2 的 k-正则图的全局三角定向存在性 · corollary —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n10. `stmt:000047` · independent set · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n11. `stmt:000049` · orientations of graphs · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n12. `stmt:000068` · 存在无全局三角定向的连通无桥 k-正则图 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n\n## 根（四档逐档可区分）\n\n| 节点 | 档 | 标签 | 为什么是根 |\n|---|---|---|---|\n| `stmt:000003` | definition | digraph | 概念行有定义（定义性的根） |\n| `stmt:000005` | definition | triangle | 概念行有定义（定义性的根） |\n| `stmt:000022` | definition | strongly connected triangle | 概念行有定义（定义性的根） |\n| `stmt:000071` | definition | oriented graph（定向图） | 概念行有定义（定义性的根） |\n| `stmt:000072` | definition | regular graph（正则图） | 概念行有定义（定义性的根） |\n| `stmt:000047` | definition | independent set | 概念行有定义（定义性的根） |\n| `stmt:000049` | definition | orientations of graphs | 概念行有定义（定义性的根） |\n\n## 没进路径的节点（与原因）\n\n- `doc:000002` · On short cycles in triangle-free oriented graphs：不是任何目标的前提：它反过来引用了路径上的 有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图，但没有任何目标用到它\n- `stmt:000001` · 4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画：不是任何目标的前提：它反过来引用了路径上的 triangle、oriented graph（定向图）、orientations of graphs，但没有任何目标用到它\n- `stmt:000026` · D(G, K↻3)：不是任何目标的前提：它反过来引用了路径上的 orientations of graphs，但没有任何目标用到它\n- `stmt:000038` · K↻3-free orientation：只服务 D(G, K↻3)（D(G, K↻3) 不在路径上）\n- `stmt:000070` · 简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画：不是任何目标的前提：它反过来引用了路径上的 digraph、orientations of graphs，但没有任何目标用到它\n\n## 同一命题多条路径时的选择\n\n（没有分叉：每个命题只有一条候选证明路径。）\n\n## 与 dependencies 现行边的对账（repair 后）\n\n现行 dependencies（36 行，逐行读过 dep_id / used_by / kind / source_stmt_id / status）在 12 节点内的边：\n\n- `stmt:000064` ← 000005(dep 000000)、000003(dep 000002)、000022(dep 000003)、**000071(dep 000037)**\n- `stmt:000065` ← 000005(dep 000004)、000003(dep 000006)、000022(dep 000007)、**000071(dep 000038)**\n- `stmt:000066` ← 000005(dep 000009)、000003(dep 000011)、**000071(dep 000039)**、**000072(dep 000042)**\n- `stmt:000067` ← 000066(dep 000013, lemma)、000064(dep 000014, proposition)、**000072(dep 000043)**\n- `stmt:000068` ← 000003(dep 000016)、000005(dep 000017)、000022(dep 000018)、000047(dep 000019)、000049(dep 000020)、000064(dep 000022, proposition)、**000071(dep 000040)**、**000072(dep 000044)**\n\n**8 条 definition 边（dep 000037–000044）已挂在 active 的 stmt:000071 / stmt:000072 上**；abandoned 的 `stmt:000002`（oriented graph）与 `stmt:000053`（regular graph）在现行 edges 里一条都不存在，也不在本路径上。上列每条边的 source 节点在这份 order 里都排在它的 used_by 之前（拓扑成立）。\n\n## 敲定理由（四条）\n\n1. **充分且必要**：充分 —— 5 个叶 000064/000065/000066/000067/000068 的每条前提都落在 12 节点之内（上节逐条列出），7 个根全是 concept/definition（无前提可排），payload.checked=true、choices=0、missing=[]；必要 —— 12 个节点每个都被至少一个目标用到（7 个根都被叶的直接边引到，无旁挂节点，off_path 无）。\n2. **认知逻辑**：先根后叶 —— 每个根在它第一次被用到的命题之前（000003/000005/000022/000071 在 000064 之前；000072 在 000066 之前；000047/000049 在 000068 之前），读者先拿到定义再读被定义的命题。\n3. **高非平凡度证明**：本报告是 multi-target 模式，payload 不含逐节点 `nontriviality` 读数（own.proof_chain 该档未回传，读不到 ⇒ 按三态不当作低档）；未给脚手架建议，理由是这条路径 12 节点、7 根、0 处选路、0 缺口，链上没有跳变，不构成「绕远」或「太难」。\n4. **穷举论证**：路径上 5 个叶均为 theorem/lemma/proposition/corollary 的文字证明，`experiments` 行未进入本路径（payload 未列数值实验根），无「穷举 vs 理论」的取舍可判；如需数值读数，归 E 的 experiments 表，不在本报告内。\n\n## 边界（三态）\n\n- 没有缺读：目标、依赖边、四档根都读到了。\n- 逐节点正文核对范围（如实）：本趟读了 `stmt:000071`、`stmt:000072` 的 `statement_full` 与 `bits`（两者 status=active、proof=true、reviewed=true，定义分别是「由简单图逐边定向所得」「存在整数 k 使每点度数=k」），读了 dep 000013/000014/000022 的 label 段（它们写明「由 stmt:000066 …」「由 stmt:000064 …」）；叶 000064/000065/000066/000067 的 `statement_full` 全文未在本趟逐字重读（报告标签取自台账返回值）—— 这一项是「本趟没逐字重读」，不是「读不到」。\n- 与 G 的 path_order 对照：同一 12 节点集合，节点相同、序列不同；G 的那一序列同样拓扑成立，但 `doc.write_mapping` 要与本报告 `payload.order` 逐字对齐时须用本报告的序列。\n"
+          },
+          "revision": 1,
+          "amendments": 1,
+          "markdown_path": "manuscripts/C/c-analysis-000008.r1.md",
+          "reason": "改了 ['markdown']（理由：原报告由 own.proof_chain 自动渲染，缺少本岗要求的「敲定理由四条」与逐节点衔接核对；补上四条理由（带读数：12 节点 / 7 定义根 / 0 处选路 / max_depth=64 / 0 缺口），并把 12 节点 order 与 dependencies 现行边逐条对账（8 条 definition 边已改挂 000071/000072，旧号 000002/000053 已不在路径上）写进正文；payload/summary 不动。）；留痕第 1 条，旧正文仍在 manuscripts/C/c-analysis-000008.md",
+          "at": "2026-12-23T09:22:41+08:00"
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "edited": true,
+          "refused": "",
+          "report_id": "000008",
+          "changed": [
+            "markdown"
+          ],
+          "before": {
+            "markdown": "# C 的分析报告（proof_chain）\n\n- 产出者：t-001021\n- 报告号：000008\n- 报告种类：proof_chain\n- 稿号：000008（族 c-analysis）\n\n# C 分析报告：proof_chain（去重自足路径）\n\n- 标题摘要：「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）\n\n- 三态（checked）：算成了\n- 目标：有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图\n\n## 路径（逐位：条目 · 种类 · 为什么在这里）\n\n1. `stmt:000003` · digraph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n2. `stmt:000005` · triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n3. `stmt:000022` · strongly connected triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n4. `stmt:000071` · oriented graph（定向图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n5. `stmt:000064` · 有限简单无向图的全局三角定向存在性刻画 · proposition —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「strongly connected triangle」、「oriented graph（定向图）」\n6. `stmt:000065` · 连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n7. `stmt:000072` · regular graph（正则图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n8. `stmt:000066` · k>n/2 正则图的三角形存在性及连通无桥性 · lemma —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「oriented graph（定向图）」、「regular graph（正则图）」\n9. `stmt:000067` · k>n/2 的 k-正则图的全局三角定向存在性 · corollary —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n10. `stmt:000047` · independent set · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n11. `stmt:000049` · orientations of graphs · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n12. `stmt:000068` · 存在无全局三角定向的连通无桥 k-正则图 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n\n## 根（四档逐档可区分）\n\n| 节点 | 档 | 标签 | 为什么是根 |\n|---|---|---|---|\n| `stmt:000003` | definition | digraph | 概念行有定义（定义性的根） |\n| `stmt:000005` | definition | triangle | 概念行有定义（定义性的根） |\n| `stmt:000022` | definition | strongly connected triangle | 概念行有定义（定义性的根） |\n| `stmt:000071` | definition | oriented graph（定向图） | 概念行有定义（定义性的根） |\n| `stmt:000072` | definition | regular graph（正则图） | 概念行有定义（定义性的根） |\n| `stmt:000047` | definition | independent set | 概念行有定义（定义性的根） |\n| `stmt:000049` | definition | orientations of graphs | 概念行有定义（定义性的根） |\n\n## 没进路径的节点（与原因）\n\n- `doc:000002` · On short cycles in triangle-free oriented graphs：不是任何目标的前提：它反过来引用了路径上的 有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图，但没有任何目标用到它\n- `stmt:000001` · 4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画：不是任何目标的前提：它反过来引用了路径上的 triangle、oriented graph（定向图）、orientations of graphs，但没有任何目标用到它\n- `stmt:000026` · D(G, K↻3)：不是任何目标的前提：它反过来引用了路径上的 orientations of graphs，但没有任何目标用到它\n- `stmt:000038` · K↻3-free orientation：只服务 D(G, K↻3)（D(G, K↻3) 不在路径上）\n- `stmt:000070` · 简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画：不是任何目标的前提：它反过来引用了路径上的 digraph、orientations of graphs，但没有任何目标用到它\n\n## 同一命题多条路径时的选择\n\n（没有分叉：每个命题只有一条候选证明路径。）\n\n## 边界（三态）\n\n- 没有缺读：目标、依赖边、四档根都读到了。\n"
+          },
+          "after": {
+            "markdown": "# C 的分析报告（proof_chain）\n\n- 产出者：t-001021\n- 报告号：000008\n- 报告种类：proof_chain\n- 稿号：000008（族 c-analysis）\n\n# C 分析报告：proof_chain（去重自足路径）\n\n- 标题摘要：「有限简单无向图的全局三角定向存在性刻画」、「连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向」、「k>n/2 正则图的三角形存在性及连通无桥性」、「k>n/2 的 k-正则图的全局三角定向存在性」、「存在无全局三角定向的连通无桥 k-正则图」：一条去重自足路径，12 个条目、7 个根、0 处选路（逐位见 payload.order）\n\n- 三态（checked）：算成了\n- 目标：有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图\n\n## 路径（逐位：条目 · 种类 · 为什么在这里）\n\n1. `stmt:000003` · digraph · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n2. `stmt:000005` · triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n3. `stmt:000022` · strongly connected triangle · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n4. `stmt:000071` · oriented graph（定向图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n5. `stmt:000064` · 有限简单无向图的全局三角定向存在性刻画 · proposition —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「strongly connected triangle」、「oriented graph（定向图）」\n6. `stmt:000065` · 连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n7. `stmt:000072` · regular graph（正则图） · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n8. `stmt:000066` · k>n/2 正则图的三角形存在性及连通无桥性 · lemma —— 首次被「k>n/2 的 k-正则图的全局三角定向存在性」用到（第 9 位），本条目排在它之前；它自己的前提是 「digraph」、「triangle」、「oriented graph（定向图）」、「regular graph（正则图）」\n9. `stmt:000067` · k>n/2 的 k-正则图的全局三角定向存在性 · corollary —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n10. `stmt:000047` · independent set · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n11. `stmt:000049` · orientations of graphs · concept（根档 `definition`） —— 根（定义）：概念行有定义（定义性的根）；它没有前提可排，落在路径的末端\n12. `stmt:000068` · 存在无全局三角定向的连通无桥 k-正则图 · theorem —— 没有任何别处用到它 —— 它是本次要写的目标之一（路径的终点），所以排在最后\n\n## 根（四档逐档可区分）\n\n| 节点 | 档 | 标签 | 为什么是根 |\n|---|---|---|---|\n| `stmt:000003` | definition | digraph | 概念行有定义（定义性的根） |\n| `stmt:000005` | definition | triangle | 概念行有定义（定义性的根） |\n| `stmt:000022` | definition | strongly connected triangle | 概念行有定义（定义性的根） |\n| `stmt:000071` | definition | oriented graph（定向图） | 概念行有定义（定义性的根） |\n| `stmt:000072` | definition | regular graph（正则图） | 概念行有定义（定义性的根） |\n| `stmt:000047` | definition | independent set | 概念行有定义（定义性的根） |\n| `stmt:000049` | definition | orientations of graphs | 概念行有定义（定义性的根） |\n\n## 没进路径的节点（与原因）\n\n- `doc:000002` · On short cycles in triangle-free oriented graphs：不是任何目标的前提：它反过来引用了路径上的 有限简单无向图的全局三角定向存在性刻画、连通无桥且每点属于三角形的图存在每点在有向3圈中的强定向、k>n/2 正则图的三角形存在性及连通无桥性、k>n/2 的 k-正则图的全局三角定向存在性、存在无全局三角定向的连通无桥 k-正则图，但没有任何目标用到它\n- `stmt:000001` · 4≤n≤7 顶点简单连通无桥图的全局三角定向与强连通全局三角定向刻画：不是任何目标的前提：它反过来引用了路径上的 triangle、oriented graph（定向图）、orientations of graphs，但没有任何目标用到它\n- `stmt:000026` · D(G, K↻3)：不是任何目标的前提：它反过来引用了路径上的 orientations of graphs，但没有任何目标用到它\n- `stmt:000038` · K↻3-free orientation：只服务 D(G, K↻3)（D(G, K↻3) 不在路径上）\n- `stmt:000070` · 简单图的定向与无自环且任意两不同顶点间至多一条弧的有向图的等价刻画：不是任何目标的前提：它反过来引用了路径上的 digraph、orientations of graphs，但没有任何目标用到它\n\n## 同一命题多条路径时的选择\n\n（没有分叉：每个命题只有一条候选证明路径。）\n\n## 与 dependencies 现行边的对账（repair 后）\n\n现行 dependencies（36 行，逐行读过 dep_id / used_by / kind / source_stmt_id / status）在 12 节点内的边：\n\n- `stmt:000064` ← 000005(dep 000000)、000003(dep 000002)、000022(dep 000003)、**000071(dep 000037)**\n- `stmt:000065` ← 000005(dep 000004)、000003(dep 000006)、000022(dep 000007)、**000071(dep 000038)**\n- `stmt:000066` ← 000005(dep 000009)、000003(dep 000011)、**000071(dep 000039)**、**000072(dep 000042)**\n- `stmt:000067` ← 000066(dep 000013, lemma)、000064(dep 000014, proposition)、**000072(dep 000043)**\n- `stmt:000068` ← 000003(dep 000016)、000005(dep 000017)、000022(dep 000018)、000047(dep 000019)、000049(dep 000020)、000064(dep 000022, proposition)、**000071(dep 000040)**、**000072(dep 000044)**\n\n**8 条 definition 边（dep 000037–000044）已挂在 active 的 stmt:000071 / stmt:000072 上**；abandoned 的 `stmt:000002`（oriented graph）与 `stmt:000053`（regular graph）在现行 edges 里一条都不存在，也不在本路径上。上列每条边的 source 节点在这份 order 里都排在它的 used_by 之前（拓扑成立）。\n\n## 敲定理由（四条）\n\n1. **充分且必要**：充分 —— 5 个叶 000064/000065/000066/000067/000068 的每条前提都落在 12 节点之内（上节逐条列出），7 个根全是 concept/definition（无前提可排），payload.checked=true、choices=0、missing=[]；必要 —— 12 个节点每个都被至少一个目标用到（7 个根都被叶的直接边引到，无旁挂节点，off_path 无）。\n2. **认知逻辑**：先根后叶 —— 每个根在它第一次被用到的命题之前（000003/000005/000022/000071 在 000064 之前；000072 在 000066 之前；000047/000049 在 000068 之前），读者先拿到定义再读被定义的命题。\n3. **高非平凡度证明**：本报告是 multi-target 模式，payload 不含逐节点 `nontriviality` 读数（own.proof_chain 该档未回传，读不到 ⇒ 按三态不当作低档）；未给脚手架建议，理由是这条路径 12 节点、7 根、0 处选路、0 缺口，链上没有跳变，不构成「绕远」或「太难」。\n4. **穷举论证**：路径上 5 个叶均为 theorem/lemma/proposition/corollary 的文字证明，`experiments` 行未进入本路径（payload 未列数值实验根），无「穷举 vs 理论」的取舍可判；如需数值读数，归 E 的 experiments 表，不在本报告内。\n\n## 边界（三态）\n\n- 没有缺读：目标、依赖边、四档根都读到了。\n- 逐节点正文核对范围（如实）：本趟读了 `stmt:000071`、`stmt:000072` 的 `statement_full` 与 `bits`（两者 status=active、proof=true、reviewed=true，定义分别是「由简单图逐边定向所得」「存在整数 k 使每点度数=k」），读了 dep 000013/000014/000022 的 label 段（它们写明「由 stmt:000066 …」「由 stmt:000064 …」）；叶 000064/000065/000066/000067 的 `statement_full` 全文未在本趟逐字重读（报告标签取自台账返回值）—— 这一项是「本趟没逐字重读」，不是「读不到」。\n- 与 G 的 path_order 对照：同一 12 节点集合，节点相同、序列不同；G 的那一序列同样拓扑成立，但 `doc.write_mapping` 要与本报告 `payload.order` 逐字对齐时须用本报告的序列。\n"
+          },
+          "revision": 1,
+          "amendments": 1,
+          "markdown_path": "manuscripts/C/c-analysis-000008.r1.md",
+          "reason": "改了 ['markdown']（理由：原报告由 own.proof_chain 自动渲染，缺少本岗要求的「敲定理由四条」与逐节点衔接核对；补上四条理由（带读数：12 节点 / 7 定义根 / 0 处选路 / max_depth=64 / 0 缺口），并把 12 节点 order 与 dependencies 现行边逐条对账（8 条 definition 边已改挂 000071/000072，旧号 000002/000053 已不在路径上）写进正文；payload/summary 不动。）；留痕第 1 条，旧正文仍在 manuscripts/C/c-analysis-000008.md",
+          "at": "2026-12-23T09:22:41+08:00"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 73216,
+        "prompt_cache_miss_tokens": 3260,
+        "tokens_in": 76476,
+        "tokens_out": 3897,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    },
+    {
+      "index": 13,
+      "shape": "final",
+      "payload": {
+        "final": "算完了：重出一份 proof_chain 报告 **report:000008**（manuscripts/C/c-analysis-000008.md，kind=proof_chain，created_by agent-C，payload.stats: targets=5 / nodes=12 / roots=7 / choices=0 / bad_used_by=0 / max_depth=64，checked=true）。\n\n**payload.order（原样节点序列，12 项）**：\n[\"stmt:000003\",\"stmt:000005\",\"stmt:000022\",\"stmt:000071\",\"stmt:000064\",\"stmt:000065\",\"stmt:000072\",\"stmt:000066\",\"stmt:000067\",\"stmt:000047\",\"stmt:000049\",\"stmt:000068\"]\n\n**与你给的 path_order 不一致（同 12 节点、不同序列），按你的指令以我算的为准**。你的那份：000071,000003,000005,000022,000047,000049,000072,000064,000065,000066,000067,000068 —— 集合相同，但它是「全部根在前、目标在后」的排法；我的 order 是算法按「首次被用到的位置」给出的先根后叶拓扑序（例：000072 排在 000066 之前，因为 000066 是 000072 的第一个使用者；000047/000049 排在 000068 之前，因为它们只服务 000068）。两者都是拓扑合法的，但 doc.write_mapping 要逐字对齐 ⇒ 请用上面这一串。\n\n**拓扑核对（按当前 dependencies 逐边核过，36 行全表读过）**：\n- 000064 ← 000005/000003/000022/000071（dep 000000/000002/000003/000037）\n- 000065 ← 000005/000003/000022/000071（dep 000004/000006/000007/000038）\n- 000066 ← 000005/000003/000071/000072（dep 000009/000011/000039/000042）\n- 000067 ← 000066/000064/000072（dep 000013/000014/000043）\n- 000068 ← 000003/000005/000022/000047/000049/000064/000071/000072（dep 000016/000017/000018/000019/000020/000022/000040/000044）\n每条依赖的源都在 order 里排在用它之前 ⇒ 拓扑成立。\n\n**D1 的改挂已生效**：8 条 definition 边现在挂在 stmt:000071（dep 000037–000041）与 stmt:000072（dep 000042–000044）；旧的 abandoned 号 stmt:000002 / stmt:000053 已不在任何目标的依赖里，也不在新 order 里（两个 concept 行 status 仍为 abandoned，但不再被引用）。stmt:000071「oriented graph（定向图）」与 stmt:000072「regular graph（正则图）」都是 active 的 concept 行（table.get 读回，各带良定义证明、V 判「成立」）。\n\n**新旧报告怎么取**：report:000006 是改挂前那一份，已过期别用；我这一趟第 1 次算时因同时传了 target 与 targets 把 000064 记了两次 → 落了 report:000007（6 项 targets 含重复），已用 analysis.edit_report 把 summary 标成「已被 000008 取代」留痕；请一律取 **report:000008**。\n\n**逐节点读正文的衔接判（报告正文里已补）**：7 个根全是 definition 档 concept 行（digraph/triangle/strongly connected triangle/oriented graph/regular graph/independent set/orientations of graphs，均为 active），5 个叶里 000064 被 000067、000068 用到，000066 被 000067 用到，000065 与 000067 无别处引用（是终点）；excluded 5 条（doc:000002、stmt:000001、stmt:000026、stmt:000038、stmt:000070）均为「反过来引用路径节点但没被任何目标用到」。\n\n**未做的**：本报告不含 suggestions（suggestions=[]）——链上没有绕远/跳变，7 个根都是定义根、0 处选路，属「接受 + 标准做法」，理由已写进报告正文的第四条敲定理由；我不改别人的稿，也不去立项。",
+        "evidence": [
+          "report:000008",
+          "report:000007",
+          "report:000006",
+          "stmt:000071",
+          "stmt:000072",
+          "stmt:000064",
+          "stmt:000065",
+          "stmt:000066",
+          "stmt:000067",
+          "stmt:000068",
+          "dep:000037",
+          "dep:000038",
+          "dep:000039",
+          "dep:000040",
+          "dep:000041",
+          "dep:000042",
+          "dep:000043",
+          "dep:000044"
+        ],
+        "notify": {
+          "to": "G",
+          "summary": "repair 后的 proof_chain 新报告 report:000008，payload.order 为 12 节点先根后叶拓扑序（与你给的 path_order 不同序列，以这份为准）",
+          "body": "## 交付：report:000008（proof_chain，repair 后重出）\n\n- 报告行：`analysis_reports.report_id=000008`，kind=`proof_chain`，markdown_path=`manuscripts/C/c-analysis-000008.md`（改动留痕版在 `c-analysis-000008.r1.md`），created_by=agent-C。\n- payload.stats：targets=5 / nodes=12 / roots=7 / excluded=5 / choices=0 / bad_used_by=0 / missing=0 / checked=true。\n\n### payload.order（原样，12 项 —— doc.write_mapping 请逐字对齐这一串）\n\n```json\n[\"stmt:000003\",\"stmt:000005\",\"stmt:000022\",\"stmt:000071\",\"stmt:000064\",\"stmt:000065\",\"stmt:000072\",\"stmt:000066\",\"stmt:000067\",\"stmt:000047\",\"stmt:000049\",\"stmt:000068\"]\n```\n\n### 与你给的 path_order 的关系\n\n你的清单：000071,000003,000005,000022,000047,000049,000072,000064,000065,000066,000067,000068。\n一致之处：**节点集合完全相同**（12 个，无 000002/000053）。\n不一致：**序列不同**。你的排法是「全根在前 + 全部目标在后」；我这份是算法给的先根后叶拓扑序（000072 排在 000066 前因为它第一个使用者是 000066；000047/000049 排在 000068 前因为它们只服务 000068）。两者都拓扑合法，但 write_mapping 要对齐 report payload ⇒ 用我这一串。\n\n### 拓扑核对（dependencies 全表 36 行逐边核过）\n\n- stmt:000064 ← 000005 / 000003 / 000022 / 000071\n- stmt:000065 ← 000005 / 000003 / 000022 / 000071\n- stmt:000066 ← 000005 / 000003 / 000071 / 000072\n- stmt:000067 ← 000066 / 000064 / 000072\n- stmt:000068 ← 000003 / 000005 / 000022 / 000047 / 000049 / 000064 / 000071 / 000072\n\n每条依赖的源都排在使用者之前 ⇒ 拓扑成立。D1 的改挂已生效：8 条 definition 边挂在 stmt:000071（dep 000037–000041）与 stmt:000072（dep 000042–000044）；abandoned 的 stmt:000002 / stmt:000053 已不在目标依赖里。\n\n### 报告选取\n\n- `report:000006`：改挂前的旧报告（含 000002/000053），**已过期，勿用**。\n- `report:000007`：我这一趟第一次算时 target 与 targets 同时传导致 000064 重复（6 项），summary 已被标为「已被 000008 取代」，order 与 000008 相同。\n- **取 `report:000008`**。\n\n### 边界\n\nsuggestions 为空（链上 0 处绕远、0 处跳变、7 个根全为 definition 档 concept 行，属接受 + 标准做法）；我不登记命题、不唤人。",
+          "refs": [
+            "report:000008",
+            "stmt:000064",
+            "stmt:000065",
+            "stmt:000066",
+            "stmt:000067",
+            "stmt:000068",
+            "stmt:000071",
+            "stmt:000072"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'report:000008' 立不住：引用 'report:000008' 的前缀不认识：认 c/exp/lit/q/rel/stmt: 这几种，或者四位手稿编号"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 75648,
+        "prompt_cache_miss_tokens": 5320,
+        "tokens_in": 80968,
+        "tokens_out": 2230,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001021"
+    }
+  ],
+  "final": "算完了：重出一份 proof_chain 报告 **report:000008**（manuscripts/C/c-analysis-000008.md，kind=proof_chain，created_by agent-C，payload.stats: targets=5 / nodes=12 / roots=7 / choices=0 / bad_used_by=0 / max_depth=64，checked=true）。\n\n**payload.order（原样节点序列，12 项）**：\n[\"stmt:000003\",\"stmt:000005\",\"stmt:000022\",\"stmt:000071\",\"stmt:000064\",\"stmt:000065\",\"stmt:000072\",\"stmt:000066\",\"stmt:000067\",\"stmt:000047\",\"stmt:000049\",\"stmt:000068\"]\n\n**与你给的 path_order 不一致（同 12 节点、不同序列），按你的指令以我算的为准**。你的那份：000071,000003,000005,000022,000047,000049,000072,000064,000065,000066,000067,000068 —— 集合相同，但它是「全部根在前、目标在后」的排法；我的 order 是算法按「首次被用到的位置」给出的先根后叶拓扑序（例：000072 排在 000066 之前，因为 000066 是 000072 的第一个使用者；000047/000049 排在 000068 之前，因为它们只服务 000068）。两者都是拓扑合法的，但 doc.write_mapping 要逐字对齐 ⇒ 请用上面这一串。\n\n**拓扑核对（按当前 dependencies 逐边核过，36 行全表读过）**：\n- 000064 ← 000005/000003/000022/000071（dep 000000/000002/000003/000037）\n- 000065 ← 000005/000003/000022/000071（dep 000004/000006/000007/000038）\n- 000066 ← 000005/000003/000071/000072（dep 000009/000011/000039/000042）\n- 000067 ← 000066/000064/000072（dep 000013/000014/000043）\n- 000068 ← 000003/000005/000022/000047/000049/000064/000071/000072（dep 000016/000017/000018/000019/000020/000022/000040/000044）\n每条依赖的源都在 order 里排在用它之前 ⇒ 拓扑成立。\n\n**D1 的改挂已生效**：8 条 definition 边现在挂在 stmt:000071（dep 000037–000041）与 stmt:000072（dep 000042–000044）；旧的 abandoned 号 stmt:000002 / stmt:000053 已不在任何目标的依赖里，也不在新 order 里（两个 concept 行 status 仍为 abandoned，但不再被引用）。stmt:000071「oriented graph（定向图）」与 stmt:000072「regular graph（正则图）」都是 active 的 concept 行（table.get 读回，各带良定义证明、V 判「成立」）。\n\n**新旧报告怎么取**：report:000006 是改挂前那一份，已过期别用；我这一趟第 1 次算时因同时传了 target 与 targets 把 000064 记了两次 → 落了 report:000007（6 项 targets 含重复），已用 analysis.edit_report 把 summary 标成「已被 000008 取代」留痕；请一律取 **report:000008**。\n\n**逐节点读正文的衔接判（报告正文里已补）**：7 个根全是 definition 档 concept 行（digraph/triangle/strongly connected triangle/oriented graph/regular graph/independent set/orientations of graphs，均为 active），5 个叶里 000064 被 000067、000068 用到，000066 被 000067 用到，000065 与 000067 无别处引用（是终点）；excluded 5 条（doc:000002、stmt:000001、stmt:000026、stmt:000038、stmt:000070）均为「反过来引用路径节点但没被任何目标用到」。\n\n**未做的**：本报告不含 suggestions（suggestions=[]）——链上没有绕远/跳变，7 个根都是定义根、0 处选路，属「接受 + 标准做法」，理由已写进报告正文的第四条敲定理由；我不改别人的稿，也不去立项。",
+  "evidence": [
+    "report:000008",
+    "report:000007",
+    "report:000006",
+    "stmt:000071",
+    "stmt:000072",
+    "stmt:000064",
+    "stmt:000065",
+    "stmt:000066",
+    "stmt:000067",
+    "stmt:000068",
+    "dep:000037",
+    "dep:000038",
+    "dep:000039",
+    "dep:000040",
+    "dep:000041",
+    "dep:000042",
+    "dep:000043",
+    "dep:000044"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 14,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 26,
+  "clock_fired": 1,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "C 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "C",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p409",
+    "role": "C",
+    "prompt_sha256": "89e098c0b20c827922157f13905a8b8d2f8c951b58c16d764a7dc64157d8b1b2",
+    "prompt_chars": 54413,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "TOOL_47",
+      "TOOL_48",
+      "TOOL_49",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 13,
+    "tokens_in": 821711,
+    "tokens_out": 15890,
+    "usd": 0.042009,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 13,
+    "no_request_calls": 0,
+    "hit": 760448,
+    "miss": 61263,
+    "unknown_calls": 0,
+    "tokens_in": 821711,
+    "hit_rate": 0.9254,
+    "mismatched_calls": 0,
+    "saved_usd": 0.223572,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 169.657,
+  "end_ts": "2026-12-23T09:22:57+08:00",
+  "notes": [
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "时钟推到一半（deferred 1 / errors 0）—— 计时器保持 pending，下一次步进再推",
+    "兜底表：收件箱里有未读 ⇒ 打掉+续上 1 条（没有另起一趟跑的）、给正在跑的 1 个落了唤醒标记（它自己的循环会读到；不另起同号循环）",
+    "兜底表：t-000918：它自己的循环在跑（进程内登记）⇒ 不另起一个同号循环；那条消息会进它自己的收件箱；",
+    "收工没有可用 notify 表（notify.refs 里的 'report:000008' 立不住：引用 'report:000008' 的前缀不认识：认 c/exp/lit/q/rel/stmt: 这几种，或者四位手稿编号）⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 760448 / 未命中 61263 token，命中率 92.5%（13 次调用）；按 modelcost 口径估算可省 约 0.223572 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-001027（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {
+    "final": "算完了：重出一份 proof_chain 报告 **report:000008**（manuscripts/C/c-analysis-000008.md，kind=proof_chain，created_by agent-C，payload.stats: targets=5 / nodes=12 / roots=7 / choices=0 / bad_used_by=0 / max_depth=64，checked=true）。\n\n**payload.order（原样节点序列，12 项）**：\n[\"stmt:000003\",\"stmt:000005\",\"stmt:000022\",\"stmt:000071\",\"stmt:000064\",\"stmt:000065\",\"stmt:000072\",\"stmt:000066\",\"stmt:000067\",\"stmt:000047\",\"stmt:000049\",\"stmt:000068\"]\n\n**与你给的 path_order 不一致（同 12 节点、不同序列），按你的指令以我算的为准**。你的那份：000071,000003,000005,000022,000047,000049,000072,000064,000065,000066,000067,000068 —— 集合相同，但它是「全部根在前、目标在后」的排法；我的 order 是算法按「首次被用到的位置」给出的先根后叶拓扑序（例：000072 排在 000066 之前，因为 000066 是 000072 的第一个使用者；000047/000049 排在 000068 之前，因为它们只服务 000068）。两者都是拓扑合法的，但 doc.write_mapping 要逐字对齐 ⇒ 请用上面这一串。\n\n**拓扑核对（按当前 dependencies 逐边核过，36 行全表读过）**：\n- 000064 ← 000005/000003/000022/000071（dep 000000/000002/000003/000037）\n- 000065 ← 000005/000003/000022/000071（dep 000004/000006/000007/000038）\n- 000066 ← 000005/000003/000071/000072（dep 000009/000011/000039/000042）\n- 000067 ← 000066/000064/000072（dep 000013/000014/000043）\n- 000068 ← 000003/000005/000022/000047/000049/000064/000071/000072（dep 000016/000017/000018/000019/000020/000022/000040/000044）\n每条依赖的源都在 order 里排在用它之前 ⇒ 拓扑成立。\n\n**D1 的改挂已生效**：8 条 definition 边现在挂在 stmt:000071（dep 000037–000041）与 stmt:000072（dep 000042–000044）；旧的 abandoned 号 stmt:000002 / stmt:000053 已不在任何目标的依赖里，也不在新 order 里（两个 concept 行 status 仍为 abandoned，但不再被引用）。stmt:000071「oriented graph（定向图）」与 stmt:000072「regular graph（正则图）」都是 active 的 concept 行（table.get 读回，各带良定义证明、V 判「成立」）。\n\n**新旧报告怎么取**：report:000006 是改挂前那一份，已过期别用；我这一趟第 1 次算时因同时传了 target 与 targets 把 000064 记了两次 → 落了 report:000007（6 项 targets 含重复），已用 analysis.edit_report 把 summary 标成「已被 000008 取代」留痕；请一律取 **report:000008**。\n\n**逐节点读正文的衔接判（报告正文里已补）**：7 个根全是 definition 档 concept 行（digraph/triangle/strongly connected triangle/oriented graph/regular graph/independent set/orientations of graphs，均为 active），5 个叶里 000064 被 000067、000068 用到，000066 被 000067 用到，000065 与…（落档截断，原 2230 字）",
+    "evidence": [
+      "report:000008",
+      "report:000007",
+      "report:000006",
+      "stmt:000071",
+      "stmt:000072",
+      "stmt:000064",
+      "stmt:000065",
+      "stmt:000066",
+      "stmt:000067",
+      "stmt:000068",
+      "dep:000037",
+      "dep:000038",
+      "dep:000039",
+      "dep:000040",
+      "dep:000041",
+      "dep:000042",
+      "dep:000043",
+      "dep:000044"
+    ],
+    "notify": {
+      "to": "G",
+      "summary": "repair 后的 proof_chain 新报告 report:000008，payload.order 为 12 节点先根后叶拓扑序（与你给的 path_order 不同序列，以这份为准）",
+      "body": "## 交付：report:000008（proof_chain，repair 后重出）\n\n- 报告行：`analysis_reports.report_id=000008`，kind=`proof_chain`，markdown_path=`manuscripts/C/c-analysis-000008.md`（改动留痕版在 `c-analysis-000008.r1.md`），created_by=agent-C。\n- payload.stats：targets=5 / nodes=12 / roots=7 / excluded=5 / choices=0 / bad_used_by=0 / missing=0 / checked=true。\n\n### payload.order（原样，12 项 —— doc.write_mapping 请逐字对齐这一串）\n\n```json\n[\"stmt:000003\",\"stmt:000005\",\"stmt:000022\",\"stmt:000071\",\"stmt:000064\",\"stmt:000065\",\"stmt:000072\",\"stmt:000066\",\"stmt:000067\",\"stmt:000047\",\"stmt:000049\",\"stmt:000068\"]\n```\n\n### 与你给的 path_order 的关系\n\n你的清单：000071,000003,000005,000022,000047,000049,000072,000064,000065,000066,000067,000068。\n一致之处：**节点集合完全相同**（12 个，无 000002/000053）。\n不一致：**序列不同**。你的排法是「全根在前 + 全部目标在后」；我这份是算法给的先根后叶拓扑序（000072 排在 000066 前因为它第一个使用者是 000066；000047/000049 排在 000068 前因为它们只服务 000068）。两者都拓扑合法，但 write_mapping 要对齐 report payload ⇒ 用我这一串。\n\n### 拓扑核对（dependencies 全表 36 行逐边核过）\n\n- stmt:000064 ← 000005 / 000003 / 000022 / 000071\n- stmt:000065 ← 000005 / 000003 / 000022 / 000071\n- stmt:000066 ← 000005 / 000003 / 000071 / 000072\n- stmt:000067 ← 000066 / 000064 / 000072\n- stmt:000068 ← 000003 / 000005 / 000022 / 000047 / 000049 / 000064 / 000071 / 000072\n\n每条依赖的源都排在使用者之前 ⇒ 拓扑成立。D1 的改挂已生效：8 条 definition 边挂在 stmt:000071（dep 000037–000041）与 stmt:000072（dep 000042–000044）；abandoned 的 stmt:000002 / stmt:000053 已不在目标依赖里。\n\n### 报告选取\n\n- `report:000006`：改挂前的旧报告（含 000002/000053），**已过期，勿用**。\n- `report:000007`：我这一趟第一次算时 target 与 targets 同时传导致 000064 重复（6 项），summary 已被标为「已被 000008 取代」，order 与 000008 相同。\n- **取 `report:000008`**。\n\n### 边界\n\nsuggestions 为空（链上 0 处绕远、0 处跳变、7 个根全为 definition 档 concept 行，属接受 + 标准做法）；我不登记命题、不唤人。",
+      "refs": [
+        "report:000008",
+        "stmt:000064",
+        "stmt:000065",
+        "stmt:000066",
+        "stmt:000067",
+        "stmt:000068",
+        "stmt:000071",
+        "stmt:000072"
+      ]
+    }
+  },
+  "task_id": "t-001021"
+}

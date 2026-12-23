@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T08:07:51+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2885,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"复核结论：成立（findings 为空，defect_step 为 null）。\\n\\n审查对象：manuscripts/B/b-proof-000096.md（稿号 000096，正文 sha 9222dd9e4de26051b47b70c77e461e052e7069d471905b6620093133dc7c7252），对应在册概念命题 stmt:000072（label：regular graph（正则图），kind=concept）。\\n\\n逐条判读（六角度检查 + 良定义证明的四部分）：① 前提：def 只使用“有限简单图 / 顶点集 / 邻域 / 度数”，没有隐藏假设或额外增加的假设；“等价地 |N(v)| = k”与 deg_G(v)=|N(v)| 一致。② 计算 / 存在部分：N(v)⊆V∖{v} ⇒ 0 ≤ deg_G(v) ≤ |V|−1，界正确（V=∅ 时该不等式空洞成立，不影响谓词的真值）；因此存在性谓词对每个有限简单图都有确定的真值。③ 与选择无关：度数等于邻域子集的大小，与顶点排序、编号或代表元的选取无关，成立。④ r 唯一性 / 边界情形：V≠∅ 时，从任一顶点得 r=deg_G(v)=r′；V=∅ 时，|V|−1=−1，且 0 ≤ r ≤ |V|−1 无解 ⇒ 不存在 k-正则图 ⇒ “G 是正则图”为假，与定义一致。同一句紧接着对“满足条件”所指内容作了澄清（即∀v deg=r 空洞成立），未造成歧义。⑤ 范围与类型：k 为整数，|V|≥1 时取值范围恰为 0,1,…,|V|−1；r 由唯一性确定，类型与定义一致。⑥ 无循环 / 依赖面：只用到有限简单图、边、相邻、度数等基本对象，未引用正则图自身；verify.cited_surface 返回被引面为空（surface_n=0，正文中没有 stmt: 引用），依赖段空表合法，没有“应引用而未引用”或“引用不合格”的问题。\\n\\n台账与签状态读数（按当次 verify_proof 返回逐字）：verification_id=v-000003；verdict=成立；defect_step=null；findings=[]；data.checked=true；ledger=verifications/000072.jsonl#v-000003；review_passes：need=3、streak=3、terminal=signed；sign_issuance：decision=签发、issued=true、landed=true（framework 按 manuscript+proof_sha256 累计计数，由收方秘书判定）；稿上签块已落盘（manuscripts/B/b-proof-000096.md 签名后 sha=e318e0b426ec057f57ca6837553bc7462805224fbb3d90fde174cc3613c24e9f，bytes=2947，body_sha256 未变 = 9222dd9e…）。注意：工具返回的 bits 中 signed_bit3=false、signer 为空，reviewed=false；这是五元位第 3 位的取数尚未变化。该位由收方秘书/B 在收录时认领（ledger_bit=not_attempted，deferred_to=filing:B），不是本审校这一侧的读数异常。\\n\\nreport_gap（不构成缺陷、不挡签）：这份回复没有记录反例尝试的具体位置。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-080751-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "ca489a241ac2bcb1f78fd77c4a71f03a5d07dc5519ad2a8f959de9e866b714e9",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000883"
+}

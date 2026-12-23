@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:00:33+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2219,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"F：repair1 续（stmt:000067）已完成。新稿 manuscripts/F/f-proof-000012.md（稿号 000012）已落稿、已送 V，V 判「成立」（u-000035），签块已落回该稿。\\n\\n【逐项回报】\\n1) 目标行：statements 000067 的 manuscripts[\\\"1\\\"] = manuscripts/F/f-proof-000003.md（原稿 f-proof-000003.md 已签冻结，未动一字节）。\\n2) 新稿路径与稿号：manuscripts/F/f-proof-000012.md，稿号 000012（由 plan 000012 的子目标 s1 落稿，命题类型 corollary）。命题与四步数学正文与原稿逐字相同，只换引用号。\\n3) 改了几处（如实点数，原文实读）：\\n   - 旧 oriented graph 定义行 stmt:000002 → stmt:000071：**0 处**（f-proof-000003.md 全文根本没有 stmt:000002，正文与依赖表都不含它）\\n   - 旧 regular graph 定义行 stmt:000053 → stmt:000072：**2 处**（第 1 步括注「（依据：stmt:000053）」，以及 `## 依赖` 表 stmt:000053 那一行）\\n   - 其余引用 stmt:000066、stmt:000064 均 active，未动。\\n4) 新正文 sha256：0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99（V 签所盖即此 sha）。\\n5) V 新签：verdict=成立、findings 为空、verification_id=u-000035、被签正文 sha=0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99、台账=verifications/pending/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.jsonl#u-000035、签文件=out/vsigns/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.json、签于 2026-12-23T08:59:29+08:00、落签者 secretary:F（门槛 3/3）。\\n6) `## 依赖` 表已同步：3 行 = stmt:000072（第 1 步）/ stmt:000066（第 2、4 步）/ stmt:000064（第 3、4 步）；**无任何指向 abandoned 号的表行**。\\n\\n边界遵守：未动 statements 表（收录请 D 派 B 走 ingest_manuscript）、未动旧稿 f-proof-000003.md、未动任何 abandoned 行、未动论文正文 / data/MAPPING / manuscripts/B / manuscripts/E。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\F-20261223-090033-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 13, \"stop_reason\": \"final\", \"summons\": [\"V\"]}",
+ "payload_sha256": "66daf2564869d441479c6090d566cfde9da755d5df2750664d03c68083f53c89",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000952"
+}

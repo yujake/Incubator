@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T10:18:07+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2401,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"对 manuscripts/B/b-proof-000101.md（stmt:000068 的 B 号优化副本，证明正文 sha256=c82f11066ffa7eff58bb6e65ecc8ff8a90ea5f2728ad9bdc86a45d72b88b3d8f）做了整体重读，结论：成立（findings 为空，台账落 verifications/000068.jsonl#v-000006）。逐条核过：① 前提轴——题设 n≥4、2≤k≤n/2、nk 偶，均在三种构造中被实际用到，三种构造（情形一 G1、情形二 G2、情形三 G3）之间的覆盖性已在第 17 步查清（n 偶则 k≤n/2=n/2，G1；n 奇则 k 偶且 2k+1≤n，按 n≥3k−2 或 n≤3k−3 二分，后者推出 k≥4，G3 的条件齐，两子情形穷尽），未见偷偷加强假设；② 计算轴——G1 的边集去重与度数统计（第 2–3 步）、连通性（第 4 步，k≥2 保证 j=0,1 可用）、G2 的 |S|=k、0∉S（第 7 步，n≥3k−2>2k−2）、连通（第 8 步，1∈S）、G3 的 |V|=2k+2s+1=n 与各类边无重无自环及度数 1+2s+(k−2s−1)=k、(k−2s−1)+(2s+1)=k（第 11–13 步，s=0 时 U=∅ 的边界单独处理过）逐处复算无误；③ 逻辑轴——三处无桥论证（第 6、9、15 步）的度数和奇偶/整除论证各自成立（G1 用二分部度数和 k|X|−1=k|Y| 与 k≥2 矛盾；G2、G3 用奇偶性），无三角形论证（第 5、10、16 步）成立：第 10 步 α'+β'+γ'≡0 (mod n) 且 |α'+β'+γ'|≤3k−3<n 得 α'+β'+γ'=0 与其为奇数之和矛盾；第 16 步 N(v)=A 且 A 独立；结论第 18 步引用 stmt:000064 只作了正反倒装（无三角形顶点 ⇒ 右端不成立 ⇒ 左端不成立），方向正确、未夸大；④ 强度、台账一致与依赖面——命题逐字与在册 statement_full 一致；被引面 8 条（5 条 concept 类 + stmt:000072 regular graph + stmt:000064 pre_theorem）由 cited_surface 现读，均与正文用法一致（无引用低于 pre_theorem 的猜想类命题，也无正文点名而依赖段漏记的前置）。签这一侧：verify.verify_proof 读数显示这一份正文的秘书判定为 clean、签发已落位（v-000006，proof_sha256 与稿 `## 证明` sha 对齐）；签块落手稿与五元位第 3 位的落盘不由我经手。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-101807-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 6, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "22a54bd9e6e756799ab33c0ecba7d7ca105d216c3a772d83ef54f4a55ed79a07",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-001112"
+}

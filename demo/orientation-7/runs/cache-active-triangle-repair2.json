@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "kind": "cache_active",
+  "sid": "triangle-repair2",
+  "at": "2026-12-23T01:39:55Z",
+  "lean_enabled": true,
+  "tier": "on",
+  "prompt_version": "p409",
+  "pid": 57892,
+  "workspace_root": "D:\\Incubator\\projects\\triangle"
+}

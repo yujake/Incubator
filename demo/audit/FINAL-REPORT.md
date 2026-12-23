@@ -35,3 +35,14 @@ triangle 已经**正常收工**（2026-12-23 04:00:51，sid `triangle-close5`，
 - 收工会话：`projects/triangle/sessions/triangle-close5.jsonl`（最终 closing 04:00:04、final 04:00:51）；run 日志 `temp/pptrework/triangle-run7-close5.log`；各 close 日志 `triangle-run5-close3.log`、`triangle-run6-close4.log` 等。
 - 审计报告：`temp/pptrework/audit-lane1-prompt.md`、`audit-lane2-ownership.md`、`audit-lane3-dispatch.md`、`audit-lane4-repair.md`、`audit-synthesis.md`。
 - 复算：`AGENTFLOW_LEAN_ENABLED=1 python -m agentflow --root ./demo/orientation-7 closing --project-dir . --sid triangle-close5 --cap-usd 30 --goal "…" --goal-met --no-index`（期望 7/8 pass + load_bearing=na，can_close=true，failed=[]，machine_pass=false）。
+
+
+---
+
+## Repair-round addendum (2026-12-23, final close `triangle-repair11`)
+
+The earlier close verdict was superseded by the repair round. Final state: 10-page PDF 253,796 B sha
+`1a6dfe81…`; main.tex 39,941 B sha `06bc77f2…`; H round 6 `成立`; 7 pass + 1 na (`load_bearing`);
+`can_close=true`, `failed=[]`, `unknowns=[]`, `machine_pass=false` (na only); `mapping.state=pass`;
+retire clean; programs stopped; exit 0. Defects fixed/scope-out, root causes and residuals are in
+[`REPAIR-ROUND-20261223.md`](REPAIR-ROUND-20261223.md). FC-27: 8 protected files need 2 human reviewers.

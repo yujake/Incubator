@@ -1,0 +1,928 @@
+{
+  "role": "V",
+  "task": "V：这一趟派给你的活是 —— 审这一份证明稿 manuscripts/F/f-proof-000012.md（稿号 000012，正文 sha 0da77b79a986…，命题：k>n/2 的 k-正则图的全局三角定向存在性，corollary）。请用 verify_proof 并只带 proof_manuscript=\"manuscripts/F/f-proof-000012.md\"（不传 proof_no），判它成立/有毛病，给出逐条 findings 与结论，让签块落回该稿。readonly_facts：该稿对应在册 stmt:000067；其原稿 f-proof-000003.md 已签冻结，本新稿正文与原稿逐字相同、仅把已 abandoned 的 stmt:000053（regular graph）替换为现行 active 定义 stmt:000072；## 依赖 表三行 = stmt:000072（第1步）/ stmt:000066（第2、4步）/ stmt:000064（第3、4步）。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "manuscripts/F/f-proof-000012.md"
+        },
+        "why": "读被审证明稿全文"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# F 的证明手稿：另开新 f-proof 稿号，正文与原稿 f-proof-000003.md 逐字相同，仅把 stmt:000053 …\n\n- 计划：000012 · 子目标：s1\n- 依赖面洗稿：已洗=true；执行者=secretary-F\n- 稿族：f-proof\n- 产出者：t-000952\n- 正文sha：0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99\n- 命题指纹：443ed3164ff65c5f95d9eb4bcce7da26a969b0cf827a45f37be3ab43831a767d\n- 命题类型：corollary\n- 登记时间：2026-12-23T08:56:52+08:00\n- 标签：F 攻坚 000012 子目标 s1\n- 版本：2026-12-23T08:56:52+08:00@0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99\n\n## 命题\n\n设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。\n\n## 证明\n\n1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000072）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）\n\n## 依赖\n\n| 引用（F 的原话） | 命题号（stmt:NNNNNN） | 用在哪一步 |\n|---|---|---|\n| 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。 | stmt:000072 | 第 1 步 |\n| 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。 | stmt:000066 | 第 2、4 步 |\n| 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向… | stmt:000064 | 第 3、4 步 |\n",
+        "error": "",
+        "meta": {
+          "path": "manuscripts/F/f-proof-000012.md",
+          "encoding": "utf-8",
+          "bytes_read": 2507,
+          "total_bytes": 2507,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 31,
+          "total_lines": 31,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 31 行",
+          "file_chars": 1396,
+          "shown_chars": 1396,
+          "line_range": [
+            1,
+            31
+          ],
+          "sha256": "b61b476115f5b2d1b87ee211a13323fb05346eda5c72f49d0ad6ff9f37f0463e"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 37888,
+        "prompt_cache_miss_tokens": 1358,
+        "tokens_in": 39246,
+        "tokens_out": 150,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000955"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.cited_surface",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000012.md"
+        },
+        "why": "取被引面（依赖段引到的命题与等级）"
+      },
+      "result": {
+        "tool": "verify.cited_surface",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "proof_manuscript": "manuscripts/F/f-proof-000012.md",
+          "surface": [
+            {
+              "stmt_id": "000072",
+              "label": "regular graph（正则图）",
+              "statement_text": "设 G 是一个有限简单图，V(G) 为其顶点集，对顶点 v 记 deg_G(v) 为 v 在 G 中的度数（即 N(v) 的大小，N(v) 为与 v 相邻的顶点之集）。若存在整数 k 满足 0 ≤ k ≤ |V(G)| − 1，使得对每个顶点 v ∈ V(G) 都有 deg_G(v) = k（等价地 |N(v)| = k），则称 G 为 k-正则图（k-regular graph）；若存在整数 r 使得 G 是 r-正则图，则称 G 为正则图（regular graph）。",
+              "grade": "not_applicable",
+              "dep_quote": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。"
+            },
+            {
+              "stmt_id": "000066",
+              "label": "k>n/2 正则图的三角形存在性及连通无桥性",
+              "statement_text": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。则：(a) 对每条边 uv∈E，含 uv 的三角形个数等于 |N(u)∩N(v)|，且 |N(u)∩N(v)| ≥ 2(k−1)−(n−2) = 2k−n ≥ 1；(b) G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。",
+              "grade": "pre_theorem",
+              "dep_quote": "由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。"
+            },
+            {
+              "stmt_id": "000064",
+              "label": "有限简单无向图的全局三角定向存在性刻画",
+              "statement_text": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。",
+              "grade": "pre_theorem",
+              "dep_quote": "由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向…"
+            }
+          ],
+          "surface_n": 3,
+          "not_in_ledger": [],
+          "why": "",
+          "problems": []
+        },
+        "error": "",
+        "meta": {},
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 fs.read 成功；第 2 条 verify.cited_surface 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-000955"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "table_get",
+        "args": {
+          "table": "statements",
+          "id": "000067"
+        },
+        "why": "核第 ⑤ 条角度：稿上的命题与在册 stmt:000067 那一行字面是否一致"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "stmt_id": "000067",
+          "origin": "own_result",
+          "kind": "corollary",
+          "label": "k>n/2 的 k-正则图的全局三角定向存在性",
+          "statement_text": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。",
+          "statement_full": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。",
+          "proof_text": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）",
+          "source_lit_id": null,
+          "page_range": {
+            "start": null,
+            "end": null,
+            "label": ""
+          },
+          "quote_verified": null,
+          "quote_mode": "",
+          "quote_reason": "手稿收录（D 只递指针）：命题正文、证明正文与档位全部逐字取自 `manuscripts/F/f-proof-000003.md` —— 引文面不适用（这份稿是我们自己产出的成果，不是文献里摘的）；V 的签（若有）在手稿块上",
+          "quote_span": "",
+          "quote_call_sha256": "",
+          "evidence_kind": "heuristic",
+          "bits": {
+            "numeric": "pending",
+            "proof": true,
+            "reviewed": true,
+            "formal": "pending",
+            "audited": false,
+            "origin": "own_result",
+            "evidence": {
+              "numeric": {},
+              "numeric_reason": "",
+              "proof_process": "1. 设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。因 n 为正整数，G 有限；由假设 G 简单无向。（依据：stmt:000053）\n2. 由 stmt:000066（k>n/2 正则图的三角形存在性及连通无桥性），对该 G 有：G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000066）\n3. 由 stmt:000064（有限简单无向图的全局三角定向存在性刻画），对有限简单无向图 G 有：G 存在一个定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。（依据：stmt:000064）\n4. 第 2 步已得 G 的每个顶点都落在 G 的某个三角形中；由第 3 步的充分方向（即「当」方向），存在 G 的一个定向 D，使 G 的每个顶点都属于 D 的某个有向 3-圈。这正是要证的结论。（依据：stmt:000064、stmt:000066）",
+              "proof_source": "own",
+              "reviewed_by": {
+                "verifier": "V",
+                "verification_id": "u-000009",
+                "round": null,
+                "verdict": "成立",
+                "evidence": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+                "findings": [],
+                "proof_no": 1,
+                "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+                "manuscript": "manuscripts/F/f-proof-000003.md",
+                "manuscript_checked": true
+              },
+              "reviewed_source": "",
+              "formal": {},
+              "formal_reason": "",
+              "audited_by": {},
+              "optimized_by_proof": {
+                "1": false
+              },
+              "reviewed_by_proof": {
+                "1": true
+              },
+              "reviewed_sha_by_proof": {
+                "1": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8"
+              }
+            },
+            "voided_by": {},
+            "grade": "pre_theorem",
+            "audited_badge": false
+          },
+          "status": "active",
+          "derived_from": [
+            "000053",
+            "000064",
+            "000066"
+          ],
+          "aliases": [],
+          "doc_id": null,
+          "line_range": {
+            "start": null,
+            "end": null,
+            "label": "manuscripts/F/f-proof-000003.md"
+          },
+          "created_at": "2026-12-22T19:48:16+08:00",
+          "created_by": "t-000319",
+          "_proposition_adjudication": {
+            "checked": true,
+            "attempted": true,
+            "verdict": "different",
+            "canonical_name": "k>n/2 的 k-正则图的全局三角定向存在性",
+            "same_as": "",
+            "basis": "条件：本命题要求 G 是 n 顶点简单无向 k-正则图且 k>n/2；候选 000001 的条件是 4≤n≤7 的简单连通无桥图；候选 000063 的条件是特定 (n,k) 的 D 奇 n 构造图；三者条件强弱/对象不同，不一致。；结论：本命题结论是存在定向 D 使每个顶点属于有向 3-圈；候选 000001 结论是存在全局三角定向当且仅当每顶点属于某个三角形（并另有强连通版本）；候选 000063 结论是所构造图无三角形从而无全局三角定向；结论均不一致。；按准绳，仅条件组与结论组一致才算同一命题；此处条件不同且结论不同，不能判 same。；该命题与候选 000001、000063 在条件组和结论组上都不一致，且候选 000001 与 000063 的条件均不是本命题条件的等价改写。",
+            "reason": "该命题与候选 000001、000063 在条件组和结论组上都不一致，且候选 000001 与 000063 的条件均不是本命题条件的等价改写。",
+            "reused": false,
+            "seam_source": "secretary（LlmSeam.for_secretary）",
+            "seam_attempted": true,
+            "at": "2026-12-22T19:48:16+08:00"
+          },
+          "created_by_role": "secretary-B",
+          "proof_authors": [
+            "F"
+          ],
+          "proof_author_codes": [
+            "t-000276"
+          ],
+          "proof_no": 1,
+          "proof_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
+          "manuscript_id": "000003",
+          "manuscript_family": "f-proof",
+          "manuscripts": {
+            "1": "manuscripts/F/f-proof-000003.md"
+          },
+          "manuscript_sha256": {
+            "1": "6d6769c94ede51745dc2912578d66cb63c218bbc6e84790f296b4f45e7047f44"
+          },
+          "_grade_recomputed": {
+            "checked": true,
+            "from": "conjecture",
+            "to": "pre_theorem",
+            "from_kind": "heuristic",
+            "to_kind": "proof_review",
+            "channel": "text",
+            "why": "V 的签刚落位：这一行有证明正文，且台账里那一签盖住的就是现行这一版 ⇒ 按五元位现算等级（只算等级，不写档位）；历史列 `evidence_kind`=heuristic 只是读数，判定面读 `pre_theorem`",
+            "basis": "verifications/pending/3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8.jsonl#u-000009",
+            "proof_no": 1,
+            "at": "2026-12-22T19:48:16+08:00"
+          },
+          "proof_routes": {},
+          "route": "",
+          "grade": "pre_theorem"
+        },
+        "error": "",
+        "meta": {
+          "table": "statements",
+          "id": "000067",
+          "id_field": "stmt_id",
+          "found": true
+        },
+        "aliased_from": "table_get"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 38400,
+        "prompt_cache_miss_tokens": 3125,
+        "tokens_in": 41525,
+        "tokens_out": 3708,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000955"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.verify_proof",
+        "args": {
+          "proof_manuscript": "manuscripts/F/f-proof-000012.md"
+        },
+        "why": "按送审要求整体重读 f-proof-000012.md 并落验证记录（只带 proof_manuscript）"
+      },
+      "result": {
+        "tool": "verify.verify_proof",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "kind": "proof_unregistered_signed",
+          "statement_id": "",
+          "verification_id": "u-000035",
+          "verdict": "成立",
+          "defect_step": null,
+          "findings": [],
+          "unresolved_errors": 0,
+          "proof_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+          "proof_chars": 0,
+          "signed_bit3": false,
+          "reviewed_by": {},
+          "bits": {},
+          "review_write": {
+            "manuscript_signed": true,
+            "manuscript_write": {
+              "written": true,
+              "idempotent": false,
+              "missing": false,
+              "state": "written",
+              "path": "manuscripts/F/f-proof-000012.md",
+              "line": 4,
+              "reading": {
+                "found": true,
+                "signed": true,
+                "verdict": "成立",
+                "streak": 3,
+                "need": 3,
+                "proof_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+                "at": "2026-12-23T08:59:29+08:00",
+                "signer": "secretary:F",
+                "ledger": "verifications/pending/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.jsonl#u-000035",
+                "statement_id": "",
+                "mark": "- V 签：已签=true；判词=成立；连续=3/3；正文sha=0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99；时间=2026-12-23T08:59:29+08:00；签名者=secretary:F；台账=verifications/pending/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.jsonl#u-000035；手稿号=000012",
+                "problem": "",
+                "manuscript_id": "000012",
+                "manuscript_key": "000012",
+                "identity_state": "resolved",
+                "identity_why": "签块的手稿号 000012 与这一份稿相同"
+              },
+              "code": "",
+              "body_mismatch": false,
+              "body_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+              "signed_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+              "why": "签由收方秘书 secretary:F 落进 `manuscripts/F/f-proof-000012.md`（连续 3/3 成立；V 只颁发，不写块）"
+            },
+            "sign_issued": true,
+            "written": false,
+            "filed": "not_read_by_v",
+            "already_signed": false,
+            "reason": "签块在 `manuscripts/F/f-proof-000012.md` 第 4 行（未在册那一档：块上命题号=未在册、手稿号=这一份稿的稿号）",
+            "v_review": {},
+            "registration": {
+              "checked": true,
+              "state": "opened",
+              "key": "b-register@000012@0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+              "item_id": "t-000959",
+              "owner": "",
+              "owner_known": false,
+              "code": "",
+              "reason": "新开「必须收录」义务 t-000959（没有可判定的收件实例 ⇒ 按角色地址，由该角色的实例领取）",
+              "wake": {
+                "checked": true,
+                "state": "role_addressed",
+                "task_id": "",
+                "at": "",
+                "key": "b-awake@000012@0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+                "instance": "",
+                "instance_code": "",
+                "reason": "这一条按角色地址落在板上（b-awake@000012@0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99）：盘上有 32 趟 B 的台账号，而没有点名收件实例 ⇒ 不按「唯一在飞 / 最近开始」挑一趟（该角色任一实例都能领，见 `Conductor.open_items_for`）"
+              },
+              "owner_instance": "",
+              "owner_source": "role",
+              "owner_instance_code": "",
+              "recipient_address": "",
+              "recipient_state": "unowned",
+              "owner_why": "没有可判定的收件实例 ⇒ 这一条按角色地址落在板上（不按「唯一在飞 / 最近开始」挑一趟）",
+              "problems": [],
+              "statement_id": ""
+            },
+            "signed_delivery": {
+              "checked": true,
+              "state": "dispatched",
+              "receipt": "delivered",
+              "item_id": "t-000960",
+              "key": "v-signed@5e0593e0fec1",
+              "role": "F",
+              "parent_task_id": "t-000952",
+              "reason": "已投给 t-000952 的板项 t-000960",
+              "detail_path": "V 已经把签签进稿里：`manuscripts/F/f-proof-000012.md`\n- 稿路径：`manuscripts/F/f-proof-000012.md`\n- 正文 sha256：`0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99`\n- 签 id：`out/vsigns/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.json`\n- 签于：2026-12-23T08:59:29+08:00\n- 判词：成立（零 finding）\n- 落签者：secretary:F；台账：`verifications/pending/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.jsonl#u-000035`\n- 门槛：3/3（由框架按这一趟送审自己数，这一签已到位）\n结论：无须再送审 —— 这一份已经签好，不用再把同一份稿送给 V；下一步是交给 B 收录（按正文 sha 认领）。\n",
+              "existing": false
+            }
+          },
+          "ledger": "verifications/pending/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.jsonl#u-000035",
+          "reason": "（未在册）签由收方秘书 secretary:F 落进 `manuscripts/F/f-proof-000012.md`（连续 3/3 成立；V 只颁发，不写块）",
+          "detail": "签块由收方秘书落进了 `manuscripts/F/f-proof-000012.md`（连续 3/3 成立；背书台账 `verifications/pending/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.jsonl#u-000035`）——B 收录这条命题时从稿上读到它、按正文 sha 认领；这里 `signed_bit3=False` 是诚实的：没有命题行可翻。没有命题号是这一档的常态（业主 2026-11-05：V 不假定有号，全签在稿上）。 收编义务：opened（新开「必须收录」义务 t-000959（没有可判定的收件实例 ⇒ 按角色地址，由该角色的实例领取））；已召唤/叫醒 B：role_addressed （时刻没读到）。这一条按角色地址落在板上（b-awake@000012@0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99）：盘上有 32 趟 B 的台账号，而没有点名收件实例 ⇒ 不按「唯一在飞 / 最近开始」挑一趟（该角色任一实例都能领，见 `Conductor.open_items_for`）",
+          "exhaustion_review": {},
+          "signer": "",
+          "proof_authors": [],
+          "report_path": "",
+          "checks": [],
+          "missing": [],
+          "citations": [],
+          "citation_checks": [],
+          "citation_gate": {
+            "ok": true,
+            "blocking": [],
+            "weaker": [],
+            "problem": "",
+            "why": ""
+          },
+          "secretary_judge": {
+            "checked": true,
+            "answer": "没问题",
+            "axis": "clean",
+            "unwired": false,
+            "reason": "该回复逐条走查了证明的四步链条，并明确说明未发现无依据步骤、跳步或引用问题，没有指出任何缺陷。",
+            "basis": [
+              "\"四步链条完整：第1步确认有限简单无向 k-正则图，第2步由所引命题得到每顶点落在三角形中，第3步的充分方向与该条件匹配，第4步直接收束结论；未发现无条件前提、无依据步骤、跳步措辞或引用不干净之处。\"",
+              "\"findings\":[]"
+            ],
+            "refused": "",
+            "cost": {
+              "ledger": "004483",
+              "charged": true,
+              "ledger_reason": "charged",
+              "call_index": 400,
+              "prompt_sha256": "bcc74dbf71e957890934462a080aa52d438796c672b7e50578b438cda9dd7ad8",
+              "tokens": 2095,
+              "usd": 0.000441
+            },
+            "verdict": "成立",
+            "defect_step": null,
+            "fault_kind": "",
+            "fault_cause": "report_gap",
+            "report_gap": "未记录引用核对明细（\"citation_checks\":[]）及反例尝试位置。",
+            "advisory_kind": "",
+            "statement_id": "",
+            "proof_no": 1,
+            "material": {
+              "v_reply": "{\"verdict\":\"成立\",\"defect_step\":null,\"quote\":\"\",\"why\":\"四步链条完整：第1步确认有限简单无向 k-正则图，第2步由所引命题得到每顶点落在三角形中，第3步的充分方向与该条件匹配，第4步直接收束结论；未发现无条件前提、无依据步骤、跳步措辞或引用不干净之处。\",\"findings\":[],\"citation_checks\":[]}",
+              "ledger_row": {
+                "verdict": "成立",
+                "defect_step": null
+              }
+            },
+            "defect_scope": "",
+            "defect_step_basis": "",
+            "source": "secretary:v_reply_defect"
+          },
+          "sign_issuance": {
+            "checked": false,
+            "issue": false,
+            "issued": false,
+            "landed": false,
+            "decision": "",
+            "writeback": {},
+            "streak": 0,
+            "need": 3,
+            "streak_ok": false,
+            "projected": 0,
+            "same_sha": false,
+            "state": "",
+            "reason": "这一趟没走到签发那一步（早退）⇒ 没有发签：`checked=False` 不是「可以签」，也不是「不签发」这一档",
+            "within_call": null,
+            "review_call": "",
+            "ledger_streak": 0,
+            "basis": [],
+            "reading": {},
+            "cost": {},
+            "material": {},
+            "statement_id": ""
+          },
+          "review_passes": [
+            {
+              "pass": 1,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "",
+              "verification_id": "u-000033",
+              "at": "2026-12-23T08:57:57+08:00",
+              "proof_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+              "review_call": "5e0593e0fec1",
+              "review_pass": 1,
+              "object_sha256": "b61b476115f5b2d1b87ee211a13323fb05346eda5c72f49d0ad6ff9f37f0463e",
+              "object_path": "manuscripts/F/f-proof-000012.md"
+            },
+            {
+              "pass": 2,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "",
+              "verification_id": "u-000034",
+              "at": "2026-12-23T08:58:29+08:00",
+              "proof_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+              "review_call": "5e0593e0fec1",
+              "review_pass": 2,
+              "object_sha256": "b61b476115f5b2d1b87ee211a13323fb05346eda5c72f49d0ad6ff9f37f0463e",
+              "object_path": "manuscripts/F/f-proof-000012.md"
+            },
+            {
+              "pass": 3,
+              "axis": "clean",
+              "verdict": "成立",
+              "fault_kind": "",
+              "fault_cause": "report_gap",
+              "unresolved_errors": 0,
+              "defect_step": null,
+              "terminal": "signed",
+              "verification_id": "u-000035",
+              "at": "2026-12-23T08:59:29+08:00",
+              "proof_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+              "review_call": "5e0593e0fec1",
+              "review_pass": 3,
+              "object_sha256": "b61b476115f5b2d1b87ee211a13323fb05346eda5c72f49d0ad6ff9f37f0463e",
+              "object_path": "manuscripts/F/f-proof-000012.md"
+            }
+          ],
+          "manuscript_identity": {
+            "checked": false,
+            "statement_id": "",
+            "manuscript_id": "",
+            "row_manuscript_id": "",
+            "matched_by": "",
+            "fallback": false,
+            "row_checked": false,
+            "found": null,
+            "problem": "",
+            "path_checked": false,
+            "path_count": 0,
+            "path_group": 0,
+            "path_problem": "",
+            "why": ""
+          },
+          "issued_sign": {},
+          "statement_scope_gate": {}
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 40704,
+        "prompt_cache_miss_tokens": 3794,
+        "tokens_in": 44498,
+        "tokens_out": 3353,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000955"
+    },
+    {
+      "index": 4,
+      "shape": "final",
+      "payload": {
+        "final": "复核完毕：manuscripts/F/f-proof-000012.md（稿号 000012，正文 sha 0da77b79a986…）—— 判「成立」，findings 为空，defect_step=null（验证记录 u-000035，落 verifications/pending/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.jsonl#u-000035）。\n\n六条角度逐条走查（都只看这一份稿的写成后的字面）：\n① 前提：第 1 步把命题里写出的条件（n 顶点、简单、无向、k-正则、n,k 正整数、k>n/2）原样接住；「G 有限」由 n 为正整数直接得出（不是多用的假设），「简单无向」来自命题假设；无隐藏前提、无结论偷强。\n② 计算：本题无不等式/估计；仅「n 为正整数 ⇒ 顶点有限 ⇒ 图有限」一处，成立。\n③ 逻辑：第 4 步用的是第 3 步的充分方向（「当」方向），条件恰是第 2 步给出的「每个顶点落在某三角形中」，蕴含方向与量词都没换；四步线性，无循环依赖。\n④ 强度：第 4 步结论逐字等于命题结论（存在定向 D 使每个顶点属于某个有向 3-圈），无 `stronger_than_source`。\n⑤ 台账一致：稿上「## 命题」与在册 stmt:000067 的 statement_full 逐字一致；第 1 步依据 stmt:000072（定义，grade=not_applicable，仅作术语「k-正则图」的定义用，不作定理引用）。\n⑥ 依赖面：## 依赖 三行与正文依据逐条对上（stmt:000072→第 1 步；stmt:000066→第 2、4 步；stmt:000064→第 3、4 步），无「该引没引」；被引两条 grade=pre_theorem（≥ 门槛，可引），措辞与结论与原文一致（consistent），无 stronger/unrelated/inadmissible。\n无「易证/显然/trivial」缝隙，无边界退化情形需要另处理（命题含「这样的简单图存在」的存在性旁注，不进证明链）。\n\n签的落位（照实报，不替我这一侧以外的事说话）：verify_proof 只带 proof_manuscript 走的是未在册那一档 ⇒ 签由收方秘书 secretary:F 落进该稿第 4 行（`- V 签：已签=true；判词=成立；连续=3/3；正文sha=0da77b79a986…`），签块读到手稿号 000012、identity_state=resolved；同时按角色地址开了「必须收录」板项 t-000959 并叫醒 B（b-awake@000012@0da77b79a986…），请 B 按同一 sha 认领到 stmt:000067 名下。`signed_bit3=False` 是这一档的诚实读数（没有命题行可翻），不是我这一签没落。",
+        "evidence": [
+          "u-000035",
+          "manuscripts/F/f-proof-000012.md",
+          "stmt:000067",
+          "stmt:000072",
+          "stmt:000066",
+          "stmt:000064",
+          "t-000959"
+        ],
+        "notify": {
+          "to": "F",
+          "summary": "f-proof-000012.md 复核结论：成立（findings 为空，u-000035），签块已由 secretary:F 落进该稿第 4 行",
+          "body": "审的是 manuscripts/F/f-proof-000012.md（正文 sha 0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99）。\n\n- 结论：成立；findings 为空；defect_step=null；验证记录 u-000035（verifications/pending/0da77b79a986….jsonl）。\n- 走查：六条角度（前提/计算/逻辑/强度/台账一致/依赖面）逐条过，未见要改之处。第 2 步用 stmt:000066 的 (b) 结论与原文一致；第 3 步取 stmt:000064 的充分方向，条件与第 2 步衔接；第 4 步收束结论逐字等于命题；## 依赖 三行与正文依据一一对上；被引两条 grade=pre_theorem 可引。\n- 签：签块已落进该稿第 4 行（连续 3/3 成立，签名者 secretary:F）。本趟按送审要求只带 proof_manuscript，走的是未在册那一档，`signed_bit3=False` 属诚实读数；框架已按角色地址开 t-000959 并叫醒 B 按同一 sha 认领到 stmt:000067 名下。\n- 我这边没有卡住的项。"
+        }
+      },
+      "result": {
+        "notify_handoff": {
+          "handoff": "000101",
+          "ok": true,
+          "id": "000101",
+          "path": "work/handoffs.jsonl#000101",
+          "to": "F",
+          "brief": "f-proof-000012.md 复核结论：成立（findings 为空，u-000035），签块已由 secretary:F 落进该稿第 4 行",
+          "addressing": {
+            "checked": true,
+            "how": "parent",
+            "to": "F",
+            "kind": "parent",
+            "name": "F-refs-67",
+            "task_id": "t-000952",
+            "role": "F",
+            "brief": "",
+            "candidates": [],
+            "callable": "父 F-refs-67（t-000952）",
+            "why": "名册成员（parent）⇒ 手稿写角色 F，通知投实例 F",
+            "delivery": "roster",
+            "manuscript_to": "F",
+            "addressed_by": "role_fallback"
+          },
+          "notify_channel": "roster",
+          "revises": "",
+          "existing_same_summary": {
+            "count": 0,
+            "ids": [],
+            "note": "查过了：没有同一句话的既有交接"
+          },
+          "notified": "t-000961",
+          "error": "",
+          "note": "收件人下次运行时（或本步之后）会在收件箱/板上看到编号；它用 `manuscripts.read` 读全文"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 43648,
+        "prompt_cache_miss_tokens": 4573,
+        "tokens_in": 48221,
+        "tokens_out": 1722,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.15,
+        "usd_per_m_in_hit": 0.003,
+        "usd_per_m_out": 0.6
+      },
+      "task_id": "t-000955"
+    }
+  ],
+  "final": "复核完毕：manuscripts/F/f-proof-000012.md（稿号 000012，正文 sha 0da77b79a986…）—— 判「成立」，findings 为空，defect_step=null（验证记录 u-000035，落 verifications/pending/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.jsonl#u-000035）。\n\n六条角度逐条走查（都只看这一份稿的写成后的字面）：\n① 前提：第 1 步把命题里写出的条件（n 顶点、简单、无向、k-正则、n,k 正整数、k>n/2）原样接住；「G 有限」由 n 为正整数直接得出（不是多用的假设），「简单无向」来自命题假设；无隐藏前提、无结论偷强。\n② 计算：本题无不等式/估计；仅「n 为正整数 ⇒ 顶点有限 ⇒ 图有限」一处，成立。\n③ 逻辑：第 4 步用的是第 3 步的充分方向（「当」方向），条件恰是第 2 步给出的「每个顶点落在某三角形中」，蕴含方向与量词都没换；四步线性，无循环依赖。\n④ 强度：第 4 步结论逐字等于命题结论（存在定向 D 使每个顶点属于某个有向 3-圈），无 `stronger_than_source`。\n⑤ 台账一致：稿上「## 命题」与在册 stmt:000067 的 statement_full 逐字一致；第 1 步依据 stmt:000072（定义，grade=not_applicable，仅作术语「k-正则图」的定义用，不作定理引用）。\n⑥ 依赖面：## 依赖 三行与正文依据逐条对上（stmt:000072→第 1 步；stmt:000066→第 2、4 步；stmt:000064→第 3、4 步），无「该引没引」；被引两条 grade=pre_theorem（≥ 门槛，可引），措辞与结论与原文一致（consistent），无 stronger/unrelated/inadmissible。\n无「易证/显然/trivial」缝隙，无边界退化情形需要另处理（命题含「这样的简单图存在」的存在性旁注，不进证明链）。\n\n签的落位（照实报，不替我这一侧以外的事说话）：verify_proof 只带 proof_manuscript 走的是未在册那一档 ⇒ 签由收方秘书 secretary:F 落进该稿第 4 行（`- V 签：已签=true；判词=成立；连续=3/3；正文sha=0da77b79a986…`），签块读到手稿号 000012、identity_state=resolved；同时按角色地址开了「必须收录」板项 t-000959 并叫醒 B（b-awake@000012@0da77b79a986…），请 B 按同一 sha 认领到 stmt:000067 名下。`signed_bit3=False` 是这一档的诚实读数（没有命题行可翻），不是我这一签没落。",
+  "evidence": [
+    "u-000035",
+    "manuscripts/F/f-proof-000012.md",
+    "stmt:000067",
+    "stmt:000072",
+    "stmt:000066",
+    "stmt:000064",
+    "t-000959"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 5,
+  "compactions": 0,
+  "mailbox_items": [],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 0,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 8,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "V 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "V",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [
+    "000101"
+  ],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p409",
+    "role": "V",
+    "prompt_sha256": "068425bd9c2c612068a939af2b1e00222ce11a7bc5a1d46bee7bc7d4975893d9",
+    "prompt_chars": 47474,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_STOP",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 4,
+    "tokens_in": 173490,
+    "tokens_out": 8933,
+    "usd": 0.007769,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 4,
+    "no_request_calls": 0,
+    "hit": 160640,
+    "miss": 12850,
+    "unknown_calls": 0,
+    "tokens_in": 173490,
+    "hit_rate": 0.9259,
+    "mismatched_calls": 0,
+    "saved_usd": 0.023614,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 164.906,
+  "end_ts": "2026-12-23T08:59:48+08:00",
+  "notes": [
+    "缓存读数：命中 160640 / 未命中 12850 token，命中率 92.6%（4 次调用）；按 modelcost 口径估算可省 约 0.023614 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）"
+  ],
+  "final_payload": {
+    "final": "复核完毕：manuscripts/F/f-proof-000012.md（稿号 000012，正文 sha 0da77b79a986…）—— 判「成立」，findings 为空，defect_step=null（验证记录 u-000035，落 verifications/pending/0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99.jsonl#u-000035）。\n\n六条角度逐条走查（都只看这一份稿的写成后的字面）：\n① 前提：第 1 步把命题里写出的条件（n 顶点、简单、无向、k-正则、n,k 正整数、k>n/2）原样接住；「G 有限」由 n 为正整数直接得出（不是多用的假设），「简单无向」来自命题假设；无隐藏前提、无结论偷强。\n② 计算：本题无不等式/估计；仅「n 为正整数 ⇒ 顶点有限 ⇒ 图有限」一处，成立。\n③ 逻辑：第 4 步用的是第 3 步的充分方向（「当」方向），条件恰是第 2 步给出的「每个顶点落在某三角形中」，蕴含方向与量词都没换；四步线性，无循环依赖。\n④ 强度：第 4 步结论逐字等于命题结论（存在定向 D 使每个顶点属于某个有向 3-圈），无 `stronger_than_source`。\n⑤ 台账一致：稿上「## 命题」与在册 stmt:000067 的 statement_full 逐字一致；第 1 步依据 stmt:000072（定义，grade=not_applicable，仅作术语「k-正则图」的定义用，不作定理引用）。\n⑥ 依赖面：## 依赖 三行与正文依据逐条对上（stmt:000072→第 1 步；stmt:000066→第 2、4 步；stmt:000064→第 3、4 步），无「该引没引」；被引两条 grade=pre_theorem（≥ 门槛，可引），措辞与结论与原文一致（consistent），无 stronger/unrelated/inadmissible。\n无「易证/显然/trivial」缝隙，无边界退化情形需要另处理（命题含「这样的简单图存在」的存在性旁注，不进证明链）。\n\n签的落位（照实报，不替我这一侧以外的事说话）：verify_proof 只带 proof_manuscript 走的是未在册那一档 ⇒ 签由收方秘书 secretary:F 落进该稿第 4 行（`- V 签：已签=true；判词=成立；连续=3/3；正文sha=0da77b79a986…`），签块读到手稿号 000012、identity_state=resolved；同时按角色地址开了「必须收录」板项 t-000959 并叫醒 B（b-awake@000012@0da77b79a986…），请 B 按同一 sha 认领到 stmt:000067 名下。`signed_bit3=False` 是这一档的诚实读数（没有命题行可翻），不是我这一签没落。",
+    "evidence": [
+      "u-000035",
+      "manuscripts/F/f-proof-000012.md",
+      "stmt:000067",
+      "stmt:000072",
+      "stmt:000066",
+      "stmt:000064",
+      "t-000959"
+    ],
+    "notify": {
+      "to": "F",
+      "summary": "f-proof-000012.md 复核结论：成立（findings 为空，u-000035），签块已由 secretary:F 落进该稿第 4 行",
+      "body": "审的是 manuscripts/F/f-proof-000012.md（正文 sha 0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99）。\n\n- 结论：成立；findings 为空；defect_step=null；验证记录 u-000035（verifications/pending/0da77b79a986….jsonl）。\n- 走查：六条角度（前提/计算/逻辑/强度/台账一致/依赖面）逐条过，未见要改之处。第 2 步用 stmt:000066 的 (b) 结论与原文一致；第 3 步取 stmt:000064 的充分方向，条件与第 2 步衔接；第 4 步收束结论逐字等于命题；## 依赖 三行与正文依据一一对上；被引两条 grade=pre_theorem 可引。\n- 签：签块已落进该稿第 4 行（连续 3/3 成立，签名者 secretary:F）。本趟按送审要求只带 proof_manuscript，走的是未在册那一档，`signed_bit3=False` 属诚实读数；框架已按角色地址开 t-000959 并叫醒 B 按同一 sha 认领到 stmt:000067 名下。\n- 我这边没有卡住的项。"
+    }
+  },
+  "task_id": "t-000955"
+}

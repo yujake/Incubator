@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T10:28:46+08:00",
+ "detail": "执行完成",
+ "outcome": "cancelled",
+ "payload_bytes": 813,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {\"blocked\": [], \"blocked_items\": [], \"checked\": false, \"reason\": \"这一趟还没落台账号 ⇒ 剩余任务翻不了（没查成）\", \"why\": \"stop_file\"}, \"final\": \"G 这一趟：用户叫停（开关文件 D:\\\\Incubator\\\\temp\\\\pptrework\\\\STOP-REPAIR3；`by=?`、`reason=user`）：第 32 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\\\Incubator\\\\projects\\\\triangle runs`，要接着跑用 `agentflow --root D:\\\\Incubator\\\\projects\\\\triangle run-agent --resume --task \\\"<接着做什么>\\\" --sid triangle-repair3`\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\G-20261223-102846-001.json\", \"messages\": [], \"outcome\": \"cancelled\", \"status\": \"done\", \"steps\": 32, \"stop_reason\": \"stop_file\", \"summons\": [\"H\"]}",
+ "payload_sha256": "b6f5dacd473443340824c5b15cbe612e9b5f10470d40497aab1f048826197f69",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-001111"
+}

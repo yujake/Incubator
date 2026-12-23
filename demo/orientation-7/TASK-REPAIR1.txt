@@ -1,0 +1,39 @@
+triangle 根因修复续跑（repair1，sid=triangle-repair1）：把三条已认定真缺陷在真机数据里修好，再正常收工。系统侧根因修复与回归已在 agentflow 完成（不要改 agentflow 代码）；你必须用正常工具链（B/V/G/H/D/板项）真修，不许手改 data/*.json / MAPPING.json / main.tex，不许伪造签或读数，不许用「放弃/过期」把真缺陷藏掉。
+
+【三条真缺陷 + 合法修法（都已核实；先 conductor.state/board/closing 复读现场）】
+
+A. 承重定义出处（MAPPING 两行指向 abandoned 概念）
+- 现状：`out/package/MAPPING.json` 的 def:oriented→stmt:000002、def:regular→stmt:000053 都是 abandoned（000002 于 00:46 因正文缺陷弃、有替代命题 000070；000053 于 03:09 因 V 判词 v-000002 缺陷弃，无替代）；path_order 也含旧号。系统已加读侧闸：closing 的 mapping 格现在会报 `mapping_definition_invalid_row` / `mapping_definition_blocked_referenced`；旧 000002/000053 不要重开（正文改不了、000053 三次 statement_scope_fault），保持 abandoned 历史。也不能把 def 行指向 000070（proposition 不是 concept，会被 definitioncoverage 拒）。
+- 必须新建两个 active concept 行 + 良定义证明 + V 真签（新号由系统分配）：
+  * `oriented graph`：按现论文 def:oriented 写干净定义（简单图每条边定向所得的有向图；论文 def:digraph 约定无自环、无平行弧；不要照抄 000002 的缺陷句）。
+  * `regular graph`：按现论文 def:regular 写干净定义（简单图 G；存在整数 k，0≤k≤|V(G)|−1，使每个顶点度数都等于 k ⇒ k-正则图；存在 r 使 G 是 r-正则图 ⇒ 正则图；**不要**出现 000053 的 A²/邻接矩阵句子）。
+  * 步骤（B）：`own.register_statement(kind="concept", origin="own_result", self_authored=True, label=…, statement_full=<干净定义>)` 拿新号 → `own.land_manuscript(statement_id=<新号>, proof_text=<良定义证明：度=邻点数良定义、r 唯一、r 范围、无循环定义> )` → 派 V `verify.verify_proof(statement_id=<新号>, proof_manuscript=<落好的 B 稿>)` 拿到连续「成立」与签块 → B `own.ingest_manuscript(mode="apply", target_stmt_id=<新号>, cells=["proof_text"])` 把 reviewed 落真。两条都必须做完。
+  * 然后 G：读现行 MAPPING 的 rows/path_order；只改两 definition 行的 `ledger_id`/`stmt_id` 到新号（其余格保留；ledger_kind/reviewed 让 `doc.write_mapping` 现算，别手填），path_order 里 000002→新 oriented 号、000053→新 regular 号；调 `doc.write_mapping(rows=…, path_order=…)`（写前 write_package 会用同一 definitioncoverage 闸，必须全过）；再 `doc.paper_compile` 重编 PDF/mapping appendix/COMPILE-RECEIPT（MAPPING 改了附录与 PDF，不重编等于旧映射）。正文定义现文字已干净，不要改论文正文/数学。
+  * 然后 H：`doc.write_mapping` 后 main.tex 若 sha 未变，仍请 H 对当前 `documents.000002` 再跑一次 review（钉当前附录状态）；若 main.tex sha 变了则必须 H 重审到「成立」并按正常 documents 接受流程更新；不得让 H review stale。
+
+B. 签后放弃的两条 delivery_risk（t-000719 / t-000784 + stmt:000001）
+- 现状：`stmt:000001` 已有 V 成立签的证明（v-000013/14/15；proof_sha256=e391… 登记在 #p4 b-proof-000094），却在 02:21 被按 `no_longer_needed` 放弃；F 稿 000006（正文 4977…，V 成立 pending u-000019/20）与 F 稿 000007（正文 e391…，u-000024/25，但 e391 已登记为 000001#p4 的 B 稿 b-proof-000094）没有 row；t-000719/784 被 void expired。系统已修：secretary_evidence 认 pending 签；ingest 成功会 bind pending claim；registration_gap 对「同正文已在册」按 sha 回落；`no_longer_needed` 已有签会被拒（`abandon_signed_proof_present`）。
+- 必须修数据（不要复活旧 task、不要改 closed 留痕）：
+  1) B 用 `table.update(table="statements", id="000001", patch={"status":"active","quote_reason":"reopened@2026-12-23T08:10:00+08:00@原 no_longer_needed 放弃系误判：命题已有 V 成立签，恢复 active；签与稿保留，见修订历史"})` 重开（已实测 amend 允许；quote_reason 不能空串，用非 abandoned@ 的说明）。这是恢复一个已被证明的命题，不是新造结论。
+  2) B `own.ingest_manuscript(mode="apply", target_stmt_id="000001", manuscript="manuscripts/F/f-proof-000006.md", cells=["proof_text"], conflict="append")`（新代码会认 pending 签并绑定 u-000019/20 到 000001；成功后 `reviewed_by_proof` 应含 #1/#3/#4 且新槽；不要用 register_statement 硬塞）。
+  3) F 稿 000007 的 e391 已在 000001#p4 登记；不要重复收 F 000007，也不要改 b-proof-000094；新 registration_gap 会按同正文 sha 回落判 settled。
+  4) 完成后 `conductor.closing` 的 v_sign_obligations 应为 open_owed=0/sign_without_row=0/voided_after_sign=0、delivery_risk=[]；t-000719/784 进 settled（不是 reopened）。000001 是 active（不是 abandoned），有签的证明可用于台账；不要把它再加回 MAPPING。
+  5) 000001 重开后若其他读数/依赖/证明引用了它而报警，按真读数处理；不要再次放弃它（会被 `abandon_signed_proof_present` 拒）。
+
+C. d-handoff 残项 t-000294（不是过期，是真没做完）
+- 现状：t-000294 `d-handoff@000007` block；猜想 000007（n≤10, 2k>n）`experiment_ids=['000004','000009']`；exp:000004 虽 void（旧小 n 穷举被 000009 取代），但 **exp:000009 仍 active**，`manuscripts/E/e-proof-000004.md` 已有 V 成立签（pending u-000021），`code/exp/exp-000004.py`，命题与猜想 000007 同 claim。系统已修：partial void 不判 moot；全部 void 才 expired。这条必须**完成递交**：
+  * 派 D/B 走正常登记：B `own.register_statement(proof_manuscript="manuscripts/E/e-proof-000004.md", line_range={"label":"exp:000009"})`（只递指针，不传 kind/正文；B 从稿判题与 proof；若需 D 先交指针按 normal d-handoff 流程），生成新的 active theorem statement（命题 c000007，数值证据挂 exp:000009，V 成立签已存在 pending，应被认领/签块落回）；确认 statements 新增行 kind 合理、proof 有正文且 reviewed=true、numeric 证据指 exp:000009。
+  * 之后 `obligations.settle_handoff` / closing 对账应把 t-000294 按证据收口 completed（block→done 的 by_evidence 已允许）；只有全部实验 void 才 expired，本条不得 expired/void。
+  * 注意：登记 c000007 的新命题不在 MAPPING path_order，不需要改论文/MAPPING；不要把它加进 paper。
+
+D. 两个 block clock 通知 t-000349/t-000350
+- 都是 `clock:tm-…`、expects=ack、被优雅停压成 block（M 自己父 t-000001）。系统已修：`block` 的 expects=ack 项可由收件人 `close="acked"` 收口（work 项仍不能自报 completed）。
+- 用你的正常 ack（`ack_items`/`conductor.ack`，close="acked"，by_task_id=t-000001）收口这两条；如某条已自动收口就核读数；不要用 void 硬销。
+
+【执行顺序建议】
+1. 先 `conductor.state` / `board(limit=500)` / `conductor.closing`（不设 goal_met）→ 复读 blocker：预计 mapping definition、v_sign delivery_risk、t-000294 block、t-349/350 block、pending 等；记读数。
+2. 并行/顺序派活：B（重开 000001+ingest F 000006；建两个新 concept；登记 c000007）；V（两个新 concept 的良定义稿；c000007 的 e-proof 签已 pending）；G（MAPPING 两行+path_order；write_mapping；paper_compile）；H（重审当前 paper/documents）；D 如需交接。
+3. 板项：M ack t-000349/350；对账收 t-000294；确认 t-000719/784 变 settled、voided_after_sign=0。
+4. 全量复核：`conductor.closing`（先 goal_met=False）必须 mapping 通过（definition_coverage blocking=false）、v_sign_obligations pass（delivery_risk=[]）、pending/block 0、retire 干净、programs 停、can_close=true、failed=[]；H review current（若 main.tex sha 变必须新签），paper/receipt 一致。不要为了通过改 gate/伪造读数。
+5. 用 `conductor.closing(goal_met=True, basis=…)` 正常收工并 final；报告每项修法/新号/新 sha/最终读数/残余。
+【禁止】重开/修 000002、000053（保持 abandoned）；把签过的 000001 再放弃；把 t-000294 按 expired/void 了事；手改 MAPPING.json/main.tex/data；改 agentflow 代码；跳过 G 重编/ H 复审；伪造 V 签。

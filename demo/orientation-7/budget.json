@@ -1,6 +1,6 @@
 {
-  "total_usd": 30.0,
-  "updated_at": "2026-12-23T03:37:53+08:00",
+  "total_usd": 35.0,
+  "updated_at": "2026-12-23T11:28:29+08:00",
   "added": [
     {
       "kind": "set",
@@ -49,6 +49,90 @@
       "usd": 30.0,
       "by": "cli",
       "at": "2026-12-23T03:37:53+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 30.0,
+      "by": "cli",
+      "at": "2026-12-23T08:02:23+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 30.0,
+      "by": "cli",
+      "at": "2026-12-23T09:38:26+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 30.0,
+      "by": "cli",
+      "at": "2026-12-23T09:39:56+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 20.0,
+      "by": "cli",
+      "at": "2026-12-23T10:11:00+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 20.0,
+      "by": "cli",
+      "at": "2026-12-23T10:30:33+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 20.0,
+      "by": "cli",
+      "at": "2026-12-23T10:48:25+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 10.0,
+      "by": "cli",
+      "at": "2026-12-23T11:05:47+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 40.0,
+      "by": "cli",
+      "at": "2026-12-23T11:07:52+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 35.0,
+      "by": "cli",
+      "at": "2026-12-23T11:20:41+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 35.0,
+      "by": "cli",
+      "at": "2026-12-23T11:22:01+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 35.0,
+      "by": "cli",
+      "at": "2026-12-23T11:23:36+08:00",
+      "note": "agentflow run-agent --budget-usd"
+    },
+    {
+      "kind": "set",
+      "usd": 35.0,
+      "by": "cli",
+      "at": "2026-12-23T11:28:29+08:00",
       "note": "agentflow run-agent --budget-usd"
     }
   ]

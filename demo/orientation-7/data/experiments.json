@@ -3155,6 +3155,325 @@
       "created_by": "agent-E-E1",
       "manuscript": "manuscripts/E/e-proof-000004.md",
       "manuscript_sha256": "3f0ec0992e030225a44eb402c8593f5c5ff2f137dbdd3cb200292be3b55cac1f"
+    },
+    {
+      "experiment_id": "000010",
+      "claim": "设 G 是 4≤n≤7 的简单无向图；若 G 的每个顶点都属于 G 的某个 4-圈（T4），则 G 存在一个定向 D 使其每个顶点都属于 D 的某个有向 4-圈（W4）。",
+      "claim_key": "4cycle-t4-implies-w4-n7",
+      "method": "exhaustive_search",
+      "evidence_kind": "cross_check",
+      "result": "refutes",
+      "negation_kind": "disproved",
+      "code_path": "code/exp/exp-000008.py",
+      "code_hash": "6e9b844713141654ae924ae47ff8dfdb0a6c3ee899cef3e42b448f776ba60934",
+      "params": {
+        "n_range": "4..7",
+        "graph_source": "networkx.graph_atlas_g (complete for n<=7)",
+        "supplementary_non_exhaustive": "seeded random sample n=8,9,10",
+        "also_decided": "W4 => T4 (trivial direction) checked on same graph set"
+      },
+      "observations": {
+        "strategy": "atlas enumeration + complete backtracking over consistent sets of directed 4-cycles (most-constrained vertex first)",
+        "progress": [
+          {
+            "graphs": 11,
+            "t4": 3,
+            "w4": 3,
+            "t4_and_w4": 3,
+            "t4_not_w4": 0,
+            "w4_not_t4": 0,
+            "connected_t4": 3,
+            "connected_t4_not_w4": 0,
+            "max_nodes": 2,
+            "sec": 0.001,
+            "n": 4,
+            "atlas_count": 11
+          },
+          {
+            "graphs": 34,
+            "t4": 8,
+            "w4": 8,
+            "t4_and_w4": 8,
+            "t4_not_w4": 0,
+            "w4_not_t4": 0,
+            "connected_t4": 8,
+            "connected_t4_not_w4": 0,
+            "max_nodes": 3,
+            "sec": 0.004,
+            "n": 5,
+            "atlas_count": 34
+          },
+          {
+            "graphs": 156,
+            "t4": 48,
+            "w4": 48,
+            "t4_and_w4": 48,
+            "t4_not_w4": 0,
+            "w4_not_t4": 0,
+            "connected_t4": 48,
+            "connected_t4_not_w4": 0,
+            "max_nodes": 4,
+            "sec": 0.048,
+            "n": 6,
+            "atlas_count": 156
+          },
+          {
+            "graphs": 1044,
+            "t4": 405,
+            "w4": 400,
+            "t4_and_w4": 400,
+            "t4_not_w4": 5,
+            "w4_not_t4": 0,
+            "connected_t4": 405,
+            "connected_t4_not_w4": 5,
+            "max_nodes": 5,
+            "sec": 0.569,
+            "n": 7,
+            "atlas_count": 1044
+          },
+          {
+            "trials": 500,
+            "t4": 386,
+            "w4": 386,
+            "t4_not_w4": 0,
+            "w4_not_t4": 0,
+            "cap_hits": 0,
+            "max_nodes": 6,
+            "sec": 0.168,
+            "n": 8,
+            "part": "random-sample"
+          },
+          {
+            "trials": 500,
+            "t4": 404,
+            "w4": 404,
+            "t4_not_w4": 0,
+            "w4_not_t4": 0,
+            "cap_hits": 0,
+            "max_nodes": 7,
+            "sec": 0.303,
+            "n": 9,
+            "part": "random-sample"
+          },
+          {
+            "trials": 500,
+            "t4": 420,
+            "w4": 420,
+            "t4_not_w4": 0,
+            "w4_not_t4": 0,
+            "cap_hits": 0,
+            "max_nodes": 8,
+            "sec": 0.526,
+            "n": 10,
+            "part": "random-sample"
+          }
+        ],
+        "conclusion_source": "line",
+        "toy_example": {
+          "declared": {
+            "auto": true,
+            "source": "progress[6].n",
+            "n": 10
+          },
+          "checked": true,
+          "within_limit": false,
+          "n": 10,
+          "limit": 8,
+          "executed": true,
+          "exit_code": 0,
+          "script_path": "code/exp/exp-000008.py",
+          "script_sha256": "6e9b844713141654ae924ae47ff8dfdb0a6c3ee899cef3e42b448f776ba60934",
+          "why": "由规模自动判定：n=10 超过玩具例子的上限 8（出处 progress[6].n）⇒ 这一条不是玩具例子（它是一份扫描清单：读数是'扫到哪儿'，不是'这一个数人能手算出来对不上'）"
+        },
+        "design": "遍历 networkx.graph_atlas_g() 中 4≤n≤7 的全部简单图（该图册对 n≤7 完备，1245 个）。对每个图：枚举所有 4-圈（按顶点四元组寻找无弦要求的任意 4-圈路径），(T4) 逐顶点判定是否存在含它的 4-圈；(W4) 用完备回溯：每个顶点选取其所属某个 4-圈的循环定向作为候选，回溯检查定向一致性（同一对边不相容则回溯），找到一个一致赋值即 W4 成立；穷尽所有候选赋值都不一致则 W4 不成立。找到 W4 见证时用 witness_is_valid 复核（每条弧一致、每个顶点确有有向 4-圈）。另对 T4 成立且 W4 不成立的图逐个记录为反例并输出最小者。",
+        "enumeration": "搜索空间为 n=4..7 的全部简单无向图（graph_atlas_g 完备），按 n 逐个全数处理，不抽样、不剪除同构类以外的任何对象；W4 判定的剪枝仅为「同一条边被赋两个相反方向 ⇒ 该候选分支无解」，不影响完备性（任何合理定向必与某候选集合相容）。边界：n<4 无 4-圈（平凡 T4 假），不计入；n=7 是穷举上界，n≥8 只有随机采样（另报、不计入穷举）。",
+        "exhaustive": true,
+        "search_space": "n=4..7 的全部简单图（graph_atlas_g 完整图册）：n=4 有 11 个、n=5 有 34 个、n=6 有 156 个、n=7 有 1044 个，共 1245 个",
+        "statement_kind": "theorem",
+        "exhaustion_report": {
+          "path": "out/experiments/000010/exhaustion.md",
+          "bytes": 2063,
+          "sha256": "c4f95643ec4f8a6a29457ed03bf0ae4b0d4246bc2c85ffe713a797560d23aad1",
+          "ok": true,
+          "problems": [],
+          "blocks": {
+            "design": 300,
+            "enumeration": 185,
+            "environment": 44
+          },
+          "missing": [],
+          "experiment_id": "000010",
+          "at": "2026-12-23T02:42:37+00:00"
+        },
+        "program": {
+          "rel": "code/exp/exp-000008.py",
+          "adopted_from": "",
+          "adopted": false
+        },
+        "e_signature": {
+          "signed_by": "",
+          "signer_required": "V",
+          "review_state": "",
+          "proof_authors": [
+            "E"
+          ],
+          "method": "exhaustive_search",
+          "evidence_kind": "cross_check",
+          "proof_reason": "",
+          "script_path": "",
+          "script_sha256": "6e9b844713141654ae924ae47ff8dfdb0a6c3ee899cef3e42b448f776ba60934",
+          "design": "遍历 networkx.graph_atlas_g() 中 4≤n≤7 的全部简单图（该图册对 n≤7 完备，1245 个）。对每个图：枚举所有 4-圈（按顶点四元组寻找无弦要求的任意 4-圈路径），(T4) 逐顶点判定是否存在含它的 4-圈；(W4) 用完备回溯：每个顶点选取其所属某个 4-圈的循环定向作为候选，回溯检查定向一致性（同一对边不相容则回溯），找到一个一致赋值即 W4 成立；穷尽所有候选赋值都不一致则 W4 不成立。找到 W4 见证时用 witness_is_valid 复核（每条弧一致、每个顶点确有有向 4-圈）。另对 T4 成立且 W4 不成立的图逐个记录为反例并输出最小者。",
+          "enumeration": "搜索空间为 n=4..7 的全部简单无向图（graph_atlas_g 完备），按 n 逐个全数处理，不抽样、不剪除同构类以外的任何对象；W4 判定的剪枝仅为「同一条边被赋两个相反方向 ⇒ 该候选分支无解」，不影响完备性（任何合理定向必与某候选集合相容）。边界：n<4 无 4-圈（平凡 T4 假），不计入；n=7 是穷举上界，n≥8 只有随机采样（另报、不计入穷举）。",
+          "proof_text": "",
+          "search_space": {
+            "space": "all simple graphs on 4<=n<=7 from networkx.graph_atlas_g (complete for n<=7): 11+34+156+1044 = 1245 graphs",
+            "algorithm": "enumerate all 4-cycles; per-vertex candidate cyclic orientations; complete backtracking over candidate assignments with witness validation"
+          },
+          "bound_check": {
+            "verdict": "no_bound",
+            "cases": null,
+            "bound_cases": null,
+            "dimensions": [],
+            "missing": [
+              "n_cases",
+              "search_bound"
+            ],
+            "why": "无从比对（缺 n_cases、search_bound）：没有 `n_cases/cases/enumerated_total/n_enumerated` 这一格；界里没有 `[lo, hi]` 形态的整数区间。这一档是'判不了'，不是'一致'，也不是'不一致'"
+          },
+          "problems": [
+            "result='refutes' ⇒ 反例推翻命题，不是对命题的证明；把证否标成 proof 会让下游误读"
+          ]
+        },
+        "proof_manuscript": {
+          "path": "manuscripts/E/e-proof-000005.md",
+          "bytes": 1763,
+          "sha256": "dd087be0a6444cbeb36ec5ff282bb0ac48660e879dfc4155f5b2f8edc74a5750",
+          "ok": true,
+          "problems": [],
+          "experiment_id": "000010",
+          "manuscript_id": "000005",
+          "proof_no": 0,
+          "proof_sha256": "75254c4547d26a4831471f0e1d3a336d665891f1f20963010c201da845b57e92",
+          "at": "2026-12-23T02:42:37+00:00",
+          "claim": {
+            "checked": true,
+            "state": "free",
+            "rel": "manuscripts/E/e-proof-000005.md",
+            "holder": {
+              "owner": "agent-E-E-4cycle-1",
+              "role": "E",
+              "task_id": "t-001149",
+              "instance_code": "t-001149",
+              "instance": "t-001149",
+              "roster_name": "E-4cycle-1",
+              "attributed": true,
+              "identity_conflict": "",
+              "purpose": "",
+              "sha256": "",
+              "family": "",
+              "target": "",
+              "previous": {},
+              "at": "2026-12-23T10:42:37+08:00"
+            },
+            "why": "",
+            "identity": {
+              "checked": true,
+              "role": "E",
+              "task_id": "t-001149",
+              "instance": "E-4cycle-1",
+              "actor": "agent-E-E-4cycle-1",
+              "source": "roster",
+              "attributed": true,
+              "conflict": "",
+              "tasks_instance": "E-4cycle-1",
+              "roster_name": "E-4cycle-1",
+              "roster_checked": true,
+              "roster_why": "",
+              "instance_checked": true,
+              "instance_code": "t-001149",
+              "instance_source": "out/roster/<父>.jsonl 的 add 行 first_task_id（Secretary.resolve_roster_item）",
+              "instance_name": "E-4cycle-1",
+              "instance_why": "实例级绝对编码 = 名册项 'E-4cycle-1'（父 t-000918）的出生号 t-001149；它出生即定、跨 summon / 唤醒不变，两个同名不同实例（不同父）取值不同"
+            }
+          }
+        }
+      },
+      "exit_code": 0,
+      "runtime_sec": 2.579,
+      "artifact_paths": [
+        "out/exp-logs/exp-000010.log"
+      ],
+      "counterexample": {
+        "n": 7,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            6
+          ]
+        ],
+        "connected": true,
+        "bridgeless": true,
+        "why_no_orientation": "complete backtracking over all consistent sets of directed 4-cycles found none (nodes searched: 5)"
+      },
+      "verifier_output": "",
+      "verifier_subject_key": "",
+      "certificate": {
+        "kind": "enumeration_bound"
+      },
+      "search_bound": {
+        "space": "all simple graphs on 4<=n<=7 from networkx.graph_atlas_g (complete for n<=7): 11+34+156+1044 = 1245 graphs",
+        "algorithm": "enumerate all 4-cycles; per-vertex candidate cyclic orientations; complete backtracking over candidate assignments with witness validation"
+      },
+      "for_question_id": null,
+      "notes": "[run] exit_code=0，runtime=2.579s，脚本 code/exp/exp-000008.py（sha256 6e9b844713141654ae924ae47ff8dfdb0a6c3ee899cef3e42b448f776ba60934）\n[stdout] PROGRESS: {\"graphs\": 11, \"t4\": 3, \"w4\": 3, \"t4_and_w4\": 3, \"t4_not_w4\": 0, \"w4_not_t4\": 0, \"connected_t4\": 3, \"connected_t4_not_w4\": 0, \"max_nodes\": 2, \"sec\": 0.001, \"n\": 4, \"atlas_count\": 11} PROGRESS: {\"graphs\": 34, \"t4\": 8, \"w4\": 8, \"t4_and_w4\": 8, \"t4_not_w4\": 0, \"w4_not_t4\": 0, \"connected_t4\":…",
+      "status": "active",
+      "voided_by": "",
+      "voided_at": "",
+      "void_reason": "",
+      "void_reason_note": "",
+      "void_reason_code": "",
+      "voided_code_to": "",
+      "voided_by_instance_code": "",
+      "voided_by_task": "",
+      "owner_task": "t-001149",
+      "owner_instance": "E-4cycle-1",
+      "owner_instance_code": "t-001149",
+      "created_at": "2026-12-23T10:42:37+08:00",
+      "created_by": "agent-E-E-4cycle-1",
+      "manuscript": "manuscripts/E/e-proof-000005.md",
+      "manuscript_sha256": "dd087be0a6444cbeb36ec5ff282bb0ac48660e879dfc4155f5b2f8edc74a5750"
     }
   ]
 }

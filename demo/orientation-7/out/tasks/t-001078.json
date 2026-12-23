@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:47:58+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2052,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"已完成：新登记 proof_chain 报告 report_id = 000009（稿 manuscripts/C/c-analysis-000009.md），与 000008 同 12 节点集合、仅顺序不同，正文写明「正文顺序对齐版」。\\n\\npayload.order（落库原文，已用 table.get 000009 回读逐字核对，与正文 §2 环境出现顺序一致）：\\n[\\\"stmt:000071\\\",\\\"stmt:000003\\\",\\\"stmt:000005\\\",\\\"stmt:000022\\\",\\\"stmt:000047\\\",\\\"stmt:000049\\\",\\\"stmt:000072\\\",\\\"stmt:000064\\\",\\\"stmt:000065\\\",\\\"stmt:000066\\\",\\\"stmt:000067\\\",\\\"stmt:000068\\\"]\\n\\n核对读数：\\n1) 正文顺序：fs.search 在 out/package/main.tex 命中 12 个 label，行号 53/57/61/65/69/73/77/95/121/151/179/193，依次为 def:oriented→def:digraph→def:triangle→def:sct→def:independent→def:orientation→def:regular→prop:WT→thm:strong→lem:density→cor:W→thm:lower；与上列 stmt 号逐位对齐（000071/000003/000005/000022/000047/000049/000072/000064/000065/000066/000067/000068）。\\n2) dependencies 现行边：table.list 全表 40 行现读（6 列投影），其中落在 12 节点集合内的 27 条（含 path_group=2 的 4 条 000045–000048）在此序列下全部前向：叶命题 064 前提 071/003/005/022 在第 1–4 位；065 前提同四条在第 1–4 位；066 前提 071/003/005/072 在第 1–3、7 位；067 前提 064/066/072 在第 8、10、7 位；068 前提 071/003/005/022/047/049/072/064 在第 1–8 位。集合外 13 条边（指向 000001/000026/000033/000070 与 doc:000002）不在该路径上。all_forward=true，序列拓扑成立。\\n\\n诚实的边界：nontriviality 档位本次没逐节点读到（ledger.expand 从 stmt:000064 展开 2 层被 char_budget 截断），payload.reading_state 里如实标了 not_read；suggestions 为空（本序列是正文现行排版的拓扑序，不构成台账缺口）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\C-20261223-094758-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 13, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "0d9641f26c080715a3c2ee86b262e095ef34379eae9db0c7ddd6ef8b42eebc4b",
+ "readings": {},
+ "role": "C",
+ "status": "done",
+ "task_id": "t-001078"
+}

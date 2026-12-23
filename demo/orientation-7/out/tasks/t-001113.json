@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T10:18:22+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3189,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"结论：有毛病（fault），defect_step=9。这一签不签发，本次送审按打回处理。\\n\\n被审对象：manuscripts/B/b-proof-000098.md（## 证明 的正文 sha 为 31f808e9b74e5159048f9dcc860eb97f402faa813c979d43d422ca131e8a8e7d，3259 字，12 步）。该 sha 与先前的验证台账 verifications/000065.jsonl#v-000001 记录的是同一份正文；当时判定有毛病，这是终局结果。因此 verify.verify_proof 返回 state=rejected、same_sha=true，并说明：“这一份正文已经被打回过，因此这一趟不问模型、不落台账行、不签发”。所以本轮没有新增台账行，也没有签。\\n\\n独立重读（按写成后的样子整体过一遍）的结论与 v-000001 一致：\\n- 第 1—8、10—12 步：前提（有限简单、连通、无桥、每点落在三角形中）在步骤中确实用到了；贪心构造（第 2 步）里，未被覆盖的 v 的边 va、vb 确实不在 F 中，ab∈F 时保留原方向、只定向 b→v、v→a，与已有 D_F 不冲突；第 3 步终止于 ≤|V| 轮；第 4 步不变量归纳成立；第 5 步按“共享顶点的强连通子有向图之并”拼出分支强连通；第 6—8 步删环、连通、无桥成立（C_i 的连通性由 F 实现，e∉F）；第 10—12 步拼回强连通定向，且 F 上方向一致，使每个顶点仍属于有向 3-圈。这些步骤未发现要改之处。\\n- 第 9 步（Robbins 引理的多重图版，这一步是承重步）：原文逐字写道“C_e 在收缩下的像是 H/C 中含 e 的一条闭游走，而含某条边的闭游走中该边落在某个圈上 ⇒ e 不是 H/C 的桥”。一般闭游走可以含桥（沿桥走过去再原路返回），所以该断言对一般闭游走不成立；论证少了一句必要说明：C_e 是圈，e 在其中只出现一次，且 e∉E(C)，所以收缩后的像是一条含 e 的闭迹（e 只出现一次），由此才能推出 e 落在圈上，进而推出 e 不是桥。缺了这一句，H/C 的无桥性没有被证出来。这是证明层的推理缺口，命题本身（stmt:000065 的陈述）未见问题。\\n\\n下一步给 B / F：第 9 步补写“C_e 收缩后的像删去 C 内边后没有重复边，因此是含 e 的闭迹（e 只出现一次），故 e 在某个圈上，故 e 不是桥”。补完后正文 sha 会变化，届时再送审。门槛由框架按新 sha 重新累计；在签出之前出现过 fault 的这份正文不会再续上门槛。\\n\\n另有一条读数（不是证明缺陷，不计入 findings）：稿头“正文sha：d71cfc6410…”是继承来的旧字段，与当前 ## 证明 的实际 sha 31f808e9b74e… 不一致；一切以框架现算的 proof_sha256 为准，建议转正时同步该字段。\\n\\n被引面：stmt:000005 / 000071 / 000003 / 000022 都是 kind=concept（grade=not_applicable）的定义条目，按记号引用合法；旧号 stmt:000002 已 abandoned，本稿已正确改为 000071。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-101822-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 13, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "0d7c194f9b855e5148984617ad309265114002268bddfa8c59fc44bb5e8f2eb6",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-001113"
+}

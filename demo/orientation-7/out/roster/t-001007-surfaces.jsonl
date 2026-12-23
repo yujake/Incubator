@@ -1,0 +1,14 @@
+{"at": "2026-12-23T09:27:52+08:00", "kind": "alloc", "name": "V1", "owner": "t-001007", "seq": 1, "slot": "S01"}
+{"at": "2026-12-23T09:27:54+08:00", "kind": "alloc", "name": "V2", "owner": "t-001007", "seq": 2, "slot": "S02"}
+{"at": "2026-12-23T09:27:57+08:00", "kind": "alloc", "name": "V3", "owner": "t-001007", "seq": 3, "slot": "S03"}
+{"at": "2026-12-23T09:28:00+08:00", "kind": "alloc", "name": "V4", "owner": "t-001007", "seq": 4, "slot": "S04"}
+{"at": "2026-12-23T09:28:03+08:00", "kind": "alloc", "name": "V5", "owner": "t-001007", "seq": 5, "slot": "S05"}
+{"at": "2026-12-23T10:13:37+08:00", "kind": "alloc", "name": "V6", "owner": "t-001007", "seq": 6, "slot": "S06"}
+{"at": "2026-12-23T10:13:38+08:00", "kind": "alloc", "name": "V7", "owner": "t-001007", "seq": 7, "slot": "S07"}
+{"at": "2026-12-23T11:32:51+08:00", "kind": "release", "name": "V1", "owner": "t-001007", "seq": 8, "slot": "S01"}
+{"at": "2026-12-23T11:32:52+08:00", "kind": "release", "name": "V2", "owner": "t-001007", "seq": 9, "slot": "S02"}
+{"at": "2026-12-23T11:32:52+08:00", "kind": "release", "name": "V3", "owner": "t-001007", "seq": 10, "slot": "S03"}
+{"at": "2026-12-23T11:32:53+08:00", "kind": "release", "name": "V4", "owner": "t-001007", "seq": 11, "slot": "S04"}
+{"at": "2026-12-23T11:32:54+08:00", "kind": "release", "name": "V5", "owner": "t-001007", "seq": 12, "slot": "S05"}
+{"at": "2026-12-23T11:32:56+08:00", "kind": "release", "name": "V6", "owner": "t-001007", "seq": 13, "slot": "S06"}
+{"at": "2026-12-23T11:32:57+08:00", "kind": "release", "name": "V7", "owner": "t-001007", "seq": 14, "slot": "S07"}

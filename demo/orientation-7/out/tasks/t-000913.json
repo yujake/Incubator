@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T08:37:46+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2699,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"8 条指向 abandoned 概念的 definition 依赖边已全部改挂到 active 的替代概念上，旧边已删，自查通过。\\n\\n**做法（走通的正路）**：`table.update` 对 dependencies 的这类边确实是受控拒；`own.land_manuscript` 带 dependencies 参数三次都被 `proposition_text_changed` 拒（proof_text 与在册指纹对不上，不可行），`own.ingest_manuscript(cells=[\\\"dependencies\\\"])` 走 F 稿会原样复现旧边（F 稿 `## 依赖` 段仍写 stmt:000002 / 000053）。最终用 `table.create(table=\\\"dependencies\\\", row={…})` —— 它被框架路由到 `doc.register_dependency`（回执 `state=routed`, `routed_to=doc.register_dependency`, `what_happened=\\\"已由系统代为登记这条依赖边（来源在册性照核）\\\"`），来源在册性照核通过即落边；再用 `table.delete` 删旧边（G 删 dep 000036 的同一路径）。8 条新边 `kind=definition` / `path_group=1` / `status=closed`，`used_by` 与 `quote`/`label` 逐字沿用原边。\\n\\n**映射与落号（旧 dep → 新 dep）**：\\n- 000001 → **000037**：stmt:000064 → source 000002 改 **000071**\\n- 000005 → **000038**：stmt:000065 → 000002 改 **000071**\\n- 000010 → **000039**：stmt:000066 → 000002 改 **000071**\\n- 000015 → **000040**：stmt:000068 → 000002 改 **000071**\\n- 000034 → **000041**：stmt:000001 → 000002 改 **000071**\\n- 000008 → **000042**：stmt:000066 → 000053 改 **000072**\\n- 000012 → **000043**：stmt:000067 → 000053 改 **000072**\\n- 000021 → **000044**：stmt:000068 → 000053 改 **000072**\\n\\n**自查读数**（table.list filter）：source_stmt_id=000002 → 0 行；source_stmt_id=000053 → 0 行（dependencies 总数仍 36，8 删 8 增）；source_stmt_id=000071 → 5 行（used_by stmt:000064/000065/000066/000068/000001，即 000037–000041）；source_stmt_id=000072 → 3 行（used_by stmt:000066/000067/000068，即 000042–000044）。与映射逐条对齐，无遗漏、无重复。\\n\\n**一条留给下游的注意**：F 的证明稿 `manuscripts/F/f-proof-*.md` 的 `## 依赖` 段仍是旧的 stmt:000002 / stmt:000053（F 的稿我改不了，B 手写 f-proof 也被拒），本次我没有用它们重收 dependencies，所以旧边没有被重新收回；但若以后有人对这些 F 稿再跑 `own.ingest_manuscript(..., cells=[\\\"dependencies\\\"])`，会按稿里原文把旧边重新解析出来 —— 那时须按上面的映射重挂一遍。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-083746-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 58, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "b4b0d40ce4d254f741aee28f2b83c23ac15bf2ba84da0bf96612d336f9ae5d72",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000913"
+}

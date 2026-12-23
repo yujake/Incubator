@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:20:55+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 3598,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"repair1 续 第 3 份（stmt:000065）已收录完成：own.ingest_manuscript(mode=apply, target_stmt_id=\\\"000065\\\", manuscript=\\\"manuscripts/F/f-proof-000014.md\\\", cells=[\\\"proof_text\\\"], conflict=\\\"overwrite\\\") → ok=true；但**顶层 canonical 的 proof_text（proof_no 1，旧稿 f-proof-000001.md 那一份）没有被子覆盖，仍含 stmt:000002 ×4** —— 与同族先例 stmt:000067 完全同形，这一条根因残差必须上报。\\n\\n【逐项读数（实读 table.get/table.list + data/statements.json）】\\n1) 新正文 proof_sha256 = d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc（proof_no=2，path_group=2；文件 sha 21b5f4396981075564061a86113c0a93f7ac21e56b88b436ead8ed105c829d23）。\\n2) abandoned 旧定义号：**新入库那一份正文里 0 处 000002、0 处 000053**（只引 000071 ×4、000005、000003、000022；bits.evidence.proof_process 同样是新文）；**但顶层 proof_text 列仍是旧文，含「依据：stmt:000002」共 4 处**（第 1、2、4 步的括注）。即：新路径已干净，canonical 字段未换。\\n3) bits：proof=true；reviewed=true；reviewed_by_proof={\\\"1\\\":true,\\\"2\\\":true}；reviewed_sha_by_proof={\\\"1\\\":\\\"7068b31c…\\\",\\\"2\\\":\\\"d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc\\\"}；reviewed_by={verifier:V, verification_id:u-000044, proof_no:2, proof_sha256:d71cfc64…, manuscript:manuscripts/F/f-proof-000014.md, verdict:成立}；grade=pre_theorem；kind=theorem；optimized=\\\"false\\\"、optimized_by_proof={\\\"1\\\":false,\\\"2\\\":false}（阶段二自动范围只收无真 V 签的稿，而 2 号路径已带真签 u-000044；stage_two 读数 unwashed_count=0、debt_count=0，无欠账）。\\n4) manuscripts={\\\"1\\\":\\\"manuscripts/F/f-proof-000001.md\\\",\\\"2\\\":\\\"manuscripts/F/f-proof-000014.md\\\"}；manuscript_sha256={\\\"1\\\":\\\"132c899e449044bd8022cd4e8e48a55d39476554aa996f2581589b6efdf2a4bd\\\",\\\"2\\\":\\\"21b5f4396981075564061a86113c0a93f7ac21e56b88b436ead8ed105c829d23\\\"}；manuscript_id=\\\"000014\\\"（指到新稿）。\\n5) V 签 u-000044 **已被认领**：pending_claim 把 verifications/pending/d71cfc64….jsonl#u-000044 绑到 stmt:000065；path_group_stamp 回写 6 条 verification 行（path_group 2）；registration_settled 收口 1 条 —— t-000985 completed（b-register@000065@d71cfc64…，键按 manuscript_id 000014 匹配）。\\n\\n【顺带读数】preview 先回受控拒 proof_text_exists_different（「台账已有另一份正文；要覆盖给 overwrite…」），按派活带 co",
+ "payload_sha256": "e34182c75445f16e3e8902be122cad0c86bd47b6fed2647845d7278b4c212e33",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-001000"
+}

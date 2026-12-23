@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:15:23+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2860,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"审的是 manuscripts/F/f-proof-000016.md（稿号 000016，正文 sha 3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8）：**成立**，findings 为空（零 finding），defect_step=null。六条角度逐条查过：① 前提：n≥4、2≤k≤n/2、nk 偶三个条件在步骤 2（n 偶）、7/8（n 奇 k 偶）、11（r=n−2k、s=(r−1)/2）各被真正用到，无偷偷加强，k≥2 用在步骤 4/6/8 的连通与奇偶矛盾上；② 计算：步骤 3（j 模 m 互异 ⇒ 边互异、度数 k）、6（k|X|−1=k|Y| ⇒ k(|X|−|Y|)=1 与 k≥2 矛盾）、7（2k−2<n 保证 |S|=k 且 0∉S）、9 与 15（k|C|−1 奇 vs 2|E| 偶）、10（三奇数之和 |·|≤3k−3<n ⇒ 必为 0 与奇数矛盾）、12（L={±1,…,±s}∪{k/2} 为 2s+1 个互异非零剩余类，s=0 与 s≥1 两分支都给了）、13（1+2s+(k−2s−1)=k 与 (k−2s−1)+(2s+1)=k）逐条复算无误；③ 逻辑：情形划分（n 偶 / n 奇且 n≥3k−2 / n 奇且 n≤3k−3）在步骤 17 证为互斥且穷尽，2k+1≤n 由 n 奇与 k≤n/2 得，2k+1≤3k−3 ⇒ k≥4 与步骤 11 假设吻合，步骤 16 用「A 是独立集」证 v 不在任何三角形，步骤 18 由 stmt:000064 的反方向得无全局三角定向，蕴含方向正确；④ 强度：结论与 stmt:000068 命题正文逐字一致，未加强（n≥4、k≤n/2、nk 偶三条全保留，步骤 17 明说了覆盖全部）；⑤ 台账一致：命题段与 statements 行 stmt:000068 的 statement_full 字面一致；⑥ 依赖面：verify.cited_surface 现读 8 条 —— stmt:000071（oriented graph）、stmt:000003、stmt:000005、stmt:000022、stmt:000047、stmt:000049、stmt:000072（regular graph）七条为 kind=concept（grade=not_applicable，作定义用、非命题性前提，不构成不干净引用），要求逐字核对的命题只有 stmt:000064（grade=pre_theorem，既定事实，用法与条件结论一致、未被夸大），原稿的 abandoned 行 stmt:000002 / stmt:000053 已不在被引面；## 依赖 表与正文『（依据：stmt:…）』串逐步对齐（071:1,18；003:1；005:1,5,10,16；022:1；047:1,16；049:1,18；072:1,2,3,4,6,7,8,9,11,12,13,14,15,17；064:18）。verify.verify_proof 读数：verdict=成立、findings=[]、defect_step=null、unresolved_errors=0、citation_gate.ok=true、verification_id=u-000050；未在册那一档，签块已由收方秘书 secretary:F 按正文 sha 落进稿第 4 行（连续 3/3 成立），我这一侧只出判词，不主张落签。无要改处 ⇒ 按政策不发 finding（未记录反例尝试只作 report_gap 读数，不算缺陷）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\V-20261223-091518-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 8, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "f09f9fceef15d37f70702a8b6fa2a7735e620f681991e031d9cac14ed5f35c96",
+ "readings": {},
+ "role": "V",
+ "status": "done",
+ "task_id": "t-000984"
+}

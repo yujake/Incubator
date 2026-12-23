@@ -12,13 +12,10 @@
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
-\newtheorem{openproblem}[theorem]{Open Problem}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\newcommand{\Nbd}{N}
 \newcommand{\Tcal}{\mathcal{T}}
-\newcommand{\Kcyc}{K^{\mathrm{cyc}}_3}
 
 \title{Global triangle orientations of connected bridgeless $k$-regular graphs: the threshold $k=n/2$}
 \author{G}
@@ -63,7 +60,7 @@ A $3$-cycle of a graph is also called a \emph{triangle}; thus a set $\{x,y,z\}$ 
 \end{definition}
 
 \begin{definition}[Strongly connected triangle]\label{def:sct}
-The strongly connected tournament on three vertices, denoted by $\Kcyc$, is the directed $3$-cycle. A triangle of $G$ whose three edges are oriented as a directed cycle is called a \emph{directed $3$-cycle} of the orientation; the orientations of graphs seen through their triangles are the subject of \cite{ref:counting}.
+A \emph{directed $3$-cycle} is a directed cycle on three vertices (the strongly connected tournament on three vertices). A triangle of $G$ whose three edges are oriented as a directed cycle is called a \emph{directed $3$-cycle} of the orientation; the orientations of graphs seen through their triangles are the subject of \cite{ref:counting}.
 \end{definition}
 
 \begin{definition}[Independent set]\label{def:independent}
@@ -93,12 +90,10 @@ Clearly (S) implies (W). Subscripts are read modulo the relevant modulus through
 We state and prove the results in the order in which they depend on each other: the equivalence (W) $\Leftrightarrow$ (T) (Proposition~\ref{prop:WT}), the strongly connected version (Theorem~\ref{thm:strong}), the density lemma for $k>n/2$ (Lemma~\ref{lem:density}) and its consequence (Corollary~\ref{cor:W}), and the three families of counterexamples for $2\le k\le n/2$ (Theorem~\ref{thm:lower}).
 
 \begin{proposition}\label{prop:WT}
-Let $G$ be a finite simple undirected graph. Then $G$ admits an orientation $D$ in which every vertex of $G$ belongs to a directed $3$-cycle if and only if every vertex of $G$ lies in a triangle of $G$.
+Let $G$ be a finite simple undirected graph. Then $G$ admits an orientation $D$ (Definition~\ref{def:orientation}) in which every vertex of $G$ belongs to a directed $3$-cycle (Definition~\ref{def:sct}) if and only if every vertex of $G$ lies in a triangle of $G$ (Definition~\ref{def:triangle}).
 \end{proposition}
 
 \begin{proof}
-This proposition is first stated here.
-
 (1) Let $G=(V,E)$ be a finite simple undirected graph. A set $\{x,y,z\}\subseteq V$ of three distinct vertices is a \emph{triangle} of $G$ if $xy,yz,zx\in E$. A \emph{directed $3$-cycle} of an orientation $D$ of $G$ is a triple $x,y,z$ of distinct vertices whose three edges $\{xy,yz,zx\}$ are oriented as $x\to y\to z\to x$.
 
 (2) (Only if.) Suppose that $D$ is an orientation of $G$ in which every vertex belongs to a directed $3$-cycle. If $v$ belongs to the directed $3$-cycle $v\to a\to b\to v$, then $va,ab,bv\in E$, so $\{v,a,b\}$ is a triangle of $G$. Doing this for every vertex, every vertex of $G$ lies in a triangle of $G$.
@@ -149,7 +144,7 @@ Let $G=(V,E)$ be a finite simple undirected graph that is connected and bridgele
 \end{proof}
 
 \begin{lemma}\label{lem:density}
-Let $G=(V,E)$ be an $n$-vertex simple undirected $k$-regular graph, where $n$ and $k$ are positive integers and $k>n/2$. Then:
+Let $G=(V,E)$ be an $n$-vertex simple undirected $k$-regular graph (Definition~\ref{def:regular}), where $n$ and $k$ are positive integers and $k>n/2$. Then:
 \begin{enumerate}
 \item[(a)] for every edge $uv\in E$, the number of triangles of $G$ containing $uv$ equals $|N(u)\cap N(v)|$, and $|N(u)\cap N(v)|\ge 2(k-1)-(n-2)=2k-n\ge 1$;
 \item[(b)] $G$ is connected, $G$ is bridgeless, and every vertex of $G$ lies in a triangle of $G$.
@@ -157,8 +152,6 @@ Let $G=(V,E)$ be an $n$-vertex simple undirected $k$-regular graph, where $n$ an
 \end{lemma}
 
 \begin{proof}
-This lemma is first stated here.
-
 (1) Let $G=(V,E)$ be an $n$-vertex simple undirected $k$-regular graph, where $n,k$ are positive integers and $k>n/2$. For $v\in V$ let $N(v)=\{w\in V: vw\in E\}$; by $k$-regularity $|N(v)|=k$. A set $\{x,y,z\}\subseteq V$ is a triangle of $G$ if $xy,yz,zx\in E$.
 
 (2) (Range.) In a simple graph every vertex has at most $n-1$ neighbours, so $k\le n-1$; combined with $k>n/2$ this gives $n/2<n-1$, that is $n>2$, so $n\ge 3$; and since $k$ is a positive integer, $k\ge 1$.

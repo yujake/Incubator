@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T08:15:05+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2288,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"own.register_statement 成功（ok=true），但不是在册新行：这次登记落到了已在册的同题命题 stmt:000073（new_row=false）上，t-000294/d-handoff@000007 没有自动收口。逐项读数：① 新 stmt 号与 kind：000073 / kind=theorem（origin=own_result，manuscript_id=000004，proof_no=1，line_range={\\\"label\\\":\\\"exp:000009\\\"}）；② status=active，grade=pre_theorem；③ proof_text 非空（537 字符，从 e-proof-000004.md 的「## 证明」读入，proof_vs_source same=true，proof_sha256=9040a7061d44f76e627ec32cb68a359680a9b3b7f4fe433fc004e845cefd4bc3）；④ reviewed=true（bits.evidence.reviewed_by_proof={\\\"1\\\":true}，verdict=成立，u-000021）；⑤ numeric 证据**不指 exp:000009**：bits.numeric=\\\"pending\\\"、bits.evidence.numeric={}，回执里的 numeric 位一格也没写；⑥ V 的 pending 签 u-000021 已记在 reviewed_by（08:04:08 那次登记认领的），本次调用的 pending_claim 报 already=false/bound=false（没有新的要认）；⑦ t-000294 **未自动收口**：d_handoff_settled.left=[{\\\"key\\\":\\\"d-handoff@000007\\\",\\\"why\\\":\\\"义务还在（statements 有同文命题 000073，但证据不是数值那一档（bits.numeric='pending'，evidence_kind='proof'）⇒ 不算收录成功）\\\"}]，收口 0 条；另外，t-000294 不在我的可见面内（table.get 报 hidden_by_scope），我读不到它自己的状态，只能读 register 回执给出的 d_handoff_settled 读数。我这一侧没有能合法补上的路：e-proof 族走 proof 档（evidence_kind=proof），bits.numeric 要由 E 的 e-num 数值档挂；manuscripts/E 下 5 份 e-num 稿里没有与本 claim 同题的一份，experiments 表也没有指向 stmt 的字段（fs.search 未命中）。另报：M 的 m000003（concept 000071 良定义证明收录）我实读 000071 的 proof_text 已非空、bits.proof=true、bits.reviewed=true（v-000005 成立，sha 5458cfeb…），已落、无需再动。未改 MAPPING，未动论文。stage_two.unwashed 为空（washed 26/36，本拍无欠洗）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-081505-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 19, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "368095c505ba55f3658b9cb5a9f44d323cea890e0b74d3fdaa62e9a10ca7aa06",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-000905"
+}

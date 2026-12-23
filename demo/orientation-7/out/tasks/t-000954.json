@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:11:55+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2656,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"F 引用号修复（repair1 续，statements 000068 ← manuscripts/F/f-proof-000004.md）：已另开新稿 manuscripts/F/f-proof-000015.md（稿号 000015，计划 000013），正文与原稿逐字相同、只换两处 abandoned 定义引用号；V 已判「成立」且签块已落回该新稿（manuscripts.submission_reading: signed=true, state=submitted, via=sign_issued, signed_sha=3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8, sign_at=2026-12-23T09:09:35+08:00）。逐项回报：\\n① 新稿路径与稿号：manuscripts/F/f-proof-000015.md ／ 稿号 000015（原稿 f-proof-000004.md 已冻结未动）。\\n② 改动处数：stmt:000002 → stmt:000071 共 3 处（第 1 步「依据」括注、第 18 步「依据」括注、## 依赖 表行）；stmt:000053 → stmt:000072 共 15 处（第 1、2、3、4、6、7、8、9、11、12、13、14、15、17 步「依据」括注 14 处 ＋ ## 依赖 表行 1 处）。其余一字不动：18 步数学正文、步骤叙述、证明逻辑、步骤编号逐字同原稿。\\n③ 新正文 sha256：3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8（文件 sha256 5f46295f12247328b4660156e6ab4f4e8aef624f26c12fcef9ceec96cdc12866）。\\n④ V 新签：判词 成立、零 finding（V 子任务 t-000958 已 done/ok）；被签正文 sha＝3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8；sign_sha＝fb85bdf88d798af8c525284c839733641dca3f5ee217c0e9aab3533b3fc1c4a6；签于 2026-12-23T09:09:35+08:00；via=sign_issued。\\n⑤ ## 依赖 表已同步、无 abandoned 表行：8 行 = stmt:000071（第 1、18 步）／stmt:000003（第 1 步）／stmt:000005（第 1、5、10、16 步）／stmt:000022（第 1 步）／stmt:000047（第 1、16 步）／stmt:000049（第 1、18 步）／stmt:000072（第 1、2、3、4、6、7、8、9、11、12、13、14、15、17 步）／stmt:000064（第 18 步）；不含 stmt:000002 或 stmt:000053 的表行。\\n未做（按要求）：未动 statements 表、未动旧稿 f-proof-000004.md 与任何 abandoned 行、未改论文正文/data/MAPPING/manuscripts/B/manuscripts/E。待 D 派 B 走 own.ingest_manuscript(mode=\\\"apply\\\", target_stmt_id=000068, manuscript=\\\"manuscripts/F/f-proof-000015.md\\\", cells=[\\\"proof_text\\\"]) 收新正文。本轮为监控回合（工具面受限），计划 000013 的拿签后终态读数留待下一次 attack.step/status 读。无阻塞。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\F-20261223-091154-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 19, \"stop_reason\": \"final\", \"summons\": [\"V\"]}",
+ "payload_sha256": "78cf803d1f2d6fc93084488fe4517ad419bc1ea90f4577979c5d1ad86996102e",
+ "readings": {},
+ "role": "F",
+ "status": "done",
+ "task_id": "t-000954"
+}

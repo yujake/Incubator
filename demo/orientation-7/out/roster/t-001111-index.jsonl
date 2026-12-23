@@ -1,0 +1,2 @@
+{"at": "2026-12-23T10:25:08+08:00", "first": true, "kind": "bind", "name": "H1", "owner": "t-001111", "role": "H", "seq": 1, "task_id": "t-001126", "task_text": "对现行 out/package/main.tex（repair3 后的新版本，sha256=8d1a73562986890200ff6a75626fe300429fd7488571cf931a8e7a4e13a5843d，39816 B）做复审：核实 review_findings 000004（warning，prop:WT 与 lem:density 的 proof 首句元话语）、000005"}
+{"at": "2026-12-23T11:33:10+08:00", "kind": "retire", "name": "H1", "owner": "t-001111", "reason": "收工前自动收尾：静默且无未消项（R9FIX-D5）", "seq": 2, "task_id": "t-001126", "task_ids": ["t-001126"]}

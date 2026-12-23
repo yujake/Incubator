@@ -1,0 +1,1102 @@
+{
+  "role": "E",
+  "task": "E：这一趟派给你的活是 —— 数值实验请求（4-圈类比，方向交给你，做法你自己定）：本主线已证（stmt:000064、stmt:000065）「G 存在每顶点属于有向 3-圈的定向 ⟺ G 每顶点落在某个三角形中」，且连通无桥 + 每点在三角形 ⇒ 存在强连通这样的定向（阈值 k>n/2 的上界与下界也已收口）。自然下一问：把 3-圈换成 4-圈。定义（简单无向图 G）：(T4) G 的每个顶点属于 G 的某个 4-圈（长度恰为 4 的圈）；(W4) G 存在一个定向 D，使其每个顶点属于 D 的某个有向 4-圈（4 顶点、4 条弧首尾相接）。请在小规模上判定二者关系：沿用 exp:000001 那批 n ≤ 7 的连通无桥简单图（必要时扩到全部 n ≤ 6 简单图或 n = 8 的若干族），逐个判 (T4) 与 (W4)（有向 4-圈判定可穷举定向或回溯，穷举不符实就不要称 exhaustive）。要报告：(a) (W4) ⇒ (T4) 有无反例（我判断是平凡蕴含，请你核）；(b) (T4) ⇒ (W4) 有无反例 —— 有就给最小反例（顶点数、边集、以及为何任何定向都不行），无就给覆盖计数；(c) 若规模太大就如实标范围。落成一条 experiments 行（method 按实际：numeric 或 exhaustive_search）+ code_path + 手稿，code_hash 与 exit_code 要真在行里；不要改 statements。这是研究方向参考，结论与做法由你定；得到反例就如实报 refutes，无反例就如实报 supports。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.list_experiments",
+        "args": {
+          "limit": 10
+        },
+        "why": "看 exp:000001 那批图的口径与读数"
+      },
+      "result": {
+        "tool": "verify.list_experiments",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "total": 0,
+          "returned": 0,
+          "truncated": false,
+          "scope": "own-instance（E-4cycle-1）",
+          "experiments": [],
+          "reason": "共 0 条实验记录，返回 0 条"
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 2,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 3072,
+        "prompt_cache_miss_tokens": 49039,
+        "tokens_in": 52111,
+        "tokens_out": 6673,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001149"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "code/exp/exp-000001.py",
+          "max_lines": 120
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n# e1_atlas.py -- E: n<=7 全图册扫描 (W)/(S) 判定\n# Source: networkx.graph_atlas_g() (complete for n<=7).\n# For every connected bridgeless simple graph G on n=4..7 vertices decide:\n#   (c) every vertex lies in some triangle\n#   (a) exists a global triangle orientation (every vertex in a directed 3-cycle)\n#   (b) exists a strongly connected global triangle orientation\n# Output: T1 = connected bridgeless k-regular graphs by (n,k);\n#         T2 = all connected bridgeless graphs by n;\n#         counterexample lists.\n# Each n prints PROGRESS; last line prints REPRO_RESULT:<json>\nimport json\nimport random\nimport sys\nimport time\n\nimport networkx as nx\n\n\ndef bridgeless(n, edges):\n    adj = [[] for _ in range(n)]\n    for i, (u, v) in enumerate(edges):\n        adj[u].append((v, i))\n        adj[v].append((u, i))\n    for skip in range(len(edges)):\n        seen = [False] * n\n        seen[0] = True\n        stack = [0]\n        cnt = 1\n        while stack:\n            u = stack.pop()\n            for (w, i) in adj[u]:\n                if i == skip or seen[w]:\n                    continue\n                seen[w] = True\n                cnt += 1\n                stack.append(w)\n        if cnt != n:\n            return False\n    return True\n\n\ndef build_struct(n, edges):\n    adj = [set() for _ in range(n)]\n    for u, v in edges:\n        adj[u].add(v)\n        adj[v].add(u)\n    es = sorted(tuple(sorted(e)) for e in edges)\n    eid = {e: i for i, e in enumerate(es)}\n    return adj, es, eid\n\n\ndef vertex_candidates(n, adj, eid):\n    # per vertex v: list of (cover_mask, {edge_idx: val}) for each cyclic orientation\n    # of each triangle containing v. val=1 means min-endpoint -> max-endpoint.\n    cands = [[] for _ in range(n)]\n    for v in range(n):\n        nb = sorted(adj[v])\n        for i in range(len(nb)):\n            for j in range(i + 1, len(nb)):\n                a, b = nb[i], nb[j]\n                if b not in adj[a]:\n                    continue\n        …（落档截断，原 3593 字）",
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000001.py",
+          "encoding": "utf-8",
+          "bytes_read": 14096,
+          "total_bytes": 14096,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 120,
+          "total_lines": 411,
+          "next_line": 121,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–120 行（共 411 行）；续读 start_line=121",
+          "file_chars": 14058,
+          "shown_chars": 3593,
+          "line_range": [
+            1,
+            120
+          ],
+          "sha256": "0a7566b3bf9e53eeb8141c7db1f6988646866448923cfb7000acd9413683e396"
+        },
+        "warn": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_experiments 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 2,
+          "step_index": 1,
+          "summary": "这一步给了 2 条调用，已按顺序逐条：第 1 条 verify.list_experiments 成功；第 2 条 fs.read 成功。（真的执行 2 / 2 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 2,
+            "items": 2,
+            "steps": [
+              0,
+              1
+            ],
+            "executed": 2,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001149"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.write",
+        "args": {
+          "path": "code/exp/exp-000008.py",
+          "content": "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\"\"\"exp-000008.py -- E: 4-cycle analogue of the triangle-orientation theorem.\n\n(T4)  every vertex of the simple undirected graph G lies in some 4-cycle of G.\n(W4)  G has an orientation D in which every vertex lies in some directed 4-cycle.\n\nExhaustive part (the certified one): ALL simple graphs with 4 <= n <= 7 vertices\nfrom networkx.graph_atlas_g() (complete for n <= 7: 11+34+156+1044 = 1245 graphs).\nFor each graph (T4) is decided by enumerating all 4-cycles and (W4) is decided by a\nCOMPLETE backtracking search over consistent sets of directed 4-cycles.\n\nKey equivalence used by the search (sound and complete):\n  G admits an orientation covering V(G) by directed 4-cycles\n    <=>  there is a set S of directed 4-cycles such that\n         (i) no edge is used in two different directions by members of S, and\n         (ii) the vertices of the members of S cover V(G).\n  (=>) take the directed 4-cycles of a covering orientation;\n  (<=) orient the edges in union(S) as prescribed and all other edges arbitrarily.\n\nSupplementary (NOT exhaustive, reported separately): seeded random graphs on\nn = 8,9,10 and random unions of 4-cycles covering all vertices ((T4) by construction).\n\nOutput: one PROGRESS line per n; final line  REPRO_RESULT: {...}\n\"\"\"\nimport itertools\nimport json\nimport random\nimport time\n\nimport networkx as nx\n\nCAP = 4000000  # backtracking node cap per graph (honest \"unknown\" if hit)\n\n\ndef cycles4(n, edges):\n    \"\"\"All undirected 4-cycles, each as a cyclic tuple (v0,v1,v2,v3).\"\"\"\n    adj = [set() for _ in range(n)]\n    for u, v in edges:\n        adj[u].add(v)\n        adj[v].add(u)\n    out = []\n    for quad in itertools.combinations(range(n), 4):\n        a, b, c, d = quad\n        for order in ((a, b, c, d), (a, b, d, c), (a, c, b, d)):\n            if all(order[(i + 1) % 4] in adj[order[i]] for i in range(4)):\n                out.append(order)\n    return out\n\n\ndef t4_check(n, cycs):\n    cov = set()\n    for c in cycs:\n        cov.update(c)\n    return len(cov) == n\n\n\ndef build_candidates(n, cycs):\n    \"\"\"cands[v] = list of (arc-keys, vertex-mask) for directed 4-cycles through v.\"\"\"\n    cands = [[] for _ in range(n)]\n    seen = [set() for _ in range(n)]\n    for order in cycs:\n        for direction in (0, 1):\n            seq = order if direction == 0 else order[::-1]\n            arcs = []\n            for i in range(4):\n                p, q = seq[i], seq[(i + 1) % 4]\n                e = (p, q) if p < q else (q, p)\n                val = 1 if p < q else 0\n                arcs.append((e, val))\n            key = tuple(arcs)\n            mask = 0\n            for v in order:\n                mask |= 1 << v\n            for v in order:\n                k = (key, mask)\n                if k not in seen[v]:\n                    seen[v].add(k)\n                    cands[v].append(k)\n    return cands\n\n\ndef decide_w4(n, cycs):\n    \"\"\"Complete backtracking. Returns (True, witness, nodes), (False, None, nodes),\n    or (None, None, nodes) when the node cap is hit.\"\"\"\n    if n == 0:\n        return True, [], 0\n    cands = build_candidates(n, cycs)\n    if any(len(cands[v]) == 0 for v in range(n)):\n        return False, None, 0\n    order_vertices = sorted(range(n), key=lambda v: len(cands[v]))\n    arcs = {}\n    chosen = []\n    nodes = [0]\n    cap_hit = [False]\n\n    def rec(covered, idx):\n        nodes[0] += 1\n        if nodes[0] > CAP:\n            cap_hit[0] = True\n            return False\n        while idx < n and ((covered >> order_vertices[idx]) & 1):\n            idx += 1\n        if idx == n:\n            return True\n        v = order_vertices[idx]\n        scored = []\n        for key, mask in cands[v]:\n            ok = True\n            score = 0\n            for e, val in key:\n                cur = arcs.get(e)\n                if cur is None:\n                    continue\n                if cur != val:\n                    ok = False\n                    break\n                score += 1\n            if ok:\n                scored.append((score, key, mask))\n        scored.sort(key=lambda t: -t[0])\n        for _, key, mask in scored:\n            added = []\n            for e, val in key:\n                if e not in arcs:\n                    arcs[e] = val\n                    added.append(e)\n            chosen.append(key)\n            if rec(covered | mask, idx + 1):\n                return True\n            chosen.pop()\n            for e in added:\n                del arcs[e]\n            if cap_hit[0]:\n                return False\n        return False\n\n    ok = rec(0, 0)\n    if cap_hit[0]:\n        return None, None, nodes[0]\n    if ok:\n        return True, list(chosen), nodes[0]\n    return False, None, nodes[0]\n\n\ndef witness_is_valid(n, edges, witness):\n    arcs = {}\n    cover = set()\n    for key in witness:\n        for e, val in key:\n            if e in arcs and arcs[e] != val:\n                return False, \"conflicting arc on %s\" % (e,)\n            arcs[e] = val\n            cover.add(e[0])\n            cover.add(e[1])\n    eset = set(edges)\n    for e in arcs:\n        if e not in eset:\n            return False, \"arc on non-edge %s\" % (e,)\n    if len(cover) != n:\n        return False, \"covers %d/%d vertices\" % (len(cover), n)\n    return True, \"ok\"\n\n\ndef is_bridgeless(G):\n    if G.number_of_edges() == 0:\n        return False\n    for e in list(G.edges()):\n        H = G.copy()\n        H.remove_edge(*e)\n        if not nx.is_connected(H):\n            return False\n    return True\n\n\ndef main():\n    t_start = time.time()\n    stats = {}\n    t4_not_w4 = []\n    w4_not_t4 = []\n    cap_hits = []\n    tot = {\"graphs\": 0, \"t4\": 0, \"w4\": 0, \"conn\": 0, \"conn_t4\": 0,\n           \"conn_bridgeless\": 0, \"conn_bridgeless_t4\": 0,\n           \"conn_bridgeless_t4_not_w4\": 0}\n    n_seen = {}\n\n    atlas = nx.graph_atlas_g()\n    for G in atlas:\n        n = G.number_of_nodes()\n        if n < 4 or n > 7:\n            continue\n        n_seen[n] = n_seen.get(n, 0) + 1\n        t0 = time.time()\n        G = nx.convert_node_labels_to_integers(G)\n        edges = sorted((min(u, v), max(u, v)) for u, v in G.edges())\n        conn = nx.is_connected(G)\n        bridgeless = is_bridgeless(G) if conn else False\n        cycs = cycles4(n, edges)\n        t4 = t4_check(n, cycs)\n        w4, wit, nodes = decide_w4(n, cycs)\n        if w4 is None:\n            cap_hits.append({\"n\": n, \"edges\": edges})\n            continue\n        if w4:\n            ok, why = witness_is_valid(n, edges, wit)\n            if not ok:\n                raise RuntimeError(\"invalid witness n=%d edges=%s: %s\" % (n, edges, why))\n        st = stats.setdefault(n, {\"graphs\": 0, \"t4\": 0, \"w4\": 0, \"t4_and_w4\": 0,\n                                  \"t4_not_w4\": 0, \"w4_not_t4\": 0,\n                                  \"connected_t4\": 0, \"connected_t4_not_w4\": 0,\n                                  \"max_nodes\": 0, \"sec\": 0.0})\n        st[\"graphs\"] += 1\n        st[\"t4\"] += int(t4)\n        st[\"w4\"] += int(w4)\n        st[\"t4_and_w4\"] += int(t4 and w4)\n        st[\"t4_not_w4\"] += int(t4 and not w4)\n        st[\"w4_not_t4\"] += int(w4 and not t4)\n        st[\"connected_t4\"] += int(conn and t4)\n        st[\"connected_t4_not_w4\"] += int(conn and t4 and not w4)\n        st[\"max_nodes\"] = max(st[\"max_nodes\"], nodes)\n        st[\"sec\"] = round(st[\"sec\"] + (time.time() - t0), 3)\n        tot[\"graphs\"] += 1\n        tot[\"t4\"] += int(t4)\n        tot[\"w4\"] += int(w4)\n        tot[\"conn\"] += int(conn)\n        tot[\"conn_t4\"] += int(conn and t4)\n        tot[\"conn_bridgeless\"] += int(bridgeless)\n        tot[\"conn_bridgeless_t4\"] += int(bridgeless and t4)\n        tot[\"conn_bridgeless_t4_not_w4\"] += int(bridgeless and t4 and not w4)\n        if t4 and not w4:\n            t4_not_w4.append({\"n\": n, \"edges\": edges, \"connected\": conn,\n                              \"bridgeless\": bridgeless, \"nodes_searched\": nodes})\n        if w4 and not t4:\n            w4_not_t4.append({\"n\": n, \"edges\": edges, \"connected\": conn})\n\n    for n in sorted(stats):\n        d = dict(stats[n])\n        d[\"n\"] = n\n        d[\"atlas_count\"] = n_seen.get(n, 0)\n        print(\"PROGRESS: \" + json.dumps(d, ensure_ascii=False), flush=True)\n\n    # ---- supplementary (NOT exhaustive) random sample on n = 8,9,10 ----\n    rnd = random.Random(20261123)\n    rand_stats = {}\n    sample_t4_not_w4 = []\n    sample_w4_not_t4 = []\n    for n in (8, 9, 10):\n        t0 = time.time()\n        st = {\"trials\": 0, \"t4\": 0, \"w4\": 0, \"t4_not_w4\": 0, \"w4_not_t4\": 0,\n              \"cap_hits\": 0, \"max_nodes\": 0}\n        for _ in range(250):\n            perm = list(range(n))\n            rnd.shuffle(perm)\n            eset = set()\n            for i in range(1, n):\n                j = rnd.randrange(i)\n                a, b = perm[i], perm[j]\n                eset.add((a, b) if a < b else (b, a))\n            p = rnd.uniform(0.15, 0.5)\n            for a, b in itertools.combinations(range(n), 2):\n                if (a, b) not in eset and rnd.random() < p:\n                    eset.add((a, b))\n            edges = sorted(eset)\n            cycs = cycles4(n, edges)\n            t4 = t4_check(n, cycs)\n            w4, wit, nodes = decide_w4(n, cycs)\n            st[\"trials\"] += 1\n            st[\"t4\"] += int(t4)\n            if w4 is None:\n                st[\"cap_hits\"] += 1\n                continue\n            st[\"w4\"] += int(w4)\n            st[\"t4_not_w4\"] += int(t4 and not w4)\n            st[\"w4_not_t4\"] += int(w4 and not t4)\n            st[\"max_nodes\"] = max(st[\"max_nodes\"], nodes)\n            if w4:\n                ok, why = witness_is_valid(n, edges, wit)\n                if not ok:\n                    raise RuntimeError(\"invalid witness (sample random) n=%d: %s\" % (n, why))\n            if t4 and not w4:\n                sample_t4_not_w4.append({\"n\": n, \"edges\": edges, \"source\": \"sample-random\",\n                                         \"nodes_searched\": nodes})\n            if w4 and not t4:\n                sample_w4_not_t4.append({\"n\": n, \"edges\": edges, \"source\": \"sample-random\"})\n        for _ in range(250):\n            eset = set()\n            uncovered = set(range(n))\n            guard = 0\n            while uncovered and guard < 300:\n                guard += 1\n                quad = rnd.sample(range(n), 4)\n                for i in range(4):\n                    a, b = quad[i], quad[(i + 1) % 4]\n                    eset.add((a, b) if a < b else (b, a))\n                uncovered -= set(quad)\n            if uncovered:\n                continue\n            edges = sorted(eset)\n            cycs = cycles4(n, edges)\n            t4 = t4_check(n, cycs)\n            w4, wit, nodes = decide_w4(n, cycs)\n            st[\"trials\"] += 1\n            st[\"t4\"] += int(t4)\n            if w4 is None:\n                st[\"cap_hits\"] += 1\n                continue\n            st[\"w4\"] += int(w4)\n            st[\"t4_not_w4\"] += int(t4 and not w4)\n            st[\"w4_not_t4\"] += int(w4 and not t4)\n            st[\"max_nodes\"] = max(st[\"max_nodes\"], nodes)\n            if w4:\n                ok, why = witness_is_valid(n, edges, wit)\n                if not ok:\n                    raise RuntimeError(\"invalid witness (sample union) n=%d: %s\" % (n, why))\n            if t4 and not w4:\n                sample_t4_not_w4.append({\"n\": n, \"edges\": edges,\n                                         \"source\": \"sample-union-of-4-cycles\",\n                                         \"nodes_searched\": nodes})\n            if w4 and not t4:\n                sample_w4_not_t4.append({\"n\": n, \"edges\": edges,\n                                         \"source\": \"sample-union-of-4-cycles\"})\n        st[\"sec\"] = round(time.time() - t0, 3)\n        rand_stats[str(n)] = st\n        d = dict(st)\n        d[\"n\"] = n\n        d[\"part\"] = \"random-sample\"\n        print(\"PROGRESS: \" + json.dumps(d, ensure_ascii=False), flush=True)\n\n    elapsed = round(time.time() - t_start, 3)\n    if t4_not_w4:\n        result = \"refutes\"\n    elif cap_hits:\n        result = \"inconclusive\"\n    else:\n        result = \"supports\"\n\n    out = {\n        \"result\": result,\n        \"bound\": (\"exhaustive: all simple graphs 4<=n<=7 (networkx.graph_atlas_g, complete); \"\n                  \"supplementary sample: n=8,9,10 (NOT exhaustive)\"),\n        \"strategy\": (\"atlas enumeration + complete backtracking over consistent sets of \"\n                     \"directed 4-cycles (most-constrained vertex first)\"),\n        \"scaling\": {\"per_n_atlas\": {str(k): stats[k] for k in sorted(stats)},\n                    \"random_sample\": rand_stats,\n                    \"total_sec\": elapsed},\n        \"checked\": {\n            \"atlas_graphs_4_7\": tot[\"graphs\"],\n            \"atlas_t4_true\": tot[\"t4\"],\n            \"atlas_w4_true\": tot[\"w4\"],\n            \"atlas_connected\": tot[\"conn\"],\n            \"atlas_connected_t4\": tot[\"conn_t4\"],\n            \"atlas_connected_bridgeless_t4\": tot[\"conn_bridgeless_t4\"],\n            \"atlas_t4_not_w4\": len(t4_not_w4),\n            \"atlas_w4_not_t4\": len(w4_not_t4),\n            \"atlas_cap_hits\": len(cap_hits),\n            \"sample_trials\": sum(rand_stats[str(n)][\"trials\"] for n in (8, 9, 10)),\n            \"sample_t4_not_w4\": len(sample_t4_not_w4),\n            \"sample_w4_not_t4\": len(sample_w4_not_t4),\n            \"sample_cap_hits\": sum(rand_stats[str(n)][\"cap_hits\"] for n in (8, 9, 10)),\n        },\n        \"atlas_counts_by_n\": {str(k): v for k, v in sorted(n_seen.items())},\n    }\n    if sample_t4_not_w4 or sample_w4_not_t4:\n        out[\"sample_findings\"] = {\"sample_t4_not_w4\": sample_t4_not_w4[:20],\n                                  \"sample_w4_not_t4\": sample_w4_not_t4[:20]}\n    if result == \"refutes\":\n        ce = min(t4_not_w4, key=lambda r: (r[\"n\"], len(r[\"edges\"])))\n        out[\"counterexample\"] = {\n            \"n\": ce[\"n\"],\n            \"edges\": ce[\"edges\"],\n            \"connected\": ce[\"connected\"],\n            \"bridgeless\": ce[\"bridgeless\"],\n            \"why_no_orientation\": (\"complete backtracking over all consistent sets of \"\n                                   \"directed 4-cycles found none (nodes searched: %d)\"\n                                   % ce[\"nodes_searched\"]),\n        }\n        out[\"counterexamples_all\"] = t4_not_w4[:20]\n    print(\"REPRO_RESULT: \" + json.dumps(out, ensure_ascii=False), flush=True)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+        },
+        "why": "写 4-圈类比 (T4)/(W4) 的穷举扫描脚本：n<=7 全图册完备 + n=8..10 抽样，完备回溯判 (W4)"
+      },
+      "result": {
+        "tool": "fs.write",
+        "ok": true,
+        "data": {
+          "path": "code/exp/exp-000008.py",
+          "bytes": 14207,
+          "sha256": "6e9b844713141654ae924ae47ff8dfdb0a6c3ee899cef3e42b448f776ba60934",
+          "created": true
+        },
+        "error": "",
+        "meta": {
+          "path": "code/exp/exp-000008.py",
+          "bytes": 14207,
+          "created": true
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 51200,
+        "prompt_cache_miss_tokens": 3474,
+        "tokens_in": 54674,
+        "tokens_out": 33642,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001149"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "REPRO_RESULT|PROGRESS|^def |exhaustive",
+          "path": "code/exp/exp-000008.py",
+          "limit": 60
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "REPRO_RESULT|PROGRESS|^def |exhaustive",
+          "path": "code/exp/exp-000008.py",
+          "matches": [
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 21,
+              "text": "Supplementary (NOT exhaustive, reported separately): seeded random graphs on"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 24,
+              "text": "Output: one PROGRESS line per n; final line  REPRO_RESULT: {...}"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 36,
+              "text": "def cycles4(n, edges):"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 51,
+              "text": "def t4_check(n, cycs):"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 58,
+              "text": "def build_candidates(n, cycs):"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 83,
+              "text": "def decide_w4(n, cycs):"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 146,
+              "text": "def witness_is_valid(n, edges, witness):"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 165,
+              "text": "def is_bridgeless(G):"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 176,
+              "text": "def main():"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 240,
+              "text": "print(\"PROGRESS: \" + json.dumps(d, ensure_ascii=False), flush=True)"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 242,
+              "text": "# ---- supplementary (NOT exhaustive) random sample on n = 8,9,10 ----"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 327,
+              "text": "print(\"PROGRESS: \" + json.dumps(d, ensure_ascii=False), flush=True)"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 339,
+              "text": "\"bound\": (\"exhaustive: all simple graphs 4<=n<=7 (networkx.graph_atlas_g, complete); \""
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 340,
+              "text": "\"supplementary sample: n=8,9,10 (NOT exhaustive)\"),"
+            },
+            {
+              "path": "code/exp/exp-000008.py",
+              "line": 378,
+              "text": "print(\"REPRO_RESULT: \" + json.dumps(out, ensure_ascii=False), flush=True)"
+            }
+          ],
+          "lines": [
+            "code/exp/exp-000008.py:21: Supplementary (NOT exhaustive, reported separately): seeded random graphs on",
+            "code/exp/exp-000008.py:24: Output: one PROGRESS line per n; final line  REPRO_RESULT: {...}",
+            "code/exp/exp-000008.py:36: def cycles4(n, edges):",
+            "code/exp/exp-000008.py:51: def t4_check(n, cycs):",
+            "code/exp/exp-000008.py:58: def build_candidates(n, cycs):",
+            "code/exp/exp-000008.py:83: def decide_w4(n, cycs):",
+            "code/exp/exp-000008.py:146: def witness_is_valid(n, edges, witness):",
+            "code/exp/exp-000008.py:165: def is_bridgeless(G):",
+            "code/exp/exp-000008.py:176: def main():",
+            "code/exp/exp-000008.py:240: print(\"PROGRESS: \" + json.dumps(d, ensure_ascii=False), flush=True)",
+            "code/exp/exp-000008.py:242: # ---- supplementary (NOT exhaustive) random sample on n = 8,9,10 ----",
+            "code/exp/exp-000008.py:327: print(\"PROGRESS: \" + json.dumps(d, ensure_ascii=False), flush=True)",
+            "code/exp/exp-000008.py:339: \"bound\": (\"exhaustive: all simple graphs 4<=n<=7 (networkx.graph_atlas_g, complete); \"",
+            "code/exp/exp-000008.py:340: \"supplementary sample: n=8,9,10 (NOT exhaustive)\"),",
+            "code/exp/exp-000008.py:378: print(\"REPRO_RESULT: \" + json.dumps(out, ensure_ascii=False), flush=True)"
+          ],
+          "total": 15,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 15,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 0
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 53760,
+        "prompt_cache_miss_tokens": 1863,
+        "tokens_in": 55623,
+        "tokens_out": 370,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001149"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "verify.run_experiment",
+        "args": {
+          "claim": "设 G 是 4≤n≤7 的简单无向图；若 G 的每个顶点都属于 G 的某个 4-圈（T4），则 G 存在一个定向 D 使其每个顶点都属于 D 的某个有向 4-圈（W4）。",
+          "claim_key": "4cycle-t4-implies-w4-n7",
+          "script_path": "code/exp/exp-000008.py",
+          "params": {
+            "n_range": "4..7",
+            "graph_source": "networkx.graph_atlas_g (complete for n<=7)",
+            "supplementary_non_exhaustive": "seeded random sample n=8,9,10",
+            "also_decided": "W4 => T4 (trivial direction) checked on same graph set"
+          },
+          "method": "exhaustive_search",
+          "timeout": 240,
+          "certificate": {
+            "kind": "enumeration_bound"
+          },
+          "search_bound": {
+            "space": "all simple graphs on 4<=n<=7 from networkx.graph_atlas_g (complete for n<=7): 11+34+156+1044 = 1245 graphs",
+            "algorithm": "enumerate all 4-cycles; per-vertex candidate cyclic orientations; complete backtracking over candidate assignments with witness validation"
+          },
+          "design": "遍历 networkx.graph_atlas_g() 中 4≤n≤7 的全部简单图（该图册对 n≤7 完备，1245 个）。对每个图：枚举所有 4-圈（按顶点四元组寻找无弦要求的任意 4-圈路径），(T4) 逐顶点判定是否存在含它的 4-圈；(W4) 用完备回溯：每个顶点选取其所属某个 4-圈的循环定向作为候选，回溯检查定向一致性（同一对边不相容则回溯），找到一个一致赋值即 W4 成立；穷尽所有候选赋值都不一致则 W4 不成立。找到 W4 见证时用 witness_is_valid 复核（每条弧一致、每个顶点确有有向 4-圈）。另对 T4 成立且 W4 不成立的图逐个记录为反例并输出最小者。",
+          "enumeration": "搜索空间为 n=4..7 的全部简单无向图（graph_atlas_g 完备），按 n 逐个全数处理，不抽样、不剪除同构类以外的任何对象；W4 判定的剪枝仅为「同一条边被赋两个相反方向 ⇒ 该候选分支无解」，不影响完备性（任何合理定向必与某候选集合相容）。边界：n<4 无 4-圈（平凡 T4 假），不计入；n=7 是穷举上界，n≥8 只有随机采样（另报、不计入穷举）。",
+          "exhaustive": true,
+          "search_space": "n=4..7 的全部简单图（graph_atlas_g 完整图册）：n=4 有 11 个、n=5 有 34 个、n=6 有 156 个、n=7 有 1044 个，共 1245 个",
+          "kind": "theorem"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "verify.run_experiment",
+        "ok": true,
+        "data": {
+          "experiment_id": "000010",
+          "recorded": true,
+          "result": "refutes",
+          "evidence_kind": "cross_check",
+          "negation_kind": "disproved",
+          "exit_code": 0,
+          "runtime_sec": 2.579,
+          "code_hash": "6e9b844713141654ae924ae47ff8dfdb0a6c3ee899cef3e42b448f776ba60934",
+          "report_path": "out/experiments/000010/exhaustion.md",
+          "report_sha256": "c4f95643ec4f8a6a29457ed03bf0ae4b0d4246bc2c85ffe713a797560d23aad1",
+          "report_bytes": 2063,
+          "report_blocks": {
+            "design": 300,
+            "enumeration": 185,
+            "environment": 44
+          },
+          "report_problems": [],
+          "proof_manuscript": "manuscripts/E/e-proof-000005.md",
+          "manuscript_sha256": "dd087be0a6444cbeb36ec5ff282bb0ac48660e879dfc4155f5b2f8edc74a5750",
+          "manuscript_proof_sha256": "75254c4547d26a4831471f0e1d3a336d665891f1f20963010c201da845b57e92",
+          "manuscript_problems": [],
+          "numeric_manuscript": "",
+          "numeric_manuscript_sha256": "",
+          "numeric_manuscript_problems": [],
+          "signed_by": "",
+          "proof_authors": [
+            "E"
+          ],
+          "notes": "[run] exit_code=0，runtime=2.579s，脚本 code/exp/exp-000008.py（sha256 6e9b844713141654ae924ae47ff8dfdb0a6c3ee899cef3e42b448f776ba60934）\n[stdout] PROGRESS: {\"graphs\": 11, \"t4\": 3, \"w4\": 3, \"t4_and_w4\": 3, \"t4_not_w4\": 0, \"w4_not_t4\": 0, \"connected_t4\": 3, \"connected_t4_not_w4\": 0, \"max_nodes\": 2, \"sec\": 0.001, \"n\": 4, \"atlas_count\": 11} PROGRESS: {\"graphs\": 34, \"t4\": 8, \"w4\": 8, \"t4_and_w4\": 8, \"t4_not_w4\": 0, \"w4_not_t4\": 0, \"connected_t4\":…",
+          "reason": "实验给出反例 ⇒ disproved（已证否，且反例已登记）",
+          "conjecture_ledger": {
+            "conjecture_id": "000016",
+            "statement": "设 G 是 4≤n≤7 的简单无向图；若 G 的每个顶点都属于 G 的某个 4-圈（T4），则 G 存在一个定向 D 使其每个顶点都属于 D 的某个有向 4-圈（W4）。",
+            "negation_statement": "",
+            "form": "universal",
+            "testable": {},
+            "origin": "experiment:000010",
+            "status": "refuted",
+            "experiment_ids": [
+              "000010"
+            ],
+            "proof_experiment_id": "",
+            "counterexample_experiment_id": "000010",
+            "refusal_ref": "",
+            "promoted_to": {},
+            "known_lit_id": "",
+            "withdraw_reason": "",
+            "notes": "E 的实验 exp:000010（refutes）落地时自动记账：命题正文逐字是这一行的 `claim`，证据是同一行的读数",
+            "created_at": "2026-12-23T10:42:37+08:00",
+            "updated_at": "2026-12-23T10:42:37+08:00",
+            "created_by": "agent-E-E-4cycle-1",
+            "updated_by": "agent-E-E-4cycle-1",
+            "registered_stmt_id": "",
+            "duplicate": false,
+            "ok": true
+          },
+          "d_handoff": {
+            "checked": true,
+            "state": "cleared",
+            "key": "d-handoff@000016",
+            "item_id": "",
+            "owner": "",
+            "owner_instance": "",
+            "owner_known": false,
+            "owner_source": "",
+            "owner_why": "",
+            "reason": "猜想 000016 已是 refuted（不再值得递交）",
+            "problems": []
+          },
+          "v_sign": {
+            "checked": true,
+            "state": "waiting",
+            "label": "待签",
+            "delivered": false,
+            "why": "这一份正文还没有一份能算数的签（state=unsigned）：这一版（75254c4547d2…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差",
+            "channel": "",
+            "ledger": "",
+            "verification_id": "",
+            "verdict": "",
+            "sha": "75254c4547d26a4831471f0e1d3a336d665891f1f20963010c201da845b57e92",
+            "judged": false,
+            "standing": {
+              "checked": true,
+              "state": "unsigned",
+              "body_state": "present",
+              "votes": 0,
+              "need": 3,
+              "votes_source": "none",
+              "sha": "75254c4547d26a4831471f0e1d3a336d665891f1f20963010c201da845b57e92",
+              "statement_id": "",
+              "proof_no": 1,
+              "credential": {
+                "path": "",
+                "artifact_sha": "",
+                "at": "",
+                "verification_id": "",
+                "review_call": "",
+                "recomputable": false,
+                "problem": "",
+                "found": false,
+                "tier": "",
+                "got": 0,
+                "why": "",
+                "manuscript": {
+                  "checked": false,
+                  "matched": false,
+                  "path_matched": false,
+                  "sha_matched": false,
+                  "sign_path": "",
+                  "effective_path": "",
+                  "ledger_path": "",
+                  "target_path": "",
+                  "target_sha": "",
+                  "code": "",
+                  "why": ""
+                },
+                "sign_statement_id": "",
+                "anchor": {
+                  "used": false,
+                  "checked": false,
+                  "owned": false,
+                  "path": "",
+                  "manuscript_id": "",
+                  "why": ""
+                },
+                "body_backing": {
+                  "checked": false,
+                  "state": "unchecked",
+                  "row_found": false,
+                  "row_kind": "",
+                  "row_shas": [],
+                  "artifact_sha": "",
+                  "why": ""
+                }
+              },
+              "evidence": {
+                "rows": 0,
+                "covering": 0,
+                "last_row": {},
+                "axis": "",
+                "verdict": "",
+                "fault_kind": "",
+                "kind_source": "",
+                "fault_at": "",
+                "void_rows": 0,
+                "last_call": "",
+                "secretary_unjudged": false,
+                "secretary_fault": false
+              },
+              "filed": null,
+              "abandoned": null,
+              "filed_why": "没有 store ⇒ 入册/放弃这两格都没查成（不是「没收录」）",
+              "body_why": "正文取自调用方给的那一段（190 字）",
+              "why": "这一版（75254c4547d2…）没有任何台账行 ⇒ 一次都没送过 V（真的没审）",
+              "sign_manuscript_mismatch": false,
+              "sign_then_fault": false
+            },
+            "pending": {},
+            "manuscript": {
+              "found": false,
+              "signed": false,
+              "verdict": "",
+              "streak": 0,
+              "need": 0,
+              "proof_sha256": "",
+              "at": "",
+              "signer": "",
+              "ledger": "",
+              "statement_id": "",
+              "mark": "",
+              "problem": "",
+              "manuscript_id": "",
+              "manuscript_key": "000005",
+              "identity_state": "unmatched",
+              "identity_why": "",
+              "state": "unsigned",
+              "checked": true,
+              "sha_matches": null,
+              "body_mismatch": false,
+              "body_sha256": "75254c4547d26a4831471f0e1d3a336d665891f1f20963010c201da845b57e92",
+              "withdrawn": false,
+              "why": "手稿里没有 V 签块（这一份还没签）",
+              "path": "manuscripts/E/e-proof-000005.md"
+            }
+          },
+          "v_sign_hint": "派 V 审这一份（`framework_summon` 形状：`role=\"V\"`，`task` 写清「审这一份证明稿 manuscripts/E/e-proof-000005.md」与要审什么）—— 拿到 V 签才算交差；派不出去（深度 / 边）就照实写进回报",
+          "next_action": {
+            "tool": "framework_summon",
+            "shape": "summon",
+            "role": "V",
+            "task": "审这一份证明稿 manuscripts/E/e-proof-000005.md（稿号 000005，正文 sha 75254c4547d2…）：判它成立/不成立，给出逐条 findings 与结论；拿到签才算 E 这一趟交差",
+            "manuscript": "manuscripts/E/e-proof-000005.md",
+            "manuscript_id": "000005"
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 54656,
+        "prompt_cache_miss_tokens": 2471,
+        "tokens_in": 57127,
+        "tokens_out": 4197,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001149"
+    },
+    {
+      "index": 5,
+      "shape": "summon",
+      "payload": {
+        "role": "V",
+        "action": "",
+        "params": {
+          "proof_manuscript": "manuscripts/E/e-proof-000005.md",
+          "readonly_facts": {
+            "experiment_id": "000010",
+            "result": "refutes",
+            "exit_code": 0,
+            "method": "exhaustive_search",
+            "exhaustive": true,
+            "code_path": "code/exp/exp-000008.py",
+            "code_hash": "6e9b844713141654ae924ae47ff8dfdb0a6c3ee899cef3e42b448f776ba60934",
+            "report_path": "out/experiments/000010/exhaustion.md",
+            "report_sha256": "c4f95643ec4f8a6a29457ed03bf0ae4b0d4246bc2c85ffe713a797560d23aad1",
+            "search_space": "n=4..7 的全部简单图（networkx.graph_atlas_g，1245 个），逐一全数处理"
+          },
+          "why": "E 的穷举稿必须拿到 V 的签才能交差（收工门按签拦）",
+          "brief": "V 审 E 的 4-圈穷举证明稿 000005",
+          "name": "V-4cycle-1"
+        },
+        "why": "",
+        "task": "审这一份证明稿 manuscripts/E/e-proof-000005.md（稿号 000005，正文 sha 75254c4547d2…）。对象是 E 的穷举实验 exp:000010：判定「4≤n≤7 的简单图中，(T4) 每个顶点在某个 4-圈中 ⇒ (W4) 存在定向使每顶点在有向 4-圈中」为假（result=refutes，反例最小者在该稿中）。请按穷举证据的七项机械会审逐项查（程序是否在、报告 out/experiments/000010/exhaustion.md 三块是否齐、搜索空间与代码对不对得上、剪枝理由、边界、是否真穷尽、类别格），给两态结论（成立/有毛病）落 verifications/pending/ 或对应台账；如判有毛病，请指到 defect_step 具体缺陷。不带 statement_id：这一条还没在 B 处登记号。"
+      },
+      "result": {
+        "summoned": "V",
+        "action": "",
+        "review_dispatch": {
+          "applies": true,
+          "allowed": true,
+          "checked": true,
+          "rel": "manuscripts/E/e-proof-000005.md",
+          "rel_source": "params",
+          "writer_instance_code": "t-001149",
+          "writer_task_id": "t-001149",
+          "writer_owner": "agent-E-E-4cycle-1",
+          "writer_source": "claims",
+          "identity_conflict": "",
+          "mine_instance_code": "t-001149",
+          "same_instance": true,
+          "same_task": true,
+          "unattributed": false,
+          "dispatched_by": "",
+          "refused": "",
+          "why": "`manuscripts/E/e-proof-000005.md` 的写者实例码就是本趟（t-001149） ⇒ 放行（动作号只作记录）",
+          "candidates": [
+            "manuscripts/E/e-proof-000005.md"
+          ]
+        },
+        "ok": true,
+        "task_id": "t-001152",
+        "status": "running",
+        "outcome": null,
+        "refusal_reason": null,
+        "preemptible": true,
+        "dispatched": [
+          "t-001152"
+        ],
+        "running": [
+          "t-001152"
+        ],
+        "detail": "还在跑：本步先不等（可抢占）。它回来之后结论会在你下一次被问之前以【子代理返场】投给你 —— 不要因为 status=running 就重派；收工会被拒到它回齐",
+        "roster_considered": true,
+        "roster_name": "V1",
+        "秘书": {
+          "alarms": [],
+          "fail_open": false,
+          "wash": {
+            "checked": true,
+            "washed": false,
+            "refused": "",
+            "reason": ""
+          },
+          "changes": [],
+          "surface_fit": {
+            "checked": false,
+            "fits": null,
+            "paths": [],
+            "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+            "shape": "summon",
+            "reach": {
+              "checked": true,
+              "verdict": "unknown",
+              "hops": [],
+              "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+            }
+          },
+          "reach_fit": {
+            "checked": true,
+            "verdict": "unknown",
+            "hops": [],
+            "reason": "没给动作名 ⇒ 判不了这一维（不适用不是通过）"
+          },
+          "assessment": {
+            "decision": "可派",
+            "reason": "这一条没点名具体动作（role 级派活）⇒ 不拿动作表去卡它；角色存在性由预筛管",
+            "basis": [
+              "specs/<role>.py 的动作表",
+              "tasks: 同 key 的既有终态行",
+              "没点名动作 ⇒ 动作表那一格不适用"
+            ],
+            "duplicates": [],
+            "alarms": [],
+            "novel": false,
+            "surface": {
+              "checked": false,
+              "fits": null,
+              "paths": [],
+              "reason": "（没给动作） 不是 fs 动作 ⇒ 面这一维不适用（不适用不是通过）",
+              "shape": "summon",
+              "reach": {
+                "checked": true,
+                "verdict": "unknown",
+                "hops": [],
+                "reason": "角色 '' 不在能力表里（['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'L', 'M', 'V']）⇒ 判不了"
+              }
+            },
+            "judge": {
+              "checked": false,
+              "reason": "预筛没有报警、也没有重复候选 ⇒ 不必判断"
+            },
+            "engaged": false,
+            "seq": 2
+          }
+        },
+        "可退役": [
+          {
+            "task_id": "t-001152",
+            "role": "V",
+            "branch": "active",
+            "reading": {
+              "items_open": 0,
+              "items_open_ids": [],
+              "items_open_expects": {},
+              "items_open_states": {}
+            }
+          }
+        ],
+        "新消息": [
+          {
+            "板": "- （新）[t-001153] notice·要一个回执 来自 V：E 收：V 这一趟：用户叫停（开关文件 D:\\Incubator\\temp\\pptrework\\STOP-REPAIR4；`by=?`、`reason=user`）：第 10 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle-repair4`"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-001153] notice·要一个回执 来自 V：E 收：V 这一趟：用户叫停（开关文件 D:\\Incubator\\temp\\pptrework\\STOP-REPAIR4；`by=?`、`reason=user`）：第 10 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle-repair4`"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名，父是 D 就写 D）+ 收方 V（穷举那一档送审）；形态：`experiments` 行 + `out/exp-logs/exp-<实验号>.log` + 穷举的 `out/experiments/<实验号>/exhaustion.md` + `manuscripts/E/e-num-<E稿号>.md`；可核字段：`experiments.experiment_id` / `experiments.method` / `experiments.result` / `experiments.exit_code` / `experiments.artifact_paths` / `experiments.counterexample`；算做完：每个断言都有一条 `result` ∈ supports / refutes / inconclusive 且 `exit_code` 是真实值；`refutes` 带非空 `counterexample`；穷举三件套（搜索空间 / 穷尽的判据 / 边界处理）齐、且 V 的签读到。\n我在本条线上的位置：数值实验：把一条断言变成可复现的实验或反例",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000117 B→M：i-000004 第二轮：三条 apply 均被幂等闸判 unchanged（闸读 proof_sha256 字段），无合规通路，已查明并如实回报\n- 000118 M→G：派活：G（派活：repair3 收尾（不要开新写作，只做最小修订）。请先读 data/review_findings.json 里 finding_id 000004（warning）、000005（info）、000006（warning）的原文，以及盘上 out/package/main.tex、out/package/main.pdf、out/package/COMPILE-RECEIPT.json、out/package/ACCEPTANCE.md。\n\n【改动 1（finding 000004）】main.tex 第 100 行「This proposition is first stated here.」与第 160 行「This lemma is first stated here.」是 prop:WT 与 lem:density 的 \\begin{proof} 环境首句的台账/过程性元话语，删掉这两句（proof 直接以 (1) 开头），与其余三个 proof 体例一致。只删这两句，不动任何数学陈述。\n\n【改动 2（finding 000005）】def:sct 首句「The strongly connected tournament on three vertices, denoted by $\\Kcyc$, is the directed $3$-cycle.」引入未定义术语与未再使用的记号。按 H 的最小改法改为：「A \\emph{directed $3$-cycle} is a directed cycle on three vertices (the strongly connected tournament on three vertices).」然后删去全文未再使用的 \\newcommand{\\Nbd}{N}（约第 19 行）、\\newcommand{\\Kcyc}（约第 21 行）及其唯一使用处 $\\Kcyc$（第 66 行 def:sct 内），以及全文未使用的 \\newtheorem{openproblem}（它独立计数，删掉不影响其它定理编号；删前先 fs.search 确认确实没有任何 \\begin{openproblem} 使用）。若发现 \\Nbd / \\Kcyc 其实在别处还有引用，就不要删、如实报告。\n\n【禁止】不许改 math 正文、定理/引理陈述内容、\\label、引用键、\\cite，不许动 data/*.json 与 out/package/MAPPING.json、不许手改回执；不要用 fs.write 整篇重写 main.tex，用 fs.edit 锚定替换逐处改。\n\n【改完】调 doc.paper_compile 重编 out/package/main.pdf（这必须由你来做），记下新的 COMPILE-RECEIPT.json：新的 tex_sha256、pdf_bytes、pdf_sha256、pages。\n\n【刷新 ACCEPTANCE.md（finding 000006）】按新回执与盘上现读（fs.stat main.tex / main.pdf）更新 out/package/ACCEPTANCE.md 里所有版本类读数：把旧的 pdf_bytes=253370 改成新值（repair2 时是 253682，现以你新编出来的为准），把 pdf_sha256 / tex_sha256（旧 a3be4f62…）/ pages 全部对齐新回执，并在文件里注明「2026-12-23 repair3：按 H findings 000004/000005 最小改并重编，读数刷新」。确认 253370 不再出现在文件里。\n\n【回报】请在 final 里给出：新 main.tex 的 sha256（全文 64 位）、新 main.pdf 的 sha256 与 bytes、回执 pages、COMPILE-RECEIPT 里 tex_sha256 是否与盘上 main.tex 一致（receipt_matches_tex）、你改了 main.tex 的哪几处（行号 + 改前/改后）、ACCEPTANCE.md 改了哪几处。另请在你这趟里按 G 的流程把现行 out/package/main.tex 送 H 复审（H.review 或 H.verify_fixes，对现行新 sha），把 H 对 findings 000004/000005/000006 的判词（fixed / 仍 open）带回来。）\n- 000119 M→B：repair4 第1步：000065/67/68 顶层 proof_text 换新 F 稿（F000014/F000012/F000016）\n- 000120 M→G：派活：G（派活：repair4 第 2 步（只重写论文对应表并重编，不改论文正文）：用 doc.write_mapping 按 C 000009 的顺序重写 out/package/MAPPING.json。rows 顺序 = path_order = [000071,000003,000005,000022,000047,000049,000072,000064,000065,000066,000067,000068]；definition 行 def:oriented→stmt:000071、def:regular→stmt:000072；五条证明行 proof_no=2 且 evidence_path 指向新 F 稿（000064=F000009、000065=F000014、000066=F000013、000067=F000012、000068=F000016），其余字段按台账现算。要求 problems=0（definition_coverage blocking=false、mapping_two_pointer_split=0、mapping_order_off_path=0、unresolvable=0、md 与 json 一致）。过闸后立刻 doc.paper_compile 重编（main.tex 不应变，应仍 39816 B sha 8d1a7356…）。若 doc.write_mapping 被闸拒（例如 statements 000065/67/68 顶层 proof_text 仍含旧 000002/000053 ⇒ two_pointer_split），把拒信原话与读数逐字带回，不要手改 MAPPING.json、不要改正文、不要改回执。若重编后 main.pdf 字节/sha 变了，更新 out/package/ACCEPTANCE.md 的 P13/交付物/pdf_bytes/pdf_sha/tex_sha/页数/时间并标注 repair4。回执给出：write_mapping 的 problems 明细、MAPPING.json 新 sha、paper_compile 回执的 tex_sha256/pages/pdf_bytes/pdf 新 sha、main.tex 的 size+sha 是否仍 39816/8d1a…。）\n- 000121 M→H：派活：H（派活：repair4 第 3 步（只读重审，不改一字）：对当前盘上 out/package/main.tex（sha 8d1a73562986890200ff6a75626fe300429fd7488571cf931a8e7a4e13a5843d，39816 B）重跑 review.verify_fixes，逐条复核 findings 000004 / 000005 / 000006 是否 fixed/closed（盘上 000005 的 def:sct 改写与记号清理、000006 的 ACCEPTANCE 更新都已落地），再用 review.report 给出结论「成立」，并确保 documents.000002 的 review 当前 sha 钉在盘上这份 main.tex 的 sha、没有 open/blocking finding 残留。若复核中任何一条仍不满足，把不满足的原文与位置逐字带回，不要判 fixed。回执给出：verify_fixes 对 000004/000005/000006 的逐条状态、review.report 的 verdict、documents.000002 的 reviewed sha、剩余 open/blocking finding 数。）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 56192,
+        "prompt_cache_miss_tokens": 4197,
+        "tokens_in": 60389,
+        "tokens_out": 831,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001149"
+    }
+  ],
+  "final": "E 这一趟：用户叫停（开关文件 D:\\Incubator\\temp\\pptrework\\STOP-REPAIR4；`by=?`、`reason=user`）：第 6 步之后收工。已经做过的事都留在台账与盘上；要看这一趟做了什么用 `agentflow --root D:\\Incubator\\projects\\triangle runs`，要接着跑用 `agentflow --root D:\\Incubator\\projects\\triangle run-agent --resume --task \"<接着做什么>\" --sid triangle-repair4`",
+  "evidence": [],
+  "stop_reason": "stop_file",
+  "bad_json": 0,
+  "blocked_remaining": {
+    "checked": false,
+    "blocked": [],
+    "blocked_items": [],
+    "why": "stop_file",
+    "reason": "这一趟还没落台账号 ⇒ 剩余任务翻不了（没查成）"
+  },
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 1,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 6,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-001153"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 1,
+  "monitor_turns": 0,
+  "wakes": 0,
+  "wake_ids": [],
+  "wake_events": [],
+  "clock_pumps": 11,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 1,
+      "items": [
+        {
+          "manuscript_id": "000005",
+          "manuscript": "manuscripts/E/e-proof-000005.md",
+          "label": "",
+          "family": "e-proof",
+          "producer_role": "E",
+          "producer_source": "artifacts",
+          "producer_instance": "E-4cycle-1",
+          "producer_actor": "agent-E-E-4cycle-1",
+          "producer_task_id": "t-001149",
+          "producer_instance_code": "t-001149",
+          "registered_at": "2026-12-23T10:42:37+08:00",
+          "sha": "75254c4547d26a4831471f0e1d3a336d665891f1f20963010c201da845b57e92",
+          "state": "waiting",
+          "state_label": "待签",
+          "signed": false,
+          "checked": true,
+          "why": "这一份正文还没有一份能算数的签（state=unsigned）：这一版（75254c4547d2…）没有任何台账行 ⇒ 一次都没送过 V（真的没审） ⇒ 派 V 审这一份、拿到签才算交差",
+          "waiting_sec": 1,
+          "waiting_text": "1 秒",
+          "next_action": {
+            "tool": "framework_summon",
+            "shape": "summon",
+            "role": "V",
+            "task": "审这一份证明稿 manuscripts/E/e-proof-000005.md（稿号 000005，正文 sha 75254c4547d2…）：判它成立/不成立，给出逐条 findings 与结论；拿到签才算 E 这一趟交差",
+            "manuscript": "manuscripts/E/e-proof-000005.md",
+            "manuscript_id": "000005"
+          },
+          "lifecycle_state": "active",
+          "lifecycle_checked": true,
+          "lifecycle_why": "没签、所属命题没退休 ⇒ 还能写"
+        }
+      ],
+      "why": "名下 1 份已登记、V 签还没到的稿：manuscripts/E/e-proof-000005.md（E，75254c4547d2…，等了 1 秒，待签）",
+      "problems": [],
+      "producer": "E",
+      "owner_task": "t-001149",
+      "owner_instance": "E-4cycle-1",
+      "owner_source": "roster",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [
+    "t-001152"
+  ],
+  "auto_submitted": [],
+  "auto_submitted_count": 0,
+  "still_unsubmitted": [
+    {
+      "manuscript_id": "000005",
+      "manuscript": "manuscripts/E/e-proof-000005.md",
+      "proof_no": 1,
+      "signed": false,
+      "signed_sha": "",
+      "current_sha": "75254c4547d26a4831471f0e1d3a336d665891f1f20963010c201da845b57e92",
+      "sha_matches": false,
+      "state": "unsigned",
+      "why": "未签 ⇒ 不入提交单（V 的颁发表里没有这一份现行的签）"
+    }
+  ],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [
+    "V"
+  ],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [
+    {
+      "kind": "summon",
+      "counted": true,
+      "task_id": "t-001152",
+      "role": "V",
+      "step": 5,
+      "status": "running",
+      "outcome": "",
+      "handoff_id": "",
+      "outputs": [
+        "t-001152",
+        "proof-000005",
+        "manuscripts/E/e-proof-000005.md"
+      ],
+      "disposition": ""
+    }
+  ],
+  "summons_total": 1,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 1,
+  "summon_consumption": {
+    "summons_total": 1,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 1,
+    "productions": [
+      {
+        "kind": "summon",
+        "counted": true,
+        "task_id": "t-001152",
+        "role": "V",
+        "step": 5,
+        "status": "running",
+        "outcome": "",
+        "handoff_id": "",
+        "outputs": [
+          "t-001152",
+          "proof-000005",
+          "manuscripts/E/e-proof-000005.md"
+        ],
+        "disposition": "unconsumed"
+      }
+    ],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p410",
+    "role": "E",
+    "prompt_sha256": "1a554b43ece7be07878f1f4898fcbd3fb0e6cb80ccb6f36afe049415f1ca3945",
+    "prompt_chars": 59800,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "WRITE_USAGE",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 5,
+    "tokens_in": 279924,
+    "tokens_out": 45713,
+    "usd": 0.074482,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 5,
+    "no_request_calls": 0,
+    "hit": 218880,
+    "miss": 61044,
+    "unknown_calls": 0,
+    "tokens_in": 279924,
+    "hit_rate": 0.7819,
+    "mismatched_calls": 0,
+    "saved_usd": 0.064351,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 392.0,
+  "end_ts": "2026-12-23T10:45:56+08:00",
+  "notes": [
+    "停机（优雅停）：这一次名下没有在跑的程序；另有 1 条账上没有 pid，停不了：D:\\Incubator\\_env\\lean470\\lean-4.7.0-windows\\bin\\lake.exe(pid 没读到)",
+    "停止通知沿边下发：1 条边；ack 才算传达到",
+    "收工时还有 1 项派出去的活没回来（t-001152）；已经又等了 5.0s，其中 1 项已由父的退场结算写成终态（outcome=cut_off_by_parent、settled_at_parent_exit=True：它们当时还在跑，结果未知 —— 不假装它们回来了）；退场前已给 1 项切了取消信号（t-001152），又等了 0.5s",
+    "缓存读数：命中 218880 / 未命中 61044 token，命中率 78.2%（5 次调用）；按 modelcost 口径估算可省 约 0.064351 美元",
+    "子产出处理读数：summons_total=1，consumed=0，waived=0，unknown=0，unconsumed=1；**没处理**的是 ['t-001152'] —— 拿到结果不等于处理了：在它之后留下任何指到它的效应（写台账 / 改计划 / 改猜想 / 写报告 / 再派活 / 折进结论 …），或者写 `not_consumed`（受控码 + 一句理由）如实声明不处理",
+    "有稿文件，但这一趟没有一份可提交 ⇒ 逐条理由见 still_unsubmitted",
+    "终态回报已落板：t-001155（框架通报；模型没填 notify）"
+  ],
+  "final_payload": {},
+  "task_id": "t-001149"
+}

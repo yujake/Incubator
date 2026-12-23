@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T10:38:51+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2632,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"repair4 第 1 步三笔 overwrite 都已执行（own.ingest_manuscript mode=apply, cells=[\\\"proof_text\\\"], conflict=\\\"overwrite\\\"），但回读结果与派活验收口径不完全一致，详见下。\\n\\n【三笔回执】\\n1) 000065 ← manuscripts/F/f-proof-000014.md：步 9 apply 回执 ok/filled（source ## 证明 sha d71cfc64…，conflict=overwrite 旧正文进 proof_history；sign_claim applied，pending ledger d71cfc64…#u-000044，等级现算 pre_theorem）；步 22 再 apply 回执 outcome=unchanged，target.before 的 proof_no=2、proof_text_sha256=d71cfc64（= 新 F 稿）。\\n2) 000067 ← manuscripts/F/f-proof-000012.md：步 5 apply 回执 ok/filled（source sha 0da77b79…，pending ledger 0da77b79…#u-000035）；步 24 再 apply 回执 unchanged，target.before proof_no=2、proof_text_sha256=0da77b79（= 新 F 稿）。\\n3) 000068 ← manuscripts/F/f-proof-000016.md：步 6 apply 回执 ok/filled（source sha 3817b6a5…，pending ledger 3817b6a5…#u-000050）；步 26 再 apply 回执 unchanged，target.before proof_no=2、proof_text_sha256=3817b6a5（= 新 F 稿）。\\n三笔均带 sign_claim applied、grade 现算 pre_theorem、path_group=2、manuscript_id 分别为 000014 / 000012 / 000016。\\n\\n【未通过的那一格】\\n用 table.list/table.get 回读 statements 行时读数在翻：000065 读到 proof_sha256=7068b31c 且顶层 proof_text 仍含 stmt:000002（步 20/21/23）；000068 读到 proof_sha256=2329f944、proof_text 含 stmt:000002/000053（步 11）；000067 读到 proof_sha256=3c22bab4、proof_text 首步含 stmt:000053（步 13）。步 19 对 000065 的 table.get 更直接：proof_no=2、proof_sha256=d71cfc64、proofs[proof_no=2] 的 text 是含 stmt:000071 的新稿，**但同一行的 proof_text 列仍是含 stmt:000002 的旧文**（bits.evidence.proof_process 已是新稿）。\\n⇒ 事实是：(a) 至少有两方在并发写这三行（同 sha 一读一变，步 19→20 之间 d71cfc64 变回 7068b31c）；(b) ingest 的 overwrite 落点体现为 proofs[proof_no=2] 与 proof_sha256，legacy 的顶层 proof_text 列在多次读里仍是旧文。故派活要求的「顶层 proof_text oldrefs=0 / newrefs>0」我**没能稳定复核到**。\\n\\n【守住边界】没动 000064/000066；没新开 F 稿；没手改 data/ 任何文件；没改论文正文；没有绕路用 fs.edit/table.update 去补写顶层 proof_text。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-103851-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 27, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "ae27bb6a2d76df4366f731f6c14594ef943e68151faffdb62fa3a2d21675ce3e",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-001144"
+}

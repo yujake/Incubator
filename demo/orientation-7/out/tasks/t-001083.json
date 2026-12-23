@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:56:56+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4144,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"主目标达成：stmt:000064 顶层 proof_sha256 已换成 08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e，proof_no=2，顶层 proof_text 已换成 manuscripts/F/f-proof-000009.md 的 ## 证明 正文（1572 字，含 stmt:000071，不含 stmt:000002），旧正文进 proof_history。一处未达成、如实报：行上的 derived_from 仍是旧值 [\\\"000002\\\",\\\"000003\\\",\\\"000005\\\",\\\"000022\\\"]（含已 abandoned 的 000002、缺 000071）—— statements 上没有这一格的写口；试的两条路一条被拒、一条落在旧行上不生效。\\n\\n【动作与回执（按序）】\\n1) own.ingest_manuscript(preview, manuscript=manuscripts/F/f-proof-000009.md, target_stmt_id=000064, cells=[\\\"proof_text\\\",\\\"dependencies\\\"]) → ok=false, refusal_reason=\\\"proof_text_exists_different\\\"（台账已有另一份正文，默认拒）。\\n2) 同 preview + conflict=overwrite → ok=true；manuscript.proof_sha256=08556f1e…；derived_write=[\\\"bits\\\",\\\"proof_no\\\",\\\"proof_sha256\\\",\\\"kind\\\",\\\"proofs\\\"]；依赖面 4 条（000005/000071/000003/000022），000002 被判 abandoned 拒。\\n3) own.ingest_manuscript(apply, conflict=overwrite, cells=[\\\"proof_text\\\",\\\"dependencies\\\"], path_group=2) → ok=true, written=true；pending_claim 认领 verifications/pending/08556f1e….jsonl#u-000032（already=true）；path_group_reading same_proof=true。但回读发现顶层 proof_text 仍是旧文（含 000002），proof_sha256 已是 08556f1e、proof_no=2。\\n4) table.update(statements 000064, patch={\\\"derived_from\\\":[…]}) → 被拒 statement_patch_key_not_allowed（只允许就地改 status/kind/quote_reason）。\\n5) own.register_statement(origin=own_result, kind=proposition, proof_manuscript=manuscripts/F/f-proof-000009.md, proof_text=<新正文>, derived_from=[\\\"000003\\\",\\\"000005\\\",\\\"000022\\\",\\\"000071\\\"], …) → ok=true, new_row=false, canonical_written=true；旧正文进 proof_history(sha e217f37e…)；review_standing=signed(u-000032), resign_required=false。副作用：proof_no 被重置为 1、manuscripts[\\\"1\\\"] 改指 f-proof-000009.md、bits.evidence.optimized_by_proof[\\\"1\\\"]=true；disps 的 derived_from 仍没被写进行上。\\n6) own.ingest_manuscript(apply, cells=[\\\"proof_text\\\"], conflict=overwrite, path_group=2) → ok=true, written=true；把 proof_no 摆回 2（正文 sha 相同，幂等）。\\n7) 最终 table.get 回读（第 27 步）。\\n\\n【stmt:000064 最终读数】\\n- proof_no ",
+ "payload_sha256": "a32fe930d9c9bb4c2d3a395297d04e86960cc50ab1b61ec74ed47066ce9ebc47",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-001083"
+}

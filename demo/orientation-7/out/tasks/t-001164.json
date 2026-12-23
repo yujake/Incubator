@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T11:02:54+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 4479,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"repair5 收尾：①②③④ 已落盘；⑤ 送 H 已做、open finding 已清，但 H 的 verdict 仍是 rejected（G1，门读错 claims 的 proof_location，与 main.tex 内容无关），documents.000002 的 reviewed_paper_sha256 也未钉到新 sha —— 如实报，两处都不是我能写的格。逐条读数：\\n\\n【1 两处 mapping_env_basis_missing】main.tex（39941 B，sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e）用 fs.edit 两处、各 1 replacement：① prop:WT 陈述句改为 “Then $G$ admits an orientation $D$ (Definition~\\\\ref{def:orientation}) in which every vertex of $G$ belongs to a directed $3$-cycle (Definition~\\\\ref{def:sct}) if and only if every vertex of $G$ lies in a triangle of $G$ (Definition~\\\\ref{def:triangle}).” —— 三个被 \\\\ref 的定义（env 6/4/3）都排在 prop:WT（第 92 行）之前；② lem:density 陈述句改为 “…an $n$-vertex simple undirected $k$-regular graph (Definition~\\\\ref{def:regular}), where …” —— def:regular 是第 2 节 env 7，排在它之前。数学陈述未改一字，未加过程元话语，未恢复 first-stated-here / Kcyc / Nbd（H fs.search 复核 total=0）。\\n\\n【2 对应表】走唯一写口 doc.write_mapping（project=\\\".\\\"，rows 12 行，path_order = C 000009 序 [000071,000003,000005,000022,000047,000049,000072,000064,000065,000066,000067,000068]；五条证明行按台账统一后写 proof_no=1）。前两次重跑分别报 mapping_two_pointer_split 2 → 1（台账 proof_sha 逐步对齐，非我改动），第三次重跑返回 **state=pass、problems=[]、rows=12、order.problems=[]**（“12 行与正文 12 个环境逐一对上，附录逐字一致”）；md_state=present、appendix_state=present，mapping_env_basis_missing 与 md_drifted 均清。MAPPING.json/MAPPING.md/mapping-appendix.tex 三份由该写口重渲染，未手改（新 MAPPING.json 的 sha 我没有现读，如实说未核）。\\n\\n【3 重编】doc.paper_compile（project=\\\".\\\"，10:54:58，pdflatex×2，exit_codes=[0,0]）：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e（= 盘上 main.tex 现行 sha，receipt_matches_tex 成立）、pdf_sha256=1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f、pdf_bytes=253796、pages=10。\\n\\n【4 ACCEPTANCE.md】按新回执改四处（fs.edit，一次一处）：header timeline 改为「2026-12-23 10:55 repair5 刷新」并写入新 tex_sha256/pages/pdf_bytes/pdf_sha256；P13 行整行按新回执刷新；结论摘要「论文交付物」行刷新（main.tex 39941 B sha 06bc77f2…、main.pdf 10 页 253796 B sha 1a6dfe81…、mapping state=",
+ "payload_sha256": "9d5c62dc4e61eca89a0a2ffdf9a766ff196fac7dc216f61e259180483e50605e",
+ "readings": {},
+ "role": "G",
+ "status": "done",
+ "task_id": "t-001164"
+}

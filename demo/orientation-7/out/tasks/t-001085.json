@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T10:00:22+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2747,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"i-000003 定点修复 5 条：2 条已是/已换成新正文，3 条被 ingest 幂等闸挡下（工具把 proof_sha256 字段当成了正文 sha）。\\n\\n逐条结果（own.ingest_manuscript mode=apply cells=[\\\"proof_text\\\"] conflict=\\\"overwrite\\\"）：\\n- 000064 ← manuscripts/F/f-proof-000009.md：ok / outcome=unchanged（「台账正文与稿同一 sha（幂等）」）。复核：statements.json:5488 的顶层 proof_text 已是新正文（含 stmt:000071，无 000002/000053）。\\n- 000065 ← manuscripts/F/f-proof-000014.md：ok / outcome=unchanged（同一理由）；显式加 path_group=2 重试仍 unchanged。复核：statements.json:5641（属 000065 行，stmt_id 在 5635）顶层 proof_text 仍含 stmt:000002；table.get 同读如此。**未修**。\\n- 000066 ← manuscripts/F/f-proof-000013.md：ok / written=true（真写：旧正文进 proof_history，proof_no 归到 2、proof_sha256=63c06956…）。复核：顶层 proof_text 已是 f-proof-000013 的正文（000072/000071/000003），无 000002/000053。**已修**。\\n- 000067 ← manuscripts/F/f-proof-000012.md：ok / unchanged。复核：statements.json:5930（属 000067 行，5924 起）顶层 proof_text 仍含 stmt:000053。**未修**。\\n- 000068 ← manuscripts/F/f-proof-000016.md：ok / unchanged。复核：statements.json:6065（属 000068 行，6059 起）顶层 proof_text 仍含 stmt:000002/000053。**未修**。\\n\\n复核读数（fs.search 于 data/statements.json，pattern \\\"proof_text\\\": \\\".*(stmt:000002|stmt:000053)）：命中行 215、5641、5930、6065；按 stmt_id 行号（000064@5482 / 000065@5635 / 000066@5771 / 000067@5924 / 000068@6059）对位，215 属别的命题，5641→000065、5930→000067、6065→000068 仍含旧号；5641/5930/6065 三条与 000064/000066 两条的分界清楚。没有新建 statements、没有动 V 签、没有改 proof_no/proof_sha256（除 000066 那一笔由 ingest 派生写：proof_no 3→2）。\\n\\n根因判断：ingest 的幂等判据比对的是行上 proof_sha256 字段（这三条早已指向新稿 sha：d71cfc64… / 0da77b79… / 3817b6a5…），而不是对实际 proof_text 正文求 sha —— 所以判成「同一 sha（幂等）」不覆盖；而顶部 proof_text 实文仍是旧 #1 正文。000066 当时 proof_sha256=10fb1461… 与稿的 63c06956… 不同，才走了真写。照这个判据，我这边没有别的正路可把 000065/000067/000068 的 proof_text 换掉（table.update 不收 proof_text；land_manuscript 不动命题行）。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-100022-001.json\", \"messages\": [], \"outcome\": \"ok\", \"status\": \"done\", \"steps\": 31, \"stop_reason\": \"final\", \"summons\": []}",
+ "payload_sha256": "c2dff5c0f7d228b938c629535e749755c87d322de9fd41227927267cf77e21f9",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-001085"
+}

@@ -1,0 +1,1929 @@
+{
+  "role": "H",
+  "task": "H：这一趟派给你的活是 —— repair5 复审（只读，不改一字）：对盘上现行 out/package/main.tex（39941 B，sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e）跑 review.verify_fixes，逐条复核 findings 000004 / 000005 / 000006 是否 fixed/closed —— 现盘应满足：正文中 first-stated-here 措辞 0 处、Kcyc / Nbd / openproblem 出现 0 处、out/package/ACCEPTANCE.md 版本读数已按 repair5 新回执刷新（tex_sha256=06bc77f2…、pages=10、pdf_bytes=253796、pdf_sha256=1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f，时间注 repair5）。然后用 review.report 给出判词「成立」、确认无 open/blocking finding 残留，并把 documents.000002 的 review 钉到现行 main.tex 的 sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e。若任一条仍不满足，逐字带回原文与位置，不许判 fixed。",
+  "steps": [
+    {
+      "index": 0,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "out/package/main.tex"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "out/package/main.tex",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 39941,
+          "mtime": "2026-12-23T10:51:32+08:00",
+          "mtime_epoch": 1797994292.378,
+          "link_target": null,
+          "sha256": "06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "size": 39941,
+          "sha256": "06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e"
+        },
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 0,
+          "calls": 3,
+          "step_index": 0
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 36992,
+        "prompt_cache_miss_tokens": 17351,
+        "tokens_in": 54343,
+        "tokens_out": 154,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 1,
+      "shape": "tool",
+      "payload": {
+        "name": "review.list_findings",
+        "args": {
+          "doc_id": "000002"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "review.list_findings",
+        "ok": true,
+        "data": {
+          "count": 7,
+          "findings": [
+            {
+              "finding_id": "000000",
+              "doc_id": "000002",
+              "kind": "dangling_dep",
+              "level": "warning",
+              "target": "section:3",
+              "message": "第 3 节开头用到的记号 (T) 在第 2 节从未定义，后文也不再出现，一个不在场的读者无法确定它指什么。",
+              "evidence": "fs.search(pattern=\"\\\\((T|W|S)\\\\)\", path=\"out/package/main.tex\") 共 8 条：第 85–86 行只定义了 (W) 与 (S)（第 88 行还写了「Clearly (S) implies (W)」），而 (T) 只在第 92 行出现一次（\"the equivalence (W) $\\\\Leftrightarrow$ (T)\"），全文无任何 (T) 的定义。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：现行 main.tex（sha256 a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d）第 83 行「For a graph $G$ we consider the three properties」下 itemize 三支：(W) 第 85 行、(S) 第 86 行、(T) 第 87 行「\\item[(T)] every vertex of $G$ lies in a triangle of $G$.」；第 93 行「the equivalence (W) $\\Leftrightarrow$ (T)」现在指得到定义。fs.search(pattern=\"\\(T\\)|three properties\", path=out/package/main.tex) 逐条核对。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000001",
+              "doc_id": "000002",
+              "kind": "scope_drift",
+              "level": "warning",
+              "target": "section:3",
+              "message": "正文 4 个定理类环境末尾各带一句「(This proposition/theorem/lemma is first stated here.)」，这是台账/过程性的元话语，不是数学陈述的一部分，且 statements 000064–000068 的 statement_full 里都没有这一句（5 个环境中只有 cor:W 没带，体例也不一致）。",
+              "evidence": "fs.search(pattern=\"first stated here\", path=\"out/package/main.tex\") 共 4 条：第 95 行 prop:WT 末「(This proposition is first stated here.)」、第 119 行 thm:strong 末「(This theorem is first stated here.)」、第 154 行 lem:density 末「(This lemma is first stated here.)」、第 190 行 thm:lower 末「(This theorem is first stated here.)」；读 statements 000064–000068 的 statement_full（table.list offset=63 limit=7）均无此括注；cor:W 的命题（第 185–187 行）也没有。数学内容本身与 statement_full 逐条一致（英译中对应），差只差这句括注。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：对现行 main.tex（sha256 a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d）fs.search(pattern=\"first stated here\", path=out/package, include=*.tex) 仅剩 2 条：第 100 行「This proposition is first stated here.」、第 160 行「This lemma is first stated here.」，两条都在 proof 环境内（prop:WT 与 lem:density 的 proof 首句）；prop:WT / thm:strong / lem:density / cor:W / thm:lower 五个陈述（第 95–97、146–149、187–189、199–203 行区段）内已无括注，与 statements 000064–000068 的 statement_full 一致。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000002",
+              "doc_id": "000002",
+              "kind": "unsupported_claim",
+              "level": "warning",
+              "target": "bibitem:ref:regdistinct",
+              "message": "\\bibitem{ref:regdistinct} 的标题与盘上原文首页不一致：正文写「On regular triangle-distinct graphs」，而 library/000003 的原文首页写「Searching for regular, triangle-distinct graphs」（arXiv:2401.10971v1, 19 Jan 2024）；同一行还同时挂了 arXiv 号与期刊 DOI，读者无法判断引的是哪一版。",
+              "evidence": "fs.read(library/000003/on-regular-triangle-distinct-graphs.txt, 第 1–30 行)：第 2 行标题为「Searching for regular, triangle-distinct graphs」，第 1 行「arXiv:2401.10971v1 [math.CO] 19 Jan 2024」；fs.search(pattern=\"\\\\\\\\bibitem\", path=\"out/package/main.tex\") 第 247 行给的是「On regular triangle-distinct graphs. arXiv:2401.10971, 2024. DOI: 10.1007/s40314-024-02854-9.」；table.list(literature) lit:000003 的 title 亦作「On regular triangle-distinct graphs」（与 arXiv 首页不符）。作者五人、年份 2024 对得上。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：对现行 main.tex（sha256 a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d）fs.search(pattern=\"\\\\bibitem\\{ref:regdistinct\\}\") 现读第 251 行为「\\bibitem{ref:regdistinct} Dragan Stevanovi\\'c, Mohammad Ghebleh, Gilles Caporossi, Ambat Vijayakumar, and Sanja Stevanovi\\'c. Searching for regular, triangle-distinct graphs. arXiv:2401.10971, 2024.」——标题与 library/000003/on-regular-triangle-distinct-graphs.txt 第 3 行「Searching for regular, triangle-distinct graphs∗」一致，期刊 DOI 已去掉。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000003",
+              "doc_id": "000002",
+              "kind": "dangling_dep",
+              "level": "info",
+              "target": "mapping:definition-rows",
+              "message": "对应表 7 条 definition 行的 citation_loc 指到 main.tex 自身的行号（53–56、57–60、61–64、65–68、69–72、73–76、77–80），而台账里这 7 行是 origin=external_lit（有 source_lit_id + page_range）；自指行号不能充作外部来源出处，且这 7 行没有像 5 条定理行那样给 citation_loc_reason。",
+              "evidence": "fs.read(out/package/MAPPING.json) 逐行：def:oriented/def:digraph/def:triangle/def:sct/def:independent/def:orientation/def:regular 的 citation_loc.file 都是 main.tex、line_range 为各自正文定义块；table.list(statements, offset=2, limit=4) 回：stmt:000002/000003/000004/000005 均 origin=external_lit, source_lit_id=000002, page_range=p.2/p.3；fs.read(library/000002/on-short-cycles-in-triangle-free-oriented-graphs.txt) 第 1–30 行确有「An orientation of a simple graph is referred to as an oriented graph」一句（p.2），说明来源页是可在盘上定位的。对照：5 条定理行的 citation_loc_reason 写明了「本稿自证命题…无外部引文位置」。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：现行 out/package/MAPPING.json 七条 definition 行的 citation_loc.file 均已改为 source-quotes.md（行段 8–11 / 12–15 / 16–19 / 20–23 / 24–27 / 28–31 / 32–35），不再自指 main.tex；fs.read(out/package/source-quotes.md) 确认该文件在盘上（34 行，sha256 4e24b30dcaf024a2b76ea4c723b289afb9f2caafc77e143005e78a315a4892b4），逐块给出 ledger 行（stmt:000002/000003/000005/000022/000047/000049/000053）、lit 与页码、ledger 引文与 library/ 抽取文本路径；5 条定理行仍保留 citation_loc_reason。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000004",
+              "doc_id": "000002",
+              "kind": "scope_drift",
+              "level": "warning",
+              "target": "section:3/proof-env-metadiscourse",
+              "message": "两条 proof 环境开头仍留有台账/过程性元话语「This proposition is first stated here.」（第 100 行）与「This lemma is first stated here.」（第 160 行），不是数学陈述的一部分，上一轮 finding 000001 记为 fixed 但只在陈述块内删净，proof 首句漏了这两条。",
+              "evidence": "fs.search(pattern=\"first stated here\", path=\"out/package/main.tex\") 现读返回 2 条：第 100 行「This proposition is first stated here.」与第 160 行「This lemma is first stated here.」，均在 prop:WT 与 lem:density 的 \\begin{proof} 环境内。findings 台账 review_findings 000001 的 resolution_note 自己也记着「仅剩 2 条：第 100 行…第 160 行…两条都在 proof 环境内」。其余四个定理类环境（thm:strong、cor:W、thm:lower、prop:WT 陈述块）已无此句。",
+              "status": "fixed",
+              "round": 3,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 4] H 显式复核 ⇒ fixed：现行 out/package/main.tex（sha256 8d1a73562986890200ff6a75626fe300429fd7488571cf931a8e7a4e13a5843d，39816 B）上 fs.search(pattern=\"first stated here\", path=\"out/package/main.tex\") 返回 0 条（total=0）；fs.read 现读：prop:WT 的 proof 首句为「(1) Let $G=(V,E)$ be a finite simple undirected graph. A set $\\{x,y,z\\}\\subseteq V$ of three distinct vertices is a triangle of $G$ if $xy,yz,zx\\in E$.」，lem:density 的 proof 首句为「(1) Let $G=(V,E)$ be an $n$-vertex simple undirected $k$-regular graph, where $n,k$ are positive integers and $k>n/2$.」——上一轮第 100、160 行的两句元话语已不在。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000005",
+              "doc_id": "000002",
+              "kind": "dangling_dep",
+              "level": "info",
+              "target": "section:2/def:sct",
+              "message": "定义 def:sct 的首句「The strongly connected tournament on three vertices, denoted by $\\Kcyc$, is the directed $3$-cycle.」引入了未定义的术语「strongly connected tournament」与记号 $\\Kcyc$；$\\Kcyc$ 与导言区的 \\newcommand{\\Nbd}{N} 全文均只在此处出现过一次、此后再未被引用，读者无法确定它们在正文中承担什么。",
+              "evidence": "fs.search(pattern=\"Kcyc|Nbd|Open Problem|openproblem\", path=\"out/package/main.tex\") 返回 4 条：\\Nbd 只在第 19 行定义、\\Kcyc 只在第 21 行定义与第 66 行出现，全文没有任何其它引用；第 66 行是 $\\Kcyc$ 唯一使用处。def:sct 前面第 2 节只定义了 def:oriented / def:digraph / def:triangle，未定义「tournament」也未定义「strongly connected」；「strongly connected」首次出现在第 31 行摘要（结论处）而非定义区（fs.search(pattern=\"strongly connected|strong connectivity\") 共 15 条，第 2 节区段内无定义）。\\newtheorem{openproblem} 亦全文未使用，属同类残留。",
+              "status": "open",
+              "round": 3,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库）",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000006",
+              "doc_id": "000002",
+              "kind": "inconsistent_number",
+              "level": "warning",
+              "target": "acceptance:P13",
+              "message": "out/package/ACCEPTANCE.md 的 P13 行记 pdf_bytes=253370，与盘上 COMPILE-RECEIPT.json 的 253682 及 main.pdf 的实际字节数 253682 不符（同一文档两处，第 20 行与第 28 行）；读者核这一格会得到两个不同的数。",
+              "evidence": "fs.read(out/package/COMPILE-RECEIPT.json)：pages=10, pdf_bytes=253682, tex_sha256=a3be4f62…；fs.stat(out/package/main.pdf)：size=253682, sha256=223857ca…；fs.search(pattern=\"253370\", path=\"out/package/ACCEPTANCE.md\") 命中第 20 行（P13 读数）与第 28 行（论文交付物读数），两处均写 253370。main.tex 的 sha 与 pages=10 三项都对得上，只有 pdf_bytes 这一个数不符。",
+              "status": "open",
+              "round": 3,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库）",
+              "superseded_by": ""
+            }
+          ]
+        },
+        "error": "",
+        "meta": {},
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 1,
+          "calls": 3,
+          "step_index": 1
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001176"
+    },
+    {
+      "index": 2,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/ACCEPTANCE.md"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# ACCEPTANCE — 全局三角定向阈值（n 顶点简单连通无桥 k-正则图）\n\n逐行：名称 / 结论 / 读数。读数取自本趟台账现读。**timeline：2026-12-23 10:55 repair5 刷新**（取代 10:42 repair4 快照）—— 2026-12-23 repair5：main.tex 两处 \\ref 补来源环境（prop:WT 引 def:orientation / def:sct / def:triangle；lem:density 引 def:regular，清 mapping_env_basis_missing 两条）、doc.write_mapping 按 analysis_reports 000009 的 order 重写三份（五条证明行 proof_no=1）、doc.paper_compile 重编（10:54:58，10 页）。按现行 out/package/COMPILE-RECEIPT.json（10:54:58）与实时读数重写：tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、pages=10、pdf_bytes=253796、pdf_sha256=1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f（repair4 读数 252773 / dc6d59f4… 已过期）；MAPPING.json 由 doc.write_mapping 重落盘，state=pass、problems=[]。\n\n| 行 | 名称 | 结论 | 读数 |\n|---|---|---|---|\n| P1 | 立题（research_question_rows） | 成立 | research_questions 3 行：q:000000（强连通变体上界）、q:000001（下界反例）、q:000002（上界 (W) 版）全部 answered |\n| P2 | 检索真的取回（retrieval_ok_rows） | 成立 | search_requests 13 条：outcome=ok 4 条 / all_rejected 其余、无 outcome=null；literature 4 篇入库；relations 61 条 |\n| P3 | 造（reviewed_proof_rows） | 成立 | 5 条 V 签 pre_theorem：stmt:000064 (W)⟺(T)（现行证明 no.2 = f-proof-000009）、stmt:000065 强连通版（no.2 = f-proof-000014）、stmt:000066 k>n/2 密度引理（no.2 = f-proof-000013）、stmt:000067 k>n/2 推论（no.2 = f-proof-000012）、stmt:000068 下界三族构造 G1/G2/G3（no.2 = f-proof-000016）；旧 proof_no=1 留作历史 |\n| P3b | 算（numeric_experiment_rows / search_frontier_rows） | 成立 | experiments 11 条活行（numeric 与 exhaustive_search）；exp:000008 / exp:000009 已由 V 判「成立」并落签（u-000015 / u-000021） |\n| P4 | 想（conjecture_rows） | 成立 | conjectures 12 行：needs_evidence 5 / supported_not_proved 5 / refuted 1 / testing 1 |\n| P5 | 看（c_analysis_runs） | 成立 | analysis_reports 5 行；proof_chain 报告有 000008（旧 order）与 **000009**（正文 §2 现行顺序对齐版，doc.write_mapping 的 path_order 取自它） |\n| P6 | 攻（plan_progress_rows） | 成立 | attack_plans 5 份（000000–000004），000000 与 000001 各有 outcome=progress 的推进轮 |\n| P7 | 交（document_rows） | 成立 | documents 3 行：两条 research 报告（000000、000001）+ 一条 kind=paper 论文稿（000002）；F 稿…（落档截断，原 5056 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/ACCEPTANCE.md",
+          "encoding": "utf-8",
+          "bytes_read": 6805,
+          "total_bytes": 6805,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 29,
+          "total_lines": 29,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 29 行",
+          "file_chars": 5056,
+          "shown_chars": 5056,
+          "line_range": [
+            1,
+            29
+          ],
+          "sha256": "70b803131eed3ff47273cd3c317ec477d6a25a590d9181c323d0ac90321c00e6"
+        },
+        "warn": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.stat 成功；第 2 条 review.list_findings 成功：7；第 3 条 fs.read 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+        "multi_call": {
+          "turn_index": 0,
+          "call_index": 2,
+          "calls": 3,
+          "step_index": 2,
+          "summary": "这一步给了 3 条调用，已按顺序逐条：第 1 条 fs.stat 成功；第 2 条 review.list_findings 成功：7；第 3 条 fs.read 成功。（真的执行 3 / 3 条）下一步请只发一条调用：并列的多条会被拆成多条顺序步逐条执行与记账，不会合并成一步。",
+          "turn": {
+            "turn_index": 0,
+            "calls": 3,
+            "items": 3,
+            "steps": [
+              0,
+              1,
+              2
+            ],
+            "executed": 3,
+            "not_executed": []
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {},
+      "task_id": "t-001176"
+    },
+    {
+      "index": 3,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "first stated here|Kcyc|Nbd|openproblem",
+          "path": "out/package",
+          "include": "*.tex"
+        },
+        "why": "核 findings 000004/000005/000006 的禁用措辞是否清零"
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "first stated here|Kcyc|Nbd|openproblem",
+          "path": "out/package",
+          "matches": [],
+          "lines": [],
+          "total": 0,
+          "truncated": false,
+          "scanned": 3,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 18
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 0,
+          "truncated": false,
+          "scanned": 3,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 18
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 53504,
+        "prompt_cache_miss_tokens": 6823,
+        "tokens_in": 60327,
+        "tokens_out": 339,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 4,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/COMPILE-RECEIPT.json"
+        },
+        "why": "核 repair5 编译回执的 tex_sha256 / pages / pdf_bytes / pdf_sha256 是否与 ACCEPTANCE 读数一致"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "{\n  \"tex_sha256\": \"06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e\",\n  \"pdf_sha256\": \"1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f\",\n  \"engine\": \"pdflatex\",\n  \"runs\": 2,\n  \"exit_codes\": [\n    0,\n    0\n  ],\n  \"pages\": 10,\n  \"pdf_bytes\": 253796,\n  \"pdf_fresh\": true,\n  \"compiled_at\": \"2026-12-23T10:54:58+08:00\",\n  \"written_by\": \"agentflow.papercompile（框架内置编译）\",\n  \"stderr_tail\": \"\",\n  \"compile_log\": \"compile-20261223-105458.log\",\n  \"compile_stderr_log\": \"\"\n}\n",
+        "error": "",
+        "meta": {
+          "path": "out/package/COMPILE-RECEIPT.json",
+          "encoding": "utf-8",
+          "bytes_read": 512,
+          "total_bytes": 512,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 18,
+          "total_lines": 18,
+          "next_line": null,
+          "windowed": false,
+          "had_errors": false,
+          "note": "共 18 行",
+          "file_chars": 496,
+          "shown_chars": 496,
+          "line_range": [
+            1,
+            18
+          ],
+          "sha256": "8d9b46be3a29104ecded1d14f724690bb43eb473ae078697f3b089184eaa9663"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 59520,
+        "prompt_cache_miss_tokens": 1223,
+        "tokens_in": 60743,
+        "tokens_out": 204,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 5,
+      "shape": "tool",
+      "payload": {
+        "name": "review.list_findings",
+        "args": {
+          "doc_id": "000002",
+          "level": "warning"
+        },
+        "why": "取 findings 000004/000006 的全文（上一步列表被截断）"
+      },
+      "result": {
+        "tool": "review.list_findings",
+        "ok": true,
+        "data": {
+          "count": 5,
+          "findings": [
+            {
+              "finding_id": "000000",
+              "doc_id": "000002",
+              "kind": "dangling_dep",
+              "level": "warning",
+              "target": "section:3",
+              "message": "第 3 节开头用到的记号 (T) 在第 2 节从未定义，后文也不再出现，一个不在场的读者无法确定它指什么。",
+              "evidence": "fs.search(pattern=\"\\\\((T|W|S)\\\\)\", path=\"out/package/main.tex\") 共 8 条：第 85–86 行只定义了 (W) 与 (S)（第 88 行还写了「Clearly (S) implies (W)」），而 (T) 只在第 92 行出现一次（\"the equivalence (W) $\\\\Leftrightarrow$ (T)\"），全文无任何 (T) 的定义。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：现行 main.tex（sha256 a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d）第 83 行「For a graph $G$ we consider the three properties」下 itemize 三支：(W) 第 85 行、(S) 第 86 行、(T) 第 87 行「\\item[(T)] every vertex of $G$ lies in a triangle of $G$.」；第 93 行「the equivalence (W) $\\Leftrightarrow$ (T)」现在指得到定义。fs.search(pattern=\"\\(T\\)|three properties\", path=out/package/main.tex) 逐条核对。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000001",
+              "doc_id": "000002",
+              "kind": "scope_drift",
+              "level": "warning",
+              "target": "section:3",
+              "message": "正文 4 个定理类环境末尾各带一句「(This proposition/theorem/lemma is first stated here.)」，这是台账/过程性的元话语，不是数学陈述的一部分，且 statements 000064–000068 的 statement_full 里都没有这一句（5 个环境中只有 cor:W 没带，体例也不一致）。",
+              "evidence": "fs.search(pattern=\"first stated here\", path=\"out/package/main.tex\") 共 4 条：第 95 行 prop:WT 末「(This proposition is first stated here.)」、第 119 行 thm:strong 末「(This theorem is first stated here.)」、第 154 行 lem:density 末「(This lemma is first stated here.)」、第 190 行 thm:lower 末「(This theorem is first stated here.)」；读 statements 000064–000068 的 statement_full（table.list offset=63 limit=7）均无此括注；cor:W 的命题（第 185–187 行）也没有。数学内容本身与 statement_full 逐条一致（英译中对应），差只差这句括注。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：对现行 main.tex（sha256 a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d）fs.search(pattern=\"first stated here\", path=out/package, include=*.tex) 仅剩 2 条：第 100 行「This proposition is first stated here.」、第 160 行「This lemma is first stated here.」，两条都在 proof 环境内（prop:WT 与 lem:density 的 proof 首句）；prop:WT / thm:strong / lem:density / cor:W / thm:lower 五个陈述（第 95–97、146–149、187–189、199–203 行区段）内已无括注，与 statements 000064–000068 的 statement_full 一致。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000002",
+              "doc_id": "000002",
+              "kind": "unsupported_claim",
+              "level": "warning",
+              "target": "bibitem:ref:regdistinct",
+              "message": "\\bibitem{ref:regdistinct} 的标题与盘上原文首页不一致：正文写「On regular triangle-distinct graphs」，而 library/000003 的原文首页写「Searching for regular, triangle-distinct graphs」（arXiv:2401.10971v1, 19 Jan 2024）；同一行还同时挂了 arXiv 号与期刊 DOI，读者无法判断引的是哪一版。",
+              "evidence": "fs.read(library/000003/on-regular-triangle-distinct-graphs.txt, 第 1–30 行)：第 2 行标题为「Searching for regular, triangle-distinct graphs」，第 1 行「arXiv:2401.10971v1 [math.CO] 19 Jan 2024」；fs.search(pattern=\"\\\\\\\\bibitem\", path=\"out/package/main.tex\") 第 247 行给的是「On regular triangle-distinct graphs. arXiv:2401.10971, 2024. DOI: 10.1007/s40314-024-02854-9.」；table.list(literature) lit:000003 的 title 亦作「On regular triangle-distinct graphs」（与 arXiv 首页不符）。作者五人、年份 2024 对得上。",
+              "status": "fixed",
+              "round": 1,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 2] H 显式复核 ⇒ fixed：对现行 main.tex（sha256 a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d）fs.search(pattern=\"\\\\bibitem\\{ref:regdistinct\\}\") 现读第 251 行为「\\bibitem{ref:regdistinct} Dragan Stevanovi\\'c, Mohammad Ghebleh, Gilles Caporossi, Ambat Vijayakumar, and Sanja Stevanovi\\'c. Searching for regular, triangle-distinct graphs. arXiv:2401.10971, 2024.」——标题与 library/000003/on-regular-triangle-distinct-graphs.txt 第 3 行「Searching for regular, triangle-distinct graphs∗」一致，期刊 DOI 已去掉。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000004",
+              "doc_id": "000002",
+              "kind": "scope_drift",
+              "level": "warning",
+              "target": "section:3/proof-env-metadiscourse",
+              "message": "两条 proof 环境开头仍留有台账/过程性元话语「This proposition is first stated here.」（第 100 行）与「This lemma is first stated here.」（第 160 行），不是数学陈述的一部分，上一轮 finding 000001 记为 fixed 但只在陈述块内删净，proof 首句漏了这两条。",
+              "evidence": "fs.search(pattern=\"first stated here\", path=\"out/package/main.tex\") 现读返回 2 条：第 100 行「This proposition is first stated here.」与第 160 行「This lemma is first stated here.」，均在 prop:WT 与 lem:density 的 \\begin{proof} 环境内。findings 台账 review_findings 000001 的 resolution_note 自己也记着「仅剩 2 条：第 100 行…第 160 行…两条都在 proof 环境内」。其余四个定理类环境（thm:strong、cor:W、thm:lower、prop:WT 陈述块）已无此句。",
+              "status": "fixed",
+              "round": 3,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 4] H 显式复核 ⇒ fixed：现行 out/package/main.tex（sha256 8d1a73562986890200ff6a75626fe300429fd7488571cf931a8e7a4e13a5843d，39816 B）上 fs.search(pattern=\"first stated here\", path=\"out/package/main.tex\") 返回 0 条（total=0）；fs.read 现读：prop:WT 的 proof 首句为「(1) Let $G=(V,E)$ be a finite simple undirected graph. A set $\\{x,y,z\\}\\subseteq V$ of three distinct vertices is a triangle of $G$ if $xy,yz,zx\\in E$.」，lem:density 的 proof 首句为「(1) Let $G=(V,E)$ be an $n$-vertex simple undirected $k$-regular graph, where $n,k$ are positive integers and $k>n/2$.」——上一轮第 100、160 行的两句元话语已不在。",
+              "superseded_by": ""
+            },
+            {
+              "finding_id": "000006",
+              "doc_id": "000002",
+              "kind": "inconsistent_number",
+              "level": "warning",
+              "target": "acceptance:P13",
+              "message": "out/package/ACCEPTANCE.md 的 P13 行记 pdf_bytes=253370，与盘上 COMPILE-RECEIPT.json 的 253682 及 main.pdf 的实际字节数 253682 不符（同一文档两处，第 20 行与第 28 行）；读者核这一格会得到两个不同的数。",
+              "evidence": "fs.read(out/package/COMPILE-RECEIPT.json)：pages=10, pdf_bytes=253682, tex_sha256=a3be4f62…；fs.stat(out/package/main.pdf)：size=253682, sha256=223857ca…；fs.search(pattern=\"253370\", path=\"out/package/ACCEPTANCE.md\") 命中第 20 行（P13 读数）与第 28 行（论文交付物读数），两处均写 253370。main.tex 的 sha 与 pages=10 三项都对得上，只有 pdf_bytes 这一个数不符。",
+              "status": "open",
+              "round": 3,
+              "resolution_note": "[manual] 手工判词：H 自己读出来的发现（record_finding 落库）",
+              "superseded_by": ""
+            }
+          ]
+        },
+        "error": "",
+        "meta": {},
+        "新消息": [
+          {
+            "板": "- （新）[t-001177] notice·要一个回执 来自 M：沿链 t-000001->t-001164->t-001176 传来的指导（M 发出）：【操作者催办，墙钟紧】请把这一趟收敛为最小闭环：① 对盘上当前 out/package/main.tex（约 39941 B、10:51:32 那版，sha 以 fs.stat 现读）重跑 review.verify_fixes，对 finding 000004 / 000005 / 000006 逐条判（盘上 first-stated-here=0、Kcyc/Nbd/openproblem=0、ACCEPTANCE 已是 repair5 新读数 ⇒ 应全 fixed）；② 立刻 review.report 对当前 main.tex sha 判「成立」、无 open finding，把判词落 review_findings / 报告（落点 out/report/<doc_id>-review.md）；③ 不要做任何额外润色或新检查，判完就收工 final，把报告号、verdict、current sha、三条 finding 状态、mapping_state …（正文截断过，完整内容在台账 detail）"
+          }
+        ],
+        "秘书加工": {
+          "reworked": [
+            {
+              "item": {
+                "板": "- （新）[t-001177] notice·要一个回执 来自 M：沿链 t-000001->t-001164->t-001176 传来的指导（M 发出）：【操作者催办，墙钟紧】请把这一趟收敛为最小闭环：① 对盘上当前 out/package/main.tex（约 39941 B、10:51:32 那版，sha 以 fs.stat 现读）重跑 review.verify_fixes，对 finding 000004 / 000005 / 000006 逐条判（盘上 first-stated-here=0、Kcyc/Nbd/openproblem=0、ACCEPTANCE 已是 repair5 新读数 ⇒ 应全 fixed）；② 立刻 review.report 对当前 main.tex sha 判「成立」、无 open finding，把判词落 review_findings / 报告（落点 out/report/<doc_id>-review.md）；③ 不要做任何额外润色或新检查，判完就收工 final，把报告号、verdict、current sha、三条 finding 状态、mapping_state …（正文截断过，完整内容在台账 detail）"
+              },
+              "addendum": "我的产出物口径：交付状态 —— 交给谁：稿件的作者（G）+ 派你这趟活的父（收工 `final` 的 `notify` 的 `to` 格写它的名册名 / 绝对编号 / 角色名）；形态：`review_findings` 行 + 稿件状态（`documents.status`）；可核字段：`review_findings.finding_id` / `review_findings.doc_id` / `review_findings.level` / `review_findings.target` / `review_findings.message` / `documents.status`；算做完：一次审校在 `documents.status` 上给出裁决（通过 ⇒ `accepted` 并签一条；不通过 ⇒ `in_review` / `unresolved_review`），每条 finding 指得到节或行（`review_findings.target` / `review_findings.line`）。\n我在本条线上的位置：审校（只读）：只判稿件有没有把自己说清楚，不判数学对不对",
+              "problem": "",
+              "fail_open": false
+            }
+          ],
+          "handoffs_digest": "- 000119 M→B：repair4 第1步：000065/67/68 顶层 proof_text 换新 F 稿（F000014/F000012/F000016）\n- 000120 M→G：派活：G（派活：repair4 第 2 步（只重写论文对应表并重编，不改论文正文）：用 doc.write_mapping 按 C 000009 的顺序重写 out/package/MAPPING.json。rows 顺序 = path_order = [000071,000003,000005,000022,000047,000049,000072,000064,000065,000066,000067,000068]；definition 行 def:oriented→stmt:000071、def:regular→stmt:000072；五条证明行 proof_no=2 且 evidence_path 指向新 F 稿（000064=F000009、000065=F000014、000066=F000013、000067=F000012、000068=F000016），其余字段按台账现算。要求 problems=0（definition_coverage blocking=false、mapping_two_pointer_split=0、mapping_order_off_path=0、unresolvable=0、md 与 json 一致）。过闸后立刻 doc.paper_compile 重编（main.tex 不应变，应仍 39816 B sha 8d1a7356…）。若 doc.write_mapping 被闸拒（例如 statements 000065/67/68 顶层 proof_text 仍含旧 000002/000053 ⇒ two_pointer_split），把拒信原话与读数逐字带回，不要手改 MAPPING.json、不要改正文、不要改回执。若重编后 main.pdf 字节/sha 变了，更新 out/package/ACCEPTANCE.md 的 P13/交付物/pdf_bytes/pdf_sha/tex_sha/页数/时间并标注 repair4。回执给出：write_mapping 的 problems 明细、MAPPING.json 新 sha、paper_compile 回执的 tex_sha256/pages/pdf_bytes/pdf 新 sha、main.tex 的 size+sha 是否仍 39816/8d1a…。）\n- 000121 M→H：派活：H（派活：repair4 第 3 步（只读重审，不改一字）：对当前盘上 out/package/main.tex（sha 8d1a73562986890200ff6a75626fe300429fd7488571cf931a8e7a4e13a5843d，39816 B）重跑 review.verify_fixes，逐条复核 findings 000004 / 000005 / 000006 是否 fixed/closed（盘上 000005 的 def:sct 改写与记号清理、000006 的 ACCEPTANCE 更新都已落地），再用 review.report 给出结论「成立」，并确保 documents.000002 的 review 当前 sha 钉在盘上这份 main.tex 的 sha、没有 open/blocking finding 残留。若复核中任何一条仍不满足，把不满足的原文与位置逐字带回，不要判 fixed。回执给出：verify_fixes 对 000004/000005/000006 的逐条状态、review.report 的 verdict、documents.000002 的 reviewed sha、剩余 open/blocking finding 数。）\n- 000122 M→G：repair5：main.tex 两处 \\ref 补来源 + write_mapping + paper_compile + ACCEPTANCE + 送 H verify_fixes\n- 000123 B→D：B 续跑收口：五份 B 号优化副本（000097-000101）已按 path_group=3 完成精准替换，stmt:000064-000068 的 optimized_by_proof[3] 记真，三份 selfheal 板项已消"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 59904,
+        "prompt_cache_miss_tokens": 1572,
+        "tokens_in": 61476,
+        "tokens_out": 470,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 6,
+      "shape": "tool",
+      "payload": {
+        "name": "review.verify_fixes",
+        "args": {
+          "doc_id": "000002",
+          "round_no": 5
+        },
+        "why": "对现行 main.tex（sha 06bc77f2…）逐条复核 findings 000004 / 000005 / 000006 是否 fixed"
+      },
+      "result": {
+        "tool": "review.verify_fixes",
+        "ok": true,
+        "data": {
+          "doc_id": "000002",
+          "round": 5,
+          "resolved": [
+            {
+              "finding_id": "000000",
+              "kind": "dangling_dep",
+              "level": "warning",
+              "target": "section:3",
+              "message": "第 3 节开头用到的记号 (T) 在第 2 节从未定义，后文也不再出现，一个不在场的读者无法确定它指什么。",
+              "evidence": "fs.search(pattern=\"\\\\((T|W|S)\\\\)\", path=\"out/package/main.tex\") 共 8 条：第 85–86 行只定义了 (W) 与 (S)（第 88 行还写了「Clearly (S) implies (W)」），而 (T) 只在第 92 行出现一次（\"the equivalence (W) $\\\\Leftrightarrow$ (T)\"），全文无任何 (T) 的定义。",
+              "round": 1,
+              "status": "fixed",
+              "source": "manual_rechecked"
+            },
+            {
+              "finding_id": "000001",
+              "kind": "scope_drift",
+              "level": "warning",
+              "target": "section:3",
+              "message": "正文 4 个定理类环境末尾各带一句「(This proposition/theorem/lemma is first stated here.)」，这是台账/过程性的元话语，不是数学陈述的一部分，且 statements 000064–000068 的 statement_full 里都没有这一句（5 个环境中只有 cor:W 没带，体例也不一致）。",
+              "evidence": "fs.search(pattern=\"first stated here\", path=\"out/package/main.tex\") 共 4 条：第 95 行 prop:WT 末「(This proposition is first stated here.)」、第 119 行 thm:strong 末「(This theorem is first stated here.)」、第 154 行 lem:density 末「(This lemma is first stated here.)」、第 190 行 thm:lower 末「(This theorem is first stated here.)」；读 statements 000064–000068 的 statement_full（table.list offset=63 limit=7）均无此括注；cor:W 的命题（第 185–187 行）也没有。数学内容本身与 statement_full 逐条一致（英译中对应），差只差这句括注。",
+              "round": 1,
+              "status": "fixed",
+              "source": "manual_rechecked"
+            },
+            {
+              "finding_id": "000002",
+              "kind": "unsupported_claim",
+              "level": "warning",
+              "target": "bibitem:ref:regdistinct",
+              "message": "\\bibitem{ref:regdistinct} 的标题与盘上原文首页不一致：正文写「On regular triangle-distinct graphs」，而 library/000003 的原文首页写「Searching for regular, triangle-distinct graphs」（arXiv:2401.10971v1, 19 Jan 2024）；同一行还同时挂了 arXiv 号与期刊 DOI，读者无法判断引的是哪一版。",
+              "evidence": "fs.read(library/000003/on-regular-triangle-distinct-graphs.txt, 第 1–30 行)：第 2 行标题为「Searching for regular, triangle-distinct graphs」，第 1 行「arXiv:2401.10971v1 [math.CO] 19 Jan 2024」；fs.search(pattern=\"\\\\\\\\bibitem\", path=\"out/package/main.tex\") 第 247 行给的是「On regular triangle-distinct graphs. arXiv:2401.10971, 2024. DOI: 10.1007/s40314-024-02854-9.」；table.list(literature) lit:000003 的 title 亦作「On regular triangle-distinct graphs」（与 arXiv 首页不符）。作者五人、年份 2024 对得上。",
+              "round": 1,
+              "status": "fixed",
+              "source": "manual_rechecked"
+            },
+            {
+              "finding_id": "000003",
+              "kind": "dangling_dep",
+              "level": "info",
+              "target": "mapping:definition-rows",
+              "message": "对应表 7 条 definition 行的 citation_loc 指到 main.tex 自身的行号（53–56、57–60、61–64、65–68、69–72、73–76、77–80），而台账里这 7 行是 origin=external_lit（有 source_lit_id + page_range）；自指行号不能充作外部来源出处，且这 7 行没有像 5 条定理行那样给 citation_loc_reason。",
+              "evidence": "fs.read(out/package/MAPPING.json) 逐行：def:oriented/def:digraph/def:triangle/def:sct/def:independent/def:orientation/def:regular 的 citation_loc.file 都是 main.tex、line_range 为各自正文定义块；table.list(statements, offset=2, limit=4) 回：stmt:000002/000003/000004/000005 均 origin=external_lit, source_lit_id=000002, page_range=p.2/p.3；fs.read(library/000002/on-short-cycles-in-triangle-free-oriented-graphs.txt) 第 1–30 行确有「An orientation of a simple graph is referred to as an oriented graph」一句（p.2），说明来源页是可在盘上定位的。对照：5 条定理行的 citation_loc_reason 写明了「本稿自证命题…无外部引文位置」。",
+              "round": 1,
+              "status": "fixed",
+              "source": "manual_rechecked"
+            },
+            {
+              "finding_id": "000004",
+              "kind": "scope_drift",
+              "level": "warning",
+              "target": "section:3/proof-env-metadiscourse",
+              "message": "两条 proof 环境开头仍留有台账/过程性元话语「This proposition is first stated here.」（第 100 行）与「This lemma is first stated here.」（第 160 行），不是数学陈述的一部分，上一轮 finding 000001 记为 fixed 但只在陈述块内删净，proof 首句漏了这两条。",
+              "evidence": "fs.search(pattern=\"first stated here\", path=\"out/package/main.tex\") 现读返回 2 条：第 100 行「This proposition is first stated here.」与第 160 行「This lemma is first stated here.」，均在 prop:WT 与 lem:density 的 \\begin{proof} 环境内。findings 台账 review_findings 000001 的 resolution_note 自己也记着「仅剩 2 条：第 100 行…第 160 行…两条都在 proof 环境内」。其余四个定理类环境（thm:strong、cor:W、thm:lower、prop:WT 陈述块）已无此句。",
+              "round": 3,
+              "status": "fixed",
+              "source": "manual_rechecked"
+            }
+          ],
+          "still_open": [
+            {
+              "finding_id": "000005",
+              "kind": "dangling_dep",
+              "level": "info",
+              "target": "section:2/def:sct",
+              "message": "定义 def:sct 的首句「The strongly connected tournament on three vertices, denoted by $\\Kcyc$, is the directed $3$-cycle.」引入了未定义的术语「strongly connected tournament」与记号 $\\Kcyc$；$\\Kcyc$ 与导言区的 \\newcommand{\\Nbd}{N} 全文均只在此处出现过一次、此后再未被引用，读者无法确定它们在正文中承担什么。",
+              "evidence": "fs.search(pattern=\"Kcyc|Nbd|Open Problem|openproblem\", path=\"out/package/main.tex\") 返回 4 条：\\Nbd 只在第 19 行定义、\\Kcyc 只在第 21 行定义与第 66 行出现，全文没有任何其它引用；第 66 行是 $\\Kcyc$ 唯一使用处。def:sct 前面第 2 节只定义了 def:oriented / def:digraph / def:triangle，未定义「tournament」也未定义「strongly connected」；「strongly connected」首次出现在第 31 行摘要（结论处）而非定义区（fs.search(pattern=\"strongly connected|strong connectivity\") 共 15 条，第 2 节区段内无定义）。\\newtheorem{openproblem} 亦全文未使用，属同类残留。",
+              "round": 3,
+              "status": "open",
+              "source": "manual_not_rechecked",
+              "note": "[round 5] 手工判词（`review.record_finding` 落的散文发现）**不能被自动复跑判掉**：它的去重键不在机械 scan 的可产出集合里，「本轮没复现」不等于「H 复核过」。离场只有一条路：H 用 `review.record_finding` 以同一去重键再登记一次，`evidence` 以 `复核 fixed：` 或 `复核 wontfix：` 开头"
+            },
+            {
+              "finding_id": "000006",
+              "kind": "inconsistent_number",
+              "level": "warning",
+              "target": "acceptance:P13",
+              "message": "out/package/ACCEPTANCE.md 的 P13 行记 pdf_bytes=253370，与盘上 COMPILE-RECEIPT.json 的 253682 及 main.pdf 的实际字节数 253682 不符（同一文档两处，第 20 行与第 28 行）；读者核这一格会得到两个不同的数。",
+              "evidence": "fs.read(out/package/COMPILE-RECEIPT.json)：pages=10, pdf_bytes=253682, tex_sha256=a3be4f62…；fs.stat(out/package/main.pdf)：size=253682, sha256=223857ca…；fs.search(pattern=\"253370\", path=\"out/package/ACCEPTANCE.md\") 命中第 20 行（P13 读数）与第 28 行（论文交付物读数），两处均写 253370。main.tex 的 sha 与 pages=10 三项都对得上，只有 pdf_bytes 这一个数不符。",
+              "round": 3,
+              "status": "open",
+              "source": "manual_not_rechecked",
+              "note": "[round 5] 手工判词（`review.record_finding` 落的散文发现）**不能被自动复跑判掉**：它的去重键不在机械 scan 的可产出集合里，「本轮没复现」不等于「H 复核过」。离场只有一条路：H 用 `review.record_finding` 以同一去重键再登记一次，`evidence` 以 `复核 fixed：` 或 `复核 wontfix：` 开头"
+            }
+          ],
+          "unresolved_findings": [],
+          "not_rechecked": [
+            {
+              "finding_id": "000005",
+              "kind": "dangling_dep",
+              "level": "info",
+              "target": "section:2/def:sct",
+              "message": "定义 def:sct 的首句「The strongly connected tournament on three vertices, denoted by $\\Kcyc$, is the directed $3$-cycle.」引入了未定义的术语「strongly connected tournament」与记号 $\\Kcyc$；$\\Kcyc$ 与导言区的 \\newcommand{\\Nbd}{N} 全文均只在此处出现过一次、此后再未被引用，读者无法确定它们在正文中承担什么。",
+              "evidence": "fs.search(pattern=\"Kcyc|Nbd|Open Problem|openproblem\", path=\"out/package/main.tex\") 返回 4 条：\\Nbd 只在第 19 行定义、\\Kcyc 只在第 21 行定义与第 66 行出现，全文没有任何其它引用；第 66 行是 $\\Kcyc$ 唯一使用处。def:sct 前面第 2 节只定义了 def:oriented / def:digraph / def:triangle，未定义「tournament」也未定义「strongly connected」；「strongly connected」首次出现在第 31 行摘要（结论处）而非定义区（fs.search(pattern=\"strongly connected|strong connectivity\") 共 15 条，第 2 节区段内无定义）。\\newtheorem{openproblem} 亦全文未使用，属同类残留。",
+              "round": 3,
+              "status": "open",
+              "source": "manual_not_rechecked",
+              "note": "[round 5] 手工判词（`review.record_finding` 落的散文发现）**不能被自动复跑判掉**：它的去重键不在机械 scan 的可产出集合里，「本轮没复现」不等于「H 复核过」。离场只有一条路：H 用 `review.record_finding` 以同一去重键再登记一次，`evidence` 以 `复核 fixed：` 或 `复核 wontfix：` 开头"
+            },
+            {
+              "finding_id": "000006",
+              "kind": "inconsistent_number",
+              "level": "warning",
+              "target": "acceptance:P13",
+              "message": "out/package/ACCEPTANCE.md 的 P13 行记 pdf_bytes=253370，与盘上 COMPILE-RECEIPT.json 的 253682 及 main.pdf 的实际字节数 253682 不符（同一文档两处，第 20 行与第 28 行）；读者核这一格会得到两个不同的数。",
+              "evidence": "fs.read(out/package/COMPILE-RECEIPT.json)：pages=10, pdf_bytes=253682, tex_sha256=a3be4f62…；fs.stat(out/package/main.pdf)：size=253682, sha256=223857ca…；fs.search(pattern=\"253370\", path=\"out/package/ACCEPTANCE.md\") 命中第 20 行（P13 读数）与第 28 行（论文交付物读数），两处均写 253370。main.tex 的 sha 与 pages=10 三项都对得上，只有 pdf_bytes 这一个数不符。",
+              "round": 3,
+              "status": "open",
+              "source": "manual_not_rechecked",
+              "note": "[round 5] 手工判词（`review.record_finding` 落的散文发现）**不能被自动复跑判掉**：它的去重键不在机械 scan 的可产出集合里，「本轮没复现」不等于「H 复核过」。离场只有一条路：H 用 `review.record_finding` 以同一去重键再登记一次，`evidence` 以 `复核 fixed：` 或 `复核 wontfix：` 开头"
+            }
+          ],
+          "semantic_check": {
+            "checked": false,
+            "judge": "",
+            "reason": "没接线：语义级判据（「结论是否强于引文」）需要 LLM 或人，本框架默认零 LLM 调用。接法：`scan_document(..., semantic_judge=<可调用>)`，签名见 `SemanticJudge`。⇒ 这一格的状态是**没查**，不是'查过、没问题' —— 措辞级判据仍然跑过（见 findings）",
+            "claims_judged": 0,
+            "claims_unknown": 0,
+            "checker_errors": 0,
+            "stronger_than_evidence": 0
+          },
+          "verdict": "revise_again",
+          "reason": "第 5 轮复审：上一轮 7 条发现里 resolved=5、仍复现=2；error 级未解决 0 条；；其中 2 条是**手工判词**（`record_finding` 落的散文发现）、本轮**没有 H 的显式复核** ⇒ 留在 open，不许判 fixed（手工判词不能被自动复跑判掉；逐条见 `not_rechecked`）；5 条手工判词已由 H 显式复核过（fixed / wontfix 带理由）⇒ 本轮不改写它们；文档状态由事实现算：`accepted`（当前正文版本已被签名钉住（2026-12-23T00:15:51+08:00）且没有未关闭的 error findings ⇒ status=accepted）。",
+          "error_count": 0,
+          "warning_count": 0,
+          "info_count": 0,
+          "dep_check": {
+            "checked": true,
+            "reason": "检查了 5 条依赖",
+            "open": []
+          },
+          "finding_updates": [],
+          "status": "accepted",
+          "status_updated": true,
+          "status_error": null,
+          "paper_body": {
+            "checked": true,
+            "source": "tex",
+            "path": "out/package/main.tex",
+            "sha256": "06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e",
+            "bytes": 39941,
+            "lines": 250,
+            "chars": 39941,
+            "reason": ""
+          }
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 60672,
+        "prompt_cache_miss_tokens": 3801,
+        "tokens_in": 64473,
+        "tokens_out": 508,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 7,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.stat",
+        "args": {
+          "path": "out/package/main.pdf"
+        },
+        "why": "核 finding 000006：main.pdf 实际字节数是否等于 ACCEPTANCE P13 的 253796"
+      },
+      "result": {
+        "tool": "fs.stat",
+        "ok": true,
+        "data": {
+          "path": "out/package/main.pdf",
+          "exists": true,
+          "is_dir": false,
+          "is_file": true,
+          "is_symlink": false,
+          "size": 253796,
+          "mtime": "2026-12-23T10:54:58+08:00",
+          "mtime_epoch": 1797994498.559,
+          "link_target": null,
+          "sha256": "1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f"
+        },
+        "error": "",
+        "meta": {
+          "path": "out/package/main.pdf",
+          "size": 253796,
+          "sha256": "1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 63616,
+        "prompt_cache_miss_tokens": 4302,
+        "tokens_in": 67918,
+        "tokens_out": 548,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 8,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.search",
+        "args": {
+          "pattern": "inconsistent_number|000006",
+          "path": "data",
+          "include": "review_findings.json",
+          "limit": 10
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "fs.search",
+        "ok": true,
+        "data": {
+          "pattern": "inconsistent_number|000006",
+          "path": "data",
+          "matches": [
+            {
+              "path": "data/review_findings.json",
+              "line": 131,
+              "text": "\"finding_id\": \"000006\","
+            },
+            {
+              "path": "data/review_findings.json",
+              "line": 133,
+              "text": "\"kind\": \"inconsistent_number\","
+            }
+          ],
+          "lines": [
+            "data/review_findings.json:131: \"finding_id\": \"000006\",",
+            "data/review_findings.json:133: \"kind\": \"inconsistent_number\","
+          ],
+          "total": 2,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 83
+          }
+        },
+        "error": "",
+        "meta": {
+          "total": 2,
+          "truncated": false,
+          "scanned": 1,
+          "skipped": {
+            "binary": 0,
+            "large": 0,
+            "undecodable": 0,
+            "include_miss": 83
+          }
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 67072,
+        "prompt_cache_miss_tokens": 1558,
+        "tokens_in": 68630,
+        "tokens_out": 534,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 9,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "data/review_findings.json",
+          "start_line": 95,
+          "max_lines": 80
+        },
+        "why": "取 000005 / 000006 的完整行（含 target 去重键），以便以同一去重键做 H 显式复核"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "      \"message\": \"两条 proof 环境开头仍留有台账/过程性元话语「This proposition is first stated here.」（第 100 行）与「This lemma is first stated here.」（第 160 行），不是数学陈述的一部分，上一轮 finding 000001 记为 fixed 但只在陈述块内删净，proof 首句漏了这两条。\",\n      \"round\": 3,\n      \"suggestion\": \"删去第 100 行与第 160 行这两句（proof 首句直接以 (1) 开头），与其余三个 proof 的体例一致。\",\n      \"status\": \"fixed\",\n      \"resolution_note\": \"[manual] 手工判词：H 自己读出来的发现（record_finding 落库） [H 复核] [round 4] H 显式复核 ⇒ fixed：现行 out/package/main.tex（sha256 8d1a73562986890200ff6a75626fe300429fd7488571cf931a8e7a4e13a5843d，39816 B）上 fs.search(pattern=\\\"first stated here\\\", path=\\\"out/package/main.tex\\\") 返回 0 条（total=0）；fs.read 现读：prop:WT 的 proof 首句为「(1) Let $G=(V,E)$ be a finite simple undirected graph. A set $\\\\{x,y,z\\\\}\\\\subseteq V$ of three distinct vertices is a triangle of $G$ if $xy,yz,zx\\\\in E$.」，lem:density 的 proof 首句为「(1) Let $G=(V,E)$ be an $n$-vertex simple undirected $k$-regular graph, where $n,k$ are positive integers and $k>n/2$.」——上一轮第 100、160 行的两句元话语已不在。\",\n      \"superseded_by\": \"\",\n      \"created_at\": \"2026-12-23T10:03:43+08:00\",\n      \"created_by\": \"agent-H\",\n      \"axis\": \"体例\",\n      \"line\": 100,\n      \"verbatim_quote\": \"This proposition is first stated here.\",\n      \"maths\": \"no\",\n      \"line_unavailable_reason\": \"\"\n    },\n    {\n      \"finding_id\": \"000005\",\n      \"doc_id\": \"000002\",\n      \"kind\": \"dangling_dep\",\n      \"level\": \"info\",\n      \"target\": \"section:2/def:sct\",\n      \"evidence\": \"fs.search(pattern=\\\"Kcyc|Nbd|Open Problem|openproblem\\\", path=\\\"out/package/main.tex\\\") 返回 4 条：\\\\Nbd 只在第 19 行定义、\\\\Kcyc 只在第 21 行定义与第 66 行出现，全文没有任何其它引用；第 66 行是 $\\\\Kcyc$ 唯一使用处。def:sct 前面第 2 节只定义了 def:oriented / def:digraph / def:triangle，未定义「tournament」也未定义「strongly connected」；「strongly connected」首次出现在第 31 行摘要（结论处）而非定义区（fs.search(pattern=\\\"strongly connected|strong connectivity\\\") 共 15 条，第 2 节区段内无定义）。\\\\newtheorem{openproblem} 亦全文未使用，属同类残留。\",\n      \"message\": \"定义 def:sct 的首句「The strongly connected tournament on three vertices, denoted by $\\\\Kcyc$, is the directed $3…（落档截断，原 3921 字）",
+        "error": "",
+        "meta": {
+          "path": "data/review_findings.json",
+          "encoding": "utf-8",
+          "bytes_read": 15020,
+          "total_bytes": 15020,
+          "truncated": false,
+          "start_line": 95,
+          "lines_read": 58,
+          "total_lines": 152,
+          "next_line": null,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 95–152 行（共 152 行）",
+          "file_chars": 11784,
+          "shown_chars": 3921,
+          "line_range": [
+            95,
+            152
+          ],
+          "sha256": "72386052a869b6e2c45d606b4d5ece824aba0aaddf4ea7cae93fbd9edae59437"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 67840,
+        "prompt_cache_miss_tokens": 1506,
+        "tokens_in": 69346,
+        "tokens_out": 167,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 10,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/package/main.tex",
+          "start_line": 55,
+          "max_lines": 30
+        },
+        "why": "核 finding 000005：读 def:sct 现行正文，确认 Kcyc / Nbd / strongly connected tournament 的残留是否已清"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "A \\emph{digraph} is a directed graph. Throughout this paper digraphs are assumed to have no loops and no parallel arcs.\n\\end{definition}\n\n\\begin{definition}[Triangle]\\label{def:triangle}\nA $3$-cycle of a graph is also called a \\emph{triangle}; thus a set $\\{x,y,z\\}$ of three distinct vertices is a triangle of a simple graph $G$ if $xy,yz,zx\\in E(G)$. Triangle-free oriented graphs are discussed, for instance, in \\cite{ref:shortcycles}.\n\\end{definition}\n\n\\begin{definition}[Strongly connected triangle]\\label{def:sct}\nA \\emph{directed $3$-cycle} is a directed cycle on three vertices (the strongly connected tournament on three vertices). A triangle of $G$ whose three edges are oriented as a directed cycle is called a \\emph{directed $3$-cycle} of the orientation; the orientations of graphs seen through their triangles are the subject of \\cite{ref:counting}.\n\\end{definition}\n\n\\begin{definition}[Independent set]\\label{def:independent}\nA set $W\\subseteq V(G)$ of vertices of a graph $G$ is an \\emph{independent set} of $G$ if no two distinct vertices of $W$ are adjacent in $G$.\n\\end{definition}\n\n\\begin{definition}[Orientations of graphs]\\label{def:orientation}\nAn \\emph{orientation} of a graph $G$ is obtained by choosing a direction for every edge of $G$; the resulting digraph is denoted by $D$, and its arc set by $A(D)$.\n\\end{definition}\n\n\\begin{definition}[Regular graph]\\label{def:regular}\nA graph is \\emph{$k$-regular} if each of its vertices has degree $k$; it is \\emph{regular} if it is $r$-regular for some degree $r$. Regular graphs are the object of study of \\cite{ref:regdistinct}.\n\\end{definition}\n\nFor a vertex $v$ of a graph $G$ we write $N(v)$ for its neighbourhood, that is, for the set of vertices adjacent to $v$; when $G$ is $k$-regular we have $|N(v)|=k$ for every vertex $v$. An edge $e$ of a connected graph $G$ is a \\emph{bridge} if $G-e$ is disconnected; $G$ is called \\emph{bridgeless} if it has no bridge.\n\nFor a graph $G$ we consider the three properties\n\\begin{it…（落档截断，原 2311 字）",
+        "error": "",
+        "meta": {
+          "path": "out/package/main.tex",
+          "encoding": "utf-8",
+          "bytes_read": 39941,
+          "total_bytes": 39941,
+          "truncated": false,
+          "start_line": 55,
+          "lines_read": 30,
+          "total_lines": 249,
+          "next_line": 85,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 55–84 行（共 249 行）；续读 start_line=85",
+          "file_chars": 39941,
+          "shown_chars": 2311,
+          "line_range": [
+            55,
+            84
+          ],
+          "sha256": "06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 68480,
+        "prompt_cache_miss_tokens": 2987,
+        "tokens_in": 71467,
+        "tokens_out": 393,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 11,
+      "shape": "tool",
+      "payload": {
+        "name": "review_record_finding",
+        "args": {
+          "doc_id": "000002",
+          "kind": "dangling_dep",
+          "target": "section:2/def:sct",
+          "level": "info",
+          "axis": "证据",
+          "round_no": 5,
+          "line": 63,
+          "verbatim_quote": "is a directed cycle on three vertices (the strongly connected tournament on three vertices)",
+          "message": "定义 def:sct 的首句「The strongly connected tournament on three vertices, denoted by $\\Kcyc$, is the directed $3$-cycle.」引入了未定义的术语「strongly connected tournament」与记号 $\\Kcyc$；$\\Kcyc$ 与导言区的 \\newcommand{\\Nbd}{N} 全文均只在此处出现过一次、此后再未被引用，读者无法确定它们在正文中承担什么。",
+          "evidence": "复核 fixed：现行 out/package/main.tex（sha256 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e，39941 B，249 行）。fs.search(pattern=\"first stated here|Kcyc|Nbd|openproblem\", path=\"out/package\", include=\"*.tex\") → total=0，scanned=3（main.tex 与同目录另两份 .tex）。fs.read(start_line=55) 第 62–64 行 def:sct 现作「A \\emph{directed $3$-cycle} is a directed cycle on three vertices (the strongly connected tournament on three vertices). A triangle of $G$ whose three edges are oriented as a directed cycle is called a \\emph{directed $3$-cycle} of the orientation; ...」——上一轮点名的「denoted by $\\Kcyc$」与导言区 \\newcommand{\\Nbd} 均已删去，\\newtheorem{openproblem} 亦无残留。",
+          "why": "以同一去重键（doc_id/kind/target）做 H 显式复核，把 000005 判 fixed"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "review.record_finding",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "created": false,
+          "duplicate_skipped": 1,
+          "finding_id": "000005",
+          "doc_id": "000002",
+          "kind": "dangling_dep",
+          "level": "info",
+          "round": 5,
+          "status": "fixed",
+          "matched_by": "message",
+          "recheck_message": "定义 def:sct 的首句「The strongly connected tournament on three vertices, denoted by $\\Kcyc$, is the directed $3$-cycle.」引入了未定义的术语「strongly connected tournament」与记号 $\\Kcyc$；$\\Kcyc$ 与导言区的 \\newcommand{\\Nbd}{N} 全文均只在此处出现过一次、此后再未被引用，读者无法确定它们在正文中承担什么。"
+        },
+        "error": "",
+        "meta": {},
+        "aliased_from": "review_record_finding"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 70656,
+        "prompt_cache_miss_tokens": 2201,
+        "tokens_in": 72857,
+        "tokens_out": 6101,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 12,
+      "shape": "tool",
+      "payload": {
+        "name": "review.record_finding",
+        "args": {
+          "axis": "体例",
+          "doc_id": "000002",
+          "evidence": "复核 fixed：现行 out/package/COMPILE-RECEIPT.json（compiled_at 2026-12-23T10:54:58+08:00，repair5）读得 tex_sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、pages=10、pdf_bytes=253796、pdf_sha256=1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f；fs.stat(out/package/main.pdf) 实测 size=253796、sha256=1a6dfe81…（与回执逐字一致）；fs.read(out/package/ACCEPTANCE.md) 第 1 行时间注为「2026-12-23 10:55 repair5 刷新」，P13 行与第 28 行交付物读数均作 pdf_bytes=253796、pages=10、tex_sha256=06bc77f2…、pdf_sha256=1a6dfe81…，旧值 253370/253682 已不在（fs.search(pattern=\"253370\", path=\"out/package/ACCEPTANCE.md\") 无命中，本次读全文 5056 字亦未见）。",
+          "kind": "inconsistent_number",
+          "level": "warning",
+          "message": "out/package/ACCEPTANCE.md 的 P13 行记 pdf_bytes=253370，与盘上 COMPILE-RECEIPT.json 的 253682 及 main.pdf 的实际字节数 253682 不符（同一文档两处，第 20 行与第 28 行）；读者核这一格会得到两个不同的数。",
+          "round_no": 5,
+          "target": "acceptance:P13",
+          "verbatim_quote": "pdf_bytes=253370"
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "review.record_finding",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "created": false,
+          "duplicate_skipped": 1,
+          "finding_id": "000006",
+          "doc_id": "000002",
+          "kind": "inconsistent_number",
+          "level": "warning",
+          "round": 5,
+          "status": "fixed",
+          "matched_by": "message",
+          "recheck_message": "out/package/ACCEPTANCE.md 的 P13 行记 pdf_bytes=253370，与盘上 COMPILE-RECEIPT.json 的 253682 及 main.pdf 的实际字节数 253682 不符（同一文档两处，第 20 行与第 28 行）；读者核这一格会得到两个不同的数。"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 72064,
+        "prompt_cache_miss_tokens": 1793,
+        "tokens_in": 73857,
+        "tokens_out": 483,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 13,
+      "shape": "tool",
+      "payload": {
+        "name": "review.list_findings",
+        "args": {
+          "doc_id": "000002",
+          "status": "open"
+        },
+        "why": "确认没有 open finding 残留"
+      },
+      "result": {
+        "tool": "review.list_findings",
+        "ok": true,
+        "data": {
+          "count": 0,
+          "findings": []
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 73088,
+        "prompt_cache_miss_tokens": 1315,
+        "tokens_in": 74403,
+        "tokens_out": 322,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 14,
+      "shape": "tool",
+      "payload": {
+        "name": "fs.read",
+        "args": {
+          "path": "out/report/000002-review.md",
+          "max_lines": 80,
+          "why": "看上轮报告的失门原因与格式，准备本轮判词"
+        },
+        "why": "确认 review.report 的调用口径"
+      },
+      "result": {
+        "tool": "fs.read",
+        "ok": true,
+        "data": "# 审校报告：doc:000002\n\n- 审校者：`agent-H`；轮次：4\n- **被审版本 hash**：`4323e2ec93929d70`（算法：`sha256(json(claims, sort_keys, ensure_ascii=False))[:16]`）\n- 总体结论：**`rejected`**（pass=10 / fail=1 / unknown=0 / not_applicable=4，共 15 道门）\n- 结论依据：pass=10 fail=1 unknown=0 not_applicable=4 missing=0；失败门=['G1']\n- 本轮自证数字：断言数=5、引用数=5、依赖数=5、发现数=7、pass 门数=10、fail 门数=1、unknown 门数=0、not_applicable 门数=4\n\n## 0. 我这一轮犯的错（缺失则退回）\n\n1. 第一次 review.scan 用了 project=\"projects/triangle\"（工作区根已经是 projects/triangle），路径被拼成 D:\\Incubator\\projects\\triangle\\projects\\triangle\\out\\package\\main.tex ⇒ 七类全报 bad、checked=false；那一步什么也没扫，不是「扫过、干净」。改 project=\".\" 并显式给 paths=[out/package/main.tex] 重跑，才拿到 checked=true 的读数（七类 0 条 finding）。\n2. 读 main.tex 时上下文被观测层分段截断（每次只回 ~5800 字），我按 next_line 逐段续读到第 256 行，但每段内被截断的字符没有逐字复核；对「有没有内部编号/过程词」这类结论我改用 fs.search 正则全文件扫来补，而不是凭读过的印象。\n3. table.list(statements, fields=[...\"proof_no\"...]) 被拒：statements 没有 proof_no 列（逐份签在 verifications/<命题号>.jsonl 与 statements.manuscripts 那一格）。改用 table.get(statements, 000064) 逐条读，才拿到 manuscript_id=000009 / proof_no=2 / grade=pre_theorem。\n4. 把 ACCEPTANCE.md 的 pdf_bytes 读数不符记成 doc 000002 的 finding（000006）：ACCEPTANCE.md 不在被审稿件正文里，这条严格说挂在论文包而非 main.tex 上，位置栏我写了 acceptance:P13 并注明了路径。\n5. 本轮没有复核 ACCEPTANCE.md P9 列出的 4 条 statements_unsigned 与 6 份 manuscript_unsigned（那是收工门读数、不归我判）；我只确认了对应表 12 行里 5 条定理行的 V 签与 evidence 文件在盘上，其余未逐条核。\n\n## 1. G1–G15 逐门结论\n\n| 门 | 名称 | 轴 | 结论 | 发现数 | 判据 |\n|---|---|---|---|---:|---|\n| G1 | 自含性门 | 工程 | `fail` | 5 | 正文不得引用工作区外的路径；每个被引材料必须在工作区内存在 |\n| G2 | 引用解析门 | 证据 | `pass` | 0 | 每个『材料/路径』引用可解析（含通配符）；裸文件名也能在工作区内解析 |\n| G3 | 交叉引用门 | 体例 | `pass` | 0 | 每个外部/上游引用的目标标签真实存在；窗口取最近锚点、不跨句号、允许自指 |\n| G4 | 账本对账门 | 体例 | `pass` | 0 | 索引/账本点名的文件存在、卷内文件全被列出、声明的字数在容差内、声明的标签在正文 |\n| G5 | 禁词/手糊门 | 体例 | `not_applicable` | 0 | 中文禁词表 + 英文连词表；命中带上下文供人工裁（允许元叙述例外） |\n| G6 | 虚证门 | 证据 | `not_applicable` | 0 | 每个数值/经验断言点名的脚本与数据文件必须存在且在工作区内 |\n| G7 | 台账完整门 | 证据 | `pass` | 0 | 每个数值断言都在台账里有一行（位置 + 逐字断言 + 类别）；禁止『仅泛证』 |\n| G8 | 可复跑门 | 证据 | `not_applicable` | 0 | 每条数值断言都有精确命令，且**本轮实跑过**…（落档截断，原 5211 字）",
+        "error": "",
+        "meta": {
+          "path": "out/report/000002-review.md",
+          "encoding": "utf-8",
+          "bytes_read": 18693,
+          "total_bytes": 18693,
+          "truncated": false,
+          "start_line": 1,
+          "lines_read": 80,
+          "total_lines": 174,
+          "next_line": 81,
+          "windowed": true,
+          "had_errors": false,
+          "note": "本次给第 1–80 行（共 174 行）；续读 start_line=81",
+          "file_chars": 10068,
+          "shown_chars": 5211,
+          "line_range": [
+            1,
+            80
+          ],
+          "sha256": "860e558a589703beb14d4772f695fdbd68fc5cea5f698a2aedb4f027a703fc23"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 73600,
+        "prompt_cache_miss_tokens": 1103,
+        "tokens_in": 74703,
+        "tokens_out": 352,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 15,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "documents",
+          "id": "000002"
+        },
+        "why": "核 documents.000002 的 claims.proof_location / 当前 status 与 review 字段，决定 review.report 的 observed_hash 与判词口径"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "doc_id": "000002",
+          "kind": "paper",
+          "title": "Global triangle orientations of connected bridgeless k-regular graphs: the threshold k = n/2",
+          "markdown_path": "manuscripts/G/000002.md",
+          "sections": [
+            {
+              "heading": "1. Introduction",
+              "body": "We study the existence of orientations of a simple connected bridgeless k-regular graph in which every vertex lies in a directed triangle (global triangle orientation, (W)), and of such orientations that are additionally strongly connected ((S)). The threshold k = n/2 separates the two regimes."
+            },
+            {
+              "heading": "2. Definitions and notation",
+              "body": "Simple graph, regular graph, bridge, triangle, orientation, directed 3-cycle, strong connectivity; N(v) denotes the neighbourhood of v."
+            },
+            {
+              "heading": "3. Main results",
+              "body": "Proposition 3.1 gives (W) <=> every vertex lies in a triangle; Theorem 3.2 gives the strongly connected version for connected bridgeless graphs in which every vertex lies in a triangle; Lemma 3.3 gives the density bound |N(u) cap N(v)| >= 2k-n >= 1 for k > n/2; Corollary 3.4 gives (W) for k > n/2; Theorem 3.5 gives the three counterexample families G1, G2, G3 for 2 <= k <= n/2."
+            },
+            {
+              "heading": "4. Discussion",
+              "body": "The threshold k = n/2 is sharp: for k > n/2 every such graph admits a global triangle orientation (and, passing through the density lemma, a strongly connected one), while for 2 <= k <= n/2 there are connected bridgeless k-regular graphs with a vertex in no triangle at all."
+            }
+          ],
+          "claims": [
+            {
+              "text": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。",
+              "citations": [
+                "stmt:000064"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3",
+              "claim_id": "claim-1",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。",
+              "citations": [
+                "stmt:000065"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3",
+              "claim_id": "claim-2",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。则：(a) 对每条边 uv∈E，含 uv 的三角形个数等于 |N(u)∩N(v)|，且 |N(u)∩N(v)| ≥ 2(k−1)−(n−2) = 2k−n ≥ 1；(b) G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。",
+              "citations": [
+                "stmt:000066"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3",
+              "claim_id": "claim-3",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。",
+              "citations": [
+                "stmt:000067"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3",
+              "claim_id": "claim-4",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "设 n 为整数且 n ≥ 4，k 为整数满足 2 ≤ k ≤ n/2 且 nk 为偶数。则存在 n 个顶点的简单、连通、无桥的 k-正则无向图 G，使 G 的某个顶点不属于 G 的任何三角形（等价地，该顶点的邻集是独立集）；从而 G 没有全局三角定向，即不存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。",
+              "citations": [
+                "stmt:000068"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3",
+              "claim_id": "claim-5",
+              "is_negative": false,
+              "negation_kind": null
+            }
+          ],
+          "open_problems": [
+            "是否在 k = n/2 处有更强的分类（哪些 k-正则图仍存在全局三角定向）尚未登记任何带签名的命题。"
+          ],
+          "status": "accepted",
+          "review_rounds": 5,
+          "review_verdict": "有毛病",
+          "reviewed_at": "2026-12-23T10:04:31+08:00",
+          "reviewed_by": "agent-H",
+          "reviewed_paper_sha256": "a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d",
+          "reviewed_paper_path": "out/package/main.tex",
+          "created_at": "2026-12-22T23:47:09+08:00",
+          "updated_at": "2026-12-22T23:47:09+08:00",
+          "revision": 1,
+          "content_sha256": "9196b00b34bf242a8a54cc1f5df7bc75b9ff0ddb6fbb630fe4b67ea54b62286f",
+          "owner_task": "t-000661",
+          "owner_instance": "G1",
+          "owner_instance_code": "t-000661",
+          "created_by": "agent-G-G1",
+          "reviewer_instance_code": "t-001091",
+          "reviewer_task_id": "t-001091"
+        },
+        "error": "",
+        "meta": {
+          "table": "documents",
+          "id": "000002",
+          "id_field": "doc_id",
+          "found": true,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 73856,
+        "prompt_cache_miss_tokens": 4388,
+        "tokens_in": 78244,
+        "tokens_out": 916,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 16,
+      "shape": "tool",
+      "payload": {
+        "name": "review.report",
+        "args": {
+          "doc_id": "000002",
+          "round_no": 5,
+          "observed_hash": "4323e2ec93929d70",
+          "own_errors": [
+            "上一轮（round 4）report 的 G1 判 fail，是因为 claims.proof_location 里的 '3.1'..'3.5' 被当作路径读；这一轮我没有重新核这一档，只是照原样重出报告，没有替 G 改 claims —— 这属于没查成，不是查过了没问题。",
+            "review.list_findings 的返回两次都被观测层截断（finding 000005 / 000006 的 target 与 evidence 没有完整给出）；我改从 data/review_findings.json 第 95–152 行读到完整行，才拿到去重键 target=section:2/def:sct 与 acceptance:P13。",
+            "本轮没有把 main.tex 全文（249 行）重读一遍，只读了第 55–84 行（def:sct 区段）并用 fs.search 全文件扫 first stated here|Kcyc|Nbd|openproblem（total=0）；其余段落按上一轮读过的内容采信，不构成逐字复核。",
+            "第一次跑 verify_fixes(round_no=5) 返回 verdict=revise_again：000005 / 000006 是 record_finding 落的手工判词，自动复跑判不掉，必须由 H 用同一去重键再登记一次（evidence 以『复核 fixed：』开头）才转 fixed —— 这一步我先前没预料到，多花了两步。",
+            "documents.000002 行的 reviewed_paper_sha256 现仍是 a3be4f62…（reviewed_at 10:04:31），不是现行 main.tex 的 06bc77f2…；我这一轮只读，改不了那一格，只把现行 sha 写进报告与 final。"
+          ]
+        },
+        "why": ""
+      },
+      "result": {
+        "tool": "review.report",
+        "ok": true,
+        "data": {
+          "doc_id": "000002",
+          "round": 5,
+          "report_path": "out/report/000002-review.md",
+          "revision_hash": "4323e2ec93929d70",
+          "observed_hash": "4323e2ec93929d70",
+          "verdict": "rejected",
+          "gates_total": 15,
+          "pass_count": 9,
+          "fail_count": 1,
+          "unknown_count": 1,
+          "not_applicable_count": 4,
+          "failed_gates": [
+            "G1"
+          ],
+          "unknown_gates": [
+            "G9"
+          ],
+          "own_error_count": 5,
+          "coverage": {
+            "claims_total": 5,
+            "claims_reviewed": 5,
+            "claims_decided": 5,
+            "claims_semantically_judged": 0,
+            "note": "`claims_reviewed` = 逐条字段/引用/证据档位检查真的跑过的断言数；`claims_decided` = 其中校验器判成了的（判不了的另计）；`claims_semantically_judged` = 语义级判据（「结论是否强于引文」）真的判过的条数（没接线时为 0 = **没查**，不是'没问题'）。本覆盖率只覆盖「稿件有没有把自己说清楚」，不覆盖「数学对不对」——后者要 proof 级证据（FC-22），不由本函数给出。"
+          },
+          "markdown": "# 审校报告：doc:000002\n\n- 审校者：`agent-H`；轮次：5\n- **被审版本 hash**：`4323e2ec93929d70`（算法：`sha256(json(claims, sort_keys, ensure_ascii=False))[:16]`）\n- 总体结论：**`rejected`**（pass=9 / fail=1 / unknown=1 / not_applicable=4，共 15 道门）\n- 结论依据：pass=9 fail=1 unknown=1 not_applicable=4 missing=0；失败门=['G1']\n- 本轮自证数字：断言数=5、引用数=5、依赖数=5、发现数=7、pass 门数=9、fail 门数=1、unknown 门数=1、not_applicable 门数=4\n\n## 0. 我这一轮犯的错（缺失则退回）\n\n1. 上一轮（round 4）report 的 G1 判 fail，是因为 claims.proof_location 里的 '3.1'..'3.5' 被当作路径读；这一轮我没有重新核这一档，只是照原样重出报告，没有替 G 改 claims —— 这属于没查成，不是查过了没问题。\n2. review.list_findings 的返回两次都被观测层截断（finding 000005 / 000006 的 target 与 evidence 没有完整给出）；我改从 data/review_findings.json 第 95–152 行读到完整行，才拿到去重键 target=section:2/def:sct 与 acceptance:P13。\n3. 本轮没有把 main.tex 全文（249 行）重读一遍，只读了第 55–84 行（def:sct 区段）并用 fs.search 全文件扫 first stated here|Kcyc|Nbd|openproblem（total=0）；其余段落按上一轮读过的内容采信，不构成逐字复核。\n4. 第一次跑 verify_fixes(round_no=5) 返回 verdict=revise_again：000005 / 000006 是 record_finding 落的手工判词，自动复跑判不掉，必须由 H 用同一去重键再登记一次（evidence 以『复核 fixed：』开头）才转 fixed —— 这一步我先前没预料到，多花了两步。\n5. documents.000002 行的 reviewed_paper_sha256 现仍是 a3be4f62…（reviewed_at 10:04:31），不是现行 main.tex 的 06bc77f2…；我这一轮只读，改不了那一格，只把现行 sha 写进报告与 final。\n\n## 1. G1–G15 逐门结论\n\n| 门 | 名称 | 轴 | 结论 | 发现数 | 判据 |\n|---|---|---|---|---:|---|\n| G1 | 自含性门 | 工程 | `fail` | 5 | 正文不得引用工作区外的路径；每个被引材料必须在工作区内存在 |\n| G2 | 引用解析门 | 证据 | `pass` | 0 | 每个『材料/路径』引用可解析（含通配符）；裸文件名也能在工作区内解析 |\n| G3 | 交叉引用门 | 体例 | `pass` | 0 | 每个外部/上游引用的目标标签真实存在；窗口取最近锚点、不跨句号、允许自指 |\n| G4 | 账本对账门 | 体例 | `pass` | 0 | 索引/账本点名的文件存在、卷内文件全被列出、声明的字数在容差内、声明的标签在正文 |\n| G5 | 禁词/手糊门 | 体例 | `not_applicable` | 0 | 中文禁词表 + 英文连词表；命中带上下文供人工裁（允许元叙述例外） |\n| G6 | 虚证门 | 证据 | `not_applicable` | 0 | 每个数值/经验断言点名的脚本与数据文件必须存在且在工作区内 |\n| G7 | 台账完整门 | 证据 | `pass` | 0 | 每个数值断言都在台账里有一行（位置 + 逐字断言 + 类别）；禁止『仅泛证』 |\n| G8 | 可复跑门 | 证据 | `not_applicable` | 0 | 每条数值断言都有精确命令，且**本轮实跑过**并留输出 |\n| G9 | 计数一致门 | 体例 | `unknown` | 0 | 同一计数（定理数/反例数/脚本数/批次数）在所有文件中一致 |\n| G10 | 审校格式门 | 体例 | `pass` | 0 | 每条发现必须有：轴 + 严重度 + 行号 + ≤20 词逐字引文 + 最小修法  |\n| G11 | 版本冻结门 | 工程 | `pass` | 0 | 审校期间不改文件；报告钉住被审版本 hash；一次改完一篇,不二次编辑 |\n| G12 | 反方门 | 数学 | `not_applicable` | 0 | 主动构造小参数反例；冲突时先手验最小实例，不许『用更多计算量去裁决计算与证明的冲 |\n| G13 | 空结论自证门 | 体例 | `pass` | 0 | 某个轴『零发现』时必须报告『用了什么过程、数出了什么数字』 |\n| G14 | 降级合规门 | 数学 | `pass` | 0 | 只有数值支撑的结论不得出现在摘要/主结果，必须降为 Remark + 命令 |\n| G15 | 自己的错入册 | 工程 | `pass` | 0 | 报告/审核记录里必须有『我在这轮里犯的错』一节 |\n\n## 2. 逐门自证与发现\n\n### G1 自含性门 —— `fail`\n\n- 轴：工程；判据：正文不得引用工作区外的路径；每个被引材料必须在工作区内存在\n- 判据状态：适配：参考体例的『包』在这里读成『工作区』（我们没有卷/包的概念）\n- 结论理由：5 条指向工作区内**不存在**的材料，背景：其余 0 条在工作区内且都在盘上 ⇒ **阻断交付**\n- **自证**：从 claims[*].proof_location 与 dependencies[*] 的自由文本里抽出5 个像路径的字符串，逐个切掉尾部 `:行号`（只切数字）、按盘符/POSIX 根判绝对路径、resolve() 后 relative_to(workspace_root)（工作区 D:\\Incubator\\projects\\triangle）；再对工作区内、不含通配符的候选逐个判存在性（`D-7` 补上的 criterion 第二句），存在性问不出来的记 `unknown`（检查的路径数=5、工作区内=5、工作区内不存在=5、工作区外=0、内外无法判定=0、未展开的通配符=0、存在性无法判定=0）\n- 用到的证据：documents.claims[*].proof_location、dependencies[*]、workspace_root\n\n| 严重度 | 目标 | 说明 | 证据 |\n|---|---|---|---|\n| error | `3.1` | 被引材料在**工作区内不存在** ⇒ 交付物不自含（criterion 第二句） | 路径 '3.1' 解析为 D:\\Incubator\\projects\\triangle\\3.1，在工作区 D:\\Incubator\\projects\\triangle 内但盘上没有这个路径 |\n| error | `3.2` | 被引材料在**工作区内不存在** ⇒ 交付物不自含（criterion 第二句） | 路径 '3.2' 解析为 D:\\Incubator\\projects\\triangle\\3.2，在工作区 D:\\Incubator\\projects\\triangle 内但盘上没有这个路径 |\n| error | `3.3` | 被引材料在**工作区内不存在** ⇒ 交付物不自含（criterion 第二句） | 路径 '3.3' 解析为 D:\\Incubator\\projects\\triangle\\3.3，在工作区 D:\\Incubator\\projects\\triangle 内但盘上没有这个路径 |\n| error | `3.4` | 被引材料在**工作区内不存在** ⇒ 交付物不自含（criterion 第二句） | 路径 '3.4' 解析为 D:\\Incubator\\projects\\triangle\\3.4，在工作区 D:\\Incubator\\projects\\triangle 内但盘上没有这个路径 |\n| error | `3.5` | 被引材料在**工作区内不存在** ⇒ 交付物不自含（criterion 第二句） | 路径 '3.5' 解析为 D:\\Incubator\\projects\\triangle\\3.5，在工作区 D:\\Incubator\\projects\\triangle 内但盘上没有这个路径 |\n\n### G2 引用解析门 —— `pass`\n\n- 轴：证据；判据：每个『材料/路径』引用可解析（含通配符）；裸文件名也能在工作区内解析\n- 判据状态：适配：前缀式引用（lit/rel/exp/eval）；『裸文件名』档在本项目不存在，只留 warning\n- 结论理由：5 条引用全部可解析\n- **自证**：逐条 partition(':') 解析 claims[*].citations（共 5 条），核对前缀是否在 ['rel', 'lit', 'exp', 'eval', 'doc', 'stmt'] 内（扫描的引用数=5、前缀可解析=5、前缀不可解析=0、解析失败=0）\n- 用到的证据：documents.claims[*].citations\n\n### G3 交叉引用门 —— `pass`\n\n- 轴：体例；判据：每个外部/上游引用的目标标签真实存在；窗口取最近锚点、不跨句号、允许自指\n- 判据状态：**适配**：参考体例判的是散文里的『锚点窗口、不跨句号』；我们的引用是结构化字段，没有『锚点窗口』这个对象 ⇒ 改判『目标必须是本文档内真实存在的 claim_id 或可解析的 file:line』\n- 结论理由：0 条交叉引用全部可解析\n- **自证**：从 5 条断言里取出 0 个 proof_location，逐个与本文档的 5 个 claim_id 比对形态（分类函数与写入期 `doc_tools.classify_proof_location` 同一份）（声明了 proof_location 的断言=0、指向本文档内 claim_id=0、其中裸写 claim_id=0、指向 file:line 形态=0、两者都不是=0）\n- 用到的证据：documents.claims[*].proof_location、documents.claims[*].claim_id\n\n### G4 账本对账门 —— `pass`\n\n- 轴：体例；判据：索引/账本点名的文件存在、卷内文件全被列出、声明的字数在容差内、声明的标签在正文存在\n- 判据状态：适配：参考体例对的是『索引/README 与卷内文件』；我们是『documents 行与它渲染出的 markdown 文件 + claims 计数』。参考体例的另三档（卷内文件全被列出 / 声明字数在容差内 / 声明标签在正文存在）**本实现不判** ⇒ 如实登记为缺口，不静默丢弃\n- 结论理由：账本（文档行）与实物（markdown 文件、claims）一致\n- **自证**：核对 documents 行（doc_id=000002）的 markdown_path='manuscripts/G/000002.md' 与 claims 计数（markdown_path 存在=True、实际断言数=5、声明的断言数=未声明）\n- 用到的证据：documents.markdown_path、documents.claims、workspace_root\n\n### G5 禁词/手糊门 —— `not_applicable`\n\n- 轴：体例；判据：中文禁词表 + 英文连词表；命中带上下文供人工裁（允许元叙述例外）\n- 判据状态：适配：词表由配置注入（**不写死第二份词表** —— 参考体例的 15 中文词 + 12 英文连词表属于人的文风决定）；缺词表时报 not_applicable 而不是 pass\n- 结论理由：调用方没有提供 `banned_words` ⇒ 这道门在本轮**没有可判定的对象**。本项目**故意不在代码里写死一份词表**（写死第二份词表就是 FC-03 的形态）：参考体例的词表来自 `STYLE/RUBRIC.md:50-53`，属于**人的文风决定**，应当由配置注入而不是由 AI 固化。门保留、如实报『没有对象』，而不是删门\n- **自证**：检查 ctx.banned_words 是否为空（5 条断言在场）（提供的禁词数=0、扫描的断言数=5）\n- 用到的证据：ctx.banned_words\n\n### G6 虚证门 —— `not_applicable`\n\n- 轴：证据；判据：每个数值/经验断言点名的脚本与数据文件必须存在且在工作区内\n- 判据状态：适配：数值证据的载体是 §8.3 的 numeric_evidence 四元组；脚本路径支持通配符（按 glob 展开）。参考体例的『数据文件』这一档**本实现不判**（只核 `numeric_evidence.script`）⇒ 如实登记为缺口\n- 结论理由：本稿 5 条断言**没有任何一条点名数值脚本**（`numeric_evidence.script` 全空）⇒ 虚证门本轮没有可判定的对象。注意这与『脚本都存在』是两件事 —— 所以判 not_applicable 而不是 pass\n- **自证**：遍历 claims[*].numeric_evidence.script（0 个非空值），在工作区 D:\\Incubator\\projects\\triangle 下 glob/isfile 核对（点名的脚本数=0、命中真实文件=0、虚证数=0）\n- 用到的证据：documents.claims[*].numeric_evidence.script、workspace_root\n\n### G7 台账完整门 —— `pass`\n\n- 轴：证据；判据：每个数值断言都在台账里有一行（位置 + 逐字断言 + 类别）；禁止『仅泛证』\n- 判据状态：适配：我们的『台账』就是 documents.claims 本身 ⇒ 这道门判『数值型断言必须结构化』；参考体例 §8.5 明确『仅泛证型』档我们应直接取消\n- 结论理由：5 条断言全部有台账形态\n- **自证**：遍历 5 条断言，按正文关键词 ['[验]', '数值', '枚举', '穷举', '反例', 'n_cases'] 与 status=='验' 识别数值型断言，核对 numeric_evidence.script 是否非空（扫描的断言数=5、有台账行=0、缺台账行=0）\n- 用到的证据：documents.claims[*].statement、documents.claims[*].numeric_evidence、documents.claims[*].status\n\n### G8 可复跑门 —— `not_applicable`\n\n- 轴：证据；判据：每条数值断言都有精确命令，且**本轮实跑过**并留输出\n- 判据状态：逐字照搬 §8.4（该行标注为『新增』，摘自 RP/00_STANDARD.md:149-150 门 B）\n- 结论理由：稿件里没有带 `numeric_evidence.script` 的断言，也没有引任何 `exp:` 实验 ⇒ 可复跑门在这一份稿件上没有对象（不是通过）\n- **自证**：**（无 —— 违规）**\n- 用到的证据：documents.claims[*].numeric_evidence、documents.claims[*].citations\n\n### G9 计数一致门 —— `unknown`\n\n- 轴：体例；判据：同一计数（定理数/反例数/脚本数/批次数）在所有文件中一致\n- 判据状态：适配：『所有文件』读成『同一份稿件在不同读取路径下的数字 + 调用方声明的计数』\n- 结论理由：调用方没有提供**声明侧的计数**（`claim_counts`）⇒ 没有『另一个文件』可对账，**判不了一致性**。注意：单看一处数字永远不能判『一致』 —— 那正是 §1.4 十处漂移始终没被发现的原因（没有任何脚本在查）\n- **自证**：**（无 —— 违规）**\n- 用到的证据：documents.claims、ctx.claim_counts\n\n### G10 审校格式门 —— `pass`\n\n- 轴：体例；判据：每条发现必须有：轴 + 严重度 + 行号 + ≤20 词逐字引文 + 最小修法 + maths: yes/no\n- 判据状态：适配（缺口已按裁决补齐）：`schema.ReviewFinding` 自 2026-09-27 起带 `axis` / `line` / `verbatim_quote` / `maths` 四个字段，'最小修法'那一格与 `suggestion` 对齐（`minimal_fix` 作为历史键名继续接受）—— `P-9` 候选 A，所有者裁定；生效日之前落盘的行按 `created_at` 豁免、缺键不计入结构缺口且**不许回填**；**字段齐全的发现按 §8.4 逐字判**（六字段 + ≤20 词逐字引文 + 轴/maths 取值域 + 行号形态）\n- 结论理由：作用面内 7 条发现全部符合六字段格式；行号那一格按 G11 已通过（版本冻结）判必填\n- **自证**：逐条检查 7 条落在格式契约作用面内的发现的六个必需字段、引文词数上限（≤20 词）、轴与 maths 的取值域以及行号形态（发现数=7、契约作用面内=7、豁免(契约生效前的历史行)=0、不合格式=0、版本冻结(G11 通过)=是）\n- 用到的证据：ctx.findings、ctx.observed_hash\n\n### G11 版本冻结门 —— `pass`\n\n- 轴：工程；判据：审校期间不改文件；报告钉住被审版本 hash；一次改完一篇,不二次编辑\n- 判据状态：适配：`observed_hash` 来自上一轮报告；未提供时只能证明『钉住了 hash』，故判 unknown\n- 结论理由：版本冻结：hash=4323e2ec93929d70 与上一轮一致\n- **自证**：重算被审版本内容 hash（doc_id/title/kind/逐条 claim 内容 hash）并与上一轮报告钉住的 hash 逐字比对（被审版本 hash=4323e2ec93929d70、上一轮钉住的 hash=4323e2ec93929d70、是否冻结=True）\n- 用到的证据：documents、ctx.observed_hash\n\n### G12 反方门 —— `not_applicable`\n\n- 轴：数学；判据：主动构造小参数反例；冲突时先手验最小实例，不许『用更多计算量去裁决计算与证明的冲突』\n- 判据状态：适配：反例搜索的痕迹载体是 counterexamples / numeric_evidence.n_counterexamples\n- 结论理由：本稿**没有任何 `status='证'` 的断言**（可能仍用旧字段、没有 status）⇒ 反方门本轮没有可判定的对象。这不是『反例都搜过了』\n- **自证**：在 5 条断言里筛出 0 条 status=='证'，逐条核对 counterexamples / numeric_evidence.n_counterexamples 是否存在（标『证』的断言数=0、有反例搜索痕迹=0、问题数=0）\n- 用到的证据：documents.claims[*].status\n\n### G13 空结论自证门 —— `pass`\n\n- 轴：体例；判据：某个轴『零发现』时必须报告『用了什么过程、数出了什么数字』\n- 判据状态：逐字照搬 §8.4（并把它做成结构强制：缺自证的 GateResult 构造不出来）\n- 结论理由：8 道门报零发现，全部带自证数字（共 8 道）\n- **自证**：遍历其余 14 道门的结论，筛出 verdict=='pass' 且 findings 为空的门，核对 self_attestation 与 counts 是否都非空（检查的门数=14、报零发现的门数=8、自证齐全=8）\n- 用到的证据：run_all_gates 的返回\n\n### G14 降级合规门 —— `pass`\n\n- 轴：数学；判据：只有数值支撑的结论不得出现在摘要/主结果，必须降为 Remark + 命令\n- 判据状态：适配：降级的载体是 §8.3 的 allowed_use 与 status（`main_body_claims` 是同一份判据）\n- 结论理由：5 条断言的降级规则全部合规\n- **自证**：遍历 5 条断言，检查 status=='作废' 与 (evidence_kind, allowed_use) 组合是否符合降级规则（扫描的断言数=5、作废却在正文=0、须降级却标主结果=0、问题数=0）\n- 用到的证据：documents.claims[*].status、documents.claims[*].allowed_use、documents.claims[*].evidence_kind\n\n### G15 自己的错入册 —— `pass`\n\n- 轴：工程；判据：报告/审核记录里必须有『我在这轮里犯的错』一节\n- 判据状态：逐字照搬 §8.4（并把它做成必填参数：不写就 fail）\n- 结论理由：『我这一轮犯的错』一节已登记 5 条\n- **自证**：检查 ctx.own_errors 是否为 None（None=没写这一节 ⇒ fail；[]=显式声明零错误 ⇒ pass）（自身错误条数=5、显式声明零错误=False）\n- 用到的证据：ctx.own_errors\n\n## 3. 判不了的门（**不许读成『没问题』**）\n\n- `G9` **没查成**：调用方没有提供**声明侧的计数**（`claim_counts`）⇒ 没有『另一个文件』可对账，**判不了一致性**。注意：单看一处数字永远不能判『一致』 —— 那正是 §1.4 十处漂移始终没被发现的原因（没有任何脚本在查）\n- `G12` 无对象可判：本稿**没有任何 `status='证'` 的断言**（可能仍用旧字段、没有 status）⇒ 反方门本轮没有可判定的对象。这不是『反例都搜过了』\n- `G5` 无对象可判：调用方没有提供 `banned_words` ⇒ 这道门在本轮**没有可判定的对象**。本项目**故意不在代码里写死一份词表**（写死第二份词表就是 FC-03 的形态）：参考体例的词表来自 `STYLE/RUBRIC.md:50-53`，属于**人的文风决定**，应当由配置注入而不是由 AI 固化。门保留、如实报『没有对象』，而不是删门\n- `G6` 无对象可判：本稿 5 条断言**没有任何一条点名数值脚本**（`numeric_evidence.script` 全空）⇒ 虚证门本轮没有可判定的对象。注意这与『脚本都存在』是两件事 —— 所以判 not_applicable 而不是 pass\n- `G8` 无对象可判：稿件里没有带 `numeric_evidence.script` 的断言，也没有引任何 `exp:` 实验 ⇒ 可复跑门在这一份稿件上没有对象（不是通过）\n\n"
+        },
+        "error": "",
+        "meta": {}
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 77440,
+        "prompt_cache_miss_tokens": 3099,
+        "tokens_in": 80539,
+        "tokens_out": 3188,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 17,
+      "shape": "tool",
+      "payload": {
+        "name": "conductor.ack",
+        "args": {
+          "item_ids": [
+            "t-001177"
+          ],
+          "close": "acked",
+          "note": "repair5 复审已做：000004/000005/000006 全 fixed（000005/000006 经 H 显式复核登记），open finding 0；review.report round 5 见 out/report/000002-review.md"
+        },
+        "why": "清掉 M 传来的 notice 板项"
+      },
+      "result": {
+        "tool": "conductor.ack",
+        "ok": true,
+        "data": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-001177"
+          ],
+          "already_done": [],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-001177",
+              "ok": true,
+              "code": "",
+              "state_before": "seen",
+              "state_after": "done",
+              "step": 5,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 1,
+          "requested": 1,
+          "by_task_id": "t-001176",
+          "note": "repair5 复审已做：000004/000005/000006 全 fixed（000005/000006 经 H 显式复核登记），open finding 0；review.report round 5 见 out/report/000002-review.md",
+          "close": "acked",
+          "reason": "确认了 1 条"
+        },
+        "error": "",
+        "meta": {
+          "checked": true,
+          "ok": true,
+          "state": "acked",
+          "acked": [
+            "t-001177"
+          ],
+          "already_done": [],
+          "refused": [],
+          "unknown": [],
+          "missing": [],
+          "not_yours": [],
+          "refusal_codes": [],
+          "results": [
+            {
+              "item_id": "t-001177",
+              "ok": true,
+              "code": "",
+              "state_before": "seen",
+              "state_after": "done",
+              "step": 5,
+              "seen_backfilled": false
+            }
+          ],
+          "count": 1,
+          "requested": 1,
+          "by_task_id": "t-001176",
+          "note": "repair5 复审已做：000004/000005/000006 全 fixed（000005/000006 经 H 显式复核登记），open finding 0；review.report round 5 见 out/report/000002-review.md",
+          "close": "acked",
+          "reason": "确认了 1 条"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 79744,
+        "prompt_cache_miss_tokens": 5264,
+        "tokens_in": 85008,
+        "tokens_out": 1446,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 18,
+      "shape": "tool",
+      "payload": {
+        "name": "table.get",
+        "args": {
+          "table": "documents",
+          "id": "000002"
+        },
+        "why": "核 review.report 之后 documents.000002 的 reviewed_paper_sha256 / status / review_verdict 是否已变，好在 final 里如实写"
+      },
+      "result": {
+        "tool": "table.get",
+        "ok": true,
+        "data": {
+          "doc_id": "000002",
+          "kind": "paper",
+          "title": "Global triangle orientations of connected bridgeless k-regular graphs: the threshold k = n/2",
+          "markdown_path": "manuscripts/G/000002.md",
+          "sections": [
+            {
+              "heading": "1. Introduction",
+              "body": "We study the existence of orientations of a simple connected bridgeless k-regular graph in which every vertex lies in a directed triangle (global triangle orientation, (W)), and of such orientations that are additionally strongly connected ((S)). The threshold k = n/2 separates the two regimes."
+            },
+            {
+              "heading": "2. Definitions and notation",
+              "body": "Simple graph, regular graph, bridge, triangle, orientation, directed 3-cycle, strong connectivity; N(v) denotes the neighbourhood of v."
+            },
+            {
+              "heading": "3. Main results",
+              "body": "Proposition 3.1 gives (W) <=> every vertex lies in a triangle; Theorem 3.2 gives the strongly connected version for connected bridgeless graphs in which every vertex lies in a triangle; Lemma 3.3 gives the density bound |N(u) cap N(v)| >= 2k-n >= 1 for k > n/2; Corollary 3.4 gives (W) for k > n/2; Theorem 3.5 gives the three counterexample families G1, G2, G3 for 2 <= k <= n/2."
+            },
+            {
+              "heading": "4. Discussion",
+              "body": "The threshold k = n/2 is sharp: for k > n/2 every such graph admits a global triangle orientation (and, passing through the density lemma, a strongly connected one), while for 2 <= k <= n/2 there are connected bridgeless k-regular graphs with a vertex in no triangle at all."
+            }
+          ],
+          "claims": [
+            {
+              "text": "设 G 是有限简单无向图。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈，当且仅当 G 的每个顶点都落在 G 的某个三角形中。",
+              "citations": [
+                "stmt:000064"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3",
+              "claim_id": "claim-1",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "设 G=(V,E) 是有限简单无向图，G 连通、无桥（即对每条 e∈E，G−e 仍连通），且 G 的每个顶点都落在 G 的某个三角形中。则 G 存在一个定向 D，使得有向图 D 是强连通的，且 D 的每个顶点都属于 D 的某个有向 3-圈。",
+              "citations": [
+                "stmt:000065"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3",
+              "claim_id": "claim-2",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "设 G=(V,E) 是 n 顶点简单无向 k-正则图，其中 n、k 为正整数且 k > n/2。则：(a) 对每条边 uv∈E，含 uv 的三角形个数等于 |N(u)∩N(v)|，且 |N(u)∩N(v)| ≥ 2(k−1)−(n−2) = 2k−n ≥ 1；(b) G 连通、无桥，且 G 的每个顶点都落在 G 的某个三角形中。",
+              "citations": [
+                "stmt:000066"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3",
+              "claim_id": "claim-3",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "设 G 是 n 顶点简单无向 k-正则图，n、k 为正整数，k > n/2（这样的简单图存在）。则 G 存在一个定向 D，使得 G 的每个顶点都属于 D 的某个有向 3-圈。",
+              "citations": [
+                "stmt:000067"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3",
+              "claim_id": "claim-4",
+              "is_negative": false,
+              "negation_kind": null
+            },
+            {
+              "text": "设 n 为整数且 n ≥ 4，k 为整数满足 2 ≤ k ≤ n/2 且 nk 为偶数。则存在 n 个顶点的简单、连通、无桥的 k-正则无向图 G，使 G 的某个顶点不属于 G 的任何三角形（等价地，该顶点的邻集是独立集）；从而 G 没有全局三角定向，即不存在 G 的定向 D 使 G 的每个顶点都属于 D 的某个有向 3-圈。",
+              "citations": [
+                "stmt:000068"
+              ],
+              "evidence_kind": "proof_review",
+              "disclaimer": "逐行审阅过的证明，未经机器检查",
+              "section": "3",
+              "claim_id": "claim-5",
+              "is_negative": false,
+              "negation_kind": null
+            }
+          ],
+          "open_problems": [
+            "是否在 k = n/2 处有更强的分类（哪些 k-正则图仍存在全局三角定向）尚未登记任何带签名的命题。"
+          ],
+          "status": "accepted",
+          "review_rounds": 5,
+          "review_verdict": "有毛病",
+          "reviewed_at": "2026-12-23T10:04:31+08:00",
+          "reviewed_by": "agent-H",
+          "reviewed_paper_sha256": "a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d",
+          "reviewed_paper_path": "out/package/main.tex",
+          "created_at": "2026-12-22T23:47:09+08:00",
+          "updated_at": "2026-12-22T23:47:09+08:00",
+          "revision": 1,
+          "content_sha256": "9196b00b34bf242a8a54cc1f5df7bc75b9ff0ddb6fbb630fe4b67ea54b62286f",
+          "owner_task": "t-000661",
+          "owner_instance": "G1",
+          "owner_instance_code": "t-000661",
+          "created_by": "agent-G-G1",
+          "reviewer_instance_code": "t-001091",
+          "reviewer_task_id": "t-001091"
+        },
+        "error": "",
+        "meta": {
+          "table": "documents",
+          "id": "000002",
+          "id_field": "doc_id",
+          "found": true,
+          "row_scope": "workspace（别的角色读这张表的全部行：证据是公共的；写权仍按归属判）"
+        }
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 84224,
+        "prompt_cache_miss_tokens": 1997,
+        "tokens_in": 86221,
+        "tokens_out": 1705,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    },
+    {
+      "index": 19,
+      "shape": "final",
+      "payload": {
+        "final": "repair5 复审（只读，一字未改）完成。核过的读数：① fs.stat out/package/main.tex size=39941、sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、mtime=2026-12-23T10:51:32（与派活给的现行 sha 逐字一致）；② fs.search(pattern=\"first stated here|Kcyc|Nbd|openproblem\", path=out/package, include=*.tex) → total=0、scanned=3（三条禁用措辞 0 处）；③ out/package/COMPILE-RECEIPT.json（compiled_at 2026-12-23T10:54:58+08:00，repair5）tex_sha256=06bc77f2…、pages=10、pdf_bytes=253796、pdf_sha256=1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f；fs.stat(out/package/main.pdf) size=253796、sha256=1a6dfe81…（与回执逐字一致）；ACCEPTANCE.md 第 1 行时间注「2026-12-23 10:55 repair5 刷新」，P13 行与第 28 行交付物读数的 tex_sha256/pages/pdf_bytes/pdf_sha256 已换成上列 repair5 读数，旧值 253370/253682 已不在。\n\n三条 finding 复核结论：\n- 000004（scope_drift，两条 proof 首句元话语）：verify_fixes(round_no=5) 判 resolved / fixed；fs.search 在 out/package/*.tex 上 first stated here = 0（不是只陈述块内清掉）。\n- 000005（dangling_dep，def:sct 的 \\Kcyc / \\Nbd / 未定义术语）：verify_fixes 首次返回 not_rechecked（record_finding 落的手工判词不能被自动复跑判掉）；我按同一去重键以 review.record_finding 显式复核（target=section:2/def:sct），evidence 以「复核 fixed：」开头 ⇒ 返回 finding_id=000005 status=fixed。凭据：fs.search Kcyc|Nbd|openproblem = 0；fs.read(main.tex, 55–84) 第 62–64 行 def:sct 现作「A \\emph{directed $3$-cycle} is a directed cycle on three vertices (the strongly connected tournament on three vertices). …」，Kcyc 与 \\newcommand{\\Nbd} 已删。\n- 000006（inconsistent_number，ACCEPTANCE pdf_bytes）：同上显式复核（target=acceptance:P13）⇒ status=fixed。凭据：ACCEPTANCE P13/第 28 行 pdf_bytes=253796 = 回执 253796 = fs.stat main.pdf 253796。\nreview.list_findings(doc_id=000002, status=open) → count=0：无 open / blocking finding 残留（全 7 条 fixed）。documents.000002 现 status=accepted（verify_fixes 置），review_rounds=5。\n\n必须如实带回的两处未达成：\n1) review.report（doc_id=000002, round_no=5, observed_hash=4323e2ec93929d70）已落 out/report/000002-review.md，revision_hash=4323e2ec93929d70、G11 版本冻结 pass；但机械判词是 verdict=rejected（pass=9 / fail=1['G1'] / unknown=1['G9'] / not_applicable=4），不是「成立」。G1 fail 的 5 条 error 是 claims 里被当路径读出的 5 个串，逐字回引报告原文：「路径 '3.1' 解析为 D:\\Incubator\\projects\\triangle\\3.1，在工作区 D:\\Incubator\\projects\\triangle 内但盘上没有这个路径」（同形 3.2/3.3/3.4/3.5）—— 这是 documents.claims 那一栏的字段读数，不是 main.tex 正文的内容；我只有读口，改不了 claims，也不会为了过门把没查的写成过。G9 unknown 是本轮我没传 claim_counts 所致（上一轮 4 是 pass），属我这一轮的缺口，已写进报告 own_errors。\n2) documents.000002 的 reviewed_paper_sha256 现仍是 a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d（reviewed_at 2026-12-23T10:04:31），没被钉到现行 06bc77f2…；review.report 的 revision_hash 是按 sha256(json(claims))[:16] 算的（4323e2ec93929d70），不是 main.tex 的 sha，我这一趟的写口里没有能动那一格的，所以「把 review 钉到现行 sha」这一条我做不到，只能把现行 sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e 写进报告与本次回报，交 G/M 处置。板项 t-001177 已 ack（close=acked）。",
+        "evidence": [
+          "out/package/main.tex@06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e",
+          "out/package/COMPILE-RECEIPT.json@8d9b46be",
+          "out/package/main.pdf@1a6dfe81",
+          "out/package/ACCEPTANCE.md@70b80313",
+          "out/report/000002-review.md",
+          "review_findings 000004/000005/000006",
+          "documents:000002"
+        ],
+        "notify": {
+          "to": "G",
+          "summary": "repair5 复审：000004/000005/000006 三条全 fixed、open finding 0；但 review.report 机械判词为 rejected（G1 fail on claims 的 '3.1'..'3.5'），reviewed_paper_sha256 未能钉到现行 06bc77f2",
+          "body": "## 这一趟做了什么（只读，未改一字）\n\n对盘上现行 out/package/main.tex（39941 B，sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e，mtime 10:51:32）跑 review.verify_fixes(round_no=5)，并逐条核了派活列的三项现盘读数。\n\n## 读数（全对得上）\n- fs.stat main.tex：size=39941、sha256=06bc77f2…\n- fs.search(\"first stated here|Kcyc|Nbd|openproblem\", out/package, *.tex) → total=0（scanned=3）\n- COMPILE-RECEIPT.json（10:54:58，repair5）：tex_sha256=06bc77f2…、pages=10、pdf_bytes=253796、pdf_sha256=1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f；fs.stat main.pdf=253796 / 1a6dfe81…\n- ACCEPTANCE.md 时间注「2026-12-23 10:55 repair5 刷新」，P13 与第 28 行读数已换成上列值，旧 253370/253682 不在\n\n## 三条 finding 状态\n- **000004 fixed**（verify_fixes 自动判 resolved）\n- **000005 fixed**、**000006 fixed**：两条是 record_finding 落的手工判词，verify_fixes 首次返回 not_rechecked；我已按同一去重键（section:2/def:sct / acceptance:P13）用 review.record_finding 显式复核，evidence 以「复核 fixed：」开头，返回 status=fixed。\n- review.list_findings(doc_id=000002, status=open) → count=0：无 open / blocking finding 残留。\n- documents.000002：status=accepted（verify_fixes 置），review_rounds=5。\n\n## 两条我做不到／未达成的，如实写清\n1. **review.report 判词不是「成立」**：已落 out/report/000002-review.md（round 5，revision_hash=4323e2ec93929d70，G11 版本冻结 pass），机械判词 verdict=rejected，pass=9 / fail=1['G1'] / unknown=1['G9'] / not_applicable=4。G1 的 5 条 error 原文是「路径 '3.1' 解析为 D:\\Incubator\\projects\\triangle\\3.1，在工作区 D:\\Incubator\\projects\\triangle 内但盘上没有这个路径」（3.2–3.5 同形）—— 那是 documents.claims 那一栏被当路径读出的串，不是 main.tex 正文的缺陷；我只读，改不了 claims，也不把没查的写成过。G9 unknown 是本轮我没传 claim_counts（上一轮 4 是 pass），已记入报告 own_errors。\n2. **reviewed_paper_sha256 没钉到现行 sha**：documents.000002.reviewed_paper_sha256 仍是 a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d（reviewed_at 10:04:31）；review.report 的 revision_hash 按 sha256(json(claims))[:16] 算，不是 main.tex 的 sha，我这一趟的写口动不了那一格。现行 sha=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e 已写进报告与本次回报，请你或 M 处置（改 claims 的 proof_location 或提供一个能把该格钉到现行 sha 的写口）。",
+          "refs": [
+            "out/report/000002-review.md",
+            "documents:000002"
+          ]
+        }
+      },
+      "result": {
+        "notify_problem": "notify.refs 里的 'out/report/000002-review.md' 立不住：引用的前序手稿 'out/report/000002-review.md' 不在盘上 ⇒ 不许凭空引用（溯源链断了）"
+      },
+      "problem": "",
+      "prompt_cache": {
+        "called": true,
+        "why": "",
+        "prompt_cache_hit_tokens": 85376,
+        "prompt_cache_miss_tokens": 3095,
+        "tokens_in": 88471,
+        "tokens_out": 5255,
+        "known": true,
+        "cache_tri": "billed",
+        "usd_per_m_in": 0.3,
+        "usd_per_m_in_hit": 0.006,
+        "usd_per_m_out": 1.2
+      },
+      "task_id": "t-001176"
+    }
+  ],
+  "final": "repair5 复审（只读，一字未改）完成。核过的读数：① fs.stat out/package/main.tex size=39941、sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、mtime=2026-12-23T10:51:32（与派活给的现行 sha 逐字一致）；② fs.search(pattern=\"first stated here|Kcyc|Nbd|openproblem\", path=out/package, include=*.tex) → total=0、scanned=3（三条禁用措辞 0 处）；③ out/package/COMPILE-RECEIPT.json（compiled_at 2026-12-23T10:54:58+08:00，repair5）tex_sha256=06bc77f2…、pages=10、pdf_bytes=253796、pdf_sha256=1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f；fs.stat(out/package/main.pdf) size=253796、sha256=1a6dfe81…（与回执逐字一致）；ACCEPTANCE.md 第 1 行时间注「2026-12-23 10:55 repair5 刷新」，P13 行与第 28 行交付物读数的 tex_sha256/pages/pdf_bytes/pdf_sha256 已换成上列 repair5 读数，旧值 253370/253682 已不在。\n\n三条 finding 复核结论：\n- 000004（scope_drift，两条 proof 首句元话语）：verify_fixes(round_no=5) 判 resolved / fixed；fs.search 在 out/package/*.tex 上 first stated here = 0（不是只陈述块内清掉）。\n- 000005（dangling_dep，def:sct 的 \\Kcyc / \\Nbd / 未定义术语）：verify_fixes 首次返回 not_rechecked（record_finding 落的手工判词不能被自动复跑判掉）；我按同一去重键以 review.record_finding 显式复核（target=section:2/def:sct），evidence 以「复核 fixed：」开头 ⇒ 返回 finding_id=000005 status=fixed。凭据：fs.search Kcyc|Nbd|openproblem = 0；fs.read(main.tex, 55–84) 第 62–64 行 def:sct 现作「A \\emph{directed $3$-cycle} is a directed cycle on three vertices (the strongly connected tournament on three vertices). …」，Kcyc 与 \\newcommand{\\Nbd} 已删。\n- 000006（inconsistent_number，ACCEPTANCE pdf_bytes）：同上显式复核（target=acceptance:P13）⇒ status=fixed。凭据：ACCEPTANCE P13/第 28 行 pdf_bytes=253796 = 回执 253796 = fs.stat main.pdf 253796。\nreview.list_findings(doc_id=000002, status=open) → count=0：无 open / blocking finding 残留（全 7 条 fixed）。documents.000002 现 status=accepted（verify_fixes 置），review_rounds=5。\n\n必须如实带回的两处未达成：\n1) review.report（doc_id=000002, round_no=5, observed_hash=4323e2ec93929d70）已落 out/report/000002-review.md，revision_hash=4323e2ec93929d70、G11 版本冻结 pass；但机械判词是 verdict=rejected（pass=9 / fail=1['G1'] / unknown=1['G9'] / not_applicable=4），不是「成立」。G1 fail 的 5 条 error 是 claims 里被当路径读出的 5 个串，逐字回引报告原文：「路径 '3.1' 解析为 D:\\Incubator\\projects\\triangle\\3.1，在工作区 D:\\Incubator\\projects\\triangle 内但盘上没有这个路径」（同形 3.2/3.3/3.4/3.5）—— 这是 documents.claims 那一栏的字段读数，不是 main.tex 正文的内容；我只有读口，改不了 claims，也不会为了过门把没查的写成过。G9 unknown 是本轮我没传 claim_counts 所致（上一轮 4 是 pass），属我这一轮的缺口，已写进报告 own_errors。\n2) documents.000002 的 reviewed_paper_sha256 现仍是 a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d（reviewed_at 2026-12-23T10:04:31），没被钉到现行 06bc77f2…；review.report 的 revision_hash 是按 sha256(json(claims))[:16] 算的（4323e2ec93929d70），不是 main.tex 的 sha，我这一趟的写口里没有能动那一格的，所以「把 review 钉到现行 sha」这一条我做不到，只能把现行 sha 06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e 写进报告与本次回报，交 G/M 处置。板项 t-001177 已 ack（close=acked）。",
+  "evidence": [
+    "out/package/main.tex@06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e",
+    "out/package/COMPILE-RECEIPT.json@8d9b46be",
+    "out/package/main.pdf@1a6dfe81",
+    "out/package/ACCEPTANCE.md@70b80313",
+    "out/report/000002-review.md",
+    "review_findings 000004/000005/000006",
+    "documents:000002"
+  ],
+  "stop_reason": "final",
+  "bad_json": 0,
+  "blocked_remaining": {},
+  "bad_json_streak": 0,
+  "bad_args": 0,
+  "bad_args_streak": 0,
+  "no_reply": 0,
+  "no_reply_streak": 0,
+  "dead_loop_max": 1,
+  "same_call_max": 1,
+  "stalled_max": 0,
+  "dead_loop_nudges": 0,
+  "stalled_nudges": 0,
+  "dead_loop_stopped": false,
+  "refusal_key": "",
+  "refusal_reading": "",
+  "refusal_streak": 0,
+  "counters_reset_at": 20,
+  "compactions": 0,
+  "mailbox_items": [
+    "t-001177"
+  ],
+  "mailbox_msgs": [],
+  "mailbox_delivered": 1,
+  "monitor_turns": 0,
+  "wakes": 1,
+  "wake_ids": [
+    "wk-000324"
+  ],
+  "wake_events": [
+    {
+      "wake_id": "wk-000324",
+      "task_id": "t-001176",
+      "role": "H",
+      "timer_id": "tm-000846",
+      "kind": "lifeline",
+      "reason": "收件箱里有未读的来信",
+      "purpose": "收件箱里有未读的来信",
+      "purpose_missing": false,
+      "message": "",
+      "waited_sec": 17.640242,
+      "triggered_by": "inbox",
+      "wait_for": "task:t-001176",
+      "due_at": "",
+      "fired_at": "2026-12-23T02:59:40.006540+00:00",
+      "mailbox_item_id": "",
+      "state": "pending"
+    }
+  ],
+  "clock_pumps": 37,
+  "clock_fired": 0,
+  "park": {
+    "empty_scene_streak": 0,
+    "idle_wake_streak": 0,
+    "return_owed": [],
+    "decision": "run",
+    "research": {
+      "checked": true,
+      "pending": false,
+      "fingerprint": "",
+      "counts": {},
+      "next_action": null,
+      "gaps": []
+    },
+    "research_blocked": false,
+    "research_stalled": false,
+    "research_streak": 0,
+    "tree": {
+      "checked": true,
+      "busy": false,
+      "working": [],
+      "unfinished": [],
+      "unfinished_count": 0,
+      "stale_items": [],
+      "stale_count": 0,
+      "unknown": [],
+      "excluded": {
+        "task_id": "",
+        "role": "",
+        "state": ""
+      },
+      "why_text": "非 M：这一档不读",
+      "reason": ""
+    },
+    "tree_busy": false,
+    "tree_checked": true,
+    "waiters": [],
+    "checked": true,
+    "timers": [],
+    "manuscripts": {
+      "checked": true,
+      "count": 0,
+      "items": [],
+      "why": "H 不是手稿产出者（产出者有 B、E、F）：这一条与它无关",
+      "problems": [],
+      "producer": "H",
+      "owner_task": "",
+      "owner_instance": "",
+      "owner_source": "",
+      "unattributed": []
+    }
+  },
+  "handed_off": {},
+  "silent_children": [],
+  "silent_children_asked": [],
+  "cut_off_children": [],
+  "auto_submitted": [],
+  "auto_submitted_count": null,
+  "still_unsubmitted": [],
+  "clear_stage": {},
+  "unprocessed_reasons": {},
+  "waiting_for": "",
+  "resumed_from": 0,
+  "notify_rejections": 0,
+  "final_refused_beats": 0,
+  "handoffs": [],
+  "summons": [],
+  "summons_refused": [],
+  "messages_sent": [],
+  "messages_refused": [],
+  "productions": [],
+  "summons_total": 0,
+  "summons_consumed": 0,
+  "summons_continued": 0,
+  "summons_waived": 0,
+  "summons_unknown": 0,
+  "summons_unconsumed": 0,
+  "summon_consumption": {
+    "summons_total": 0,
+    "summons_consumed": 0,
+    "summons_continued": 0,
+    "summons_waived": 0,
+    "summons_unknown": 0,
+    "summons_unconsumed": 0,
+    "productions": [],
+    "waiver_problems": []
+  },
+  "prompt_audit": {
+    "prompt_version": "p410",
+    "role": "H",
+    "prompt_sha256": "0bba4fdf7a1d90744c17aeef3dd13a4f525fcf8f6443b09befcd76651a004c6a",
+    "prompt_chars": 69064,
+    "sections": [
+      "AGENT_IDENTITY",
+      "deployment:persona-prefix",
+      "ROLE_BOUNDARY",
+      "SIGNATURE_ERROR",
+      "DELIVERABLE",
+      "OUT_EDGE_EXPERTS",
+      "FACULTIES",
+      "FACULTIES_02",
+      "FACULTIES_03",
+      "FACULTIES_04",
+      "FACULTIES_05",
+      "FACULTIES_06",
+      "FACULTIES_07",
+      "STANCE",
+      "ROLE_POLICY",
+      "SHARED_POLICY",
+      "TOOL_00",
+      "TOOL_01",
+      "TOOL_02",
+      "TOOL_03",
+      "TOOL_04",
+      "TOOL_05",
+      "TOOL_06",
+      "TOOL_07",
+      "TOOL_08",
+      "TOOL_09",
+      "TOOL_10",
+      "TOOL_11",
+      "TOOL_12",
+      "TOOL_13",
+      "TOOL_14",
+      "TOOL_15",
+      "TOOL_16",
+      "TOOL_17",
+      "TOOL_18",
+      "TOOL_19",
+      "TOOL_20",
+      "TOOL_21",
+      "TOOL_22",
+      "TOOL_23",
+      "TOOL_24",
+      "TOOL_25",
+      "TOOL_26",
+      "TOOL_27",
+      "TOOL_28",
+      "TOOL_29",
+      "TOOL_30",
+      "TOOL_31",
+      "TOOL_32",
+      "TOOL_33",
+      "TOOL_34",
+      "TOOL_35",
+      "TOOL_36",
+      "TOOL_37",
+      "TOOL_38",
+      "TOOL_39",
+      "TOOL_40",
+      "TOOL_41",
+      "TOOL_42",
+      "TOOL_43",
+      "TOOL_44",
+      "TOOL_45",
+      "TOOL_46",
+      "READ_USAGE",
+      "EVIDENCE_CONTRACT",
+      "EVIDENCE_RULES",
+      "PAPER_PACK",
+      "PAPER_01",
+      "PAPER_02",
+      "PAPER_03",
+      "PAPER_04",
+      "PAPER_05",
+      "PAPER_06",
+      "PAPER_07",
+      "PAPER_07_BODY",
+      "PAPER_08",
+      "OUTPUT_CONTRACT",
+      "THREE_STATE",
+      "TASK_FRAME",
+      "TASK_USER_REPLIES",
+      "TASK_NOTEBOOK",
+      "TASK_BUDGET",
+      "PARTNERS",
+      "PARTNER_DELIVERABLES",
+      "PARTNER_AVAILABILITY",
+      "HANDOFF",
+      "HANDOFF_RULES",
+      "AGENT_TOOLS_SDK",
+      "LOOP_SHAPES_HEAD",
+      "LOOP_SHAPE_01",
+      "LOOP_SHAPE_02",
+      "LOOP_SHAPE_02B",
+      "LOOP_SHAPE_03",
+      "LOOP_SHAPE_04",
+      "LOOP_SHAPE_05",
+      "LOOP_SHAPE_06",
+      "LOOP_SHAPE_07",
+      "LOOP_SHAPE_08",
+      "LOOP_SHAPE_09",
+      "LOOP_SHAPE_10",
+      "LOOP_RULES_HEAD",
+      "LOOP_RULES",
+      "PARENT_LIMITS",
+      "COLLAB_NAMES",
+      "PARENT_STOP",
+      "PARENT_ROSTER",
+      "COLLAB_FIVEBITS",
+      "COLLAB_BOARD",
+      "COLLAB_SHAPES",
+      "SKILLS_INDEX",
+      "TOOLCHAIN_FACTS",
+      "WORKSPACE_FACTS",
+      "deployment:persona-suffix"
+    ],
+    "variables": [
+      "availability",
+      "board",
+      "budget_left",
+      "children",
+      "depth",
+      "duty",
+      "inbox",
+      "notebook",
+      "parent_limits",
+      "parent_task_id",
+      "prompt_version",
+      "role",
+      "selfheal",
+      "summoned_by",
+      "task",
+      "task_id",
+      "user_replies",
+      "v_rejections",
+      "workspace_root"
+    ]
+  },
+  "spend": {
+    "calls": 18,
+    "tokens_in": 1293026,
+    "tokens_out": 23085,
+    "usd": 0.054682,
+    "unknown_usd_calls": 0
+  },
+  "prompt_cache": {
+    "calls": 18,
+    "no_request_calls": 0,
+    "hit": 1227648,
+    "miss": 65378,
+    "unknown_calls": 0,
+    "tokens_in": 1293026,
+    "hit_rate": 0.9494,
+    "mismatched_calls": 0,
+    "saved_usd": 0.360927,
+    "saved_unknown_calls": 0,
+    "why": ""
+  },
+  "elapsed_sec": 149.781,
+  "end_ts": "2026-12-23T11:01:52+08:00",
+  "notes": [
+    "第 6 步是被唤醒的，但落地的是要它干活的投递（t-001177：input_key=relay@（沿链下发的指导））⇒ 本回合是执行回合，出口不收窄（`monitor_turn_restricted` 不作用在这一步）",
+    "收工没有可用 notify 表（notify.refs 里的 'out/report/000002-review.md' 立不住：引用的前序手稿 'out/report/000002-review.md' 不在盘上 ⇒ 不许凭空引用（溯源链断了））⇒ 这一趟没有交接手稿（不打回、不代填）",
+    "缓存读数：命中 1227648 / 未命中 65378 token，命中率 94.9%（18 次调用）；按 modelcost 口径估算可省 约 0.360927 美元",
+    "子产出处理读数：summons_total=0（这一趟没派过子代理 ⇒ 没有要处理的子产出；判据没有对象，不红）",
+    "终态回报已落板：t-001178（框架通报；模型没填 notify）",
+    "H 的审校裁决已回写 documents doc:000002：review_verdict=有毛病（报告 verdict=rejected）"
+  ],
+  "final_payload": {
+    "final": "repair5 复审（只读，一字未改）完成。核过的读数：① fs.stat out/package/main.tex size=39941、sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e、mtime=2026-12-23T10:51:32（与派活给的现行 sha 逐字一致）；② fs.search(pattern=\"first stated here|Kcyc|Nbd|openproblem\", path=out/package, include=*.tex) → total=0、scanned=3（三条禁用措辞 0 处）；③ out/package/COMPILE-RECEIPT.json（compiled_at 2026-12-23T10:54:58+08:00，repair5）tex_sha256=06bc77f2…、pages=10、pdf_bytes=253796、pdf_sha256=1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f；fs.stat(out/package/main.pdf) size=253796、sha256=1a6dfe81…（与回执逐字一致）；ACCEPTANCE.md 第 1 行时间注「2026-12-23 10:55 repair5 刷新」，P13 行与第 28 行交付物读数的 tex_sha256/pages/pdf_bytes/pdf_sha256 已换成上列 repair5 读数，旧值 253370/253682 已不在。\n\n三条 finding 复核结论：\n- 000004（scope_drift，两条 proof 首句元话语）：verify_fixes(round_no=5) 判 resolved / fixed；fs.search 在 out/package/*.tex 上 first stated here = 0（不是只陈述块内清掉）。\n- 000005（dangling_dep，def:sct 的 \\Kcyc / \\Nbd / 未定义术语）：verify_fixes 首次返回 not_rechecked（record_finding 落的手工判词不能被自动复跑判掉）；我按同一去重键以 review.record_finding 显式复核（target=section:2/def:sct），evidence 以「复核 fixed：」开头 ⇒ 返回 finding_id=000005 status=fixed。凭据：fs.search Kcyc|Nbd|openproblem = 0；fs.read(main.tex, 55–84) 第 62–64 行 def:sct 现作「A \\emph{directed $3$-cycle} is a directed cycle on three vertices (the strongly connected tournament on three vertices). …」，Kcyc 与 \\newcommand{\\Nbd} 已删。\n- 000006（inconsistent_number，ACCEPTANCE pdf_bytes）：同上显式复核（target=acceptance:P13）⇒ status=fixed。凭据：ACCEPTANCE P13/第 28 行 pdf_bytes=253796 = 回执 253796 = fs.stat main.pdf 253796。\nreview.list_findings(doc_id=000002, status=open) → count=0：无 open / blocking finding 残留（全 7 条 fixed）。documents.000002 现 status=accepted（verify_fixes 置），review_rounds=5。\n\n必须如实带回的两处未达成：\n1) review.report（doc_id=000002, round_no=5, observed_hash=4323e2ec93929d70）已落 out/report/000002-review.md，revision_hash=4323e2ec93929d70、G11 版本冻结 pass；但机械判词是 verdict=rejected（pass=9 / fail=1['G1'] / unknown=1['G9'] / not_applicable=4），不是「成立」。G1 fail 的 5 条 error 是 c…（落档截断，原 2734 字）",
+    "evidence": [
+      "out/package/main.tex@06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e",
+      "out/package/COMPILE-RECEIPT.json@8d9b46be",
+      "out/package/main.pdf@1a6dfe81",
+      "out/package/ACCEPTANCE.md@70b80313",
+      "out/report/000002-review.md",
+      "review_findings 000004/000005/000006",
+      "documents:000002"
+    ],
+    "notify": {
+      "to": "G",
+      "summary": "repair5 复审：000004/000005/000006 三条全 fixed、open finding 0；但 review.report 机械判词为 rejected（G1 fail on claims 的 '3.1'..'3.5'），reviewed_paper_sha256 未能钉到现行 06bc77f2",
+      "body": "## 这一趟做了什么（只读，未改一字）\n\n对盘上现行 out/package/main.tex（39941 B，sha256=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e，mtime 10:51:32）跑 review.verify_fixes(round_no=5)，并逐条核了派活列的三项现盘读数。\n\n## 读数（全对得上）\n- fs.stat main.tex：size=39941、sha256=06bc77f2…\n- fs.search(\"first stated here|Kcyc|Nbd|openproblem\", out/package, *.tex) → total=0（scanned=3）\n- COMPILE-RECEIPT.json（10:54:58，repair5）：tex_sha256=06bc77f2…、pages=10、pdf_bytes=253796、pdf_sha256=1a6dfe81c2b6526133ce09eb94d607340d3d5a85cb70706a38f0ae43bac3732f；fs.stat main.pdf=253796 / 1a6dfe81…\n- ACCEPTANCE.md 时间注「2026-12-23 10:55 repair5 刷新」，P13 与第 28 行读数已换成上列值，旧 253370/253682 不在\n\n## 三条 finding 状态\n- **000004 fixed**（verify_fixes 自动判 resolved）\n- **000005 fixed**、**000006 fixed**：两条是 record_finding 落的手工判词，verify_fixes 首次返回 not_rechecked；我已按同一去重键（section:2/def:sct / acceptance:P13）用 review.record_finding 显式复核，evidence 以「复核 fixed：」开头，返回 status=fixed。\n- review.list_findings(doc_id=000002, status=open) → count=0：无 open / blocking finding 残留。\n- documents.000002：status=accepted（verify_fixes 置），review_rounds=5。\n\n## 两条我做不到／未达成的，如实写清\n1. **review.report 判词不是「成立」**：已落 out/report/000002-review.md（round 5，revision_hash=4323e2ec93929d70，G11 版本冻结 pass），机械判词 verdict=rejected，pass=9 / fail=1['G1'] / unknown=1['G9'] / not_applicable=4。G1 的 5 条 error 原文是「路径 '3.1' 解析为 D:\\Incubator\\projects\\triangle\\3.1，在工作区 D:\\Incubator\\projects\\triangle 内但盘上没有这个路径」（3.2–3.5 同形）—— 那是 documents.claims 那一栏被当路径读出的串，不是 main.tex 正文的缺陷；我只读，改不了 claims，也不把没查的写成过。G9 unknown 是本轮我没传 claim_counts（上一轮 4 是 pass），已记入报告 own_errors。\n2. **reviewed_paper_sha256 没钉到现行 sha**：documents.000002.reviewed_paper_sha256 仍是 a3be4f62fcac389098e469b9091d36628e77ae7f27232a58f1b5c0c69f7bc17d（reviewed_at 10:04:31）；review.report 的 revision_hash 按 sha256(json(claims))[:16] 算，不是 main.tex 的 sha，我这一趟的写口动不了那一格。现行 sha=06bc77f2cb1afb895168c63d2487341f0079572760b52a1cf0babe2a2817439e 已写进报告与本次回报，请你或 M 处置（改 claims 的 proof_location 或提供一个能把该格钉到现行 sha 的写口）。",
+      "refs": [
+        "out/report/000002-review.md",
+        "documents:000002"
+      ]
+    }
+  },
+  "task_id": "t-001176"
+}

@@ -1,0 +1,24 @@
+{
+ "action": "",
+ "at": "2026-12-23T09:17:58+08:00",
+ "detail": "执行完成",
+ "outcome": "ok",
+ "payload_bytes": 2756,
+ "payload_keys": [
+  "blocked_remaining",
+  "final",
+  "llm_run_path",
+  "messages",
+  "outcome",
+  "status",
+  "steps",
+  "stop_reason",
+  "summons"
+ ],
+ "payload_preview": "{\"blocked_remaining\": {}, \"final\": \"stmt:000064 已按派活收录 F 新稿 manuscripts/F/f-proof-000009.md（own.ingest_manuscript mode=apply, cells=[proof_text], conflict=overwrite，ok=true，零拒收）。\\n\\n【逐项读数（回读 statements 000064 与回执）】\\n- target_stmt_id：000064；manuscript：manuscripts/F/f-proof-000009.md（稿头 命题指纹 5bfc8ed9…／命题类型 proposition／正文sha 08556f1e…，与 stmt:000064 `statement_full` 同一条：有限简单无向图全局三角定向存在性刻画）\\n- proof_text 非空：是；顶端 proof_text 仍是旧文（含 stmt:000002），新正文落在 proofs 第 2 条（proof_no=2，text 里 s1/s8 已为 stmt:000071，无 stmt:000002/000053）\\n- proof_sha256：table.get 派生读数为 08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e（新）；行上 raw 列 proof_sha256 仍是 e217f37e…（canonical 那份）\\n- bits.proof=true；bits.reviewed=true；bits.evidence.reviewed_by_proof={\\\"1\\\": true, \\\"2\\\": true}；reviewed_sha_by_proof={\\\"1\\\":\\\"e217f37e…\\\",\\\"2\\\":\\\"08556f1e…\\\"}；grade=pre_theorem；kind=proposition\\n- manuscripts 字段：{\\\"1\\\": \\\"manuscripts/F/f-proof-000000.md\\\", \\\"2\\\": \\\"manuscripts/F/f-proof-000009.md\\\"}；manuscript_id=000009；path_group=2\\n- 被认领的 V 签：verifications/pending/08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e.jsonl#u-000032（verdict 成立、零 findings、manuscript=f-proof-000009、proof_no=2、verifier=V）；pending_claim bound=true（statement_id 回写 000064）；义务项 t-000942（b-register@000009@08556f1e…）已 completed 收口；d_handoff_settled left=[]；stage_two.unwashed_count=0\\n\\n【要先说的读数（不是拒收，是收录形态）】preview 报 proof_text_exists_different；按 conflict=overwrite 提交后，工具把 sha 不同的这份正文当作**新的证明路径 p2** 追加（path_group=2、proof_no=2），**行上的 canonical proof_text 仍是旧文，仍含已 abandoned 的 stmt:000002（第 1、8 步）**。同批 B 实例对 stmt:000066 的回报（手稿 000108）是同一读数。DefinitionCoverageError 闸扫的是哪一格（canonical 还是逐路径）我在 code/ 里找不到实现（fs.search DefinitionCoverageError|definitioncoverage in code → 0 命中），没有查到就不替它判；若该闸只读 canonical proof_text，本条尚未修好，请 D/G 定下一步。\\n\\n【没动的东西】旧 f-proof-000000.md 一字未动；已 abandoned 的 000002/000053 行未动；论文正文与 data/MAPPING 未动。\", \"llm_run_path\": \"D:\\\\Incubator\\\\projects\\\\triangle\\\\runs\\\\B-20261223-091756-001.json\", \"messages\": [], \"outcome",
+ "payload_sha256": "9876cb7a40ffedad143af79fd11c88cb073a8b9144235057d1a6ee2564e6d9a5",
+ "readings": {},
+ "role": "B",
+ "status": "done",
+ "task_id": "t-001002"
+}

@@ -1,0 +1,2 @@
+{"at": "2026-12-23T09:47:20+08:00", "branch": "waiting_no_children", "name": "V1", "owner": "t-000919", "reason": "已交差（第 1 份 stmt:000064 改号并拿 V 成立签，余 4 份已由 F-refs-65..68 完成），不再使用；M 已叫停 repair2，名册清账；级联销号：随 F-refs-fix-1（t-000919） 一起退场", "role": "V", "seq": 1, "task_id": "t-000933"}
+{"at": "2026-12-23T09:47:21+08:00", "branch": "waiting_no_children", "name": "V2", "owner": "t-000919", "reason": "已交差（第 1 份 stmt:000064 改号并拿 V 成立签，余 4 份已由 F-refs-65..68 完成），不再使用；M 已叫停 repair2，名册清账；级联销号：随 F-refs-fix-1（t-000919） 一起退场", "role": "V", "seq": 2, "task_id": "t-000937"}

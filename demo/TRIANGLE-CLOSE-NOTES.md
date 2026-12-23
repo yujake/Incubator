@@ -121,3 +121,14 @@ and reproducible probes are in the checkout under `temp/pptrework/` (`audit-lane
 - Audit working reports copied alongside this note under `audit/` for the committed evidence summary
   (`audit-lane1-prompt.md`, `audit-lane2-ownership.md`, `audit-lane3-dispatch.md`,
   `audit-lane4-repair.md`, `audit-synthesis.md`, `rc-triangle-close-errors.md`, `FINAL-REPORT.md`).
+
+
+---
+
+## 6. Repair round (2026-12-23, final close `triangle-repair11`)
+
+All items in sections 1–3 that were later accepted by the user as real defects were repaired; see
+[`audit/REPAIR-ROUND-20261223.md`](audit/REPAIR-ROUND-20261223.md) for the per-defect root causes,
+evidence and final state, and [`README.md`](README.md) for the current gate readings. The final close is
+`triangle-repair11` (exit 0, `can_close=true`, `failed=[]`, 7 pass + 1 na, `machine_pass=false`). Old
+close rounds and their notes above remain as history.

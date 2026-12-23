@@ -4,13 +4,13 @@
       "kind": "definition",
       "label": "def:oriented",
       "env_no": 1,
-      "ledger_id": "stmt:000002",
+      "ledger_id": "stmt:000071",
       "proof_no": 1,
       "file": "",
       "ledger_kind": "concept",
-      "reviewed": "未通过",
-      "optimized": "未记录",
-      "proof_source": "",
+      "reviewed": "已签（判决：成立）",
+      "optimized": "已优化",
+      "proof_source": "own",
       "citation_loc": {
         "file": "source-quotes.md",
         "line_range": [
@@ -18,7 +18,7 @@
           11
         ]
       },
-      "stmt_id": "000002"
+      "stmt_id": "000071"
     },
     {
       "kind": "definition",
@@ -48,9 +48,9 @@
       "proof_no": 1,
       "file": "",
       "ledger_kind": "concept",
-      "reviewed": "未审",
-      "optimized": "未记录",
-      "proof_source": "",
+      "reviewed": "已签（判决：成立）",
+      "optimized": "已优化",
+      "proof_source": "own",
       "citation_loc": {
         "file": "source-quotes.md",
         "line_range": [
@@ -124,13 +124,13 @@
       "kind": "definition",
       "label": "def:regular",
       "env_no": 7,
-      "ledger_id": "stmt:000053",
+      "ledger_id": "stmt:000072",
       "proof_no": 1,
       "file": "",
       "ledger_kind": "concept",
-      "reviewed": "未审",
-      "optimized": "未记录",
-      "proof_source": "",
+      "reviewed": "已签（判决：成立）",
+      "optimized": "已优化",
+      "proof_source": "own",
       "citation_loc": {
         "file": "source-quotes.md",
         "line_range": [
@@ -138,7 +138,7 @@
           35
         ]
       },
-      "stmt_id": "000053"
+      "stmt_id": "000072"
     },
     {
       "kind": "proposition",
@@ -149,16 +149,16 @@
       "file": "main.tex",
       "ledger_kind": "proposition",
       "reviewed": "已签（判决：成立）",
-      "optimized": "未优化",
+      "optimized": "已优化",
       "proof_source": "own",
       "citation_loc_reason": "本稿自证命题（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置",
       "evidence_kind": "proof",
-      "evidence_path": "manuscripts/F/f-proof-000000.md",
-      "evidence_sha256": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963",
-      "evidence_file_sha256": "9f51ab567a0e9a1cc2d57d6032e1eb17b1308446e972fc0f553d1842d75432b1",
+      "evidence_path": "manuscripts/F/f-proof-000009.md",
+      "evidence_sha256": "08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e",
+      "evidence_file_sha256": "b46004e6f5f29cc7abbdfdc3b2547516aa9114e0afc1a87ee63be00eab6c062d",
       "v_signature": {
         "verdict": "成立",
-        "sha256": "e217f37ee4ad7d447095f3af2fd288b5f51802cd688fad5f6acf7a3ef9327963"
+        "sha256": "08556f1e722044ee60a7c982a4d678e4d1bdcfc804d407ac987b97ee467da59e"
       },
       "stmt_id": "000064"
     },
@@ -171,16 +171,16 @@
       "file": "main.tex",
       "ledger_kind": "theorem",
       "reviewed": "已签（判决：成立）",
-      "optimized": "未优化",
+      "optimized": "已优化",
       "proof_source": "own",
       "citation_loc_reason": "本稿自证定理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置",
       "evidence_kind": "proof",
-      "evidence_path": "manuscripts/F/f-proof-000001.md",
-      "evidence_sha256": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2",
-      "evidence_file_sha256": "132c899e449044bd8022cd4e8e48a55d39476554aa996f2581589b6efdf2a4bd",
+      "evidence_path": "manuscripts/F/f-proof-000014.md",
+      "evidence_sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc",
+      "evidence_file_sha256": "21b5f4396981075564061a86113c0a93f7ac21e56b88b436ead8ed105c829d23",
       "v_signature": {
         "verdict": "成立",
-        "sha256": "7068b31cd7333980ffa3d397f438545c4b7edb982b39acded4ba62e579f754f2"
+        "sha256": "d71cfc6410617052874163cb4d23baa0e61445fd77a094ebe93562b20c9a37cc"
       },
       "stmt_id": "000065"
     },
@@ -193,16 +193,16 @@
       "file": "main.tex",
       "ledger_kind": "lemma",
       "reviewed": "已签（判决：成立）",
-      "optimized": "未优化",
+      "optimized": "已优化",
       "proof_source": "own",
       "citation_loc_reason": "本稿自证引理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置",
       "evidence_kind": "proof",
-      "evidence_path": "manuscripts/F/f-proof-000002.md",
-      "evidence_sha256": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442",
-      "evidence_file_sha256": "093545ede61195430cb3220393a4317d007b874d2b9884f267c949ee6816c66b",
+      "evidence_path": "manuscripts/F/f-proof-000013.md",
+      "evidence_sha256": "63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1",
+      "evidence_file_sha256": "b1304ae824603e11f6a72c84c2ddcd63bf89a3e99dfa4dbd49b8afeb092c401d",
       "v_signature": {
         "verdict": "成立",
-        "sha256": "568f6f254ee21fb51dbe6b775b55c994109a3b179126a0b0d84ba4960a332442"
+        "sha256": "63c06956d5b0d1d6013ee0023103f7c2a19e34266ea5a0aa480a70071ab5c5b1"
       },
       "stmt_id": "000066"
     },
@@ -215,16 +215,16 @@
       "file": "main.tex",
       "ledger_kind": "corollary",
       "reviewed": "已签（判决：成立）",
-      "optimized": "未优化",
+      "optimized": "已优化",
       "proof_source": "own",
       "citation_loc_reason": "本稿自证推论（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置",
       "evidence_kind": "proof",
-      "evidence_path": "manuscripts/F/f-proof-000003.md",
-      "evidence_sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8",
-      "evidence_file_sha256": "6d6769c94ede51745dc2912578d66cb63c218bbc6e84790f296b4f45e7047f44",
+      "evidence_path": "manuscripts/F/f-proof-000012.md",
+      "evidence_sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99",
+      "evidence_file_sha256": "97a51c69fce33dccb1da75a793fbd68718bc396d60b364ede08fe1e32f4c3f59",
       "v_signature": {
         "verdict": "成立",
-        "sha256": "3c22bab421c3d67b75bea9708b8a30e2f5d91168c63f1e1d56bcaf1a9737dff8"
+        "sha256": "0da77b79a9867c5f7d38c9f0005726ff997e79ca34201b1f8b0ab4f0dddd3e99"
       },
       "stmt_id": "000067"
     },
@@ -237,28 +237,28 @@
       "file": "main.tex",
       "ledger_kind": "theorem",
       "reviewed": "已签（判决：成立）",
-      "optimized": "未优化",
+      "optimized": "已优化",
       "proof_source": "own",
       "citation_loc_reason": "本稿自证定理（origin=own_result），证明在 main.tex 的 proof 环境中，无外部引文位置",
       "evidence_kind": "proof",
-      "evidence_path": "manuscripts/F/f-proof-000004.md",
-      "evidence_sha256": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f",
-      "evidence_file_sha256": "67315aabdc15efdf53447ecfd7f28e7811ff5c7a77a695cf846f98fd5083f794",
+      "evidence_path": "manuscripts/F/f-proof-000016.md",
+      "evidence_sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8",
+      "evidence_file_sha256": "7a51f0ae8ade49f66f76bbd52d94179b32451bdfc7343851414ec69a3d0a6276",
       "v_signature": {
         "verdict": "成立",
-        "sha256": "2329f94483871b078f5071337e18b9a1a01394a3ea0d49b3ad70d0d66e01659f"
+        "sha256": "3817b6a52c276009807a83233f4a8e467cae1521267f17889aef7c29e9826bf8"
       },
       "stmt_id": "000068"
     }
   ],
   "path_order": [
-    "stmt:000002",
+    "stmt:000071",
     "stmt:000003",
     "stmt:000005",
     "stmt:000022",
     "stmt:000047",
     "stmt:000049",
-    "stmt:000053",
+    "stmt:000072",
     "stmt:000064",
     "stmt:000065",
     "stmt:000066",
