@@ -2250,7 +2250,10 @@ _VOLATILE_FACT_SETS: tuple[dict[str, Any], ...] = (
                 "note": "抬版本 p409（2026-12-23）：B 手册示例去真机 sha/槽号（R6 清洁）；facts 未动 ⇒ 键集仍 15 格"},
                {"version": "p410", "count": 15,
                 "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
-                "note": "抬版本 p410（2026-12-23）：S-4 no_longer_needed 独立必要性判定教法（B/M/D/F+specs）；facts 未动 ⇒ 键集仍 15 格"}
+                "note": "抬版本 p410（2026-12-23）：S-4 no_longer_needed 独立必要性判定教法（B/M/D/F+specs）；facts 未动 ⇒ 键集仍 15 格"},
+               {"version": "p411", "count": 15,
+                "keys_sha256": "21314a392c60f8559e101f0c59759d3cd1726a861954c7bfb7d3a0459ab2ffe3",
+                "note": "抬版本 p411（2026-12-23）：M 不可为清 pending 轻举妄动/不得终止真研究/只有重复劳动可放弃/算力充足多开子智能体；facts 未动 ⇒ 键集仍 15 格"}
       )
 
 def test_facts_migration_must_leave_a_version_trace() -> None:

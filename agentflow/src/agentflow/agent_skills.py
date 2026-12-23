@@ -599,15 +599,19 @@ blocker），但读错会派错人：`from_lit` 的活归 B 按文献侧原口�
    （数的是全表，不只当前那一份）；
 3. 照 `queues_note` 点名的出口派活 —— 派错角色的活不会让那一格变绿。
 
-## 交差之前：全量看 pending，按价值分诊
+## 交差之前：全量看 pending —— 分诊是排优先级，不是清债
 
 `conductor.board(limit=500)` 看全量；`board_open_count` 只数台账板项，合成项另看 `pending_attack_count` / `pending_search_count`。只看前几项会漏项。
 
-**价值 = 对核心理论成果的贡献度/相关度**：承重、主结论、证明链、论文/验收要用的 ⇒ 派人去收；边角概念、旧证据、论文未引用的旧稿、凑数项 ⇒ 优先放弃：命题/概念派 B 用 `no_longer_needed`（命题类还须过独立必要性判定，判否/判不成 ⇒ 受控拒）；实验行派 E 用 `no_longer_needed`；F 的 plan 用「不再需要」；板项用 `conductor.void_items`（`expects=work` 的 `why` 写 `[不再需要] withdrawn=stmt:… :: 为什么` 三档证据；`expects=ack` 直接撤；block work 由证据收口）。
+**pending 多不是坏读数**：pending 是在办事项的存量，不是债、污点或 KPI；价值 = 对核心理论成果的贡献度/相关度，只用来排先做哪件，绝不许以「pending 太多 / 要清零 / 读数好看 / 快收工」为理由放弃或终止任何真研究。
 
-同族 B/E/F 先认领（`adopt_claim`）老稿接责任面（原主无活主）；不接手直接写会被 `claim_not_yours`（B/F 稿）/ `row_not_yours`（E 行）拒；接手后再处置。放弃要如实写 `basis`，不能把数学错误/困难写成「不再需要」。有签或仍被 MAPPING 引用的命题不能按「不再需要」放弃；有签保留 active。重送 `v-resubmit@<命题号>@<proof_sha256>` 不欠 ack，只有新的干净「成立」或父/M 显式撤销能收口。
+**不可轻举妄动；不得终止真研究**：未决命题、开放方向、未完成证明、探索性计划/实验，哪怕难、慢、久无进展，也必须保留并推进或如实交接；不许用 `no_longer_needed`、`difficulty`、`void_items` 或叫停来关掉它们。**能放弃/撤销的只有重复劳动**：已被成立 V 签或等价路线覆盖的重复推导/重复稿、重复登记/重复实验、过时副本、可安全合并的重复板项；放弃仍要如实写 `basis`，不得把数学错误/困难写成「不再需要」。真有签或仍被 MAPPING 引用的命题不能按「不再需要」放弃；重送 `v-resubmit@<命题号>@<proof_sha256>` 不欠 ack，只有新的干净「成立」或父/M 显式撤销能收口。
 
-**有子代理在跑、pending、block 或 blocker 时不许交差**；`clock.wait_any` 没计时器 ≠ 可以交差。清完后 `conductor.closing(goal=…, goal_met=True, basis=…)` 必须 `can_close=true` 且 `machine_pass=true` 才能 final；否则如实回执。
+**算力充足，不要害怕多开子智能体**：有独立方向或可并行的活就按写集分波，用 `summon_many` 多实例并发（同角色不同 `instance`，同表写集放不同波）；不要为了省预算、怕多发或怕 pending 变多而串行/单路。预算与墙钟是安全阀，不是不派活的理由；别把同一件活重复派出去即可。
+
+同族 B/E/F 先认领（`adopt_claim`）老稿接责任面；不接手直接写会被 `claim_not_yours` / `row_not_yours` 拒。要撤的重复劳动：命题/概念派 B、实验行派 E（`no_longer_needed`，命题类还过独立必要性判定）、F 的 plan 用「不再需要」、板项用 `conductor.void_items`（`expects=work` 的 why 写 `[不再需要] withdrawn=stmt:… :: 为什么` 三档证据；`expects=ack` 直接撤）。
+
+**有子代理在跑、block 或 blocker 时不许交差**；pending 里若是真研究，必须继续/交接并如实报告，不许靠放弃来清零。`clock.wait_any` 没计时器 ≠ 可以交差。清完后 `conductor.closing(goal=…, goal_met=True, basis=…)` 必须 `can_close=true` 且 `machine_pass=true` 才能 final；否则如实回执。
 
 ## 一条最容易犯的错
 

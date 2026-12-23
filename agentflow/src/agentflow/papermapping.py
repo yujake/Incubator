@@ -4504,16 +4504,13 @@ _APPENDIX_TEXT: dict[str, Any] = {
     PAPER_LANGUAGE_EN: {
         "title": "Appendix: Output Mapping",
         "note": (
-            "This table is rendered from \\texttt{" + MAPPING_JSON_NAME + "}. The \\texttt{File} "
-            "column is the proof manuscript relative to the paper package (for an exhaustive "
-            "numerical experiment, the program relative to the repository root; for a "
-            "concept/definition row there is no proof manuscript, so it is \\texttt{" + PC.TEX_NAME
-            + "}, where the definition is stated); \\texttt{Proof} is "
-            "the proof number within that ledger row. Under \\texttt{V sign-off}, ``signed (verdict: "
-            "...)'' names a signed proof, ``not passed'' a proof without a signature, "
-            "``unreviewed'' no review ledger, and ``(unread)'' a cell that could not be read; "
-            "``(unread)'' is never folded into ``not passed'' or ``unreviewed''. An empty cell is "
-            "not a verification."
+            "Table rendered from \\texttt{" + MAPPING_JSON_NAME + "}. The \\texttt{File} column is the "
+            "proof manuscript in the package (for a numerical experiment, the program relative to the "
+            "repository root; for a concept/definition row, \\texttt{" + PC.TEX_NAME + "}, where defined); "
+            "\\texttt{Proof} is the proof number in that ledger row. \\texttt{V sign-off}: ``signed "
+            "(verdict: ...)'' names a signed proof, ``not passed'' a proof without a signature, "
+            "``unreviewed'' no review ledger, and ``(unread)'' an unreadable cell; ``(unread)'' is never "
+            "folded into ``not passed'' or ``unreviewed''. An empty cell is not a verification."
         ),
         "columns": (
             "Env", "Label", "Ledger row", "V sign-off", "Proof", "File",

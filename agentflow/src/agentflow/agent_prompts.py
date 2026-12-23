@@ -62,7 +62,10 @@ from .promptkit import PromptError, PromptRegistry, Scope, Section, SECTION_ORDE
 # 模型面文案有变 ⇒ 抬 p409 并重冻（键集仍未动）。
 # p409 -> p410（2026-12-23，S-4 no_longer_needed 独立必要性判定）：B/M/D/F 手册与 B/M spec
 # 补「命题类 no_longer_needed 须过独立必要性判定（judge_abandon_necessity；三个新拒码）」教法，M 手册压缩重写并守字数线。
-PROMPT_VERSION = "p410"
+# p410 -> p411（2026-12-23，用户裁定：M 不可为清 pending 轻举妄动/终止真研究；算力充足、不要怕多开子智能体）：
+# M 技能「收工-一份权威结论」的 pending 分诊段重写：pending 多不是坏读数；能放弃/撤销的只有重复劳动；
+# 真研究必须保留/推进/如实交接；有独立方向按写集多开子智能体。字数线与键集不动。
+PROMPT_VERSION = "p411"
 #: 循环协议：模型与框架之间唯一的约定。工具结果会作为下一条 user 消息回给模型。
 #:
 #: 两条"提示词指名了不存在的工具"的历史（`draft/105` 的 B1/B2，2026-10-11 批 Q1 改掉）：
