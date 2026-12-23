@@ -137,6 +137,34 @@ _RESIDUE_REGISTER: dict[str, int] = {
     "demo/orientation-7/sessions/triangle-close4.jsonl": 1,
     # 2026-12-23 repair 轮：repair5/7 的真实 stop 记录（操作者叫停后重跑）原样导出，历史证据，钉 1 条。
     "demo/orientation-7/runs/stop-history.jsonl": 1,
+    # 2026-12-23 repair 轮：repair1..11 的真实运行/会话/状态报告（同一台机器的 settings 路径原样导出；
+    # 属历史证据，不改写；全部钉住，不许再增。commit 后按 git ls-files 实扫补登。
+    "demo/orientation-7/out/report/STATUS-20261223-1010.json": 1,
+    "demo/orientation-7/out/report/STATUS-20261223-1029.json": 1,
+    "demo/orientation-7/out/report/STATUS-20261223-1047.json": 1,
+    "demo/orientation-7/out/report/STATUS-20261223-1105.json": 1,
+    "demo/orientation-7/runs/B-20261223-094430-001.json": 1,
+    "demo/orientation-7/runs/B-20261223-101924-001.json": 1,
+    "demo/orientation-7/runs/B-20261223-103851-001.json": 1,
+    "demo/orientation-7/runs/B-20261223-105433-001.json": 1,
+    "demo/orientation-7/runs/D-20261223-104753-001.json": 1,
+    "demo/orientation-7/runs/E-20261223-104635-001.json": 1,
+    "demo/orientation-7/runs/F-20261223-085416-001.json": 1,
+    "demo/orientation-7/runs/F-20261223-091102-001.json": 1,
+    "demo/orientation-7/runs/G-20261223-102846-001.json": 1,
+    "demo/orientation-7/runs/G-20261223-104701-001.json": 1,
+    "demo/orientation-7/runs/H-20261223-102846-001.json": 1,
+    "demo/orientation-7/runs/V-20261223-090930-001.json": 1,
+    "demo/orientation-7/runs/V-20261223-102951-001.json": 1,
+    "demo/orientation-7/runs/V-20261223-104622-001.json": 1,
+    "demo/orientation-7/sessions/triangle-repair1.jsonl": 1,
+    "demo/orientation-7/sessions/triangle-repair10.jsonl": 1,
+    "demo/orientation-7/sessions/triangle-repair11.jsonl": 1,
+    "demo/orientation-7/sessions/triangle-repair2.jsonl": 1,
+    "demo/orientation-7/sessions/triangle-repair3.jsonl": 1,
+    "demo/orientation-7/sessions/triangle-repair4.jsonl": 2,
+    "demo/orientation-7/sessions/triangle-repair5.jsonl": 1,
+    "demo/orientation-7/sessions/triangle-repair7.jsonl": 1,
     # 2026-12-17：业主裁定 pictures/ 不提交（根目录最终 PPT/PDF 仍在版本库）；pictures 移出索引后
     # 这一面按 `git ls-files` 取不到它，原先钉着的 pictures/cli_logs/ 两条登记随之减掉（同上 temp/、tests/ 之例）。
 }
