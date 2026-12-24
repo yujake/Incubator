@@ -18,13 +18,13 @@ attack steps, manuscript writing, review, proof verification and Lean formalizat
 claim lands on an append-only ledger with evidence, cost and an audit trail you can re-derive.
 
 **Current status (honest):** working and judge-backed, **not feature-frozen**, and **not
-production-ready**. The real-machine acceptance target ("closing gate passes on a real run") **has
-been reached again**: the 2026-12-17 run closed **7 pass + 1 `na`** (`literature_pending`), the
-2026-12-20 post-upgrade run closed **6 pass + 2 `na`** (`load_bearing`, `literature_pending`), and
-the 2026-12-23 triangle run closed **7 pass + 1 `na`** (`load_bearing`) — all `can_close=true`,
-exit 0, with 0 blockers. The demo cases live under [`demo/`](docs/DEMO.md) (my-research-6, triangle, the walkthrough PPT, and `demo/README.md`) — see
-[Project status and limitations](#project-status-and-limitations) for the readings and the caveats
-that go with them.
+production-ready**. The current real-machine acceptance evidence is the **2026-12-23 triangle run**:
+it closed **7 pass + 1 `na`** (`load_bearing`), `can_close=true`, exit 0, 0 blockers, and the current
+code reproduces that result. The demo cases live under [`demo/`](docs/DEMO.md): `triangle` is the
+current acceptance demo; `my-research-6` is an **old-workspace demo** kept as a historical export
+(closed 2026-12-17 as 7 pass + 1 `na`, before the later gates); the walkthrough PPT and `demo/README.md`
+are reading aids. An earlier intermediate 2026-12-20 reading was 6 pass + 2 `na`. See
+[Project status and limitations](#project-status-and-limitations) for the readings and caveats.
 
 **How to use this README.** This file is the front door and the reading guide: it gives the short version, the real readings and the caveats; **the full mechanism, operating detail and source-level explanation live in [`agentflow/docs/`](agentflow/docs/README.md)**. Where each section's "more detail" lives:
 
@@ -187,7 +187,7 @@ From a sentence in the paper back to an object on disk: a theorem in `main.tex` 
 
 M is the only dispatcher: it reads the task, splits work, summons roles over a fixed permission graph, monitors clocks/boards and decides when to call the closing gate. Startup self-heal (S1–S6) resumes interrupted work, restores continuation items, and refuses to leave half-written responsibilities behind; pending signs are registered and consumed; the closing gate computes eight cells from the ledger (not from the model's opinion), and the final verdict is a mechanical `can_close` that requires `m_says_done`, clean retirement, stopped programs and no fail/unknown cell. Exit `2` means "could not check" — never a soft pass. The human sets direction, budget and acceptance, answers questions, and can stop or continue; the operator does not have to re-issue every next step.
 
-**What this does not give you.** It is not a one-click autonomous paper machine and it is not a formal-proof system: in both real runs the main theorems are V-signed *text* proofs (`pre_theorem`), Lean machine-checked only a lemma (my-research-6) or was not used for the main claims (triangle). The real runs took 15 h 39 min and about 21 h 20 min, including operator-guided close rounds and repair rounds; both required human decisions. It is a workbench for auditable research, not a replacement for mathematical judgement.
+**What this does not give you.** It is not a one-click autonomous paper machine, and it does not replace Lean with its own proof checker: **Lean is an optional, default-off capability — using it off is a supported mode, not a defect.** In both real runs the main theorems are V-signed *text* proofs (`pre_theorem`), a legitimate evidence grade; the 2026-12-17 run enabled Lean 4.7 to machine-check one lemma only, and triangle did not use Lean for the main claims. The real runs took 15 h 39 min and about 21 h 20 min, including operator-guided close rounds and repair rounds; both required human decisions. It is a workbench for auditable research, not a replacement for mathematical judgement.
 
 ## When it fits — and when it does not
 
@@ -740,7 +740,7 @@ gate**: it is not part of the delivery surface (owner ruling 2026-11-21), so a c
 | Start here | What it gives you |
 |---|---|
 | [`agentflow/docs/WHY-AGENTFLOW.md`](agentflow/docs/WHY-AGENTFLOW.md) | Chinese overview: three failure modes, four concrete outcomes (mechanism / on-disk evidence / limits), goals vs implemented, where the human steps in, costs and a 10-minute route |
-| [`agentflow/docs/DEMO-READING.md`](agentflow/docs/DEMO-READING.md) | Chinese reading guide to both exported demos: what each proved, the evidence-chain example, how to open the web UI read-only, how to recompute closing (including the current-code `fail` on the older my-research-6 export), pitfalls |
+| [`agentflow/docs/DEMO-READING.md`](agentflow/docs/DEMO-READING.md) | Chinese reading guide to both exported demos: what each proved, the evidence-chain example, how to open the web UI read-only, how to recompute closing, and how to read the older `my-research-6` export as an archived old-workspace demo (not a current acceptance case) |
 | [`agentflow/docs/CHAINS.md`](agentflow/docs/CHAINS.md) | Scenario-based chains (retrieval, conjecture→theorem, paper→review, fault→repair, optimisation, stop/resume/inherit): what happens, who acts, which rows/gates |
 | [`agentflow/docs/LATEST-DESIGN-2026-12.md`](agentflow/docs/LATEST-DESIGN-2026-12.md) | What changed in the system from 2026-12-19 to 2026-12-24 (p410/S-4, p411, D-1/D-4, F5/F7/F8, definition provenance, MAPPING/Lean mode, block/pending-sign protections, self-heal/optimization/inheritance, paper write gates, proof_no retirement) — each with its user-visible effect and source location |
 | [`agentflow/docs/SYSTEM-INTRO.md`](agentflow/docs/SYSTEM-INTRO.md) | Current overview: eight layers, all eleven roles, 16 tables and file contracts, one run's lifecycle, the eight-cell gate, evidence/signature chain, boundaries |
@@ -767,7 +767,7 @@ gate**: it is not part of the delivery surface (owner ruling 2026-11-21), so a c
 - **2026-12-23 — The triangle run's final close, and the latest design batch.** Session `triangle-repair13` (15:26 → 16:01, exit 0) re-rendered the appendix after the p411 note shortening (`mapping_paper_mismatch` cleared), recompiled the paper to 10 pages / 253,786 B / sha `40a010ac…`, refreshed `ACCEPTANCE.md` from live ledger readings, passed H round 8 (`成立`, 15:41:06) and closed with `can_close=true`, 7 pass + 1 `na` (`load_bearing`), `failed=[]`. Same day: **p411** M teaching (pending is not a debt; do not abandon real research; only duplicate labour may be dropped; compute is ample — spawn subagents), **p410/S-4** independent necessity judgement for `no_longer_needed` (`abandonnecessity.py`), **D-1/D-4** dispatch rules, **F5/F7/F8** closing-fidelity and evidence-supersession fixes, definition provenance (definitions must be active ledger concepts; G asks D when one is missing), MAPPING definition rows with `File=main.tex`, `lean_enabled` recorded so `MAPPING.md` no longer drifts with the reader's Lean mode, block/pending-sign/signed-proof protections, and the demo cleanup (`demo/` now holds `my-research-6/`, `triangle/`, `PAPER-WALKTHROUGH.pptx`, `README.md`).
 - **2026-12-22 — self-heal S5/S6, optimization and inheritance hardening.** Continuation items for optimization are restored and bound to the right B task; a signed statement cannot be quietly abandoned without a legitimate basis; inheritance preserves source numbering with collision audits, re-reads current `proof_no` from manuscripts, and does not let an old fault poison an inherited signature; `review.verify_fixes` records the positive review axis even when status is unchanged; V signatures stop carrying `proof_no` (the ledger owns numbering); paper write-time gates check definition order, unused lemmas, repeated steps and ledger meta-talk.
 - **2026-12-20/21 — definition coverage and paper gates.** G's definition-coverage check requires every definition to come from an active ledger concept, and asks D to produce a missing one (`definitioncoverage`, `papermapping`); inheritance gained a source-number-preserving mode; `conductor.ack` records stop-notice edges; monitoring turns admit `conductor.patrol`; `G→H` review loops and paper structure checks matured.
-- **2026-12-17/18 — my-research-6 closed and documented.** The 2026-12-17 run closed 7 pass + 1 `na` (`literature_pending`) with a 10-page V-signed paper; its export (`demo/my-research-6`) and the reference deck record the evidence and the disclosed operator repairs. Docs were aligned to the then-current system.
+- **2026-12-17/18 — my-research-6 (old-workspace demo) closed and documented.** The 2026-12-17 run closed 7 pass + 1 `na` (`literature_pending`) with a 10-page V-signed paper; its export (`demo/my-research-6`) and the reference deck record the evidence and the disclosed operator repairs. Docs were aligned to the then-current system.
 - **2026-12-14 — self-heal, responsibility chain, honest exhaustion signs.** Startup self-heal by default (S1–S4 at that time; S5–S6 were added on 2026-12-22) with a printed reading and `--no-selfheal` as the only off switch; write claims move to a live same-family instance or open an orphan obligation (`manuscripts.adopt_claim`); an E exhaustion report no longer writes `signed_by="V"` but `signer_required="V"` + `review_state="pending_review"` with V's real ledger as backing; the gate gains `blocked_pending_fix`; wake-ups are not automatically monitor turns; prompt version p377.
 - **2026-11-22 — offline demo retired (DEMORETIRE).** The old fake/demo pipeline (`agentflow.demo`, its artifacts and fixtures) was removed; `agentflow demo` / `serve demo` still parses but exits `2` with a replacement pointer. Offline retrieval (`--provider fixture`) survives. This is unrelated to the two *real* exported workspaces now under `demo/`.
 - **2026-11-21/22 — seed corpus, strict prompt alignment, docs cleanup.** Verified historical downloads became a seed package (`agentflow/seed/`); prompts were aligned to the tool surface and judges; the design rationale docs were archived and the docs index/authority map introduced.
@@ -778,11 +778,12 @@ gate**: it is not part of the delivery surface (owner ruling 2026-11-21), so a c
 machine, and the local suite is judge-style — it asserts what the framework refuses, not only
 what it produces. The following are stated rather than hidden:
 
-- **The real-machine acceptance target has been reached (historical readings: 2026-12-17 and 2026-12-23).**
-  The 2026-12-17 my-research-6 run finished with the closing gate passing: **7 pass + 1 `na`**
-  (`literature_pending` — not counted; it is **not** a pass), **0 fail, 0 unknown**,
-  `can_close=true`, exit 0, retirement clean, programs stopped. It is exported file by file under
-  [`demo/`](docs/DEMO.md):
+- **Real-machine acceptance is the triangle run (2026-12-23; current code reproduces `pass`).** It
+  closed **7 pass + 1 `na`** (`load_bearing`), `can_close=true`, exit 0, 0 blockers (details in its
+  section below). The table also includes `demo/my-research-6`, an **old-workspace demo** kept as a
+  historical export — its closing reading at the time (2026-12-17) was **7 pass + 1 `na`**
+  (`literature_pending` — not counted, not a pass), `can_close=true`, exit 0. It is **not** current
+  acceptance evidence and its current-code re-run is **not a blocker** (see the note below):
 
   | run | closing gate | spend / wall clock | paper | ledger |
   |---|---|---|---|---|
@@ -801,19 +802,19 @@ what it produces. The following are stated rather than hidden:
   proved in full.
   H's review loop ran **28 rounds** (findings: 21 fixed / 5 wontfix / 2 superseded; 0 open); the
   accepted version is pinned to the byte sha of `main.tex`
-  (`f24375cc00be0b9ebed7858df0cffd17f4c33ee50c1bc977ff38519f141dda3e`). **Current-code caveat (checked
-  2026-12-24):** re-running `closing --sid 2026-12-17 --acceptance-sid 2026-12-17 --project-dir . --cap-usd 20 --goal "成文交付" --goal-met --no-index`
-  on this exported workspace with the current code returns **fail (exit 1), 6/8 pass** with blockers
-  `acceptance_unmet` (the paper body contains internal `stmt:` ids), `mapping_paper_mismatch`, and
-  `mapping_definition_uncovered` (`stmt:000184`). Later gates (2026-12-20..23) are stricter than the
-  2026-12-17 close; the 7 pass + 1 `na` above is the **historical close reading**, not a fresh reproduction
-  under today's code. Run the caveat command from inside `demo/my-research-6/`, or use the same command with
-  `--root demo/my-research-6` from the repository root. The triangle export does reproduce `pass (exit 0), 7/8 pass + 1 na` with the current
-  code (see its section). **Caveats that do not go away:** the gate is
-  **7 pass + 1 na**, not 8/8 — `literature_pending` has no candidates to judge; the main theorem's
-  proof is a **text proof** (`pre_theorem`, V 3/3), while Lean 4.7 (enabled for this run) machine-
-  checked only Lemma 3.2 (`stmt:000165`, formal experiment `exp:500000`); the exhaustive certificate
-  `stmt:000166` is the same tier as Lean. The perfect closure is the endpoint of one initial run
+  (`f24375cc00be0b9ebed7858df0cffd17f4c33ee50c1bc977ff38519f141dda3e`). **Reading the older demo (not a
+  blocker).** `my-research-6` is an **old-workspace demo** kept for the historical record and the
+  walkthrough. Do not run today's `closing` on it as an acceptance test: today's gates are stricter
+  (no internal `stmt:` ids in the body, appendix must match `MAPPING.json`, definitions must resolve),
+  so the old export reports `fail (exit 1), 6/8 pass` (`acceptance_unmet`, `mapping_paper_mismatch`,
+  `mapping_definition_uncovered`). That is a **generation difference of an old demo** — it is not a
+  current blocker, not a system defect and not an acceptance failure; the acceptance evidence is the
+  triangle export, which reproduces `pass (exit 0), 7/8 pass + 1 na` under today's code. **What the
+  archived reading still says:** the gate is **7 pass + 1 na**, not 8/8 — `literature_pending` has no
+  candidates to judge; the main theorem's proof is a **text proof** (`pre_theorem`, V 3/3) — a
+  legitimate evidence grade, not a defect; Lean is optional and default-off, and this run enabled
+  Lean 4.7 only to machine-check Lemma 3.2 (`stmt:000165`, formal experiment `exp:500000`); the
+  exhaustive certificate `stmt:000166` is the same tier as Lean. The perfect closure is the endpoint of one initial run
   (00:01–08:58, H 26 accepted a conservative 8-page downgrade, `run-agent` exit 5) plus 收口/完美化
   sessions, not a single uninterrupted run; the spend/wall clock above covers all of them. Two
   bookkeeping repairs (one malformed timer row in `out/clock/state.json`, three stale notices acked
@@ -885,10 +886,11 @@ what it produces. The following are stated rather than hidden:
   [`docs/triangle-audit/FINAL-REPORT-REPAIR-ROUND.md`](docs/triangle-audit/FINAL-REPORT-REPAIR-ROUND.md) and
   [`docs/TRIANGLE-CLOSE-NOTES.md`](docs/TRIANGLE-CLOSE-NOTES.md). Demo layout: `demo/` now contains only
   `my-research-6/`, `triangle/`, `PAPER-WALKTHROUGH.pptx` and `README.md`; triangle docs/audit moved to `docs/`.
-- **Lean is off by default.** Without a usable toolchain, formal experiments are refused in a
-  controlled way (`lean_disabled` and `no_backend` are different fixes), and no row may claim
-  `proof`; text proofs top out at `pre_theorem` (a V line-by-line signature). An exhaustion
-  certificate is the same tier as Lean, so Lean being off does not block that path.
+- **Lean is optional and off by default — off is a supported mode, not a defect.** Without a usable
+  toolchain, formal experiments are refused in a controlled way (`lean_disabled` and `no_backend` are
+  different fixes), and no row may claim formal `proof`; text proofs reach `pre_theorem` (a V
+  line-by-line signature, a legitimate grade). An exhaustion certificate is the same tier as Lean, so
+  Lean being off does not block that path either.
 - **`tests/` is not shipped.** It is a local development gate. A fresh clone has no `tests/`;
   `import agentflow`, `agentflow --version` and product runs do not need it. Release-gate steps
   that need it record `unknown` with a reason — never `pass`.

@@ -32,7 +32,7 @@ python -B -m agentflow --root $WS inspect stats gates --json
 
 - `init` 建出 `data/`（16 张在用表，外加 `events.jsonl`）、`library/` 等，退出 `0`；输出说「新增 N 个系统文件/目录」「已存在 0 个，一个字节都没覆盖」。
 - `status` 逐表列出 16 张表与 `events`，空工作区全是 0；退出 `0`。`stats gates` 打出八格与五态计数（`pass / fail / unknown / na / blocked_pending_fix`）；空工作区上不会有 `pass`。`verify` 回「✓ ok 校验完成 错误 0 / 警告 0」，退出 `0`。
-- `doctor` 在没有 Lean 的机器上会因 Lean 关着回退出 `1`（「查过了、有缺」），不是崩；每项带 `fix_hint`。模型 key 那项是 `fail` 时，真机跑不了。
+- `doctor` 在没有 Lean 的机器上会因 Lean 关着回退出 `1`（「查过了、有可选/环境项未配」；**Lean 关是受支持档位，不是缺陷**），不是崩；每项带 `fix_hint`。模型 key 那项是 `fail` 时，真机跑不了。
 - `inbox` 说没有待回答的问题、最近一趟停止理由读不到（空工作区没有 `agent_run_end`）；退出 `0`。
 - `closing` 不带 `--sid`：`delivery`、`user_pending` 没查成，`acceptance`、`artifact_ledger` 没给项目根也没查成，`substance` 拦（没有实质产出），结论 `unknown`，退出 `2`。这是「没查成」，不是「门不过」。
 - `closing --sid nosuch`：受控拒绝「没有会话 'nosuch'」，退出 `2`，门不跑，也不出一份八格全空的读数。

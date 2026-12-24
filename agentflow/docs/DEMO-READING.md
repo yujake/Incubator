@@ -1,15 +1,15 @@
 # 两个真机 demo 怎么读
 
-> 2026-12-24。仓库根 `demo/` 里有两份**真实运行**的完整工作区导出：`triangle`（2026-12-23 最终关闭）与 `my-research-6`（2026-12-17 关闭）。本页给中文读法：各做了什么、结论在哪、怎么开网页、怎么复算、哪些坑不能踩。更长的英文原始记录在仓库根 `docs/DEMO.md` 与 `demo/README.md`；两份目录本身是数据，不是文档。
+> 2026-12-24。仓库根 `demo/` 里有两份**真实运行**的完整工作区导出：`triangle`（2026-12-23 最终关闭，**当前验收 demo**）与 `my-research-6`（2026-12-17 关闭，**旧工作区 demo，归档**）。本页给中文读法：各做了什么、结论在哪、怎么开网页、怎么复算、哪些坑不能踩。更长的英文原始记录在仓库根 `docs/DEMO.md` 与 `demo/README.md`；两份目录本身是数据，不是文档。
 
 ## 一、先读哪份
 
-先读 **`demo/triangle`**：它是 12-23 的最终版，数据与当前代码对齐，当前代码能复现收工门 `pass`（exit 0）。再读 **`demo/my-research-6`**：它是 12-17 的版本，也是参考演示文稿（根目录 PDF）的案例；它的 `7 pass + 1 na / exit 0` 是**当时**的收口读数，用 2026-12-24 的代码重跑 `closing` 会得到 `fail`（见 §四）。两份不是同一代产物，不要混着对数字。
+先读 **`demo/triangle`**：它是 12-23 的最终版，也是**当前验收锚点**，当前代码能复现收工门 `pass`（exit 0）。再读 **`demo/my-research-6`**：它是 12-17 的**旧代工作区 demo**（归档，供参考演示文稿/历史阅读）；它的 `7 pass + 1 na / exit 0` 是**当时**的收口读数，**不作为现行验收**——今天用更严的现行门重跑会得到 `fail`，这是旧代数据的代际差异，**不是当前 blocker、不是系统缺陷**（见 §四）。两份不是同一代产物，不要混着对数字。
 
-| 目录 | 实际工作区 | 规模（2026-12-24 现读） | 历史收口读数 | 当前代码重跑 closing |
+| 目录 | 实际工作区 | 规模（2026-12-24 现读） | 收口读数 | 现行门复算说明 |
 |---|---|---|---|---|
-| `demo/triangle` | `projects/triangle`（fresh，非继承） | 74 statements（34 active / 40 abandoned）· 11 experiments · 61 relations · 44 dependencies · 1,235 tasks | **7 pass + 1 na（`load_bearing`）· can_close=true · exit 0** | **pass（exit 0），八格 7/8 pass + 1 na**（2026-12-24 实测） |
-| `demo/my-research-6` | `projects/my-research-7`（继承自已关闭的 my-research-6；目录名沿用旧名） | 403 statements（402 active / 1 abandoned）· 120 experiments · 378 relations · 94 dependencies · 339 tasks | **7 pass + 1 na（`literature_pending`）· can_close=true · exit 0** | **fail（exit 1），八格 6/8 pass**，blockers：`acceptance_unmet`、`mapping_paper_mismatch`、`mapping_definition_uncovered` |
+| `demo/triangle`（当前验收） | `projects/triangle`（fresh，非继承） | 74 statements（34 active / 40 abandoned）· 11 experiments · 61 relations · 44 dependencies · 1,235 tasks | **7 pass + 1 na（`load_bearing`）· can_close=true · exit 0** | **pass（exit 0），八格 7/8 pass + 1 na**（2026-12-24 实测） |
+| `demo/my-research-6`（旧工作区 demo，归档） | `projects/my-research-7`（继承自已关闭的 my-research-6；目录名沿用旧名） | 403 statements（402 active / 1 abandoned）· 120 experiments · 378 relations · 94 dependencies · 339 tasks | **7 pass + 1 na（`literature_pending`）· can_close=true · exit 0**（2026-12-17 当时） | 旧代数据，不按现行门重跑作验收；重跑会因新门更严报 `fail (exit 1), 6/8 pass`（代际差异，不是 blocker/缺陷；见 §四） |
 
 ## 二、triangle 一页
 
@@ -46,11 +46,12 @@ python -m agentflow --root ./demo/my-research-6 serve web --port 0 --json
 # triangle：当前代码可复现 pass / exit 0 / 7 pass + 1 na
 python -m agentflow --root ./demo/triangle closing --sid triangle-repair13 --acceptance-sid triangle-repair13 --project-dir . --no-index
 
-# my-research-6：当前代码是 fail / exit 1 / 6 pass（不是 12-17 的 7 pass + 1 na）
+# my-research-6（旧工作区 demo，仅供品读；不要把它当现行验收）
+# 今天重跑会报 fail / exit 1 / 6 pass（代际差异，不是 blocker）
 python -m agentflow --root ./demo/my-research-6 closing --sid 2026-12-17 --acceptance-sid 2026-12-17 --project-dir . --cap-usd 20 --goal "成文交付" --goal-met --no-index
 ```
 
-- 加 `--acceptance-sid`：不给它，内容级审稿验收会报 `triage_branch_recorded` 没查成（是缺入参，不是交付不合格）。triangle 复算应看到「审稿验收：五条内容级判据全过」与 `收工结论：pass（exit 0）`；my-research-6 会看到 `fail（exit 1）` 与三条 blocker，**这与 2026-12-17 的历史收口读数不同，是现行门更严**：正文（含 MAPPING/附录之外）不得出现 `stmt:` 等内部号、附录渲染必须与 MAPPING.json 一致、定义必须有 active 台账出处（`stmt:000184` 被 `stmt:000204` 引用但没有定义行）。`--no-index` 不写趟次索引。
+- 加 `--acceptance-sid`：不给它，内容级审稿验收会报 `triage_branch_recorded` 没查成（是缺入参，不是交付不合格）。triangle 复算应看到「审稿验收：五条内容级判据全过」与 `收工结论：pass（exit 0）`。**my-research-6 是旧代工作区 demo，不是现行验收对象**：今天重跑看到 `fail（exit 1）` 与三条 blocker，只是旧代数据不符合后来更严的门（正文不得出现内部 `stmt:` 号、附录渲染必须与 MAPPING.json 一致、定义必须有 active 台账出处），**不构成当前 blocker，也不折成系统缺陷**；引用它的历史读数时写明“2026-12-17 收口时”。`--no-index` 不写趟次索引。
 - 其它可读命令：`python -m agentflow --root ./demo/triangle status`、`verify`、`inspect stats gates`、`inspect artifacts verify`、`tools --role G`。不要对 `demo/` 跑写命令或修复命令；它们已被 git 跟踪，写脏了 `git status` 能看见。
 
 ## 五、读者陷阱
@@ -58,9 +59,9 @@ python -m agentflow --root ./demo/my-research-6 closing --sid 2026-12-17 --accep
 1. **两份不同代**：triangle 是 12-23（repair13、MAPPING `lean_enabled` 有记录、ACCEPTANCE 8,480 B）；my-research-6 是 12-17（旧包无 `lean_enabled`，读侧按两档占位兼容）。不要拿一份的成本/statements 数去对另一份。
 2. **目录名 `my-research-6` 不是它现在的源**：内容是 `projects/my-research-7`（继承自已关闭的 my-research-6）；别按名字去推断它没继承过任何东西。
 3. **`7 pass + 1 na` 不是 8/8**：`na` 不进分母，也不是 pass；两份的 `machine_pass` 都是 false（只因 na）。`can_close=true` 才是权威。
-4. **主定理不是 Lean 定理**：两篇都是 V 签文本证明 `pre_theorem`；`theorem` 需要 Lean 或穷举证书。不要把 `pre_theorem` 讲成机器验证。
-5. **当前代码不再让 my-research-6 pass**：这是门变严 + 历史数据不合新规，不是运行被改写；复算时以 `fail（exit 1）` 为准并在引用历史读数时写明“2026-12-17 收口时”。
-6. **不能从 demo 推出**：这不是受控 benchmark（没有与强单 agent 的盲评对照）；p411 之后没有新真机；两 demo 都是 Lean 开档的历史导出；两份都离不开操作者定向/收口/修复轮；它们能证明的是「机制在两份真机上留下了可审计的论文、签与账」，不是「自动产出正确论文」。
+4. **主定理不是 Lean 定理，但这不是缺陷**：两篇都是 V 签文本证明 `pre_theorem`（合法档位）；`theorem` 需要 Lean 或穷举证书。Lean 是可选、缺省关的通道，未启用 Lean 不是缺陷；只需别把 `pre_theorem` 讲成机器验证。
+5. **my-research-6 是旧代工作区 demo，归档用**：不按现行门重跑作验收；重跑报 `fail（exit 1）` 是代际差异，不是 blocker、不是系统缺陷；引用历史读数时写明“2026-12-17 收口时”。
+6. **不能从 demo 推出**：这不是受控 benchmark（没有与强单 agent 的盲评对照）；p411 之后没有新真机；两 demo 都是历史导出（导出时 Lean 开着；Lean 缺省关是受支持模式，不是缺陷）；两份都离不开操作者定向/收口/修复轮；它们能证明的是「机制在两份真机上留下了可审计的论文、签与账」，不是「自动产出正确论文」。
 
 ## 六、从哪里继续读
 

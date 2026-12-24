@@ -119,7 +119,7 @@
 - 参数：`--json`、`--selfcheck`。`--selfcheck` 只做包内源码自检：逐文件 compile，不探测工具链、不编译 Mathlib、不花钱。
 - `data`（普通体检）：`model` / `provers` / `lean_enabled` / `lean_enabled_source` / `formal_mode` / `lean_ready` / `can_do_formal` / `lean_path` / `lean_version` / `mathlib` / `lean_selfcheck` / `checks`。`checks` 是逐项读数 `[{"name", "state", "detail", "fix_hint"}]`，`state` 取 `ok` / `fail` / `unknown` / `off`；没通过且可修项带 `fix_hint`。
 - `data`（`--selfcheck`）：`checked` / `files` / `scanned` / `reused` / `problems` / `ms` / `root` / `unreadable` / `checks`。
-- 三态：`0` 所有检查项都 `ok`；`1` 查过了、有缺（Lean 关着就是这一档：`lean_enabled=off`）；`2` 没查成（探测本身不成立）。`--selfcheck` 是 `0` 干净 / `1` 有坏文件 / `2` 没查成。
+- 三态：`0` 所有检查项都 `ok`；`1` 查过了、有可选/环境项未配（Lean 关着就是这一档：`lean_enabled=off`；这是**受支持档位，不是缺陷**）；`2` 没查成（探测本身不成立）。`--selfcheck` 是 `0` 干净 / `1` 有坏文件 / `2` 没查成。
 - 实现：`toolchain.toolchain_report` + `leantoolchain.lean_selfcheck_reading`，判定在 `cli.doctor_checks` 一次做完，人读与 JSON 同源。
 
 ### 4.10 `inspect verify`

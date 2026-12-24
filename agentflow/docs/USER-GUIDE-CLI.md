@@ -137,7 +137,7 @@ description） --host HOST --watch 的监听地址 --port PORT --watch 的端口
 - `stats errors|flow|cost|gates|all` 看四张读数：错误动作、动作分布、花费、收工门八格。`gates`/`all` 可加 `--project-dir`、`--report`；**这一层没有 `--sid`**，不给运行号时依赖会话的两格如实记 `unknown`。退出码只有 `0` / `2`。
 - `status-report [--since …] [--out …] [--json]` 只读台账与手稿，落 `out/report/STATUS-<ts>.{md,json}`，不打断循环。`--out` 要落在工作区内，越界会因产物归属登记失败而退出 `2`。
 - `verify [--deep] [--strict]`：`0` 无 error / `1` 有 error（`--strict` 时 warning 也算）/ `2` 没查成。
-- `doctor [--json] [--selfcheck]`：体检模型 key、证明检查器、Lean 与 Mathlib，不花钱。`0` 全齐 / `1` 有缺（Lean 关着就是这一档）/ `2` 没查成；`--selfcheck` 只逐文件 compile 包内源码。
+- `doctor [--json] [--selfcheck]`：体检模型 key、证明检查器、Lean 与 Mathlib，不花钱。`0` 全齐 / `1` 有可选/环境项未配（Lean 关着就是这一档——受支持档位，不是缺陷）/ `2` 没查成；`--selfcheck` 只逐文件 compile 包内源码。
 - `evidence verify <运行目录>` 核 `out/run-N/evidence.json` 的全文引用（`0` / `1` 有坏引用 / `2`）；`evidence store <项目目录>` 盘 `.fulltext` 正文库。`migrate` 已退场（退出 `2` 并给替代指引）。
 - `artifacts <record|list|verify|owners|unowned|report>` 管产物台账（`ARTIFACTS.jsonl`）：`record` 要 `--producer`，`--exit-code` 不许拿 0 冒充没跑过；`verify` 对不上回 `1`；`owners` 无登记回 `1`；`unowned` 找出未登记路径回 `1`、全有归属回 `0`。详见 [`PART-ARTIFACTS-LEDGER.md`](PART-ARTIFACTS-LEDGER.md)。
 - `analyze [--kind hottest|cold|gaps|paths] [--a … --b …] [--top-n …]` 做 C 的关系分析，关系表为空等「数据还没进来」记 `1`。`--help` 还列了 `proof_chain`，但当前分派没有实现这一支（回「未知 kind」，退出 `2`）。

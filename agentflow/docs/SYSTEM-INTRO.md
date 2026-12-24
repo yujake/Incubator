@@ -177,7 +177,7 @@
 
 ## 十一、真实边界
 
-- **Lean 缺省关**：主定理通常是 V 签的文本证明（`pre_theorem`）；`theorem` 还要 Lean 机核或穷举证书，二者同级。没有 Lean 不等于不能做研究，但拿不到 `theorem` 那一档。
+- **Lean 缺省关（受支持档位，不是缺陷）**：主定理通常是 V 签的文本证明（`pre_theorem`）；`theorem` 还要 Lean 机核或穷举证书，二者同级。没有 Lean 不等于不能做研究，只是按证据口径拿不到 `theorem` 那一档。
 - **模型判断不是数学证明**：V 的 clean/fault、秘书的必要性/同一性判词、H 的语义审稿都是模型判断；它们被放在可复核的位置（有台账、有 sha、有门槛），但不等于形式化证明。
 - **三态不许折平**：读不出来就是 `unknown`，不是 pass；`na` 不是 pass；`machine_pass` 不是权威；`can_close=true` 只在 `verdict=pass` 时成立。
 - **测试不随仓库交付**：没有本机 `tests/` 的 clone 只能跑运行门（`scripts/`、`tools/`、CLI 只读命令）；发布检查以当次 `scripts/noai_gate.py`、`scripts/lint_rules.py` 与 `tools/release_all.py` 为准。

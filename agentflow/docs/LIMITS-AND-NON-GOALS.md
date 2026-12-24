@@ -8,7 +8,7 @@
 
 1. **收工不是“八格全 pass”。** 真机收工读数里 `na` 与 `unknown` 是常态；`na` 表示没有可判对象，不进分母也不等于通过。`can_close=true` 允许存在 `na`，而 `machine_pass` 是“八格全 pass 且无 blocker”的旧口径，有 `na` 时必为 false；判断能不能交付读 `can_close` 与 `verdict`，不要读 `machine_pass`。退出码 0 收工、1 失败、2 没查成。
 
-2. **Lean 默认关闭，但“没有 Lean 就没有 proof 级”并不准确。** 关着时 Lean 形式化路径不可用，L 这一角色不存在（`leanscope.LEAN_ONLY_ROLES`）；这时自产命题的 `theorem` 档只能靠 V 签下的穷举证书（`numericproof`）取得，普通数值实验最高只能到 `strong_conjecture`，V 的逐行“成立”签只到 `pre_theorem`。要启用 Lean，需同时在 `settings.json` 配好 `toolchain.lean_bin` 与 `toolchain.mathlib_root` 且把 `toolchain.lean_enabled` 置 true（或设环境变量 `AGENTFLOW_LEAN_ENABLED=1`）；细节见 [`LEAN-MODES.md`](LEAN-MODES.md) 与 [`FORMAL-TOOLCHAIN.md`](FORMAL-TOOLCHAIN.md)。
+2. **Lean 是可选能力、缺省关闭；关档是完整受支持的模式，不是缺陷，也不是验收失败。** 但“没有 Lean 就没有 proof 级”并不准确：关着时 Lean 形式化路径不可用，L 这一角色不存在（`leanscope.LEAN_ONLY_ROLES`）；这时自产命题的 `theorem` 档只能靠 V 签下的穷举证书（`numericproof`）取得，普通数值实验最高只能到 `strong_conjecture`，V 的逐行“成立”签只到 `pre_theorem`。要启用 Lean，需同时在 `settings.json` 配好 `toolchain.lean_bin` 与 `toolchain.mathlib_root` 且把 `toolchain.lean_enabled` 置 true（或设环境变量 `AGENTFLOW_LEAN_ENABLED=1`）；细节见 [`LEAN-MODES.md`](LEAN-MODES.md) 与 [`FORMAL-TOOLCHAIN.md`](FORMAL-TOOLCHAIN.md)。
 
 3. **判据不随仓库交付。** `tests/` 是本机开发门，干净 clone 里没有它，因此“复现判据读数”只能在带测试的开发环境中做；交付物里给出的是源码、脚本与文档。
 
@@ -28,7 +28,7 @@
 
 11. **`cache.status` / `cache.warm` 没有接入主控工具面。** 它们只在命令行 `agentflow cache status|warm` 与网页缓存面板上可用；原因与接入代价见 [`KNOWN-UNWIRED.md`](KNOWN-UNWIRED.md)。
 
-12. **`doctor` 的退出码是 0 全齐、1 有缺、2 没查成。** 在参考机上以 Lean 关档实跑时它返回 1，是因为 Lean 开关关着（或某件工具没配），这是“有缺”而不是“坏了”；有模型 key、检查器齐备且 Lean 开着时才会返回 0（读数随本机档位变，别当通用“当前”）。
+12. **`doctor` 的退出码是 0 全齐、1 有未配的可选项、2 没查成。** 在参考机上以 Lean 关档实跑时它返回 1，是因为可选的 Lean 未开启（或某件可选工具没配）——这是体检表的“未配”读数，**不是产品缺陷，也不是验收失败**；Lean 缺省关本身是受支持档位。有模型 key、检查器齐备且 Lean 开着时它会返回 0（读数随本机档位变，别当通用“当前”）。
 
 13. **文档里的数字是读数，不是规格。** 数字会随代码漂移；与代码冲突时一律以代码现算为准。文档中写到的命令、路径与符号可以回到源码复核。
 
