@@ -17,7 +17,7 @@
 |---|---|---|
 | a | `test_b` 的断言是 `== "na"`；零承重改回 `pass` ⇒ 真跑那份用例必红 | 直接调用原用例；反真空只打 `closing._record_not_applicable` 落点 |
 | b | 四处旧期望写的是 `na`，不再写「记 `unknown`」 | 逐处读该行起的 3 行窗口 |
-| c | `docs/LEAN-MODES.md` :83/:119 的零承重子句是 `na`、不是 `pass` | 逐处读子句（`:83` 行首的 `pass`/`fail` 是状态词表，不是零承重期望） |
+| c | `docs/LEAN-MODES.md` 写明「没有可判对象时 `load_bearing` 记 `na`」、不是 `pass` | 按语义找那句（不再钉旧行号：文档是手写凝练的，行号会漂） |
 | d | 历史段有「已被 2026-11-28 取代」标注，且历史断言仍在（不删历史） | 读该文件全文 |
 
 反真空不换整格函数：换掉 `_check_load_bearing` 只能证明"夹具能红"，证明不了
@@ -49,17 +49,6 @@ OLD_EXPECTATIONS = (
 
 def _lines(path: pathlib.Path) -> list[str]:
     return path.read_text(encoding="utf-8").splitlines()
-
-
-def _zero_bearing_clause(line: str) -> str:
-    """取表格/段落里「零承重断言 …」这一段（到下一个 ` | ` 或 `。` 为止）。"""
-    start = line.index("零承重断言")
-    rest = line[start:]
-    for stop in (" | ", "。"):
-        cut = rest.find(stop)
-        if cut >= 0:
-            return rest[:cut]
-    return rest
 
 
 def test_a_test_b_asks_for_na_and_a_zero_bearing_pass_turns_it_red(
@@ -110,21 +99,25 @@ def test_b_the_four_old_expectations_are_na_now() -> None:
     assert not problems, problems
 
 
-def test_c_the_two_doc_lines_no_longer_say_zero_bearing_is_pass() -> None:
-    """c：`docs/LEAN-MODES.md` 两处的零承重子句是 `na`、不再是 `pass`。"""
+def test_c_the_doc_says_zero_bearing_is_na_not_pass() -> None:
+    """c：`docs/LEAN-MODES.md` 写明「没有可判对象时 `load_bearing` 记 `na`」。
+
+    旧版按固定行号 `:83`/`:119` 读两句；文档已改写为手写凝练版，行号不再成立。
+    判据保留语义强度：必须找得到「`load_bearing` + `na` + 不进分母/不是通过」那句，
+    并且全文不许把「没有可判对象/零承重」写成 `pass`。
+    """
     lines = _lines(DOC)
-    problems: list[str] = []
-    for no in (83, 119):
-        line = lines[no - 1]
-        if "零承重断言" not in line:
-            problems.append(f":{no} 这一行没有「零承重断言」：{line!r}")
-            continue
-        clause = _zero_bearing_clause(line)
-        if "`na`" not in clause:
-            problems.append(f":{no} 零承重子句里没有 `na`：{clause!r}")
-        if "`pass`" in clause:
-            problems.append(f":{no} 零承重子句里仍写着 `pass`：{clause!r}")
-    assert not problems, problems
+    hits = [ln for ln in lines if "load_bearing" in ln and "`na`" in ln]
+    assert hits, (
+        "docs/LEAN-MODES.md 里读不到「load_bearing 没有可判对象时记 `na`」那一句 ⇒ "
+        "零承重口径的文档面判据失去对象（不是通过）")
+    clause = hits[0]
+    assert "不是通过" in clause or "不进分母" in clause, (
+        f"`na` 那一句没有说清 `na` 不是通过/不进分母：{clause!r}")
+    bad = [ln for ln in lines
+           if ("零承重" in ln or "没有可判对象" in ln) and "`pass`" in ln
+           and "不是" not in ln and "不许" not in ln and "不得" not in ln]
+    assert not bad, f"文档里还把没有可判对象写成 `pass`：{bad!r}"
 
 
 def test_d_the_history_section_is_marked_superseded_and_keeps_its_assertion() -> None:

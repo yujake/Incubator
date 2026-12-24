@@ -51,12 +51,20 @@ from __future__ import annotations
 import json
 import pathlib
 
+import pytest
+
 from agentflow import inherit as INH
 from agentflow import inherit_closure as IC
 from agentflow import schema as S
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SRC = REPO / "projects" / "ode-cdc-p346"
+
+pytestmark = pytest.mark.skipif(
+    not SRC.is_dir(),
+    reason="本地夹具 projects/ode-cdc-p346 不在盘上（projects/ 为本地、不入库；继承判据依赖该真机项目），本文件跳过（不计 pass）。",
+)
+
 
 #: 源工作区 manifest 的三格 pin（口径见模块 docstring）。改它必须写明是哪几笔修复。
 CLOSURE_PIN: dict[str, object] = {

@@ -1952,6 +1952,14 @@
    "categories": "prose,tests,docs",
    "action": "wire_or_delete",
    "why": "生产侧零读者；现有引用类别：注释/docstring / 测试 / 文档；测试侧 2 处提及；文档侧 2 处提及"
+  },
+  {
+   "name": "check_edge",
+   "rel": "policy.py",
+   "kind": "FunctionDef",
+   "categories": "prose,tests,docs",
+   "action": "wire_or_delete",
+   "why": "生产侧零读者；现有引用类别：注释/docstring / 测试 / 文档。2026-12-24 docs 改写：此前唯一点名它的 tools/write_system_docs.py（整份生成器）已删；policy.py 内的 check_edge 只有定义与 docstring 说明，无生产调用点 ⇒ 登记为已知欠账，由 lead 裁「接线还是删」；判据强度未动。"
   }
  ]
 }

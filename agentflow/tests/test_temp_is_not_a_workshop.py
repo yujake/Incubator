@@ -42,7 +42,6 @@ SCRIPTS_TOOLS = (
     "safe_comment_fix.py",
     "recompute_prompt_digests.py",
     "refreeze_goldens.py",
-    "recompute_map_headline.py",
     "check_wellformed.py",
     "recon_b.py",
     "check_doc_numbers.py",

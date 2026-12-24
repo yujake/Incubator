@@ -117,19 +117,19 @@ def _top_level_modules_on_disk() -> list[str]:
     return sorted(out)
 
 
-def test_v_gap_pending_is_registered_and_has_a_live_reading_map_row():
-    """b：新模块已登记、读图有行、两行行数都是现算（不是手抄旧值）。"""
+def test_v_gap_pending_is_registered_and_named_in_the_reading_map():
+    """b：新模块已登记；手写阅读地图点到承载体 `v_gap_read.py`。
+
+    2026-12-24：`READING-MAP.md` 改为手写的代码阅读地图（按主题组织，不再列逐文件
+    行数），旧「行数表逐行 == 现盘」那一格随旧表退役；注册与模块拆分的语义不变。
+    """
     registered = _registered_top_level_modules()
     assert HALF in registered, f"{HALF} 没有登记进 `_AGENTFLOW_TOP_LEVEL_MODULES`"
     assert sorted(registered) == _top_level_modules_on_disk(), (
         "盘上顶层模块集合与登记表不一致（新模块漏登记 / 登记过期）")
 
     text = READING_MAP.read_text(encoding="utf-8")
-    rows = {name: int(lines) for name, lines in re.findall(
-        r"^\|\s*`(v_gap_(?:read|pending)\.py)`\s*\|\s*(\d+)\s*\|", text, re.M)}
-    assert set(rows) == {ENTRY, HALF}, rows
-    assert rows[ENTRY] == _lines(PKG / ENTRY), (rows[ENTRY], _lines(PKG / ENTRY))
-    assert rows[HALF] == _lines(PKG / HALF), (rows[HALF], _lines(PKG / HALF))
+    assert ENTRY in text, "READING-MAP.md（手写阅读地图）没有点到 `v_gap_read.py`"
 
 
 def test_v_gap_read_public_readings_are_the_same_after_the_split():

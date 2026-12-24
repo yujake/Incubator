@@ -1,122 +1,102 @@
-# ROLE-C：分析 / 审查（C）
+# 角色 C：只读图分析
 
-> 基线：2026-11-22。声明真身 `src/agentflow/specs/c.py`；实现 `src/agentflow/agent_c/`。
-> 本文数字都是现算读数，命令见文末。
+> 2026-12-24。一句话：C 是队伍里的「读图的人」——它用确定性代码算出概念与关系构成的图上的度数、路径、结构洞与证明链，把图上的形状变成可复算的读数，并且只在「排序」与「措辞」两件事上请模型帮忙。声明真身是 `specs/c.py::SPEC` 与 `specs/c.py::ACTIONS`，实现落在 `agent_c/`。
 
-## 1. 一句话定位
+## 1. 定位：为什么需要 C
 
-C 用**确定性代码**在 `statements` / `relations` 构成的图上算度数、路径、结构洞与证明链，只在「排序」与「措辞」两件事上允许模型介入，并把结果登记成 `analysis_reports` 一行 + `manuscripts/C/c-analysis-<号>.md` 一份（`src/agentflow/specs/c.py::SPEC.brief.duty`、`src/agentflow/specs/c.py::SPEC.brief.boundary`）。
+台账里会积累大量概念、关系与命题，人很难一眼看出：哪几个概念是枢纽、哪条关系是冗余、从一条结论追到根要走多远、哪块图是空的、哪两条链互相矛盾。这些是**结构问题**，应该由图算法算，而不是请模型读一遍「感觉一下」。C 就负责把这些问题算清楚，并把结果落成 `analysis_reports` 里的一份报告——别人接手时读得到，而不是只活在某一趟的回复里。
 
-## 2. 输入 / 输出
+C 与相邻角色不同：D 决定「研究什么、下一步派谁」，C 只回答「图长什么样、哪条链更自然」；G 负责落笔写论文，C 只提供链与依赖的结构读数；H 是稿件级的审校，C 是关系级的分析。C 是只读角色：它不改任何人的稿、台账与报告，也没有出边——它唤不起任何人，报告随动作返回值交回调用方，由调用方决定要不要据此立项或补检索。
 
-| # | 口 | 来源 | 形态 | 落到哪 | 证据（file:line） |
-|---|---|---|---|---|---|
-| 1 | 图数据 | B 写的 `statements`（概念行/命题行）、`relations` | 表行 | 内存 `RelationGraph`（一次构建、多次查询） | `src/agentflow/agent_c/core.py::_Core.build_graph`、`src/agentflow/agent_c/core.py::_Core._g` |
-| 2 | 自然语言需求 | 召唤方给 `request_text` | 字符串 | 关键词分派到 hottest / paths / cold / gaps | `src/agentflow/agent_c/handle.py::_Handle.handle`、`src/agentflow/agent_c/handle.py::_Handle._dispatch_request` |
-| 3 | 结构化参数 | `top_n` / `a,b` / `limit` / `concept_id` / `target` 等 | 动作参数 | 分析器入参 | `src/agentflow/specs/c.py::ACTIONS` |
-| 4 | 报告行 | 输出 | `analysis_reports` 一行（`report_id` / `kind` / `summary` / `payload` / `markdown_path`） | 同表 | `src/agentflow/agent_c/_support.py::AnalysisReport.persist` |
-| 5 | 报告文件 | 输出 | `manuscripts/C/c-analysis-<号>.md`（原子写） | 盘上 | `src/agentflow/agent_c/_support.py::AnalysisReport.persist` |
-| 6 | 检索请求（条件性） | `gaps(submit_requests=true)` | 表行 | `search_requests`（只由调用方显式开启） | `src/agentflow/agent_c/core.py::_Core._submit_gap_requests` |
-| 7 | 返回值 | 输出 | `AnalysisReport`（带 `report_id` / `markdown_path`）或 `dict` | 召唤方（报告随返回值交回） | `src/agentflow/agent_c/handle.py::_Handle.handle`、`src/agentflow/specs/c.py::SPEC.brief.deliverable` |
+C 的典型误根写在 `specs/c.py::SPEC.brief.signature_error`：把模型给的排序当成算出来的评分。模型的输出只能是一个排列，或对缺口的一个「值不值得查」的判断；不能改分数、不能删路径。钩子没接线或返回坏结果时必须回退到确定性顺序，并在结论里写明排序来源。
 
-要点：六个「报告型」动作（`hottest` / `paths` / `cold` / `gaps` / `handle` / `proof_chain`）走 `_report` ⇒ 产出即登记；四个「查询型」动作（`neighbors` / `relations_between` / `contradictions` / `structural_duplicates`）返回 `dict`、**不落表**（`src/agentflow/specs/c.py::ACTIONS`）。`handle` 自己还会再收口一次 `persist()`，幂等（`agent_c/handle.py::_Handle.handle`）。
+一句话记住 C：**它只读、只算、只报；读数是代码算出来的，判断才是模型给的，两者分开放。**
 
-## 3. 动作面
+## 2. 能干什么：三个真实场景
 
-从 `specs/c.py::ACTIONS` 现读（10 条，`src/agentflow/specs/c.py::ACTIONS`）。
+### 场景一：做一份结构读数（最热/冷门/缺口/矛盾/邻居）
 
-| 动作 | 参数要点 | 它写什么 | 不满足时哪种受控拒 |
-|---|---|---|---|
-| `hottest`（`specs/c.py::ACTIONS`） | `top_n ≥ 1`、`request` | `analysis_reports` + markdown（度数中心性最热榜） | 关系表为空 ⇒ `ok=False`、**不落盘**，`error` 明说「数据还没进来」（`agent_c/hottest.py::_Hottest.hottest`） |
-| `paths`（`specs/c.py::ACTIONS`） | `a`、`b`（必填）、`max_paths` / `max_len` / `max_overlap` / `request` | 同上（两概念间关系路径） | 概念解析不到 / 路径为空 ⇒ `ok=False` 不落盘（`agent_c/paths.py::_Paths.paths`；由 `_report` 统一判） |
-| `cold`（`specs/c.py::ACTIONS`） | `top_n ≥ 1`、`request` | 同上（冷门/孤立概念） | 关系表为空 ⇒ `ok=False` 不落盘（`agent_c/cold.py::_Cold.cold`，与 `hottest` 同口径） |
-| `gaps`（`specs/c.py::ACTIONS`） | `limit ≥ 1`、`request`、`submit_requests`（默认 false） | 同上；`submit_requests=true` 时另把候选落成 `search_requests` | 关系表为空 ⇒ `ok=False` 不落盘（`agent_c/gaps.py::_Gaps.gaps`）；提交侧逐条拒：空 topic / 重复主题 / 超每轮上限 / 超在途上限（`agent_c/core.py::_Core._submit_gap_requests`） |
-| `neighbors`（`specs/c.py::ACTIONS`） | `concept_id`（必填）、`depth`、`max_nodes` | **不写表** | 概念表为空 ⇒ `checked=False`（不是「没有邻居」）；代号不存在 ⇒ `checked=True` + `reason`（`agent_c/neighbors.py::_Neighbors.neighbors`） |
-| `relations_between`（`specs/c.py::ACTIONS`） | `a`、`b`（必填）、`include_inactive` | **不写表** | 概念解析不到 ⇒ `checked=False` / 空结果（`agent_c/relations_between.py::_RelationsBetween.relations_between`，口径同 `neighbors`） |
-| `contradictions`（`specs/c.py::ACTIONS`） | `relation_ids`、`limit` | **不写表** | 读不出来 ⇒ `checked=False`；不是「没有矛盾」（`agent_c/contradictions.py::_Contradictions.contradictions`） |
-| `structural_duplicates`（`specs/c.py::ACTIONS`） | `limit` | **不写表**（I5 的输入，合并权在 B） | 图读不出来 ⇒ `checked=False`（`agent_c/structural_duplicates.py::_StructuralDuplicates.structural_duplicates`） |
-| `handle`（`specs/c.py::ACTIONS`） | `request_text`（必填） | 分派后的报告按 `_report` 落 `analysis_reports` | 空请求 / 关键词未命中 ⇒ `kind=unknown`、`ok=False`，**不落盘**（`agent_c/_support.py::AnalysisReport.persist` 会再拒表外 kind；`agent_c/handle.py::_Handle._dispatch_request`） |
-| `proof_chain`（`specs/c.py::ACTIONS`） | `target`（必填）、`max_depth`、`k`、`weights` | 同上（最短证明依赖链） | 找不到根/有歧义 ⇒ 如实报，不硬选（`agent_c/proof_chain.py::_ProofChain.proof_chain`） |
+M、D 或 B 派 C 做一个分析：`hottest` 看度数中心性最热的概念榜，`cold` 看冷门或完全孤立的概念，`gaps` 找结构缺口候选，`neighbors` / `relations_between` / `contradictions` / `structural_duplicates` 做只读查询，`handle` 把一段自然语言需求分派到上面某个分析器。C 用 `graph.build`、`graph.stats`、`graph.neighbors`、`graph.relations_between` 或 `table.*` / `trace.*` 读图，按确定性规则算。报告型动作走 `_report`，产出即登记：`analysis_reports` 一行（`report_id` / `kind` / `summary` / `payload` / `markdown_path`）加 `manuscripts/C/c-analysis-<号>.md`；查询型动作只返回 `dict`，不落表。`REPORT_KINDS` 是 `hottest` / `paths` / `cold` / `gaps` / `proof_chain`，`handle` 最终也落到其中之一。
 
-## 4. 职责正文要点
+`gaps` 最体现 C 的价值：每条缺口候选带 `worth`、`confidence` 与一句「为什么值得查」；确定性规则先过否决项——相关关系的 `quote_verified` 全为 `false`、候选不是概念、已经判过重，都直接出局，不能用「扣分」把它们抬回候选。调用方显式把 `gaps` 的 `submit_requests=true` 打开时，C 才把候选按主题去重、按每轮上限与在途上限逐条提交成 `search_requests`；开关不由 C 在循环里拧。数据还没进来时（关系表为空、概念表读不出），`gaps`/`hottest`/`cold` 返回 `ok=False` 不落盘——「数据没进来」不是「没有缺口」。
 
-- **duty（一句话）**：关系分析 —— 用确定性代码算图与计数，只在排序与措辞这两件事上动用模型（`src/agentflow/specs/c.py::SPEC.brief.duty`）。
-- **boundary（一句话）**：对**其它智能体的产出**只读（不改别人的稿/台账/报告），出边为空；可写的只有自己侧的产物（`analysis_reports`、自己的板项与计时器），知识表零写入；`gaps(submit_requests=true)` 是调用方开启的登记例外（`src/agentflow/specs/c.py::SPEC.brief.boundary` 起，关键 `src/agentflow/specs/c.py::SPEC.brief.boundary`）。
-- **policy（一句话）**：两个钩子各只做一件事（路径排序只给 index 排列、缺口判断只给 `worth`/`confidence`）；缺口不能只写在报告里，要让调用方开 `submit_requests=true` 落成检索请求；选根只能用台账已有内容，匹配不到或有歧义就如实报（`src/agentflow/specs/c.py::SPEC.brief.policy` 起，关键 `src/agentflow/specs/c.py::SPEC.brief.policy`）。
+### 场景二：梳理证明链与路径（`proof_chain` / `paths`）
 
-## 5. 边界与禁令
+G 成文前、D 定方向时、B 或 L 需要看一条成果的依赖结构时，会派 C 做 `proof_chain`（给 `target`；给 `targets` 时改为多目标的去重自足路径规划，返回 `order` / `roots` / `excluded` / `choices`）或 `paths`。C 给的不只是「最短那条」：它要读每个节点的正文（命题看 `table.get` 的 `statement_full`，证明稿用 `manuscripts.read`），判断每一跳的类型是否对得上（定义是不是真被当定义用、引文是不是真支撑这一步、穷举的覆盖范围是否够、自证定理是不是真没有前提）。`proof_chain` 报告里的 `literature_citations`（每篇 `lit_id` / `title` / `cited_by` / `via`）与 `dependency_provenance`（`experiments` 数值证明、`definitions` 定义/概念、`propositions` 自有命题，各带 `cited_by` 与 `via`）是框架按依赖闭包现算的；`checked=false` 就写「文献闭包没查成」，`rows=[]` 就写「闭包里没有在册文献」，两档对 G 的参考文献处置不同。
 
-1. **只读角色**：`read_only=True`（`src/agentflow/specs/c.py::SPEC.read_only`）；工具面按 `tools.READ_ONLY_ROLES = ("C","H","V")` 过滤，写工具进不了 C 的手（`src/agentflow/tools/__init__.py::READ_ONLY_ROLES`、`src/agentflow/tools/base.py::ToolRegistry.for_role`）。
-2. **出边为空**：`edges=()`（`src/agentflow/specs/c.py::SPEC.edges`）。C 唤不起任何角色，只能被召唤；权威表 `src/agentflow/capabilities.py::ALLOWED_EDGES`。
-3. **写集只有两张表**：`analysis_reports`（自己的产出）+ `search_requests`（仅 `gaps` 的受控例外，默认关闭）（`src/agentflow/specs/c.py::SPEC.write_set`）。`statements` / `relations` / `literature` / `conjectures` 零写入点。
-4. **唯一的写工具是产出登记口**：`analysis.register_report`（`src/agentflow/tools/base.py::READONLY_CALL_EXCEPTIONS`），落点复用 `AnalysisReport.persist`；它只写 `analysis_reports`，不碰知识表。
-5. **模型只许排序/判断，不许改分数、不许删路径**：`src/agentflow/specs/c.py::SPEC.brief.boundary`；钩子不可用或返回坏结果必须回退确定性顺序并写明来源（`src/agentflow/specs/c.py::SPEC.brief.boundary`）。
-6. **`ok=False` 的报告不落盘**：失败报告不是「一份分析产物」，登记它会让 `analysis_reports` 混进答非所问的行（`src/agentflow/agent_c/handle.py` 的模块 docstring、`agent_c/core.py::_Core._report`）。
-7. **落盘失败不许静默**：`persist()` 抛什么就让它穿出去；报告文件写了但产物归属登记失败 ⇒ 这一笔按失败报（`src/agentflow/agent_c/_support.py::AnalysisReport.persist`）。
+敲定一条路径要给四条理由，每条一句话：充分且必要（从根到目标每一跳都够，路径上每个节点都被至少一条目标用到）、认知逻辑（为什么这个顺序读者能顺着读——先根后叶、先定义后使用）、非平凡度处理（路径上有高非平凡度的证明时为什么接受它或建议脚手架）、穷举论证处理（路径上有穷举论证时为什么接受或建议理论路径）。可以给结构化建议放在报告 `payload.suggestions` 里：`kind` 为 `detour`（绕远）或 `too_hard`（太难），每条带 `proposed_statement`、`replaces`、`readings`、`why`——**没有读数的建议不算建议**。建议是「台账上还没有的命题」，只写进 C 自己的报告，C 不登记命题、不自己找人；由 D / M 判断是否立项。若不给建议也不换路径，就必须在理由里写清「这条证明是标准做法、难度与工作量可接受」并引用读数——静默略过不算放过。
 
-## 6. 与谁协作
+### 场景三：回头核自己交出去的报告
 
-| 对谁 | 通过什么 | 收 / 发什么 | 哪条边 / 哪个读写口 |
-|---|---|---|---|
-| D | D 用 `conductor.summon` 派 C，C 的报告随返回值交回 | 收：研究问题/分析需求；发：`analysis_reports` 行 + `report_id` | `D → C`：`src/agentflow/specs/d.py::SPEC.edges` |
-| M | M 可直接派 C | 收：委托；发：报告与读数 | `M → C`：`src/agentflow/specs/m.py::SPEC.edges` |
-| B | B 可派 C 梳理证明链 | 收：命题/依赖范围；发：证明链报告 | `B → C`：`src/agentflow/specs/b.py::SPEC.edges` |
-| D / 编排层（读） | 读 `analysis_reports.summary` 作为第一入口 | 发：`report_id` / `kind` / `summary` / `markdown_path` | `src/agentflow/specs/c.py::SPEC.brief.deliverable`、`src/agentflow/closing.py::_manuscript_paths_for`（`c_products_in_delivery`） |
-| **无出边** | C 不向任何人发请求 | — | `src/agentflow/specs/c.py::SPEC.edges` |
+报告交出去不等于责任结束。C 还要拿读数回头核它：证明链真走通了没有（每一跳的类型对不对、有没有「到不了根」的分支漏掉）、逻辑是否自然（先后、绕路、有没有把同一条重复算两次）。发现不合理，就用 `analysis.edit_report` 改**自己登记的那一份**，写清哪一条读数与它矛盾、改前是什么、改后是什么——不是另起一份、也不是只在回复里说。改不掉（不是自己的报告、读不到、没给理由）会受控拒，那时如实说「没改成」，不能当成改好了。C 在 `record` 时会把该表的 `created_by` 归一等身份对齐，所以别人伪造不了「这是 C 的报告」。
 
-## 7. 典型一轮长什么样
+## 3. 关键工具逻辑与实现
 
-```mermaid
-sequenceDiagram
-  autonumber
-  participant D as D / M
-  participant C as C
-  participant S as Store
-  participant L as LLM 钩子（可选）
-  D->>C: summon gaps(limit=10) / handle(request_text)
-  C->>S: RelationGraph.from_store：读 statements + relations
-  Note over C,S: 判据① 关系表为空 ⇒ ok=False，不登记（"数据没进来"不是"没有缺口"）
-  C->>C: 确定性枚举：低频概念组 / 结构洞 / 度数 / 路径
-  C->>C: _evaluate_gap：否决项（引文全 False / 非概念 / 已判重）+ 净分
-  Note over C: 判据② 否决项直接剔除，不许用扣分把"没证据"抬回候选
-  opt 有 llm 且 reported 非空
-    C->>L: 只问排序或 worth/confidence
-    L-->>C: 排列 / 判断（不可用则回退确定性）
-    Note over C,L: 判据③ 钩子只改排列/confidence，不改分数、不删路径
-  end
-  C->>S: _report → persist：alloc_id("report") → 原子写 md → 写 analysis_reports
-  Note over C,S: 判据④ kind ∈ REPORT_KINDS、summary/markdown 非空、payload 可 JSON；否则拒登记
-  opt gaps 且 submit_requests=true
-    C->>S: 同一事务写 search_requests（主题去重 + 每轮上限 + 在途上限）
-    Note over C,S: 判据⑤ 过 veto 且 confidence≥medium 才提交；超限逐条拒
-  end
-  C-->>D: AnalysisReport（report_id / markdown_path / payload）
-  D->>D: 读 summary → 决定要不要变成研究问题（C 不回头催）
-```
+C 的「读数可复算」不是一句态度，而是由几个具体实现保证的：图怎么建、链怎么选、缺口怎么否决、模型被允许碰哪一格。
 
-## 8. 常见失败与读数
+### 3.1 `proof_chain`：最短证明依赖链
 
-下表用 `projects/lp-ball-15`、`projects/lp-ball-16`（取数时仍在跑）与历史真机 `lp-ball-12` 的真实形态举例。
+`proof_chain(target, max_depth=6, k=1, weights=None, targets=())` 把 `statements`（定理/定义/引理/命题/概念）+ `experiments` + `literature` 当节点、`dependencies` 当边（有向：`used_by` → 被依赖的那端）。几条硬规则：
 
-| 现象 | 该看哪个读数 | 判定标准 / 真实例子 |
-|---|---|---|
-| **C 从没被派过**，分析报告为 0 | `tasks` 里 `role=C` 的行数；`analysis_reports` 行数；`closing.c_products_in_delivery` 的 `analysis_reports` | lp-ball-15：`tasks` 179 行里 C 0 行、`analysis_reports` 0 行；lp-ball-16（13:37 快照）：C 0 行、`analysis_reports` 0 行。而输入其实在盘上（lp-ball-15 有 190 statements / 198 relations）⇒ 链断在最后一跳，不是「没有可分析的图」 |
-| 报告产出了却没进交付面 | `analysis_reports` 行数 + 手稿 `refs` 里的 `rel:` 引用 | `c_products_in_delivery` 把两条出口并列：`rel:` 出现在手稿/`documents.claims`，或 `analysis_reports` 有行（`src/agentflow/closing.py::c_products_in_delivery`） |
-| 关系表为空却报了「无缺口」 | `gaps` 的 `ok` 与 `error`；`hottest/cold` 的 `ok` | 空表的 `verdict="无"` 不是「查过了、确实没有」，`ok=False` 且不登记（`agent_c/gaps.py::_Gaps.gaps`、`agent_c/hottest.py::_Hottest.hottest`） |
-| 分派关键词未命中 | `handle` 的 `kind=unknown` / `error`；`analysis_reports` 是否新增 | 空请求与关键词未命中都不落盘；`persist` 会因 `kind` 不在 `REPORT_KINDS` 再拒一次（`agent_c/handle.py::_Handle._dispatch_request`、`agent_c/_support.py::AnalysisReport.persist`） |
-| LLM 钩子返回坏结果 | `payload.hook` / `warnings` / `confidence_deterministic` | 钩子不可用 ⇒ 回退确定性结论并写 `hook_note`；`confidence_deterministic` 保留对照（`agent_c/gaps.py::_Gaps.gaps`） |
-| 截断被读成「就这些」 | `gaps` 的 `truncated` + `warning`；`neighbors` 的 `truncated` + `budget_notes` | 触 `pair_budget` / `max_nodes` 会明说「结果不完整，不能据此断言就这些」（`agent_c/gaps.py::_Gaps.gaps`、`agent_c/neighbors.py::_Neighbors.neighbors`） |
-| 历史上确实跑通过一次 | `analysis_reports.kind` 与 `markdown_path` | lp-ball-12 有 1 行 C 任务、3 份报告（`hottest` 1 + `gaps` 2，`reports/000000-hottest.md` 等，旧布局）；lp-ball-6 有 4 份、lp-ball-7 有 3 份 —— 说明这条链只在被派到时才长出来 |
+- **AND/OR 按 `(证明号, path_group)` 分组**：同一 `(proof_no, path_group)` 内的多条边是 AND（都要走到根）；不同 `(proof_no, path_group)` 是 OR（任一条到根即算到根）；不同 `proof_no` 也是 OR。这条规则在每一层都成立；读数给每个 `(证明号, 组)` 一条链并挑最短的一条（`best_proof_no` / `best_group`）。
+- **坏尾巴不静默**：`used_by` 里的 `#pN` 读不懂（`#pabc`、`#p0`、多段…）时，那条边不进索引，原串落在 payload 的 `bad_used_by` 并给一条 warning；坏尾巴且没有可用分支 ⇒ 这一趟 `unknown` + `ok=False` + `closed=False`，不许读成「已经是根」。
+- **根有四档**：`lit:`（真实论文，正文里可照引）、概念（`kind="concept"` 且有定义）、穷举实验（`exp:` 在册且行级穷举事实齐，`proof_path.experiment_root_reading`）、无前提自证定理（没有边且 `evidence_kind="proof"`，或经审核的自证定理）。「没有边又没有证明证据」⇒ 依赖没写（`unwritten`，`unknown`），不是根。
+- **选路**：长度并列时先比「新增几个本文别处用不到的根」（`path_costs`），再比证明号 / 组号；每组这一格落在 `new_roots` / `new_root_nodes`。长度报的是最短可行分支（组内取最长边、分支间取最短）。
 
-## 取数命令
+`targets` 非空时改走多目标规划（`proof_path.plan_report`，报告仍登记成 `proof_chain`，四格 `order` / `roots` / `excluded` / `choices` 放 payload 顶层）。
+
+### 3.2 `proof_path`：去重自足路径
+
+给几个目标（G 常把核心定理编号交给 C），C 先算各自的依赖闭包再排成一条线性序。排序不是任意拓扑序，而是「每个条目紧贴它第一个使用点之前」（按需引入、尽量晚引入）：① 目标之间闭包小的先排（同大小按调用方给序）——先排小需求，共享依据只落一次；② 目标内部对每条候选证明路径做后序 DFS：前提先排、自己后排、同节点只排一次，被依赖端按节点号升序访问（与边插入顺序无关，两次运行逐字节一致）。选哪条候选路径：先比「新增几个本文别处用不到的根」，少者胜；并列再比新节点数、长度、`(证明号, 组号)`；逐条记在 `choices`（含 `elsewhere_roots` / `new_root_nodes`）。根仍是四档：`definition` / `literature` / `experiment`（行级）/ 自证定理。
+
+### 3.3 `gaps` 与分析报告：确定性读数 + 两处模型钩子
+
+`gaps` 先按确定性规则评估：相关关系的 `quote_verified` 全为 `false`、候选不是概念、已经判过重，都是否决项（不能用扣分把它们抬回候选）；每条候选带 `worth`、`confidence` 与「为什么值得查」。`gaps` 的 `submit_requests` 默认 `false`，只有调用方在 CLI/编排层显式开才会把候选落成 `search_requests`（按主题去重、受 `interactions.DEFAULTS` 的每轮上限 `max_gap_requests_per_run=30` 与在途上限 `max_inflight_requests=200` 约束）；C 被自由派活时工具面上没有 `gaps`，它不能自己拧开关。
+
+**模型只许碰两格**：路径排序只给 `index` 排列；缺口判断只给 `worth` / `confidence`。钩子没接线或返回坏结果必须回退确定性顺序并写明来源，`confidence_deterministic` 保留对照。报告型动作走 `_report` 同一实现：`analysis_reports` 一行（`report_id` / `kind` / `summary` / `payload` / `markdown_path`）+ `manuscripts/C/c-analysis-<号>.md`；`ok=False` 不落盘（没有 `report_id`，模型要自己决定重试还是换个说法）。`REPORT_KINDS` 只有 `hottest` / `paths` / `cold` / `gaps` / `proof_chain` 五个；`handle` 最终落到其中之一。
+
+`analysis.register_report` 与 `analysis.edit_report` 是 C 的写口：前者把一趟分析落成一行（只写 `analysis_reports`，不碰知识表），后者改自己登记过的那一份（要 `reason`、留改前/改后、修订号递增——`test_c_edit_report_revision_numbers_stay_unique.py`），两者的落点都是 C 在 `tools/base.py::READONLY_CALL_EXCEPTIONS` 里逐条登记过的受控例外。`analysis_reports` 的行含 `created_by`（归一后的实例身份），据此判「是不是你的报告」；`fs.write`/`fs.edit` 也被限在 `manuscripts/C/c-analysis-<号>.md`（`fs_tools._c_manuscript_refusal`：不是本族/没登记过/产出者不是本实例，逐条给码）。`c_products_in_delivery` 只认「`rel:` 进了手稿/`documents.claims`」或「`analysis_reports` 有行」——不登记等于没发生。
+
+`proof_chain` 的 `literature_citations`（每篇 `lit_id` / `title` / `cited_by` / `via`）与 `dependency_provenance`（`experiments` / `definitions` / `propositions`）是框架按依赖闭包现算的，`checked=false` 就写「没查成」、`rows=[]` 就写「闭包里没有在册文献」——两档对 G 的参考文献处置不同。
+
+## 4. 工作纪律
+
+**必须先做的。** 一切计数、索引、图搜索、路径枚举、去重、评分、溯源都由代码算，C 不许用模型重算它们；模型钩子各只做一件事——路径排序只给 `index` 排列，缺口判断只给 `worth` 与 `confidence`。算出来的东西要用 `analysis.register_report` 登记（`kind` 从 `REPORT_KINDS` 里挑、`summary` 一句话、`markdown` 写正文与边界）：**不登记就等于在台账上没发生**。选根只能用台账里已有的内容——父交来一段内容而没有号时，先用 `table.search` / `table.list` 做内容检索，把候选读回来比对，再 `ledger.resolve` 看候选、`ledger.expand` 展开（层数必填）；匹配不到或有歧义就如实报并给候选清单，不许挑一个凑数。`proof_chain` 里的 `path_order`、`roots`、`choices` 要能被 G 的 `doc.write_mapping` 直接当顺序用。
+
+**绝不能做的。** C 对别人的产出只读：不改别人的稿、台账、报告，也不向别人发请求。它唯一能写的知识面产物是 `analysis_reports` 与自己登记过的 `manuscripts/C/c-analysis-<号>.md`（走 `analysis.register_report` / `analysis.edit_report` 与 `fs.write` / `fs.edit`，且必须是自己本实例登记过的号）。`statements`、`relations`、`literature` 零写入点。不把模型输出当分数、不删路径、不改分数；不许在 `ok=False` 时硬登记一份报告；不许从空表推断「没有缺口」；不许把「到不了根」的分支当成不存在。
+
+**失败、三态与留痕。** 数据读不出时查询型动作返回 `checked=False`，不是 `empty`；空结果与没查成是两回事。报告被截断时 `truncated` 与 `budget_notes` / `warning` 明说「结果不完整，不能据此断言就这些」，不能当成全量。`node` 概念的邻居表为空时 `checked=False` 也不是「没有邻居」。`handle` 关键词未命中或空请求是 `kind=unknown`、`ok=False`，不落盘；`analysis_reports` 登记要求 `kind` 在词表内、`summary` / `markdown` 非空、payload 可 JSON，不然受控拒。`analysis.edit_report` 的拒信会点名「不是你的报告 / 没给理由」；照做，不要换一个号写第二份。等工具、等人不空转：挂 `clock.timer_start`；看直接下级一层用 `trace.children`；请父代理帮忙用 `conductor.escalate`（以 `escalated` 收工，退出码 5）。
+
+**被驳回、取消与预算。** 被派活方驳回（例如「这一份不是你的」「这个号不是你登记的」）时，按拒信里的下一步改，不绕过；报告文件在盘上不在了，`verify` 会报 `report_file_missing`，这是读数不是可以忽略的噪声。`handle` 的空请求是受控拒不是系统故障。C 没有子代理（出边为空），`trace.children` 正常就是空的——空不等于没查成。被取消或停机时，把已经算完、已经登记的报告留作交付，不补写没算完的结论。
+
+## 5. 协作方式
+
+C 的入边有很多：**M**（主控直接派读数）、**B**（B 要梳理证明链）、**D**（研究侧要候选路径/缺口/矛盾）、**F**（结构定位）、**G**（成文前要链与顺序）、**L**（`L→C`，L 唯一的出边，只为一件事：梳理证明链）。C 的出边为空：不向任何人发请求，报告随动作返回值交回，或者是 D/G/M 后续去读 `analysis_reports` 那一行。
+
+一个按情形的交接小故事：D 要定一条方向，先派 C 做 `proof_chain` 与 `gaps`；C 算出最短依赖链、给出 `suggestions`（绕远/太难各带读数）；D 读 `analysis_reports.summary` 与 payload，决定派 F 去攻某个子目标，或让 A 补一块检索。到了成文阶段，G 先派 C 把每条要用到的成果的依赖链拿来（`proof_chain` / `paths`），把 C 给的 `order` 交给 `doc.write_mapping(path_order=[…])`，保证表与正文同源；G 写论文、H 审稿时读到的 `summary` / `markdown_path`，也是 C 登记过的同一份。M 自己也能直接派 C 做 `hottest` / `gaps` / `contradictions` 来了解全貌。收工读数 `c_products_in_delivery` 计两条出口：`rel:` 出现在手稿/`documents.claims`，或 `analysis_reports` 有行——报告没进台账就不算发生过。
+
+C 在这条链上不可替代的地方：**它是唯一把「图上的形状」变成可复算读数与可执行建议的角色**。D 会下判断，G 会写论证，但「哪条链更自然、哪块图有缺口、哪两条关系互相矛盾」的读数只能由 C 产出；没有 C，这些判断就只能靠感觉，且无法复核。
+
+## 6. 关键边界与常见误读
+
+1. **「C 是审稿的」——不是。** 稿件级审校是 H（`review.review_document` 那一套）；C 做的是关系图分析，产出是 `analysis_reports`。
+2. **「C 可以改命题、补关系」——不能。** C 对 `statements`/`relations`/`literature` 零写入点；它只能写自己的报告行与自己的分析稿。补关系是 B 的事，立命题是 B 的事。
+3. **「模型可以给分数、删路径」——不能。** 模型只给排列或 `worth`/`confidence`；钩子坏了回退确定性顺序并写明来源。
+4. **「关系表为空就是没有缺口」——不是。** 关系表为空时 `gaps`/`hottest`/`cold` 是 `ok=False` 不落盘；`neighbors` 等是 `checked=False`，不是「没有」。
+5. **「C 能自己开检索」——不能。** 只能由调用方在 `gaps(submit_requests=true)` 显式打开，C 自己不在循环里拧开关；被自由派活时它工具面上甚至没有 `gaps`。
+6. **「C 能叫别人干活」——不能。** 出边为空；它要补检索，就写在报告或返回值里，由 D/M/G 决定下一步。
+
+## 7. 源码与复算指针
+
+- 声明与动作：`specs/c.py::SPEC`、`specs/c.py::ACTIONS`（10 个：`hottest`、`paths`、`cold`、`gaps`、`neighbors`、`relations_between`、`contradictions`、`structural_duplicates`、`handle`、`proof_chain`）。
+- 实现：`agent_c/core.py`（`RelationGraph`、`_report`、`_evaluate_gap`、`_submit_gap_requests`）、`agent_c/handle.py`、`agent_c/gaps.py`、`agent_c/proof_chain.py`、`agent_c/proof_path.py`、`agent_c/proof_provenance.py`、`agent_c/cold.py`、`agent_c/hottest.py`、`agent_c/neighbors.py`、`agent_c/relations_between.py`、`agent_c/contradictions.py`、`agent_c/structural_duplicates.py`、`agent_c/_support.py`（`AnalysisReport.persist`）。
+- 判据与词表：`schema.REPORT_KINDS`、`analysis_tools.py`（`analysis.register_report` / `analysis.edit_report`）、`README` 里只读角色例外见 `tools/base.py::READONLY_CALL_EXCEPTIONS`、`closing.py::c_products_in_delivery`。
+- 提示词与技能：`agent_prompts.system_prompt("C", registry=…)`；`agent_skills` 的「结构读数：先定位，再下钻到那一段」「报矛盾：指到是哪两行，判不了也要说」「溯源三档（关系→概念→正文）与冷门概念」「最自然路径：不是最短那条，是每一步都支撑结论的那条」「对自己交出的报告负责」。
+- 关键测试：`tests/test_agent_c.py`、`tests/test_agent_c_service.py`、`tests/test_c_actions_declare_their_own_writes.py`、`tests/test_c_edit_report_revision_numbers_stay_unique.py`、`tests/test_c_fs_write_is_limited_to_its_own_manuscript.py`、`tests/test_c_gaps_submit_requests_cli.py`、`tests/test_c_suggestions_reach_a_consumer.py`、`tests/test_c_prefers_the_natural_path.py`、`tests/test_the_ledger_tree_is_expanded_on_demand.py`。
+
+复算（`agentflow/` 下，`$env:PYTHONPATH='src'`）：
 
 ```powershell
-cd D:\Incubator\agentflow
-# C 的动作表（10 条）
-python -c "import sys;sys.path.insert(0,'src');from agentflow import specs;print([a.action for a in specs.builtin_specs()['C'].actions])"
-# lp-ball-15 / 16 的 C 盘上读数
-python -c "import json,collections;print('c_tasks',sum(1 for r in json.load(open(r'D:\Incubator\projects\lp-ball-15\data\tasks.json',encoding='utf-8'))['rows'] if r.get('role')=='C'))"
-python -c "import json;print('reports',len(json.load(open(r'D:\Incubator\projects\lp-ball-15\data\analysis_reports.json',encoding='utf-8'))['rows']))"
-# 历史真机的 C 报告
-python -c "import json;print([(r['kind'],r['markdown_path']) for r in json.load(open(r'D:\Incubator\projects\lp-ball-12\data\analysis_reports.json',encoding='utf-8'))['rows']])"
+python -c "from agentflow import specs,capabilities as C;print([a.action for a in specs.action_table()['C']]);print(sorted(C.WRITE_SETS['C']),sorted(C.ALLOWED_EDGES['C']))"
+python -m agentflow.cli tools --role C
 ```

@@ -84,6 +84,8 @@ _MACHINE_ENV_PATH = re.compile(
 #: 仍归那条 fallback 管；只是"入库文档"这一面不再覆盖它）。同一批里 `docs/NOAI-SUSPENSION-2026-09-25.md`
 #: 已删（盘上无此文件）⇒ 登记过期，减掉。新增一条：`docs/USER-GUIDE-CLI.md` 的命中是 `doctor` 的逐字
 #: 输出样例（示例读数里的 Lean 路径），属于"历史证据 / 示例"，而该文件在文档区（本轮不许改）⇒ 逐条钉住。
+#: 2026-12-24 文档改写：`docs/` 全部改为手写凝练文档，新 `USER-GUIDE-CLI.md` 不再抄本机 Lean 绝对路径
+#: ⇒ 该条登记过期，减掉（本表「只许减不许增」；扫描面没动，新增一处仍会红）。
 #:
 #: 2026-11-22（DOCS-CLEANUP，业主指令「内容过时就要归档」）：`draft/archive-docs/PROPOSALS.md`（3 处）与
 #: `docs/USER-TEST-TASK-QUOTE-FORMAL.txt`（1 处）连同各自的全文移到 `draft/archive-docs/`（`docs/INDEX.md`
@@ -96,7 +98,6 @@ _MACHINE_ENV_PATH = re.compile(
 #: 常量本身是 2026-10-26 那批"13 份测试各写一句"收成唯一入口后的保底值，测试面仍归它管。
 #: 按本表"只许减不许增"的纪律把它逐条钉回来（新增一处仍会红；扫描面一个字没动）。
 _RESIDUE_REGISTER: dict[str, int] = {
-    "agentflow/docs/USER-GUIDE-CLI.md": 1,
     "agentflow/tests/conftest.py": 1,
     # 真机导出的证据（业主 2026-11-24：「demo 就是文件夹，完整复制」）：
     # `out/clock/state.json` 是那一趟计时器的运行态快照，里面的本机路径是证据的一部分，

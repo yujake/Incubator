@@ -260,20 +260,6 @@ def test_the_action_counts_in_development_md_match_the_capability_table() -> Non
     assert _count_of(mutated, "动作总数") == total + 1 != want
 
 
-def test_the_action_table_titles_match_the_capability_table() -> None:
-    """`docs/ROLE-SPECS.md` 两处标题的计数（§0.7 与 §M.4.1）同样对拍。"""
-    from agentflow import capabilities as C
-
-    total = C.two_layer_reconciliation()["total"]
-    summonable = sum(len(C.actions_for(r)) for r in C.ALLOWED_EDGES["M"])
-    specs = _read("docs/ROLE-SPECS.md")
-    p07 = re.search(r"### 0\.7 动作表（`capabilities\.CAPABILITIES`，(\d+) 个动作）", specs)
-    m41 = re.search(r"#### M\.4\.1 .*?（(\d+) 个可召唤动作）", specs)
-    assert p07 and m41, "两处标题的写法变了（判据不许因为找不到就通过）"
-    assert int(p07.group(1)) == total, f"§0.7 写 {p07.group(1)}，实测 {total}"
-    assert int(m41.group(1)) == summonable, f"§M.4.1 写 {m41.group(1)}，实测 {summonable}"
-
-
 def test_the_subcommand_count_in_the_docs_matches_the_live_parser() -> None:
     """`DEVELOPMENT-SPEC.md` 的"子命令数"这一格也要有判据（F-07 同族；实测曾 25 vs 真实 24）。
 
@@ -325,14 +311,13 @@ def test_every_documented_closing_cell_count_matches_the_live_checks() -> None:
 
     # ---- 反负控先跑：夹具这一层必须先证明"它真的会红、也真的会豁免"，
     # ---- 否则扫描面那一格红的时候，没人知道是文档漂了还是判据坏了。
-    # 反负控①：把一处现在时的真站点写成别的数 ⇒ 同一个扫描必须看见
-    # （USER-TEST.md 那一屏是真机旧记录，2026-11-14 起带"当时"标记 ⇒ 换成 READING-MAP
-    #  里那句现在时的格数：判据要证明的是"扫描面咬得住现在时"，不是咬住历史留痕。）
-    _reading_map = _read("docs/READING-MAP.md")
-    sample = _reading_map.replace("收工门（`draft/37` §16 P3）：**八格**",
-                                  "收工门（`draft/37` §16 P3）：**五格**")
-    assert sample != _reading_map, "夹具没改到那一处 ⇒ 这条反负控是空转"
-    assert _gate_count_problems(sample, want, where="READING-MAP.md"), "写错了却没被扫出来"
+    # 反负控①：把一处现在时的站点写成别的数 ⇒ 同一个扫描必须看见。
+    # 2026-12-24 文档改写后不再从旧 READING-MAP 里取那句固定锚点（旧句已不在盘上）；
+    # 换成自造的现在时句子 —— 判据要证明的是"扫描面咬得住现在时"，不是咬住某份文档。
+    sample = "收工门：**八格**。"
+    doctored = sample.replace("**八格**", "**五格**")
+    assert doctored != sample, "夹具没改到那一处 ⇒ 这条反负控是空转"
+    assert _gate_count_problems(doctored, want, where="（现在时·自造样本）"), "写错了却没被扫出来"
     # 反负控②（第二种写法，扩面之后两处真漂点用的就是它）：带括号的「收工门（…）：N 条」
     bracketed = "收工门（`draft/37` §16 P3）：五条各自能造红"
     assert _gate_count_problems(bracketed, want, where="（现在时·括号写法）"), \

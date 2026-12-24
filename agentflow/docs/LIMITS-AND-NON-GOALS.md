@@ -1,74 +1,70 @@
-# LIMITS-AND-NON-GOALS.md —— 已知限制 ＋ 不做清单
+# 已知限制与不做清单
 
-> 这份文件有两个用途：**① 说清它今天做不到什么**（免得把限制当缺陷报上来）；
-> **② 登记"不做"这件事**（业主裁定过不做的，别在本仓当缺陷重新提）。
->
-> 口径：**限制 = 今天的事实**（带一条复算 / 读法）；**不做 = 一次裁定**（带出处）。
-> 两者都不是"缺陷清单" —— 真缺陷请照 §四 的顺序取证后再报，因为多数"看起来坏"的东西
-> 在这里已经登记过。
+## 一、怎么读这份文件
 
-## 一、已知限制（今天的事实）
+这份文件收拢两类事：系统今天做不到什么（带一条复算方法或源码落点），以及业主已经裁定不做的事（不是缺陷，不要重新提）。限定条件是：限制是今天的事实，可能随代码变化而改变；不做是一次决定，改变它需要新的裁定，而不是一份缺陷报告。真缺陷请先按第四节的顺序取证。
 
-| # | 限制 | 读法 / 出处 |
-|---|---|---|
-| 1 | **真机还没到八格全过**：真机收工读数里 `na` / `unknown` 是常态；「跑得通」不等于「可交付」 | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §9.1；`python -m agentflow --root <ws> closing` |
-| 2 | **没有 Lean 就没有 `proof` 级**：Lean 默认关，关着时形式化结论只能是 `unknown`，没有一行能声称 `proof` | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §9.2、[`LEAN-MODES.md`](LEAN-MODES.md) |
-| 3 | **判据不随仓库交付**：`tests/` 是本机开发门，干净 clone 里没有它 ⇒ "复现判据读数"在 clone 里做不到 | `../DEVELOPMENT.md`、[`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §8.4 |
-| 4 | **历史工作区不迁移**：业主裁定「旧工作区不必兼容」⇒ `projects/**` 是历史数据，新版读它可能对不上 | `draft/197` §六（本地，不入库） |
-| 5 | **离线演示线整条退役**：`agentflow demo` 仍能解析，但只做受控退场（退出码 `2` ＋ 指路） | 仓库根 `../../README.md` §Latest updates；[`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) §9.4 |
-| 6 | **重抽取（reprocess）未启用**：`reprocess_requests` 的生产者与消费者都在，但 B 侧「重抽取」skill 已退役 ⇒ 今天一条真提交没人认领，那一格若出现 `pending` 行就是真缺陷 | `src/agentflow/closing.py` 的读数注释（判「未启用」而不是退役） |
-| 7 | **并发强制面很薄**：跨角色同行写几乎不发生，靠的是管线顺序 / 单写者约定 / 租约 / 锁内发号，**不是**运行时按父子切读写面去拦 | `draft/198` §四③（本地，不入库） |
-| 8 | **全局计数是多写者**：`counters` 一类按类别 max 合并、有锁，是设计；它同时证明"多个写者碰同一文件"是常态 | `draft/198` §三 |
-| 9 | **没有数据库**：台账是 JSON ＋ 追加事件流，靠锁序与原子写；同一工作区不要用两个进程写 | 仓库根 `../../README.md` §Requirements |
-| 10 | **网页只读是缺省**：写端点一律 `403`，要 `--allow-writes`；页面不能切工作区；没有独立的 `/compliance` 页 | [`USER-GUIDE-WEB.md`](USER-GUIDE-WEB.md) §9 |
-| 11 | **`cache.status` / `cache.warm` 没接进主控工具面**（只有 CLI 与网页有） | [`KNOWN-UNWIRED.md`](KNOWN-UNWIRED.md)（机器可读区块） |
-| 12 | **体检在本机退出码 `1`**：那是"查过了、有缺"（Lean 关着），不是"坏了"；`0` 都齐 / `1` 有缺 / `2` 没查成 | [`USER-GUIDE-CLI.md`](USER-GUIDE-CLI.md) §3.5（`doctor` 逐项读数与退出码） |
-| 13 | **文档里的数字会漂**：数字是读数、不是规格；与代码冲突一律以代码为准 | [`README.md`](README.md) §三 |
+## 二、已知限制
 
-## 二、不做清单（不做，且**不**是缺陷）
+1. **收工不是“八格全 pass”。** 真机收工读数里 `na` 与 `unknown` 是常态；`na` 表示没有可判对象，不进分母也不等于通过。`can_close=true` 允许存在 `na`，而 `machine_pass` 是“八格全 pass 且无 blocker”的旧口径，有 `na` 时必为 false；判断能不能交付读 `can_close` 与 `verdict`，不要读 `machine_pass`。退出码 0 收工、1 失败、2 没查成。
 
-> 出处：`draft/197` §十八「不做清单（备查，防止以后又被当缺陷报上来）」＋ 同文一节的裁定修正
-> （`draft/` 本地、不入库，这里只重述条目，不重抄论证）。
+2. **Lean 默认关闭，但“没有 Lean 就没有 proof 级”并不准确。** 关着时 Lean 形式化路径不可用，L 这一角色不存在（`leanscope.LEAN_ONLY_ROLES`）；这时自产命题的 `theorem` 档只能靠 V 签下的穷举证书（`numericproof`）取得，普通数值实验最高只能到 `strong_conjecture`，V 的逐行“成立”签只到 `pre_theorem`。要启用 Lean，需同时在 `settings.json` 配好 `toolchain.lean_bin` 与 `toolchain.mathlib_root` 且把 `toolchain.lean_enabled` 置 true（或设环境变量 `AGENTFLOW_LEAN_ENABLED=1`）；细节见 [`LEAN-MODES.md`](LEAN-MODES.md) 与 [`FORMAL-TOOLCHAIN.md`](FORMAL-TOOLCHAIN.md)。
 
-| # | 不做的事 | 一句话理由 |
-|---|---|---|
-| 1 | 不精简 M 手册里「不要写 Lean / 不主动召唤」那两句 | 那是措辞偏好，不是缺陷 |
-| 2 | 不动「17 张表」的两处说法（一处引退役设计文档原话、一处用「第 17 张表」指退役表） | 两处都是**有意**保留的引证 |
-| 3 | 不搬 `out/experiments/` 的穷举三件套（日志走 `out/exp-logs`） | 按落点设计，不是漏搬 |
-| 4 | 不迁移历史工作区（`projects/**`） | 业主裁定「旧工作区不必兼容」 |
-| 5 | 不把 `tests/` 打进交付 | 业主 2026-11-21 裁定：它只是测试工具 |
-| 6 | 不把 `salvaged` 的四处写法合并成一处 | **语义不是重复**：四份角色手册各写一句，是四个角色各自需要它；并成一处会把"放弃后产出的空壳长什么样"教给根本不会放弃的角色 |
-| 7 | 不按 `task_id` 给父子切目录 / 切表 | 没有证据支撑需要（唯一有证据的两处是 `documents` / `experiments` 的字段归属与 `search_requests` 的租约） |
-| 8 | 不为"看着旧"再归档一份读数**现算**的文档 | 判据是「内容今天还准确」；标签旧、内容新的一律留 |
+3. **判据不随仓库交付。** `tests/` 是本机开发门，干净 clone 里没有它，因此“复现判据读数”只能在带测试的开发环境中做；交付物里给出的是源码、脚本与文档。
 
-## 三、可证伪条件（出现这些，某条结论就错了）
+4. **历史工作区不迁移。** 早期工作区沿用旧目录布局（`reports/`、`documents/`、`manuscripts/handoffs.jsonl`）。新版读这些工作区时，`wellformed` 的 `layout` 类别会如实报 `malformed`（`layout_reports_retired` 等），这是“还没搬”的读数，不是新版回归。旧工作区需要时按新布局迁移，系统不自动改历史数据。
 
-`draft/198` §六给的四条，逐条都是**机器可判**的（事件流 / 台账能查出来），请照原文核：
+5. **离线演示命令已退役。** `agentflow demo` 仍能解析，但只做受控退场：说明替代做法并以退出码 2 结束。仓库根的 `demo/` 保留了两份真机记录（`my-research-6` 与 `triangle`）以及 `PAPER-WALKTHROUGH.pptx`，用于阅读与复核，不是可重放的离线演示；细节见仓库根的 `docs/DEMO.md`。
 
-```text
-· 出现两个角色同时改同一业务字段且造成丢更新（事件流里同字段、两角色同时活着、后写覆盖了有效值）
-· 出现「编号重复」或「同号两行」（alloc_id 退号 / 复用）
-· 写集再次漏项（表级冲突对被漏算）
-· 出现第二条绕过表工具的写路（例如另一个子进程直写 data/）
-```
+6. **重抽取尚未启用。** `reprocess_requests` 表仍在 `schema.TABLES` 里，但登记在 `schema.NOT_ENABLED_TABLES`；B 侧“重抽取”技能已退役，生产者和消费者虽在代码里，今天没有角色会认领一条真请求。如果盘上出现 `pending` 行，那是真缺陷而不是正常积压。
 
-第四条是**唯一被证实过**的一类（B2f 的 `eguard` 就是为它封的口，见
-[`GUARDS.md`](GUARDS.md)）：绕过表工具写 `data/` 不经过任何行 / 表判据。
+7. **并发强制面较薄。** 跨角色同行写几乎不发生，依靠的是写集声明（`capabilities.WRITE_SETS`）、管线顺序、单写者约定、租约与锁内发号，而不是运行时按父子关系去切读写面；写集冲突的检查是策略层，不是数据库级隔离。
 
-## 四、报缺陷之前先做这四件事
+8. **全局计数是多写者。** `counters` 一类按类别取 max 合并，并有锁保护，这是设计；它同时说明多个写者碰同一个文件是常态，因此锁序与原子写必须始终成立。
 
-1. **先取证，别先假设**（`../../AGENTS.md` 规矩 R1）：拿盘上的现场证据 ——
-   `sessions/<sid>.jsonl`（带 `seq` / `ts` / `kind`）、`runs/<role>-*.json`、`data/board.jsonl`、
-   台账快照与它的 sha256 / mtime。**先定位现场，再谈修法。**
-2. 跑一遍不变量审计：`python -m agentflow --root <ws> verify`（有 error 级发现 ⇒ 退出码 `1`）。
-3. 查 [`KNOWN-UNWIRED.md`](KNOWN-UNWIRED.md)：那个模块可能本来就没接线，且已登记。
-4. 回本文件 §二 对一遍：**"不做"的东西不会被"修"** —— 先确认它不在那张表里。
+9. **没有数据库。** 台账是 JSON 加追加式事件流（`data/events.jsonl`），靠锁序与原子写保住一致性；同一个工作区不要用两个进程同时写。
 
-## 五、这份文件不重复什么
+10. **Web 缺省只读。** 未加 `--allow-writes` 时写端点一律 403；页面不能切换工作区，也没有独立的 `/compliance` 页；要换工作区要重启服务并给 `--root`。
 
-- **机制做不到什么**（门的边界、谁能批谁不能批）：[`NOAI-GOVERNANCE.md`](NOAI-GOVERNANCE.md)。
-- **两档能力矩阵**（Lean 开 / 关各自的上限）：[`LEAN-MODES.md`](LEAN-MODES.md)。
-- **这一版网页还没有的功能**：[`USER-GUIDE-WEB.md`](USER-GUIDE-WEB.md) §9。
-- **产线会不会自己打架**（读写冲突的三层结论）：`draft/198`（本地，不入库）。
+11. **`cache.status` / `cache.warm` 没有接入主控工具面。** 它们只在命令行 `agentflow cache status|warm` 与网页缓存面板上可用；原因与接入代价见 [`KNOWN-UNWIRED.md`](KNOWN-UNWIRED.md)。
 
-本文件只做一件事：把上面那些散落的"做不到 / 不做"收拢成一页，**并指回各自的权威**。
+12. **`doctor` 的退出码是 0 全齐、1 有缺、2 没查成。** 在参考机上以 Lean 关档实跑时它返回 1，是因为 Lean 开关关着（或某件工具没配），这是“有缺”而不是“坏了”；有模型 key、检查器齐备且 Lean 开着时才会返回 0（读数随本机档位变，别当通用“当前”）。
+
+13. **文档里的数字是读数，不是规格。** 数字会随代码漂移；与代码冲突时一律以代码现算为准。文档中写到的命令、路径与符号可以回到源码复核。
+
+## 三、不做清单
+
+| 不做的事 | 理由 |
+|---|---|
+| 不把 `tests/` 打进交付物 | 业主裁定它只是测试工具，不是产品的一部分 |
+| 不迁移历史工作区、不自动改旧数据 | 业主裁定“旧工作区不必兼容”；新口径下旧布局报 malformed 是如实读数 |
+| 不恢复离线演示命令 | 已有受控退场与替代路径；`demo/` 只保留真机记录供阅读复核 |
+| 不把 `eval_results` 作为第 17 张表恢复 | 全仓无写点、历史工作区全空行、计数器无号段；要恢复先补产出方与验收判据，见 [`REPRO-eval-results-no-producer.md`](REPRO-eval-results-no-producer.md) |
+| 不把 `paper` 加回收工门 | `paper` 已由 `doc.paper_compile` 与 `acceptance` 格覆盖；它只作为交付读数保留 |
+| 不强行启用 `reprocess_requests` | B 侧技能已退役；恢复认领方并跑通一条真请求之前，保持“未启用” |
+| 不把 `cache.status` / `cache.warm` 接进角色工具面 | 用户面在 CLI 与网页；接入会扩大 M 的权限面且其中一件能花钱，需重新走人审 |
+| 不引入数据库 | JSON 台账加事件流、锁序与原子写已经满足规模，换存储会改磁盘格式契约 |
+| 不按 `task_id` 给父子切目录或切表 | 目前没有证据表明需要；有证据的只有 `documents`、`experiments` 等字段归属与 `search_requests` 的租约 |
+
+## 四、报缺陷之前先做四件事
+
+1. **先取证，别先假设。** 从盘上拿现场证据：`sessions/<sid>.jsonl`（带 `seq` / `ts` / `kind`）、`runs/<role>-*.json`、`data/tasks.json`（板项/任务是 `tasks` 行，不是 `board.jsonl`）与 `data/events.jsonl`、相关表的快照及其 sha256 / mtime。先定位现场，再谈修法。
+2. **跑一遍不变量审计：** `python -B -m agentflow --root <工作区> verify`（有 error 级发现时退出码为 1，没查成为 2；`--root` 要写在子命令前）。
+3. **查 [`KNOWN-UNWIRED.md`](KNOWN-UNWIRED.md)：** 那个模块可能本来就没接线，且已登记。
+4. **对照本文件第三节：** “不做”的东西不会被“修”，先确认它不在那张表里。
+
+## 五、哪些现象会推翻上面的结论
+
+以下任一现象出现，说明“并发安全、编号唯一、写集覆盖、只有表中写路”这些前提被打破，应按缺陷处理：两个角色同时改同一业务字段并造成丢更新；出现编号重复或同号两行；写集再次漏项，使本可并发的两笔冲突没有被算到；出现第二条绕过表工具、直接写 `data/` 的路径。最后一条曾经被真机证实过，E 的实验脚本写 `data/` 的缺口已由 `eguard` 封住，见 [`GUARDS.md`](GUARDS.md)。
+
+## 六、与其它文档的分工
+
+机制本身做不到什么（门、批准、哈希台账的边界）见 [`NOAI-GOVERNANCE.md`](NOAI-GOVERNANCE.md)；Lean 开与关的能力差异见 [`LEAN-MODES.md`](LEAN-MODES.md)；网页尚未提供的功能见 [`USER-GUIDE-WEB.md`](USER-GUIDE-WEB.md)。这份文件只负责把“今天做不到”与“已经决定不做”收拢在一页，并指回各自的实现或说明。
+
+
+## 六、成本与时间（真数字与安全阀）
+
+- 两份真机导出：`demo/my-research-6` 花费 **$7.62 / 15 h 39 min**（预算 $20；初跑 + 收口 + 完美化）；`demo/triangle` 花费 **$17.90 / ≈21 h 20 min**（budget.json 额度 $40；初跑 + 五轮收口 + repair1–13）。数字覆盖所有相关会话，不只是初跑；真实使用按模型价目与任务规模变化。
+- 预算与墙钟是**安全阀**：`--budget-usd` 在 `start`/`run-agent` 上是上限；`research`/`role` 模式在不给 `--budget-usd` 时**没有缺省上限**，`topic`/`project` 等模式的缺省值以 `start --dry-run` 当场打印为准（不同模式不一样）。真跑请显式给预算；`budget`/`usage_ledger` 记实际花销，`closing` 的 `cost` 读数可核对。
+- 成本不是“一次付费就完”：真机里可能出现多轮收口、自愈/优化续跑、repair 与 operator 叫停后的续跑；这些都会计入 usage。p411 之后没有新的真机读数，上述数字是 2026-12-17 / 12-23 的历史实测。
+- **另：工作区“干净”是目标不是零瑕疵。** 2026-12-24 只读命名检查显示旧导出仍有 `work/E/enum.json`、`work/G/*.json` 等不符合现行命名规范的文件（triangle 84 条、my-research-6 144 条 `workspace_layout` 错误）；`WORKSPACE-LAYOUT.md` 列了规则与现行缺口，旧导出未迁移。

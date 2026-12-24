@@ -26,7 +26,7 @@ def _doc(rel: str) -> str:
     2026-10-18（业主）：`README.md` 挪到仓库根（`D:\\Incubator/README.md`）。本文件原先
     写死 `ROOT / rel`，README 一搬，这一族的两条判据就变成 `FileNotFoundError`
     —— 那不是"文档漂了"，是判据把对象读丢了（两者的处置完全不同）。
-    兜底口径与 `tests/test_release_all.py::doc_path` 及
+    兜底口径与 `tests/test_doc_code_consistency.py::_read` 及
     `tests/test_doc_code_consistency.py::_resolve` 逐字同形；两处都找不到 ⇒ 红
     （"找不到"不许读成"通过"）。
     """

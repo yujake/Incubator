@@ -581,11 +581,12 @@ PUBLIC_REFERENCE_WHITELIST: dict[str, tuple[frozenset[str], str]] = {
         "`tests/test_wellformed_layout.py` 3 处拿它当读数、`docs/GUARDS.md` 列为读数面。"
         "没有它，'每种判词各多少份'只能各测各自算。"),
     "materialize": (
-        frozenset({REF_ALL_EXPORT, REF_PROSE, REF_TESTS, REF_DOCS}),
+        frozenset({REF_ALL_EXPORT, REF_PROSE, REF_TESTS}),
         "skills 的导出 / 自检入口（`agent_skills.py`）：2026-11-22 裁定后生产路径刻意"
         "不调它（`host._materialize_skills` 只留读数），但判据明确要求它'不许删'"
         "（`tests/test_skills_live_in_the_system_not_the_workspace.py` 断言 "
-        "`callable(AS.materialize)`），`__all__` 导出是给导出面的公开声明。"),
+        "`callable(AS.materialize)`），`__all__` 导出是给导出面的公开声明。"
+        "2026-12-24 文档改写后 docs 侧不再提它 ⇒ 声称的引用类别去掉 docs。"),
     "skill_path": (
         frozenset({REF_TESTS}),
         "skills 导出的相对路径（`agent_skills.py`，`materialize` 的落点）："

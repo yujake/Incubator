@@ -14,7 +14,7 @@
 1. **先取现场证据** —— 从盘上拿，不许凭印象：
    - 会话事件流（`sessions/<sid>.jsonl`，带 `seq` / `ts` / `kind`）
    - 每一趟的入参出参（`runs/<role>-*.json`：`params` / `brief` / `final` / `stop_reason`）
-   - 板项与其生命周期（`data/board.jsonl`）、任务台账（`data/tasks.json`）
+   - 板项与其生命周期（板项是 `tasks` 表里的行，`data/tasks.json`；事件流 `data/events.jsonl`）
    - 相关表的快照（`data/*.json`）与它们当时的 sha256 / mtime
 2. **定位事故现场** —— 哪一份东西、在哪一刻、哪个任务号、当时谁在做什么。
 3. **钉死根因** —— 一条一条列，每条必须带**可复算的**证据：文件 + 行号或事件 `seq` + 时刻 + 任务号。

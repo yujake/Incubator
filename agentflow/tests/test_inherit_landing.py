@@ -22,6 +22,12 @@ from agentflow.verify import verify_all
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SRC = REPO / "projects" / "ode-cdc-p346"
 
+pytestmark = pytest.mark.skipif(
+    not SRC.is_dir(),
+    reason="本地夹具 projects/ode-cdc-p346 不在盘上（projects/ 为本地、不入库；继承判据依赖该真机项目），本文件跳过（不计 pass）。",
+)
+
+
 
 @pytest.fixture(scope="session")
 def inherited(tmp_path_factory):

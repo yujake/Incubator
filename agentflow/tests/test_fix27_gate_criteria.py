@@ -376,7 +376,8 @@ def test_a_dead_name_baseline_covers_the_six_new_names() -> None:
     # 只改数字 pin，判据与核对面一格未动。
     # 2026-12-22：`opened_polish_sources` 被 open_polish_path 接成生产读者（优化归属/来源校验）
     # ⇒ 从基线删行，244 → 243。只改数字 pin，判据与核对面一格未动。
-    assert len(rows) == 243, len(rows)
+    # 2026-12-24：tests-tooling 停用 write_system_docs 后 `check_edge` 成公开死名，基线多 1 行（243 → 244）。
+    assert len(rows) == 244, len(rows)
 
 
 def test_a_off_tier_scan_reports_no_missing_cleanup() -> None:

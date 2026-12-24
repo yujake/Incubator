@@ -5,7 +5,7 @@
 
 ```text
 ① `conductor.closing` 中途调用只传 goal / goal_met / basis / task_list（不传两个路径参数）
-   ⇒ `ClosingReport.authoritative=False`（closing.py:8914）
+   ⇒ `ClosingReport.authoritative=False`（closing.py::review_verdict_reading）
    ⇒ `final_stop_reason` 直接回 "final"（agent_loop.py 的 authoritative 分支）
    ⇒ 结论是 rc=0 而判据 verdict=fail
 ② 这条口径「authoritative=False ⇒ 不改退出码」此前没有任何判据钉着：

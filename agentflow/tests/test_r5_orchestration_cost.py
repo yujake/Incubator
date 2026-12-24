@@ -1247,7 +1247,7 @@ _REF_KNOWN_MISSING_TEMP: tuple[str, ...] = tuple(sorted(
 #   #   · `temp/msg_note_49729b99_attribution.txt`：docs/DEVELOPMENT-SPEC.md:2158 的归因更正说明；
 #   #   · `temp/pytest-all`：scripts/pytest_all.py:673 的旧 run 目录、src/agentflow/webui/server.py:491
 #   #     与 tests/test_prompt_cache_is_callable.py:505 引的历史复现读数目录；
-#   #   · `temp/recompute_map_headline.py`：scripts/recompute_map_headline.py:8 记的原稿
+#   #   · `temp/recompute_map_headline.py`：scripts/recompute_map_headline.py（已删） 记的原稿
 #   #     （2026-11-20 提升进 `scripts/`）。
 #   "temp/_contract_out.txt",
 #   "temp/_owner_probe_after.out.txt",
@@ -1380,13 +1380,9 @@ _REF_EXEMPT_MARK = "非指代"
 _REF_EXEMPTED_EXPECTED_FILES = (
     "tests/test_core_audit_efgh.py",   # 历史叙述：修之前的旧装配点名
     "scripts/noai_gate.py",            # 示意性引用：路径词法归一的举例
-    # 2026-11-07（收口最后 5 条红 · ⑤）：`tests/test_release_all.py` 的常量注释用那个
-    # "形态示例"文件名（tests/test_xxx.py，这里刻意不写反引号：那会让本说明自己又变成
-    # 一条新的 ticked 引用）示范"路径形态怎么解析"（`_DOC_TEST_PATH_RE` 那一族）——
-    # 那是形态示例，不指向任何一份真测试。按记号通道处理（同行写 `非指代`），
-    # 而不是把它塞进 `_REF_KNOWN_MISSING_TEST_FILES`：后者等于承认一条错引用，
-    # 而这里要表达的是"这个文件名不指代任何东西"（示意 ≠ 缺失）。
-    "tests/test_release_all.py",       # 示意性引用：`R7-R6-4` 判据的路径形态举例
+    # 2026-12-24：tests/test_release_all.py 那一格随它那段文档读数的旧判据一起退役
+    # （示意性引用与该判据里的路径形态正则都随旧文档格式判据删掉，盘上已无
+    # 非指代 记号）⇒ 按等额纪律从本表摘掉。
 )
 #: 判据（引用读数）已知的"非符号提及"：这些反引号私有 token 在整棵树里
 #: 没有（或只有一个）真符号出现点，但那处引用是正当的 —— 它说的是
@@ -1478,8 +1474,6 @@ _REF_KNOWN_MENTION_TOKENS = (
     # 每一种返回形态上），真符号 6 次 ⇒ 它不再是"只有文本提及"；留着反而会被反向等额判红。
     "_BASE_",                     # 别名前缀（不是完整标识符）
     "_private",                   # 判据片段（不是标识符）
-    "_accepts_",                  # 测试名约定片段（不是标识符）
-    "_rejects_",                  # 同上
     "_real_c",                    # 测试分组名片段
     "_and_ignores_the_rest",      # 用例改名留痕
     "_KINDS",                     # 命名约定举例（schema 的注释在说"别这样起名"）
@@ -1541,7 +1535,6 @@ _REF_KNOWN_MENTION_TOKENS = (
     # 按本表纪律登记并写清类别，不改引用处的文本（改键名会改磁盘上的行形状，
     # 改 pytest 内部名会把"这条判据在还原谁的行为"说丢）。
     "_evidence_kind_upgrade",      # 字符串键：秘书 `_upgrade_evidence_kind` 往 statements 行里留的"同一份内容再交一次、这一回来的声明更强"的痕（`row["_evidence_kind_upgrade"]`；与 V 落签那一支 `_grade_recomputed_from_signature` 写的那一格刻意分成两格记）；引用处是 `verifications._grade_recomputed_from_signature` 的 docstring（0b86db09 起）
-    "_format_assertmsg",           # 外部符号：pytest 自己的内部函数（`_pytest.assertion.util`：把 `assert x, msg` 的续行统一补两格缩进），不是本仓符号；引用处是 `tests/test_registration_skeletons.py` 的 `plain_failure_message` docstring（它还原的正是它做的事）
     # —— 2026-11-04（载体迁移那一批）：三条新登记，逐条写在下面 ——
     # 三条都是「引用正当、符号面为零」：两条是行内字符串键（键值不是标识符），
     # 一条是改名前那个实现的墓碑句。按本表纪律登记并写清类别，不改引用处的文本
@@ -1613,7 +1606,6 @@ _REF_KNOWN_MENTION_TOKENS = (
     # 是判据/夹具/测试私有符号的家，必须算仓内内容。并回来之后这两条是"引用正当、
     # 真符号数不够 2"的形态；按本表纪律逐条登记并写清类别，不改引用处文本。
     "_trace_value",                # 存活函数（`src/agentflow/conductor.py` 定义处一次）：另一处调用写在 f-string 里，Python 3.11 的 `tokenize` 把整个 f-string 当 STRING、不产 NAME 记号 ⇒ 符号面只数到 1（与上面 `_clip_board_detail` 同型）。引用处是它上方的注释，讲的是留痕那一列的转义口径
-    "_PROMPT_VERSION_HISTORY",     # 历史名字（`docs/PROMPT-HISTORY.md` 的 p312 条目逐字引自当时的提交说明）：它记的是"当时连带追加了哪一格账"，那个脚本/常量今天不在树里；条目是史实叙述，不是"照着找能得到东西"的指针
     # —— 2026-11-23（B2FIX-REF）：十二条新登记，逐条写清是哪一类 ——
     # 都是"引用正当、真符号数 ≤ 1"的形态。两类：①已删/改名前的历史名字（留痕按纪律必须
     # 点名被删的东西）；②实现在未入 git 的 scripts/ 里，或在装饰器/字符串面上登记
@@ -1708,8 +1700,6 @@ _REF_KNOWN_MISSING_TEST_FILES: tuple[tuple[str, str], ...] = (
     # 2026-11-23（B2FIX-REF）：tests/test_extract.py 那一行摘掉 —— 原来唯一那处
     # "它已不存在"的逐字引用已随文档清理不在扫描面里（盘上一处 ticked 引用都没有），
     # 登记过期；按反向等额纪律删掉，断言口径一个字未动。
-    ("tests/test_does_not_exist_zzz.py",
-     "负控夹具里那个「点名的文件不存在」的假名字（判据要求它被报出来）"),
     ("tests/test_x.py",
      "夹具：b2 的 shardlib 自测造的合成 FAILED 日志行里的假测试名"
      "（验 nodeid 重建，不是被点名而不存在的真引用），2026-12-09 登记"),
@@ -1748,21 +1738,9 @@ _REF_KNOWN_MISSING_TEST_FILES: tuple[tuple[str, str], ...] = (
     # `_iter_ref_scan_files`）。以下十三条都是「点名一份不在盘上的判据」的正当引用
     # （留痕 / 缺口叙述 / 已删判据的出处），不是把文件名写错了：按本表纪律逐条登记
     # 并写清类别，不改引用处文本。名字一律不加反引号写，免得这段说明自己又成一处引用。
-    # ① 2026-11-21 DOCFIX2 从生成文档里修掉的五个「从未在盘上存在过」的名字：
-    #    tools/write_system_docs.py 的留痕注释与 tests/test_system_docs_point_at_real_test_files.py
-    #    的缺口叙述都必须点名它们，否则「修掉了哪五个、凭什么说它们是死链」不可查。
-    ("tests/test_store.py",
-     "DOCFIX2 修掉的死链名（生成文档第 6 格曾点它，盘上没有这份判据；现只剩留痕与缺口叙述）"),
-    ("test_store.py",
-     "同一份的裸名写法（`tools/write_system_docs.py` 的留痕注释与 DOCGUARD 的缺口叙述）"),
-    ("tests/test_schema_vocabulary.py", "DOCFIX2 修掉的死链名（同上：留痕必须写出被换掉的那个名字）"),
-    ("test_schema_vocabulary.py", "同一份的裸名写法（同上）"),
-    ("tests/test_four_dynamic_checks_are_wired.py", "DOCFIX2 修掉的死链名（同上）"),
-    ("test_four_dynamic_checks_are_wired.py", "同一份的裸名写法（同上）"),
-    ("tests/test_llmseam.py", "DOCFIX2 修掉的死链名（同上）"),
-    ("test_llmseam.py", "同一份的裸名写法（同上）"),
-    ("tests/test_webui_reads_nothing_else.py", "DOCFIX2 修掉的死链名（同上）"),
-    ("test_webui_reads_nothing_else.py", "同一份的裸名写法（同上）"),
+    # ① 2026-11-21 DOCFIX2 那五个名字（tests/test_store.py 等十行）已随 2026-12-24 文档改写
+    #    摘掉：唯一点名它们的 tools/write_system_docs.py 与 test_system_docs_point_at_real_test_files.py
+    #    都已删除，盘上一处 ticked 引用都没有 ⇒ 按「登记过期」一档删掉；等额纪律没动。
     # ② 2026-11-22 收口第 4 笔（presets 退役）删掉的两份判据：`tests/test_presets_retired.py`
     #    的判据在讲「原两条判据为什么整批退役」，留痕按纪律必须点名被删的东西。
     ("tests/test_presets.py",
@@ -1792,13 +1770,27 @@ _REF_KNOWN_MISSING_TEST_FILES: tuple[tuple[str, str], ...] = (
     ("test_a_double_wrapped_tool_call_is_refused.py",
      "已删的旧判据（被 test_a_double_wrapped_tool_call_is_unwrapped.py 接替：同一现场"
      "改成拆封执行；新文件的「为什么判据从拒改成拆」一段必须点名旧名，否则史实无出处）"),
-    # ⑥ 2026-12-02（docs/INDEX.md 20:10 把 DIAGNOSTIC-READINGS.md 登记进 §6「不入册」）：
-    #    那份文档开头逐字写着「判据 tests/test_diagnostic_readings_registry.py 尚不存在
-    #    （本表是提议，未接线）」，INDEX 也按同一口径写。它点名一份还没写的判据 ——
-    #    与 refby_sign 那条同族（已知缺口，不是笔误）。名字不加反引号写。
-    ("tests/test_diagnostic_readings_registry.py",
-     "尚未存在的判据：docs/DIAGNOSTIC-READINGS.md 自述「本表是提议，未接线」，"
-     "docs/INDEX.md 按同一口径把它当人读清单；这份名字是那一档的缺口留痕"),
+    # ⑥ 2026-12-02 登记的那条 tests/test_diagnostic_readings_registry.py 已随 2026-12-24 文档
+    #    改写摘掉：新 DIAGNOSTIC-READINGS.md 不再提这个从未写出来的判据名（没有 ticked
+    #    引用），按「登记过期」一档删掉；等额纪律没动。
+    # ⑦ 2026-12-24 文档改写删掉的六份旧文档格式判据：其余测试/注释里按「旧判据的出处」
+    #    点到它们（名字留着，否则那些注无出处）。等额纪律照旧：多一条少一条都红。
+    ("tests/test_reading_map.py",
+     "已删的读图判据（READING-MAP 改为手写阅读地图、不再列逐文件行数）："
+     "test_clock_timer_list_branches_agree.py / test_mechanical_rewrite_guards.py / "
+     "test_premerge_mech_registrations.py / test_release_all.py / test_webui_contracts.py "
+     "把它当行数负控/孤儿模块判据的出处"),
+    ("tests/test_reading_map_counts.py",
+     "已删的读图开头四格判据：test_repo_survey_does_not_get_worse.py 的注释引它当现算钉子的出处"),
+    ("tests/test_role_specs_action_table.py",
+     "已删的 ROLE-SPECS 动作表判据：test_agent_surface_snapshot.py 的注释引它当文档落点的出处"),
+    ("tests/test_role_specs_complete.py",
+     "已删的 ROLE-SPECS 结构判据：test_release_all.py 的注释引它当 verify_role_specs 输出的出处"),
+    ("test_role_specs_complete.py",
+     "同一份的裸名写法（test_release_all.py 的注释里按裸名引它）"),
+    ("tests/test_two_axes_grade_and_kind.py",
+     "已删的 TWO-AXES 逐格判据：test_kind_and_grade_axes_are_decoupled.py 的注释引它"
+     "（32 组五元位逐格对拍）当出处"),
 )
 
 
@@ -2935,4 +2927,3 @@ def test_a_token_written_only_in_this_file_cannot_cure_a_dangling_reference() ->
         "本文件里那处裸提及把别处的悬空引用『治好』了 ⇒ 这盏灯又变成了假绿。"
         f"（期望多出恰好一条含 `{_PROBE_TOKEN}` 的 dangling，实得：{new_items}）"
     )
-

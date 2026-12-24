@@ -126,7 +126,7 @@ def test_b_holding_two_rounds_still_reads_the_second_verdict(tmp_path):
 def test_c_fault_row_is_still_the_last_row_and_says_defective(tmp_path):
     """c：第 1 轮 fault（无签文件）⇒ rejected，读数仍钉住 fault 行、verdict=有毛病。
 
-    这里直接落一行「有毛病」台账（与 `test_f_delivery_needs_v_sign.py::test_c` 同形）：
+    这里直接落一行「有毛病」台账（与 `test_f_delivery_needs_v_sign.py::test_c_a_rejected_block_reads_as_not_passed` 同形）：
     秘书判 fault 但 V 字的 verdict 仍写「成立」的那一档不算这条；本判据量的是
     `evidence.verdict` 来自 `last_row`、不是被硬编码成「成立」。
     """

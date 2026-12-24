@@ -73,7 +73,7 @@ REINSTATED = "（实测：一串声明名连排 125.28pt，一个 64 位 sha256 
 
 READING_MAP = ROOT / "docs" / "READING-MAP.md"
 
-#: `check_doc_numbers.py::_SEC3_ROW` 的同一口径（`| \`模块\` | 行数 |`）。
+#: `scripts/check_doc_numbers.py::claims` 的同一口径（`| \`模块\` | 行数 |`）。
 SEC3_ROW = re.compile(r"^\|\s*`([A-Za-z0-9_/]+\.py)`\s*\|\s*([0-9]+)\s*\|", re.M)
 
 
@@ -328,19 +328,13 @@ def test_d_the_coverage_reading_is_split_and_byte_identical() -> None:
 # ============================================================ f 读图那一行
 
 
-def test_f_the_reading_map_row_equals_the_live_count() -> None:
-    """f：`READING-MAP.md` 里 `papermapping.py` 那一行的行数 == 盘上现算。"""
-    live = len(pathlib.Path(PM.__file__).read_text(encoding="utf-8").splitlines())
-    assert live > 800, f"`papermapping.py` 只有 {live} 行 ⇒ 它不该在「大文件」那张表里"
+def test_f_the_reading_map_names_papermapping() -> None:
+    """f：`READING-MAP.md` 点到 `papermapping.py`。
+
+    2026-12-24：读图改为手写阅读地图，不再列逐文件行数；旧「papermapping 那一行行数
+    == 现盘」随旧表退役，保留模块覆盖这一半（`ledger_paper_coverage` 的函数级读数由
+    本文件 a–e 与代码判据守）。
+    """
     text = READING_MAP.read_text(encoding="utf-8")
-    head = text.find("## §3")
-    assert head >= 0, "读图里找不到 §3（大文件表）⇒ 这一条没有落脚点"
-    rows = [(rel, int(n), m.start()) for m, (rel, n) in
-            ((m, m.groups()) for m in SEC3_ROW.finditer(text))]
-    hits = [row for row in rows if row[0] == "papermapping.py"]
-    assert len(hits) == 1, (
-        f"`papermapping.py` 在行数表里出现 {len(hits)} 次（要恰好 1 次）：{hits}")
-    _rel, doc_lines, at = hits[0]
-    assert at > head, "那一行不在 §3 那张表里 ⇒ 改错了地方"
-    assert doc_lines == live, (
-        f"读图写 {doc_lines} 行、盘上现算 {live} 行 —— 只改那一行的数字，别改判据")
+    hits = [ln for ln in text.splitlines() if "papermapping.py" in ln]
+    assert hits, "READING-MAP.md 没有点到 `papermapping.py` ⇒ 读图缺一格"

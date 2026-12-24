@@ -490,10 +490,9 @@ _REPO_LITERAL_WHITELIST: dict[str, tuple[int, str, str]] = {
         "两处后面都给出了现行读法（逐路径记录 / 稿号），不是要照着做的口径"),
     "agentflow/src/agentflow/agent_f/manuscript.py": (
         1, "历史", "publish_manuscript 的旧改名口径；紧接的下一句就是现行稿号口径"),
-    # 2026-11-20（PROMPTHIST）：这一行原先登记的是 `src/agentflow/agent_prompts.py`（4 条，
-    # 业主明示保留的变更日志）。那 4 条全在版本账里，而账已整块逐字节搬进
-    # `docs/PROMPT-HISTORY.md` ⇒ 登记跟着账走：源码那一格现在一处命中都没有（留着它
-    # 会被判成"登记过期"），文档那一格照现值记 4 条。
+    # 2026-11-20（PROMPTHIST）：原先登记的是 `src/agentflow/agent_prompts.py`（4 条）⇒ 账搬进
+    # `docs/PROMPT-HISTORY.md` 后登记跟到文档那一格。2026-12-24 docs 全量改写为手写凝练版，
+    # 新 PROMPT-HISTORY 不再逐字引用旧稿名 ⇒ 文档那一格实测 0 命中，按等额纪律删掉。
     "demo/triangle/sessions/triangle-close.jsonl": (
         1, "历史",
         "demo 是 2026-12-23 triangle 真机完整导出（不改写历史运行态）；这一行是旧会话记录里"
@@ -502,10 +501,6 @@ _REPO_LITERAL_WHITELIST: dict[str, tuple[int, str, str]] = {
         1, "历史",
         "demo 是 2026-12-23 triangle 真机完整导出（不改写历史运行态）；这一行是 repair 前旧会话记录里"
         "对旧命名 `f-proof-<命题号>` 的复述/引用（讲的是旧口径），不是现行题面或产品文案"),
-    "agentflow/docs/PROMPT-HISTORY.md": (
-        4, "历史",
-        "2026-11-20 版本账整块从 `agent_prompts.py` 搬进这份文档（逐字节）："
-        "那 4 处是账里的变更记录，讲的是改前的旧稿名字面，就地保留；账不是活文案"),
     "agentflow/src/agentflow/depsection.py": (
         1, "历史",
         "ramsey-4-4-87 真机读数；同一段已就地在上面注明 2026-11-10 后稿按稿号命名"),

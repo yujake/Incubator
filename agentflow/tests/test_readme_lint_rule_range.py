@@ -35,7 +35,7 @@ def _doc_path(rel: str) -> Path:
     2026-10-18（业主）：`README.md` 挪到仓库根（`D:\\Incubator/README.md`）。本文件原先
     三处内联写死 `REPO / "README.md"`，README 一搬，三条判据就一起变成
     `FileNotFoundError` —— 那不是"README 漂了"，是判据把对象读丢了。
-    兜底口径与 `tests/test_release_all.py::doc_path` 及
+    兜底口径与 `tests/test_doc_code_consistency.py::_read` 及
     `tests/test_doc_code_consistency.py::_resolve` 逐字同形：两处都找不到时返回本目录那个
     候选，让 `read_text` 以 `FileNotFoundError` 红掉（"找不到"不许读成"通过"）。
     """

@@ -14,7 +14,7 @@ if (root / "data").is_dir():
 于是「只读命令」在产品根（`data/` 是入库的空表）上跑一次，`Store.init()` 就在
 产品根上建出 `library/` 与 `work/`（同一毫秒，现场 birth 时间对得上），并
 `touch` 了 `data/events.jsonl`。测试侧那两个惯犯
-（`test_cli_console_encoding.py` 的 `cli_tools` 那组参数化 / `test_release_all.py::cli_tools_readings`）
+（`test_cli_console_encoding.py` 的 `cli_tools` 那组参数化 / `tools/verify_role_specs.py::live_tool_face`）
 已经改成在空临时 cwd 里跑，可是产品级残留仍在：任何从产品根敲这条命令的人
 （或脚本）都会留下那片目录。
 

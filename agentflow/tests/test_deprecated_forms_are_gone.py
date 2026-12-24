@@ -164,9 +164,6 @@ PHRASE_ALLOWED: dict[str, dict[str, str]] = {
     "F3_old_retire_gate": {
         "src/agentflow/agent_prompts.py":
             "该删，已转持有方：提示词摘要冻结。盘上只剩那一处负控 `for stale in (...)`（判据读它）",
-        "docs/PROMPT-HISTORY.md":
-            "2026-11-20 版本账整块从 `agent_prompts.py` 逐字节搬进这份文档（方案 C）："
-            "原先记在账里的那两处变更记录跟着搬过来 —— 账不是活文案，就地保留",
     },
     "F5_two_nontrivial_questions": {
         "tests/test_filing_tier_carries_the_proof.py":
@@ -177,11 +174,7 @@ PHRASE_ALLOWED: dict[str, dict[str, str]] = {
             "判据读它：逐句扫「F 自己落 statements」三种改前写法（负控）",
     },
     "F4_every_parent_must_know": {
-        "docs/PROMPT-HISTORY.md":
-            "2026-11-20 版本账整块从 `agent_prompts.py` 搬进这份文档（方案 C）："
-            "那两处是变更记录，讲的是旧的『每一级父都要知道』口径 —— 账不是活文案，就地保留",
         "src/agentflow/tools/conductor_tools.py": "该删，已转持有方（热文件，本轮只读）",
-        "docs/ROLE-SPECS.md": "该删，已转持有方（docs 与 draft 另有一单在管）",
         "tests/test_guide_goes_down_the_secretary_chain.py":
             "活陷阱：业主 2026-10-26 那段原话的唯一全文引用（含取消那一句）。"
             "删掉就没有『这条链依据哪句话』的出处，下一个人会照着旧口径把各级父加回来",

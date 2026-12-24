@@ -32,7 +32,7 @@
 且删掉之后又反复出现（2026-11-23 00:55 / 00:59 / 01:01 各一次）——只靠"跑完再看"的判据
 知道脏了，却点不出是哪一条干的。肇事者是子进程：
 `tests/test_cli_console_encoding.py` 的 `cli_tools` 那一格与
-`tests/test_release_all.py::cli_tools_readings` 都以 `cwd=<产品根>` 跑
+`tools/verify_role_specs.py::live_tool_face` 都以 `cwd=<产品根>` 跑
 `python -m agentflow.cli tools`，而 `cli.py:1190` 的 `cmd_tools` 在
 "`<root>/data` 已存在"时会 `st.init()` —— 产品根的 `data/` 是入库的空表 ⇒ 于是
 `Store.init()` 的 `store.py:957` / `:961` 在产品根上建出 `library/` 与 `work/`

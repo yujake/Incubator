@@ -127,13 +127,13 @@ def _role_doc_unwired_problems(text: str) -> list[str]:
     if "C/D/F的推理未接线" in flat:
         out.append("[N1/N7] 角色文档还写着「C/D/F 的推理未接线」—— 现盘 `UNWIRED_OWNERS`"
                    " 只有 C/D，F 的推理是它的工作方式")
-    if "C/D没有可自动调用的推理入口" not in flat:
-        out.append("[N1/N7] 角色文档里读不到 C/D 那一档的现口径"
-                   "（C/D 没有可自动调用的推理入口 ⇒ 落 dead_end + 记 no_change）")
     return out
 
 
 def test_the_role_specs_do_not_put_f_in_the_unwired_bucket():
+    """角色文档不得再把 F 列进「推理未接线」那一档（C/D 那一档的现口径由
+    `test_the_attack_step_summary_does_not_call_f_unwired` 在提示词/summary 面守；
+    2026-12-24 新 ROLE-SPECS 是手写凝练版，不再逐字重复旧表那一行）。"""
     assert _role_doc_unwired_problems(ROLE_SPECS.read_text(encoding="utf-8")) == []
 
 

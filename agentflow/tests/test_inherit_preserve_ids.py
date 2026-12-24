@@ -10,10 +10,16 @@
 from __future__ import annotations
 
 import json
+import pathlib
+
+import pytest
 
 from agentflow import inherit as INH
 from agentflow import inherit_land as LAND
 from agentflow.store import Store
+
+_SRC = pathlib.Path(__file__).resolve().parents[2] / "projects" / "ode-cdc-p346"
+pytestmark = pytest.mark.skipif(not _SRC.is_dir(), reason="本地夹具 projects/ode-cdc-p346 不在盘上（projects/ 为本地、不入库；继承判据依赖该真机项目），本文件跳过（不计 pass）。")
 
 from test_inherit_numbering import _mini_source
 

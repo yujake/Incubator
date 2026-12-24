@@ -244,6 +244,9 @@ def test_g_the_stock_workspace_is_read_only_and_names_140(
     不要求它"变绿"：这一条只是把存量读数读出来 —— 零引用 140 是现在的事实，
     收工读数把它点出来，处置由 B / M 判。
     """
+    _base = pathlib.Path(__file__).resolve().parents[2] / "projects"
+    if not (_base / "paper-rewrite-3").is_dir() or not (_base / "paper-rewrite-2").is_dir():
+        pytest.skip("本地存量工作区 projects/paper-rewrite-2|3 不在盘上（projects/ 不入库），判据 g 无法运行")
     prj3 = _project_dir("paper-rewrite-3")
     before = _mtime_ns(prj3)
     got = CU.concept_usage(Store(prj3))

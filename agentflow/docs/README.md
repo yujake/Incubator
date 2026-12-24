@@ -1,93 +1,41 @@
-# docs/README.md —— 交付集合的入口：先读哪份
+# agentflow 文档阅读指南
 
-> 这份文件只回答**顺序**：我是谁、我该先读哪一份。它**不**判定"哪份算数" —— 那件事仍然
-> 只有 [`INDEX.md`](INDEX.md) 一处维护。分工写死在这里：**本文管顺序，INDEX 管权威性**
-> （改一份文档要同时改 INDEX，见本文 §四）。
->
-> `docs/` 是 `agentflow` 的**交付文档集合**：盘上每一份 `*.md` 都在 INDEX 里有落点
-> （判据 `tests/test_docs_index_covers_every_doc.py` 强制）。历史件、一次性送审页与设计理由
-> 原件**不在这里**：它们在 `../draft/archive-*`（**本地，不入库**，干净 clone 里没有）。
+本文回答两个问题：拿到这套系统的人先读什么；要查某项机制时去哪里找。`agentflow/docs/` 下的文档都是按当前源码手写的事实说明（2026-12-24 定稿共 **64 份**：含叙述型角色深读、按情形组织的链、以及 ARCHITECTURE/ROSTER/COMMUNICATION/CLOCKS/MONITORING/MANUSCRIPT-NUMBERING/VOID/LEDGER/SYSTEM-CAPABILITIES 等深潜机制文档）；没有任何一份是脚本自动生成的，也没有一份把“别的文档或手稿”当作事实依据。每一条设计事实都能回到 `src/agentflow/` 的代码、命令输出或测试；文档与代码冲突时以代码为准。
 
-## 一、60 秒路线
+## 一、先读哪几份
 
-| 我是… | 第一份读它 | 读完拿到什么 |
+| 你是谁 | 建议顺序 | 读完能得到什么 |
 |---|---|---|
-| **新手** —— 第一次听说这套系统 | [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) | 它是什么、谁在干活、一次运行长什么样（每个数字带现算命令） |
-| **我要跑** —— 想装起来跑一趟 | [`INSTALL-AND-FIRST-RUN.md`](INSTALL-AND-FIRST-RUN.md) | 从 clone 到第一次 `--dry-run`：零模型、零花费、可复算 |
-| **我要改** —— 改代码 / 加工具 | [`../DEVELOPMENT.md`](../DEVELOPMENT.md) → [`DEVELOPMENT-SPEC.md`](DEVELOPMENT-SPEC.md) | 改哪里、怎么验、哪条判据守它 |
-| **我要查设计** —— 为什么是这样 | [`DESIGN-BASELINE.md`](DESIGN-BASELINE.md) | 51 条基线（B01–B51）＋六层权威序＋判级规则 |
-| **我要看限制** —— 它做不到什么 | [`LIMITS-AND-NON-GOALS.md`](LIMITS-AND-NON-GOALS.md) | 已知限制 ＋ 不做清单 ＋ 可证伪条件，一次看全 |
-| **我要查术语** —— role / 板 / 交接 / 八格… | [`GLOSSARY.md`](GLOSSARY.md) | 每个词一句话，并指到写着它的那一份 |
-| **我要抬提示词版本** | [`TEACHING-VERSION-BUMP.md`](TEACHING-VERSION-BUMP.md) | 改教法 / 工具面时必须同时改的 7 处 ＋ 命令 |
-| **我要验收** —— 照单跑真机 | [`USER-TEST.md`](USER-TEST.md) | 人读的验收剧本（付费、需要模型 key） |
+| 第一次听说这套系统 | [`WHY-AGENTFLOW.md`](WHY-AGENTFLOW.md) → [`SYSTEM-INTRO.md`](SYSTEM-INTRO.md) → [`DEMO-READING.md`](DEMO-READING.md) | 它解决什么问题、四个落点靠什么机制、两个真实工作区里各做了什么 |
+| 要安装并跑起来 | [`INSTALL-AND-FIRST-RUN.md`](INSTALL-AND-FIRST-RUN.md) → [`USER-GUIDE-CLI.md`](USER-GUIDE-CLI.md) → [`USER-GUIDE-WEB.md`](USER-GUIDE-WEB.md) | 从空工作区到第一次 `--dry-run`、起跑、看进度、插话/答问/叫停/续跑，以及网页端各页与写接口 |
+| 想知道最近改了什么 | [`LATEST-DESIGN-2026-12.md`](LATEST-DESIGN-2026-12.md) → [`PROMPT-HISTORY.md`](PROMPT-HISTORY.md) | 2026-12-19 至 12-24 的新机制（p410/S-4、p411、D-1/D-4、F5/F7/F8、定义来源、MAPPING、自愈/优化/继承等）及其源码位置 |
+| 要查设计是否合理 | [`DESIGN-BASELINE.md`](DESIGN-BASELINE.md) → [`PART-LEDGER-AND-STORE.md`](PART-LEDGER-AND-STORE.md) → [`PART-EVIDENCE-AND-SIGNS.md`](PART-EVIDENCE-AND-SIGNS.md) | 现行设计的不变式、台账与存储契约、证据与签名链 |
+| 要改代码 | [`DEVELOPMENT-SPEC.md`](DEVELOPMENT-SPEC.md) → [`READING-MAP.md`](READING-MAP.md) → [`WORKSPACE-LAYOUT.md`](WORKSPACE-LAYOUT.md) → [`PAPER-WRITING-PLAYBOOK.md`](PAPER-WRITING-PLAYBOOK.md) | 改哪里、怎么验、六条硬纪律、Definition of Done、代码阅读地图、文件落点与论文写作门 |
+| 要判断一个角色能做什么 | [`ROLE-GUIDE.md`](ROLE-GUIDE.md) → `ROLE-<角色>.md`（含关键工具逻辑与实现）→ [`ROLE-SPECS.md`](ROLE-SPECS.md) | 十一个角色的定位、能干什么、工作纪律、协作方式与关键工具实现 |
+| 我遇到某个情形（缺文献/要证命题/论文待审/V 打回/停跑续跑/继承/优化） | [`CHAINS.md`](CHAINS.md) → 对应的 `CHAIN-*.md` | 按真实情形读：触发条件→步骤/分支→落点→门/拒信→结束与下一步 |
+| 要读真机结果、复算或开网页看 demo | [`DEMO-READING.md`](DEMO-READING.md) → 根 `docs/DEMO.md` / `demo/README.md` | 两份 demo 各自做了什么、怎么复算（含现行门对 my-research-6 的差异）、怎么只读打开 |
+| 要报缺陷或看限制 | [`LIMITS-AND-NON-GOALS.md`](LIMITS-AND-NON-GOALS.md) → [`KNOWN-UNWIRED.md`](KNOWN-UNWIRED.md) → [`GLOSSARY.md`](GLOSSARY.md) | 目前做不到什么、哪些属于不做的范围、术语各指什么 |
+| 要读历史与复算证据 | [`PROMPT-HISTORY.md`](PROMPT-HISTORY.md)、[`PRESET-RETIREMENT.md`](PRESET-RETIREMENT.md)、[`USER-END-DSH-STYLE.md`](USER-END-DSH-STYLE.md)、[`REPRO-eval-results-no-producer.md`](REPRO-eval-results-no-producer.md) | 提示词版本沿革、预设退役后的现状、网页风格来源、退役表 `eval_results` 为何没有生产者 |
 
-**入口链（从仓库根起三跳）**：`../README.md`（仓库根）→ [`INDEX.md`](INDEX.md) → 本文 → 任意一份。
-本文**一跳**能到达的五件事：装 / 跑（INSTALL）、查设计（DESIGN-BASELINE）、看限制（LIMITS）、
-查术语（GLOSSARY）、改代码（`../DEVELOPMENT.md`）—— 陌生人从仓库根出发共三跳。
+## 二、文档地图
 
-## 二、目录树（每份一句；份数以 `(Get-ChildItem docs/*.md).Count` 现读为准）
+| 分组 | 文档 | 一句话 |
+|---|---|---|
+| 总览 | `SYSTEM-INTRO.md` | 系统是什么、八层架构、十一角色、16 张表、一次运行的生命周期、收工门与证据链、真实边界 |
+| 最新设计 | `LATEST-DESIGN-2026-12.md` | 2026-12-19 至 12-24 的十六项设计变更：改了什么、为什么、用户能感知到什么、源码在哪 |
+| 设计基线 | `DESIGN-BASELINE.md`、`SYSTEM-COMPONENTS.md` | 现行设计原则/不变式；组件职责与对应源码模块 |
+| 台账与证据 | `PART-LEDGER-AND-STORE.md`、`PART-EVIDENCE-AND-SIGNS.md`、`PART-ARTIFACTS-LEDGER.md`、`TWO-AXES-GRADE-AND-KIND.md`、`LEAN-MODES.md`、`FORMAL-TOOLCHAIN.md` | 表与存储、证据与签名链、产物台账、等级的唯一轴与历史档位、Lean 开关矩阵与工具链 |
+| 角色 | `ROLE-SPECS.md`、`ROLE-GUIDE.md`、`ROLE-SPECS-APPENDIX.md`、`ROLE-A.md` … `ROLE-M.md` | 十一角色的规范、速览、动作/工具面核对表、逐角色深读（定位/能力/纪律/协作/关键工具实现） |
+| 情形链 | `CHAINS.md`、`CHAIN-RETRIEVAL.md`、`CHAIN-CONJECTURE-TO-THEOREM.md`、`CHAIN-PAPER-AND-REVIEW.md`、`CHAIN-FAULT-REPAIR.md`、`CHAIN-OPTIMIZE.md`、`CHAIN-STOP-RESUME-INHERIT.md` | 按情形而非角色分组组织的真实流程 |
+| 深潜机制 | `ARCHITECTURE.md`、`ROSTER-AND-DISPATCH.md`、`COMMUNICATION-AND-HANDOFF.md`、`CLOCKS-AND-TIMERS.md`、`MONITORING.md`、`MANUSCRIPT-NUMBERING.md`、`VOID-AND-RETIRE.md`、`LEDGER-MECHANICS.md`、`SYSTEM-CAPABILITIES.md` | 多智能体架构、名册/派发、通信交接、时钟、监视、稿号、销号、台账机制与系统机制总览 |
+| 用户与运维 | `INSTALL-AND-FIRST-RUN.md`、`USER-GUIDE-CLI.md`、`USER-GUIDE-WEB.md`、`CLI-CONTRACT.md`、`USER-TEST.md`、`WORKSPACE-LAYOUT.md`、`GLOSSARY.md`、`DIAGNOSTIC-READINGS.md`、`LIMITS-AND-NON-GOALS.md` | 安装、CLI/Web 手册、JSON 契约、验收剧本、工作区规范、术语、读数、限制 |
+| 开发 | `DEVELOPMENT-SPEC.md`、`READING-MAP.md`、`TEACHING-VERSION-BUMP.md`、`PROMPT-HISTORY.md`、`PAPER-WRITING-PLAYBOOK.md`、`GUARDS.md`、`NOAI-GOVERNANCE.md`、`KNOWN-UNWIRED.md` | 开发规范、代码阅读地图、抬提示词版本清单、提示词沿革、成文与映射路线、五类护栏、禁改区治理、未接线登记 |
+| 历史与证据 | `PRESET-RETIREMENT.md`、`USER-END-DSH-STYLE.md`、`REPRO-eval-results-no-producer.md` | 预设退役后的现状、网页样式来源、`eval_results` 无生产者的复算证据 |
 
-> 两份**生成物不许手改**（`ROLE-GUIDE.md` / `SYSTEM-COMPONENTS.md`）：它们由
-> `python -B tools/write_system_docs.py` 现算，判据 `tests/test_system_docs_are_generated.py`
-> 逐字节比；手改必红，且红的原因不是文档写错了。
+每一份文档的一句话说明、当前/历史定位见 [`INDEX.md`](INDEX.md)。新增、改名或删除文档时，要同时更新 `INDEX.md` 与本文的路线；判据 `tests/test_docs_index_covers_every_doc.py` 会检查每份 `docs/*.md` 是否有落点。
 
-```text
-docs/
-├─ 入口与地图
-│  ├── README.md .................... 本文：先读哪份（顺序）
-│  └── INDEX.md ..................... 权威地图：哪份算数 / 历史 / 已退役（§1–§6）
-├─ 系统与设计
-│  ├── SYSTEM-INTRO.md .............. 系统总览：八层 / 十一角色 / 16 张表 / 生命周期 / 收工门 / 证据链
-│  ├── DESIGN-BASELINE.md ........... 现行设计基线 B01–B51 ＋ 六层权威序 ＋ 判级规则
-│  ├── SYSTEM-COMPONENTS.md ......... （生成物）各组件：功能 / 实现 / 落点 / 守着它的判据
-│  ├── PART-LEDGER-AND-STORE.md ..... 数据台账与存储：表 / 落点 / 契约 / 原子写 / ID / 锁序 / 重放
-│  ├── PART-EVIDENCE-AND-SIGNS.md ... 证据与签名链：一条断言怎样走到 proof 级
-│  ├── PART-ARTIFACTS-LEDGER.md ..... 产物台账（ARTIFACTS.jsonl）：谁写、写什么、怎么对账
-│  ├── TWO-AXES-GRADE-AND-KIND.md ... 等级（GRADES）与档位（EVIDENCE_KINDS）是**两根轴**
-│  ├── LEAN-MODES.md ................ 有 Lean / 无 Lean 两档矩阵：动作面 / 证据上限 / 各格
-│  ├── FORMAL-TOOLCHAIN.md .......... Lean / Mathlib 装哪个版本、怎么装、装完怎么验
-│  ├── PRESET-RETIREMENT.md ......... 预设机制为什么退役、A 的检索正文现在住哪
-│  ├── GUARDS.md .................... 三件只读护栏：wellformed / sysguard+sysresidue / seedinject
-│  ├── NOAI-GOVERNANCE.md ........... 禁改区门语义：谁能批、批几个、台账怎么写
-│  └── KNOWN-UNWIRED.md ............. 已登记的未接线工具模块（机器可读区块 == 盘上实测）
-├─ 角色与协作
-│  ├── ROLE-SPECS.md ................ 十一角色的**规格**（判据）：职责面 / 动作表 / 边 / 写集
-│  ├── ROLE-SPECS-APPENDIX.md ....... 上述规格的**实测附录**：数值槽由工具现算重写
-│  ├── ROLE-GUIDE.md ................ （生成物）十角色＋主控逐一介绍：设定 / 职责 / 工具面
-│  ├── ROLE-A.md … ROLE-V.md ........ 逐角色说明（十一个文件）：输入输出 / 动作面 / 边界 / 协作面
-│  ├── CHAIN-A-B-C.md ............... 文献 → 证据 → 命题 → 分析报告
-│  ├── CHAIN-D-E-F.md ............... 问题 → 猜想 → 证明 / 实验 → 登记 → 送审
-│  ├── CHAIN-G-H-V.md ............... 手稿 → 审读 → 送审 → 判 → 交付说明
-│  └── CHAIN-ALL-ROLES.md ........... 十一角色协作总图 / 边表 / 典型流水 / 三条硬边界
-├─ 用户与运维
-│  ├── INSTALL-AND-FIRST-RUN.md ..... 装到第一次 --dry-run（每条命令真跑过，输出是原文）
-│  ├── USER-GUIDE-CLI.md ............ CLI 手册：装 / init / 起一趟 / 看进度 / 插话答问叫停 / 续跑
-│  ├── USER-GUIDE-WEB.md ............ Web 手册：两档 / 九页 / 写端点 / CSRF / 状态码与修法
-│  ├── USER-TEST.md ................. 人读验收剧本（付费真机：停在等答 → 答 → 接着跑 → 两道门）
-│  ├── CLI-CONTRACT.md .............. inspect 组 --json 的机器可读契约：外层四格 / data / 三态
-│  ├── LIMITS-AND-NON-GOALS.md ...... 已知限制 ＋ 不做清单 ＋ 可证伪条件
-│  └── GLOSSARY.md .................. 术语表：每个词一句话 ＋ 权威落点
-├─ 开发与判据
-│  ├── DEVELOPMENT-SPEC.md .......... 开发规范本体：改哪里、怎么验、判据在哪
-│  ├── TEACHING-VERSION-BUMP.md ..... 抬提示词版本的同步清单（7 处 ＋ 命令 ＋ 对应判据）
-│  ├── PROMPT-HISTORY.md ............ 提示词版本账：每抬一格追加一段，末节标题 == 版本号
-│  └── READING-MAP.md ............... 大文件行数与「该读哪一段」的索引
-└─ 历史与复算证据
-   ├── USER-END-DSH-STYLE.md ........ Web 皮的来源（MIT 出处登记）＋ 三条纪律
-   └── REPRO-eval-results-no-producer.md  复算证据原文（有一条判据逐字读它）
-```
+## 三、读之前该知道的三件事
 
-## 三、读之前该知道的三条
-
-1. **文档里的数字是读数，不是规格。** 多数数字就地带现算命令；与代码冲突一律**以代码为准**。
-2. **判据（`tests/`）不随仓库交付**（业主 2026-11-21 裁定）：它是本机开发门，干净 clone 里
-   没有这个目录 —— 所以"复现判据读数"在 clone 里做不到，能跑的是产品自己的门：
-   收工门 `closing` / `verify` / lint / 禁改区门。
-3. **不入库的邻居**：`../draft/`（业主裁定与施工单）、`../projects/`（真机运行数据）、
-   `../temp/`、`../test/`。引用它们时必须写明"本地、不入库"，否则新读者找不到。
-
-## 四、这份文件受谁管
-
-它自己也是 `docs/*.md` 之一：新增、改名或归档任何一份文档，都要同时改 [`INDEX.md`](INDEX.md)
-（§1–§3 登记，或 §6「不入册」写清理由），否则 `tests/test_docs_index_covers_every_doc.py`
-当场红 —— 那条判据同时钉着"本文在不在"。
+1. **代码与运行结果是最终事实来源。** 文档只做提炼与解释；读数会随代码变化，涉及数量、路径、命令时请用文中的现算命令或直接读源码确认。
+2. **文档不互相担保。** 每份文档的设计陈述都直接来自当前代码，不以另一份文档、旧报告或论文稿作为依据；“另见”只用于延伸阅读。发现两份文档说法不同，以代码和复算结果为准并修正文档。
+3. **本地资料不入库。** `projects/`、`draft/`、`temp/`、`test/` 是本地运行与草稿目录，不在仓库交付内容中；文档中提到它们时指本地材料，不是克隆后必然存在的文件。`tests/` 是本机开发门，也不随仓库交付；干净 clone 里能运行的是产品自身的门（`closing`、`verify`、lint、FC-27 门）。

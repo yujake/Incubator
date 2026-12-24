@@ -1,120 +1,91 @@
-# INSTALL-AND-FIRST-RUN.md —— 从 clone 到第一次 `--dry-run`
+# 安装与第一次运行：从 clone 到一次试运行
 
-> **最短路径：五个步骤（§1–§5），全部零模型调用、零花费。** 每条都真跑过，输出是当次原文
-> （过长处按 `…` 截断，右边切到哪由终端列宽定）；工作区用一个空目录，**不要用仓库目录**。
-> 装法与快速开始的英文权威版在仓库根 [`../../README.md`](../../README.md) §Installation /
-> §Quick start；逐条详解（含体检、常见错误）在 [`USER-GUIDE-CLI.md`](USER-GUIDE-CLI.md) §0–§7
-> （`doctor` 在 §3.5）。**本文不重抄它们**，只给"第一次该怎么办"的顺序与真实读数。
+## 背景与最短路径
 
-## 0. 前提
+装好 agentflow 之后，第一步不应该是“真跑一趟研究”。研究跑一趟要模型 key、要花钱、要几十步；第一次接触应该先用零模型调用、零花费的几步确认三件事：包装得上、工作区建得对、收工门在这台机器上怎么读数。下面五步就是这条最短路径，工作区请用一个空目录，不要用仓库目录。
 
-| 项 | 要求 / 缺了会怎样 |
-|---|---|
-| Python **3.11+** ＋ 两个运行期依赖 `filelock` / `PyYAML` | `pip install -e` 会拉；缺 ⇒ 装不上 / 起不来 |
-| 操作系统 | Windows 10/11 是参考平台；其它平台没人替你验过 |
-| 模型 key | **只在真跑时要**：本文五步都不需要；没有它真跑以退出码 `2` 明说 |
-| Node.js / Lean | 只在改前端 / 做形式化时要；前端构建产物已入库，不影响本文任何一步 |
+命令都在 `agentflow/` 目录下运行，并让 Python 找到源码（`PYTHONPATH=src`）；在 Windows 的 PowerShell 里另设 UTF-8 输出。
 
-## 1. 装（在仓库根 `D:\Incubator` 跑，只跑一次）
+## 一、安装
+
+前提是 Python 3.11 及以上，以及运行期依赖 `filelock` 与 `PyYAML`；操作系统以 Windows 10/11 为参考平台。模型 key 只在真跑时需要；Node.js 仅在改前端时用，Lean 仅在形式化时用，前端构建产物已入库，都不影响本节的五步。
+
+在仓库根（`agentflow/` 的上一级）运行：
 
 ```powershell
 python -m pip install -e agentflow
 ```
 
-先不落盘试跑一遍（证明这条命令在这个仓里成立、不碰你的环境）：
+这一条会把交付物装成可编辑包并生成 `agentflow` 命令。想先确认会装什么而不落盘，可以加 `--dry-run --no-deps`；确认装的是这份源码的读数在 `python -m pip show agentflow` 的 `Editable project location` 一行。不想安装也可以直接 `$env:PYTHONPATH = "<仓库根>/agentflow/src"` 从源码树运行，只是没有 `agentflow` 这个可执行名。
 
-```text
-$ python -m pip install -e agentflow --dry-run --no-deps
-Obtaining file:///D:/Incubator/agentflow
-  Preparing editable metadata (pyproject.toml): finished with status 'done'
-Would install agentflow-1.0.0                                        EXIT=0
+## 二、确认三个入口
+
+```powershell
+python -B -m agentflow --version      # 期望：agentflow 1.0.0
 ```
 
-判"装的是这份源码"的唯一读数是 `Editable project location:`（`python -m pip show agentflow`）；
-**不想装**也行：`$env:PYTHONPATH = "D:\Incubator\agentflow\src"` 从源码树跑，只少了可执行名。
+`agentflow`、`python -m agentflow`、`python -m agentflow.cli` 三个入口逐字等价，都转到同一个 `main`（`pyproject.toml` 的 `[project.scripts]` 与 `__main__.py` 都指向它）。命令行按用途分成四组：`incubate`（孵化：`init`、`start`、`stop`、`status`、`answer`、`inbox`、`submit`、`interject`）、`inspect`（查看：`status-report`、`stats`、`evidence`、`artifacts`、`analyze`、`tools`、`cache`、`budget`、`doctor`、`verify`）、`run`（执行与维护：`topic`、`pipeline`、`run-a`、`run-b`、`run-agent`、`repair`、`rebuild`、`project`、`closing`、`reconcile-orphans`）、`serve`（服务：`web`、`demo`）。旧名（如 `init`、`status`、`closing`、`web`）仍可直接敲，与新路径逐字等价；`agentflow --help-legacy` 给出旧名到新路径的完整对照。
 
-```text
-Editable project location: D:\Incubator\agentflow
-Requires: filelock, PyYAML
+## 三、建一个工作区
+
+工作区是一个任何空目录：
+
+```powershell
+python -B -m agentflow --root <工作区> init
 ```
 
-## 2. 验：三个入口是同一条命令
+`init` 只在这个目录里创建系统文件，不往工作区之外写一个字节。它生成 `data/` 下的 16 张空表（`{"schema_version": …, "rows": []}`）与 `data/events.jsonl`、`counters.json`、锁目录与 `.agentflow-workspace` 标记，并写一份给人和模型读的 `README.md`（已存在则不覆盖）。新工作区不会生成已退役的 `data/eval_results.json`。
 
-```text
-$ python -m agentflow --version
-agentflow 1.0.0                                                      EXIT=0
+`--root` 是全局旗标，必须写在子命令之前：`--root <工作区> status` 正确，`status --root <工作区>` 会被 argparse 拒绝（退出码 2）。不给 `--root` 时缺省是当前目录；唯一的例外是只开网页或不带任务的 `start --watch`，它们会找当前目录下最近的已初始化工作区。
+
+## 四、第一次试运行
+
+```powershell
+python -B -m agentflow --root <工作区> start --task "研究一个有限群的问题" --dry-run
 ```
 
-`agentflow` / `python -m agentflow` / `python -m agentflow.cli` 逐字等价：`pyproject.toml` 的
-`[project.scripts]` 与 `__main__.py` 都转到同一个 `main`。
+这是真正不写盘、不调模型的一步。`--dry-run` 会把将要发生的事逐项列出：缺省 `--mode auto` 会把任务投给 M，进入 `research`（十角色循环）；列出了模型（缺省 `deepseek-flash` 与端点）、预算（不给 `--budget-usd` 时这个模式没有缺省上限）、Lean 开关（默认关，来源记作 settings）、M 可以召唤的角色（A、B、C、D、E、G、H）以及会写入哪些路径。跑完 `Test-Path <工作区>\projects` 应当仍为 False，说明试运行确实一个字节都没写。
 
-## 3. 建一个工作区（工作区 = 任何空目录）
+`--mode` 的合法值是 `auto`、`topic`、`role`、`research`、`project`、`cold`、`warm`，缺省 `auto`；`research` 仍然有效，是十角色循环的写法。`--lean` 在 `topic`、`role`/`research`、`project` 三档有效；只开单个角色的 `run-agent` 不接受它，智能体循环要开 Lean 请用环境变量 `AGENTFLOW_LEAN_ENABLED=1` 或设置文件 `toolchain.lean_enabled`（见 [`LEAN-MODES.md`](LEAN-MODES.md)）。
 
-```text
-$ python -m agentflow --root D:\Incubator\agentflow\temp\docsgaps\ws2 init
-[init] 已初始化：D:\Incubator\agentflow\temp\docsgaps\ws2\data        EXIT=0
+## 五、读记录：空工作区的基线
+
+```powershell
+python -B -m agentflow --root <工作区> status
 ```
 
-只建 `data/`：每张表一份空 JSON（`{"schema_version": …, "rows": []}`）＋ `events.jsonl`；
-**工作区之外一个字节都不写**。
+输出逐行列出 16 张在用表的行数与摘要，最后一行是 `events` 追加日志；空工作区里的 16 张表都是 0 行。`events` 不是表，是追加式事件流。
 
-## 4. 第一次 `--dry-run`：它打算做什么
-
-```text
-$ python -m agentflow --root <你的空工作区> start --task "研究一个有限群的问题" --dry-run
-缓存：这一档不新鲜（这些目标的现渲染摘要与读数不一致），建议先点『试算』看要预热什么
-
-┌── 试运行：将要发生的一切（一个字节都不写、一次模型都不调） ────────────────────────────────────┐
-│ 模式                project                                                                    │
-│ 模型                deepseek-flash（base=https://api.deepseek.com/v1）                         │
-│ 预算                0.5 美元（该模式的缺省值，不落盘）                                         │
-│ Lean                开关现在关（来源 缺省）；这一趟 --lean off；自检没跑（试运行不启动检查器） │
-│ 会召唤              不召唤任何角色（项目工作区那一步是端到端主题跑）；要角色循环请 --mode res… │
-│ 会写这些            工作区 …\ws2\projects\project1（会新建…）                                   │
-│ 任务：研究一个有限群的问题                                                                     │
-│ 冷启动：会新建文件夹、初始化工作区、登记书；热启动：复用已有工作区（已登记的书按内容 hash      │
-│ 跳过），产物写进新的 out/run-N                                                                 │
-└────────────────────────────────────────────────────────────────────────────────────────────────┘
-  工作区：            …\ws2\projects\project1
-  · 不花钱（试运行一次模型都不调）                                   EXIT=0
+```powershell
+python -B -m agentflow --root <工作区> inspect stats gates
+python -B -m agentflow --root <工作区> run closing --no-index
 ```
 
-**它真的没写**：跑完 `Test-Path <ws>\projects` 仍是 `False`。第一行 `缓存：这一档不新鲜` 是
-提示词前缀缓存的一条 warning（`cachectl`），**只加读数、不拦跑**。
+对空工作区，八格的读数是 `substance=fail`、`delivery` 与 `user_pending` 因为这次调用没有会话身份（没给 `--sid`）是 `unknown`、`acceptance` 与 `artifact_ledger` 因为没给项目根是 `unknown`、`contradictions`、`load_bearing`、`literature_pending` 因为没有可判对象是 `na`；没有一格是 `pass`。所以收工结论是 `unknown`，退出码 2：`--no-index` 让它只读、不写索引。空工作区收工故意以 2 结束——没有可判对象时，“没查成”不能写成“通过”。
 
-## 5. 读记录（空工作区的读数，抄下来当基线）
+## 六、配置模型（真跑前）
 
-```text
-$ python -m agentflow --root <ws> status
-工作区 …\ws2
-│ search_requests    │    0 │ done=0 pending=0                             │
-│ literature         │    0 │ processed=0 downloaded=0                     │
-…（16 张在用表各一行 ＋ 最后一行 events 追加日志）                       EXIT=0
+上面五步都不需要模型 key。要从 `--dry-run` 走到真跑，给模型网关提供凭据即可；优先级是 **环境变量 > `settings.json` > 内置默认**（`modelgw.py::spec_from_env`、`settings.py`）：
 
-$ python -m agentflow --root <ws> stats gates
-计数：pass=0  fail=1  unknown=4  na=3
-机器口径 machine_pass=False；M 判据 m_says_done=False，can_close=None   EXIT=0
-
-$ python -m agentflow --root <ws> closing --no-index
-  · 收工结论：unknown（exit 2） · m_says_done=False · retire=干净         EXIT=2
+```powershell
+$env:AGENTFLOW_MODEL_API_KEY = "<your key>"
+# 可选：端点与模型名（不给就用内置默认）
+$env:AGENTFLOW_MODEL_BASE_URL = "https://api.deepseek.com/v1"   # 默认值
+$env:AGENTFLOW_MODEL_NAME = "deepseek-flash"                    # 默认值
+python -B -m agentflow inspect doctor   # 免费：看本机 key/工具链是否就绪（0 全齐 / 1 有缺 / 2 没查成）
 ```
 
-八格里 `substance` 是 `fail`（这一趟什么都没产出），其余 `unknown` / `na` —— **`unknown` 与 `na`
-都不是 `pass`**，这就是这套系统的三态纪律。空工作区收工**故意**以 `2` 结束：没有可判对象 ⇒
-读数"没查成"，不是"通过"（`--no-index` 让它只读、不写索引）。
+- 环境变量：`AGENTFLOW_MODEL_API_KEY`（密钥）、`AGENTFLOW_MODEL_BASE_URL`（缺省 `https://api.deepseek.com/v1`）、`AGENTFLOW_MODEL_NAME`（缺省 `deepseek-flash`）；另有 `AGENTFLOW_MODEL_TIMEOUT_SEC`、`AGENTFLOW_MODEL_MAX_RETRIES`、`AGENTFLOW_MODEL_REASONING_EFFORT`、`AGENTFLOW_MODEL_TEMPERATURE`（`modelgw.py` 的 `ENV_*`）。
+- 也可以写到机器级 `agentflow/settings.json`（模板 `agentflow/settings.example.json`；该文件被 `.gitignore` 忽略，可用 `AGENTFLOW_SETTINGS` 指定路径）：`model.{api_key,base_url,name,vendor,reasoning_effort,temperature}`，或按角色 `models.<角色>.<键>`；设置里写 `api_key` 有落盘/误提交风险，读数只回显 `***`，优先用环境变量。
+- `--model` 只覆盖**模型名**；key/base_url 仍来自环境或设置。网页「本机」页也可写设置（`POST /api/settings`，`api_key` 只写不读）。
+- 没有 key 时真跑会以退出码 `2` 明说「没接模型」，不是崩溃，也不是 `0`；`--dry-run` 仍可正常看计划。
 
-## 6. 两个会咬人的缺省
+## 七、下一步
 
-1. **`--root` 是全局旗标，必须写在子命令前面**：`status --root <ws>` ⇒
-   `agentflow: error: unrecognized arguments: --root`、退出码 `2`；`--root <ws> status` 才对。
-2. **不给 `--root` 时缺省 = 当前目录**（读写工作区的子命令同一条缺省）；`init` 建在哪，`status` 就读哪。
-
-## 7. 下一步
-
-| 我要… | 去哪 |
+| 想做的事 | 去看 |
 |---|---|
-| **真跑一趟**（要 key、要花钱） | [`USER-GUIDE-CLI.md`](USER-GUIDE-CLI.md) §2 ＋ §5 |
-| 体检这台机器（`doctor`） / 起网页 | [`USER-GUIDE-CLI.md`](USER-GUIDE-CLI.md) §3.5 · [`USER-GUIDE-WEB.md`](USER-GUIDE-WEB.md) |
-| 看限制 / 查词 / 验收 | [`LIMITS-AND-NON-GOALS.md`](LIMITS-AND-NON-GOALS.md) · [`GLOSSARY.md`](GLOSSARY.md) · [`USER-TEST.md`](USER-TEST.md) |
-
-> 复跑记录：**2026-11-22 21:24–21:33 +0800**，仓库根 `D:\Incubator`，Windows / Python 3.11.4 / `agentflow 1.0.0`（editable），工作区 `agentflow/temp/docsgaps/ws2`；原始输出另存同目录。
+| 真跑一趟（需要 key，会花钱） | `agentflow start --task "…"`；`--dry-run` 先看计划，预算通过 `--budget-usd` 给出 |
+| 体检这台机器 | `python -B -m agentflow inspect doctor`（0 全齐 / 1 有缺 / 2 没查成） |
+| 起网页 | `python -B -m agentflow --root <工作区> serve web`（旧名 `web`；缺省只读，要写加 `--allow-writes`） |
+| 查限制、术语与验收 | [`LIMITS-AND-NON-GOALS.md`](LIMITS-AND-NON-GOALS.md)、[`GLOSSARY.md`](GLOSSARY.md)、[`USER-TEST.md`](USER-TEST.md) |
+| 判断能不能交付 | `agentflow run closing`，读 `can_close` 与八格读数，不读 `machine_pass` |

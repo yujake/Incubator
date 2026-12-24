@@ -371,7 +371,7 @@ def _claim_responsible(table: str, row: Mapping[str, Any] | None, *, role: str =
     的来源老实例（`adopted_from` / `chain` 里的那一任），不是当前实例自己的
     台账号。光有同 `instance_code` 的占用、没有接手记录 ⇒ 不放行：否则把本趟
     台账号写进身份格的反真空行也会被「责任面」兜过去（判据
-    `test_void_uses_the_callers_own_instance_code.py::test_c`）。
+    `test_void_uses_the_callers_own_instance_code.py::test_c_anti_vacuum_a_task_id_in_the_identity_cell_turns_a_red`）。
     归属判据本身不放宽：没有明确接手的人照旧 `row_not_yours` / `row_not_visible`。
     """
     if str(table or "") != "experiments" or str(role or "") != "E":

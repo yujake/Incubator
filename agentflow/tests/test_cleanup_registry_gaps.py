@@ -8,15 +8,15 @@
 | # | 判据 |
 |---|---|
 | a | 盘上顶层模块集合 == 登记表；三个新模块（programmigrate / programpaths / statementrowcells）在场（删登记一行 ⇒ 红） |
-| b | 读图里每一格带行数的行 == 现盘；三个新模块各有一格（改一个数 / 删一行 ⇒ 红） |
+| b | （随 `READING-MAP.md` 凝练为手写阅读地图、不再列逐文件行数而退役；行号表判据已删） |
 | c | r5 的扫描面不含 `temp/` 下的一次性探针；三个新模块并进扫描面之后不多报（同一段字节落在仓内 ⇒ 红） |
 | d | 公开死名（早先那三个里的 `PREFIX_OF_TABLE` / `SIGNED_TEXT_CELLS` 接线后已撤行，现只剩 `merge_maps`）按 public_dead_baseline.json 登记，实测集合 == 登记集合（删一行 / 给它一个生产读者 ⇒ 红） |
 
 ## 为什么单独一份
 
-a 的落点是 test_release_all.py 的登记表，b 是 test_reading_map.py 的表与读图，c 是
+a 的落点是 test_release_all.py 的登记表，c 是
 test_r5_orchestration_cost.py 的扫描面，d 是 test_clean_invariant.py 的第 5 条。
-三处缺口（登记缺失 / 行数过期 / 死名未登记）各住一个文件，但它们是同一笔收口：
+两处缺口（登记缺失 / 死名未登记）各住一个文件，但它们是同一笔收口：
 把"这一笔到底钉住了什么"放在一处，才能回答"下次同样的缺口谁会响"。
 
 本文件一律调那四个文件里的同一个实现（现算函数、判据谓词、台账装载），不抄第二份
@@ -39,11 +39,9 @@ if str(PROJ) not in sys.path:
 
 import test_clean_invariant as CI  # noqa: E402
 import test_r5_orchestration_cost as R5  # noqa: E402
-import test_reading_map as RM  # noqa: E402
 import test_release_all as TRA  # noqa: E402
 
 SRC = PROJ / "src" / "agentflow"
-MAP = PROJ / "docs" / "READING-MAP.md"
 
 #: 本批（2026-11-30）两路新落、开工时还没登记的三个顶层模块。
 NEW_MODULES: tuple[str, ...] = (
@@ -90,47 +88,6 @@ def test_a_dropping_a_registry_row_or_adding_a_file_is_red(monkeypatch) -> None:
     problems = TRA.agentflow_module_inventory_problems(list(on_disk) + ["_probe_new.py"])
     assert problems and any("_probe_new.py" in one for one in problems), (
         f"盘上多一个未登记模块没被点名：{problems}")
-
-
-# ---------------------------------------------------------------- b 读图行数
-
-
-def _missing_numeric_rows(text: str) -> list[str]:
-    """读图里没有"带行数那一格"的新模块（§1 的补表每一行都该带现算行数）。"""
-    claimed = {name for name, _lines in RM._big_file_rows(text)}
-    return [name for name in NEW_MODULES if name not in claimed]
-
-
-def test_b_every_numbered_row_in_the_reading_map_equals_the_disk() -> None:
-    """b：读图里每一格行数 == 现盘；三个新模块各有一格（行数现算）。"""
-    text = MAP.read_text(encoding="utf-8")
-    rows = RM._big_file_rows(text)
-    assert len(rows) >= 10, f"只解析出 {len(rows)} 行 ⇒ 判据没接上（不是'都对了'）"
-    stale = RM._stale_line_counts(text)
-    assert not stale, "读图行数过期（改数字，别改判据）：" + "；".join(stale)
-    missing = _missing_numeric_rows(text)
-    assert not missing, f"这些新模块在读图里没有带行数的一行：{missing}"
-    claimed = dict(rows)
-    for name in NEW_MODULES:
-        actual = len((SRC / name).read_text(encoding="utf-8").splitlines())
-        assert claimed[name] == actual, (
-            f"{name}：读图写 {claimed[name]} 行、现盘 {actual} 行")
-
-
-def test_b_a_doctored_number_or_a_missing_row_is_red() -> None:
-    """b 的反真空：改坏一个数字 ⇒ 过期被点出；删掉三行里的一行 ⇒ "必须有行"那一半红。"""
-    text = MAP.read_text(encoding="utf-8")
-    name, claimed = RM._big_file_rows(text)[0]
-    doctored = text.replace(f"| `{name}` | {claimed} |", f"| `{name}` | {claimed + 1} |", 1)
-    assert doctored != text, f"负控没改到 {name} 那一行 —— 这条负控自己失效了"
-    assert RM._stale_line_counts(doctored), "数字被改坏了，判据却一声不吭 ⇒ 它是真空的"
-
-    dropped = "\n".join(
-        line for line in text.splitlines()
-        if not line.startswith("| `programpaths.py` |"))
-    assert dropped != text, "读图里没有 programpaths.py 那一行 ⇒ 负控没有落脚点"
-    assert _missing_numeric_rows(dropped) == ["programpaths.py"], (
-        "删掉一个模块的行之后，'必须有行'那一半没报 ⇒ 它钉不住新模块的登记")
 
 
 # ---------------------------------------------------------------- c r5 扫描面

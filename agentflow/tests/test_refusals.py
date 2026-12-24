@@ -356,8 +356,8 @@ def refusal_registration_scan() -> tuple[
         Counter[tuple[str, str]], Counter[tuple[str, str]]]:
     """扫盘并对账 ⇒ `(扫到的模块数, 盘上, 应有, 没登记, 登记过期)`。
 
-    判据本体与开发入口 `scripts/render_registration_skeletons.py` 共用这一处口径：
-    两处各扫一遍，就是「同一个差两份实现」，而其中一份迟早会与另一份不一致。
+    盘上扫一遍是唯一实现：旧开发入口 `render_registration_skeletons.py` 已随
+    `docs/DEVELOPMENT-SPEC.md` §17.1 的账骨架退役（docs 已改为手写凝练文档）。
     """
     live: Counter[tuple[str, str]] = Counter()
     scanned = 0
@@ -425,5 +425,4 @@ def test_the_three_refusing_actions_really_return_a_controlled_refusal(tmp_path)
 
     assert st.rows("literature") == [] and st.rows("search_requests") == [], (
         "被拒的调用不许留下半行")
-
 

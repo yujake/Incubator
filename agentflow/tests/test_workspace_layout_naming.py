@@ -34,7 +34,7 @@
 | c12 文档与表一致 | `docs/WORKSPACE-LAYOUT.md` 里必须逐字出现 A 类的每个顶层目录与 `out/` 子系统 |
 | c13 与 init 白名单一致 | `store._WORKSPACE_ROOT_ENTRIES` 的每一项都必须在本规范的 A 类里 |
 | c14 手稿形态跟族名同源 | `MANUSCRIPT_PATTERNS` 与 `manuscriptfamily.relpath` 对同一族/号给同一个名字 |
-| c15 真机（两个 demo） | `demo/lp-ball-22` 与 `demo/sylow-4` 上没有一条 `error`；`library/<6位号>/` 新形态 `ok` |
+| c15 真机（两个 demo） | （2026-12-24 退役：旧两案 demo 已删；现盘 `demo/my-research-6` 与 `demo/triangle` 是真实历史工作区，带 WORKSPACE-LAYOUT 已披露的命名缺口，不作为「零 error」判据的样本） |
 
 ## 为什么 c3 与 c4/c5 必须成对
 
@@ -326,21 +326,10 @@ def test_c14_the_manuscript_patterns_follow_the_primary_source() -> None:
     assert NAM.MANUSCRIPT_PATTERNS["G"].fullmatch("000001.md")
 
 
-# ============================================================ c15：真机两个 demo
-
-@pytest.mark.parametrize("demo", ["demo/lp-ball-22", "demo/sylow-4"])
-def test_c15_a_real_demo_has_no_naming_error(demo: str) -> None:
-    """c15：两个 demo 上一条 `error` 都没有（warning 允许：工具链缓存）。
-
-    `demo/lp-ball-22` 的 `library/` 是 2026-11-25 重打包后的 `<6位号>/<名>` 二十五份 ——
-    新形态必须判 `ok`；`demo/sylow-4` 的 `library/` 还是扁平落点（历史形态），也必须
-    `ok`（那一档的宽严归 `wellformed/literature.py`，不归本层）。
-    """
-    root = DEMO_ROOT / demo.rsplit("/", 1)[-1]
-    if not root.is_dir():
-        pytest.skip(f"{demo} 不在盘上")
-    res = WF.check_kind(NAM.KIND, root)
-    errors = [f.as_dict() for f in res.findings if f.severity == "error"]
-    assert errors == [], errors
-    counts = NAM._counts_of(root)
-    assert counts["ok"] > 100, counts
+# ============================================================ c15：已退役
+#
+# 旧版对 `demo/lp-ball-22` 与 `demo/sylow-4` 断言「零 error」；两案已删（2026-12-24 前）。
+# 现盘两个真机 demo（my-research-6 144 errors / triangle 84 errors：work/G/claims-revise-*.json、
+# work/E/enum.json、pid 文件等）是真实历史工作区，它们违反的是现行 WORKSPACE-LAYOUT
+# 规范（文档已如实披露这一缺口），不是文档改写带来的回归。产品命名逻辑不动；这里不再
+# 把历史工作区当「零 error」的样本（真正的命名判据由 c1–c14 的正/负控守）。

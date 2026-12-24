@@ -19,8 +19,7 @@
 | `coverage_zero_test.py` | 发布门的 `coverage` 步：按 AST 分档找出"零直接测试"的公开函数 |
 | `frontend_gate.py` | 发布门的 `frontend` 步：类型检查 + 构建 + 产物新鲜度 |
 | `eol_gate.py` | **发布门的 `eol` 步**（`release_all` 的最后一步）：读 `git ls-files --eol`，抓「入库是 LF、盘上被写成 CRLF」的潜伏漂移（折平后与 HEAD 同字节 ⇒ diff 与换行判据都看不见这条）；三态 `0/1/2`，缺 git / 不在仓库里 ⇒ `unknown`，不是 pass |
-| `verify_role_specs.py` | 核对 `docs/ROLE-SPECS.md` 的结构完整性（逐节子节、引用是否存在） |
-| `write_system_docs.py` | 生成 `docs/ROLE-GUIDE.md` 与 `docs/SYSTEM-COMPONENTS.md`（两份生成物） |
+| `verify_role_specs.py` | **只读**核对 `docs/ROLE-SPECS.md`：§2 逐角色动作数 / §4 召唤边 / §5 写集与代码现算对拍（动作 68、M 可召唤 57、边 32）；并保留 `live_tool_face()`（全仓唯一的工具面量法）。**没有 `--write`**：docs 是手写文档，不提供覆写入口 |
 | `write_lf.py` | **写盘一律 LF 的落盘函数** `write_lf()`：先 `encode` 再 `write_bytes`，不经过文本层、平台不翻译换行；`python tools/write_lf.py` 跑自检。lint 的 `R012` 报错文案指到这里，产品代码不 import 它 |
 | `vocab_census.py` | 受控词表普查（lint R011 的实现本体） |
 | `repo_survey.py` | 仓库体量巡检（只读）：多大、哪里在长、注释够不够 |
@@ -49,9 +48,14 @@ python tools/eol_gate.py --root .
 # 写盘 LF 的自检（0 = 盘上字节里没有 CR）
 python tools/write_lf.py
 
-# 生成两份给人读的文档（改了角色声明之后）
-python tools/write_system_docs.py
+# 只读核对角色规格（改了角色声明/文档之后；不写任何文件）
+python tools/verify_role_specs.py --json
 ```
+
+> **已退役的文档生成入口**：`tools/write_system_docs.py` 已删除（它整份重写
+> `docs/ROLE-GUIDE.md` / `docs/SYSTEM-COMPONENTS.md`）；`verify_role_specs.py --write`
+> 也已退役（传 `--write` 会以退出码 2 拒绝）。`docs/` 全部是手写凝练文档，只按当前
+> 代码事实核对，不再由脚本生成或覆写。
 
 > **本机开发门**：`release-check` 的第 1 项（全量测试）与 `per-file` 步要求本机有
 > `tests/`。tests 不随仓库交付（业主 2026-11-21 裁定：不入 git），干净 clone 里缺这个目录

@@ -38,6 +38,11 @@ full session/run traces — not a hand-written mock.
   and the exhaustion certificate (`stmt:000166`) is the same tier. The perfect closure is the endpoint of
   the initial run plus 收口/完美化 sessions, not one uninterrupted run. Two bookkeeping repairs made by
   the operator after agents stopped are disclosed in `docs/DEMO.md`.
+- **Current-code caveat (2026-12-24)**: the `7 pass + 1 na`, `can_close=true`, exit 0 above is the
+  **historical close** of 2026-12-17. Re-running `closing` on this exported workspace with today's code
+  returns **fail (exit 1), 6/8 pass** (`acceptance_unmet`, `mapping_paper_mismatch`,
+  `mapping_definition_uncovered`), because later gates are stricter; see `docs/DEMO.md` and the root README.
+  The triangle export does reproduce pass with today's code.
 - **Start here**: `out/package/main.pdf`, `out/package/MAPPING.json`, `out/report/000000-review.md`,
   `sessions/` and `runs/`.
 
@@ -97,21 +102,23 @@ set to the case directory inside `demo/`** (not to `demo/` itself). Run from the
 
 ```bash
 # pick a free port and print the URL as one JSON line (paste it into your browser)
-python -m agentflow --root ./demo/my-research-6 serve --port 0
-python -m agentflow --root ./demo/triangle serve --port 0
+python -m agentflow --root ./demo/my-research-6 serve web --port 0 --json
+python -m agentflow --root ./demo/triangle serve web --port 0 --json
 
 # or let the tool choose a port and open the browser for you
-python -m agentflow --root ./demo/my-research-6 serve
-python -m agentflow --root ./demo/triangle serve
+python -m agentflow --root ./demo/my-research-6 serve web --open
+python -m agentflow --root ./demo/triangle serve web --open
 ```
 
 On Windows PowerShell the same commands work with backslashes, e.g.:
 
 ```powershell
-python -m agentflow --root .\demo\triangle serve --port 0
+python -m agentflow --root .\demo\triangle serve web --port 0 --json
 ```
 
-`--root` pins which exported workspace the UI opens; without it the CLI uses the current directory. The
+`--root` pins which exported workspace the UI opens; without it the CLI uses the current directory. Add
+`--json` for one machine-readable line, `--open` to launch a browser (a plain `serve web` only prints the
+URL). The
 cases open on the same pages the operators used (project status, paper, ledger, review, run traces).
 If you start the command from another directory, give an absolute path after `--root` instead.
 

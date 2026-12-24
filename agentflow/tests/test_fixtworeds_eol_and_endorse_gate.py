@@ -92,7 +92,9 @@ def test_a_reading_map_has_one_eol_kind() -> None:
     raw = READING_MAP.read_bytes()
     got = eol_stats(raw)
     assert got["bytes"] > 0, "文件是空的 ⇒ 这条判据没有对象"
-    assert got["lines"] > 100, got["lines"]
+    # 2026-12-24：READING-MAP 由 252KB 的逐文件行数表改为约 81 行的手写阅读地图；
+    # 反真空下限跟着现盘下调（只防"读成空文件/几行"）。
+    assert got["lines"] > 40, got["lines"]
     # ① 只有 LF：CRLF 与孤立 CR 都必须为 0
     assert got["crlf"] == 0, ("`docs/READING-MAP.md` 还有 CRLF 行（mixed EOL）：",
                               got["crlf_lines"][:20])

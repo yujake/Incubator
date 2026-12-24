@@ -234,38 +234,3 @@ def test_anti_vacuum_dropping_one_contract_account_turns_e_red(
     diffs = ttc.contract_diff_edits(frozen["declarations"], current, without)
     assert any(e["tool"] == "conductor.guide" and e["key"] == "returns" for e in diffs), (
         f"删掉那条账而判据没点它 ⇒ 记账机制是死代码：{diffs}")
-
-
-# ============================================================ f：读图孤儿
-
-
-def _reading_map() -> Any:
-    return _load("_reading_map_for_premerge",
-                 str(AGENTFLOW / "tests" / "test_reading_map.py"))
-
-
-def test_the_reading_map_has_no_orphan_module_and_fresh_line_counts() -> None:
-    """f：`src/agentflow/*.py` 在图上都有位置；本路新加的 shared_policy 行行数等于盘上现值。"""
-    trm = _reading_map()
-    text = trm.DOC.read_text(encoding="utf-8")
-    assert text.strip(), "读图是空文件 ⇒ 本判据失去对象"
-    assert trm._orphan_modules(text) == [], trm._orphan_modules(text)
-    for name in ("shared_policy.py", "v_surface.py", "read_usage.py"):
-        rows = re.findall(rf"^\|\s*`{re.escape(name)}`\s*\|\s*([0-9]+)\s*\|", text, re.M)
-        assert len(rows) == 1, f"{name} 在图上出现 {len(rows)} 次（应恰好 1 行）"
-    # 行数只钉本路新加的那一行（`shared_policy.py`）：`v_surface.py` / `read_usage.py`
-    # 的行数归各自的路，它们还在写的时候在这里钉死只会制造"别人一改就红"的假红。
-    live = len((trm.SRC / "shared_policy.py").read_text(encoding="utf-8").splitlines())
-    rows = re.findall(r"^\|\s*`shared_policy\.py`\s*\|\s*([0-9]+)\s*\|", text, re.M)
-    assert int(rows[0]) == live, f"shared_policy.py 的行数：图里 {rows[0]}，盘上 {live}"
-
-
-def test_anti_vacuum_removing_the_new_map_row_turns_f_red() -> None:
-    """f 的反真空：把 `shared_policy.py` 那一行从图里删掉，孤儿判据必须点它的名。"""
-    trm = _reading_map()
-    text = trm.DOC.read_text(encoding="utf-8")
-    stripped = "\n".join(ln for ln in text.splitlines()
-                         if not re.match(r"^\|\s*`shared_policy\.py`\s*\|", ln))
-    assert stripped != text, "夹具前提：图上真有 shared_policy.py 那一行"
-    assert "shared_policy.py" in trm._orphan_modules(stripped), (
-        "删掉那一行之后孤儿判据仍然绿 ⇒ 它没在图里数模块")

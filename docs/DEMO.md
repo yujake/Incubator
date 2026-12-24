@@ -35,9 +35,11 @@ to the case directory inside `demo/`** (not to `demo/` itself). Run these from t
 
 ```bash
 # choose a free port and print the URL as one JSON line
-python -m agentflow --root ./demo/my-research-6 serve --port 0
-# same case, let the tool choose and open the browser
-python -m agentflow --root ./demo/my-research-6 serve
+python -m agentflow --root ./demo/my-research-6 serve web --port 0 --json
+# let the tool pick a port and open the browser
+python -m agentflow --root ./demo/my-research-6 serve web --open
+# the same command for triangle
+python -m agentflow --root ./demo/triangle serve web --port 0 --json
 ```
 
 The case opens on the same pages the operators used. The flag `--root` is what pins it; without it
@@ -138,7 +140,20 @@ python -m agentflow --root ./demo/my-research-6 closing \
   --goal "成文交付" --goal-met --no-index
 ```
 
-Expect `收工结论：pass（exit 0）`, `八格 7/8 pass`, `retire=干净`, `programs=已停`.
+**Important (2026-12-24): this exported my-research-6 workspace no longer reproduces pass under the current
+code.** Run read-only with the acceptance session:
+
+```bash
+python -m agentflow --root ./demo/my-research-6 closing --sid 2026-12-17 --acceptance-sid 2026-12-17 \
+  --project-dir . --cap-usd 20 --goal "成文交付" --goal-met --no-index
+```
+
+Current result: `收工结论：fail（exit 1）`, `八格 6/8 pass`, blockers `acceptance_unmet` (internal `stmt:`
+ids in the paper body), `mapping_paper_mismatch`, `mapping_definition_uncovered` (`stmt:000184`). The
+2026-12-17 close reading was `pass（exit 0）`, `八格 7/8 pass` (with `literature_pending=na`), `retire=干净`,
+`programs=已停`; later gates are stricter. The triangle export **does** reproduce pass with the current
+code (`--sid triangle-repair13 --acceptance-sid triangle-repair13`). See `docs/README`-root demo guide and
+the `my-research-6` caveat in the root README.
 `m_says_done` comes from `--goal-met`; without it the gate reads `unknown`. The exported directory
 carries `data/`, `sessions/`, `verifications/` and `out/`, so every number above is recomputable
 from the directory itself.

@@ -12,14 +12,14 @@
 | b | `verify.cited_surface` 的声明契约（roles 只有 V / `side_effect=read` / 参数 / 返回）与实现、与基线声明行逐格一致；`WRITE_SETS` 不因只读工具而变 | 能力面（注册表 + 基线 `declarations`） | 把基线那一行改成 roles 含 B / 写副作用 ⇒ 同一读数变红 |
 | c | 它只出现在 `for_role("V")` 上，`for_role("B")` / `("H")` 上都没有 | 权限面（`tools/base.py` 的角色面过滤） | 往 B 面塞进它 ⇒ 同一读数变红 |
 | d | `contract_amendments` 里五个缺口的 `edits` 由 `value_edits()` 现算且逐项可 replay，全表零缺口 | 契约账（`tool_declaration_baseline.json`） | 删掉 `conductor.guide.returns` 那条账 ⇒ d 红 |
-| e | 文档数值槽（§R0 总数 / §X.4 各角色条数 / 附录 R0.1 / R0.3 / 逐角色"拿不到"）== 盘上注册表现算 | 文档数值槽 | 把总数改错一位 ⇒ e 红 |
+| e | 新 `ROLE-SPECS.md` 的 §2 动作表 / §4 边表 / §5 写集 == 代码现算（走只读门 `verify_role_specs.check_doc`） | 权限面三张表 | 把 A 的动作数改错一格 ⇒ e 红 |
 
 ## 为什么这些数字必须现算
 
-`docs/ROLE-SPECS.md` 的 §R0 标题与 APPENDIX 的数值槽由
-`tools/verify_role_specs.py --write` 生成（不是手抄）；`tool_declaration_baseline.json`
-的 `contract_amendments` 也必须是 `value_edits()` 现算的编辑清单。判据里写死 `128`
-的后果是：下一次工具增减时，红的是判据而不是被测的那一处。
+`docs/ROLE-SPECS.md` 已改为手写凝练版：旧 §R0 / §X.4 工具面数值槽与
+`tools/verify_role_specs.py --write` 一起退役（`--write` 现在退出码 2 拒绝覆写）。
+`tool_declaration_baseline.json` 的 `contract_amendments` 仍必须是 `value_edits()`
+现算的编辑清单。判据里不写死数字：动作表 / 边表 / 写集逐格取自代码现算。
 
 ## 边界
 
@@ -425,88 +425,66 @@ def test_d_anti_vacuum_dropping_one_account_turns_d_red(
         f"删掉那条账而判据没点它 ⇒ 记账机制是死代码：{diffs}")
 
 
-# ============================================================ e：文档数值槽
+# ============================================================ e：ROLE-SPECS 三表（只读门）
 
 
-def _doc_face() -> dict:
-    """盘上注册表的现算面（文档数值槽要对上的那一份）。"""
-    with tempfile.TemporaryDirectory(prefix="fixmodreg-doc-") as td:
-        root = pathlib.Path(td) / "ws"
-        store = Store(root)
-        store.init()
-        reg = build_registry(store=store, workspace_root=root,
-                             roles=tuple(ROLES)).registry
-    by_role = {role: len(reg.for_role(role)) for role in
-               tuple(S.ROLES) + (S.CONDUCTOR_ROLE,)}
-    return {"total": len(reg), "by_role": by_role,
-            "names": set(reg.names()), "off_total": None}
+def _role_specs_gate():
+    """按路径加载 `tools/verify_role_specs.py`（`tools/` 不是包）。"""
+    path = AGENTFLOW / "tools" / "verify_role_specs.py"
+    spec = importlib.util.spec_from_file_location("_fixmodreg_role_specs_gate", path)
+    assert spec and spec.loader, f"加载不了 {path}"
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
-def _doc_total_problems(role_specs: str, appendix: str, live: dict) -> list[str]:
-    """文档数值槽 vs 现算面的纯函数形态（反真空与正控跑同一段）。"""
-    problems: list[str] = []
-    m = re.search(r"^## R0\. 全局工具总表（(\d+) 个", role_specs, re.M)
-    if not m:
-        problems.append("§R0 标题里读不出工具总数（判据失去对象）")
-    elif int(m.group(1)) != live["total"]:
-        problems.append(f"§R0 总数 {m.group(1)} ≠ 现算 {live['total']}")
-    for role, want in live["by_role"].items():
-        if role == "L":
-            # L 的标题是"Lean 开时 N 个 / 关时 0 个"（三件 `formal.*` 只在开档装配）。
-            m = re.search(r"^### L\.4 工具面（Lean 开时 (\d+) 个", role_specs, re.M)
-        else:
-            m = re.search(rf"^### {role}\.4 工具面（(\d+) 个", role_specs, re.M)
-        if not m:
-            problems.append(f"§{role}.4 标题解析不出件数")
-        elif int(m.group(1)) != want:
-            problems.append(f"§{role}.4 写 {m.group(1)} 件，现算 {want}")
-    m = re.search(r"^## R0\.1 \[附录·实测\] (\d+) 个工具", appendix, re.M)
-    if not m:
-        problems.append("附录 §R0.1 标题解析不出总数")
-    elif int(m.group(1)) != live["total"]:
-        problems.append(f"附录 §R0.1 写 {m.group(1)} 个，现算 {live['total']}")
-    m = re.search(r"^\| 工具总数 \| \d+ \| \*\*(\d+)\*\*", appendix, re.M)
-    if not m:
-        problems.append("附录 R0.3 的'工具总数'那一格解析不出")
-    elif int(m.group(1)) != live["total"]:
-        problems.append(f"附录 R0.3 工具总数写 {m.group(1)}，现算 {live['total']}")
-    m = re.search(r"^\| 各角色工具数 \|.*?\| `([A-Z]\d+(?: [A-Z]\d+)*)`", appendix, re.M)
-    if not m:
-        problems.append("附录 R0.3 的'各角色工具数'那一格解析不出")
-    else:
-        got = dict(re.findall(r"([A-Z])(\d+)", m.group(1)))
-        for role, want in live["by_role"].items():
-            if int(got.get(role, -1)) != want:
-                problems.append(f"附录 R0.3 各角色里 {role}={got.get(role)!r}，现算 {want}")
-    # 每个角色节里的"拿不到：另 N 件" == 总数 − 该角色面件数。
-    for role, want in live["by_role"].items():
-        m = re.search(rf"^\*\*{role} 拿不到\*\*：另 (\d+) 件", appendix, re.M)
-        if not m:
-            problems.append(f"附录 {role}.4 没有'拿不到：另 N 件'那一行")
-        elif int(m.group(1)) != live["total"] - want:
-            problems.append(f"附录 {role}.4 拿不到写 {m.group(1)} 件，"
-                            f"现算 {live['total'] - want}")
-    return problems
+def _live_role_tables() -> dict:
+    """权限面三张表的现算值（动作 / 边 / 写集 / 可召唤）。"""
+    from agentflow import capabilities as C
+    from agentflow import specs
+
+    table = specs.action_table()
+    roles = tuple(S.ROLES) + (S.CONDUCTOR_ROLE,)
+    return {
+        "roles": roles,
+        "actions": {r: len(table.get(r, ())) for r in roles},
+        "action_total": sum(len(v) for v in table.values()),
+        "edges": {r: set(v) for r, v in C.ALLOWED_EDGES.items()},
+        "edge_total": sum(len(v) for v in C.ALLOWED_EDGES.values()),
+        "write_sets": {r: set(v) for r, v in C.WRITE_SETS.items()},
+        "summonable": sum(len(C.actions_for(r)) for r in C.ALLOWED_EDGES["M"]),
+    }
 
 
-def test_e_doc_tool_slots_match_the_live_registry() -> None:
-    """e：§R0 总数 / §X.4 各角色条数 / 附录三处数值槽 == 盘上注册表现算。"""
-    role_specs = (AGENTFLOW / "docs" / "ROLE-SPECS.md").read_text(encoding="utf-8")
-    appendix = (AGENTFLOW / "docs" / "ROLE-SPECS-APPENDIX.md").read_text(encoding="utf-8")
-    live = _doc_face()
-    assert live["total"] > 0, "现算面是空的 ⇒ e 失去对象"
-    problems = _doc_total_problems(role_specs, appendix, live)
-    assert problems == [], problems
+def test_e_role_specs_tables_match_the_live_registry() -> None:
+    """e：新 `ROLE-SPECS.md` 的 §2 动作表 / §4 边表 / §5 写集 == 代码现算。"""
+    gate = _role_specs_gate()
+    tables = _live_role_tables()
+    doc = AGENTFLOW / "docs" / "ROLE-SPECS.md"
+    result = gate.check_doc(doc, actions=tables["actions"], edges=tables["edges"],
+                            write_sets=tables["write_sets"],
+                            action_total=tables["action_total"],
+                            edge_total=tables["edge_total"],
+                            summonable=tables["summonable"], roles=tuple(tables["roles"]))
+    assert result["verdict"] == "ok", result["problems"]
+    assert tables["action_total"] > 0, "现算动作表是空的 ⇒ e 失去对象"
 
 
-def test_e_anti_vacuum_a_wrong_total_in_the_header_turns_e_red() -> None:
-    """e 的反真空：把 §R0 的总数改错一位 ⇒ 同一读数必须点出来。"""
-    role_specs = (AGENTFLOW / "docs" / "ROLE-SPECS.md").read_text(encoding="utf-8")
-    appendix = (AGENTFLOW / "docs" / "ROLE-SPECS-APPENDIX.md").read_text(encoding="utf-8")
-    live = _doc_face()
-    m = re.search(r"^## R0\. 全局工具总表（(\d+) 个", role_specs, re.M)
-    assert m, "夹具前提：§R0 标题里读到总数"
-    wrong = role_specs[:m.start(1)] + str(int(m.group(1)) + 1) + role_specs[m.end(1):]
-    problems = _doc_total_problems(wrong, appendix, live)
-    assert problems, "总数改错一位而读数仍然绿 ⇒ e 没在看数值槽"
-    assert any("§R0 总数" in p for p in problems), problems
+def test_e_anti_vacuum_a_wrong_action_count_turns_e_red(tmp_path: pathlib.Path) -> None:
+    """e 的反真空：把 §2 里 A 那一行的动作数改错一格 ⇒ 同一把尺子必须点出来。"""
+    gate = _role_specs_gate()
+    tables = _live_role_tables()
+    text = (AGENTFLOW / "docs" / "ROLE-SPECS.md").read_text(encoding="utf-8")
+    m = re.search(r"(\|\s*A\s*\|[^\n]*?\|\s*)(\d+)(\s*\|)", text)
+    assert m, "夹具前提：ROLE-SPECS §2 里读得到 A 那一行的动作数"
+    wrong = text[:m.start(2)] + str(int(m.group(2)) + 1) + text[m.end(2):]
+    assert wrong != text, "夹具没改到 A 的动作数 ⇒ 反真空空转"
+    doc = tmp_path / "ROLE-SPECS.md"
+    doc.write_text(wrong, encoding="utf-8")
+    result = gate.check_doc(doc, actions=tables["actions"], edges=tables["edges"],
+                            write_sets=tables["write_sets"],
+                            action_total=tables["action_total"],
+                            edge_total=tables["edge_total"],
+                            summonable=tables["summonable"], roles=tuple(tables["roles"]))
+    assert result["verdict"] == "incomplete", result["verdict"]
+    assert any("`A`" in p and "动作数" in p for p in result["problems"]), result["problems"]

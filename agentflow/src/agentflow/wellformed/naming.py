@@ -77,7 +77,7 @@ KIND = "workspace_layout"
 A_TOP_DIRS: tuple[str, ...] = (
     "data",            # 台账表（store.py:868）
     "sessions",        # 会话事件流（sessionnames.py:28）
-    "runs",            # 每趟记录 / 缓存档位 / 停历史（cacheface.py:222 等）
+    "runs",            # 每趟记录 / 缓存档位 / 停历史（cacheface.py::_record_path 等）
     "library",         # 已登记书架（schema.LIT_PATH_PREFIX）
     "manuscripts",     # 正文手稿（manuscriptfamily.MANUSCRIPT_ROOT）
     "work",            # 草稿区与交接账本（layout.WORK_DIR）

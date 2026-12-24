@@ -61,7 +61,6 @@ DOCS = REPO / "docs"
 ROLE_SPECS = DOCS / "ROLE-SPECS.md"
 DEV_SPEC = DOCS / "DEVELOPMENT-SPEC.md"
 COMPONENTS = DOCS / "SYSTEM-COMPONENTS.md"
-GENERATOR = REPO / "tools" / "write_system_docs.py"
 
 
 def _text(path: pathlib.Path) -> str:
@@ -298,37 +297,34 @@ def test_the_tool_guide_scanner_sees_old_wording() -> None:
 
 # ============================================================ SYSTEM-COMPONENTS.md
 
-def components_problems(text: str, generator_text: str) -> list[str]:
-    """生成物与生成器里点名的死符号 / 旧机制（空 = 干净）。
+def components_problems(text: str) -> list[str]:
+    """`SYSTEM-COMPONENTS.md` 里点名的死符号 / 旧机制（空 = 干净）。
 
-    生成物是 `tools/write_system_docs.py` 渲染的：两边一起核，只改产物会在下次
-    重生成时被覆盖（`tests/test_system_docs_are_generated.py` 已按这个理由钉过一次）。
+    2026-12-24：文档改为手写凝练版，生成器 `tools/write_system_docs.py` 已删除；
+    只核手写正文本身（它不再是脚本产物）。
     """
     out: list[str] = []
-    for label, body in (("SYSTEM-COMPONENTS.md", text), ("write_system_docs.py", generator_text)):
-        if "AGENT_CLASSES" in body:
-            out.append(f"{label} 还点名 AGENT_CLASSES —— host.py 里已经没有这个符号")
-        if "四列依赖表" in body:
-            out.append(f"{label} 还把 depsection 说成「四列依赖表」—— 2026-11-13 起三列必填、"
-                       "路径号是第四列且不进稿")
-    if "四列依赖表" in generator_text and "三列" not in generator_text:
-        out.append("生成器改完「四列」却没有说「三列」——半改比不改更难发现")
+    if "AGENT_CLASSES" in text:
+        out.append("SYSTEM-COMPONENTS.md 还点名 AGENT_CLASSES —— host.py 里已经没有这个符号")
+    if "四列依赖表" in text:
+        out.append("SYSTEM-COMPONENTS.md 还把 depsection 说成「四列依赖表」—— 2026-11-13 起三列必填、"
+                   "路径号是第四列且不进稿")
     return out
 
 
-def test_the_components_doc_and_its_generator_name_live_symbols() -> None:
-    """正控：生成物与生成器不点名死符号、不写旧机制。"""
-    problems = components_problems(_text(COMPONENTS), _text(GENERATOR))
-    assert not problems, "组件文档/生成器与实现漂移：\n  " + "\n  ".join(problems)
+def test_the_components_doc_names_live_symbols() -> None:
+    """正控：`SYSTEM-COMPONENTS.md` 不点名死符号、不写旧机制。"""
+    problems = components_problems(_text(COMPONENTS))
+    assert not problems, "组件文档与实现漂移：\n  " + "\n  ".join(problems)
 
 
 def test_the_components_scanner_sees_the_dead_symbol() -> None:
-    """反真空：把死符号 / 旧机制塞回生成器 ⇒ 同一把尺子必须红。"""
+    """反真空：把死符号 / 旧机制塞回组件文档 ⇒ 同一把尺子必须红。"""
     old = ("build_role_registry 按角色裁面；AGENT_CLASSES 把 specs 里 class_path "
            "指向的实现类实例化。\n"
            "manuscripts（write 与 row_of 与 read_rows，带解析缓存）、depsection（四列依赖表解析）")
-    got = components_problems(old, old)
-    assert len(got) >= 4, got
+    got = components_problems(old)
+    assert len(got) >= 2, got
 
 
 # ============================================================ 零调用公开名字

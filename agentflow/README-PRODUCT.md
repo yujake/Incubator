@@ -27,7 +27,7 @@
 |---|---|---|
 | `src/agentflow/` | 产品代码（包本体）。见 [`src/agentflow/README.md`](src/agentflow/README.md) | 人 |
 | `tests/` | 判据（pytest）。**本机开发门，不随仓库交付**：干净 clone 里没有这个目录；逐文件说明见本机的 `tests/README.md`（不入库） | 人 |
-| `docs/` | 规格、设计理由、历史、验收剧本。**先读 [`docs/README.md`](docs/README.md)（管顺序：新手/跑/改/查设计/看限制）**，**哪份算数看 [`docs/INDEX.md`](docs/INDEX.md)**（`docs/*.md` 每一份都必须在 INDEX 里登记 —— 新增时两处都要登记） | 人 + 生成物（`ROLE-GUIDE.md` / `SYSTEM-COMPONENTS.md` 由 `tools/write_system_docs.py` 现算） |
+| `docs/` | 按当前源码手写的事实文档（2026-12-24 定稿 64 份）：总览 [`SYSTEM-CAPABILITIES.md`](docs/SYSTEM-CAPABILITIES.md)/[`SYSTEM-INTRO.md`](docs/SYSTEM-INTRO.md)、最新设计 [`LATEST-DESIGN-2026-12.md`](docs/LATEST-DESIGN-2026-12.md)、情形链 [`CHAINS.md`](docs/CHAINS.md)、逐角色深读 `ROLE-*.md`、深潜机制（ARCHITECTURE/ROSTER-AND-DISPATCH/COMMUNICATION-AND-HANDOFF/CLOCKS-AND-TIMERS/MONITORING/MANUSCRIPT-NUMBERING/VOID-AND-RETIRE/LEDGER-MECHANICS）、用户指南等；**先读 [`docs/README.md`](docs/README.md)**，索引见 [`docs/INDEX.md`](docs/INDEX.md)（每份都要在 INDEX 登记；没有脚本自动生成的文档） | 人 |
 | `scripts/` | 长期工具（门、审计、重冻、种子）。见 [`scripts/README.md`](scripts/README.md) | 人 |
 | `tools/` | 发布门的编排与一次性探针。见 [`tools/README.md`](tools/README.md) | 人 |
 | `data/` | 默认工作区（`--root` 缺省就指这里）的**空台账**，入库。见 [`data/README.md`](data/README.md) | `agentflow.cli init` |
@@ -66,6 +66,9 @@ python -m agentflow.cli --root D:\Incubator\temp\ws status
 python -m agentflow.cli --root D:\Incubator\temp\ws verify      # 有 error 级发现 ⇒ 退出码 1
 python -m agentflow.cli --root D:\Incubator\temp\ws closing     # 收工门：0 / 1 / 2
 
+# 开网页端（缺省只读；--allow-writes 才开写接口）
+python -m agentflow.cli --root D:\Incubator\temp\ws serve web --port 0
+
 # 测（**本机开发门**；tests/ 不随仓库交付，干净 clone 里没有这个目录 ⇒ 发布门第 1 项记 unknown）
 python -m pytest -q tests/test_user_quickstart.py
 python -m pytest -q
@@ -80,9 +83,8 @@ python scripts/lint_rules.py
 
 ## 与谁相邻
 
-- **上游（本仓库内）**：仓库根的 [`../AGENTS.md`](../AGENTS.md)（agent 的工作方式规矩 R1–R9）；
-  旧离线演示的模块与夹具已退场（2026-11-22 DEMORETIRE，见下"边界"一节），`../demo/` 现是两次
-  真机验收的逐文件导出（`my-research-7` 完美工作区，目录沿用 `demo/my-research-6`；7 pass + 1 na、H 28 轮 accepted、主定理 `stmt:000402` 已写回论文；见 [`../demo/README.md`](../demo/README.md)）；
+- **上游（本仓库内）**：仓库根的 [`../AGENTS.md`](../AGENTS.md)（agent 的工作方式规矩 R1–R10）；
+  旧离线演示的模块与夹具已退场（2026-11-22 DEMORETIRE，见下"边界"一节），`../demo/` 现是两份**真机验收工作区的完整导出**：`my-research-6/`（导出 `projects/my-research-7`；7 pass + 1 na、H 28 轮 accepted、主定理 `stmt:000402`）与 `triangle/`（导出 `projects/triangle`，最终 repair13 收工，7 pass + 1 na、H round 8 成立、PDF 253,786 B）；另有 `PAPER-WALKTHROUGH.pptx` 与 [`../demo/README.md`](../demo/README.md)；
   要看产物长什么样也可回一个真机工作区的 `out/` / `manuscripts/` / `work/`（`projects/` 本地、不入库；`reports/` 已于 2026-11-22 退役）。
 - **下游（运行时）**：每个工作区 `<ws>/` 自己是一套：`data/` 台账、`manuscripts/` 正文、`work/` 草稿与交接账本（`work/handoffs.jsonl`）、`out/` 产物、`sessions/` 会话。
   产品代码**不写工作区以外的地方**。
@@ -92,16 +94,14 @@ python scripts/lint_rules.py
 
 ## 边界（别在这里找的东西）
 
-- **`docs/README.md` 与 `docs/INDEX.md` 分工**：README 管**顺序**（拿到 docs/ 先读哪份），
-  INDEX 管**权威性**（哪份算数、哪份是历史、读数怎么复算）。
-- **`example/`、`temp/` 被 `.gitignore` 覆盖**
-  （2026-10-18 业主清理），但因为早已跟踪，`git ls-files` 仍会列出它们。
-  ⇒ **往这些目录里新增文件（包括 README）不会进版本库**，除非显式 `git add -f`。
+- **`docs/README.md` 与 `docs/INDEX.md` 分工**：README 管**阅读顺序**（拿到 docs/ 先读哪份），
+  INDEX 是**全部文档的索引**（每份讲什么、什么定位）。文档事实以源码与命令为准，互不担保。
+- **`example/`、`temp/` 被 `.gitignore` 覆盖且未入库**（`git ls-files temp`、`git ls-files example` 均为 0）。
+  ⇒ 往这些目录里新增文件不会进版本库；它们只是本地材料，不是现行交付面。
 - **旧离线演示已退场**（2026-11-22 业主裁定 DEMORETIRE）：`src/agentflow/demo.py`、
   `demo/run/`（旧产物）、`demo/sources/` + `demo/fixtures/`（夹具）、`demo/selftest/`
   （自检素材）全部删除；`agentflow demo` 仍能解析，但只做受控退场（exit 2 + 说明）。
   离线检索（`--provider fixture`）保留，候选清单改由调用方放在
-  `<工作区>/fixtures/candidates.json`。仓库根的 `demo/` 目录现在装的是两次真机验收的
-  逐文件导出（`my-research-7`，`demo/my-research-6/`；7 pass + 1 na、exit 0、主定理 `stmt:000402` 已入论文、10 页 · 10 行 mapping），不是旧的离线演示。
-- **`src/agentflow/specs/` 与 `src/agentflow/webui/` 是禁改区族**（FC-27 的 auth-audit 一组）：
-  改它们要 2 名 reviewer，见 `AGENTS.md`。
+  `<工作区>/fixtures/candidates.json`。仓库根的 `demo/` 目录现在装的是两份真机验收的
+  完整工作区导出：`demo/my-research-6/`（`my-research-7` 完美工作区；7 pass + 1 na、exit 0、主定理 `stmt:000402` 已入论文、10 页 · 10 行 mapping）与 `demo/triangle/`（`projects/triangle` 最终 repair13 收工；10 页 · 253,786 B、H round 8 成立、12 行 mapping），不是旧的离线演示。
+- **FC-27 禁改区以 `.noai-paths` 为准**：`src/agentflow/specs/`、部分 `tools/`、`scripts/`、`store.py` 等清单内路径改它们要 2 名 reviewer，见 `AGENTS.md`。`src/agentflow/webui/` 不在清单里（`noai_gate.py --paths src/agentflow/webui/server.py` 实测 clean）；若要把 webui 纳入保护，必须先改清单并走 FC-27 流程。

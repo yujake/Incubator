@@ -49,6 +49,12 @@ from inherit_signs import make_signed
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SRC = REPO / "projects" / "ode-cdc-p346"
 
+pytestmark = pytest.mark.skipif(
+    not SRC.is_dir(),
+    reason="本地夹具 projects/ode-cdc-p346 不在盘上（projects/ 为本地、不入库；继承判据依赖该真机项目），本文件跳过（不计 pass）。",
+)
+
+
 GOOD_PROOF = ("f 在 0 处连续：对任意 ε>0 取 δ=ε^{3/2}，则 |x-0|<δ ⇒ "
               "|f(x)-f(0)|=3|x|^{2/3}<ε。\n故 f 在 x=0 处连续。\n")
 BAD_PROOF = ("## 证明\n\n这段正文里自带一个 `## 证明` 节，渲染后成了两节。\n")
